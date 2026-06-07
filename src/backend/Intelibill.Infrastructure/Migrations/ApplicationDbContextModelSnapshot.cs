@@ -1193,6 +1193,11 @@ namespace Intelibill.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("cancellation_reason");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -1224,6 +1229,10 @@ namespace Intelibill.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
+                    b.Property<Guid?>("SupplierId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("supplier_id");
+
                     b.Property<string>("SupplierName")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
@@ -1233,10 +1242,6 @@ namespace Intelibill.Infrastructure.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)")
                         .HasColumnName("supplier_reference");
-
-                    b.Property<Guid?>("SupplierId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("supplier_id");
 
                     b.Property<string>("SupplierReferenceNumber")
                         .HasMaxLength(100)
@@ -1253,12 +1258,12 @@ namespace Intelibill.Infrastructure.Migrations
                     b.HasIndex("ShopId")
                         .HasDatabaseName("ix_purchase_orders_shop_id");
 
+                    b.HasIndex("SupplierId")
+                        .HasDatabaseName("ix_purchase_orders_supplier_id");
+
                     b.HasIndex("ShopId", "PurchaseOrderNumber")
                         .IsUnique()
                         .HasDatabaseName("ix_purchase_orders_shop_id_purchase_order_number");
-
-                    b.HasIndex("SupplierId")
-                        .HasDatabaseName("ix_purchase_orders_supplier_id");
 
                     b.ToTable("purchase_orders", (string)null);
                 });
