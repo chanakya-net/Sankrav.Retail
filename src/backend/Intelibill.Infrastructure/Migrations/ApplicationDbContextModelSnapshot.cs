@@ -1198,6 +1198,19 @@ namespace Intelibill.Infrastructure.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("cancellation_reason");
 
+                    b.Property<string>("CloseReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("close_reason");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
+                    b.Property<Guid?>("ClosedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("closed_by");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -1254,6 +1267,9 @@ namespace Intelibill.Infrastructure.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_purchase_orders");
+
+                    b.HasIndex("ClosedBy")
+                        .HasDatabaseName("ix_purchase_orders_closed_by");
 
                     b.HasIndex("ShopId")
                         .HasDatabaseName("ix_purchase_orders_shop_id");
@@ -3227,6 +3243,12 @@ namespace Intelibill.Infrastructure.Migrations
 
             modelBuilder.Entity("Intelibill.Domain.Entities.PurchaseOrder", b =>
                 {
+                    b.HasOne("Intelibill.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ClosedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_purchase_orders_users_closed_by");
+
                     b.HasOne("Intelibill.Domain.Entities.Shop", null)
                         .WithMany()
                         .HasForeignKey("ShopId")
@@ -3277,7 +3299,7 @@ namespace Intelibill.Infrastructure.Migrations
 
             modelBuilder.Entity("Intelibill.Domain.Entities.PurchaseOrderReceiptLine", b =>
                 {
-                    b.HasOne("Intelibill.Domain.Entities.InventoryBatch", null)
+                    b.HasOne("Intelibill.Domain.Entities.InventoryBatch", "InventoryBatch")
                         .WithMany()
                         .HasForeignKey("InventoryBatchId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -3311,6 +3333,8 @@ namespace Intelibill.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_purchase_order_receipt_lines_stock_transactions_stock_trans");
+
+                    b.Navigation("InventoryBatch");
                 });
 
             modelBuilder.Entity("Intelibill.Domain.Entities.PurchaseOrderSequence", b =>
