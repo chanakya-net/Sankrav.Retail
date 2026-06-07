@@ -16,12 +16,19 @@ internal sealed class CreatePurchaseOrderDraftCommandValidator : AbstractValidat
         RuleFor(x => x.SupplierReference)
             .MaximumLength(120);
 
+        RuleFor(x => x.SupplierReferenceNumber)
+            .MaximumLength(100);
+
         RuleFor(x => x.Lines)
             .NotNull();
 
         RuleForEach(x => x.Lines)
             .ChildRules(line =>
             {
+                line.RuleFor(l => l.ItemId)
+                    .NotEmpty()
+                    .WithErrorCode(Errors.PurchaseOrder.LineItemRequired.Code);
+
                 line.RuleFor(l => l.Description)
                     .NotEmpty()
                     .WithErrorCode(Errors.PurchaseOrder.LineDescriptionRequired.Code)

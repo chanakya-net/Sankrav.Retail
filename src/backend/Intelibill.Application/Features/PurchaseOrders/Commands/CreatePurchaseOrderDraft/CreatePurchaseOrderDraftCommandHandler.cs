@@ -10,6 +10,7 @@ using ErrorOr;
 namespace Intelibill.Application.Features.PurchaseOrders.Commands.CreatePurchaseOrderDraft;
 
 public sealed record CreatePurchaseOrderLineInput(
+    Guid ItemId,
     string Description,
     int ExpectedQuantity,
     decimal UnitCost);
@@ -17,6 +18,10 @@ public sealed record CreatePurchaseOrderLineInput(
 public sealed record CreatePurchaseOrderDraftCommand(
     Guid ActorUserId,
     Guid ActiveShopId,
+    Guid? SupplierId,
+    DateOnly? OrderDate,
+    DateOnly? ExpectedDeliveryDate,
+    string? SupplierReferenceNumber,
     string? Notes,
     string? SupplierName,
     string? SupplierReference,
@@ -24,6 +29,8 @@ public sealed record CreatePurchaseOrderDraftCommand(
 
 public sealed class CreatePurchaseOrderDraftCommandHandler(
     IUserRepository userRepository,
+    IItemRepository itemRepository,
+    ISupplierRepository supplierRepository,
     IPurchaseOrderRepository purchaseOrderRepository,
     IPurchaseOrderNumberGenerator numberGenerator,
     IUnitOfWork unitOfWork)
@@ -43,6 +50,13 @@ public sealed class CreatePurchaseOrderDraftCommandHandler(
         if (membership.Role != ShopRole.Owner && membership.Role != ShopRole.Manager)
             return Errors.PurchaseOrder.UserCannotCreatePurchaseOrder;
 
+        if (command.SupplierId is Guid supplierId)
+        {
+            var supplier = await supplierRepository.GetByIdAsync(supplierId, cancellationToken);
+            if (supplier is null || supplier.ShopId != command.ActiveShopId)
+                return Errors.Supplier.SupplierNotFound;
+        }
+
         await unitOfWork.BeginTransactionAsync(cancellationToken);
         try
         {
@@ -52,13 +66,23 @@ public sealed class CreatePurchaseOrderDraftCommandHandler(
             var po = PurchaseOrder.CreateDraft(
                 command.ActiveShopId,
                 poNumber,
+                command.SupplierId,
+                command.OrderDate,
+                command.ExpectedDeliveryDate,
+                command.SupplierReferenceNumber,
                 command.Notes,
                 command.SupplierName,
                 command.SupplierReference);
 
-            var descriptions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var itemIds = new HashSet<Guid>();
             foreach (var lineInput in command.Lines)
             {
+                if (lineInput.ItemId == Guid.Empty)
+                {
+                    await unitOfWork.RollbackTransactionAsync(cancellationToken);
+                    return Errors.PurchaseOrder.LineItemRequired;
+                }
+
                 var description = lineInput.Description?.Trim() ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(description))
                 {
@@ -66,7 +90,7 @@ public sealed class CreatePurchaseOrderDraftCommandHandler(
                     return Errors.PurchaseOrder.LineDescriptionRequired;
                 }
 
-                if (!descriptions.Add(description))
+                if (!itemIds.Add(lineInput.ItemId))
                 {
                     await unitOfWork.RollbackTransactionAsync(cancellationToken);
                     return Errors.PurchaseOrder.DuplicateItem;
@@ -84,7 +108,20 @@ public sealed class CreatePurchaseOrderDraftCommandHandler(
                     return Errors.PurchaseOrder.InvalidLineUnitCost;
                 }
 
-                po.AddLine(description, lineInput.ExpectedQuantity, lineInput.UnitCost);
+                po.AddLine(lineInput.ItemId, description, lineInput.ExpectedQuantity, lineInput.UnitCost);
+            }
+
+            if (itemIds.Count > 0)
+            {
+                var items = await itemRepository.GetByIdsAsync(command.ActiveShopId, itemIds.ToList(), cancellationToken);
+                var returnedItemIds = items.Select(item => item.Id).ToHashSet();
+                if (items.Count != itemIds.Count ||
+                    items.Any(item => item.ShopId != command.ActiveShopId) ||
+                    itemIds.Any(itemId => !returnedItemIds.Contains(itemId)))
+                {
+                    await unitOfWork.RollbackTransactionAsync(cancellationToken);
+                    return Errors.PurchaseOrder.LineItemNotFound;
+                }
             }
 
             await purchaseOrderRepository.AddAsync(po, cancellationToken);
