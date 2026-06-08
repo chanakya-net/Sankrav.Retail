@@ -1,116 +1,62 @@
-import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  HostListener,
-  Input,
-  Output,
-  ViewChild,
-  signal,
-} from '@angular/core';
-import { MenuItem } from 'primeng/api';
+import { Component, Input, OnChanges, SimpleChanges, inject, signal } from '@angular/core';
 import { TranslocoPipe } from '@ngneat/transloco';
+import { MenuItem, MenuItemCommandEvent } from 'primeng/api';
+import { DrawerModule } from 'primeng/drawer';
+import { PanelMenuModule } from 'primeng/panelmenu';
+
+import { ShellMenuService } from './shell-menu.service';
 
 @Component({
   selector: 'app-mobile-nav',
   standalone: true,
-  imports: [TranslocoPipe],
+  imports: [DrawerModule, PanelMenuModule, TranslocoPipe],
   templateUrl: './mobile-nav.component.html',
   styleUrl: './mobile-nav.component.scss',
 })
-export class MobileNavComponent {
+export class MobileNavComponent implements OnChanges {
+  private readonly menuService = inject(ShellMenuService);
+
   @Input() menuItems: MenuItem[] = [];
-  @Output() readonly itemSelected = new EventEmitter<MenuItem>();
 
-  @ViewChild('mobileNavRef') mobileNavRef?: ElementRef<HTMLElement>;
-  @ViewChild('mobileMenuTrigger') mobileMenuTrigger?: ElementRef<HTMLElement>;
+  readonly isDrawerVisible = signal(false);
+  readonly panelMenuPt = this.menuService.panelMenuPt;
+  drawerMenuItems: MenuItem[] = [];
 
-  readonly isMobileMenuOpen = signal(false);
-  readonly expandedMobileSections = signal<Set<string>>(new Set(['inventory', 'profile', 'sales']));
-  readonly expandedMobileSectionLabel = signal<string | null>(null);
-
-  isMobileSectionExpanded(key: string): boolean {
-    return this.expandedMobileSections().has(key);
-  }
-
-  onToggleMobileSection(key: string): void {
-    this.expandedMobileSections.update((sections) => {
-      const next = new Set(sections);
-      if (next.has(key)) {
-        next.delete(key);
-      } else {
-        next.add(key);
-      }
-
-      return next;
-    });
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['menuItems']) {
+      this.drawerMenuItems = this.wrapMenuItems(this.menuItems);
+    }
   }
 
   onToggleMobileMenu(): void {
-    this.isMobileMenuOpen.update((open) => !open);
-    if (!this.isMobileMenuOpen()) {
-      this.expandedMobileSectionLabel.set(null);
-    }
+    this.isDrawerVisible.update((open) => !open);
   }
 
-  onMobileNavItemClick(item: MenuItem): void {
-    if (item.disabled) {
-      return;
-    }
-
-    if (item.items?.length) {
-      const label = item.label ?? null;
-      this.expandedMobileSectionLabel.update((current) => (current === label ? null : label));
-      return;
-    }
-
-    this.itemSelected.emit(item);
-    this.closeMobileMenu();
+  onDrawerVisibleChange(visible: boolean): void {
+    this.isDrawerVisible.set(visible);
   }
 
-  closeMobileMenu(): void {
-    this.isMobileMenuOpen.set(false);
-    this.expandedMobileSectionLabel.set(null);
+  private wrapMenuItems(items: MenuItem[]): MenuItem[] {
+    return items.map((item) => {
+      const childItems = item.items?.length ? this.wrapMenuItems(item.items) : undefined;
+      const hasChildren = !!childItems?.length;
+
+      return {
+        ...item,
+        items: childItems,
+        command: hasChildren ? item.command : this.wrapLeafCommand(item.command),
+      };
+    });
   }
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    this.closeForEvent(event);
-  }
-
-  @HostListener('document:pointerdown', ['$event'])
-  onDocumentPointerDown(event: PointerEvent): void {
-    this.closeForEvent(event);
-  }
-
-  private closeForEvent(event: MouseEvent | PointerEvent): void {
-    const target = event.target as Node | null;
-    if (!target) {
-      return;
+  private wrapLeafCommand(original?: MenuItem['command']): MenuItem['command'] {
+    if (!original) {
+      return () => this.isDrawerVisible.set(false);
     }
 
-    if (!this.isMobileMenuOpen()) {
-      return;
-    }
-
-    const composedPath = event.composedPath?.() ?? [];
-    const isInNav = this.mobileNavRef?.nativeElement
-      ? this.isTargetInside(this.mobileNavRef.nativeElement, target, composedPath)
-      : false;
-    const isInTrigger = this.mobileMenuTrigger?.nativeElement
-      ? this.isTargetInside(this.mobileMenuTrigger.nativeElement, target, composedPath)
-      : false;
-
-    if (!isInNav && !isInTrigger) {
-      this.closeMobileMenu();
-    }
-  }
-
-  private isTargetInside(
-    root: HTMLElement,
-    target: Node,
-    composedPath: readonly EventTarget[],
-  ): boolean {
-    return root.contains(target) || composedPath.includes(root);
+    return (event: MenuItemCommandEvent) => {
+      original(event);
+      this.isDrawerVisible.set(false);
+    };
   }
 }
