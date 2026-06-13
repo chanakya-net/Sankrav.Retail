@@ -2286,6 +2286,10 @@ namespace Intelibill.Infrastructure.Migrations
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("payout_amount");
 
+                    b.Property<int?>("PayoutDestination")
+                        .HasColumnType("integer")
+                        .HasColumnName("payout_destination");
+
                     b.Property<DateTimeOffset>("ProcessedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("processed_at");
