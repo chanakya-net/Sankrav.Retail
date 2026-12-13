@@ -41,18 +41,24 @@ public sealed class SearchSellablesQueryHandlerTests
     private static Item MakeItem(Guid shopId, string barcode, string name) =>
         Item.Create(shopId, name, null, "kg", barcode, true, Guid.NewGuid());
 
-    private static InventoryBatch MakeBatchWithItem(Guid shopId, Item item, string batchNumber = "B-01")
+    private static InventoryBatch MakeBatchWithItem(
+        Guid shopId,
+        Item item,
+        string batchNumber = "B-01",
+        decimal cost = 80m,
+        decimal price = 100m,
+        bool taxIncluded = false)
     {
         var batch = InventoryBatch.Create(
             shopId,
             item.Id,
             batchNumber,
             5m,
-            80m,
+            cost,
             120m,
-            100m,
+            price,
             18m,
-            false,
+            taxIncluded,
             null,
             null,
             null,
@@ -71,6 +77,41 @@ public sealed class SearchSellablesQueryHandlerTests
 
     private static string CreateQrLikeBarcode() =>
         $"QR|01|{Guid.NewGuid():N}|TRACE|{Guid.NewGuid():N}|PAYLOAD|{new string('B', 24)}";
+
+    [Theory]
+    [InlineData(TaxRegime.Regular, true, 95, false)]
+    [InlineData(TaxRegime.Regular, true, 90, true)]
+    [InlineData(TaxRegime.Regular, false, 95, true)]
+    [InlineData(TaxRegime.Unregistered, true, 95, true)]
+    public async Task Search_OnlyAdvertisesBatchOffersWithinUnitCostCapacity(
+        TaxRegime regime,
+        bool taxIncluded,
+        int cost,
+        bool eligible)
+    {
+        var user = MakeUser();
+        var shop = MakeShop();
+        typeof(Shop).GetProperty(nameof(Shop.TaxRegime))!.SetValue(shop, regime);
+        var item = MakeItem(shop.Id, "BAR-02", "Milk");
+        var batch = MakeBatchWithItem(shop.Id, item, cost: cost, price: 118m, taxIncluded: taxIncluded);
+        _userRepository.GetByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
+        _shopRepository.GetByIdAsync(shop.Id, Arg.Any<CancellationToken>()).Returns(shop);
+        _shopRepository.GetMembershipAsync(user.Id, shop.Id, Arg.Any<CancellationToken>()).Returns(MakeMembership(shop.Id, user.Id));
+        _inventoryBatchRepository.GetAvailableByBarcodeAsync(shop.Id, item.Barcode, Arg.Any<CancellationToken>()).Returns([batch]);
+        _discountRules.GetActiveBatchPercentagesAsync(
+            shop.Id,
+            Arg.Any<Guid[]>(),
+            Arg.Any<DateTimeOffset>(),
+            Arg.Any<CancellationToken>()).Returns(new Dictionary<Guid, decimal> { [batch.Id] = 10m });
+
+        var result = await CreateHandler().HandleAsync(
+            new SearchSellablesQuery(user.Id, shop.Id, item.Barcode, true),
+            CancellationToken.None);
+
+        var sellable = Assert.Single(result.Value);
+        Assert.Equal(batch.Id, sellable.InventoryBatchId);
+        Assert.Equal(eligible ? 10m : null, sellable.ConfiguredBatchRulePercentage);
+    }
 
     [Fact]
     public async Task Handle_WhenOneLotHasAnOffer_AnnotatesOnlyThatLotWithOneScopedLookup()

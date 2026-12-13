@@ -9,6 +9,7 @@ import {
   roundDiv,
   toScaled,
 } from '../../services/offline-money.math';
+import { batchUnitDiscount } from '../../services/batch-unit-discount';
 import type { SalePreviewDto, SalePreviewLineDto, SellableDto } from '../../services/sale.models';
 
 export function batchOfferPercent(row: SellableDto): number {
@@ -26,10 +27,7 @@ export class BatchOfferPipe implements PipeTransform {
     const percent = batchOfferPercent(row);
     if (percent <= 0) return null;
 
-    const price = toScaled(row.salesPrice, MONEY_SCALE);
-    const tax = row.taxIncluded && !noGst ? toScaled(row.taxRatePercent, PERCENT_SCALE) : 0n;
-    const base = roundDiv(price * 10_000n, 10_000n + tax);
-    const discount = percentOf(base, toScaled(percent, PERCENT_SCALE));
+    const { price, tax, discount } = batchUnitDiscount(row, percent, noGst);
     const saving = discount + percentOf(discount, tax);
     return {
       percent,

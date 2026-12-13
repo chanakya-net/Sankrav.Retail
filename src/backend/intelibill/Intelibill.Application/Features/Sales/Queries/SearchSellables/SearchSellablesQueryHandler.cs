@@ -5,6 +5,8 @@ using Intelibill.Application.Common.Posting;
 using Intelibill.Domain.Interfaces;
 using ErrorOr;
 using Intelibill.Application.Common.Errors;
+using Intelibill.Application.Features.Sales.Services;
+using Intelibill.Application.Features.Sales.Services.Pricing;
 using Intelibill.Application.Features.Sales.DTOs;
 using Intelibill.Domain.Entities;
 using Intelibill.Domain.Enums;
@@ -118,9 +120,7 @@ public sealed class SearchSellablesQueryHandler(
                 batch.Item?.SupplyClass ?? GstSupplyClass.Taxable) with
             {
                 ItemId = batch.ItemId,
-                ConfiguredBatchRulePercentage = decision.Allowed && offers?.TryGetValue(batch.Id, out var percent) == true
-                    ? percent
-                    : null,
+                ConfiguredBatchRulePercentage = decision.Allowed ? EligibleBatchOffer(batch, shop, offers) : null,
                 QuarantinedQuantity = batch.QuarantinedQuantity,
                 AvailableQuantity = decision.AvailableQuantity,
                 Version = batch.Version,
@@ -131,6 +131,23 @@ public sealed class SearchSellablesQueryHandler(
         sellables.AddRange(services.Select(service => MapService(service, shop)));
 
         return sellables;
+    }
+
+    private static decimal? EligibleBatchOffer(
+        InventoryBatch batch,
+        Shop shop,
+        IReadOnlyDictionary<Guid, decimal>? offers)
+    {
+        if (offers is null || !offers.TryGetValue(batch.Id, out var percent))
+        {
+            return null;
+        }
+
+        var taxIncluded = batch.TaxIncluded && SalesGstPolicy.From(shop.TaxRegime) != SalesGstMode.NoGst;
+        var unitNet = SalePricingMath.RoundMoney(
+            SalePricingMath.ExtractPreTaxAmount(1m, batch.SalesPrice, batch.TaxRatePercent, taxIncluded));
+        var discount = SalePricingMath.CalculatePercentDiscount(percent, unitNet);
+        return unitNet - discount >= SaleEconomicsCalculator.RecordedCost(1m, batch.CostPrice) ? percent : null;
     }
 
     private static SellableDto MapService(Service service, Shop shop) =>

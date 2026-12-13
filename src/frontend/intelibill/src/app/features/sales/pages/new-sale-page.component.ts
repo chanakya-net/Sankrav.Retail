@@ -105,6 +105,7 @@ export class NewSalePageComponent implements OnInit, OnDestroy {
   get checkoutValidationMessage(): string {
     return (
       this.vm.paymentSplitError() ||
+      this.vm.previewError() ||
       (this.validationRequested() && (this.vm.customerForm.invalid || this.vm.paymentForm.invalid)
         ? 'sales.newSale.validationSummary'
         : '')
@@ -203,7 +204,8 @@ export class NewSalePageComponent implements OnInit, OnDestroy {
     const submitting = this.vm.isOfflineMode()
       ? this.vm.isOfflineSubmitting()
       : this.vm.isSubmitting();
-    const blocked = !!this.vm.saleLicenceMessage();
+    const blocked = !!this.vm.saleLicenceMessage() || this.vm.isPreviewLoading()
+      || !this.vm.checkoutPreview();
     return hasItems && !submitting && !blocked && !this.vm.showBatchPicker() && !this.vm.isSearchingBatches();
   }
 

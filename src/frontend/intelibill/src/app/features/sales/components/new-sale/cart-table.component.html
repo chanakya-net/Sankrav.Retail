@@ -67,6 +67,15 @@
                             }
                           </ib-tag>
                         }
+                        @if (!previewLine && item.itemDiscountType !== 0 && item.itemDiscountValue > 0) {
+                          <ib-tag tone="neutral">
+                            {{
+                              item.itemDiscountType === 1
+                                ? ('sales.newSale.discounts.instantPercent' | transloco: { value: item.itemDiscountValue })
+                                : ('sales.newSale.discounts.instantFlat' | transloco: { value: (item.itemDiscountValue | number: '1.0-2') })
+                            }}
+                          </ib-tag>
+                        }
                       </div>
                       <div class="cart-item-meta">
                         <span class="cart-batch-badge">
@@ -382,7 +391,7 @@
                   }
                 </td>
                 <td class="cart-line-total ib-table__num ib-num">
-                  {{ getServiceLineTotal(item) | localeMoney }}
+                  {{ (getPreviewLine(item.clientLineKey)?.lineTotalAmount ?? getServiceLineTotal(item)) | localeMoney }}
                 </td>
                 <td>
                   <button

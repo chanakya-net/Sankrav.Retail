@@ -118,6 +118,13 @@ describe('BatchPickerDialogComponent', () => {
     ).toEqual(['a', 'b', 'l', 'u']);
   });
 
+  it('keeps Milk ahead of a discounted Milk Chocolate on a broad search', () => {
+    const { component } = renderWithSelection(batch);
+    const chocolate = { ...batch, inventoryBatchId: 'choc', itemName: 'Milk Chocolate', configuredBatchRulePercentage: 20 };
+    component.batches = [chocolate, batch];
+    expect(component.orderedBatches).toEqual([batch, chocolate]);
+  });
+
   it('prioritises eligible offers and keeps earliest expiry first for equal offers', () => {
     const special = { ...batch, configuredBatchRulePercentage: 15 };
     const { component } = renderWithSelection(special);
