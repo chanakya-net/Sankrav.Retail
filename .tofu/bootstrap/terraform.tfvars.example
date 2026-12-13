@@ -9,6 +9,6 @@ location            = "centralindia"
 // Globally unique across all of Azure: 3-24 chars, lowercase alphanumeric.
 state_storage_account_name = "intellibillclosering1tf"
 
-// Defaults to chanakya-net/intelibill. Every federated subject is built from
-// this, so a fork or rename needs it changed or the credentials match nothing.
-// github_repository = "owner/name"
+// For a fork or rename, verify the exact case and immutable IDs using
+// gh api repos/{owner}/{repo}/actions/oidc/customization/sub --jq .sub_claim_prefix
+// github_subject_prefix = "repo:owner@123/name@456"
