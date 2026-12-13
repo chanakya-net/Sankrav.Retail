@@ -14,12 +14,14 @@
       role="group"
       [attr.aria-labelledby]="controlPrefix + '-method-label'"
     >
+      @let creditActive = canUseCredit && dueAmount > 0;
       @for (option of paymentMethods; track option.value) {
+        @let active = option.label === 'Credit' ? creditActive : selectedMethod === option.label;
         <button
           type="button"
           class="payment-mode-pill"
-          [class.payment-mode-pill--active]="selectedMethod === option.label"
-          [attr.aria-pressed]="selectedMethod === option.label"
+          [class.payment-mode-pill--active]="active"
+          [attr.aria-pressed]="active"
           [disabled]="isSubmitting"
           (click)="onMethodChange(option.label)"
         >

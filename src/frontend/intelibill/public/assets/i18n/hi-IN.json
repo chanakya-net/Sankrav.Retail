@@ -2293,8 +2293,11 @@
       "paymentMethods": {
         "card": "कार्ड",
         "cash": "नकद",
-        "credit": "श्रेय",
-        "upi": "UPI"
+        "credit": "उधार",
+        "upi": "UPI",
+        "cardCredit": "कार्ड + उधार",
+        "cashCredit": "नकद + उधार",
+        "upiCredit": "UPI + उधार"
       },
       "pendingCheckout": {
         "title": "चेकआउट पुष्टि की प्रतीक्षा में",
@@ -2559,7 +2562,7 @@
         "operating": "परिचालन लाभ",
         "margin": "सकल मार्जिन %",
         "markup": "मार्कअप %",
-        "basis": "दर्ज वस्तु लागत का उपयोग होता है। खरीद कर की वसूली और सेवा लागत सत्यापित नहीं हैं।",
+        "basis": "दर्ज वस्तु लागत का उपयोग होता है।",
         "unclassified": "पूरी अवधि के अवर्गीकृत खर्च: {{count}}, {{amount}}",
         "reviewExpenses": "खर्चों की समीक्षा करें",
         "returnWastage": "लौटाए माल की बर्बादी (लागत में पहले से शामिल)",
@@ -2568,16 +2571,14 @@
       "status": {
         "Complete": "पूरी अवधि का वर्गीकृत परिचालन लाभ",
         "FilteredActivity": "फ़िल्टर की गई गतिविधि: परिचालन लाभ उपलब्ध नहीं",
-        "UnclassifiedExpenses": "परिचालन लाभ के लिए शेष खर्च वर्गीकृत करें",
-        "ServiceCostsUnmodeled": "सेवा लागत दर्ज नहीं: परिचालन लाभ उपलब्ध नहीं"
+        "UnclassifiedExpenses": "परिचालन लाभ के लिए शेष खर्च वर्गीकृत करें"
       },
       "limitations": {
         "purchase-tax-recoverability-unmodeled": "खरीद कर की वसूली का मॉडल नहीं है।",
         "historical-cost-snapshots-preserved": "ऐतिहासिक लागत सुरक्षित रहती है।",
         "receipt-cost-corrections-not-revalued": "बाद के खरीद लागत सुधार बेचे माल की लागत नहीं बदलते।",
         "filtered-activity": "गतिविधि फ़िल्टर में दुकान के पूरे परिचालन आंकड़े नहीं हैं।",
-        "unclassified-expenses": "कुछ खर्च अभी अवर्गीकृत हैं।",
-        "service-costs-unmodeled": "सेवा लागत का मॉडल नहीं है।"
+        "unclassified-expenses": "कुछ खर्च अभी अवर्गीकृत हैं।"
       }
     },
     "returns": {

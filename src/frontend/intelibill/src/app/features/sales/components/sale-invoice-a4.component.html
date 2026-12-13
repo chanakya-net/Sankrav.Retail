@@ -424,7 +424,7 @@
         <div class="invoice__payment-row">
           <span class="invoice__payment-label">{{ 'sales.invoice.paymentMode' | transloco }}:</span>
           <span class="invoice__payment-value">{{
-            getPaymentMethodLabel(sale.paymentMethod)
+            sale | salePaymentKey | transloco
           }}</span>
         </div>
         <div class="invoice__payment-row">

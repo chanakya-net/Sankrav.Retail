@@ -2294,7 +2294,10 @@
         "card": "कार्ड",
         "cash": "रोख",
         "credit": "पत",
-        "upi": "UPI"
+        "upi": "UPI",
+        "cardCredit": "कार्ड + पत",
+        "cashCredit": "रोख + पत",
+        "upiCredit": "UPI + पत"
       },
       "pendingCheckout": {
         "title": "चेकआउट पुष्टीच्या प्रतीक्षेत",
@@ -2559,7 +2562,7 @@
         "operating": "परिचालन नफा",
         "margin": "एकूण मार्जिन %",
         "markup": "मार्कअप %",
-        "basis": "नोंदवलेली मालाची किंमत वापरली जाते. खरेदीकर वसुली व सेवा खर्च पडताळलेले नाहीत.",
+        "basis": "नोंदवलेली मालाची किंमत वापरली जाते.",
         "unclassified": "संपूर्ण कालावधीचे अवर्गीकृत खर्च: {{count}}, {{amount}}",
         "reviewExpenses": "खर्च तपासा",
         "returnWastage": "परत मालाची नासाडी (किंमतीत आधीच समाविष्ट)",
@@ -2568,16 +2571,14 @@
       "status": {
         "Complete": "संपूर्ण कालावधीचा वर्गीकृत परिचालन नफा",
         "FilteredActivity": "फिल्टर केलेली हालचाल: परिचालन नफा उपलब्ध नाही",
-        "UnclassifiedExpenses": "परिचालन नफ्यासाठी उर्वरित खर्च वर्गीकृत करा",
-        "ServiceCostsUnmodeled": "सेवा खर्च नोंदलेला नाही: परिचालन नफा उपलब्ध नाही"
+        "UnclassifiedExpenses": "परिचालन नफ्यासाठी उर्वरित खर्च वर्गीकृत करा"
       },
       "limitations": {
         "purchase-tax-recoverability-unmodeled": "खरेदीकर वसुलीचे मॉडेल नाही.",
         "historical-cost-snapshots-preserved": "जुन्या किंमतीच्या नोंदी जतन केल्या आहेत.",
         "receipt-cost-corrections-not-revalued": "नंतरची खरेदी खर्च दुरुस्ती विकलेल्या मालाची किंमत बदलत नाही.",
         "filtered-activity": "फिल्टरमध्ये दुकानभरचे परिचालन आकडे समाविष्ट नाहीत.",
-        "unclassified-expenses": "काही खर्च अवर्गीकृत आहेत.",
-        "service-costs-unmodeled": "सेवा खर्चाचे मॉडेल नाही."
+        "unclassified-expenses": "काही खर्च अवर्गीकृत आहेत."
       }
     },
     "returns": {

@@ -750,6 +750,7 @@ describe('SaleInvoiceA4Component', () => {
       expect(
         fixture.nativeElement.querySelector('.invoice__payment-status')?.textContent,
       ).toContain('Partially Paid');
+      expect(fixture.nativeElement.querySelector('.invoice__totals')?.textContent).toContain('Cash + Credit');
     });
 
     it('renders payment status as Paid when nothing is due', () => {

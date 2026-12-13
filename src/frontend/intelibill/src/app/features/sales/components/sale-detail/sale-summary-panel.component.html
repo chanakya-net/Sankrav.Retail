@@ -14,7 +14,7 @@
 
     <div class="sale-summary-kv">
       <span>{{ 'sales.invoice.paymentMode' | transloco }}</span>
-      <strong class="sale-summary-pill">{{ paymentMethodLabel() }}</strong>
+      <strong class="sale-summary-pill">{{ sale | salePaymentKey | transloco }}</strong>
     </div>
 
     <div class="sale-summary-kv">

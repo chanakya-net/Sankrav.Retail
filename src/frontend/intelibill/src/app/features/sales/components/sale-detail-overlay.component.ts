@@ -1,3 +1,4 @@
+import { SalePaymentKeyPipe } from './sale-payment-key.pipe';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -22,7 +23,6 @@ import { LucideBan, LucidePrinter, LucideUndo2 } from '@lucide/angular';
 import { AuthService } from '../../../core/auth/auth.service';
 import { PageSkeletonComponent } from '../../../shared/components/page-skeleton/page-skeleton.component';
 import {
-  getPaymentMethodLabel,
   type GstCreditNoteStatus,
   type SaleReturnDto,
 } from '../services/sale.models';
@@ -54,6 +54,7 @@ import { SaleVoidReturnDialogComponent } from './sale-detail/sale-void-return-di
     SaleSummaryPanelComponent,
     SaleVoidReturnDialogComponent,
     PageSkeletonComponent,
+    SalePaymentKeyPipe,
     TranslocoPipe,
   ],
   templateUrl: './sale-detail-overlay.component.html',
@@ -108,11 +109,6 @@ export class SaleDetailOverlayComponent {
   readonly returnableItems = computed(
     () => this.sale()?.items.filter((item) => item.returnableQuantity > 0) ?? [],
   );
-
-  readonly paymentMethodLabel = computed(() => {
-    this.activeLanguage();
-    return this.transloco.translate(this.paymentMethodLabelKey(this.sale()?.paymentMethod ?? 0));
-  });
 
   readonly customerName = computed(() => {
     this.activeLanguage();
@@ -218,12 +214,5 @@ export class SaleDetailOverlayComponent {
         ? 'sales.detail.returnFooterAvailable'
         : 'sales.detail.returnFooterUnavailable',
     );
-  }
-
-  private paymentMethodLabelKey(method: number): string {
-    const label = getPaymentMethodLabel(method).toLowerCase();
-    return ['cash', 'upi', 'card', 'credit'].includes(label)
-      ? `sales.newSale.paymentMethods.${label}`
-      : 'shops.unknown';
   }
 }

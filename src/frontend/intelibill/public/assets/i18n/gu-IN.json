@@ -2294,7 +2294,10 @@
         "card": "કાર્ડ",
         "cash": "રોકડ",
         "credit": "ક્રેડિટ",
-        "upi": "UPI"
+        "upi": "UPI",
+        "cardCredit": "કાર્ડ + ક્રેડિટ",
+        "cashCredit": "રોકડ + ક્રેડિટ",
+        "upiCredit": "UPI + ક્રેડિટ"
       },
       "pendingCheckout": {
         "title": "ચેકઆઉટ પુષ્ટિની રાહ જુએ છે",
@@ -2559,7 +2562,7 @@
         "operating": "સંચાલન નફો",
         "margin": "કુલ માર્જિન %",
         "markup": "માર્કઅપ %",
-        "basis": "નોંધાયેલ માલની કિંમત વપરાય છે. ખરીદી કરની વસૂલાત અને સેવા ખર્ચ ચકાસાયેલ નથી.",
+        "basis": "નોંધાયેલ માલની કિંમત વપરાય છે.",
         "unclassified": "આખા સમયગાળાના અવર્ગીકૃત ખર્ચ: {{count}}, {{amount}}",
         "reviewExpenses": "ખર્ચની સમીક્ષા કરો",
         "returnWastage": "પરત માલનો બગાડ (કિંમતમાં પહેલેથી સામેલ)",
@@ -2568,16 +2571,14 @@
       "status": {
         "Complete": "આખા સમયગાળાનો વર્ગીકૃત સંચાલન નફો",
         "FilteredActivity": "ફિલ્ટર કરેલી પ્રવૃત્તિ: સંચાલન નફો ઉપલબ્ધ નથી",
-        "UnclassifiedExpenses": "સંચાલન નફા માટે બાકીના ખર્ચ વર્ગીકૃત કરો",
-        "ServiceCostsUnmodeled": "સેવા ખર્ચનું મોડેલ નથી: સંચાલન નફો ઉપલબ્ધ નથી"
+        "UnclassifiedExpenses": "સંચાલન નફા માટે બાકીના ખર્ચ વર્ગીકૃત કરો"
       },
       "limitations": {
         "purchase-tax-recoverability-unmodeled": "ખરીદી કરની વસૂલાતનું મોડેલ નથી.",
         "historical-cost-snapshots-preserved": "ઐતિહાસિક કિંમતની નોંધો જાળવાય છે.",
         "receipt-cost-corrections-not-revalued": "પછીના ખરીદી ખર્ચ સુધારા વેચાયેલ માલની કિંમત બદલતા નથી.",
         "filtered-activity": "ફિલ્ટરમાં આખી દુકાનના સંચાલન આંકડા બાકાત છે.",
-        "unclassified-expenses": "કેટલાક ખર્ચ અવર્ગીકૃત છે.",
-        "service-costs-unmodeled": "સેવા ખર્ચનું મોડેલ નથી."
+        "unclassified-expenses": "કેટલાક ખર્ચ અવર્ગીકૃત છે."
       }
     },
     "returns": {
