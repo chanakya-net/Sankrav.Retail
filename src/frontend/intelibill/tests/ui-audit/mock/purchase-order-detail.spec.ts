@@ -169,13 +169,36 @@ test.describe('purchase-order-detail', () => {
         await quantity.fill('25');
         await quantity.press('Tab');
         await row.locator('.barcode-autocomplete input').fill('AUDIT-BARCODE-001');
+        await dialog.getByRole('button', { name: /Reference.*Notes/ }).click();
+        await dialog.locator('[formcontrolname="referenceNumber"]').fill('INV-13');
+        await dialog.locator('[formcontrolname="notes"]').fill('Check seal');
+        let resume!: () => void;
+        const hold = new Promise<void>(resolve => {
+          resume = resolve;
+        });
+        await page.route('**/api/expiry-policies**', async route => {
+          await hold;
+          await route.fallback();
+        });
         const received = page.waitForResponse(
           (response) =>
             response.request().method() === 'POST' &&
             response.url().endsWith('/purchase-orders/po-long-values/receipts'),
         );
         await review.click();
-        await dialog.getByRole('button', { name: 'Receive', exact: true }).click();
+        await expect(dialog.locator('.review p')).toHaveText(['Reference · INV-13', 'Notes · Check seal']);
+        const submit = dialog.getByRole('button', { name: 'Receive', exact: true });
+        const checking = page.waitForRequest('**/api/expiry-policies**');
+        await submit.click();
+        try {
+          await checking;
+          await expect(dialog.locator('.review')).toBeVisible();
+          await expect(dialog.locator('.receive-form')).toBeHidden();
+          await expect(submit).toHaveAttribute('aria-busy', 'true');
+          await expect(dialog.getByRole('button', { name: 'Edit', exact: true })).toBeDisabled();
+        } finally {
+          resume();
+        }
         await received;
 
         await expect(dialog).toHaveCount(0);

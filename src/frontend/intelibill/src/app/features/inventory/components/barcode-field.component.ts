@@ -29,8 +29,9 @@ export class InventoryBarcodeFieldComponent {
   readonly inputId = `ib-barcode-field-${++nextBarcodeFieldId}`;
 
   @Input({ required: true }) control!: FormControl<string>;
-  @Input() suggestions: string[] = [];
+  @Input() suggestions: readonly string[] = [];
   @Input() loadingProduct = false;
+  @Input() generationDisabled = false;
   @Input() barcodeGenerating = false;
   @Input() barcodeGenerateError = '';
   @Input() productLookupError: string | null = null;

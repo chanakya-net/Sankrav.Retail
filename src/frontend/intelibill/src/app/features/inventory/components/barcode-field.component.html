@@ -53,7 +53,7 @@
         variant="secondary"
         class="generate-barcode-button"
         [loading]="barcodeGenerating"
-        [disabled]="barcodeGenerating || control.disabled"
+        [disabled]="generationDisabled || barcodeGenerating || control.disabled"
         [attr.title]="'inventory.generateBarcode' | transloco"
         [attr.aria-label]="'inventory.generateBarcode' | transloco"
         (click)="generateRequested.emit()"
