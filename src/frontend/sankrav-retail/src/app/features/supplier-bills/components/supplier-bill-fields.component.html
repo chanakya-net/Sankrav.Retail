@@ -1,6 +1,9 @@
 <fieldset class="ib-form-grid border-0 p-0 m-0 min-w-0" [disabled]="disabled()">
   <label class="ib-field">
-    <span class="ib-label">{{ 'supplierBills.fields.supplier' | transloco }}</span>
+    <span class="ib-label">
+      {{ 'supplierBills.fields.supplier' | transloco }}
+      <span class="ib-required" aria-hidden="true"></span>
+    </span>
     <select class="ib-select" required [ngModel]="entry().supplierId" (ngModelChange)="changed.emit({ supplierId: $event })">
       <option value="">{{ 'supplierBills.entry.chooseSupplier' | transloco }}</option>
       @for (supplier of suppliers(); track supplier.supplierId) {
@@ -17,12 +20,24 @@
     </select>
   </label>
   <label class="ib-field">
-    <span class="ib-label">{{ 'supplierBills.fields.documentNumber' | transloco }}</span>
-    <input class="ib-input" required maxlength="40" [ngModel]="entry().supplierDocumentNumber"
-      (ngModelChange)="changed.emit({ supplierDocumentNumber: $event })" />
+    <span class="ib-label">
+      {{ 'supplierBills.fields.documentNumber' | transloco }}
+      <span class="ib-required" aria-hidden="true"></span>
+    </span>
+    <input
+      class="ib-input"
+      required
+      maxlength="40"
+      [placeholder]="'common.placeholders.reference' | transloco"
+      [ngModel]="entry().supplierDocumentNumber"
+      (ngModelChange)="changed.emit({ supplierDocumentNumber: $event })"
+    />
   </label>
   <label class="ib-field">
-    <span class="ib-label">{{ 'supplierBills.fields.documentDate' | transloco }}</span>
+    <span class="ib-label">
+      {{ 'supplierBills.fields.documentDate' | transloco }}
+      <span class="ib-required" aria-hidden="true"></span>
+    </span>
     <input class="ib-input" type="date" required [ngModel]="entry().supplierDocumentDate"
       (ngModelChange)="changed.emit({ supplierDocumentDate: $event })" />
   </label>
@@ -71,8 +86,13 @@
   @if (entry().reverseCharge) {
     <label class="ib-field">
       <span class="ib-label">{{ 'supplierBills.fields.selfInvoiceNumber' | transloco }}</span>
-      <input class="ib-input" maxlength="40" [ngModel]="entry().externalSelfInvoiceNumber"
-        (ngModelChange)="changed.emit({ externalSelfInvoiceNumber: $event })" />
+      <input
+        class="ib-input"
+        maxlength="40"
+        [placeholder]="'common.placeholders.reference' | transloco"
+        [ngModel]="entry().externalSelfInvoiceNumber"
+        (ngModelChange)="changed.emit({ externalSelfInvoiceNumber: $event })"
+      />
     </label>
     <label class="ib-field">
       <span class="ib-label">{{ 'supplierBills.fields.selfInvoiceDate' | transloco }}</span>
@@ -82,7 +102,13 @@
   }
   <label class="ib-field ib-form-grid__wide">
     <span class="ib-label">{{ 'supplierBills.fields.notes' | transloco }}</span>
-    <textarea class="ib-input" rows="2" maxlength="500" [ngModel]="entry().notes" (ngModelChange)="changed.emit({ notes: $event })">
-    </textarea>
+    <textarea
+      class="ib-input"
+      rows="2"
+      maxlength="500"
+      [placeholder]="'common.placeholders.notes' | transloco"
+      [ngModel]="entry().notes"
+      (ngModelChange)="changed.emit({ notes: $event })"
+    ></textarea>
   </label>
 </fieldset>

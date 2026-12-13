@@ -23,6 +23,7 @@ export interface PurchaseOrderLine {
   readonly remainingQuantity?: number;
   readonly unitCost: number;
   readonly lineTotal: number;
+  readonly defaultTaxRatePercent?: number | null;
 }
 
 export interface PurchaseOrderReceiptLine {

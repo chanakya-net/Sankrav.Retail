@@ -290,6 +290,10 @@ public class ReceivePurchaseOrderCommandHandlerTests
         await _receiptRepository.Received(1).AddAsync(
             Arg.Is<PurchaseOrderReceipt>(receipt => receipt.Lines.Count == 1),
             Arg.Any<CancellationToken>());
+        await _items.Received(1).GetByIdsAsync(
+            shop.Id,
+            Arg.Any<IReadOnlyList<Guid>>(),
+            Arg.Any<CancellationToken>());
         await _unitOfWork.Received(1).CommitTransactionAsync(Arg.Any<CancellationToken>());
     }
 

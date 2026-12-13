@@ -33,6 +33,7 @@
               [for]="'barcode-quantity-' + $index"
             >
               {{ 'inventory.barcodeLabels.table.quantity' | transloco }}
+              <span class="ib-required" aria-hidden="true"></span>
             </label>
             <div class="quantity-stepper">
               <button
@@ -53,6 +54,7 @@
                 class="ib-input ib-num quantity-stepper__input"
                 min="1"
                 step="1"
+                [placeholder]="'common.placeholders.quantity' | transloco"
                 [attr.aria-label]="
                   ('inventory.barcodeLabels.table.quantity' | transloco) + ': ' + line.itemName
                 "

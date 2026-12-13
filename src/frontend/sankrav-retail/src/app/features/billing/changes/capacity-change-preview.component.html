@@ -22,7 +22,9 @@
       </h3>
       <p class="billing-muted">{{ 'billing.changes.description' | transloco }}</p>
       <div class="ib-field">
-        <label [attr.for]="'capacity-change-plan-' + term().termId">{{ 'billing.changes.plan' | transloco }}</label>
+        <label [attr.for]="'capacity-change-plan-' + term().termId">
+          {{ 'billing.changes.plan' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+        </label>
         <select
           class="ib-select"
           [id]="'capacity-change-plan-' + term().termId"
@@ -38,13 +40,16 @@
         </select>
       </div>
       <div class="ib-field">
-        <label [attr.for]="'capacity-change-cap-' + term().termId">{{ 'billing.changes.capacity' | transloco }}</label>
+        <label [attr.for]="'capacity-change-cap-' + term().termId">
+          {{ 'billing.changes.capacity' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+        </label>
         <input
           class="ib-input ib-num"
           [id]="'capacity-change-cap-' + term().termId"
           name="capacity"
           type="number"
           data-testid="capacity-change-capacity"
+          [placeholder]="'common.placeholders.shopCount' | transloco"
           [min]="minimumCapacity(selectedPlan())"
           [readOnly]="!selectedPlan()?.extraShopsOffered"
           [ngModel]="capacity()"

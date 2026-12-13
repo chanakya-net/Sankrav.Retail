@@ -1,13 +1,17 @@
 <app-definition-access-notice />
 <form class="po-line-form" [formGroup]="form" (ngSubmit)="submitLine()">
   <div class="po-line-form__field po-line-form__item">
-    <label class="ib-label" for="po-line-item-input">{{ 'purchaseOrders.builder.item' | transloco }}</label>
+    <label class="ib-label" for="po-line-item-input">
+      {{ 'purchaseOrders.builder.item' | transloco }}
+      <span class="ib-required" aria-hidden="true"></span>
+    </label>
     <div class="po-line-form__combobox">
       <input
         id="po-line-item-input"
         type="text"
         class="ib-input"
         formControlName="description"
+        [placeholder]="'common.placeholders.productName' | transloco"
         role="combobox"
         autocomplete="off"
         aria-autocomplete="list"
@@ -45,7 +49,10 @@
   </div>
 
   <div class="po-line-form__field po-line-form__qty">
-    <label class="ib-label" for="po-line-qty-input">{{ 'purchaseOrders.builder.qty' | transloco }}</label>
+    <label class="ib-label" for="po-line-qty-input">
+      {{ 'purchaseOrders.builder.qty' | transloco }}
+      <span class="ib-required" aria-hidden="true"></span>
+    </label>
     <div class="po-line-form__qty-input">
       <button
         ibButton
@@ -64,6 +71,7 @@
         type="number"
         class="ib-input ib-num po-line-form__qty-field"
         formControlName="expectedQuantity"
+        [placeholder]="'common.placeholders.quantity' | transloco"
         min="1"
         step="1"
       />
@@ -82,11 +90,15 @@
   </div>
 
   <label class="po-line-form__field po-line-form__cost">
-    <span class="ib-label">{{ 'purchaseOrders.builder.unitCost' | transloco }}</span>
+    <span class="ib-label">
+      {{ 'purchaseOrders.builder.unitCost' | transloco }}
+      <span class="ib-required" aria-hidden="true"></span>
+    </span>
     <input
       type="number"
       class="ib-input ib-num"
       formControlName="unitCost"
+      [placeholder]="'common.placeholders.amount' | transloco"
       min="0"
       step="0.01"
     />

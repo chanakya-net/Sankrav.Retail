@@ -25,8 +25,17 @@
 
       <div class="product-form__details-grid">
         <div class="ib-field">
-          <label for="edit-product-name">{{ 'inventory.name' | transloco }}</label>
-          <input id="edit-product-name" type="text" class="ib-input" formControlName="name" />
+          <label for="edit-product-name">
+            {{ 'inventory.name' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
+          <input
+            id="edit-product-name"
+            type="text"
+            class="ib-input"
+            formControlName="name"
+            [placeholder]="'common.placeholders.productName' | transloco"
+          />
           @if (form.controls.name.invalid && form.controls.name.touched) {
             <small class="ib-field__error">{{ 'errors.items.nameRequired' | transloco }}</small>
           }
@@ -60,6 +69,7 @@
             class="ib-textarea product-form__description"
             rows="2"
             formControlName="description"
+            [placeholder]="'common.placeholders.description' | transloco"
           ></textarea>
         </div>
       </div>
@@ -83,8 +93,17 @@
 
       <div class="ib-form-grid product-form__tax-grid">
         <div class="ib-field">
-          <label for="edit-product-uom">{{ 'inventory.uom' | transloco }}</label>
-          <input id="edit-product-uom" type="text" class="ib-input" formControlName="uom" />
+          <label for="edit-product-uom">
+            {{ 'inventory.uom' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
+          <input
+            id="edit-product-uom"
+            type="text"
+            class="ib-input"
+            formControlName="uom"
+            [placeholder]="'common.placeholders.uom' | transloco"
+          />
           @if (form.controls.uom.invalid && form.controls.uom.touched) {
             <small class="ib-field__error">{{ 'errors.items.uomRequired' | transloco }}</small>
           }

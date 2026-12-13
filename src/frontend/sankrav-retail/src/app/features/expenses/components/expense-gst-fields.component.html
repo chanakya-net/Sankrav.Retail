@@ -23,9 +23,19 @@
       </label>
       @if (!draft.supplierId) {
         <label class="ib-field">
-          <span class="ib-label">{{ 'expenseGst.supplierName' | transloco }}</span>
-          <input class="ib-input" required maxlength="180" [ngModelOptions]="standalone" [ngModel]="draft.supplierName"
-            (ngModelChange)="update({ supplierName: $event })" />
+          <span class="ib-label">
+            {{ 'expenseGst.supplierName' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
+          <input
+            class="ib-input"
+            required
+            maxlength="180"
+            [placeholder]="'suppliers.placeholders.name' | transloco"
+            [ngModelOptions]="standalone"
+            [ngModel]="draft.supplierName"
+            (ngModelChange)="update({ supplierName: $event })"
+          />
         </label>
         <label class="ib-field">
           <span class="ib-label">{{ 'suppliers.gst.registrationType' | transloco }}</span>
@@ -39,8 +49,14 @@
         @if (draft.supplierRegistrationType === 'Regular' || draft.supplierRegistrationType === 'Composition') {
           <label class="ib-field">
             <span class="ib-label">{{ 'supplierBills.fields.supplierGstin' | transloco }}</span>
-            <input class="ib-input" maxlength="15" [ngModelOptions]="standalone" [ngModel]="draft.supplierGstin"
-              (ngModelChange)="update({ supplierGstin: $event })" />
+            <input
+              class="ib-input"
+              maxlength="15"
+              [placeholder]="'shops.placeholders.gst' | transloco"
+              [ngModelOptions]="standalone"
+              [ngModel]="draft.supplierGstin"
+              (ngModelChange)="update({ supplierGstin: $event })"
+            />
           </label>
         }
         <label class="ib-field">
@@ -55,19 +71,43 @@
         </label>
       }
       <label class="ib-field">
-        <span class="ib-label">{{ 'supplierBills.fields.documentNumber' | transloco }}</span>
-        <input class="ib-input" maxlength="40" required [ngModelOptions]="standalone" [ngModel]="draft.billNumber"
-          (ngModelChange)="update({ billNumber: $event })" />
+        <span class="ib-label">
+          {{ 'supplierBills.fields.documentNumber' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </span>
+        <input
+          class="ib-input"
+          maxlength="40"
+          required
+          [placeholder]="'common.placeholders.reference' | transloco"
+          [ngModelOptions]="standalone"
+          [ngModel]="draft.billNumber"
+          (ngModelChange)="update({ billNumber: $event })"
+        />
       </label>
       <label class="ib-field">
-        <span class="ib-label">{{ 'supplierBills.fields.documentDate' | transloco }}</span>
+        <span class="ib-label">
+          {{ 'supplierBills.fields.documentDate' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </span>
         <input class="ib-input" type="date" required [ngModelOptions]="standalone" [ngModel]="draft.billDate"
           (ngModelChange)="update({ billDate: $event })" />
       </label>
       <label class="ib-field">
-        <span class="ib-label">{{ 'supplierBills.fields.hsn' | transloco }}</span>
-        <input class="ib-input" required maxlength="8" inputmode="numeric" [ngModelOptions]="standalone" [ngModel]="draft.hsnSac"
-          (ngModelChange)="update({ hsnSac: $event })" />
+        <span class="ib-label">
+          {{ 'supplierBills.fields.hsn' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </span>
+        <input
+          class="ib-input"
+          required
+          maxlength="8"
+          inputmode="numeric"
+          [placeholder]="'common.placeholders.hsnSac' | transloco"
+          [ngModelOptions]="standalone"
+          [ngModel]="draft.hsnSac"
+          (ngModelChange)="update({ hsnSac: $event })"
+        />
       </label>
       <label class="ib-field">
         <span class="ib-label">{{ 'supplierBills.fields.placeOfSupply' | transloco }}</span>
@@ -89,24 +129,67 @@
         </select>
       </label>
       <label class="ib-field">
-        <span class="ib-label">{{ 'supplierBills.fields.taxableValue' | transloco }}</span>
-        <input class="ib-input ib-num" type="number" min="0" step="0.01" required [ngModelOptions]="standalone"
-          [ngModel]="draft.taxableValue" (ngModelChange)="update({ taxableValue: $event })" />
+        <span class="ib-label">
+          {{ 'supplierBills.fields.taxableValue' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </span>
+        <input
+          class="ib-input ib-num"
+          type="number"
+          min="0"
+          step="0.01"
+          required
+          [placeholder]="'common.placeholders.amount' | transloco"
+          [ngModelOptions]="standalone"
+          [ngModel]="draft.taxableValue"
+          (ngModelChange)="update({ taxableValue: $event })"
+        />
       </label>
       <label class="ib-field">
-        <span class="ib-label">{{ 'supplierBills.fields.purchaseRate' | transloco }}</span>
-        <input class="ib-input ib-num" type="number" min="0" step="0.01" required [readonly]="draft.supplyClass !== 'Taxable'"
-          [ngModelOptions]="standalone" [ngModel]="draft.ratePercent" (ngModelChange)="update({ ratePercent: $event })" />
+        <span class="ib-label">
+          {{ 'supplierBills.fields.purchaseRate' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </span>
+        <input
+          class="ib-input ib-num"
+          type="number"
+          min="0"
+          step="0.01"
+          required
+          [readonly]="draft.supplyClass !== 'Taxable'"
+          [placeholder]="'common.placeholders.taxRate' | transloco"
+          [ngModelOptions]="standalone"
+          [ngModel]="draft.ratePercent"
+          (ngModelChange)="update({ ratePercent: $event })"
+        />
       </label>
       <label class="ib-field">
         <span class="ib-label">{{ 'supplierBills.fields.cessRate' | transloco }}</span>
-        <input class="ib-input ib-num" type="number" min="0" step="0.01" [readonly]="draft.supplyClass !== 'Taxable'"
-          [ngModelOptions]="standalone" [ngModel]="draft.cessRatePercent" (ngModelChange)="update({ cessRatePercent: $event })" />
+        <input
+          class="ib-input ib-num"
+          type="number"
+          min="0"
+          step="0.01"
+          [readonly]="draft.supplyClass !== 'Taxable'"
+          [placeholder]="'common.placeholders.taxRate' | transloco"
+          [ngModelOptions]="standalone"
+          [ngModel]="draft.cessRatePercent"
+          (ngModelChange)="update({ cessRatePercent: $event })"
+        />
       </label>
       <label class="ib-field">
         <span class="ib-label">{{ 'supplierBills.fields.taxOverride' | transloco }}</span>
-        <input class="ib-input ib-num" type="number" min="0" step="0.01" [readonly]="draft.supplyClass !== 'Taxable'"
-          [ngModelOptions]="standalone" [ngModel]="draft.taxOverride" (ngModelChange)="update({ taxOverride: $event })" />
+        <input
+          class="ib-input ib-num"
+          type="number"
+          min="0"
+          step="0.01"
+          [readonly]="draft.supplyClass !== 'Taxable'"
+          [placeholder]="'common.placeholders.amount' | transloco"
+          [ngModelOptions]="standalone"
+          [ngModel]="draft.taxOverride"
+          (ngModelChange)="update({ taxOverride: $event })"
+        />
       </label>
       <label class="ib-field">
         <span class="ib-label">{{ 'supplierBills.fields.itcEligibility' | transloco }}</span>
@@ -134,8 +217,14 @@
       @if (draft.reverseCharge) {
         <label class="ib-field">
           <span class="ib-label">{{ 'supplierBills.fields.selfInvoiceNumber' | transloco }}</span>
-          <input class="ib-input" maxlength="40" [ngModelOptions]="standalone" [ngModel]="draft.externalSelfInvoiceNumber"
-            (ngModelChange)="update({ externalSelfInvoiceNumber: $event })" />
+          <input
+            class="ib-input"
+            maxlength="40"
+            [placeholder]="'common.placeholders.reference' | transloco"
+            [ngModelOptions]="standalone"
+            [ngModel]="draft.externalSelfInvoiceNumber"
+            (ngModelChange)="update({ externalSelfInvoiceNumber: $event })"
+          />
         </label>
         <label class="ib-field">
           <span class="ib-label">{{ 'supplierBills.fields.selfInvoiceDate' | transloco }}</span>

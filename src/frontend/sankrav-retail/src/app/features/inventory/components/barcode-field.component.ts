@@ -38,6 +38,7 @@ export class InventoryBarcodeFieldComponent {
   @Input() barcodeReplaceConfirmVisible = false;
   @Input() compact = false;
   @Input() showScanner = true;
+  @Input() placeholder = '';
   @Input() replaceConfirmKey = 'inventory.generateBarcodeReplaceConfirm';
 
   @Output() readonly filterRequested = new EventEmitter<BarcodeFilterEvent>();

@@ -169,6 +169,12 @@ test.describe('purchase-order-detail', () => {
         await quantity.fill('25');
         await quantity.press('Tab');
         await row.locator('.barcode-autocomplete input').fill('AUDIT-BARCODE-001');
+        const mrp = row.locator('input[formcontrolname="mrp"]');
+        if (!(await mrp.isVisible())) {
+          await row.locator('.expand').click();
+        }
+        await mrp.fill('120');
+        await row.locator('input[formcontrolname="salesPrice"]').fill('100');
         await dialog.getByRole('button', { name: /Reference.*Notes/ }).click();
         await dialog.locator('[formcontrolname="referenceNumber"]').fill('INV-13');
         await dialog.locator('[formcontrolname="notes"]').fill('Check seal');
@@ -210,6 +216,57 @@ test.describe('purchase-order-detail', () => {
           'REC-2026-003',
         ]);
         await expect(history.locator('.receipt-block').last()).toContainText('25');
+      },
+      LONG_PURCHASE_ORDER.purchaseOrderId,
+    );
+  });
+
+  test('warns and requires confirmation before receiving when MRP or sale price is missing', async ({ page }) => {
+    const scenario = createPurchaseOrdersScenario({
+      orders: [LONG_PURCHASE_ORDER],
+      withLongLines: true,
+      withReceiptHistory: true,
+    });
+    await withDetailPage(
+      page,
+      scenario,
+      async () => {
+        await page.getByRole('button', { name: /receive/i }).click();
+        const dialog = page.getByRole('dialog');
+        const row = dialog.getByTestId('receipt-row');
+        await row.locator('.barcode-autocomplete input').fill('AUDIT-BARCODE-001');
+        await row.locator('.expand').click();
+        await expect(row.locator('.lot-toggles .lot-toggle')).toHaveCount(2);
+
+        const review = dialog.getByRole('button', { name: 'Review receipt' });
+        await row.locator('input[formcontrolname="salesPrice"]').fill('50');
+        await expect(row.locator('.row-errors')).toContainText('Sale price/unit cannot exceed MRP/unit.');
+        await expect(review).toBeDisabled();
+        await row.locator('input[formcontrolname="salesPrice"]').fill('0');
+        await expect(row.locator('.row-errors')).toHaveCount(0);
+
+        await review.click();
+        await expect(dialog.getByTestId('missing-pricing-warning')).toContainText('sale price will show as 0');
+
+        const submit = dialog.getByRole('button', { name: 'Receive', exact: true });
+        await submit.click();
+        const confirmDialog = page.getByRole('alertdialog');
+        await expect(confirmDialog).toContainText('sale price will show as 0');
+        await confirmDialog.getByRole('button', { name: 'Edit prices', exact: true }).click();
+        await expect(confirmDialog).toHaveCount(0);
+        await expect(dialog.locator('.receive-form')).toBeVisible();
+        await expect(row.locator('input[formcontrolname="mrp"]')).toBeFocused();
+
+        await review.click();
+        await submit.click();
+        const received = page.waitForResponse(
+          (response) =>
+            response.request().method() === 'POST' &&
+            response.url().endsWith('/purchase-orders/po-long-values/receipts'),
+        );
+        await confirmDialog.getByRole('button', { name: 'Proceed anyway', exact: true }).click();
+        await received;
+        await expect(dialog).toHaveCount(0);
       },
       LONG_PURCHASE_ORDER.purchaseOrderId,
     );

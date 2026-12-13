@@ -103,12 +103,16 @@
         </div>
 
         <div class="ib-field">
-          <label for="cancellation-reason">{{ 'sales.cancellation.reason' | transloco }}</label>
+          <label for="cancellation-reason">
+            {{ 'sales.cancellation.reason' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <textarea
             id="cancellation-reason"
             class="ib-textarea"
             rows="3"
             maxlength="255"
+            [placeholder]="'common.placeholders.reason' | transloco"
             [(ngModel)]="reason"
             (ngModelChange)="save()"
             [disabled]="busy() || !p.eligible || !p.postingEnabled"

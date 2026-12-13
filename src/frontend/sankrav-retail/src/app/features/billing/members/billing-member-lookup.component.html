@@ -11,9 +11,20 @@
       </select>
     </div>
     <div class="ib-field">
-      <label for="member-recipient">{{ 'billing.invitations.' + kind() | transloco }}</label>
-      <input class="ib-input" id="member-recipient" [type]="kind() === 'email' ? 'email' : 'tel'" #recipient
-        maxlength="254" autocomplete="off" [disabled]="disabled() || state() === 'searching'" required />
+      <label for="member-recipient">
+        {{ 'billing.invitations.' + kind() | transloco }} <span class="ib-required" aria-hidden="true"></span>
+      </label>
+      <input
+        class="ib-input"
+        id="member-recipient"
+        [type]="kind() === 'email' ? 'email' : 'tel'"
+        #recipient
+        maxlength="254"
+        autocomplete="off"
+        [placeholder]="(kind() === 'email' ? 'common.placeholders.email' : 'shops.placeholders.mobileNumber') | transloco"
+        [disabled]="disabled() || state() === 'searching'"
+        required
+      />
     </div>
     <button ibButton variant="secondary" size="sm" type="submit" [disabled]="disabled() || state() === 'searching'">
       {{ 'billing.labels.findMember' | transloco }}

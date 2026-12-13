@@ -17,8 +17,8 @@ internal static class PurchaseOrderAccessTestDoubles
     public static StockIntakeAccess TradingAccess(IUserRepository users) =>
         new(ShopRoles(users), ValidSessions(), Fence());
 
-    public static PurchaseOrderTrading Trading(IUserRepository users, IUnitOfWork transaction) =>
-        new(TradingAccess(users), transaction);
+    public static PurchaseOrderTrading Trading(IUserRepository users, IUnitOfWork transaction, IItemRepository? items = null) =>
+        new(TradingAccess(users), transaction, items ?? Substitute.For<IItemRepository>());
 
     public static PurchaseOrderHistory History(IUserRepository users) =>
         new(Substitute.For<IUnitOfWork>(), ShopRoles(users), ValidSessions(), Fence());

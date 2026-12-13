@@ -17,6 +17,7 @@ public sealed record GetPurchaseOrderDetailQuery(
 public sealed class GetPurchaseOrderDetailQueryHandler(
     PurchaseOrderHistory history,
     IPurchaseOrderRepository purchaseOrderRepository,
+    IItemRepository itemRepository,
     ISupplierReturnRepository? supplierReturns = null,
     IPurchaseReceiptReversalRepository? receiptReversals = null)
 {
@@ -37,7 +38,12 @@ public sealed class GetPurchaseOrderDetailQueryHandler(
             return Errors.PurchaseOrder.NotFound;
         }
 
-        var dto = PurchaseOrderDtoMapper.ToDetail(po);
+        var itemsById = await PurchaseOrderDtoMapper.LoadLineItemsAsync(
+            itemRepository,
+            query.ActiveShopId,
+            po,
+            cancellationToken);
+        var dto = PurchaseOrderDtoMapper.ToDetail(po, itemsById);
         if (supplierReturns is null || receiptReversals is null)
         {
             return dto;

@@ -13,14 +13,33 @@
   </div>
   <div class="bill-line__fields">
     <label class="ib-field bill-line__description">
-      <span class="ib-label">{{ 'supplierBills.fields.description' | transloco }}</span>
-      <input class="ib-input" required maxlength="200" [ngModel]="line().description"
-        (ngModelChange)="changed.emit({ description: $event })" />
+      <span class="ib-label">
+        {{ 'supplierBills.fields.description' | transloco }}
+        <span class="ib-required" aria-hidden="true"></span>
+      </span>
+      <input
+        class="ib-input"
+        required
+        maxlength="200"
+        [placeholder]="'common.placeholders.description' | transloco"
+        [ngModel]="line().description"
+        (ngModelChange)="changed.emit({ description: $event })"
+      />
     </label>
     <label class="ib-field">
-      <span class="ib-label">{{ 'supplierBills.fields.hsn' | transloco }}</span>
-      <input class="ib-input" required maxlength="8" inputmode="numeric" [ngModel]="line().hsnSac"
-        (ngModelChange)="changed.emit({ hsnSac: $event })" />
+      <span class="ib-label">
+        {{ 'supplierBills.fields.hsn' | transloco }}
+        <span class="ib-required" aria-hidden="true"></span>
+      </span>
+      <input
+        class="ib-input"
+        required
+        maxlength="8"
+        inputmode="numeric"
+        [placeholder]="'common.placeholders.hsnSac' | transloco"
+        [ngModel]="line().hsnSac"
+        (ngModelChange)="changed.emit({ hsnSac: $event })"
+      />
     </label>
     <label class="ib-field">
       <span class="ib-label">{{ 'supplierBills.fields.uqc' | transloco }}</span>
@@ -31,9 +50,20 @@
       </select>
     </label>
     <label class="ib-field">
-      <span class="ib-label">{{ 'supplierBills.fields.quantity' | transloco }}</span>
-      <input class="ib-input ib-num" type="number" required min="0.001" step="0.001" [ngModel]="line().quantity"
-        (ngModelChange)="changed.emit({ quantity: $event })" />
+      <span class="ib-label">
+        {{ 'supplierBills.fields.quantity' | transloco }}
+        <span class="ib-required" aria-hidden="true"></span>
+      </span>
+      <input
+        class="ib-input ib-num"
+        type="number"
+        required
+        min="0.001"
+        step="0.001"
+        [placeholder]="'common.placeholders.quantity' | transloco"
+        [ngModel]="line().quantity"
+        (ngModelChange)="changed.emit({ quantity: $event })"
+      />
     </label>
     <label class="ib-field">
       <span class="ib-label">{{ 'supplierBills.fields.supplyClass' | transloco }}</span>
@@ -44,24 +74,63 @@
       </select>
     </label>
     <label class="ib-field">
-      <span class="ib-label">{{ 'supplierBills.fields.taxableValue' | transloco }}</span>
-      <input class="ib-input ib-num" type="number" required min="0" step="0.01" [ngModel]="line().taxableValue"
-        (ngModelChange)="changed.emit({ taxableValue: $event })" />
+      <span class="ib-label">
+        {{ 'supplierBills.fields.taxableValue' | transloco }}
+        <span class="ib-required" aria-hidden="true"></span>
+      </span>
+      <input
+        class="ib-input ib-num"
+        type="number"
+        required
+        min="0"
+        step="0.01"
+        [placeholder]="'common.placeholders.amount' | transloco"
+        [ngModel]="line().taxableValue"
+        (ngModelChange)="changed.emit({ taxableValue: $event })"
+      />
     </label>
     <label class="ib-field">
-      <span class="ib-label">{{ 'supplierBills.fields.purchaseRate' | transloco }}</span>
-      <input class="ib-input ib-num" type="number" required min="0" step="0.01" [readonly]="!taxable()"
-        [ngModel]="line().ratePercent" (ngModelChange)="changed.emit({ ratePercent: $event })" />
+      <span class="ib-label">
+        {{ 'supplierBills.fields.purchaseRate' | transloco }}
+        <span class="ib-required" aria-hidden="true"></span>
+      </span>
+      <input
+        class="ib-input ib-num"
+        type="number"
+        required
+        min="0"
+        step="0.01"
+        [readonly]="!taxable()"
+        [placeholder]="'common.placeholders.taxRate' | transloco"
+        [ngModel]="line().ratePercent"
+        (ngModelChange)="changed.emit({ ratePercent: $event })"
+      />
     </label>
     <label class="ib-field">
       <span class="ib-label">{{ 'supplierBills.fields.cessRate' | transloco }}</span>
-      <input class="ib-input ib-num" type="number" min="0" step="0.01" [readonly]="!taxable()"
-        [ngModel]="line().cessRatePercent" (ngModelChange)="changed.emit({ cessRatePercent: $event })" />
+      <input
+        class="ib-input ib-num"
+        type="number"
+        min="0"
+        step="0.01"
+        [readonly]="!taxable()"
+        [placeholder]="'common.placeholders.taxRate' | transloco"
+        [ngModel]="line().cessRatePercent"
+        (ngModelChange)="changed.emit({ cessRatePercent: $event })"
+      />
     </label>
     <label class="ib-field">
       <span class="ib-label">{{ 'supplierBills.fields.taxOverride' | transloco }}</span>
-      <input class="ib-input ib-num" type="number" min="0" step="0.01" [readonly]="!taxable()"
-        [ngModel]="line().taxOverride" (ngModelChange)="changed.emit({ taxOverride: $event })" />
+      <input
+        class="ib-input ib-num"
+        type="number"
+        min="0"
+        step="0.01"
+        [readonly]="!taxable()"
+        [placeholder]="'common.placeholders.amount' | transloco"
+        [ngModel]="line().taxOverride"
+        (ngModelChange)="changed.emit({ taxOverride: $event })"
+      />
     </label>
     <label class="ib-field">
       <span class="ib-label">{{ 'supplierBills.fields.itcEligibility' | transloco }}</span>

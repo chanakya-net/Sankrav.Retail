@@ -1,6 +1,9 @@
 <form class="payment-form" [formGroup]="form" (ngSubmit)="onSubmit()">
   <label class="ib-field">
-    <span class="ib-label">{{ 'suppliers.paymentAmount' | transloco }}</span>
+    <span class="ib-label">
+      {{ 'suppliers.paymentAmount' | transloco }}
+      <span class="ib-required" aria-hidden="true"></span>
+    </span>
     <div class="ib-currency-field relative flex items-center">
       <span
         class="ib-currency-prefix absolute left-3 font-semibold text-[var(--ib-muted)] pointer-events-none"
@@ -14,6 +17,7 @@
         min="0"
         class="ib-input ib-num pl-7"
         formControlName="amount"
+        [placeholder]="'common.placeholders.amount' | transloco"
         [attr.aria-label]="'suppliers.paymentAmount' | transloco"
         [attr.aria-describedby]="settlementLimit() !== null ? 'supplier-payment-limit' : null"
       />
@@ -21,7 +25,10 @@
   </label>
 
   <label class="ib-field">
-    <span class="ib-label">{{ 'suppliers.paymentDate' | transloco }}</span>
+    <span class="ib-label">
+      {{ 'suppliers.paymentDate' | transloco }}
+      <span class="ib-required" aria-hidden="true"></span>
+    </span>
     <input
       type="date"
       class="ib-input ib-num"
@@ -65,9 +72,18 @@
       @for (target of targets(); track target.id) {
         <label class="ib-field">
           <span>{{ target.label }} · {{ target.open | localeMoney }}</span>
-          <input #allocation class="ib-input" type="number" min="0" step="0.01" [max]="target.open"
+          <input
+            #allocation
+            class="ib-input"
+            type="number"
+            min="0"
+            step="0.01"
+            [max]="target.open"
+            [placeholder]="'common.placeholders.amount' | transloco"
             [value]="allocationInputValues()[target.id]"
-            [disabled]="submitting() || tillLocked()" (input)="setAllocation(target.id, allocation.value)" />
+            [disabled]="submitting() || tillLocked()"
+            (input)="setAllocation(target.id, allocation.value)"
+          />
         </label>
       }
       @if (!allocationsValid()) {
@@ -77,7 +93,12 @@
   }
   <label class="ib-field payment-field--wide">
     <span class="ib-label">{{ 'suppliers.paymentNotes' | transloco }}</span>
-    <input type="text" class="ib-input" formControlName="notes" />
+    <input
+      type="text"
+      class="ib-input"
+      formControlName="notes"
+      [placeholder]="'common.placeholders.notes' | transloco"
+    />
   </label>
 
   @if (serverError(); as errorKey) {

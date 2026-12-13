@@ -120,7 +120,9 @@
 
       <div class="billing-form-stack">
         <div class="ib-field">
-          <label for="refund-amount-input">{{ 'billing.refunds.amountLabel' | transloco }}</label>
+          <label for="refund-amount-input">
+            {{ 'billing.refunds.amountLabel' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <input
             class="ib-input ib-num"
             id="refund-amount-input"
@@ -128,6 +130,7 @@
             type="text"
             inputmode="decimal"
             data-testid="refund-request-amount"
+            [placeholder]="'common.placeholders.amount' | transloco"
             [ngModel]="amountInput()"
             (ngModelChange)="amountInput.set($event)"
             [disabled]="formLocked()"
@@ -136,13 +139,16 @@
         </div>
 
         <div class="ib-field">
-          <label for="refund-reason-input">{{ 'billing.refunds.reasonLabel' | transloco }}</label>
+          <label for="refund-reason-input">
+            {{ 'billing.refunds.reasonLabel' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <textarea
             class="ib-textarea"
             id="refund-reason-input"
             name="reason"
             rows="3"
             data-testid="refund-request-reason"
+            [placeholder]="'common.placeholders.reason' | transloco"
             [attr.maxlength]="maxReasonLength"
             [ngModel]="reasonInput()"
             (ngModelChange)="reasonInput.set($event)"

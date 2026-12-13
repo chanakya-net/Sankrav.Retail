@@ -59,8 +59,15 @@
             </div>
             <div class="ib-field">
               <label [attr.for]="'invite-name-' + invitation.invitationId">{{ 'billing.labels.memberName' | transloco }}</label>
-              <input class="ib-input" [id]="'invite-name-' + invitation.invitationId" #name maxlength="80" autocomplete="off"
-                [disabled]="loading() || accepting() !== null" />
+              <input
+                class="ib-input"
+                [id]="'invite-name-' + invitation.invitationId"
+                #name
+                maxlength="80"
+                autocomplete="off"
+                [placeholder]="'common.placeholders.fullName' | transloco"
+                [disabled]="loading() || accepting() !== null"
+              />
             </div>
             <button
               ibButton

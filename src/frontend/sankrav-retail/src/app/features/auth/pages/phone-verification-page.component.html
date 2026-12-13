@@ -67,7 +67,9 @@
             @if (!sentReceipt) {
               <form [formGroup]="phoneForm" (ngSubmit)="requestCode()" class="phone-form">
                 <div class="ib-auth-field">
-                  <label for="phoneNumber">{{ 'identity.phoneNumberLabel' | transloco }}</label>
+                  <label for="phoneNumber">
+                    {{ 'identity.phoneNumberLabel' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+                  </label>
                   <input
                     id="phoneNumber"
                     type="tel"
@@ -98,7 +100,9 @@
                 </p>
 
                 <div class="ib-auth-field">
-                  <label for="code">{{ 'identity.phoneCodeLabel' | transloco }}</label>
+                  <label for="code">
+                    {{ 'identity.phoneCodeLabel' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+                  </label>
                   <input
                     id="code"
                     type="text"
@@ -106,18 +110,35 @@
                     inputmode="numeric"
                     autocomplete="one-time-code"
                     formControlName="code"
+                    [placeholder]="'common.placeholders.verificationCode' | transloco"
                   />
                 </div>
 
                 @if (mode() === 'enrollment') {
                   <div class="phone-names">
                     <div class="ib-auth-field">
-                      <label for="firstName">{{ 'common.firstName' | transloco }}</label>
-                      <input id="firstName" type="text" class="ib-input" formControlName="firstName" />
+                      <label for="firstName">
+                        {{ 'common.firstName' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+                      </label>
+                      <input
+                        id="firstName"
+                        type="text"
+                        class="ib-input"
+                        formControlName="firstName"
+                        [placeholder]="'common.placeholders.firstName' | transloco"
+                      />
                     </div>
                     <div class="ib-auth-field">
-                      <label for="lastName">{{ 'common.lastName' | transloco }}</label>
-                      <input id="lastName" type="text" class="ib-input" formControlName="lastName" />
+                      <label for="lastName">
+                        {{ 'common.lastName' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+                      </label>
+                      <input
+                        id="lastName"
+                        type="text"
+                        class="ib-input"
+                        formControlName="lastName"
+                        [placeholder]="'common.placeholders.lastName' | transloco"
+                      />
                     </div>
                   </div>
                 }
