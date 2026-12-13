@@ -8,6 +8,8 @@ import type {
 } from '../../../core/storage/offline-sales-snapshot-indexeddb.service';
 import type { CartItem } from './sale-cart-state.service';
 import type { AvailableBatchDto } from '../../inventory/services/inventory.models';
+import { recordedCostPaise } from './offline-sale-economics';
+import { batchUnitDiscount } from './batch-unit-discount';
 import { isRuleActive } from './offline-sale-pricing-calculator';
 import { OfflineSalePreviewError } from './offline-sale-state.models';
 
@@ -31,7 +33,11 @@ function offlineSellability(
     : decision;
 }
 
-export function activeBatchOffers(rules: readonly OfflineDiscountRuleSnapshot[], now: number): Map<string, number> {
+export function activeBatchOffers(
+  rules: readonly OfflineDiscountRuleSnapshot[],
+  now: number,
+  noGst: boolean,
+): (batch: OfflineSellableBatchSnapshot) => number | undefined {
   const offers = new Map<string, number>();
   const soldAt = new Date(now).toISOString();
   for (const rule of rules) {
@@ -40,7 +46,13 @@ export function activeBatchOffers(rules: readonly OfflineDiscountRuleSnapshot[],
       offers.set(id, Math.max(offers.get(id) ?? 0, rule.percentage));
     }
   }
-  return offers;
+  // Check only the winning rule. Checkout will not fall back to a smaller percentage.
+  return batch => {
+    const percent = offers.get(batch.batchId);
+    if (!percent) return undefined;
+    const { base, discount } = batchUnitDiscount(batch, percent, noGst);
+    return base - discount >= recordedCostPaise(1, batch.costPrice) ? percent : undefined;
+  };
 }
 
 function serviceRows(services: readonly OfflineSellableServiceSnapshot[]): AvailableBatchDto[] {
@@ -68,7 +80,7 @@ export function matchingOfflineSellables(
   q: string,
   catalogVersion: number,
   businessDate: string,
-  offers: ReadonlyMap<string, number>,
+  offerFor: (batch: OfflineSellableBatchSnapshot) => number | undefined,
 ): AvailableBatchDto[] {
   const matchedBatches = catalog.filter(
     (b) => b.itemName.toLowerCase().includes(q) || b.barcode.toLowerCase().startsWith(q),
@@ -99,7 +111,7 @@ export function matchingOfflineSellables(
       const sellability = offlineSellability(decision, b.expiryEvidenceExpiresAt);
       return {
         sellability,
-        configuredBatchRulePercentage: sellability.allowed ? offers.get(b.batchId) : undefined,
+        configuredBatchRulePercentage: sellability.allowed ? offerFor(b) : undefined,
         availableQuantity: sellability.availableQuantity,
         quarantinedQuantity: b.quarantinedQuantity,
         version: b.batchVersion,

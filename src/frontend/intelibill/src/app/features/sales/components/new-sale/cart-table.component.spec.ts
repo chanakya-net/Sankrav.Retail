@@ -179,6 +179,19 @@ describe('CartTableComponent', () => {
     });
   }
 
+  it.each([[1, 'instantPercent'], [2, 'instantFlat']] as const)(
+    'shows a manual %s discount outside the editor without a successful preview',
+    (itemDiscountType, label) => {
+      TestBed.configureTestingModule({ imports: [CartTableComponent, cartTranslations()] });
+      const fixture = TestBed.createComponent(CartTableComponent);
+      fixture.componentRef.setInput('cartItems', [{ ...item, itemDiscountType, itemDiscountValue: 5 }]);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.cart-item-name ib-tag')?.textContent).toContain(label);
+      expect(fixture.nativeElement.querySelector('.advanced-line-edit-row').hidden).toBe(true);
+      expect(fixture.nativeElement.querySelector('.cart-line-total s')).toBeNull();
+    },
+  );
+
   it('renders empty cart state when no rows are present', () => {
     TestBed.configureTestingModule({
       imports: [

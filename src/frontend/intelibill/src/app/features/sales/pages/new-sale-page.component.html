@@ -42,6 +42,9 @@
     <p class="error" role="alert">{{ 'sales.newSale.draftSaveFailed' | transloco }}</p>
   }
 
+  @let displayed = vm.displayPreview();
+  @let updating = vm.isPreviewLoading();
+  @let displayedTotal = displayed?.totalAmount ?? vm.totalAmount();
   @let licenceMessage = vm.saleLicenceMessage();
   @if (licenceMessage) {
     <div class="ib-error-banner">
@@ -217,11 +220,14 @@
               vm.cart().length + vm.serviceCart().length
             }})
           </h2>
-          @if (vm.checkoutPreview() | saleSavings; as savings) {
+          @if (displayed | saleSavings; as savings) {
             <ib-tag class="cart-savings" tone="primary" role="status">
               <svg lucideCircleCheck [size]="14" aria-hidden="true" />
               {{ 'sales.newSale.discounts.saved' | transloco: { amount: (savings | localeMoney) } }}
             </ib-tag>
+          }
+          @if (updating) {
+            <span role="status">{{ 'sales.newSale.updatingPrices' | transloco }}</span>
           }
 
           <button
@@ -267,7 +273,7 @@
           [getCartItemTaxError]="vm.getCartItemTaxErrorFn"
           [getCartItemDiscountError]="vm.getCartItemDiscountErrorFn"
           [instantDiscountTypeOptions]="vm.instantDiscountTypeOptions"
-          [totalAmount]="vm.totalAmount()"
+          [totalAmount]="displayedTotal"
           (quantityChanged)="onCartTableQuantityChanged($event)"
           (itemRemoved)="onCartTableItemRemoved($event)"
           (serviceUnitPriceChanged)="onCartTableServiceUnitPriceChanged($event)"
@@ -312,7 +318,7 @@
           [paidAmount]="vm.paidAmountValue()"
           [dueAmount]="vm.dueAmountValue()"
           [isOfflineMode]="vm.isOfflineMode()"
-          [totalAmount]="vm.totalAmount()"
+          [totalAmount]="displayedTotal"
           [canUseCredit]="vm.canUseCredit()"
           [showDueAmount]="vm.canUseCredit()"
           [dueAmountDisabled]="!vm.canUseCredit()"
@@ -398,12 +404,12 @@
 
         <app-cart-checkout-summary
           [noGstOnline]="vm.noGstSale()"
-          [preview]="vm.checkoutPreview()"
-          [loading]="vm.isPreviewLoading()"
-          [totalAmount]="vm.totalAmount()"
+          [preview]="displayed"
+          [loading]="updating"
+          [totalAmount]="displayedTotal"
           [subtotalAmount]="vm.subtotalAmount()"
-          [totalTaxAmount]="vm.totalTaxAmount()"
-          [totalDiscountAmount]="vm.totalDiscountAmount()"
+          [totalTaxAmount]="displayed?.totalTaxAmount ?? vm.totalTaxAmount()"
+          [totalDiscountAmount]="displayed?.totalDiscountAmount ?? 0"
           [saleDiscountType]="vm.saleDiscountType()"
           [saleDiscountValue]="vm.saleDiscountValue()"
           [isSaleDiscountEligible]="vm.isSaleDiscountEligible()"
@@ -413,7 +419,7 @@
           [balanceDue]="vm.dueAmountValue()"
           [paymentSplitError]="vm.paymentSplitError()"
           [isSubmitting]="vm.isOfflineMode() ? vm.isOfflineSubmitting() : vm.isSubmitting()"
-          [tradingBlocked]="!!licenceMessage || vm.isSearchingBatches()"
+          [tradingBlocked]="!!licenceMessage || vm.isSearchingBatches() || !vm.checkoutPreview()"
           [cartLength]="vm.cart().length + vm.serviceCart().length"
           [customerForm]="vm.customerForm"
           [paymentForm]="vm.paymentForm"

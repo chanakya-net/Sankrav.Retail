@@ -238,6 +238,7 @@ export abstract class NewSalePageStateService {
   }
 
   readonly checkoutPreview = this.salePreview.checkoutPreview;
+  readonly displayPreview = this.salePreview.displayPreview;
   readonly isPreviewLoading = this.salePreview.isPreviewLoading;
   readonly previewError = this.salePreview.previewError;
 
@@ -454,15 +455,20 @@ export abstract class NewSalePageStateService {
     this.noGstSale()
       ? (this.getPreviewLine(item.clientLineKey)?.lineTotalAmount ?? item.unitPrice * item.quantity)
       : this.cartState.getServiceLineTotal(item);
-  readonly getPreviewLineFn = (itemId: string) => this.getPreviewLine(itemId);
+  readonly getPreviewLineFn = (key: string) =>
+    this.displayPreview()?.lines.find(line => line.clientLineKey === key) ?? null;
   readonly getCartItemHsnErrorFn = (itemId: string) => this.getCartItemHsnError(itemId);
   readonly getCartItemTaxErrorFn = (itemId: string) => this.getCartItemTaxError(itemId);
   readonly getCartItemDiscountErrorFn = (itemId: string) => this.getCartItemDiscountError(itemId);
 
   readonly isOfflineMode = computed(() => !this.networkStatus.canReachApi());
-  readonly noGstSale = computed(() => this.isOfflineMode()
-    ? this.checkoutPreview()?.offlineGstMode === 'NoGst'
-    : this.gstContext.salesGstMode() === 'NoGst' && !(this.checkoutPreview()?.totalTaxAmount));
+  readonly noGstSale = computed(() => {
+    if (!this.isOfflineMode()) {
+      return this.gstContext.salesGstMode() === 'NoGst' && !this.checkoutPreview()?.totalTaxAmount;
+    }
+    const mode = this.checkoutPreview()?.offlineGstMode;
+    return mode ? mode === 'NoGst' : this.offlineSaleState.offlineNoGst();
+  });
   readonly saleLicenceMessage = computed(() => this.isOfflineMode() ? null : this.saleLicence.blockingMessage());
 
   readonly isOfflineEligible = computed(() => {

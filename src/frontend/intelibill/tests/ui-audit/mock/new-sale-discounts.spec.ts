@@ -25,6 +25,8 @@ async function openDiscountPicker(page: Page, theme: 'light' | 'dark' = 'light')
     const lines = items.map((item: { quantity: number }) => ({
       ...item,
       configuredBatchRulePercentage: 20,
+      maxAllowedItemDiscountFlat: 40 * item.quantity,
+      maxAllowedItemDiscountPercent: 40,
       itemDiscountAmount: 20 * item.quantity,
       saleDiscountAmount: 0,
       preTaxAmountBeforeDiscount: 100 * item.quantity,
@@ -63,6 +65,67 @@ test('shows the selected batch offer first and confirms only previewed savings i
   await expect(page.locator('.cart-savings')).toHaveText('₹40.00 saved');
   await expect(page.locator('.cart-line-total s')).toHaveText('₹200.00');
   await assertNoHorizontalOverflow(page);
+});
+
+test('Enter chooses Milk even when Milk Chocolate has a higher discount', async ({ page }) => {
+  await installPosScenario(page);
+  const milk = { ...SELLABLES[1], itemName: 'Milk' };
+  const chocolate = { ...SELLABLES[2], itemName: 'Milk Chocolate', configuredBatchRulePercentage: 20 };
+  await page.route('**/api/sales/sellables?**', route => route.fulfill({ json: [chocolate, milk] }));
+  await openPos(page);
+  await page.locator('app-batch-search-bar input').fill('milk');
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page.locator('.batch-option').first()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.cart-item-name')).toHaveText('Milk');
+});
+
+test('keeps confirmed amounts visible but blocks checkout until the edited quantity is priced', async ({ page }) => {
+  await openDiscountPicker(page);
+  await page.keyboard.press('Enter');
+  const savings = page.locator('.cart-savings');
+  const total = page.locator('.summary-total__amount');
+  const submit = page.locator('.record-sale-btn');
+  await expect(savings).toHaveText('₹20.00 saved');
+  let release = () => {};
+  const response = new Promise<void>(resolve => {
+    release = resolve;
+  });
+  await page.route('**/api/sales/preview', async route => {
+    await response;
+    await route.fallback();
+  }, { times: 1 });
+  const request = page.waitForRequest('**/api/sales/preview');
+  await page.locator('.qty-controls button').last().click();
+  try {
+    await expect(submit).toBeDisabled();
+    await expect(page.locator('.new-sale-cart')).toContainText('Updating');
+    await request;
+    await expect(page.locator('.cart-item-name ib-tag')).toHaveText('20% off');
+    await expect(savings).toHaveText('₹20.00 saved');
+    await expect(page.locator('.cart-line-total')).toContainText('₹80.00');
+    await expect(page.locator('.cart-total-value')).toHaveText('₹80.00');
+    await expect(total).toHaveText('₹80.00');
+    await expect(page.locator('.ib-currency-input input').first()).toHaveValue('80');
+  } finally {
+    release();
+  }
+  await expect(savings).toHaveText('₹40.00 saved');
+  await expect(total).toHaveText('₹160.00');
+  await expect(submit).toBeEnabled();
+  await expect(page.locator('.new-sale-cart')).not.toContainText('Updating');
+
+  await page.route('**/api/sales/preview', route => route.fulfill({ status: 400, json: {} }));
+  await page.locator('.advanced-toggle button').click();
+  await page.locator('.discount-type-select').selectOption({ index: 1 });
+  const value = page.locator('.discount-editor input').first();
+  await value.fill('5');
+  await value.press('Tab');
+  await page.locator('.advanced-toggle button').click();
+  await expect(page.locator('.cart-item-name ib-tag')).toHaveText('Instant: 5%');
+  await expect(savings).toBeHidden();
+  await expect(submit).toBeDisabled();
+  await expect(page.locator('.new-sale-cart')).not.toContainText('Updating');
 });
 
 async function checkDiscountColors(page: Page, selectors: readonly string[], label: string): Promise<void> {

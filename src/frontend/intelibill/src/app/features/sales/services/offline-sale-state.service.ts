@@ -76,10 +76,12 @@ export class OfflineSaleStateService {
    */
   readonly offlineLeaseNeedsRenewal = signal(false);
 
+  readonly offlineNoGst = signal(false);
   private cachedOffers: { key: string; rules: readonly OfflineDiscountRuleSnapshot[] } | null = null;
 
   // eslint-disable-next-line complexity -- Guard each async snapshot read against a checkout change.
   async refreshSnapshot(): Promise<void> {
+    this.offlineNoGst.set(false);
     const shopId = this.activeShopId;
     if (!shopId) {
       this.offlineDeviceSettings.set(null);
@@ -121,6 +123,7 @@ export class OfflineSaleStateService {
           settings.lastReservedLease.fiscalYear,
         );
         if (!isCurrent()) return;
+        this.offlineNoGst.set(!!lease && leasedSalesGstMode(lease) === 'NoGst');
         this.offlineLeaseNeedsRenewal.set(!!lease && !lease.sellerProfile);
       } catch {
         // non-fatal: finalization refuses such a lease on its own
@@ -182,7 +185,7 @@ export class OfflineSaleStateService {
       this.cachedOffers = { key: cacheKey, rules };
     }
 
-    const offers = activeBatchOffers(this.cachedOffers.rules, now);
+    const offers = activeBatchOffers(this.cachedOffers.rules, now, this.offlineNoGst());
     return matchingOfflineSellables(catalog, this.offlineServices() ?? [], q, catalogVersion, businessDate, offers);
   }
 

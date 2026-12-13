@@ -102,9 +102,9 @@ export class BatchPickerDialogComponent implements OnChanges {
         return a.kind === b.kind ? 0 : a.kind === 'Goods' ? -1 : 1;
       }
       return (
+        a.itemName.localeCompare(b.itemName) ||
         Number(!this.canAdd(a)) - Number(!this.canAdd(b)) ||
         batchOfferPercent(b) - batchOfferPercent(a) ||
-        a.itemName.localeCompare(b.itemName) ||
         (a.expiryDate ?? '9999-12-31').localeCompare(b.expiryDate ?? '9999-12-31') ||
         a.batchNumber.localeCompare(b.batchNumber) ||
         a.inventoryBatchId.localeCompare(b.inventoryBatchId)

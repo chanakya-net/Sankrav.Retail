@@ -525,6 +525,32 @@ describe('OfflineSaleStateService', () => {
     expect(preview.lines[0].hasClientPriceMismatch).toBe(false);
   });
 
+  it.each([
+    ['Regular', 95, undefined],
+    ['Regular', 90, 10],
+    ['Unregistered', 95, 10],
+  ] as const)('checks an inclusive offline batch against %s unit cost %s', async (taxRegime, costPrice, expected) => {
+    leaseDb.loadLease.mockResolvedValue({ sellerProfile: { seller: { taxRegime } } } as never);
+    const [batch] = await snapshotDb.getUsableBatches('shop-1');
+    snapshotDb.getUsableBatches.mockResolvedValue([
+      { ...batch, salesPrice: 118, costPrice, taxRatePercent: 18, taxIncluded: true },
+    ]);
+    const rule = {
+      ruleType: 'BatchPercentage',
+      name: 'Milk offer',
+      inventoryBatchId: batch.batchId,
+      belowCostConfirmed: false,
+    };
+    snapshotDb.getUsableDiscountRules.mockResolvedValue([
+      { ...rule, ruleId: 'smaller', percentage: 2 },
+      { ...rule, ruleId: 'winning', percentage: 10 },
+    ]);
+    const service = setup();
+    await service.refreshSnapshot();
+    const [result] = await service.searchOfflineCatalog('milk');
+    expect(result.configuredBatchRulePercentage).toBe(expected);
+  });
+
   it('sells a schema4 batch without optional unit precision as whole units printed NOS', async () => {
     const batchRow = {
       expiryDate: null, manufacturingDate: null, expiryEvidenceId: 'proof-1', effectivePolicy: {
