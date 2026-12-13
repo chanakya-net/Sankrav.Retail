@@ -227,4 +227,270 @@ describe('CartCheckoutSummaryComponent', () => {
     fixture.detectChanges();
     expect(status.textContent).toContain('135.00');
   });
+
+  it('shows configured sale discount in the sale discount editor when active', async () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: LocalizationService, useValue: { currentLanguage: () => 'en-IN' } }],
+      imports: [
+        CartCheckoutSummaryComponent,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              sales: {
+                newSale: {
+                  discounts: {
+                    none: 'No discount',
+                    percent: 'Percent',
+                    flat: 'Flat',
+                    configuredSalePercent: 'Configured sale: {{percent}}%',
+                  },
+                },
+              },
+            },
+          },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+          preloadLangs: true,
+        }),
+      ],
+    });
+
+    const fixture = TestBed.createComponent(CartCheckoutSummaryComponent);
+    fixture.componentInstance.isDiscountEditorOpen = true;
+    fixture.componentInstance.saleDiscountType = 0;
+    fixture.componentInstance.saleDiscountValue = 0;
+    fixture.componentInstance.instantDiscountTypeOptions = [
+      { value: 0, labelKey: 'sales.newSale.discounts.none' },
+      { value: 1, labelKey: 'sales.newSale.discounts.percent' },
+      { value: 2, labelKey: 'sales.newSale.discounts.flat' },
+    ];
+    fixture.componentInstance.preview = {
+      totalAmount: 90,
+      totalTaxableAmount: 90,
+      totalTaxAmount: 0,
+      totalDiscountAmount: 10,
+      saleLevelEligibleSubtotal: 100,
+      configuredSaleRule: {
+        ruleId: 'sale-rule-1',
+        ruleType: 'SalePercentage',
+        percentage: 10,
+        thresholdAmount: null,
+      },
+      lines: [],
+      infos: [],
+      warnings: [],
+    };
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
+    const input = fixture.nativeElement.querySelector('input[type="number"]') as HTMLInputElement;
+    const suffix = fixture.nativeElement.querySelector('.discount-value-suffix') as HTMLElement;
+
+    expect(select.options[0].textContent?.trim()).toBe('Configured sale: 10%');
+    expect(input.value).toBe('10');
+    expect(input.disabled).toBe(true);
+    expect(suffix?.textContent?.trim()).toBe('%');
+  });
+
+  it('shows pre-discount subtotal, discount before tax, taxable value, tax, and total in additive order', () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: LocalizationService, useValue: { currentLanguage: () => 'en-IN' } }],
+      imports: [
+        CartCheckoutSummaryComponent,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              sales: {
+                invoice: { taxableValue: 'Taxable value', discount: 'Discount' },
+                newSale: {
+                  subtotal: 'Subtotal',
+                  tax: 'Tax',
+                  totalDue: 'Total Due',
+                  discounts: { beforeTax: 'Discount before tax' },
+                },
+              },
+            },
+          },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+          preloadLangs: true,
+        }),
+      ],
+    });
+
+    const fixture = TestBed.createComponent(CartCheckoutSummaryComponent);
+    const readRows = () =>
+      [
+        ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+          '.summary-line, .summary-total',
+        ),
+      ].map((row) => [...row.children].map((cell) => (cell.textContent ?? '').trim()));
+
+    fixture.componentInstance.preview = {
+      totalAmount: 733.32,
+      totalTaxableAmount: 698.4,
+      totalTaxAmount: 34.92,
+      totalDiscountAmount: 77.6,
+      saleLevelEligibleSubtotal: 698.4,
+      configuredSaleRule: null,
+      lines: [],
+      infos: [],
+      warnings: [],
+    };
+    fixture.componentInstance.totalAmount = 733.32;
+    fixture.componentInstance.totalTaxAmount = 34.92;
+    fixture.componentInstance.totalDiscountAmount = 77.6;
+    fixture.detectChanges();
+
+    expect(readRows()).toEqual([
+      ['Subtotal', '₹776.00'],
+      ['Discount before tax', '-₹77.60'],
+      ['Taxable value', '₹698.40'],
+      ['Tax', '₹34.92'],
+      ['Total Due', '₹733.32'],
+    ]);
+
+    fixture.componentRef.setInput('noGstOnline', true);
+    fixture.componentRef.setInput('preview', {
+      ...fixture.componentInstance.preview,
+      totalAmount: 698.4,
+      totalTaxAmount: 0,
+    });
+    fixture.componentRef.setInput('totalAmount', 698.4);
+    fixture.componentRef.setInput('totalTaxAmount', 0);
+    fixture.detectChanges();
+
+    expect(readRows()).toEqual([
+      ['Subtotal', '₹776.00'],
+      ['Discount', '-₹77.60'],
+      ['Total Due', '₹698.40'],
+    ]);
+  });
+
+  it('shows item discount and sale discount separately on their applicable base amounts', () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: LocalizationService, useValue: { currentLanguage: () => 'en-IN' } }],
+      imports: [
+        CartCheckoutSummaryComponent,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              sales: {
+                invoice: { taxableValue: 'Taxable Value' },
+                newSale: {
+                  subtotal: 'Subtotal',
+                  tax: 'Tax',
+                  totalDue: 'Total Due',
+                  discounts: {
+                    itemDiscount: 'Item discount',
+                    itemDiscountOn: 'Item discount (on {{amount}})',
+                    saleDiscount: 'Sale discount',
+                    saleDiscountOn: 'Sale discount (on {{amount}})',
+                  },
+                },
+              },
+            },
+          },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+          preloadLangs: true,
+        }),
+      ],
+    });
+
+    const fixture = TestBed.createComponent(CartCheckoutSummaryComponent);
+    fixture.componentInstance.preview = {
+      totalAmount: 2121.65,
+      totalTaxableAmount: 2088.48,
+      totalTaxAmount: 33.17,
+      totalDiscountAmount: 187.52,
+      saleLevelEligibleSubtotal: 2198.4,
+      configuredSaleRule: {
+        ruleId: 'sale-rule-1',
+        ruleType: 'SalePercentage',
+        percentage: 5,
+        thresholdAmount: null,
+      },
+      lines: [
+        {
+          preTaxAmountBeforeDiscount: 776,
+          itemDiscountAmount: 77.6,
+          saleDiscountAmount: 34.92,
+        } as SalePreviewDto['lines'][number],
+        {
+          preTaxAmountBeforeDiscount: 1500,
+          itemDiscountAmount: 0,
+          saleDiscountAmount: 75,
+        } as SalePreviewDto['lines'][number],
+      ],
+      infos: [],
+      warnings: [],
+    };
+    fixture.componentInstance.totalAmount = 2121.65;
+    fixture.componentInstance.totalTaxAmount = 33.17;
+    fixture.componentInstance.totalDiscountAmount = 187.52;
+    fixture.detectChanges();
+
+    const rows = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+        '.summary-line, .summary-total',
+      ),
+    ].map((row) => [...row.children].map((cell) => (cell.textContent ?? '').trim()));
+
+    expect(rows).toEqual([
+      ['Subtotal', '₹2,276.00'],
+      ['Item discount (on ₹776.00)', '-₹77.60'],
+      ['Sale discount (on ₹2,198.40)', '-₹109.92'],
+      ['Taxable Value', '₹2,088.48'],
+      ['Tax', '₹33.17'],
+      ['Total Due', '₹2,121.65'],
+    ]);
+  });
+
+  it('disables sale discount options whose limits are zero and keeps select synced', async () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: LocalizationService, useValue: { currentLanguage: () => 'en-IN' } }],
+      imports: [
+        CartCheckoutSummaryComponent,
+        TranslocoTestingModule.forRoot({ langs: { en: {} }, preloadLangs: true }),
+      ],
+    });
+    const fixture = TestBed.createComponent(CartCheckoutSummaryComponent);
+    const typeSpy = vi.fn();
+    Object.assign(fixture.componentInstance, {
+      isDiscountEditorOpen: true,
+      saleDiscountType: 0 as const,
+      isSaleDiscountEligible: true,
+      saleDiscountLimits: { isEligible: true, maxPercent: 0, maxFlat: 0.5 },
+      instantDiscountTypeOptions: [
+        { value: 0 as const, labelKey: 'sales.newSale.discounts.none' },
+        { value: 1 as const, labelKey: 'sales.newSale.discounts.percent' },
+        { value: 2 as const, labelKey: 'sales.newSale.discounts.flat' },
+      ],
+      preview: {
+        totalAmount: 100,
+        totalTaxableAmount: 100,
+        totalTaxAmount: 0,
+        totalDiscountAmount: 0,
+        saleLevelEligibleSubtotal: 100,
+        configuredSaleRule: null,
+        lines: [],
+        infos: [],
+        warnings: [],
+      },
+    });
+    fixture.componentInstance.saleDiscountTypeChanged.subscribe(typeSpy);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
+    expect([select.options[0].disabled, select.options[1].disabled, select.options[2].disabled]).toEqual([false, true, false]);
+
+    const setValue = vi.fn();
+    fixture.componentInstance.onDiscountTypeChanged(1, { control: { setValue } } as never);
+
+    expect(typeSpy).not.toHaveBeenCalled();
+    expect(setValue).toHaveBeenCalledWith(0, { emitEvent: false });
+  });
 });
