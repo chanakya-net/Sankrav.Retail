@@ -178,23 +178,30 @@ test.describe('new-sale-pos', () => {
       await expect(page.locator('.qty-controls app-quantity-field input')).toHaveValue('3');
       await expect(page.locator('.cart-table')).toBeVisible();
 
-      const customerName = page.locator('app-sale-customer-section input').first();
-      await customerName.fill('Alexandria');
+      await page.locator('app-sale-customer-section input').first().fill('Alexandria');
       await page.getByRole('option', { name: /Alexandria Cassandra Long Customer Name/ }).click();
-      await expect(
-        page.locator('app-sale-payment-section input[type="number"].ib-currency-input__control'),
-      ).toHaveCount(2);
       const payment = page.locator('app-sale-payment-section');
+      const paymentInputs = payment.locator('input[type="number"].ib-currency-input__control');
+      await expect(paymentInputs).toHaveCount(2);
       await expect(payment.locator('select')).toHaveCount(0);
       const upiPill = payment.locator('.payment-mode-pill', { hasText: 'UPI' });
       await upiPill.click();
       await expect(upiPill).toHaveAttribute('aria-pressed', 'true');
-      const paymentInputs = payment.locator('input[type="number"].ib-currency-input__control');
       await paymentInputs.first().fill('100');
       await paymentInputs.first().press('Tab');
       await expect(upiPill).toHaveAttribute('aria-pressed', 'true');
       await expect(paymentInputs.first()).toHaveValue('100');
       await expect(paymentInputs.nth(1)).toHaveValue('237.5');
+      const creditPill = payment.getByRole('button', { name: 'Credit', exact: true });
+      await expect(creditPill).toHaveAttribute('aria-pressed', 'true');
+      await creditPill.click();
+      await expect(paymentInputs.first()).toHaveValue('0');
+      await expect(upiPill).toHaveAttribute('aria-pressed', 'false');
+      await expect(creditPill).toHaveAttribute('aria-pressed', 'true');
+      await paymentInputs.nth(1).fill('0');
+      await expect(upiPill).toHaveAttribute('aria-pressed', 'true');
+      await expect(creditPill).toHaveAttribute('aria-pressed', 'false');
+      await paymentInputs.first().fill('100');
 
       const summary = page.locator('.summary-box');
       await expect(summary).toContainText('Subtotal₹286.02');

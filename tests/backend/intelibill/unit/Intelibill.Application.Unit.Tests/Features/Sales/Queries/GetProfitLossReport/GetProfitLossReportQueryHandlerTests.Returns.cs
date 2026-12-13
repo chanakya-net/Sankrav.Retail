@@ -317,7 +317,7 @@ public partial class GetProfitLossReportQueryHandlerTests
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
     [Fact]
-    public async Task Handle_ReturnsZeroMarginWhenCostIsZero()
+    public async Task Handle_ServiceRevenueContributesFullyBeforeShopExpenses()
 #pragma warning restore CA1506
     {
         var user = MakeUser();
@@ -326,7 +326,21 @@ public partial class GetProfitLossReportQueryHandlerTests
         var from = new DateOnly(2026, 5, 1);
         var to = new DateOnly(2026, 5, 7);
 
-        var serviceItem = SaleItem.CreateService(shop.Id, Guid.NewGuid(), "Consulting", "SRV-001", 1m, 0m, 150m, 150m, 0m, false, false);
+        var serviceItem = SaleItem.CreateService(
+            shop.Id,
+            Guid.NewGuid(),
+            "Gift wrapping",
+            "SRV-001",
+            1m,
+            0m,
+            150m,
+            150m,
+            18m,
+            false,
+            false,
+            itemDiscountAmount: 50m);
+        var salary = Expense.Create(shop.Id, Guid.NewGuid(), 30m, "Salary", null, from, user.Id, ExpenseTreatment.Operating);
+        _expenses.GetByShopAndDateRangeAsync(shop.Id, from, to, Arg.Any<CancellationToken>()).Returns([salary]);
         var sale = TestSales.Create(
             shop.Id,
             "INV-SRV",
@@ -335,10 +349,10 @@ public partial class GetProfitLossReportQueryHandlerTests
             null,
             PaymentMethod.Cash,
             new DateTimeOffset(2026, 5, 2, 10, 0, 0, TimeSpan.Zero),
-            150m,
+            118m,
             0m,
-            150m,
-            0m,
+            118m,
+            18m,
             [serviceItem]);
 
         _userRepository.GetByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
@@ -360,7 +374,11 @@ public partial class GetProfitLossReportQueryHandlerTests
         Assert.Null(result.Value.Summary.AverageMarginPercent);
         Assert.Equal(100m, result.Value.Summary.Economics!.GrossMarginPercent);
         Assert.Null(result.Value.Summary.Economics.MarkupPercent);
-        Assert.Null(result.Value.Summary.Economics.OperatingProfit);
-        Assert.Equal("ServiceCostsUnmodeled", result.Value.Summary.Economics.OperatingProfitStatus);
+        Assert.False(row.Economics.HasUnmodeledServiceCost);
+        Assert.Equal(100m, result.Value.Summary.Economics.GrossTradingProfit);
+        Assert.Equal(30m, result.Value.Summary.Economics.OperatingExpenses);
+        Assert.Equal(70m, result.Value.Summary.Economics.OperatingProfit);
+        Assert.Equal("Complete", result.Value.Summary.Economics.OperatingProfitStatus);
+        Assert.DoesNotContain("service-costs-unmodeled", result.Value.Summary.Economics.Limitations);
     }
 }

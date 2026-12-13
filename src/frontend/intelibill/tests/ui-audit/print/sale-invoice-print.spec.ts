@@ -29,6 +29,24 @@ import {
 } from './invoice-output.helpers';
 
 const ROUTE = '/sales';
+
+for (const format of ['a4', 'thermal'] as const) {
+  test(`prints UPI + Credit on a partially paid ${format} invoice`, async ({ page }) => {
+    const sale = { ...NORMAL_SALE, paymentMethod: 2, paidAmount: 3000, dueAmount: 2900 };
+    await withPrintDocument(
+      page,
+      createSaleInvoiceScenario({ sales: [sale] }),
+      sale.saleId,
+      format,
+      async () => {
+        const requiredFragments = ['UPI + Credit', formatCurrency(3000), formatCurrency(2900)];
+        if (format === 'a4') await assertA4Output(page, 1, { requiredFragments });
+        else await assertThermalOutput(page, { requiredFragments, maxHeightMm: 350, expectContentFittedHeight: true });
+      },
+    );
+  });
+}
+
 // eslint-disable-next-line max-lines-per-function -- Keep the suite title, hooks and project filters scoped to these tests.
 test.describe('sale-invoice-print (A4 media audit)', () => {
   test('renders normal document sections, totals, deterministic fonts, and no controls', async ({

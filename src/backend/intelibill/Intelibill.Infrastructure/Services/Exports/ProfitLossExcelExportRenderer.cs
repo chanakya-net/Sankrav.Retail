@@ -214,9 +214,7 @@ public sealed class ProfitLossExcelExportRenderer : IProfitLossExcelExportRender
         Set(10, economics.GrossMarginPercent);
         Set(11, economics.MarkupPercent);
         Set(12, economics.ReturnedGoodsWastageIncludedInCogs);
-        worksheet.Cell(rowNumber, 13).Value = string.Join(", ", new[] {
-            row.IsReversal ? "Reversal" : null,
-            economics.HasUnmodeledServiceCost ? "Service costs unmodeled" : null }.OfType<string>());
+        worksheet.Cell(rowNumber, 13).Value = row.IsReversal ? "Reversal" : string.Empty;
         for (var col = 5; col <= 12; col++)
         {
             worksheet.Cell(rowNumber, col).Style.NumberFormat.Format = col is 10 or 11 ? "0.##" : "#,##0.00";

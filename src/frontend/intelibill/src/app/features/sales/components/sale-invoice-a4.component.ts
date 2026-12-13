@@ -1,3 +1,4 @@
+import { SalePaymentKeyPipe } from './sale-payment-key.pipe';
 import { LocaleInstantPipe } from '../../../shared/pipes/locale-instant.pipe';
 import { LocaleMoneyPipe } from '../../../shared/pipes/locale-money.pipe';
 import { GstDocumentPartiesComponent } from './gst-document-parties.component';
@@ -24,7 +25,6 @@ import {
   missingDocumentNoteKey,
   paymentStatusKey,
   redeemedCreditNoteCodes,
-  paymentMethodLabelKey,
 } from './sale-invoice-document.util';
 
 @Component({
@@ -37,6 +37,7 @@ import {
     GstDocumentTaxSummaryComponent,
     SaleCancellationRecordComponent,
     CommonModule,
+    SalePaymentKeyPipe,
     TranslocoPipe,
   ],
   templateUrl: './sale-invoice-a4.component.html',
@@ -78,10 +79,6 @@ export class SaleInvoiceA4Component {
     }
 
     return 'sales.invoice.creditNoteSettlementWithCodes';
-  }
-
-  getPaymentMethodLabel(method: number | string): string {
-    return this.transloco.translate(paymentMethodLabelKey(method));
   }
 
   getPaymentStatusKey(): string {
