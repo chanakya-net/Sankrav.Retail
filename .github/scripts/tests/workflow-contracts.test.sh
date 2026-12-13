@@ -220,6 +220,12 @@ scan = publisher_steps.find { |step| step.fetch("uses", "").start_with?("aquasec
 record = publisher_steps.find { |step| step.fetch("uses", "").start_with?("actions/upload-artifact@") }
 assert(image_build.dig("with", "push") == true && image_build.dig("with", "file").include?("matrix.image.dockerfile"),
        "Published images must use the selected Dockerfile")
+image_path = publisher_steps.find { |step| step["id"] == "image_path" }
+reference = publisher_steps.find { |step| step["id"] == "reference" }
+assert(image_path.fetch("run").include?('${GITHUB_REPOSITORY,,}') &&
+       image_build.dig("with", "tags") == "${{ steps.image_path.outputs.path }}:${{ github.sha }}" &&
+       reference.dig("env", "IMAGE_PATH") == "${{ steps.image_path.outputs.path }}",
+       "Use the same lowercase GHCR path for the published tag and the scanned digest")
 assert(scan.dig("with", "image-ref").include?("steps.reference.outputs.image") && scan.dig("with", "exit-code") == "1",
        "Scan the published digest and fail on findings before recording it")
 assert(publisher_steps.index(scan) < publisher_steps.index(record), "Only record scanned digests")

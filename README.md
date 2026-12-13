@@ -2,7 +2,7 @@
 
 See the [Sankrav Retail migration plan](docs/sankrav-retail-migration.md) for compatibility and release checks.
 
-[![Build](https://github.com/chanakya-net/intelibill/actions/workflows/build.yml/badge.svg?branch=main&event=push)](https://github.com/chanakya-net/intelibill/actions/workflows/build.yml)
+[![Build](https://github.com/chanakya-net/Sankrav.Retail/actions/workflows/build.yml/badge.svg?branch=main&event=push)](https://github.com/chanakya-net/Sankrav.Retail/actions/workflows/build.yml)
 
 Multi-shop inventory, GST billing, and licensing platform.
 

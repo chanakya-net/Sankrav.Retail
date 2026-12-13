@@ -4,7 +4,9 @@ set -euo pipefail
 scripts="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
-export GITHUB_REPOSITORY=chanakya-net/intelibill GITHUB_RUN_ATTEMPT=2 GITHUB_SHA=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+export GITHUB_REPOSITORY=chanakya-net/Sankrav.Retail GITHUB_RUN_ATTEMPT=2 GITHUB_SHA=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+image_repository=ghcr.io/chanakya-net/sankrav.retail
 
 reject() {
   if "$@" >"$work/unexpected" 2>/dev/null; then
@@ -24,7 +26,7 @@ other_commit=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 GITHUB_SHA="$other_commit" bash "$manifest" verify-run "$work/run.json" >/dev/null
 for changed_field in '.head_branch = "feature"' '.event = "pull_request"' '.conclusion = "failure"' \
   '.status = "in_progress"' '.path = ".github/workflows/other.yml"' '.path = ".github/workflows/deploy-dev.yml@main"' \
-  '.head_repository.full_name = "fork/intelibill"' '.head_sha = "different"'; do
+  '.head_repository.full_name = "fork/Sankrav.Retail"' '.head_sha = "different"'; do
   jq "$changed_field" "$work/run.json" >"$work/other.json"
   reject bash "$manifest" verify-run "$work/other.json"
 done
@@ -37,9 +39,9 @@ old_image_files=()
 for image in api web migrate hsn-finder licensing-api licensing-web licensing-migrate; do
   image_files+=("$work/$image.json")
   old_image_files+=("$work/old-$image.json")
-  jq -n --arg key "$image" --arg ref "ghcr.io/$GITHUB_REPOSITORY/$image@sha256:$digest" \
+  jq -n --arg key "$image" --arg ref "$image_repository/$image@sha256:$digest" \
     '{($key): $ref}' >"$work/$image.json"
-  jq -n --arg key "$image" --arg ref "ghcr.io/$GITHUB_REPOSITORY/$image@sha256:$digest_old" \
+  jq -n --arg key "$image" --arg ref "$image_repository/$image@sha256:$digest_old" \
     '{($key): $ref}' >"$work/old-$image.json"
 done
 bash "$manifest" write "$work/release.json" "${image_files[@]}"
@@ -155,7 +157,7 @@ jq -n --arg repo "$GITHUB_REPOSITORY" --arg sha_new "$GITHUB_SHA" --arg sha_old 
      head_branch:"main", path:".github/workflows/build.yml", event:"push", status:"completed", conclusion:"success", run_attempt:1},
     {id: 250, head_repository:{full_name:$repo}, repository:{full_name:$repo}, head_sha:$sha_new,
      head_branch:"main", path:".github/workflows/build.yml", event:"push", status:"completed", conclusion:"success", run_attempt:1},
-    {id: 225, head_repository:{full_name:"fork/intelibill"}, repository:{full_name:$repo}, head_sha:$sha_new,
+    {id: 225, head_repository:{full_name:"fork/Sankrav.Retail"}, repository:{full_name:$repo}, head_sha:$sha_new,
      head_branch:"main", path:".github/workflows/build.yml", event:"push", status:"completed", conclusion:"success", run_attempt:1},
     {id: 200, head_repository:{full_name:$repo}, repository:{full_name:$repo}, head_sha:$sha_new,
      head_branch:"main", path:".github/workflows/build.yml", event:"push", status:"completed", conclusion:"success", run_attempt:2},
@@ -375,7 +377,7 @@ fi
 : >"$work/events"
 export IMAGES="$(bash "$manifest" select "$work/release.json" 2 hsn-finder)"
 bash "$deploy" >/dev/null
-[[ "$(cat "$work/events")" == "update intelibill-dev-hsn-finder ghcr.io/$GITHUB_REPOSITORY/hsn-finder@sha256:$digest" ]]
+[[ "$(cat "$work/events")" == "update intelibill-dev-hsn-finder $image_repository/hsn-finder@sha256:$digest" ]]
 
 : >"$work/events"
 export IMAGES="$(bash "$manifest" select "$work/release.json" 2 merchant-web)"
