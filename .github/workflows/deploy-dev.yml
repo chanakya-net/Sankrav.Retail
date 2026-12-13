@@ -7,12 +7,13 @@ run-name: "${{ github.workflow }} · ${{ inputs.action }} · ${{ github.event.pu
     inputs:
       action:
         description: >-
-          apply-dev-infrastructure plans and applies Dev infrastructure; deploy-dev-apps deploys the
-          latest verified images for the ticked apps
+          deploy-dev-all applies infrastructure and deploys all five apps from this main commit.
+          The checkboxes only apply to deploy-dev-apps.
         required: true
         default: deploy-dev-apps
         type: choice
         options:
+          - deploy-dev-all
           - apply-dev-infrastructure
           - deploy-dev-apps
       merchant_api:
@@ -66,7 +67,8 @@ jobs:
     needs: contracts
     if: >-
       github.ref == 'refs/heads/main' &&
-      github.event_name == 'workflow_dispatch' && inputs.action == 'deploy-dev-apps' &&
+      github.event_name == 'workflow_dispatch' &&
+      (inputs.action == 'deploy-dev-apps' || inputs.action == 'deploy-dev-all') &&
       vars.RELEASE_DEPLOYMENTS_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -80,9 +82,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Read the ticked apps
+      - name: Select the full release or the ticked apps
         id: apps
         env:
+          ACTION: ${{ inputs.action }}
+          MERCHANT_HOSTNAME: ${{ vars.TOFU_DEV_MERCHANT_HOSTNAME }}
           MERCHANT_API: ${{ inputs.merchant_api }}
           MERCHANT_WEB: ${{ inputs.merchant_web }}
           HSN_FINDER: ${{ inputs.hsn_finder }}
@@ -90,6 +94,14 @@ jobs:
           PROVIDER_CONSOLE: ${{ inputs.provider_console }}
         run: |
           set -euo pipefail
+          if [[ "$ACTION" == deploy-dev-all ]]; then
+            if [[ -z "$MERCHANT_HOSTNAME" ]]; then
+              echo "Configure the verified Dev merchant hostname before the full release." >&2
+              exit 1
+            fi
+            echo "apps=merchant-api merchant-web hsn-finder licensing-api provider-console" >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
           apps=()
           [[ "$MERCHANT_API" != true ]] || apps+=(merchant-api)
           [[ "$MERCHANT_WEB" != true ]] || apps+=(merchant-web)
@@ -102,10 +114,11 @@ jobs:
           fi
           printf 'apps=%s\n' "${apps[*]}" >>"$GITHUB_OUTPUT"
 
-      - name: Resolve latest verified images and check anonymous pulls
+      - name: Resolve verified images and check anonymous pulls
         id: images
         env:
           GH_TOKEN: ${{ github.token }}
+          REQUIRE_DISPATCH_COMMIT: ${{ inputs.action == 'deploy-dev-all' }}
           GHCR_PUBLIC: ${{ vars.GHCR_PUBLIC }}
           RELEASE_APPS: ${{ steps.apps.outputs.apps }}
         run: |
@@ -132,11 +145,13 @@ jobs:
 
   infra:
     name: Review Dev infrastructure
-    needs: contracts
+    needs: [contracts, prepare_dev]
     if: >-
       !cancelled() && needs.contracts.result == 'success' &&
       github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
-      vars.RELEASE_DEPLOYMENTS_ENABLED == 'true' && inputs.action == 'apply-dev-infrastructure'
+      vars.RELEASE_DEPLOYMENTS_ENABLED == 'true' &&
+      (inputs.action == 'apply-dev-infrastructure' ||
+       (inputs.action == 'deploy-dev-all' && needs.prepare_dev.result == 'success'))
     permissions:
       contents: read
       id-token: write
@@ -144,10 +159,12 @@ jobs:
 
   dev:
     name: ${{ needs.prepare_dev.outputs.review_name || 'Deploy apps to Dev' }}
-    needs: prepare_dev
+    needs: [prepare_dev, infra]
     if: >-
       !cancelled() &&
-      github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.action == 'deploy-dev-apps' &&
+      github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
+      (inputs.action == 'deploy-dev-apps' ||
+       (inputs.action == 'deploy-dev-all' && needs.infra.result == 'success')) &&
       vars.RELEASE_DEPLOYMENTS_ENABLED == 'true' &&
       needs.prepare_dev.result == 'success' &&
       vars.AZURE_RESOURCE_GROUP != ''
@@ -168,6 +185,14 @@ jobs:
           client-id: ${{ vars.AZURE_CLIENT_ID_DEPLOY }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify the merchant hostname before the full rollout
+        if: inputs.action == 'deploy-dev-all'
+        env:
+          MERCHANT_HOSTNAME: ${{ vars.TOFU_DEV_MERCHANT_HOSTNAME }}
+        run: |
+          set -euo pipefail
+          bash .tofu/scripts/check-merchant-hostname.sh "$RESOURCE_GROUP" "${MERCHANT_HOSTNAME:?Expected the verified merchant hostname}"
 
       - name: Migrate, reconcile grants and release the verified digests
         env:

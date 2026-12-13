@@ -58,6 +58,11 @@ for ((page = 1; page <= max_pages && ${#remaining[@]} > 0; page++)); do
       continue
     fi
 
+    # A combined release needs one complete artifact for this exact main commit.
+    if [[ "${REQUIRE_DISPATCH_COMMIT:-false}" == true && "$run_sha" != "${GITHUB_SHA:?}" ]]; then
+      continue
+    fi
+
     artifact_name="dev-release-$attempt"
     gh api "repos/$repo/actions/runs/$run_id/artifacts?name=$artifact_name" >"$work/artifacts.json"
     artifact="$(jq -c --arg name "$artifact_name" '
@@ -83,6 +88,9 @@ for ((page = 1; page <= max_pages && ${#remaining[@]} > 0; page++)); do
 
     matched_count="$(jq -r '.matched_apps | length' <<<"$result")"
     ((matched_count > 0)) || continue
+    if [[ "${REQUIRE_DISPATCH_COMMIT:-false}" == true && "$matched_count" != "$#" ]]; then
+      continue
+    fi
 
     added_images="$(jq -c '.images' <<<"$result")"
     images="$(jq -cn --argjson current "$images" --argjson added "$added_images" '$current + $added')"
@@ -105,6 +113,10 @@ for ((page = 1; page <= max_pages && ${#remaining[@]} > 0; page++)); do
 done
 
 if ((${#remaining[@]} > 0)); then
+  if [[ "${REQUIRE_DISPATCH_COMMIT:-false}" == true ]]; then
+    echo "Wait for the full main Build for this commit or run Build manually on main. No deployment started." >&2
+    exit 1
+  fi
   printf 'No verified main Build manifest contains images for: %s. Run Build manually on main to publish them.\n' \
     "${remaining[*]}" >&2
   exit 1

@@ -189,6 +189,35 @@ jq -e --arg d_new "$digest" --arg d_old "$digest_old" --arg s_new "$GITHUB_SHA" 
 ' "$work/resolved-all.json" >/dev/null
 grep -q '^images={' "$work/resolve-output"
 
+# Full delivery cannot fall back to another commit or combine partial artifacts.
+REQUIRE_DISPATCH_COMMIT=true reject resolve_run "$work/stale-all.json" "${all_apps[@]}"
+(
+  merchant_zip_digest="$(make_artifact_zip "$work/release.json" "$work/art-200.zip")"
+  REQUIRE_DISPATCH_COMMIT=true resolve_run "$work/full.json" "${all_apps[@]}"
+  jq -e --arg sha "$GITHUB_SHA" --argjson expected "$both" '
+    .images == $expected and all(.sources[]; .run_id == "200" and .commit == $sha)
+  ' "$work/full.json" >/dev/null
+)
+merchant_zip_digest="$(make_artifact_zip "$work/merchant.json" "$work/art-200.zip")"
+
+# Run the dispatch step itself so the checkbox defaults and combined path stay covered.
+ruby -ryaml -e '
+  steps = YAML.load_file(ARGV[0]).fetch("jobs").fetch("prepare_dev").fetch("steps")
+  puts steps.find { |step| step["id"] == "apps" }.fetch("run")
+' "$scripts/../workflows/deploy-dev.yml" >"$work/selection.sh"
+select_apps() (
+  export ACTION="$1" MERCHANT_HOSTNAME="$2" GITHUB_OUTPUT="$work/selection"
+  export MERCHANT_API=false MERCHANT_WEB="${3:-false}" HSN_FINDER=false LICENSING_API=false PROVIDER_CONSOLE=false
+  : >"$GITHUB_OUTPUT"
+  bash "$work/selection.sh"
+)
+select_apps deploy-dev-all retail.example.org
+[[ "$(cat "$work/selection")" == "apps=${all_apps[*]}" ]]
+reject select_apps deploy-dev-all ''
+reject select_apps deploy-dev-apps ''
+select_apps deploy-dev-apps '' true
+[[ "$(cat "$work/selection")" == 'apps=merchant-web' ]]
+
 # Resolving merchant-only stops at run 200 and matches dispatch SHA.
 resolve_run "$work/resolved-merchant.json" merchant-api merchant-web
 jq -e '(.images | keys == ["api","migrate","web"]) and all(.sources[]; .run_id == "200")' "$work/resolved-merchant.json" >/dev/null
