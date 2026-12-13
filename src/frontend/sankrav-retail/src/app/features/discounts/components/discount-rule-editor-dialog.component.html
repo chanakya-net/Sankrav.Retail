@@ -24,7 +24,7 @@
       <form class="editor-form" (ngSubmit)="onSubmit()">
         <fieldset class="editor-fields" [disabled]="isBusy()">
           <app-discount-conditions-form
-            [initialConditions]="conditions()"
+            [initialConditions]="initialConditions()"
             [mode]="mode()"
             [shouldShowBelowCostReason]="shouldAskBelowCostReason() || conditions().belowCostConfirmed"
             (conditionsChange)="onConditionsChange($event)"
