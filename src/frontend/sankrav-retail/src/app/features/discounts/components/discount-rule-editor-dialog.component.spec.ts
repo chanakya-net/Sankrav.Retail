@@ -3,6 +3,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { InventoryService } from '../../inventory/services/inventory.service';
 import type {
   DiscountRuleDto,
   DiscountRulePreviewDto,
@@ -64,17 +65,26 @@ describe('DiscountRuleEditorDialogComponent', () => {
     replaceDiscountRule: vi.fn(),
   };
 
+  const inventoryService = {
+    getAvailableBatchesBySearchTerm: vi.fn(),
+  };
+
   beforeEach(() => {
     discountService.previewDiscountRule.mockReset();
     discountService.createDiscountRule.mockReset();
     discountService.replaceDiscountRule.mockReset();
+    inventoryService.getAvailableBatchesBySearchTerm.mockReset();
+    inventoryService.getAvailableBatchesBySearchTerm.mockReturnValue(of([]));
 
     TestBed.configureTestingModule({
       imports: [
         DiscountRuleEditorDialogComponent,
         TranslocoTestingModule.forRoot({ langs: {}, preloadLangs: true }),
       ],
-      providers: [{ provide: DiscountService, useValue: discountService }],
+      providers: [
+        { provide: DiscountService, useValue: discountService },
+        { provide: InventoryService, useValue: inventoryService },
+      ],
     });
   });
 
@@ -264,5 +274,109 @@ describe('DiscountRuleEditorDialogComponent', () => {
 
     expect(component.conditions().startsAt).toBe(formatLocal(startsAt));
     expect(component.conditions().endsAt).toBe(formatLocal(endsAt));
+  });
+
+  it('preserves trailing spaces and newlines while typing in rule name and description', () => {
+    const fixture = TestBed.createComponent(DiscountRuleEditorDialogComponent);
+    const component = fixture.componentInstance;
+
+    component.open('create');
+    fixture.detectChanges();
+
+    const nameInput = document.querySelector('#discount-rule-name') as HTMLInputElement;
+    const descriptionInput = document.querySelector(
+      '#discount-rule-description',
+    ) as HTMLTextAreaElement;
+
+    expect(nameInput).not.toBeNull();
+    expect(descriptionInput).not.toBeNull();
+
+    nameInput.value = 'Sample ';
+    nameInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(nameInput.value).toBe('Sample ');
+    expect(component.conditions().name).toBe('Sample');
+
+    nameInput.value = 'Sample Rule';
+    nameInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(nameInput.value).toBe('Sample Rule');
+    expect(component.conditions().name).toBe('Sample Rule');
+
+    descriptionInput.value = 'First line ';
+    descriptionInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(descriptionInput.value).toBe('First line ');
+    expect(component.conditions().description).toBe('First line');
+
+    descriptionInput.value = 'First line\nSecond line';
+    descriptionInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(descriptionInput.value).toBe('First line\nSecond line');
+    expect(component.conditions().description).toBe('First line\nSecond line');
+
+    component.close();
+    fixture.detectChanges();
+    component.open('create');
+    fixture.detectChanges();
+
+    const reopenedNameInput = document.querySelector('#discount-rule-name') as HTMLInputElement;
+    const reopenedDescriptionInput = document.querySelector(
+      '#discount-rule-description',
+    ) as HTMLTextAreaElement;
+
+    expect(reopenedNameInput.value).toBe('');
+    expect(reopenedDescriptionInput.value).toBe('');
+  });
+
+  it('keeps formatted batch label and search input text when batch selection changes', () => {
+    const fixture = TestBed.createComponent(DiscountRuleEditorDialogComponent);
+    const component = fixture.componentInstance;
+    inventoryService.getAvailableBatchesBySearchTerm.mockReturnValue(
+      of([
+        {
+          barcode: '111',
+          itemName: 'Rice',
+          batchNumber: 'BATCH-001',
+          inventoryBatchId: 'batch-1',
+          quantity: 5,
+          salesPrice: 100,
+          mrp: 120,
+          taxRatePercent: 5,
+          taxIncluded: false,
+          expiryDate: null,
+        },
+      ]),
+    );
+
+    vi.useFakeTimers();
+    try {
+      component.open('create');
+      fixture.detectChanges();
+
+      const searchInput = document.querySelector('#discount-rule-batch-search') as HTMLInputElement;
+      expect(searchInput).not.toBeNull();
+
+      searchInput.value = 'rice';
+      searchInput.dispatchEvent(new Event('input'));
+      vi.advanceTimersByTime(300);
+      fixture.detectChanges();
+
+      expect(component.selectedItemIds()).toEqual(['batch-1']);
+      expect(searchInput.value).toBe('Rice · BATCH-001');
+
+      searchInput.value = 'Rice ';
+      searchInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      expect(component.selectedItemIds()).toEqual([]);
+      expect(searchInput.value).toBe('Rice ');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -72,18 +72,8 @@ export class DiscountRuleEditorDialogComponent {
   readonly submitErrorKey = signal('');
   readonly submitErrorMessage = signal('');
   readonly preview = signal<DiscountRulePreviewDto | null>(null);
-  readonly conditions = signal<DiscountConditions>({
-    ruleType: 'BatchPercentage',
-    name: '',
-    description: null,
-    percentage: 10,
-    thresholdAmount: null,
-    startsAt: '',
-    endsAt: '',
-    belowCostConfirmed: false,
-    belowCostConfirmationReason: '',
-    disabledReason: '',
-  });
+  readonly initialConditions = signal<DiscountConditions>(this.toConditions(null));
+  readonly conditions = signal<DiscountConditions>(this.toConditions(null));
   readonly selectedItemIds = signal<readonly string[]>([]);
 
   readonly titleKey = computed(() =>
@@ -106,7 +96,9 @@ export class DiscountRuleEditorDialogComponent {
     this.clearSubmitError();
     this.preview.set(null);
 
-    this.conditions.set(this.toConditions(rule));
+    const initialConditions = this.toConditions(rule);
+    this.initialConditions.set(initialConditions);
+    this.conditions.set(initialConditions);
     this.selectedItemIds.set(
       rule?.ruleType === 'BatchPercentage' && rule.inventoryBatchId ? [rule.inventoryBatchId] : [],
     );
