@@ -583,10 +583,10 @@ assert(
   deploy_jobs.values.none? { |job| job.dig("permissions", "contents") == "write" || job.dig("permissions", "packages") == "write" },
   "Dev deployment must not write to the repository or the registry",
 )
-assert(Array(deploy_jobs.dig("dev", "needs")) == %w[prepare_dev], "Dev application delivery must skip the infrastructure workflow")
+assert(Array(deploy_jobs.dig("dev", "needs")) == %w[prepare_dev infra], "Combined delivery must wait for infrastructure")
 assert(deploy_jobs.dig("dev", "if").include?("needs.prepare_dev.result == 'success'"), "Dev requires a verified manifest")
 assert(deploy_jobs.dig("infra", "uses") == "./.github/workflows/infra-apply.yml", "Infra dispatch must use the reviewed workflow")
-assert(Array(deploy_jobs.dig("infra", "needs")) == %w[contracts], "Infra dispatch must run independently of images")
+assert(Array(deploy_jobs.dig("infra", "needs")) == %w[contracts prepare_dev], "Verify the full release before infrastructure")
 infra_condition = deploy_jobs.dig("infra", "if")
 assert(infra_condition.include?("inputs.action == 'apply-dev-infrastructure'") &&
        !infra_condition.include?("inputs.action == 'deploy-dev-apps'"),
@@ -599,9 +599,17 @@ end
 deployment_environments = deploy_jobs.values.map { |job| job["environment"] }.compact
 assert(deployment_environments == ["dev"], "Application deployment must use only Dev")
 inputs = triggers(deploy).dig("workflow_dispatch", "inputs")
-assert(inputs.dig("action", "options") == %w[apply-dev-infrastructure deploy-dev-apps],
+assert(inputs.dig("action", "options") == %w[deploy-dev-all apply-dev-infrastructure deploy-dev-apps],
        "Manual actions cover Dev infrastructure and Dev app deployment")
 assert(!inputs.key?("images_run_id"), "deploy-dev-apps resolves the latest verified Build runs without a manual run ID")
+assert(inputs.dig("action", "default") == "deploy-dev-apps", "The full release must be explicit")
+assert(infra_condition.include?("inputs.action == 'deploy-dev-all' && needs.prepare_dev.result == 'success'") &&
+       infra_condition.include?("!cancelled()") && infra_condition.include?("needs.contracts.result == 'success'"),
+       "The full release must verify images first and preserve independent infra dispatch")
+app_condition = deploy_jobs.dig("dev", "if")
+assert(app_condition.include?("inputs.action == 'deploy-dev-all' && needs.infra.result == 'success'") &&
+       app_condition.include?("inputs.action == 'deploy-dev-apps'") && app_condition.include?("!cancelled()"),
+       "App-only must allow skipped infra, but a combined release must require successful infrastructure")
 deployable_apps = %w[merchant_api merchant_web hsn_finder licensing_api provider_console]
 assert(deployable_apps.all? { |app| inputs.dig(app, "type") == "boolean" && inputs.dig(app, "default") == false },
        "Each Dev app must be its own unticked checkbox")
@@ -629,6 +637,9 @@ assert(resolver_script.include?("verify-run") && resolver_script.include?("avail
 assert(commands(prepare).include?("docker pull --platform linux/amd64"), "Check anonymous pulls before approvals")
 review = prepare.fetch("steps").find { |step| step["id"] == "review" }
 image_check = prepare.fetch("steps").find { |step| step["id"] == "images" }
+assert(image_check.dig("env", "REQUIRE_DISPATCH_COMMIT") == "${{ inputs.action == 'deploy-dev-all' }}" &&
+       prepare.dig("if").include?("inputs.action == 'deploy-dev-all'"),
+       "Full release must pin every image to the selected main commit")
 assert(!review.nil? && !image_check.nil? &&
        review.fetch("run").include?("review-dev-release.sh") &&
        prepare.fetch("steps").index(image_check) < prepare.fetch("steps").index(review),
