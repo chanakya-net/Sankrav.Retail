@@ -31,6 +31,9 @@
           <tbody>
             @for (item of cartItems; track item.clientLineKey) {
               @let previewLine = getPreviewLine(item.clientLineKey);
+              @let configuredBatchPercent = previewLine?.configuredBatchRulePercentage ?? null;
+              @let isConfiguredBatchActive =
+                item.itemDiscountType === 0 && configuredBatchPercent !== null;
               @let advancedLineEditOpen = isLineDiscountEditorOpen(item.clientLineKey);
               @let goodsContext =
                 'sales.newSale.lineContextGoods'
@@ -193,8 +196,10 @@
                     @if (!noGstOnline()) {
                       <div class="line-override">
                         <!-- Display only: the server refuses an HSN that differs from the item master. -->
-                        <span class="ib-label">{{ 'sales.newSale.hsnCode' | transloco }}</span>
-                        <p>{{ item.hsnCode }}</p>
+                        <div class="line-override__header">
+                          <span class="ib-label">{{ 'sales.newSale.hsnCode' | transloco }}</span>
+                        </div>
+                        <p class="line-override__value ib-num">{{ item.hsnCode }}</p>
                         @if (getCartItemHsnError(item.clientLineKey)) {
                           <p class="error-hint" [id]="controlId(item, 'hsn-error')">
                             {{ getCartItemHsnError(item.clientLineKey) | transloco }}
@@ -203,9 +208,11 @@
                       </div>
 
                       <div class="line-override">
-                        <label class="ib-label" [for]="controlId(item, 'tax')">
-                          {{ 'sales.newSale.taxRatePercent' | transloco }}
-                        </label>
+                        <div class="line-override__header">
+                          <label class="ib-label" [for]="controlId(item, 'tax')">
+                            {{ 'sales.newSale.taxRatePercent' | transloco }}
+                          </label>
+                        </div>
                         <input
                           class="ib-input ib-num"
                           type="number"
@@ -235,62 +242,89 @@
                         }
                       </div>
                     }
-                    <div class="discount-editor">
-                      @if (previewLine?.configuredBatchRulePercentage; as percent) {
-                        <ib-tag tone="primary">
-                          {{ 'sales.newSale.discounts.configuredPercent' | transloco: { percent } }}
-                        </ib-tag>
-                      }
-                      <select
-                        [ngModel]="item.itemDiscountType"
-                        [ngModelOptions]="{ standalone: true }"
-                        (ngModelChange)="emitDiscountType(item.clientLineKey, $event)"
-                        class="ib-select discount-type-select"
-                        [id]="controlId(item, 'discount-type')"
-                        [attr.aria-label]="
-                          'sales.newSale.discounts.typeOf' | transloco: { item: goodsContext }
-                        "
-                        [attr.aria-describedby]="
-                          getCartItemDiscountError(item.clientLineKey)
-                            ? controlId(item, 'discount-error')
-                            : null
-                        "
-                      >
-                        @for (opt of instantDiscountTypeOptions; track opt.value) {
-                          <option [ngValue]="opt.value">{{ opt.labelKey | transloco }}</option>
+                    <div class="line-override line-override--discount">
+                      <div class="line-override__header">
+                        <label class="ib-label" [for]="controlId(item, 'discount-type')">
+                          {{ 'sales.invoice.discount' | transloco }}
+                        </label>
+                        @if (configuredBatchPercent !== null) {
+                          <ib-tag tone="primary">
+                            {{
+                              'sales.newSale.discounts.configuredPercent'
+                                | transloco: { percent: configuredBatchPercent }
+                            }}
+                          </ib-tag>
                         }
-                      </select>
+                      </div>
 
-                      <input
-                        class="ib-input ib-num"
-                        type="number"
-                        [ngModel]="item.itemDiscountValue"
-                        [ngModelOptions]="{ standalone: true }"
-                        [id]="controlId(item, 'discount-value')"
-                        [attr.aria-label]="
-                          'sales.newSale.discounts.valueOf' | transloco: { item: goodsContext }
-                        "
-                        [attr.aria-invalid]="
-                          getCartItemDiscountError(item.clientLineKey) ? 'true' : null
-                        "
-                        [attr.aria-describedby]="
-                          getCartItemDiscountError(item.clientLineKey)
-                            ? controlId(item, 'discount-error')
-                            : null
-                        "
-                        (ngModelChange)="emitDiscountValue(item.clientLineKey, $event)"
-                        [min]="0"
-                        [placeholder]="'sales.newSale.discounts.value' | transloco"
-                        step="0.01"
-                      />
-                      <span class="discount-unit">{{ item.itemDiscountType === 1 ? '%' : '₹' }}</span>
+                      <div class="discount-editor">
+                        <select
+                          [ngModel]="item.itemDiscountType"
+                          [ngModelOptions]="{ standalone: true }"
+                          (ngModelChange)="emitDiscountType(item.clientLineKey, $event)"
+                          class="ib-select discount-type-select"
+                          [id]="controlId(item, 'discount-type')"
+                          [attr.aria-label]="
+                            'sales.newSale.discounts.typeOf' | transloco: { item: goodsContext }
+                          "
+                          [attr.aria-describedby]="
+                            getCartItemDiscountError(item.clientLineKey)
+                              ? controlId(item, 'discount-error')
+                              : null
+                          "
+                        >
+                          @for (opt of instantDiscountTypeOptions; track opt.value) {
+                            <option [ngValue]="opt.value">
+                              @if (opt.value === 0 && configuredBatchPercent !== null) {
+                                {{
+                                  'sales.newSale.discounts.configuredPercent'
+                                    | transloco: { percent: configuredBatchPercent }
+                                }}
+                              } @else {
+                                {{ opt.labelKey | transloco }}
+                              }
+                            </option>
+                          }
+                        </select>
+
+                        <input
+                          class="ib-input ib-num"
+                          type="number"
+                          [ngModel]="
+                            isConfiguredBatchActive
+                              ? configuredBatchPercent
+                              : item.itemDiscountValue
+                          "
+                          [ngModelOptions]="{ standalone: true }"
+                          [disabled]="item.itemDiscountType === 0"
+                          [id]="controlId(item, 'discount-value')"
+                          [attr.aria-label]="
+                            'sales.newSale.discounts.valueOf' | transloco: { item: goodsContext }
+                          "
+                          [attr.aria-invalid]="
+                            getCartItemDiscountError(item.clientLineKey) ? 'true' : null
+                          "
+                          [attr.aria-describedby]="
+                            getCartItemDiscountError(item.clientLineKey)
+                              ? controlId(item, 'discount-error')
+                              : null
+                          "
+                          (ngModelChange)="emitDiscountValue(item.clientLineKey, $event)"
+                          [min]="0"
+                          [placeholder]="'sales.newSale.discounts.value' | transloco"
+                          step="0.01"
+                        />
+                        <span class="discount-unit">
+                          {{ item.itemDiscountType === 1 || isConfiguredBatchActive ? '%' : '₹' }}
+                        </span>
+                      </div>
+
+                      @if (getCartItemDiscountError(item.clientLineKey)) {
+                        <p class="error-hint" [id]="controlId(item, 'discount-error')">
+                          {{ getCartItemDiscountError(item.clientLineKey) | transloco }}
+                        </p>
+                      }
                     </div>
-
-                    @if (getCartItemDiscountError(item.clientLineKey)) {
-                      <p class="error-hint" [id]="controlId(item, 'discount-error')">
-                        {{ getCartItemDiscountError(item.clientLineKey) | transloco }}
-                      </p>
-                    }
                   </div>
                 </td>
               </tr>
