@@ -3443,9 +3443,9 @@
         "infosTitle": "குறிப்புகளை முன்னோட்டமிடவும்",
         "affectedSampleTitle": "பாதிக்கப்பட்ட மாதிரி",
         "belowCostSampleTitle": "குறைந்த விலை மாதிரி",
-        "sampleSalesPrice": "விற்பனை விலை",
+        "sampleSalesPrice": "விற்பனை விலை (வரிக்கு முன்)",
         "sampleCostPrice": "செலவு விலை",
-        "sampleDiscountedPrice": "தள்ளுபடியுக்குப் பின்"
+        "sampleDiscountedPrice": "தள்ளுபடியுக்குப் பின் (வரிக்கு முன்)"
       },
       "errors": {
         "fixValidation": "மாதிரிக்காட்சிக்கு முன் படிவப் பிழைகளைச் சரிசெய்யவும்",

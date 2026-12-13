@@ -36,7 +36,8 @@ public sealed class DiscountRuleValidationServiceTests
     [Fact]
     public async Task PreviewAsync_BatchRule_WhenOverlapsExisting_ReturnsOverlapError()
     {
-        var shopId = Guid.NewGuid();
+        var shop = Shop.Create("Test Shop", "123 St", "City", "State", "560001", null, null, null);
+        var shopId = shop.Id;
         var batchId = Guid.NewGuid();
         var batch = MakeBatch(shopId);
 
@@ -59,7 +60,7 @@ public sealed class DiscountRuleValidationServiceTests
             .Returns(new[] { existing });
 
         var result = await CreateService().PreviewAsync(
-            shopId,
+            shop,
             DiscountRuleType.BatchPercentage,
             percentage: 10m,
             thresholdAmount: null,
@@ -76,7 +77,8 @@ public sealed class DiscountRuleValidationServiceTests
     [Fact]
     public async Task PreviewAsync_BatchRule_WhenExcludeRuleIdMatches_SkipsSelfOverlap()
     {
-        var shopId = Guid.NewGuid();
+        var shop = Shop.Create("Test Shop", "123 St", "City", "State", "560001", null, null, null);
+        var shopId = shop.Id;
         var batchId = Guid.NewGuid();
         var batch = MakeBatch(shopId);
 
@@ -99,7 +101,7 @@ public sealed class DiscountRuleValidationServiceTests
             .Returns(new[] { existing });
 
         var result = await CreateService().PreviewAsync(
-            shopId,
+            shop,
             DiscountRuleType.BatchPercentage,
             percentage: 10m,
             thresholdAmount: null,

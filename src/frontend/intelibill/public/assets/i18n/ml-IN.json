@@ -3443,9 +3443,9 @@
         "infosTitle": "കുറിപ്പുകൾ പ്രിവ്യൂ ചെയ്യുക",
         "affectedSampleTitle": "ബാധിച്ച സാമ്പിൾ",
         "belowCostSampleTitle": "കുറഞ്ഞ വിലയുള്ള സാമ്പിൾ",
-        "sampleSalesPrice": "വിൽപ്പന വില",
+        "sampleSalesPrice": "വിൽപ്പന വില (നികുതിക്ക് മുമ്പ്)",
         "sampleCostPrice": "ചെലവ് വില",
-        "sampleDiscountedPrice": "ഇളവിന് ശേഷം"
+        "sampleDiscountedPrice": "ഇളവിന് ശേഷം (നികുതിക്ക് മുമ്പ്)"
       },
       "errors": {
         "fixValidation": "പ്രിവ്യൂ ചെയ്യുന്നതിന് മുമ്പ് ഫോം പിശകുകൾ പരിഹരിക്കുക",
