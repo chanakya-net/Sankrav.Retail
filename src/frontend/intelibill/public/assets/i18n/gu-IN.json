@@ -3443,9 +3443,9 @@
         "infosTitle": "પ્રીવ્યુ નોંધો",
         "affectedSampleTitle": "અસરગ્રસ્ત નમૂનો",
         "belowCostSampleTitle": "ખર્ચથી નીચે નમૂનો",
-        "sampleSalesPrice": "વેચાણ કિંમત",
+        "sampleSalesPrice": "વેચાણ કિંમત (કર પહેલાં)",
         "sampleCostPrice": "લાગત કિંમત",
-        "sampleDiscountedPrice": "ડિસ્કાઉન્ટ પછી"
+        "sampleDiscountedPrice": "ડિસ્કાઉન્ટ પછી (કર પહેલાં)"
       },
       "errors": {
         "fixValidation": "પ્રીવ્યુ પહેલાં ફોર્મ ભૂલો સુધારો",

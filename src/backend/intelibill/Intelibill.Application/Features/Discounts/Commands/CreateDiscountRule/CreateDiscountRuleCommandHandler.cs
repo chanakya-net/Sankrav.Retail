@@ -51,12 +51,15 @@ public sealed class CreateDiscountRuleCommandHandler(
         }
 
         var result = await PostingTransaction.RunAndSaveAsync<DiscountRule>(unitOfWork,
-            ct => WriteAsync(command, ct), cancellationToken);
+            ct => WriteAsync(command, shop, ct), cancellationToken);
         return result.IsError ? result.Errors : ToDto(result.Value);
     }
 #pragma warning restore CA1062
 
-    private async Task<ErrorOr<DiscountRule>> WriteAsync(CreateDiscountRuleCommand command, CancellationToken cancellationToken)
+    private async Task<ErrorOr<DiscountRule>> WriteAsync(
+        CreateDiscountRuleCommand command,
+        Shop shop,
+        CancellationToken cancellationToken)
     {
         var lease = await licenceFence.EnterForSessionAsync(authority, command.Session, command.UserId,
             command.ShopId, LicenceAction.OperationalCapacity, cancellationToken);
@@ -71,7 +74,7 @@ public sealed class CreateDiscountRuleCommandHandler(
         }
 
         var preview = await validationService.PreviewAsync(
-            command.ShopId,
+            shop,
             command.RuleType,
             command.Percentage,
             command.ThresholdAmount,

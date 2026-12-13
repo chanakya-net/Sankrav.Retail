@@ -1,4 +1,6 @@
 using Intelibill.Application.Features.Discounts.DTOs;
+using Intelibill.Application.Features.Sales.Services;
+using Intelibill.Application.Features.Sales.Services.Pricing;
 using Intelibill.Domain.Entities;
 using Intelibill.Domain.Enums;
 using Intelibill.Domain.Interfaces.Repositories;
@@ -13,7 +15,7 @@ public sealed class DiscountRuleValidationService(
 
 #pragma warning disable IB1004 // Preserve the existing call contract and argument order.
     public async Task<DiscountRulePreviewDto> PreviewAsync(
-        Guid shopId,
+        Shop shop,
         DiscountRuleType ruleType,
         decimal percentage,
         decimal? thresholdAmount,
@@ -25,6 +27,7 @@ public sealed class DiscountRuleValidationService(
         CancellationToken cancellationToken)
 #pragma warning restore IB1004
     {
+        ArgumentNullException.ThrowIfNull(shop);
         var errors = new List<DiscountRulePreviewMessageDto>();
         var infos = new List<DiscountRulePreviewMessageDto>();
 
@@ -44,7 +47,7 @@ public sealed class DiscountRuleValidationService(
         {
             DiscountRuleType.BatchPercentage =>
                 await PreviewBatchRuleAsync(
-                    shopId,
+                    shop,
                     percentage,
                     inventoryBatchId,
                     new PreviewOptions(startsAt, endsAt, belowCostConfirmed, excludeRuleId),
@@ -52,7 +55,7 @@ public sealed class DiscountRuleValidationService(
                     cancellationToken),
             DiscountRuleType.SalePercentage or DiscountRuleType.SaleThresholdPercentage =>
                 await PreviewSaleLevelRuleAsync(
-                    shopId,
+                    shop,
                     new SaleRule(ruleType, percentage, thresholdAmount),
                     new PreviewOptions(startsAt, endsAt, belowCostConfirmed, excludeRuleId),
                     (errors, infos),
@@ -69,13 +72,14 @@ public sealed class DiscountRuleValidationService(
         Guid? ExcludeRuleId);
 
     private async Task<DiscountRulePreviewDto> PreviewBatchRuleAsync(
-        Guid shopId,
+        Shop shop,
         decimal percentage,
         Guid? inventoryBatchId,
         PreviewOptions previewOptions,
         (List<DiscountRulePreviewMessageDto> Errors, List<DiscountRulePreviewMessageDto> Infos) messages,
         CancellationToken cancellationToken)
     {
+        var shopId = shop.Id;
         var (startsAt, endsAt, belowCostConfirmed, excludeRuleId) = previewOptions;
         var (errors, infos) = messages;
 
@@ -113,10 +117,9 @@ public sealed class DiscountRuleValidationService(
                 $"This batch already has {overlapping.Count} active discount rule(s) with an overlapping time window."));
         }
 
-        var discountedPrice = batch.SalesPrice * (1m - percentage / 100m);
-        var isBelowCost = discountedPrice < batch.CostPrice;
-        var safeMaxPct = ComputeSafeMax(batch.SalesPrice, batch.CostPrice);
-        var batchDto = ToBatchDto(batch, discountedPrice);
+        var batchDto = ToBatchDto(batch, percentage, SalesGstPolicy.From(shop.TaxRegime));
+        var isBelowCost = batchDto.DiscountedPrice < batchDto.CostPrice;
+        var safeMaxPct = ComputeSafeMax(batchDto);
 
         if (isBelowCost && !belowCostConfirmed)
         {
@@ -137,13 +140,14 @@ public sealed class DiscountRuleValidationService(
         decimal? ThresholdAmount);
 
     private async Task<DiscountRulePreviewDto> PreviewSaleLevelRuleAsync(
-        Guid shopId,
+        Shop shop,
         SaleRule saleRule,
         PreviewOptions previewOptions,
         (List<DiscountRulePreviewMessageDto> Errors, List<DiscountRulePreviewMessageDto> Infos) messages,
         CancellationToken cancellationToken)
     {
         var (ruleType, percentage, thresholdAmount) = saleRule;
+        var shopId = shop.Id;
         var (startsAt, endsAt, belowCostConfirmed, excludeRuleId) = previewOptions;
         var (errors, infos) = messages;
 
@@ -168,18 +172,10 @@ public sealed class DiscountRuleValidationService(
 
         await AddSaleRuleOverlapInfoAsync(shopId, startsAt, endsAt, excludeRuleId, infos, cancellationToken);
 
-        var batchDtos = sellable
-            .Select(b => ToBatchDto(b, b.SalesPrice * (1m - percentage / 100m)))
-            .ToList();
-
+        var mode = SalesGstPolicy.From(shop.TaxRegime);
+        var batchDtos = sellable.Select(batch => ToBatchDto(batch, percentage, mode)).ToList();
         var belowCostDtos = batchDtos.Where(b => b.DiscountedPrice < b.CostPrice).ToList();
-
-        decimal? safeMaxPct = sellable.Any(b => b.SalesPrice > b.CostPrice)
-            ? sellable
-                .Where(b => b.SalesPrice > b.CostPrice)
-                .Select(b => ComputeSafeMax(b.SalesPrice, b.CostPrice))
-                .Min()
-            : null;
+        var safeMaxPct = batchDtos.Min(ComputeSafeMax);
 
         if (belowCostDtos.Count > 0 && !belowCostConfirmed)
         {
@@ -221,17 +217,31 @@ public sealed class DiscountRuleValidationService(
         }
     }
 
-    private static DiscountRulePreviewBatchDto ToBatchDto(InventoryBatch batch, decimal discountedPrice) =>
-        new(batch.Id, batch.Item?.Name ?? string.Empty, batch.BatchNumber, batch.SalesPrice, batch.CostPrice, discountedPrice);
-
-    private static decimal? ComputeSafeMax(decimal salesPrice, decimal costPrice)
+    // Show sample revenue and compare it with cost on the same one-unit basis as checkout.
+    private static DiscountRulePreviewBatchDto ToBatchDto(InventoryBatch batch, decimal percentage, SalesGstMode mode)
     {
-        if (salesPrice <= 0 || costPrice <= 0 || salesPrice <= costPrice)
+        var taxIncluded = batch.TaxIncluded && mode != SalesGstMode.NoGst;
+        var price = SalePricingMath.RoundMoney(
+            SalePricingMath.ExtractPreTaxAmount(1m, batch.SalesPrice, batch.TaxRatePercent, taxIncluded));
+        var discount = SalePricingMath.CalculatePercentDiscount(percentage, price);
+        return new(
+            batch.Id,
+            batch.Item?.Name ?? string.Empty,
+            batch.BatchNumber,
+            price,
+            SaleEconomicsCalculator.RecordedCost(1m, batch.CostPrice),
+            price - discount);
+    }
+
+    private static decimal? ComputeSafeMax(DiscountRulePreviewBatchDto batch)
+    {
+        if (batch.CostPrice <= 0m)
         {
             return null;
         }
 
-        return Math.Floor((1m - costPrice / salesPrice) * 10000m) / 100m;
+        var capacity = SalePricingMath.CalculateDiscountCapacity(batch.SalesPrice, batch.CostPrice);
+        return SalePricingMath.ComputeSafeMaxPercent(batch.SalesPrice, capacity);
     }
 
     private static bool WindowsOverlap(
