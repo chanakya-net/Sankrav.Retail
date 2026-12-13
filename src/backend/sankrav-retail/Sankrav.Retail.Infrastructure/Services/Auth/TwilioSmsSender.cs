@@ -1,11 +1,11 @@
 using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Auth;
+namespace Sankrav.Retail.Infrastructure.Services.Auth;
 
 /// <summary>
 /// Posts one message to the Twilio Messages API. A form-encoded request over a named

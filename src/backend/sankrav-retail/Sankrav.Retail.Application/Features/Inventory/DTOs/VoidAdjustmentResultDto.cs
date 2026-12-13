@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Inventory.DTOs;
+namespace Sankrav.Retail.Application.Features.Inventory.DTOs;
 
 public sealed record VoidAdjustmentResultDto(
     Guid AdjustmentId,

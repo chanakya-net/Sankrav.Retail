@@ -1,10 +1,10 @@
 using FluentValidation;
-using OperationErrors = Intelibill.Application.Common.Errors.Errors.Operation;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using BillErrors = Intelibill.Domain.Common.Errors.SupplierBill;
+using OperationErrors = Sankrav.Retail.Application.Common.Errors.Errors.Operation;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using BillErrors = Sankrav.Retail.Domain.Common.Errors.SupplierBill;
 
-namespace Intelibill.Application.Features.SupplierBills.Commands;
+namespace Sankrav.Retail.Application.Features.SupplierBills.Commands;
 
 internal sealed class RecordSupplierBillCommandValidator : AbstractValidator<RecordSupplierBillCommand>
 {

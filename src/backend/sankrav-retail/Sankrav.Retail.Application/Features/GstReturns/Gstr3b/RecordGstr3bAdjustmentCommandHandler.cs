@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr3b;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
 
 public sealed record RecordGstr3bAdjustmentCommand(
     Gstr3bActor Actor, string? OperationId, Gstr3bPeriod Period, Gstr3bRowCode Row,

@@ -1,11 +1,11 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Registrations;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Registrations;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Registrations;
+namespace Sankrav.Retail.Admin.Infrastructure.Registrations;
 
 public sealed partial class ShopRegistrationInbox(LicensingDbContext db) : IShopRegistrationInbox
 {

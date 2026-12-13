@@ -1,18 +1,18 @@
 using ErrorOr;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.GstReturns.Periods.Queries.GetGstReturnPeriods;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Application.Features.Shops.Commands.DeclareShopTaxProfile;
-using Intelibill.Domain.Policies;
-using Intelibill.Application.Features.Shops.Queries.GetShopDetails;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.Queries.GetGstReturnPeriods;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Application.Features.Shops.Commands.DeclareShopTaxProfile;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Application.Features.Shops.Queries.GetShopDetails;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Shops.Queries;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Shops.Queries;
 
 public class GetShopDetailsQueryHandlerTests
 {
@@ -107,7 +107,7 @@ public class GetShopDetailsQueryHandlerTests
             Substitute.For<IBankAccountRepository>(),
             leases,
             allocator,
-            new Intelibill.Infrastructure.Services.Time.BusinessClock(TimeProvider.System),
+            new Sankrav.Retail.Infrastructure.Services.Time.BusinessClock(TimeProvider.System),
             TimeProvider.System,
             updates);
         var profile = new ShopTaxProfileInput("Main", "29", TaxRegime.Regular, "A", EInvoiceStatus.BelowThreshold);

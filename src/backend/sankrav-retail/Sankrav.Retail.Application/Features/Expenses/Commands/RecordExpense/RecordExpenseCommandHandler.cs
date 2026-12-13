@@ -1,19 +1,19 @@
-using Intelibill.Application.Common.Gst;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Features.Payments.Services;
-using Intelibill.Application.Features.Tills.Services;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Features.Payments.Services;
+using Sankrav.Retail.Application.Features.Tills.Services;
+using Sankrav.Retail.Domain.ValueObjects;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Features.Expenses.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Features.Expenses.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Expenses.Commands.RecordExpense;
+namespace Sankrav.Retail.Application.Features.Expenses.Commands.RecordExpense;
 
 public sealed class RecordExpenseCommandHandler(
     IUserRepository userRepository,

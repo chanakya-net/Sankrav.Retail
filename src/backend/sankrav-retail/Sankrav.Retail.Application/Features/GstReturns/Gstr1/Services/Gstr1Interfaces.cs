@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Application.Features.GstReturns.Gstr1.Model;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr1.Services;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
 
 public sealed record Gstr1OutwardCursor(int ReturnPeriod, Guid LastId);
 

@@ -1,15 +1,15 @@
 using System.Net;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Services.Auth;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Services.Auth;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Net.Http.Json;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Mvc.Testing;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class EmailOwnershipIntegrationTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable

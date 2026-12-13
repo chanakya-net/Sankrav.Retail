@@ -10,7 +10,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { IbButtonDirective, IbDialogComponent, IbTagComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbDialogComponent, IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideShoppingCart, LucideTag } from '@lucide/angular';
 

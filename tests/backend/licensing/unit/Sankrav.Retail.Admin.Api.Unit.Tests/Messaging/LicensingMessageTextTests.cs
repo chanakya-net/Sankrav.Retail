@@ -1,8 +1,8 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using Intelibill.Licensing.Api.Messaging;
+using Sankrav.Retail.Admin.Api.Messaging;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Messaging;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Messaging;
 
 /// <summary>
 /// A message carries callers, proofs and payloads, and a record prints every member. Every message a licensing

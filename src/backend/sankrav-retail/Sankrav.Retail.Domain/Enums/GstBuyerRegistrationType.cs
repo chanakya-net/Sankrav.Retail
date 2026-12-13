@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>Buyer registration as GSTR-1 needs it. Until step 09 records it, a GSTIN means Regular.</summary>
 public enum GstBuyerRegistrationType

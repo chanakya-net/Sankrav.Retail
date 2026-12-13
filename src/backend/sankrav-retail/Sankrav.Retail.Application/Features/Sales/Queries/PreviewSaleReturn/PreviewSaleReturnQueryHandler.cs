@@ -1,14 +1,14 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Payments.Services;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Application.Features.Sales.Services.Returns;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Payments.Services;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Services.Returns;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Sales.Queries.PreviewSaleReturn;
+namespace Sankrav.Retail.Application.Features.Sales.Queries.PreviewSaleReturn;
 
 public sealed class PreviewSaleReturnQueryHandler(
     ISaleReturnValidator saleReturnValidator,

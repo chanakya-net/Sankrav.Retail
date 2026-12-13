@@ -1,6 +1,6 @@
-using Intelibill.Infrastructure.Observability;
+using Sankrav.Retail.Infrastructure.Observability;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Observability;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Observability;
 
 public sealed class RequestDatabaseTelemetryTests
 {

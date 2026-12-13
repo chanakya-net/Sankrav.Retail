@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
-using static Intelibill.Licensing.Integration.Tests.CapacityIncreaseQuoteTests;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.CapacityIncreaseQuoteTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class CoverageExceptionTests
 {
@@ -175,7 +175,7 @@ public sealed partial class CoverageExceptionTests
         }
 
         using (var buyIncomingBusy = await p.Payer.Client.PostAsJsonAsync(CheckoutQuoteTests.OrdersPath(p.Account),
-            new Intelibill.Shared.Contracts.V1.CreateCheckoutQuoteV1(Guid.NewGuid(), p.Plan, "Month", [p.Shops[2].ShopId], 0, 1)))
+            new Sankrav.Retail.Shared.Contracts.V1.CreateCheckoutQuoteV1(Guid.NewGuid(), p.Plan, "Month", [p.Shops[2].ShopId], 0, 1)))
         {
             Assert.Equal(HttpStatusCode.BadRequest, buyIncomingBusy.StatusCode);
         }

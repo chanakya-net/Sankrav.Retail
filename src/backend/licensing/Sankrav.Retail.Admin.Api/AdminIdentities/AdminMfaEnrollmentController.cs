@@ -1,18 +1,18 @@
 using System.Security.Claims;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Licensing.Api.Bootstrap;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Bootstrap;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Api.Bootstrap;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Bootstrap;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.AdminIdentities;
+namespace Sankrav.Retail.Admin.Api.AdminIdentities;
 
 /// <summary>
 /// Authenticator enrollment for an administrator holding an MFA-pending enrollment credential: the request token, the

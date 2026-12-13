@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Bootstrap;
+using Sankrav.Retail.Admin.Application.Bootstrap;
 
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>
 /// Opens a provider session for a matching password and a live authenticator code. An unknown account or a malformed

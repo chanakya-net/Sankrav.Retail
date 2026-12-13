@@ -1,9 +1,9 @@
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Application.Features.Exports.Sales.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Exports.Sales.Services;
+namespace Sankrav.Retail.Application.Features.Exports.Sales.Services;
 
 public sealed class SalesExportDatasetBuilder : ISalesExportDatasetBuilder
 {

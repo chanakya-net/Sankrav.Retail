@@ -1,19 +1,19 @@
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Licensing.Offline;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Sales.Commands.ReserveInvoiceLease;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing.Offline;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Sales.Commands.ReserveInvoiceLease;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
-using Errors = Intelibill.Application.Common.Errors.Errors;
+using Errors = Sankrav.Retail.Application.Common.Errors.Errors;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Commands.ReserveInvoiceLease;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Commands.ReserveInvoiceLease;
 
 public class ReserveInvoiceLeaseCommandHandlerTests
 {

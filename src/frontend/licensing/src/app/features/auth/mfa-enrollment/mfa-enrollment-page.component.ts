@@ -1,16 +1,17 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import type { HttpErrorResponse } from '@angular/common/http';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { problemCode } from '@intelibill/api';
-import { IbButtonDirective } from '@intelibill/ui';
+import { problemCode } from '@sankrav.retail/api';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { LucideCheck, LucideCopy } from '@lucide/angular';
 import { finalize, switchMap } from 'rxjs';
 import { encodeQrCodeSvg } from './qr-code-matrix';
 
 const path = '/api/admin/auth/bootstrap/enrollment/mfa';
-const issuerName = 'InteliBill Provider Console';
+const issuerName = 'Sankrav Retail Admin';
 
 interface MfaStartResponse {
   setupSecret: string;
@@ -19,7 +20,7 @@ interface MfaStartResponse {
 
 @Component({
   selector: 'adm-mfa-enrollment-page',
-  imports: [IbButtonDirective, LucideCheck, LucideCopy, RouterLink],
+  imports: [TranslocoPipe, IbButtonDirective, LucideCheck, LucideCopy, RouterLink],
   templateUrl: './mfa-enrollment-page.component.html',
   styleUrls: ['../../form-page.css', './mfa-enrollment-page.component.css'],
   host: { '(window:pagehide)': 'clearOnPageHide()' },

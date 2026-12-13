@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Users.Commands.ChangeMyPassword;
+namespace Sankrav.Retail.Application.Features.Users.Commands.ChangeMyPassword;
 
 /// <summary>
 /// Changing a password is a security transition, so it commits as one: the account row is locked,

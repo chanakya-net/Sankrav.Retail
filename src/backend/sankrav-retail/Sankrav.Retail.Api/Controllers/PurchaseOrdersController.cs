@@ -1,23 +1,23 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Features.PurchaseOrders.Commands.CancelPurchaseOrder;
-using Intelibill.Application.Features.PurchaseOrders.Commands.ClosePurchaseOrder;
-using Intelibill.Application.Features.PurchaseOrders.Commands.CreatePurchaseOrderDraft;
-using Intelibill.Application.Features.PurchaseOrders.Commands.DeletePurchaseOrderDraft;
-using Intelibill.Application.Features.PurchaseOrders.Commands.PlacePurchaseOrder;
-using Intelibill.Application.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
-using Intelibill.Application.Features.PurchaseOrders.Commands.UpdatePurchaseOrderDraft;
-using Intelibill.Application.Features.PurchaseOrders.DTOs;
-using Intelibill.Application.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
-using Intelibill.Application.Features.PurchaseOrders.Queries.GetPurchaseOrders;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.CancelPurchaseOrder;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.ClosePurchaseOrder;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.CreatePurchaseOrderDraft;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.DeletePurchaseOrderDraft;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.PlacePurchaseOrder;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.UpdatePurchaseOrderDraft;
+using Sankrav.Retail.Application.Features.PurchaseOrders.DTOs;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Queries.GetPurchaseOrders;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/purchase-orders")]

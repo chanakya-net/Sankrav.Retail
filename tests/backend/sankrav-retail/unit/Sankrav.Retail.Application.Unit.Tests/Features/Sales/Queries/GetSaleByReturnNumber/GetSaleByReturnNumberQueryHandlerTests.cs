@@ -1,11 +1,11 @@
-using Intelibill.Application.Features.Sales.Queries.GetSaleByReturnNumber;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetSaleByReturnNumber;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Queries.GetSaleByReturnNumber;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Queries.GetSaleByReturnNumber;
 
 public sealed class GetSaleByReturnNumberQueryHandlerTests
 {
@@ -27,7 +27,7 @@ public sealed class GetSaleByReturnNumberQueryHandlerTests
             saleId,
             "RET-001",
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow),
             user.Id,
             notes: null,
             totalRefundAmount: 0m,

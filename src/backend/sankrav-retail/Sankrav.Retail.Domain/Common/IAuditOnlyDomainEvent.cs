@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Common;
+namespace Sankrav.Retail.Domain.Common;
 
 /// <summary>
 /// Marker interface for domain events that are captured into the transactional audit outbox

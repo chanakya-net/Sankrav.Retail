@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Sales.Queries.GetSaleByReturnNumber;
+namespace Sankrav.Retail.Application.Features.Sales.Queries.GetSaleByReturnNumber;
 
 public sealed record GetSaleByReturnNumberQuery(
     Guid UserId,

@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>Reads one accepted order's manual payment view under live payment authority.</summary>
 public sealed class ReadManualPaymentQueryHandler(IManualPaymentStore store, ManualPaymentInputs inputs,

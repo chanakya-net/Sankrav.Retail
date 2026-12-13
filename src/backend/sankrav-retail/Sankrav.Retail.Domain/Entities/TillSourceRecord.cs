@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>Unique source attribution, including zero-tender sources and signed non-drawer settlements.</summary>
 public sealed class TillSourceRecord : BaseEntity

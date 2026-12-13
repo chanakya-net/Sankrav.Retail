@@ -9,14 +9,14 @@ using System.Text.Json;
 using Azure.Storage.Blobs;
 using DotNet.Testcontainers.Builders;
 using ErrorOr;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Billing;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Repositories;
-using Intelibill.Infrastructure.Services.Audit;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Billing;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Repositories;
+using Sankrav.Retail.Infrastructure.Services.Audit;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,7 +24,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 [Collection("Integration Tests")]

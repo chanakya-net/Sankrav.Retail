@@ -2,9 +2,9 @@ using System.Collections.Concurrent;
 using Xunit.Sdk;
 using Xunit.v3;
 
-[assembly: Intelibill.Tests.Integration.SlotBoundParallelization]
+[assembly: Sankrav.Retail.Tests.Integration.SlotBoundParallelization]
 
-namespace Intelibill.Tests.Integration;
+namespace Sankrav.Retail.Tests.Integration;
 
 /// <summary>
 /// How many integration test slots run at the same time.

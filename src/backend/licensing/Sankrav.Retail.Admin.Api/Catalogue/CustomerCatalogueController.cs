@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.Billing;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.Catalogue;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Api.Billing;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.Catalogue;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Catalogue;
+namespace Sankrav.Retail.Admin.Api.Catalogue;
 
 /// <summary>
 /// The published catalogue and the change stamps, delegated by the merchant API. Each is a bodiless GET whose verified

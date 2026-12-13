@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Intelibill.Api.Unit.Tests.Architecture;
+namespace Sankrav.Retail.Api.Unit.Tests.Architecture;
 
 /// <summary>
 /// Source-level guards for the merchant audit trail:
@@ -24,7 +24,7 @@ public sealed partial class AuditSourceGuardTests
     [Fact]
     public void EveryHttpActionReachingFileInvocation_HasAuditedOrNotAuditedReadAttribute()
     {
-        var controllersDir = Path.Combine(FindRepoRoot(), "src/backend/intelibill/Intelibill.Api/Controllers");
+        var controllersDir = Path.Combine(FindRepoRoot(), "src/backend/sankrav-retail/Sankrav.Retail.Api/Controllers");
         var sourceFiles = Directory.GetFiles(controllersDir, "*.cs", SearchOption.AllDirectories)
             .OrderBy(path => path, StringComparer.Ordinal)
             .ToArray();
@@ -48,7 +48,7 @@ public sealed partial class AuditSourceGuardTests
     {
         const string sample = """
             using Microsoft.AspNetCore.Mvc;
-            using Intelibill.Api.Filters.Audit;
+            using Sankrav.Retail.Api.Filters.Audit;
 
             public sealed class SampleController : ControllerBase
             {
@@ -82,7 +82,7 @@ public sealed partial class AuditSourceGuardTests
     [Fact]
     public void OnlyAuditOutboxRepository_DeletesFromAuditOutbox()
     {
-        var merchantSrc = Path.Combine(FindRepoRoot(), "src/backend/intelibill");
+        var merchantSrc = Path.Combine(FindRepoRoot(), "src/backend/sankrav-retail");
         var sourceFiles = EnumerateMerchantSources(merchantSrc);
 
         var offenders = new List<string>();
@@ -116,7 +116,7 @@ public sealed partial class AuditSourceGuardTests
     [Fact]
     public void OnlyIdentityAuditOutboxRepository_DeletesFromIdentityAuditOutbox()
     {
-        var merchantSrc = Path.Combine(FindRepoRoot(), "src/backend/intelibill");
+        var merchantSrc = Path.Combine(FindRepoRoot(), "src/backend/sankrav-retail");
         var sourceFiles = EnumerateMerchantSources(merchantSrc);
 
         var offenders = new List<string>();

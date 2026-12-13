@@ -1,19 +1,19 @@
-using Intelibill.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Data;
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Policies;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Options;
 using Npgsql;
-using LicenceErrors = Intelibill.Application.Common.Errors.Errors.Licence;
+using LicenceErrors = Sankrav.Retail.Application.Common.Errors.Errors.Licence;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 public sealed class ShopLicenceFence(
     ApplicationDbContext db,

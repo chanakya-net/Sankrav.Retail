@@ -1,4 +1,4 @@
-namespace Intelibill.Infrastructure.Observability;
+namespace Sankrav.Retail.Infrastructure.Observability;
 
 public sealed class RequestDatabaseTelemetry
 {

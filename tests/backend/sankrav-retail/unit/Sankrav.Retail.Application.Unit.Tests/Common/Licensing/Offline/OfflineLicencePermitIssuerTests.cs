@@ -1,17 +1,17 @@
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Licensing.Offline;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing.Offline;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Common.Licensing.Offline;
+namespace Sankrav.Retail.Application.Unit.Tests.Common.Licensing.Offline;
 
 public sealed class OfflineLicencePermitIssuerTests
 {

@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Status;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Status;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>The review of one early coverage-replacement exception before approval, for a live Licensing Manager.</summary>
 public sealed class PreviewCoverageExceptionCommandHandler(ICoverageReplacementExceptionStore store,

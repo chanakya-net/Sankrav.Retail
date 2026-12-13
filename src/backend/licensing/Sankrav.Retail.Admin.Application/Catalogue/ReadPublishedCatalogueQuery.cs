@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 /// <summary>One page of the published catalogue, after plan <paramref name="After"/> when given.</summary>
 public sealed record ReadPublishedCatalogueQuery(VerifiedBillingDelegation Proof, Guid? After)

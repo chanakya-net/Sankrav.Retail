@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>
 /// The invitation mailer as a dispatched handler takes it. The mailer is a singleton, which Wolverine would resolve once

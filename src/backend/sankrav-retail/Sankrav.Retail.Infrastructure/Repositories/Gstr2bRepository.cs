@@ -1,14 +1,14 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Linq.Expressions;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed partial class Gstr2bRepository(ApplicationDbContext context, IGstFilingProfileReader filingProfiles)
     : IGstr2bRepository

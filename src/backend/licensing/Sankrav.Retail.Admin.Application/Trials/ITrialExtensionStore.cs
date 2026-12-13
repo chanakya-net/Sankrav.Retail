@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Trials;
+namespace Sankrav.Retail.Admin.Application.Trials;
 
 public sealed record TrialExtensionShop(string ShopName, Guid AffiliationRequestId);
 public sealed record TrialExtensionOverlap(Guid ShopId, DateTimeOffset StartsAt, DateTimeOffset EndsAt);

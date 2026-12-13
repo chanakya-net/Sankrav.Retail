@@ -1,8 +1,8 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.SupplierLedger.Commands.MakeSupplierPayment;
+namespace Sankrav.Retail.Application.Features.SupplierLedger.Commands.MakeSupplierPayment;
 
 internal sealed class MakeSupplierPaymentCommandValidator : AbstractValidator<MakeSupplierPaymentCommand>
 {

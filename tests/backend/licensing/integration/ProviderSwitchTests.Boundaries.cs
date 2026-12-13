@@ -2,10 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using Intelibill.Licensing.Application.Payments;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
+using Sankrav.Retail.Admin.Application.Payments;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class ProviderSwitchTests
 {

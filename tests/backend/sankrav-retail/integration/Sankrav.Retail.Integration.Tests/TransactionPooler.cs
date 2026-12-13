@@ -3,7 +3,7 @@ using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Configurations;
 using DotNet.Testcontainers.Containers;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// PgBouncer in transaction mode in front of the suite's PostgreSQL server. In that mode a server session is lent

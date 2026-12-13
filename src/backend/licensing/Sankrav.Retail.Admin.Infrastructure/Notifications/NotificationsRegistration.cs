@@ -1,12 +1,12 @@
-using Intelibill.Licensing.Infrastructure.AdminIdentities;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Infrastructure.Status;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Infrastructure.Status;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal static class NotificationsRegistration
 {

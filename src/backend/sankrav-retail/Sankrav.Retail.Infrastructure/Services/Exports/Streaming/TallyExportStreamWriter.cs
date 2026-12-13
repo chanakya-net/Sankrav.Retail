@@ -1,8 +1,8 @@
-using Intelibill.Application.Features.Exports.Sales.DTOs;
-using Intelibill.Application.Features.Exports.Tally;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Exports.Tally;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Infrastructure.Services.Exports.Streaming;
+namespace Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
 internal sealed record TallyStreamFileMetadata(
     string ContentType,

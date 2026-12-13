@@ -1,12 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using static Intelibill.Integration.Tests.Features.Hsn.HsnLookupTestApi;
+using static Sankrav.Retail.Integration.Tests.Features.Hsn.HsnLookupTestApi;
 
-namespace Intelibill.Integration.Tests.Features.Hsn;
+namespace Sankrav.Retail.Integration.Tests.Features.Hsn;
 
 [Collection("Integration Tests")]
 public sealed class HsnLookupTests : IAsyncLifetime, IDisposable

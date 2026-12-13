@@ -20,7 +20,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { type FormArray, FormBuilder, ReactiveFormsModule, Validators, type AbstractControl } from '@angular/forms';
-import { IbButtonDirective, IbDialogComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbDialogComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideChevronDown, LucidePlus, LucideRefreshCw, LucideSearch, LucideTrash } from '@lucide/angular';
 import { type Subscription, filter, firstValueFrom } from 'rxjs';

@@ -1,6 +1,6 @@
 using Npgsql;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// An open owner transaction holding the billing account fence (<c>'b' || account_id</c>) until disposed, so

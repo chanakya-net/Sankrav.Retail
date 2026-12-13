@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Domain.Policies;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Policies;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 internal static class CatalogueDraftViews
 {

@@ -1,15 +1,15 @@
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Shops.Setup;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Shops.Setup;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Shops;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Shops;
 
 internal sealed class ShopSetupAccessFixture
 {

@@ -10,7 +10,7 @@ import {
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 import { type MonoTypeOperatorFunction, type Observable, EMPTY, catchError, from, mergeMap, of, switchMap, tap, throwError } from 'rxjs';
 
 import { API_BASE_URL, AUTH_ENDPOINTS, SHOP_ENDPOINTS } from '../auth/auth.constants';

@@ -1,12 +1,12 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Infrastructure.AdminIdentities;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal sealed class BillingEmailCaptureLinks(IOptions<BillingEmailOptions> options, IOptions<AdminMailOptions> smtp, IHostEnvironment env)
 {
@@ -32,9 +32,9 @@ internal sealed partial class NotificationJobReader
         var ids = page.Rows
             .Select(row => row.Id).ToArray();
         var deliveries = await (
-            from d in db.Set<Intelibill.Licensing.Domain.Entities.NotificationEmailDelivery>()
+            from d in db.Set<Sankrav.Retail.Admin.Domain.Entities.NotificationEmailDelivery>()
             .AsNoTracking()
-            from e in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.NotificationEmailEventRecord>()
+            from e in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.NotificationEmailEventRecord>()
             .AsNoTracking()
             .Where(
                 e => (((((d.State == "Suppressed")

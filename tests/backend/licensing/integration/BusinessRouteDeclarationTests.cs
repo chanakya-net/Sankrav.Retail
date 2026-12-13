@@ -1,9 +1,9 @@
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Every licensing business route is an MVC controller action that dispatches through Wolverine. Outside the

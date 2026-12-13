@@ -1,18 +1,18 @@
-using Intelibill.Domain.Events;
+using Sankrav.Retail.Domain.Events;
 using Wolverine;
 using ErrorOr;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.SupplierReturns.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.SupplierReturns.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.SupplierReturns.Services;
+namespace Sankrav.Retail.Application.Features.SupplierReturns.Services;
 
 /// <summary>Coordinates immutable commercial facts inside the financial operation transaction.</summary>
 public sealed partial class SupplierReturnService(
@@ -294,7 +294,7 @@ public sealed partial class SupplierReturnService(
         var document = await returns.GetDetailAsync(shopId, id, ct);
         return document is null ? Errors.SupplierReturn.NotFound : await detailReader.ReadReturnAsync(document, ct);
     }
-    public async Task<ErrorOr<Intelibill.Domain.ValueObjects.IssuedPurchaseDebitNoteSnapshot>> GetDebitNoteAsync(
+    public async Task<ErrorOr<Sankrav.Retail.Domain.ValueObjects.IssuedPurchaseDebitNoteSnapshot>> GetDebitNoteAsync(
         Guid actor, Guid shopId, Guid id, CancellationToken ct)
     {
         var auth = await access.AuthorizeAsync(actor, shopId, false, ct);

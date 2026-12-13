@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Common.Interfaces;
+namespace Sankrav.Retail.Application.Common.Interfaces;
 
 /// <summary>
 /// Turns a verification code into the value stored on a challenge. A keyed HMAC, not a digest: a

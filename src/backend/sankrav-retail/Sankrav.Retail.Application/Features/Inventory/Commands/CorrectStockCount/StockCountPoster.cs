@@ -1,10 +1,10 @@
 using ErrorOr;
-using Intelibill.Application.Features.Inventory.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.Inventory.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Inventory.Commands.CorrectStockCount;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.CorrectStockCount;
 
 /// <summary>Applies a count's delta as one signed movement and adjustment, and stages the count's writes.</summary>
 public sealed class StockCountPoster(

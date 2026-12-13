@@ -24,7 +24,7 @@ import {
   IbShortcutRegistryService,
   IbTagComponent,
   type IbKpiItem,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideCheck, LucidePlus, LucideRefreshCw, LucideRotateCcw } from '@lucide/angular';
 

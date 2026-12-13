@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Inventory.DTOs;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Inventory.DTOs;
 
-namespace Intelibill.Application.Features.Inventory.Commands.AddInventoryBatch;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.AddInventoryBatch;
 
 /// <param name="OperationKey">
 /// Required durable identity of this submission. Resending the same rows under the same key

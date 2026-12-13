@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Domain.Interfaces.Repositories;
+namespace Sankrav.Retail.Domain.Interfaces.Repositories;
 
 /// <summary>
 /// Device sessions and the account lock that orders every security transition over them. The lock

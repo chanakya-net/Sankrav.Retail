@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 /// <summary>A calendar month a GST ledger line is reported in, stored as <c>yyyymm</c> (for example <c>202611</c>).</summary>
 public readonly record struct GstReturnMonth(int Value) : IComparable<GstReturnMonth>

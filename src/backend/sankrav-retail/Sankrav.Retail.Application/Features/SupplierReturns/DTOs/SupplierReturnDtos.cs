@@ -1,6 +1,6 @@
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.SupplierReturns.DTOs;
+namespace Sankrav.Retail.Application.Features.SupplierReturns.DTOs;
 
 public sealed record SupplierReturnLineInput(
     Guid ReceiptValueId,

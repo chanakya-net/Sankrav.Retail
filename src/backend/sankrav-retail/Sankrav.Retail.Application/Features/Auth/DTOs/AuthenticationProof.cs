@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Auth.DTOs;
+namespace Sankrav.Retail.Application.Features.Auth.DTOs;
 
 /// <summary>
 /// The record of a credential check that just succeeded. A proof is built on the successful side of

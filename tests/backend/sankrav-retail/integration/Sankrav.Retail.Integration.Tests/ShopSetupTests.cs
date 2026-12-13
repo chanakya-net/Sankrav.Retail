@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed partial class ShopSetupTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable

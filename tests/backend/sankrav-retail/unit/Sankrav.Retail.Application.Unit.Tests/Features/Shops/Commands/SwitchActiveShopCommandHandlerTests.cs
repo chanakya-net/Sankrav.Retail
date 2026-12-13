@@ -1,9 +1,9 @@
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Shops.Commands.SwitchActiveShop;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Shops.Commands.SwitchActiveShop;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Shops.Commands.SwitchActiveShop;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Shops.Commands.SwitchActiveShop;
 
 /// <summary>
 /// Switching shops is a change to one device's session scope, so the handler hands the session

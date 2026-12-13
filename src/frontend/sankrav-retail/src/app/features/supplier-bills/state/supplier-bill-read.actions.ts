@@ -6,7 +6,7 @@ import type {
   SupplierBillQuery,
   UnbilledReceiptLotPage,
   UnbilledReceiptLotQuery,
-} from '@intelibill/api';
+} from '@sankrav.retail/api';
 import { createActionGroup, props } from '@ngrx/store';
 
 import type { BillSupplierOption } from '../services/supplier-bill.service';

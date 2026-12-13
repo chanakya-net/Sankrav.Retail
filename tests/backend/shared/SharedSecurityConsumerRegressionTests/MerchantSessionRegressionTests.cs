@@ -3,12 +3,12 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Intelibill.Application.Features.Auth.DTOs;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.SharedSecurityConsumerRegressionTests;
+namespace Sankrav.Retail.SharedSecurityConsumerRegressionTests;
 
 public sealed partial class ConsumerTests
 {

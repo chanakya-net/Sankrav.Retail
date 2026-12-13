@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.PurchaseReceipts.DTOs;
+namespace Sankrav.Retail.Application.Features.PurchaseReceipts.DTOs;
 
 /// <param name="Delta">Signed change posted to the supplier payable.</param>
 /// <param name="ReceiptVersion">The receipt version after the correction.</param>

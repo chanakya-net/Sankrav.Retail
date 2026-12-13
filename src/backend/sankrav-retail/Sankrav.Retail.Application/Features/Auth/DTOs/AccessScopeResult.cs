@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Auth.DTOs;
+namespace Sankrav.Retail.Application.Features.Auth.DTOs;
 
 /// <summary>
 /// What a scope change returns: a replacement access token for the device that asked, and no new

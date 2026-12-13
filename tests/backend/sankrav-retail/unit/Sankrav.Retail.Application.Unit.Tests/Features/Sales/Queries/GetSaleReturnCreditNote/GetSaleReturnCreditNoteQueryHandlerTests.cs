@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Application.Features.Sales.Queries.GetSaleReturnCreditNote;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetSaleReturnCreditNote;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using NSubstitute;
-using Errors = Intelibill.Application.Common.Errors.Errors;
+using Errors = Sankrav.Retail.Application.Common.Errors.Errors;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Queries.GetSaleReturnCreditNote;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Queries.GetSaleReturnCreditNote;
 
 public sealed class GetSaleReturnCreditNoteQueryHandlerTests
 {

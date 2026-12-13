@@ -1,11 +1,11 @@
-using Intelibill.Licensing.Api.Bootstrap;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Bootstrap;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Api.Bootstrap;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Bootstrap;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 using Microsoft.AspNetCore.Antiforgery;
 
-namespace Intelibill.Licensing.Api.AdminIdentities;
+namespace Sankrav.Retail.Admin.Api.AdminIdentities;
 
 /// <summary>
 /// Exact provider origin, browser authority and request token before any budget or write, and the provider origin the

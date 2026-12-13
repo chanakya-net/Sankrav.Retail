@@ -2,7 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Hosting;
 
-namespace Intelibill.Infrastructure.Options;
+namespace Sankrav.Retail.Infrastructure.Options;
 
 /// <remarks>
 /// Email enrollment, recovery and invitations are the only ways into an account, so a deployed

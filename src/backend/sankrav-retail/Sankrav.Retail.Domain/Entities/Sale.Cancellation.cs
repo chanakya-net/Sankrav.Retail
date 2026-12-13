@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 public sealed partial class Sale
 {

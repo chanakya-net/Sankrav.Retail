@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Exports.Tally;
+namespace Sankrav.Retail.Application.Features.Exports.Tally;
 
 public sealed record TallyVoucherState(
     string RemoteId,

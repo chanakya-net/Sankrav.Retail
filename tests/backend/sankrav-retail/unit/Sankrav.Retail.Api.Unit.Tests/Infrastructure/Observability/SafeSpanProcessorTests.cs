@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using Intelibill.Shared.Web.Observability;
+using Sankrav.Retail.Shared.Web.Observability;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Observability;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Observability;
 
 public class SafeSpanProcessorTests
 {

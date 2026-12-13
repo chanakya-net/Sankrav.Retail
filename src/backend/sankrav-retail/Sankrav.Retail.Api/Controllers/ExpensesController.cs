@@ -1,20 +1,20 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Features.Expenses.Commands.CorrectExpense;
-using Intelibill.Application.Features.Expenses.Commands.RecordExpense;
-using Intelibill.Application.Features.Expenses.DTOs;
-using Intelibill.Application.Features.Expenses.Queries.GetExpenseCategories;
-using Intelibill.Application.Features.Expenses.Queries.GetExpenseDetail;
-using Intelibill.Application.Features.Expenses.Queries.GetExpenses;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Features.Expenses.Commands.CorrectExpense;
+using Sankrav.Retail.Application.Features.Expenses.Commands.RecordExpense;
+using Sankrav.Retail.Application.Features.Expenses.DTOs;
+using Sankrav.Retail.Application.Features.Expenses.Queries.GetExpenseCategories;
+using Sankrav.Retail.Application.Features.Expenses.Queries.GetExpenseDetail;
+using Sankrav.Retail.Application.Features.Expenses.Queries.GetExpenses;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/expenses")]

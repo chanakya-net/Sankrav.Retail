@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 public sealed record UnmatchedPayment(Guid CaseId, Guid OrderId, Guid? AttemptId, Guid? ManualReceiptId,
     string Classification, long ExpectedAmountPaise, string ExpectedCurrency, long ObservedAmountPaise,

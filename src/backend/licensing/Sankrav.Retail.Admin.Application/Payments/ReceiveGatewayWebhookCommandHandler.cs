@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 public sealed class ReceiveGatewayWebhookCommandHandler(IPaymentGatewayResolver gateways, IGatewayInboxStore store,
     IGatewayInboxEvidence evidence, CheckoutClock clock)

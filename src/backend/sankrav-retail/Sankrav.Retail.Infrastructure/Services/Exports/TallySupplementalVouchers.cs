@@ -1,17 +1,17 @@
 using System.Linq.Expressions;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Application.Features.Exports.Tally;
-using Intelibill.Domain.Enums;
-using BaseEntity = Intelibill.Domain.Common.BaseEntity;
-using BusinessTimeZones = Intelibill.Domain.Common.BusinessTimeZones;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Application.Features.Exports.Tally;
+using Sankrav.Retail.Domain.Enums;
+using BaseEntity = Sankrav.Retail.Domain.Common.BaseEntity;
+using BusinessTimeZones = Sankrav.Retail.Domain.Common.BusinessTimeZones;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 #pragma warning disable CA1506 // Preserve query order and the shared export snapshot.
 /// <summary>Reads non-sales voucher sources inside the caller's tenant-scoped export snapshot.</summary>

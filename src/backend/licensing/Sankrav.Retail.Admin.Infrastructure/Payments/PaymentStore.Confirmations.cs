@@ -1,11 +1,11 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
 using System.Text.Json;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 #pragma warning disable CA1506 // Keep the existing scoped dependencies and transaction boundary.
 internal sealed partial class PaymentStore : IPaymentConfirmationStore

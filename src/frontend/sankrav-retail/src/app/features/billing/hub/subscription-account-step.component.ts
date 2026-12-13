@@ -13,8 +13,8 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { problemCode } from '@intelibill/api';
-import { IbButtonDirective, IbTagComponent } from '@intelibill/ui';
+import { problemCode } from '@sankrav.retail/api';
+import { IbButtonDirective, IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   LucideArrowRight,

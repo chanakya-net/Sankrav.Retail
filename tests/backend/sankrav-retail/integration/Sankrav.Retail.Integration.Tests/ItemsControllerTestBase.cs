@@ -3,15 +3,15 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public abstract class ItemsControllerTestBase(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
 {

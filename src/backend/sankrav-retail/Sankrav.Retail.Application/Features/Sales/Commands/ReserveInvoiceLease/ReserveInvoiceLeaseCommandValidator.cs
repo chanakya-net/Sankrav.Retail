@@ -1,8 +1,8 @@
 using FluentValidation;
-using Intelibill.Domain.Common;
-using Errors = Intelibill.Application.Common.Errors.Errors;
+using Sankrav.Retail.Domain.Common;
+using Errors = Sankrav.Retail.Application.Common.Errors.Errors;
 
-namespace Intelibill.Application.Features.Sales.Commands.ReserveInvoiceLease;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.ReserveInvoiceLease;
 
 public sealed class ReserveInvoiceLeaseCommandValidator : AbstractValidator<ReserveInvoiceLeaseCommand>
 {

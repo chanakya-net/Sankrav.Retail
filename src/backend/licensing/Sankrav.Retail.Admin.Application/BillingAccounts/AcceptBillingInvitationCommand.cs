@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.BillingAccounts;
+namespace Sankrav.Retail.Admin.Application.BillingAccounts;
 
 /// <summary>The delegated actor's acceptance of invitation <paramref name="InvitationId"/>.</summary>
 public sealed record AcceptBillingInvitationCommand(VerifiedBillingDelegation Proof, Guid InvitationId, AcceptBillingInvitationV1 Request)

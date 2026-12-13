@@ -1,11 +1,11 @@
 using System.Numerics;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 public sealed partial class TallySupplementalVouchers
 {

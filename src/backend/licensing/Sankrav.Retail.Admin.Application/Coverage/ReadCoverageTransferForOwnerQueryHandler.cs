@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>Reads a coverage transfer's terms for the transferred shop's owner under the verified actor-scoped delegation.</summary>
 public sealed class ReadCoverageTransferForOwnerQueryHandler(IBillingDelegationAccess access, ICoverageTransferStore store)

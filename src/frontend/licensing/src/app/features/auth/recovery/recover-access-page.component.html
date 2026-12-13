@@ -11,7 +11,7 @@
     }
     <p class="adm-callout adm-callout--warn">
       Recovery signs out every device on this account and removes your old authenticator.
-      You must set up a new authenticator before you can use the Provider Console again.
+      {{ 'console.shell.newAuthenticator' | transloco }}
     </p>
     @if (ready()) {
       <fieldset class="ib-form-section">

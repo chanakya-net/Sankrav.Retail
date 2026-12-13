@@ -1,6 +1,6 @@
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.Auth.DTOs;
+namespace Sankrav.Retail.Application.Features.Auth.DTOs;
 
 internal static class AuthShopSelection
 {

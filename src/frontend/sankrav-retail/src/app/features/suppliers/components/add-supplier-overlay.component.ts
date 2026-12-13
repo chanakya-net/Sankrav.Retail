@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { IbButtonDirective, IbDialogComponent, IbErrorBannerComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbDialogComponent, IbErrorBannerComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { PartyGstLookupService } from '../../../core/services/party-gst-lookup.service';

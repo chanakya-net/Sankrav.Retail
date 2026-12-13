@@ -1,6 +1,6 @@
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Domain.Common;
 
-namespace Intelibill.Domain.Events;
+namespace Sankrav.Retail.Domain.Events;
 
 public sealed record PurchaseOrderUpdatedDomainEvent(
     Guid ShopId,

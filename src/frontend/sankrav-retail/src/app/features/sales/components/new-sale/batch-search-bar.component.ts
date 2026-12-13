@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IbButtonDirective, IbKbdComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbKbdComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideCamera, LucidePackage, LucideSearch } from '@lucide/angular';
 

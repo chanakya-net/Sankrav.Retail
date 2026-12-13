@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 public enum InstantDiscountType
 {

@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Intelibill.Licensing.Application.Unit.Tests;
+namespace Sankrav.Retail.Admin.Application.Unit.Tests;
 
 internal static class Fixtures
 {

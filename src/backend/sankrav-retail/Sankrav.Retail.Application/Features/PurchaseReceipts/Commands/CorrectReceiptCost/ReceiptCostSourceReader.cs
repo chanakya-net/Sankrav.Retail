@@ -1,11 +1,11 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Time;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.PurchaseReceipts.Commands.CorrectReceiptCost;
+namespace Sankrav.Retail.Application.Features.PurchaseReceipts.Commands.CorrectReceiptCost;
 
 /// <summary>
 /// Reads the receipt and batch a cost correction acts on, before and after the supplier lock, and

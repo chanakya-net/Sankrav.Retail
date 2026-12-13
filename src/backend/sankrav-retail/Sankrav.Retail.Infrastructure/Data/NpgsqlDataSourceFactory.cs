@@ -1,9 +1,9 @@
 using Azure.Core;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Data;
+namespace Sankrav.Retail.Infrastructure.Data;
 
 /// <summary>
 /// The single place that turns <see cref="DatabaseOptions"/> into a data source.

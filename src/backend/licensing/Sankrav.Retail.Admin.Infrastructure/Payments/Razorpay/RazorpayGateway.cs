@@ -3,10 +3,10 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Infrastructure.Payments.Razorpay;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments.Razorpay;
 
 /// <summary>
 /// Razorpay adapter: one server-created order per attempt with partial payment disabled, and funds proven only by an

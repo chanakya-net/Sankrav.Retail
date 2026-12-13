@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IbErrorBannerComponent } from '@intelibill/ui';
+import { IbErrorBannerComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { TillContextService } from '../services/till-context.service';

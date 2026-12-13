@@ -1,14 +1,14 @@
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Licensing.Domain.ValueObjects;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Admin.Domain.ValueObjects;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal sealed partial class NotificationPlanStore
 {
@@ -119,7 +119,7 @@ internal sealed partial class NotificationPlanStore
     private async Task<ExistingJobSets> LoadExistingKeysAsync(Guid accountId, Guid[] sourceIds, CancellationToken ct)
     {
         var rows = await (
-            from persistedRow175 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.EffectiveNotificationJobsView>()
+            from persistedRow175 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.EffectiveNotificationJobsView>()
             .AsNoTracking()
             where ((persistedRow175.AccountId != null
                 && persistedRow175.AccountId == accountId)
@@ -158,14 +158,14 @@ internal sealed partial class NotificationPlanStore
         {
             await db.SetLocalConfigAsync(LicensingSessionSetting.BillingActorId, userId.ToString("D"), ct);
             var rows = await (
-                from persistedRow176 in db.Set<Intelibill.Licensing.Domain.Entities.BillingAccountMember>()
+                from persistedRow176 in db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccountMember>()
                 .AsNoTracking()
                 where ((((persistedRow176.AccountId == accountId)
                     && (persistedRow176.MerchantUserId == userId))
                     && (persistedRow176.Status
-                        == (Intelibill.Licensing.Domain.Entities.BillingAccountMemberStatus)((int)BillingAccountMemberStatus.Active)))
-                    && (persistedRow176.Role == (Intelibill.Licensing.Domain.Entities.BillingAccountRole)((int)BillingAccountRole.Owner)
-                    || persistedRow176.Role == (Intelibill.Licensing.Domain.Entities.BillingAccountRole)((int)BillingAccountRole.Manager)))
+                        == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountMemberStatus)((int)BillingAccountMemberStatus.Active)))
+                    && (persistedRow176.Role == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountRole)((int)BillingAccountRole.Owner)
+                    || persistedRow176.Role == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountRole)((int)BillingAccountRole.Manager)))
                 select new MemberLockRow(persistedRow176.MerchantUserId, (int)persistedRow176.Revision))
                 .ForShare()
                 .ToListAsync(ct);
@@ -198,7 +198,7 @@ internal sealed partial class NotificationPlanStore
         foreach (var contactId in contactIds)
         {
             var rows = await (
-                from persistedRow177 in db.Set<Intelibill.Licensing.Domain.Entities.BillingNoticeContact>()
+                from persistedRow177 in db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingNoticeContact>()
                 .AsNoTracking()
                 where (((((persistedRow177.AccountId == accountId)
                     && (persistedRow177.Id == contactId))

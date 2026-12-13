@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Time;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Payments.Services;
+namespace Sankrav.Retail.Application.Features.Payments.Services;
 
 /// <summary>Resolves the "Supplier Payments" expense category, builds a supplier payment's linked expense and stages both.</summary>
 public sealed class SupplierPaymentExpensePoster(

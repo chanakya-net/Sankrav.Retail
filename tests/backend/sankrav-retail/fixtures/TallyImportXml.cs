@@ -3,7 +3,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
 
-namespace Intelibill.Tests.Fixtures;
+namespace Sankrav.Retail.Tests.Fixtures;
 
 internal sealed record TallyImportPackage(
     IReadOnlyList<string> EntryNames,

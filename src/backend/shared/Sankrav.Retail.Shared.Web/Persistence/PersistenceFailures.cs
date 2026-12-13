@@ -2,7 +2,7 @@ using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
-namespace Intelibill.Shared.Web.Persistence;
+namespace Sankrav.Retail.Shared.Web.Persistence;
 
 public static class PersistenceFailures
 {

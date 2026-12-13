@@ -1,6 +1,6 @@
 # Merchant Web Architecture
 
-Scope: `src/frontend/intelibill/`. Commands and required checks: [README](../README.md). Peers: [merchant API](../../../backend/intelibill/architecture_doc/architecture.md) and [shared web packages](../../shared/architecture_doc/architecture.md).
+Scope: `src/frontend/sankrav-retail/`. Commands and required checks: [README](../README.md). Peers: [merchant API](../../../backend/sankrav-retail/architecture_doc/architecture.md) and [shared web packages](../../shared/architecture_doc/architecture.md).
 
 ## Boundaries and cross-cutting invariants
 
@@ -29,4 +29,4 @@ Only devices with offline billing enabled download and retain the asset pack (ap
 
 ## Shared Styles
 
-Kit styles follow the [shared cascade layer contract](../../shared/architecture_doc/architecture.md) via `UiKitStylesComponent` and `AuthKitStylesComponent`. `IB_THEME_APP_ID = 'merchant'` isolates palette storage (`intelibill.merchant.palette.v1`) from Provider Console while sharing brightness mode (`intelibill.theme.v1`) and restoring theme pre-paint via `ib-theme-startup.v1.js`. Open Chart.js canvases recolour live while keeping `ib-default` series colours; avatars, `@media print`, and document printouts always keep fixed light-paper ink.
+Kit styles follow the [shared cascade layer contract](../../shared/architecture_doc/architecture.md) via `UiKitStylesComponent` and `AuthKitStylesComponent`. `IB_THEME_APP_ID = 'merchant'` isolates palette storage (`intelibill.merchant.palette.v1`) from Sankrav Retail Admin while sharing brightness mode (`intelibill.theme.v1`) and restoring theme pre-paint via `ib-theme-startup.v1.js`. Open Chart.js canvases recolour live while keeping `ib-default` series colours; avatars, `@media print`, and document printouts always keep fixed light-paper ink.

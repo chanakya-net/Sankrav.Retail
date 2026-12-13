@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
-using Intelibill.Tests.Fixtures;
+using Sankrav.Retail.Tests.Fixtures;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class SupplierBillRecordingTests
 {

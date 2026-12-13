@@ -1,7 +1,7 @@
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>An immutable audit entry: one action taken on a reconciliation case and the status change it made.</summary>
 public sealed class ReconciliationCaseEvent : BaseEntity

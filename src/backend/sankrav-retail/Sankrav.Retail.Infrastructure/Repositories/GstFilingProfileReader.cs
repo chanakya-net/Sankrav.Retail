@@ -1,8 +1,8 @@
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.Policies;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.Policies;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed class GstFilingProfileReader(IShopGstFilingProfileRepository profiles) : IGstFilingProfileReader
 {

@@ -1,17 +1,17 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Api.Middleware.RateLimiting;
-using Intelibill.Application.Features.Auth.DTOs;
-using Intelibill.Application.Features.Users.Commands.ChangeMyPassword;
-using Intelibill.Application.Features.Users.Commands.UpdateMyProfile;
-using Intelibill.Application.Features.Users.DTOs;
-using Intelibill.Application.Features.Users.Queries.GetShopUsers;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Features.Users.Commands.ChangeMyPassword;
+using Sankrav.Retail.Application.Features.Users.Commands.UpdateMyProfile;
+using Sankrav.Retail.Application.Features.Users.DTOs;
+using Sankrav.Retail.Application.Features.Users.Queries.GetShopUsers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/users")]

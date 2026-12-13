@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>Local SMTP peer with controllable greeting, DATA and acknowledgement boundaries.</summary>
 internal sealed class NoticeEmailDeliverySmtpPeer : IAsyncDisposable

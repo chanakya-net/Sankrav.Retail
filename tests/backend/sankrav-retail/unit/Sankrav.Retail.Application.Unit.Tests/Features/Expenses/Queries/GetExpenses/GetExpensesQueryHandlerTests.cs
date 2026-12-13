@@ -1,10 +1,10 @@
-using Intelibill.Application.Features.Expenses.Queries.GetExpenses;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.Expenses.Queries.GetExpenses;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Expenses.Queries.GetExpenses;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Expenses.Queries.GetExpenses;
 
 public class GetExpensesQueryHandlerTests
 {

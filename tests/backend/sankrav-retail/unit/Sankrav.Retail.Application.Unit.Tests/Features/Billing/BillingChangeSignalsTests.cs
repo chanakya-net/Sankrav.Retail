@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Billing;
+using Sankrav.Retail.Application.Features.Billing;
 
-namespace Intelibill.Application.Unit.Tests.Features.Billing;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Billing;
 
 public sealed class BillingChangeSignalsTests
 {

@@ -2,15 +2,15 @@ using System.Net;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Items.DTOs;
-using Intelibill.Application.Features.OfflineSalesSnapshot.DTOs;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Items.DTOs;
+using Sankrav.Retail.Application.Features.OfflineSalesSnapshot.DTOs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class ProtectedHistoryAccessLicensingTests
 {

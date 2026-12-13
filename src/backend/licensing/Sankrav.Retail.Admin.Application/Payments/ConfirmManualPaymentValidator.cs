@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 public sealed class ConfirmManualPaymentValidator : AbstractValidator<ConfirmManualPayment>
 {

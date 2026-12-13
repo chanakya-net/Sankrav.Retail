@@ -1,6 +1,6 @@
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Domain.Interfaces.Repositories;
+namespace Sankrav.Retail.Domain.Interfaces.Repositories;
 
 /// <summary>Append-only conflict observations recorded for a reconciliation case's historical licence review.</summary>
 public interface ILicenseHistoryReviewObservationRepository

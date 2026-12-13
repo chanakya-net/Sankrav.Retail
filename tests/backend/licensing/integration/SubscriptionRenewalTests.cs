@@ -1,10 +1,10 @@
 using System.Globalization;
 using System.Net;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Domain.Policies;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Domain.Policies;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// SubscriptionRenewal: a full renewal bought before expiry or inside eligible grace extends from the prior paid-through end on

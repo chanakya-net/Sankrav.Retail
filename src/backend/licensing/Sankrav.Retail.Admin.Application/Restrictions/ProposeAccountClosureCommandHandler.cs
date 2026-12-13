@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Restrictions;
+namespace Sankrav.Retail.Admin.Application.Restrictions;
 
 /// <summary>Proposes closing every shop of an account for its billing owner; the owner's operation key replays the proposal.</summary>
 public sealed class ProposeAccountClosureCommandHandler(IBillingDelegationAccess access, IClosureStore store, ApplicationClock clock,

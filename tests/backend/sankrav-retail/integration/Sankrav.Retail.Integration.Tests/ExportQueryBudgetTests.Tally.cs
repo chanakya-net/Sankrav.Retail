@@ -1,14 +1,14 @@
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Application.Features.Exports.Tally;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Services.Exports;
-using Intelibill.Infrastructure.Services.Time;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Application.Features.Exports.Tally;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Services.Exports;
+using Sankrav.Retail.Infrastructure.Services.Time;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class ExportQueryBudgetTests
 {

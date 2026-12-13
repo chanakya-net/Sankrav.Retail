@@ -3,22 +3,22 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Billing;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Billing;
 using Microsoft.Extensions.Options;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
-using static Intelibill.Application.Common.Licensing.LicenceOutcome;
+using static Sankrav.Retail.Application.Common.Licensing.LicenceOutcome;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class VerifiedTradingAuthorityLicensingTests

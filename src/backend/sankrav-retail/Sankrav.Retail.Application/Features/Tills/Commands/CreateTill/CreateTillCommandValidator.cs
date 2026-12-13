@@ -1,7 +1,7 @@
 using FluentValidation;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Tills.Commands.CreateTill;
+namespace Sankrav.Retail.Application.Features.Tills.Commands.CreateTill;
 
 public sealed class CreateTillCommandValidator : AbstractValidator<CreateTillCommand>
 {

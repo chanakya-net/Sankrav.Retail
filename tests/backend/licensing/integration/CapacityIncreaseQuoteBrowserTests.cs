@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Shipping merchant web build in Chromium against real merchant and licensing APIs (loopback Kestrel), each on its
@@ -31,7 +31,7 @@ public sealed class CapacityIncreaseQuoteBrowserTests(LicensingPostgreSqlFixture
         var before = await CapacityIncreaseQuoteTests.EvidenceAsync(fixture, term);
         fixture.At(CapacityIncreaseQuoteTests.February14);
 
-        var frontend = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill");
+        var frontend = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail");
         using var staged = new MerchantWebBuild(frontend);
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(6));
         await using var web = await StartMerchantWebAsync(staged.Root, package.Payer.Client.BaseAddress!, timeout.Token);

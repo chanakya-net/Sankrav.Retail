@@ -1,17 +1,17 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Gst;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Inventory.Services;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Errors = Intelibill.Application.Common.Errors.Errors;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Inventory.Services;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Errors = Sankrav.Retail.Application.Common.Errors.Errors;
 
-namespace Intelibill.Application.Features.Shops.GstApproval;
+namespace Sankrav.Retail.Application.Features.Shops.GstApproval;
 
 /// <summary>
 /// Single transactional owner-scoped approval service shared by manual single-sellable review (PR 7)

@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>Records a slot assignment request under the verified delegation, once its acknowledgements are complete.</summary>
 public sealed class AssignCoverageSlotCommandHandler(IBillingDelegationAccess access, ICoverageSlotAssignmentStore store)

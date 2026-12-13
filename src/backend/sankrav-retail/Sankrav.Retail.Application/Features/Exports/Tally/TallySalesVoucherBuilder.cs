@@ -1,11 +1,11 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Exports.Tally;
+namespace Sankrav.Retail.Application.Features.Exports.Tally;
 
 public static partial class TallySalesVoucherBuilder
 {

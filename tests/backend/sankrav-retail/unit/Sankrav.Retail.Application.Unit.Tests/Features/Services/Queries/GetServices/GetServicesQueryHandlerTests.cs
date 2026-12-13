@@ -1,13 +1,13 @@
-using Intelibill.Application.Common.Gst;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Services.Queries.GetServices;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Services.Queries.GetServices;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Services.Queries.GetServices;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Services.Queries.GetServices;
 
 public class GetServicesQueryHandlerTests
 {

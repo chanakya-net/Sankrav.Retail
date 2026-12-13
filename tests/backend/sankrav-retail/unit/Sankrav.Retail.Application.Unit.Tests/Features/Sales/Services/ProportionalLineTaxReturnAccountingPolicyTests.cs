@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Sales.Services.Returns;
+using Sankrav.Retail.Application.Features.Sales.Services.Returns;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Services;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Services;
 
 public class ProportionalLineTaxReturnAccountingPolicyTests
 {

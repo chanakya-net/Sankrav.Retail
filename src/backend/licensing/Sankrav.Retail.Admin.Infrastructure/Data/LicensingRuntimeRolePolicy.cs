@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Infrastructure.Data;
+namespace Sankrav.Retail.Admin.Infrastructure.Data;
 
 internal static class LicensingRuntimeRolePolicy
 {

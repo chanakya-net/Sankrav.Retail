@@ -1,17 +1,17 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Features.Sales.Commands.RecordSaleReturn;
-using Intelibill.Application.Features.Sales.Commands.VoidSaleReturn;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Application.Features.Sales.Queries.GetSaleDetail;
-using Intelibill.Application.Features.Sales.Queries.GetSaleReturnCreditNote;
-using Intelibill.Application.Features.Sales.Queries.PreviewSaleReturn;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Features.Sales.Commands.RecordSaleReturn;
+using Sankrav.Retail.Application.Features.Sales.Commands.VoidSaleReturn;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetSaleDetail;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetSaleReturnCreditNote;
+using Sankrav.Retail.Application.Features.Sales.Queries.PreviewSaleReturn;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 public sealed partial class SalesController : AuthenticatedControllerBase
 {

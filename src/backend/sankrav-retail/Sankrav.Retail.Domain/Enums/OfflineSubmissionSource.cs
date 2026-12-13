@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>How an offline invoice reached the server. Stored as its number.</summary>
 public enum OfflineSubmissionSource

@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Features.Shops.Commands.UpdateShopBankDetails;
+namespace Sankrav.Retail.Application.Features.Shops.Commands.UpdateShopBankDetails;
 
 public sealed record UpdateShopBankDetailsCommand(
     Guid UserId,

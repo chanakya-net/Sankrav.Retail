@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.Sales.Services.Cancellations;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Features.Sales.Services.Cancellations;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
-namespace Intelibill.Infrastructure.Services.Sales;
+namespace Sankrav.Retail.Infrastructure.Services.Sales;
 
 internal sealed class SaleCancellationRollout(IOptionsMonitor<SaleCancellationOptions> options) : ISaleCancellationRollout
 {

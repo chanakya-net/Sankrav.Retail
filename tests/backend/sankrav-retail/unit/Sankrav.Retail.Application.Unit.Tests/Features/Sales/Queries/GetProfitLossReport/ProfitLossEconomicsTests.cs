@@ -1,14 +1,14 @@
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Application.Features.Sales.Queries.GetProfitLossReport;
-using Intelibill.Application.Unit.Tests.Common.Time;
-using Intelibill.Application.Unit.Tests.Features.Exports.Accounting;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Application.Unit.Tests.Features.Exports.Accounting;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Queries.GetProfitLossReport;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Queries.GetProfitLossReport;
 
 public sealed class ProfitLossEconomicsTests
 {
@@ -225,7 +225,7 @@ public sealed class ProfitLossEconomicsTests
             _shop,
             Arg.Is<IReadOnlyCollection<Guid>>(ids => ids.Count == 1 && ids.Contains(sale.Id)),
             Arg.Any<CancellationToken>()).Returns(history);
-        async Task<Intelibill.Application.Features.Sales.DTOs.ProfitLossEconomicsDto> Month(
+        async Task<Sankrav.Retail.Application.Features.Sales.DTOs.ProfitLossEconomicsDto> Month(
             int month) => (await Builder.BuildAsync(
                 (_shop, "Asia/Kolkata"),
                 (new(2026, month, 1), new(2026, month, 28)),

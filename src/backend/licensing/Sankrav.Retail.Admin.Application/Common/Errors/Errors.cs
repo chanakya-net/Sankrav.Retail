@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Common.Errors;
+namespace Sankrav.Retail.Admin.Application.Common.Errors;
 
 /// <summary>
 /// The licensing error catalogue: code <c>Group.Name</c> lives at <c>Errors.Group.Name</c>, one group per code prefix.

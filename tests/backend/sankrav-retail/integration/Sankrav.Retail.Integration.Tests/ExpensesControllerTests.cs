@@ -2,12 +2,12 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed partial class ExpensesControllerTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
@@ -179,13 +179,13 @@ public sealed partial class ExpensesControllerTests(PostgreSqlTestFixture fixtur
         var actorId = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler().ReadJwtToken(token).Subject;
         await using var scope = _factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var category = Intelibill.Domain.Entities.ExpenseCategory.Create(shopId, "General", DateTimeOffset.UtcNow);
-        var matchingCategory = Intelibill.Domain.Entities.ExpenseCategory.Create(shopId, "needle category", DateTimeOffset.UtcNow);
+        var category = Sankrav.Retail.Domain.Entities.ExpenseCategory.Create(shopId, "General", DateTimeOffset.UtcNow);
+        var matchingCategory = Sankrav.Retail.Domain.Entities.ExpenseCategory.Create(shopId, "needle category", DateTimeOffset.UtcNow);
         db.ExpenseCategories.AddRange(category, matchingCategory);
         var ids = new List<Guid>();
         for (var i = 0; i < 27; i++)
         {
-            var expense = Intelibill.Domain.Entities.Expense.Create(shopId, i % 3 == 2 && i < 26 ? matchingCategory.Id : category.Id,
+            var expense = Sankrav.Retail.Domain.Entities.Expense.Create(shopId, i % 3 == 2 && i < 26 ? matchingCategory.Id : category.Id,
                 100m, i % 3 == 0 && i < 26 ? "needle payee" : "Vendor",
                 i % 3 == 1 && i < 26 ? "needle description" : null,
                 olderVoided && i == 25 ? new DateOnly(2026, 5, 1) : new DateOnly(2026, 6, 1), Guid.Parse(actorId));

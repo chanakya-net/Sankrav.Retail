@@ -44,7 +44,7 @@ export {
  *
  * Without a service worker (development builds, unsupported browsers) every step is skipped and
  * offline billing is enabled as before this existed: such a page never had an offline pack.
- * See src/frontend/intelibill/architecture_doc/architecture.md § Offline Pack.
+ * See src/frontend/sankrav-retail/architecture_doc/architecture.md § Offline Pack.
  */
 @Injectable({ providedIn: 'root' })
 export class OfflinePackService {

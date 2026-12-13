@@ -1,8 +1,8 @@
 using System.Globalization;
-using Intelibill.Application.Common.Normalization;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Normalization;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.CreditNotes.Services;
+namespace Sankrav.Retail.Application.Features.CreditNotes.Services;
 
 public sealed class CreditNoteCodeGenerator : ICreditNoteCodeGenerator
 {

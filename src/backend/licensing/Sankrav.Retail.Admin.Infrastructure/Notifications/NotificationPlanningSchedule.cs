@@ -1,10 +1,10 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal sealed class NotificationPlanningSchedule(LicensingDbContext db) : INotificationPlanningSchedule
 {
@@ -75,7 +75,7 @@ internal sealed class NotificationPlanningSchedule(LicensingDbContext db) : INot
         }
         else
         {
-            await db.Set<Intelibill.Licensing.Infrastructure.Data.Records.NotificationPlanningScheduleRecord>()
+            await db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.NotificationPlanningScheduleRecord>()
                 .Where(row => row.AccountId == planned.AccountId
                     && row.Revision == planned.Revision)
                 .ExecuteDeleteAsync(ct);

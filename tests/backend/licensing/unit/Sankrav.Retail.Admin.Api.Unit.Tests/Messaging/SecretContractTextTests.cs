@@ -1,8 +1,8 @@
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Application.Restrictions;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Application.Restrictions;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Messaging;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Messaging;
 
 public sealed class SecretContractTextTests
 {

@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>
 /// Completes authenticator enrollment with the submitted first code (absent when the body gave none) for the

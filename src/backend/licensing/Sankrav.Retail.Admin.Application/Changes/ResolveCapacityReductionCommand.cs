@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Changes;
+namespace Sankrav.Retail.Admin.Application.Changes;
 
 /// <summary>The owner's resolution of scheduled reduction <paramref name="ScheduleId"/> after drift.</summary>
 public sealed record ResolveCapacityReductionCommand(VerifiedBillingDelegation Proof, Guid Account, Guid Term, Guid ScheduleId,

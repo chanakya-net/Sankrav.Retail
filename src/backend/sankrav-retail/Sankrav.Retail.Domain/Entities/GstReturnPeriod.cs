@@ -1,11 +1,11 @@
 using ErrorOr;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Events;
-using Intelibill.Domain.Policies;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Events;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>
 /// Lifecycle record for one GST return period (<c>GSTR-1</c>, <c>IFF</c> or <c>GSTR-3B</c>) of a shop's GSTIN.

@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.BillingAccounts;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Entitlements;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Entitlements;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Refunds;
+namespace Sankrav.Retail.Admin.Application.Refunds;
 
 /// <summary>
 /// Approves one refund request under live Billing authority and recent MFA. The amount is reserved under the account

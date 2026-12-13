@@ -1,6 +1,6 @@
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Common.Time;
+namespace Sankrav.Retail.Application.Common.Time;
 
 /// <summary>Reads instants as the business date a shop sees in its own time zone.</summary>
 public interface IBusinessClock

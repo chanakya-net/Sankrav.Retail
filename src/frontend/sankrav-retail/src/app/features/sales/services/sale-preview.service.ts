@@ -2,7 +2,7 @@ import { type DestroyRef, Injectable, computed, inject, signal, untracked } from
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type Observable, Subject, catchError, debounceTime, map, of, switchMap } from 'rxjs';
 
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 
 import { ApiErrorMessageService } from '../../../core/i18n/api-error-message.service';
 import { NetworkStatusService } from '../../../core/services/network-status.service';

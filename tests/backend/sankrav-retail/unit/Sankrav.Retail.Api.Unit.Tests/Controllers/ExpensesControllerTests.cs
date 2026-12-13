@@ -1,19 +1,19 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using ErrorOr;
-using Intelibill.Api.Controllers;
-using Intelibill.Application.Features.Expenses.Commands.CorrectExpense;
-using Intelibill.Application.Features.Expenses.Commands.RecordExpense;
-using Intelibill.Application.Features.Expenses.DTOs;
-using Intelibill.Application.Features.Expenses.Queries.GetExpenseCategories;
-using Intelibill.Application.Features.Expenses.Queries.GetExpenseDetail;
-using Intelibill.Application.Features.Expenses.Queries.GetExpenses;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Application.Features.Expenses.Commands.CorrectExpense;
+using Sankrav.Retail.Application.Features.Expenses.Commands.RecordExpense;
+using Sankrav.Retail.Application.Features.Expenses.DTOs;
+using Sankrav.Retail.Application.Features.Expenses.Queries.GetExpenseCategories;
+using Sankrav.Retail.Application.Features.Expenses.Queries.GetExpenseDetail;
+using Sankrav.Retail.Application.Features.Expenses.Queries.GetExpenses;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using Wolverine;
 
-namespace Intelibill.Api.Unit.Tests.Controllers;
+namespace Sankrav.Retail.Api.Unit.Tests.Controllers;
 
 public class ExpensesControllerTests
 {

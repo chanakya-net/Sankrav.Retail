@@ -1,4 +1,4 @@
-import type { AuditEventDto } from '@intelibill/api';
+import type { AuditEventDto } from '@sankrav.retail/api';
 import { describe, expect, it } from 'vitest';
 
 import type { ShopScope } from '../../../core/context/shop-scope';

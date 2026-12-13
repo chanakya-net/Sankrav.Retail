@@ -1,7 +1,7 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Discounts.Commands.CreateDiscountRule;
+namespace Sankrav.Retail.Application.Features.Discounts.Commands.CreateDiscountRule;
 
 public sealed class CreateDiscountRuleCommandValidator : AbstractValidator<CreateDiscountRuleCommand>
 {

@@ -22,7 +22,7 @@ import {
   IbTagComponent,
   type IbKpiItem,
   type IbTagTone,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideBan, LucidePencil, LucidePlus, LucideRefreshCw, LucideTag } from '@lucide/angular';
 

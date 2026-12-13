@@ -1,9 +1,9 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 internal sealed partial class BillingInvitationStore
 {
@@ -11,11 +11,11 @@ internal sealed partial class BillingInvitationStore
     public async Task<BillingMemberV1?> EditOwnNameAsync(Guid accountId, Guid actorId, string? displayName, CancellationToken ct)
     {
         var row = await (
-            from persistedRow230 in db.Set<Intelibill.Licensing.Domain.Entities.BillingAccountMember>()
+            from persistedRow230 in db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccountMember>()
             .AsNoTracking()
             where (((persistedRow230.AccountId == accountId)
                 && (persistedRow230.MerchantUserId == actorId))
-                && (persistedRow230.Status == (Intelibill.Licensing.Domain.Entities.BillingAccountMemberStatus)(1)))
+                && (persistedRow230.Status == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountMemberStatus)(1)))
             select new RosterRow(
                 persistedRow230.Id,
                 (int)persistedRow230.Role,

@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Documents;
+namespace Sankrav.Retail.Admin.Application.Documents;
 
 internal readonly record struct XRefEntry(byte Type, int Field2, int Field3);
 

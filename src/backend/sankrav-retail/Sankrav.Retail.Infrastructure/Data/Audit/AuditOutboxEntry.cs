@@ -1,4 +1,4 @@
-namespace Intelibill.Infrastructure.Data.Audit;
+namespace Sankrav.Retail.Infrastructure.Data.Audit;
 
 /// <summary>
 /// Persistence entity for <c>public.audit_outbox</c>. Written in the business transaction

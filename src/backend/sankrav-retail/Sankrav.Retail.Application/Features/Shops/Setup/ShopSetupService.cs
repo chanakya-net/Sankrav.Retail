@@ -1,18 +1,18 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Time;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Time;
 using ErrorOr;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Application.Features.Shops.DTOs;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using Errors = Intelibill.Application.Common.Errors.Errors;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Shops.DTOs;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using Errors = Sankrav.Retail.Application.Common.Errors.Errors;
 
-namespace Intelibill.Application.Features.Shops.Setup;
+namespace Sankrav.Retail.Application.Features.Shops.Setup;
 
 public sealed class ShopSetupService(
     IShopSetupReadRepository readRepository,

@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Events;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Events;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>
 /// One change of a batch's retail pricing: the MRP, sale price and tax terms before and after.

@@ -1,12 +1,12 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Repositories;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class TillPersistenceTests(PostgreSqlTestFixture fixture) : IAsyncLifetime
@@ -249,7 +249,7 @@ public sealed class TillPersistenceTests(PostgreSqlTestFixture fixture) : IAsync
         await second.SaveChangesAsync();
         await using var transaction = await first.Database.BeginTransactionAsync();
         await first.Database.ExecuteSqlAsync($"SELECT set_config('lock_timeout', {"2s"}, true)");
-        Assert.Equal(Intelibill.Domain.Interfaces.Repositories.RowLockOutcome.Acquired,
+        Assert.Equal(Sankrav.Retail.Domain.Interfaces.Repositories.RowLockOutcome.Acquired,
             await firstRepository.LockSessionAsync(shop.Id, stale.Id));
         var fresh = await firstRepository.ReloadSessionAsync(shop.Id, stale.Id);
         Assert.NotEqual(oldVersion, fresh!.Version);

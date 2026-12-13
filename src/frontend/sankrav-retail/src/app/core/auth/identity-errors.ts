@@ -1,4 +1,4 @@
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 import type { ApiErrorPayload } from './auth.models';
 export function identityError(error: { error?: ApiErrorPayload }): string {
   const code = problemCode(error?.error);

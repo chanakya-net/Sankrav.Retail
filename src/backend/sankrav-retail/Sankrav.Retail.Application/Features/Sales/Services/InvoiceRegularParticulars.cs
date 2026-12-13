@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Errors = Intelibill.Application.Common.Errors.Errors;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Errors = Sankrav.Retail.Application.Common.Errors.Errors;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Services;
+namespace Sankrav.Retail.Application.Features.Sales.Services;
 
 /// <summary>Checks statutory particulars required on documents issued by a Regular GST seller.</summary>
 public static class InvoiceRegularParticulars

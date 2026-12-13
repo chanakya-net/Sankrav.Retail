@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.BillingAccounts;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Unit.Tests;
+namespace Sankrav.Retail.Admin.Application.Unit.Tests;
 
 /// <summary>An in-memory store with the creation fence of the real one: the first insert of an account id wins.</summary>
 internal sealed class FakeBillingAccountStore : IBillingAccountStore

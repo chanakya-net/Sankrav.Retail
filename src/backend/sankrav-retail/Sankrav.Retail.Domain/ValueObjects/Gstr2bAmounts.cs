@@ -1,3 +1,3 @@
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 public readonly record struct Gstr2bAmounts(decimal TaxableValue, decimal Igst, decimal Cgst, decimal Sgst, decimal Cess);

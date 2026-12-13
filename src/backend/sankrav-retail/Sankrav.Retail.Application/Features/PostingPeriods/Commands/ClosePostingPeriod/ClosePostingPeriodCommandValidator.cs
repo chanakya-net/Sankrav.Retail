@@ -1,7 +1,7 @@
 using FluentValidation;
-using Intelibill.Application.Features.PostingPeriods.Services;
+using Sankrav.Retail.Application.Features.PostingPeriods.Services;
 
-namespace Intelibill.Application.Features.PostingPeriods.Commands.ClosePostingPeriod;
+namespace Sankrav.Retail.Application.Features.PostingPeriods.Commands.ClosePostingPeriod;
 
 internal sealed class ClosePostingPeriodCommandValidator : AbstractValidator<ClosePostingPeriodCommand>
 {

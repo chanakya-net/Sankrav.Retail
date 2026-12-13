@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type FormControl, ReactiveFormsModule } from '@angular/forms';
-import { IbKbdComponent } from '@intelibill/ui';
+import { IbKbdComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { customerOptionLabel } from '../../../../shared/models/party-directory.models';

@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Shops.Commands.SwitchActiveShop;
+namespace Sankrav.Retail.Application.Features.Shops.Commands.SwitchActiveShop;
 
 /// <summary>
 /// <paramref name="SessionId"/> is the device making the request. The scope change applies to that

@@ -1,13 +1,13 @@
 using System.Linq.Expressions;
-using Intelibill.Application.Features.Payments.Services;
-using Intelibill.Application.Features.Sales.Services.Cancellations;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Payments.Services;
+using Sankrav.Retail.Application.Features.Sales.Services.Cancellations;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Cancellations;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Cancellations;
 
 public sealed class SaleCancellationPolicyTests
 {
@@ -27,7 +27,7 @@ public sealed class SaleCancellationPolicyTests
         var actor = Guid.NewGuid();
         var item = Guid.NewGuid();
         var batch = InventoryBatch.Create(shop, item, "LOT", 8, 60, 100, 100, 0, false, null, null, null, actor).Value;
-        var stock = Intelibill.Domain.Entities.Inventory.Create(shop, item, 8, 0, 100, actor).Value;
+        var stock = Sankrav.Retail.Domain.Entities.Inventory.Create(shop, item, 8, 0, 100, actor).Value;
         batches.GetByIdAsync(batch.Id, Arg.Any<CancellationToken>()).Returns(batch);
         inventory.GetByItemAsync(shop, item, Arg.Any<CancellationToken>()).Returns(stock);
         returns.GetBySaleAsync(shop, Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(Array.Empty<SaleReturn>());

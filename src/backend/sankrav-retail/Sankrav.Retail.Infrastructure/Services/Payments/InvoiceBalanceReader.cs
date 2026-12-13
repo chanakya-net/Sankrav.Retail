@@ -1,11 +1,11 @@
-using Intelibill.Application.Features.Payments.DTOs;
-using Intelibill.Application.Features.Payments.Services;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Features.Payments.DTOs;
+using Sankrav.Retail.Application.Features.Payments.Services;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Services.Payments;
+namespace Sankrav.Retail.Infrastructure.Services.Payments;
 
 internal sealed class InvoiceBalanceReader(ApplicationDbContext context) : IInvoiceBalanceReader
 {

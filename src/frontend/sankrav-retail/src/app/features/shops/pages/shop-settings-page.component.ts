@@ -12,7 +12,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IbButtonDirective, IbErrorBannerComponent, IbPageHeaderComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbErrorBannerComponent, IbPageHeaderComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideExternalLink, LucidePlus, LucideRefreshCw } from '@lucide/angular';
 import { Store } from '@ngrx/store';

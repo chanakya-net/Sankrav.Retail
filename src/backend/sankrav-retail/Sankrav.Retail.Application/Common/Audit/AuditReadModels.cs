@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Intelibill.Application.Common.Audit;
+namespace Sankrav.Retail.Application.Common.Audit;
 
 public sealed record AuditEventActorDto(
     [property: JsonPropertyName("kind")] string Kind,

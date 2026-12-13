@@ -1,4 +1,4 @@
-namespace Intelibill.Api.Services.Realtime;
+namespace Sankrav.Retail.Api.Services.Realtime;
 
 /// <summary>
 /// Names this process in the lease registry. Generated per process rather than per machine, so a

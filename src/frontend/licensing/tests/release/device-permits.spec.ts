@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { startStaticServer } from './static-server';
 import { seedPalette } from './palette-matrix.fixture';
-import { expectContrastAtLeast } from '../../../intelibill/tests/ui-audit/fixtures/palette-audit.helper';
+import { expectContrastAtLeast } from '../../../sankrav-retail/tests/ui-audit/fixtures/palette-audit.helper';
 
 const account = 'b1111111-1111-4111-8111-111111111111';
 const other = 'b2222222-2222-4222-8222-222222222222';

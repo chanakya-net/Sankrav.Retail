@@ -1,10 +1,10 @@
-using Intelibill.Application.Features.GstReturns.Gstr3b;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Application.Unit.Tests.Features.GstReturns.Gstr3b;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.GstReturns.Gstr3b;
 
 public sealed class Gstr3bWorksheetBuilderTests
 {

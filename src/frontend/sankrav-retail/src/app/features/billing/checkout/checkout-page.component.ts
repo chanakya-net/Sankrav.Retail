@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IbButtonDirective, IbPageHeaderComponent, IbTagComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbPageHeaderComponent, IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideArrowLeft, LucideCreditCard, LucideRefreshCw } from '@lucide/angular';
 import { ShopContextService } from '../../../core/context/shop-context.service';

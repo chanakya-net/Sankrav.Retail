@@ -2,13 +2,13 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 using Polly;
 using Polly.Retry;
 
-namespace Intelibill.Infrastructure.Services.Hsn;
+namespace Sankrav.Retail.Infrastructure.Services.Hsn;
 
 internal sealed class ExternalHsnLookupService(
     IHttpClientFactory httpClientFactory,

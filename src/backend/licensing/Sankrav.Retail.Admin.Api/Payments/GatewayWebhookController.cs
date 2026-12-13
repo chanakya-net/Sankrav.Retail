@@ -1,12 +1,12 @@
-using Intelibill.Licensing.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
 using System.Security.Cryptography;
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Application.Payments;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Payments;
+namespace Sankrav.Retail.Admin.Api.Payments;
 
 /// <summary>
 /// A payment provider's webhook. Anonymous to the authorization pipeline: the bounded raw body is read and the

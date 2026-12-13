@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.Exports.Sales.DTOs;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.Exports.Sales.Services;
+namespace Sankrav.Retail.Application.Features.Exports.Sales.Services;
 
 public interface ISalesExportDatasetBuilder
 {

@@ -1,10 +1,10 @@
 using ErrorOr;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using GstState = Intelibill.Domain.Common.GstStateCodes.GstState;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using GstState = Sankrav.Retail.Domain.Common.GstStateCodes.GstState;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>The GST facts frozen against a single recorded expense.</summary>
 public sealed class ExpenseGstDetail : BaseEntity

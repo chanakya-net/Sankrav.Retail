@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>The provider confirmations of <paramref name="Order"/> after <paramref name="After"/>.</summary>
 public sealed record ListCheckoutPaymentConfirmationsQuery(VerifiedBillingDelegation Proof, Guid Account, Guid Order, Guid? After)

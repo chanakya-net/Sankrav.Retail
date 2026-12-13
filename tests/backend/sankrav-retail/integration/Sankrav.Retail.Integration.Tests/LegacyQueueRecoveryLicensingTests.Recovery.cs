@@ -2,11 +2,11 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class LegacyQueueRecoveryLicensingTests
 {
@@ -262,9 +262,9 @@ public sealed partial class LegacyQueueRecoveryLicensingTests
             {
                 var (cid, inv, json) = shapes[i];
                 var cmd = JsonSerializer
-                    .Deserialize<Intelibill.Application.Features.Sales.Commands.SyncOfflineSales.OfflineSaleSyncCommand>(
+                    .Deserialize<Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales.OfflineSaleSyncCommand>(
                     batchNodes[i].ToJsonString(), JsonSerializerOptions.Web)!;
-                var hash = Intelibill.Application.Features.Sales.Commands.SyncOfflineSales.OfflineSaleSyncIdempotencyHasher.ComputeHash(
+                var hash = Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales.OfflineSaleSyncIdempotencyHasher.ComputeHash(
                     actor.Shop,
                     LegacyDevice,
                     cmd);

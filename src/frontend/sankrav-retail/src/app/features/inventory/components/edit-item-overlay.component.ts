@@ -21,7 +21,7 @@ import {
   IbDialogComponent,
   IbErrorBannerComponent,
   IbTagComponent,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { LucideCheck } from '@lucide/angular';
 import { firstValueFrom } from 'rxjs';
 

@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Common.Interfaces;
+namespace Sankrav.Retail.Application.Common.Interfaces;
 
 /// <summary>
 /// Transport for identity mail. Callers never send directly: messages are composed and encrypted

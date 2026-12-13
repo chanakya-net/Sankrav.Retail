@@ -1,16 +1,16 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Storage;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Storage;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 [LicenceAction(LicenceAction.InternalService)]
 internal sealed partial class ExportJobRetentionWorker(

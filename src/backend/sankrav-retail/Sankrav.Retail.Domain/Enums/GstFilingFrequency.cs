@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>How often a regular GST shop files GSTR-1 (Quarterly corresponds to the QRMP scheme).</summary>
 public enum GstFilingFrequency

@@ -58,7 +58,7 @@ let server: ReleaseServer;
 test.beforeAll(() => {
   const worker = join(BUILD_ROOT, 'ngsw-worker.js');
   if (!existsSync(worker) || !existsSync(join(BUILD_ROOT, 'ngsw-angular-worker.js'))) {
-    throw new Error(`No finalized production build at ${BUILD_ROOT}. Run \`bun run build\` in src/frontend/intelibill first.`);
+    throw new Error(`No finalized production build at ${BUILD_ROOT}. Run \`bun run build\` in src/frontend/sankrav-retail first.`);
   }
   if (!readFileSync(worker, 'utf8').startsWith('/* intelibill:protected-api-worker */')) {
     throw new Error(`${worker} is not the wrapper: run \`bun run build\` (it includes build:worker).`);
@@ -85,7 +85,7 @@ async function registerWorker(page: Page): Promise<void> {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null, undefined, { timeout: HANDOVER_MS });
 }
 
-/** Whether the worker controlling `page` is Intelibill's: only it answers the isolation query. */
+/** Whether the worker controlling `page` is Sankrav Retail's: only it answers the isolation query. */
 async function controlledByProtectedWorker(page: Page): Promise<boolean> {
   return page.evaluate(
     ({ query, protocol }) =>

@@ -2,7 +2,7 @@ using Azure.Identity;
 using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
 
-namespace Intelibill.Licensing.Infrastructure.Entitlements;
+namespace Sankrav.Retail.Admin.Infrastructure.Entitlements;
 
 public sealed record LicensingVaultKeyReference(Uri Vault, string Name, string Version, string? ManagedIdentityClientId);
 

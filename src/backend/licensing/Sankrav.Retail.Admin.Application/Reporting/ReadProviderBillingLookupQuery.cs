@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Reporting;
+namespace Sankrav.Retail.Admin.Application.Reporting;
 
 /// <summary>
 /// A provider's page of one billing lookup <paramref name="Kind"/> (<c>accounts</c>, <c>orders</c> or <c>shops</c>),

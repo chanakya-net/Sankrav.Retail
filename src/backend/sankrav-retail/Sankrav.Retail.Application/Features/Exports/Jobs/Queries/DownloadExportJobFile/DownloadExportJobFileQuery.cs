@@ -1,13 +1,13 @@
 using System.Globalization;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Storage;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Storage;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Exports.Jobs.Queries.DownloadExportJobFile;
+namespace Sankrav.Retail.Application.Features.Exports.Jobs.Queries.DownloadExportJobFile;
 
 public sealed record DownloadExportJobFileQuery(Guid ShopId, Guid ActorUserId, Guid JobId);
 

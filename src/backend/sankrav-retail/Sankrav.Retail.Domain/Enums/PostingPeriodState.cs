@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>Whether a monthly posting period accepts new postings. Stored as its number.</summary>
 public enum PostingPeriodState

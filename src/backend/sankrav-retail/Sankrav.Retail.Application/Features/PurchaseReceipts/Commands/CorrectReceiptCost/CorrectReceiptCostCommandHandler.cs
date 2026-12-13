@@ -1,19 +1,20 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Features.PurchaseReceipts.DTOs;
-using Intelibill.Application.Features.SupplierReturns.Services;
-using Intelibill.Application.Common.Time;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using LockedReceipt = Intelibill.Application.Features.PurchaseReceipts.Commands.CorrectReceiptCost.ReceiptCostSourceReader.LockedReceipt;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Features.PurchaseReceipts.DTOs;
+using Sankrav.Retail.Application.Features.SupplierReturns.Services;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using LockedReceipt =
+    Sankrav.Retail.Application.Features.PurchaseReceipts.Commands.CorrectReceiptCost.ReceiptCostSourceReader.LockedReceipt;
 
-namespace Intelibill.Application.Features.PurchaseReceipts.Commands.CorrectReceiptCost;
+namespace Sankrav.Retail.Application.Features.PurchaseReceipts.Commands.CorrectReceiptCost;
 
 /// <summary>
 /// Corrects what a receipt cost by posting only the difference to the supplier payable.

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IbButtonDirective, IbTagComponent, type IbTagTone, ZonedInstantComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbTagComponent, type IbTagTone, ZonedInstantComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   LucideArrowRight,

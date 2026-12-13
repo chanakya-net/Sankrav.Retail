@@ -1,11 +1,11 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Licensing.Application.BillingAccounts;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 /// <summary>
 /// Raw statements without RETURNING: the account becomes visible only once its owner row exists, so
@@ -44,14 +44,14 @@ internal sealed class BillingAccountStore(LicensingDbContext db) : IBillingAccou
     public async Task<StoredBillingAccount?> FindAsync(Guid accountId, Guid actorId, CancellationToken cancellationToken)
     {
         var rows = await (
-            from a in db.Set<Intelibill.Licensing.Domain.Entities.BillingAccount>()
+            from a in db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccount>()
             .AsNoTracking()
-            from m in db.Set<Intelibill.Licensing.Domain.Entities.BillingAccountMember>()
+            from m in db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccountMember>()
             .AsNoTracking()
             .Where(m => (m.AccountId == a.Id))
             where (((a.Id == accountId)
                 && (m.MerchantUserId == actorId))
-                && (m.Status == (Intelibill.Licensing.Domain.Entities.BillingAccountMemberStatus)((int)BillingAccountMemberStatus.Active)))
+                && (m.Status == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountMemberStatus)((int)BillingAccountMemberStatus.Active)))
             select new AccountRow(
                 a.Id,
                 a.Name,
@@ -77,11 +77,11 @@ internal sealed class BillingAccountStore(LicensingDbContext db) : IBillingAccou
         Guid? after,
         int limit,
         CancellationToken cancellationToken) =>
-        await db.Set<Intelibill.Licensing.Domain.Entities.BillingAccountMember>()
+        await db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccountMember>()
         .AsNoTracking()
         .Where(
             persistedRow => ((persistedRow.MerchantUserId == actorId
-            && persistedRow.Status == (Intelibill.Licensing.Domain.Entities.BillingAccountMemberStatus)((int)BillingAccountMemberStatus
+            && persistedRow.Status == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountMemberStatus)((int)BillingAccountMemberStatus
                 .Active))
             && persistedRow.AccountId.CompareTo(after ?? Guid.Empty) > 0))
         .OrderBy(persistedRow => persistedRow.AccountId)

@@ -1,13 +1,13 @@
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Policies;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Services.GstReturns;
+namespace Sankrav.Retail.Infrastructure.Services.GstReturns;
 
 internal static class Gstr2bClaimQuery
 {

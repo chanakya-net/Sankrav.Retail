@@ -1,5 +1,5 @@
-using Intelibill.Domain.Interfaces.Repositories;
-namespace Intelibill.Application.Features.SupplierReturns.Services;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+namespace Sankrav.Retail.Application.Features.SupplierReturns.Services;
 
 public interface ISupplierReturnMutationLock
 {

@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>Original bytes, verification material and local receipt time for one accepted service event.</summary>
 public sealed class LicenseGrantEvidence

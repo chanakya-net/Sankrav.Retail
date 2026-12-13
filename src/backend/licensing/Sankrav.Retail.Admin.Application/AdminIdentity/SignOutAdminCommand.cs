@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>
 /// A sign-out with what the browser still held: its refresh credential and the session its access token names, either

@@ -1,13 +1,13 @@
 using System.Collections.Concurrent;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Exports.Jobs;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Exports.Jobs;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 [LicenceAction(LicenceAction.InternalService)]
 internal sealed partial class ExportJobWorker(

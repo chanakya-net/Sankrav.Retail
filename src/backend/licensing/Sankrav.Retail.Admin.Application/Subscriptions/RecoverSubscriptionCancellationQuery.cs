@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Subscriptions;
+namespace Sankrav.Retail.Admin.Application.Subscriptions;
 
 /// <summary>The cancellation the caller scheduled under <paramref name="Operation"/>.</summary>
 public sealed record RecoverSubscriptionCancellationQuery(VerifiedBillingDelegation Proof, Guid Account, Guid Term, Guid Operation)

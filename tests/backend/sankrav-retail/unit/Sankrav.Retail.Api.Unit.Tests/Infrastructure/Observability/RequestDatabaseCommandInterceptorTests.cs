@@ -1,10 +1,10 @@
 using System.Data.Common;
-using Intelibill.Infrastructure.Data.Interceptors;
-using Intelibill.Infrastructure.Observability;
+using Sankrav.Retail.Infrastructure.Data.Interceptors;
+using Sankrav.Retail.Infrastructure.Observability;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Observability;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Observability;
 
 public sealed class RequestDatabaseCommandInterceptorTests
 {

@@ -1,11 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Repositories;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Repositories;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class ShopSetupGateLicensingTests
 {

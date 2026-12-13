@@ -1,20 +1,20 @@
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Entitlements;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Entitlements;
 using System.Data;
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Grants;
-using Intelibill.Licensing.Application.Trials;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.AdminIdentities;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Grants;
+using Sankrav.Retail.Admin.Application.Trials;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure.Trials;
+namespace Sankrav.Retail.Admin.Infrastructure.Trials;
 
 internal sealed partial class TrialExtensionStore(
     LicensingDbContext db,
@@ -91,7 +91,7 @@ internal sealed partial class TrialExtensionStore(
     public async Task<long> ReadVersionAsync(Guid account, Guid shop, CancellationToken ct) =>
         await db.SelectScalar(
             () => (
-        from persistedRow45 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.TrialExtensionRecord>()
+        from persistedRow45 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.TrialExtensionRecord>()
         .AsNoTracking()
         where ((persistedRow45.AccountId == account)
             && (persistedRow45.ShopId == shop))
@@ -100,7 +100,7 @@ internal sealed partial class TrialExtensionStore(
 
     public Task<TrialExtensionShop?> ReadShopAsync(Guid account, Guid shop, CancellationToken ct) =>
         (
-        from persistedRow46 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+        from persistedRow46 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
         .AsNoTracking()
         where ((persistedRow46.AccountId != null
             && persistedRow46.AccountId == account)
@@ -125,15 +125,15 @@ internal sealed partial class TrialExtensionStore(
     public async Task<TrialExtensionReceipt?> ReadAsync(Guid account, Guid key, CancellationToken ct)
     {
         var row = await (
-            from r in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.TrialExtensionReceiptRecord>()
+            from r in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.TrialExtensionReceiptRecord>()
             .AsNoTracking()
-            from e in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.TrialExtensionRecord>()
+            from e in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.TrialExtensionRecord>()
             .AsNoTracking()
             .Where(
                 e => (r.ExtensionId == e.ExtensionId)
                 && (r.AccountId == e.AccountId)
                 && (r.ShopId == e.ShopId))
-            from h in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.TrialHistoryRecord>()
+            from h in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.TrialHistoryRecord>()
             .AsNoTracking()
             .Where(
                 h => (e.ShopId == h.ShopId)

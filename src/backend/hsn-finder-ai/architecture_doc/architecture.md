@@ -1,4 +1,4 @@
-# intelliBill GST Info Finder Architecture
+# Sankrav Retail GST Info Finder Architecture
 
 Scope: `src/backend/hsn-finder-ai/`. Commands and configuration traps: [README](../README.md).
 

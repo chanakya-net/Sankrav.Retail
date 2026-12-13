@@ -1,13 +1,13 @@
 using System.Data.Common;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class ReceiptCorrectionGateLicensingTests
 {

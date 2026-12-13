@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Common.Interfaces;
+namespace Sankrav.Retail.Application.Common.Interfaces;
 
 /// <summary>
 /// One allowance a request must fit inside: at most <see cref="Limit"/> admissions per fixed

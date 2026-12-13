@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using static Intelibill.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using static Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase
     .ResolveReconciliationCaseCommandHandler;
 
-namespace Intelibill.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase;
+namespace Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase;
 
 /// <summary>
 /// Closes a stock-variance case against a covering stock increase, staging the shortage's batch and

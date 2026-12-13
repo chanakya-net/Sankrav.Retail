@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { IbCardComponent, type IbPaletteId, IbThemeService } from '@intelibill/ui';
+import { IbCardComponent, type IbPaletteId, IbThemeService } from '@sankrav.retail/ui';
 import {
   BarController,
   BarElement,

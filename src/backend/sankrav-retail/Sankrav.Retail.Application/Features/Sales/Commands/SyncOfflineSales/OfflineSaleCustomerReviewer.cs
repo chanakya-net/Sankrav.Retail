@@ -1,10 +1,10 @@
 using ErrorOr;
-using Intelibill.Application.Features.Customers.Services;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.Customers.Services;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
 /// <summary>Resolves an offline invoice's customer and records the customer and credit-policy variances it shows.</summary>
 public sealed class OfflineSaleCustomerReviewer(

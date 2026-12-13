@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Services.Returns;
+namespace Sankrav.Retail.Application.Features.Sales.Services.Returns;
 
 /// <summary>
 /// <c>proportional-line-tax/1</c>: the part of a refund within the paid share reverses tax in the

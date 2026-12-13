@@ -1,12 +1,12 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Shops.Commands.CreateShop;
-using Intelibill.Application.Features.Shops.GstLookup;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Shops.Commands.CreateShop;
+using Sankrav.Retail.Application.Features.Shops.GstLookup;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Shops.Commands.CreateShop;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Shops.Commands.CreateShop;
 
 public class CreateShopCommandHandlerTests
 {

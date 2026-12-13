@@ -4,9 +4,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Shared.Security;
+namespace Sankrav.Retail.Shared.Security;
 
 public sealed record ServiceAssertionPurpose(string Type, string Issuer, string Audience);
 public sealed record VerifiedServiceAssertion(Guid ReplayId, string KeyId, string PublicKey, DateTimeOffset IssuedAt,

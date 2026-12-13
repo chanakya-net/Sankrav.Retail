@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Application.Features.Exports.Tally;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Features.Exports.Tally;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 public sealed partial class TallySupplementalVouchers
 {

@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Trials;
+namespace Sankrav.Retail.Admin.Application.Trials;
 
 /// <summary>
 /// The caller's own trial extension recorded for the shop under <paramref name="OperationKey"/>.

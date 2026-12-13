@@ -1,6 +1,6 @@
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Common.Interfaces;
+namespace Sankrav.Retail.Application.Common.Interfaces;
 
 /// <summary>
 /// What the transport observed about the device making this request, so a new session can be

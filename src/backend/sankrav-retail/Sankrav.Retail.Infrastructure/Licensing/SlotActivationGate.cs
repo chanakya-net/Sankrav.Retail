@@ -1,8 +1,8 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 /// <summary>
 /// An assigned slot may trade only after this shop's own live member check succeeded under the licence fence.
@@ -19,7 +19,7 @@ internal static class SlotActivationGate
         Guid assignment,
         CancellationToken ct) =>
         (
-        from e in db.Set<Intelibill.Infrastructure.Data.Records.CoverageSlotConsentEventRecord>()
+        from e in db.Set<Sankrav.Retail.Infrastructure.Data.Records.CoverageSlotConsentEventRecord>()
         .AsNoTracking()
         where ((((((e.ShopId == shop)
             && (e.AccountId == account))
@@ -27,7 +27,7 @@ internal static class SlotActivationGate
             && (e.AssignmentId == assignment))
             && (e.Kind == "Accepted"))
             && !((
-            from a in db.Set<Intelibill.Infrastructure.Data.Records.CoverageSlotActivationRecord>()
+            from a in db.Set<Sankrav.Retail.Infrastructure.Data.Records.CoverageSlotActivationRecord>()
         .AsNoTracking()
             where (a.AssignmentId == e.AssignmentId)
             select 1)).Any())

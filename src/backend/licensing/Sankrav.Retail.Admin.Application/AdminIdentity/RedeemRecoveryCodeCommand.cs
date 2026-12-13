@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>A recovery-code redemption as submitted: email, password, recovery code and continuation key, each possibly absent.</summary>
 public sealed record RedeemRecoveryCodeCommand(string? Email, string? Password, string? RecoveryCode, string? ContinuationKey)

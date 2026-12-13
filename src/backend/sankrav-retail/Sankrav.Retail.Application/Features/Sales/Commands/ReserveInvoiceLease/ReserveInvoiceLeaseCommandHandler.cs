@@ -1,20 +1,20 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Licensing.Offline;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing.Offline;
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using DomainErrors = Intelibill.Domain.Common.Errors;
-using Errors = Intelibill.Application.Common.Errors.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using DomainErrors = Sankrav.Retail.Domain.Common.Errors;
+using Errors = Sankrav.Retail.Application.Common.Errors.Errors;
 
-namespace Intelibill.Application.Features.Sales.Commands.ReserveInvoiceLease;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.ReserveInvoiceLease;
 
 public sealed class ReserveInvoiceLeaseCommandHandler(
     IUserRepository userRepository,

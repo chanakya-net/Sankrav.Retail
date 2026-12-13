@@ -1,10 +1,10 @@
-using Intelibill.Application.Features.SupplierBills;
-using Intelibill.Application.Features.SupplierBills.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.SupplierBills;
+using Sankrav.Retail.Application.Features.SupplierBills.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Unit.Tests.Features.SupplierBills;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.SupplierBills;
 
 public sealed class SupplierBillAssemblerTests
 {

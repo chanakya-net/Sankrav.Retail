@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>Renders one of an order's payment confirmations under live payment authority.</summary>
 public sealed class ReadPaymentConfirmationDocumentQueryHandler(IManualPaymentStore admins, PaymentConfirmationReads reads)

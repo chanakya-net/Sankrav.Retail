@@ -1,14 +1,14 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Api.Controllers;
-using Intelibill.Shared.Web.PublicErrors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Shared.Web.PublicErrors;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Http.Features;
 
-namespace Intelibill.Api.Extensions;
+namespace Sankrav.Retail.Api.Extensions;
 
 internal sealed class SuspensionAccessFilter(ISuspensionAccessReader reader) : IAsyncResourceFilter, IAlwaysRunResultFilter
 {

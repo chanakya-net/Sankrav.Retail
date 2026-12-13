@@ -1,8 +1,8 @@
-using Intelibill.Api.Services.Realtime;
+using Sankrav.Retail.Api.Services.Realtime;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
-namespace Intelibill.Api.Hubs;
+namespace Sankrav.Retail.Api.Hubs;
 
 /// <summary>
 /// Catalog change notifications for one shop.

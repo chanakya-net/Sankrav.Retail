@@ -8,9 +8,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../../../src/backend/intelibill/Intelibill.Api/Intelibill.Api.csproj" />
-    <ProjectReference Include="../../../../src/backend/licensing/Intelibill.Licensing.Api/Intelibill.Licensing.Api.csproj" />
-    <ProjectReference Include="../../../../src/backend/shared/Intelibill.Shared.Web/Intelibill.Shared.Web.csproj" />
+    <ProjectReference Include="../../../../src/backend/sankrav-retail/Sankrav.Retail.Api/Sankrav.Retail.Api.csproj" />
+    <ProjectReference Include="../../../../src/backend/licensing/Sankrav.Retail.Admin.Api/Sankrav.Retail.Admin.Api.csproj" />
+    <ProjectReference Include="../../../../src/backend/shared/Sankrav.Retail.Shared.Web/Sankrav.Retail.Shared.Web.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
     <PackageReference Include="Npgsql" />

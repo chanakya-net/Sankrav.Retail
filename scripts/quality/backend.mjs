@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { repositoryPath } from './scope.mjs';
 
 const targets = '-p:CustomAfterMicrosoftCommonTargets=' + resolve('scripts/quality/audit.targets');
-const solution = 'Intelibill.slnx';
+const solution = 'Sankrav.Retail.slnx';
 // Keep MSBuild project references and compiler paths on the same physical checkout when the shell used a symlink.
 const dotnetOptions = { stdio: 'inherit', env: { ...process.env, PWD: process.cwd() } };
 

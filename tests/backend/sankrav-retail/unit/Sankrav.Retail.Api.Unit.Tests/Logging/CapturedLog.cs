@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
-using Intelibill.Api.Extensions;
-using Intelibill.Shared.Web.Logging;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Shared.Web.Logging;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Core;
@@ -9,7 +9,7 @@ using Serilog.Extensions.Logging;
 using Serilog.Formatting;
 using Serilog.Formatting.Compact;
 
-namespace Intelibill.Api.Unit.Tests.Logging;
+namespace Sankrav.Retail.Api.Unit.Tests.Logging;
 
 /// <summary>
 /// The production redaction in front of an in-memory sink, so a test can read what a sink

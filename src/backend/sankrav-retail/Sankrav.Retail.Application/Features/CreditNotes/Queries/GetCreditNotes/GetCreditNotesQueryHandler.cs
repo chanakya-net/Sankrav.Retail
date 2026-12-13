@@ -1,12 +1,12 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.CreditNotes.DTOs;
-using Intelibill.Application.Features.Expenses.DTOs;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.CreditNotes.DTOs;
+using Sankrav.Retail.Application.Features.Expenses.DTOs;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.CreditNotes.Queries.GetCreditNotes;
+namespace Sankrav.Retail.Application.Features.CreditNotes.Queries.GetCreditNotes;
 
 public sealed class GetCreditNotesQueryHandler(
     IUserRepository userRepository,

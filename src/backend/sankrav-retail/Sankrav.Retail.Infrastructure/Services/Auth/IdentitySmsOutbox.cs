@@ -1,14 +1,14 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Auth;
+namespace Sankrav.Retail.Infrastructure.Services.Auth;
 
 /// <summary>
 /// Renders and encrypts an identity SMS into the caller's transaction. Uses the same AES-GCM
@@ -30,12 +30,12 @@ internal sealed class IdentitySmsOutbox(
         var minutes = Math.Max(1, options.Value.CodeLifetimeMinutes);
         var action = purpose switch
         {
-            PhoneChallengePurposes.Login => "sign in to Intelibill",
-            PhoneChallengePurposes.PhoneChange => "confirm this number on your Intelibill account",
-            _ => "verify this number for Intelibill",
+            PhoneChallengePurposes.Login => "sign in to Sankrav Retail",
+            PhoneChallengePurposes.PhoneChange => "confirm this number on your Sankrav Retail account",
+            _ => "verify this number for Sankrav Retail",
         };
 
-        var body = $"{code} is your Intelibill code to {action}. It expires in {minutes} minutes. Do not share it with anyone.";
+        var body = $"{code} is your Sankrav Retail code to {action}. It expires in {minutes} minutes. Do not share it with anyone.";
         Queue(challengeId, destination, body, expiresAt);
     }
 
@@ -43,9 +43,9 @@ internal sealed class IdentitySmsOutbox(
         null,
         destination,
         bound
-            ? "This number is now the sign-in number for an Intelibill account. Existing devices have been signed "
+            ? "This number is now the sign-in number for a Sankrav Retail account. Existing devices have been signed "
                 + "out. If this was not you, contact support immediately."
-            : "This number is no longer the sign-in number for an Intelibill account. If this was not you, contact support immediately.",
+            : "This number is no longer the sign-in number for a Sankrav Retail account. If this was not you, contact support immediately.",
         DateTimeOffset.UtcNow.AddDays(1));
 
     private void Queue(Guid? challengeId, string destination, string body, DateTimeOffset expiresAt) =>

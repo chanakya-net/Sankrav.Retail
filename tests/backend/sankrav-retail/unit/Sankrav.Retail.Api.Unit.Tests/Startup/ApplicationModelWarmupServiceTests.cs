@@ -1,10 +1,10 @@
-using Intelibill.Api.Startup;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Api.Startup;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-namespace Intelibill.Api.Unit.Tests.Startup;
+namespace Sankrav.Retail.Api.Unit.Tests.Startup;
 
 public sealed class ApplicationModelWarmupServiceTests
 {

@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.GstReturns.Gstr3b;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
 
 internal static class Gstr3bReadiness
 {

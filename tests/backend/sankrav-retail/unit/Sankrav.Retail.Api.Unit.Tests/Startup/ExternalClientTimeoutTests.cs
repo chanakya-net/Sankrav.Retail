@@ -1,12 +1,12 @@
-using Intelibill.Infrastructure;
-using Intelibill.Infrastructure.Services.Auth;
-using Intelibill.Infrastructure.Services.ProductLookup;
+using Sankrav.Retail.Infrastructure;
+using Sankrav.Retail.Infrastructure.Services.Auth;
+using Sankrav.Retail.Infrastructure.Services.ProductLookup;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.Startup;
+namespace Sankrav.Retail.Api.Unit.Tests.Startup;
 
 public sealed class ExternalClientTimeoutTests
 {

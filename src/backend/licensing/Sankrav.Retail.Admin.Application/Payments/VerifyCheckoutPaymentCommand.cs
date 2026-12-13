@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>The server-to-server verification of <paramref name="Attempt"/>, after the browser reports its outcome.</summary>
 public sealed record VerifyCheckoutPaymentCommand(VerifiedBillingDelegation Proof, Guid Account, Guid Order, Guid Attempt,

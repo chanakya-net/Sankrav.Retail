@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Npgsql;
 
-namespace Intelibill.Api.HealthChecks;
+namespace Sankrav.Retail.Api.HealthChecks;
 
 /// <summary>
 /// Readiness probe for PostgreSQL. Deliberately goes through the application's

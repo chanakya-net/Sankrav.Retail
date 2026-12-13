@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.Payments.DTOs;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Payments.DTOs;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Payments.Services;
+namespace Sankrav.Retail.Application.Features.Payments.Services;
 
 /// <summary>
 /// The one balance projection for invoices, purchase receipts and unallocated payment credit.

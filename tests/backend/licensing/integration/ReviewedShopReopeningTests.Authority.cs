@@ -2,9 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class ReviewedShopReopeningTests
@@ -179,7 +179,7 @@ public sealed partial class ReviewedShopReopeningTests
         Assert.Equal(2L, await fixture.Trial.CountAsync("operational_closure_targets"));
     }
 
-    private static async Task<(Intelibill.Shared.Contracts.V1.ShopClosureConfirmationV1 Command, JsonElement Saved)>
+    private static async Task<(Sankrav.Retail.Shared.Contracts.V1.ShopClosureConfirmationV1 Command, JsonElement Saved)>
         RecloseWithTheSignedCycleAsync(EntitlementDeliveryFixture fixture, Merchant owner)
     {
         var command = await CloseCommandAsync(owner, ClosurePath(owner));

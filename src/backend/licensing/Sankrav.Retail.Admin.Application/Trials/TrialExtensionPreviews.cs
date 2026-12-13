@@ -1,11 +1,11 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Licensing.Domain.ValueObjects;
-using static Intelibill.Licensing.Application.Trials.TrialExtensionFacts;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Admin.Domain.ValueObjects;
+using static Sankrav.Retail.Admin.Application.Trials.TrialExtensionFacts;
 
-namespace Intelibill.Licensing.Application.Trials;
+namespace Sankrav.Retail.Admin.Application.Trials;
 
 /// <summary>The preview of a trial extension, read for the preview and again under the locks to confirm it.</summary>
 internal static class TrialExtensionPreviews

@@ -1,31 +1,31 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Licensing.Offline;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing.Offline;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Api.Filters.Audit;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Shared.Web.Logging;
-using Intelibill.Shared.Web.PublicErrors;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.OfflineSalesSnapshot.DTOs;
-using Intelibill.Application.Features.Customers.Services;
-using Intelibill.Application.Features.Sales.Commands.RecordSale;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Application.Features.Sales.Queries.GetSales;
-using Intelibill.Application.Features.Sales.Queries.SearchSellables;
-using Intelibill.Application.Features.Sales.Queries.GetSaleByIdempotencyKey;
-using Intelibill.Application.Features.Sales.Queries.GetSaleByReturnNumber;
-using Intelibill.Application.Features.Sales.Queries.GetSaleDetail;
-using Intelibill.Application.Features.Sales.Queries.GetProfitLossReport;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Api.Filters.Audit;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Shared.Web.Logging;
+using Sankrav.Retail.Shared.Web.PublicErrors;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.OfflineSalesSnapshot.DTOs;
+using Sankrav.Retail.Application.Features.Customers.Services;
+using Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetSales;
+using Sankrav.Retail.Application.Features.Sales.Queries.SearchSellables;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetSaleByIdempotencyKey;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetSaleByReturnNumber;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetSaleDetail;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport;
+using Sankrav.Retail.Domain.ValueObjects;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/sales")]

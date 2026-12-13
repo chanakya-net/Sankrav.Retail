@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Features.Customers.Services;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Features.Customers.Services;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Commands.RecordSale;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
 
 public sealed partial record RecordSaleCommand(
     SessionClaims Session,

@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Audit;
-using Intelibill.Infrastructure.Data.Functions;
-using Intelibill.Infrastructure.Data.Views;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Infrastructure.Data.Functions;
+using Sankrav.Retail.Infrastructure.Data.Views;
 
-namespace Intelibill.Infrastructure.Services.Audit;
+namespace Sankrav.Retail.Infrastructure.Services.Audit;
 
 internal sealed partial class InfrastructureAuditManifestProvider
 {

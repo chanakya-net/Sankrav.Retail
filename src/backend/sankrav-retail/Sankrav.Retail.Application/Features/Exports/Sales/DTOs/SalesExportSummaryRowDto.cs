@@ -1,6 +1,6 @@
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Exports.Sales.DTOs;
+namespace Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
 
 public sealed record SalesExportSummaryRowDto(
     string InvoiceNumber,

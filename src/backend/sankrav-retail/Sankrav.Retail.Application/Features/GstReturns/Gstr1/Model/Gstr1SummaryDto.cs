@@ -1,8 +1,8 @@
 using System.Globalization;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr1.Model;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
 
 public sealed record Gstr1TotalsDto(
     decimal TaxableValue,

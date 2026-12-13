@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Billing;
+namespace Sankrav.Retail.Admin.Application.Billing;
 
 /// <summary>
 /// A verified merchant assertion. <see cref="AccountId"/> is present for account-scoped actions and absent

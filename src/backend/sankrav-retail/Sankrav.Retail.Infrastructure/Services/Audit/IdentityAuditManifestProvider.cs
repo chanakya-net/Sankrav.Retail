@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Audit;
-using Intelibill.Infrastructure.Data.Audit;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Infrastructure.Data.Audit;
 
-namespace Intelibill.Infrastructure.Services.Audit;
+namespace Sankrav.Retail.Infrastructure.Services.Audit;
 
 internal sealed class IdentityAuditManifestProvider : IAuditManifestProvider
 {

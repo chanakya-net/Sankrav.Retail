@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Reporting;
+namespace Sankrav.Retail.Admin.Application.Reporting;
 
 /// <summary>A provider's page of finance attention items; the filters are still unparsed text.</summary>
 public sealed record ReadFinanceAttentionQuery(AdminSessionCaller Caller, FinanceAttentionRequest Request)

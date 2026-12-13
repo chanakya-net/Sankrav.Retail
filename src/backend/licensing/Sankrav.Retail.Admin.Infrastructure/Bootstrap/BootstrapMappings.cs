@@ -1,9 +1,9 @@
 using System.Text.Json;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Intelibill.Licensing.Infrastructure.Bootstrap;
+namespace Sankrav.Retail.Admin.Infrastructure.Bootstrap;
 
 internal sealed class BootstrapMapping : IEntityTypeConfiguration<InitialAdminBootstrap>
 {

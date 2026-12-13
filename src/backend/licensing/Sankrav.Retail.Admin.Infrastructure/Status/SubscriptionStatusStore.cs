@@ -1,18 +1,18 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Data;
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.AdminIdentities;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure.Status;
+namespace Sankrav.Retail.Admin.Infrastructure.Status;
 
 /// <summary>
 /// Transaction-local status scope. Settings are set with <c>is_local</c>, so commit or rollback clears them
@@ -33,12 +33,12 @@ internal sealed partial class SubscriptionStatusStore(LicensingDbContext db, ILo
 
     public async Task<bool> HoldsCommercialRoleAsync(Guid account, Guid actor, CancellationToken ct)
     {
-        var roles = await db.Set<Intelibill.Licensing.Domain.Entities.BillingAccountMember>()
+        var roles = await db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccountMember>()
             .AsNoTracking()
             .Where(
                 persistedRow => ((persistedRow.AccountId == account
                 && persistedRow.MerchantUserId == actor)
-                && persistedRow.Status == (Intelibill.Licensing.Domain.Entities.BillingAccountMemberStatus)((int)BillingAccountMemberStatus
+                && persistedRow.Status == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountMemberStatus)((int)BillingAccountMemberStatus
                     .Active)))
             .ForShare()
             .Select(persistedRow => (int)persistedRow.Role)

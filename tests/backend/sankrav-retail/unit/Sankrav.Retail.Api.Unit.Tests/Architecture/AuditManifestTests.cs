@@ -1,14 +1,14 @@
 using System.Text.Json;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Services.Audit;
-using Intelibill.Shared.Web.Logging;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Services.Audit;
+using Sankrav.Retail.Shared.Web.Logging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.Architecture;
+namespace Sankrav.Retail.Api.Unit.Tests.Architecture;
 
 public sealed class AuditManifestTests
 {

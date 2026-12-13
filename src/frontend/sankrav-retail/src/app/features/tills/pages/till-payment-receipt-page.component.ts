@@ -17,7 +17,7 @@ import {
   IbErrorBannerComponent,
   IbPageHeaderComponent,
   IbTagComponent,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideArrowLeft, LucideRotateCcw } from '@lucide/angular';
 

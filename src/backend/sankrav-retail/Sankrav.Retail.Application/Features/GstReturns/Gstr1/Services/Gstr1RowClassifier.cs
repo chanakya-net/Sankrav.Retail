@@ -1,7 +1,7 @@
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr1.Services;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
 
 public sealed record ClassifiedGstr1Line(
     int LineNumber,

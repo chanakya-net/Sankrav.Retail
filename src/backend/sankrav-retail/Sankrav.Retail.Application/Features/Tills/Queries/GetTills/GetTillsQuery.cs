@@ -1,5 +1,5 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Tills.Queries.GetTills;
+namespace Sankrav.Retail.Application.Features.Tills.Queries.GetTills;
 
 public sealed record GetTillsQuery(Guid ShopId, Guid ActorUserId);

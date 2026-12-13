@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Status;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Status;
 
-namespace Intelibill.Licensing.Application.Grants;
+namespace Sankrav.Retail.Admin.Application.Grants;
 
 /// <summary>
 /// Provider confirmation of dated complimentary access. Only a live, MFA-enrolled administrator holding the persisted

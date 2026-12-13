@@ -1,15 +1,15 @@
 using System.Data;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Application.Restrictions;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Application.Restrictions;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Intelibill.Licensing.Infrastructure.Status;
+using Sankrav.Retail.Admin.Infrastructure.Status;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal sealed partial class NotificationPlanStore(
     LicensingDbContext db,
@@ -121,7 +121,7 @@ internal sealed partial class NotificationPlanStore(
     private async Task<IReadOnlyList<BillingContactSnapshot>> ReadEligibleContactsAsync(Guid accountId, CancellationToken ct)
     {
         var rows = await (
-            from persistedRow187 in db.Set<Intelibill.Licensing.Domain.Entities.BillingNoticeContact>()
+            from persistedRow187 in db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingNoticeContact>()
             .AsNoTracking()
             where ((((persistedRow187.AccountId == accountId)
                 && (persistedRow187.VerifiedAt != null))

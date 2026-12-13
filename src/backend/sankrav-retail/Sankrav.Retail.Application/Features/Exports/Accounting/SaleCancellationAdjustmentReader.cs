@@ -1,7 +1,7 @@
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.Exports.Accounting;
+namespace Sankrav.Retail.Application.Features.Exports.Accounting;
 
 public sealed class SaleCancellationAdjustmentReader(ISaleCancellationRepository repository)
 {

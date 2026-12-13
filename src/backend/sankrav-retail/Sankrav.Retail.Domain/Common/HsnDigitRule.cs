@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.Common;
+namespace Sankrav.Retail.Domain.Common;
 
 /// <summary>Minimum HSN/SAC digit count required for a Regular GST seller's turnover band.</summary>
 public static class HsnDigitRule

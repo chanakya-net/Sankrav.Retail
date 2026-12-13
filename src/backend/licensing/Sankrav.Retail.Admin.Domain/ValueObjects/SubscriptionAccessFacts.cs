@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Domain.Policies;
+using Sankrav.Retail.Admin.Domain.Policies;
 
-namespace Intelibill.Licensing.Domain.ValueObjects;
+namespace Sankrav.Retail.Admin.Domain.ValueObjects;
 
 /// <summary>Where a term's access comes from. Only <see cref="Paid"/> can ever be eligible for grace.</summary>
 public enum SubscriptionBasis { Paid, Trial, Complimentary, Temporary }

@@ -1,13 +1,13 @@
-using Intelibill.Application.Common.Gst;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Application.Features.SupplierBills.Services;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Application.Features.SupplierBills.Services;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Services.SupplierBills;
+namespace Sankrav.Retail.Infrastructure.Services.SupplierBills;
 
 internal sealed class SupplierBillLock(ApplicationDbContext db, ISupplierGstDocumentGuard documents) : ISupplierBillLock
 {
@@ -20,7 +20,7 @@ internal sealed class SupplierBillLock(ApplicationDbContext db, ISupplierGstDocu
 
         await db.SetLockTimeoutAsync(LockWait.Standard, ct);
         var supplier = await db
-            .Set<Intelibill.Domain.Entities.Supplier>()
+            .Set<Sankrav.Retail.Domain.Entities.Supplier>()
             .Where(row => row.Id == supplierId
             && row.ShopId == shopId)
             .ForNoKeyUpdate()

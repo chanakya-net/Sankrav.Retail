@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class GstReturnFilingTests(PostgreSqlTestFixture fixture) : GstReturnTestBase(fixture)

@@ -3,7 +3,7 @@ using Npgsql;
 using Wolverine.Runtime;
 using Wolverine.Runtime.Handlers;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Licensing hosts for the Wolverine dispatch tests: no reachable database, and the claims-only provider session, so

@@ -1,18 +1,18 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.AdminIdentities;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Payments.Razorpay;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Payments.Razorpay;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 internal sealed partial class PaymentProviderRoutingStore(LicensingDbContext db, IPaymentGatewayResolver gateways,
     TimeProvider clock, PaymentProviderConfiguration registry, PaymentProviderBindings bindings) : IPaymentProviderRoutingStore

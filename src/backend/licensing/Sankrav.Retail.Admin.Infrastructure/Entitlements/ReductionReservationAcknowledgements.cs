@@ -1,17 +1,17 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Payments;
-using Intelibill.Licensing.Infrastructure.Subscriptions;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Payments;
+using Sankrav.Retail.Admin.Infrastructure.Subscriptions;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Infrastructure.Entitlements;
+namespace Sankrav.Retail.Admin.Infrastructure.Entitlements;
 
 /// <summary>
 /// Processes signed merchant receipts for renewal-boundary reduction reservations. On a matching consume receipt,
@@ -27,9 +27,9 @@ internal sealed partial class ReductionReservationAcknowledgements(
     private Task<SourceRow?> ReadSourceAsync(ReductionReceiptV1 ack, CancellationToken ct)
     {
         return (
-            from s in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.ScheduledCapacityReductionRecord>()
+            from s in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.ScheduledCapacityReductionRecord>()
             .AsNoTracking()
-            from m in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.EntitlementMessageRecord>()
+            from m in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.EntitlementMessageRecord>()
             .AsNoTracking()
             .Where(
                 m => ((m.AccountId == s.AccountId)

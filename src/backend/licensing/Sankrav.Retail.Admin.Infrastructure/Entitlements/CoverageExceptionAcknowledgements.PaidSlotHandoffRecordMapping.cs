@@ -1,19 +1,19 @@
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Licensing.Application.Grants;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Licensing.Infrastructure.Grants;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Delivery;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Admin.Application.Grants;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Infrastructure.Grants;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Delivery;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json;
 
-namespace Intelibill.Licensing.Infrastructure.Entitlements;
+namespace Sankrav.Retail.Admin.Infrastructure.Entitlements;
 
 internal sealed partial class CoverageExceptionAcknowledgements
 {

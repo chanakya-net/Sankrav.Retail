@@ -1,6 +1,6 @@
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure.Options;
+namespace Sankrav.Retail.Admin.Infrastructure.Options;
 
 internal class LicensingDatabaseOptions
 {

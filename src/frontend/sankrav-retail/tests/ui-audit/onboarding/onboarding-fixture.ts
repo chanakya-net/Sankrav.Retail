@@ -10,7 +10,7 @@ import { test as base } from '@playwright/test';
 
 const run = promisify(execFile);
 const repo = resolve(process.cwd(), '../../..');
-const fixtureProject = resolve(repo, 'tests/release/Intelibill.Onboarding.Fixture');
+const fixtureProject = resolve(repo, 'tests/release/Sankrav.Retail.Onboarding.Fixture');
 const fixtureBin = resolve(fixtureProject, 'bin/Debug/net11.0');
 
 interface Snapshot {
@@ -91,7 +91,7 @@ async function withOnboardingFixture(use: (fixture: OnboardingFixture) => Promis
 
   // Express rejects sendFile paths containing hidden directories, including a .codex worktree.
   const webRoot = await mkdtemp(resolve(tmpdir(), 'intelibill-onboarding-web-'));
-  const api = launch('dotnet', ['Intelibill.Onboarding.Fixture.dll'], process.env, fixtureBin);
+  const api = launch('dotnet', ['Sankrav.Retail.Onboarding.Fixture.dll'], process.env, fixtureBin);
   let web: ReturnType<typeof launch> | undefined;
   const reply = async <T>(request?: object): Promise<T> => {
     const answer = api.next(/^ONBOARDING (.+)$/, 60_000);

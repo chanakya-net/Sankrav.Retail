@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Audit;
-using Intelibill.Shared.Web.Logging;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Shared.Web.Logging;
 
-namespace Intelibill.Infrastructure.Services.Audit;
+namespace Sankrav.Retail.Infrastructure.Services.Audit;
 
 /// <summary>
 /// Runtime field-name classifier backed by <see cref="LogEventRedactor"/> so audit payloads

@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class SimulatorPurchaseTests
 {
@@ -73,7 +73,7 @@ public sealed partial class SimulatorPurchaseTests
             new BillingDelegationClock { Now = ShopTrialFixture.Start });
         var (payer, account, _, accepted) = await fixture.AcceptedQuoteAsync(1);
         var plan = accepted.PlanVersionId;
-        var other = await AccessStatusFixture.SignInAsync(fixture.Hosts, Intelibill.Domain.Enums.ShopRole.Owner);
+        var other = await AccessStatusFixture.SignInAsync(fixture.Hosts, Sankrav.Retail.Domain.Enums.ShopRole.Owner);
         await EntitlementDeliveryFixture.LinkAsync(account, payer, other);
         var quote = await CheckoutQuoteTests.CreateQuoteAsync(payer.Client, account,
             new(Guid.NewGuid(), plan, "Month", [other.ShopId], 0, 1));

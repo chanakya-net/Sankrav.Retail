@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Application.Features.Auth.DTOs;
-using Intelibill.Application.Features.Users.DTOs;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Features.Users.DTOs;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Common.Interfaces;
+namespace Sankrav.Retail.Application.Common.Interfaces;
 
 /// <summary>
 /// The only way a session, and therefore an access token, comes into being. Credential checks hand

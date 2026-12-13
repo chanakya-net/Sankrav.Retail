@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { IbButtonDirective, IbPageHeaderComponent, IbTagComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbPageHeaderComponent, IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideArrowLeft, LucideArrowRight, LucideRefreshCw, LucideSend } from '@lucide/angular';
 import { catchError, forkJoin, of, tap } from 'rxjs';

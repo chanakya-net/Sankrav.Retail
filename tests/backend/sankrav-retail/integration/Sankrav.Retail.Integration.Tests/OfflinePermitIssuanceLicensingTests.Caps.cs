@@ -1,9 +1,9 @@
-using Intelibill.Application.Common.Licensing.Offline;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Common.Licensing.Offline;
+using Sankrav.Retail.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-using static Intelibill.Application.Common.Licensing.Offline.OfflineLicencePermitPolicy;
+using static Sankrav.Retail.Application.Common.Licensing.Offline.OfflineLicencePermitPolicy;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class OfflinePermitIssuanceLicensingTests

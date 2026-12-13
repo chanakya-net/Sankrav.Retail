@@ -1,9 +1,9 @@
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Repositories;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Repositories;
 
-namespace Intelibill.Infrastructure.Services.Audit;
+namespace Sankrav.Retail.Infrastructure.Services.Audit;
 
 internal interface IAuditOutboxStore
 {

@@ -4,15 +4,15 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using FluentValidation;
 using FluentValidation.Results;
-using Intelibill.Shared.Web.PublicErrors;
-using Intelibill.Shared.Web.Logging;
-using Intelibill.Shared.Web.Middleware;
-using Intelibill.Api.Unit.Tests.Logging;
+using Sankrav.Retail.Shared.Web.PublicErrors;
+using Sankrav.Retail.Shared.Web.Logging;
+using Sankrav.Retail.Shared.Web.Middleware;
+using Sankrav.Retail.Api.Unit.Tests.Logging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Serilog.Events;
 
-namespace Intelibill.Api.Unit.Tests.Middleware;
+namespace Sankrav.Retail.Api.Unit.Tests.Middleware;
 
 public partial class ExceptionHandlingMiddlewareTests
 {

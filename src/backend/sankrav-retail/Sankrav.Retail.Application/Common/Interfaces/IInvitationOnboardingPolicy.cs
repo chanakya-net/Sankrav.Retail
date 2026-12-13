@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Common.Interfaces;
+namespace Sankrav.Retail.Application.Common.Interfaces;
 
 /// <summary>
 /// Controls whether newly issued invitations provision pending placeholder users and enable the

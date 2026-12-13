@@ -1,15 +1,15 @@
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Exports.ProfitLoss.DTOs;
-using Intelibill.Application.Features.Sales.Queries.GetProfitLossReport;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Exports.ProfitLoss.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using Wolverine.Attributes;
 
-namespace Intelibill.Application.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
+namespace Sankrav.Retail.Application.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
 
 [WolverineHandler]
 public sealed class ExportProfitLossQueryHandler(

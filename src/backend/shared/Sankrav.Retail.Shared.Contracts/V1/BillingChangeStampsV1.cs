@@ -1,4 +1,4 @@
-namespace Intelibill.Shared.Contracts.V1;
+namespace Sankrav.Retail.Shared.Contracts.V1;
 
 public sealed record BillingChangeStampsV1(string Catalogue, string? Account, string? Memberships = null)
 {

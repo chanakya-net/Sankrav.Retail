@@ -1,17 +1,17 @@
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Auth.DTOs;
-using Intelibill.Application.Features.Auth.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Features.Auth.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 
-namespace Intelibill.Application.Unit.Tests.Features.Auth.Services;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Auth.Services;
 
 /// <summary>
 /// The rules that decide whether a session may be created, continued or rescoped. Every path here

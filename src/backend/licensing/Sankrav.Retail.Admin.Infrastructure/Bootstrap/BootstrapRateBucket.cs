@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Intelibill.Licensing.Infrastructure.Bootstrap;
+namespace Sankrav.Retail.Admin.Infrastructure.Bootstrap;
 
 internal sealed class BootstrapRateBucket
 {

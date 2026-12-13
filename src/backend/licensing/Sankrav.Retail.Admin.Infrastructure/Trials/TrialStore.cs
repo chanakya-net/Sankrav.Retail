@@ -1,18 +1,18 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Entitlements;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Entitlements;
 using ErrorOr;
-using Intelibill.Licensing.Application.Trials;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Trials;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Microsoft.Extensions.Logging;
 
-namespace Intelibill.Licensing.Infrastructure.Trials;
+namespace Sankrav.Retail.Admin.Infrastructure.Trials;
 
 internal sealed partial class TrialStore(
     LicensingDbContext db,

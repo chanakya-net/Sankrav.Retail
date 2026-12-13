@@ -1,8 +1,8 @@
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Intelibill.Licensing.Infrastructure.AdminIdentities.Mfa;
+namespace Sankrav.Retail.Admin.Infrastructure.AdminIdentities.Mfa;
 
 internal sealed class AdminTotpMapping : IEntityTypeConfiguration<AdminTotp>
 {

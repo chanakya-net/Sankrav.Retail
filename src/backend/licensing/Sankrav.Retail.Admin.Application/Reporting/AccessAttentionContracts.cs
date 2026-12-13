@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Reporting;
+namespace Sankrav.Retail.Admin.Application.Reporting;
 
 /// <summary>
 /// Provider access and delivery attention queue, version 1. Surfaces ending exceptions, pending capacity changes,

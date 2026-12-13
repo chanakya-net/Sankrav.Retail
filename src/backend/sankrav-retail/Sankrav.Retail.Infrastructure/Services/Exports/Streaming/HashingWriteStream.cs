@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace Intelibill.Infrastructure.Services.Exports.Streaming;
+namespace Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
 internal sealed class HashingWriteStream(Stream inner) : Stream
 {

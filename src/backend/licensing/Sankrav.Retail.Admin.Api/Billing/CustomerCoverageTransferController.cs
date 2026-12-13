@@ -1,11 +1,11 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Billing;
+namespace Sankrav.Retail.Admin.Api.Billing;
 
 /// <summary>
 /// Coverage transfers between billing accounts and their consents, delegated by the merchant API. Every route is bound

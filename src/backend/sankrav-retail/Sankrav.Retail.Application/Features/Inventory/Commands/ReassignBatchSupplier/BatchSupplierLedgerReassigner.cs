@@ -1,10 +1,10 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Inventory.Commands.ReassignBatchSupplier;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.ReassignBatchSupplier;
 
 /// <summary>
 /// Reads a batch's posted supplier ledger entries, decides which real supplier its payable moves to

@@ -1,17 +1,17 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Features.BankAccounts.Commands.AddBankAccount;
-using Intelibill.Application.Features.BankAccounts.Commands.DeleteBankAccount;
-using Intelibill.Application.Features.BankAccounts.Commands.UpdateBankAccount;
-using Intelibill.Application.Features.BankAccounts.DTOs;
-using Intelibill.Application.Features.BankAccounts.Queries.GetBankAccounts;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Features.BankAccounts.Commands.AddBankAccount;
+using Sankrav.Retail.Application.Features.BankAccounts.Commands.DeleteBankAccount;
+using Sankrav.Retail.Application.Features.BankAccounts.Commands.UpdateBankAccount;
+using Sankrav.Retail.Application.Features.BankAccounts.DTOs;
+using Sankrav.Retail.Application.Features.BankAccounts.Queries.GetBankAccounts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/bank-accounts")]

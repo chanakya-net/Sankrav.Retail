@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Customers.DTOs;
+namespace Sankrav.Retail.Application.Features.Customers.DTOs;
 
 /// <param name="RunningBalance">The account balance after this entry, from the window's opening balance.</param>
 public sealed record CustomerLedgerEntryDto(

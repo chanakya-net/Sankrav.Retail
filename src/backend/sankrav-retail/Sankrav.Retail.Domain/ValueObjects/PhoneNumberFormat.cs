@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 /// <summary>
 /// Normalises a typed phone number to E.164, and refuses anything it would have to guess at.

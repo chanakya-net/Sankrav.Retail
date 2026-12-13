@@ -2,15 +2,15 @@ using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Application.Features.Exports.Sales.DTOs;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Application.Features.Exports.Tally;
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Services.Exports.Streaming;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Application.Features.Exports.Tally;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 public sealed class TallyExportXml(IAccountingVoucherValidator validator, TallyExportTracking tracking)
 {

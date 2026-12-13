@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Inventory.Queries.GetAdjustmentHistory;
+namespace Sankrav.Retail.Application.Features.Inventory.Queries.GetAdjustmentHistory;
 
 public sealed record GetAdjustmentHistoryQuery(
     Guid UserId,

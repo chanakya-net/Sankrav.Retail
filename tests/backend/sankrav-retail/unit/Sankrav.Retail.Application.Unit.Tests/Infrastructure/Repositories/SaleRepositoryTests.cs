@@ -1,11 +1,11 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Repositories;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Application.Unit.Tests.Infrastructure.Repositories;
+namespace Sankrav.Retail.Application.Unit.Tests.Infrastructure.Repositories;
 
 public sealed class SaleRepositoryTests
 {
@@ -99,7 +99,7 @@ public sealed class SaleRepositoryTests
             null,
             PaymentMethod.Cash,
             new DateTimeOffset(2026, 5, 1, 9, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 1, 9, 0, 0, TimeSpan.Zero)),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 1, 9, 0, 0, TimeSpan.Zero)),
             100m,
             0m,
             100m,
@@ -116,7 +116,7 @@ public sealed class SaleRepositoryTests
             null,
             PaymentMethod.Cash,
             new DateTimeOffset(2026, 5, 3, 9, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 3, 9, 0, 0, TimeSpan.Zero)),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 3, 9, 0, 0, TimeSpan.Zero)),
             200m,
             0m,
             200m,
@@ -144,7 +144,7 @@ public sealed class SaleRepositoryTests
             firstSale.Id,
             "RET-001",
             new DateTimeOffset(2026, 5, 2, 9, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 2, 9, 0, 0, TimeSpan.Zero)),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 2, 9, 0, 0, TimeSpan.Zero)),
             actorId,
             null,
             30m,
@@ -185,7 +185,7 @@ public sealed class SaleRepositoryTests
             secondSale.Id,
             "RET-002",
             new DateTimeOffset(2026, 5, 3, 12, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 3, 12, 0, 0, TimeSpan.Zero)),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 3, 12, 0, 0, TimeSpan.Zero)),
             actorId,
             null,
             999m,
@@ -214,7 +214,7 @@ public sealed class SaleRepositoryTests
             ]).Value;
         _ = voidedReturn.Void(
             new DateTimeOffset(2026, 5, 3, 13, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.Common.BusinessCalendar.DateOf(new DateTimeOffset(2026, 5, 3, 13, 0, 0, TimeSpan.Zero)),
+            global::Sankrav.Retail.Domain.Common.BusinessCalendar.DateOf(new DateTimeOffset(2026, 5, 3, 13, 0, 0, TimeSpan.Zero)),
             actorId,
             "Cancelled").Value;
         return voidedReturn;
@@ -274,7 +274,7 @@ public sealed class SaleRepositoryTests
             null,
             PaymentMethod.Cash,
             soldAt,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(soldAt),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(soldAt),
             100m,
             0m,
             100m,
@@ -282,7 +282,7 @@ public sealed class SaleRepositoryTests
             [saleItem]);
         var returnedAt = new DateTimeOffset(2026, 5, 2, 9, 0, 0, TimeSpan.Zero);
         var saleReturn = SaleReturn.Record(
-            shop.Id, sale.Id, "RET-V", returnedAt, global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(returnedAt),
+            shop.Id, sale.Id, "RET-V", returnedAt, global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(returnedAt),
             actorId, null, 30m, 0m, 30m, ReturnPayoutDestination.Refund, 30m, 0m, null, null,
             [new SaleReturnLineInput(
                 shop.Id,
@@ -299,7 +299,7 @@ public sealed class SaleRepositoryTests
                 0m,
                 null)]).Value;
         var voidedAt = new DateTimeOffset(2026, 5, 4, 9, 0, 0, TimeSpan.Zero);
-        _ = saleReturn.Void(voidedAt, global::Intelibill.Domain.Common.BusinessCalendar.DateOf(voidedAt), actorId, "Cancelled").Value;
+        _ = saleReturn.Void(voidedAt, global::Sankrav.Retail.Domain.Common.BusinessCalendar.DateOf(voidedAt), actorId, "Cancelled").Value;
 
         await context.AddRangeAsync(shop, sale, saleReturn);
         await context.SaveChangesAsync();
@@ -343,7 +343,7 @@ public sealed class SaleRepositoryTests
             null,
             PaymentMethod.Cash,
             new DateTimeOffset(2026, 5, 4, 9, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 4, 9, 0, 0, TimeSpan.Zero)),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 4, 9, 0, 0, TimeSpan.Zero)),
             100m,
             0m,
             100m,
@@ -354,7 +354,7 @@ public sealed class SaleRepositoryTests
             sale.Id,
             "RET-CN-001",
             new DateTimeOffset(2026, 5, 4, 10, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 4, 10, 0, 0, TimeSpan.Zero)),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 4, 10, 0, 0, TimeSpan.Zero)),
             actorId,
             null,
             100m,
@@ -420,7 +420,7 @@ public sealed class SaleRepositoryTests
             null,
             PaymentMethod.Cash,
             soldAt,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(soldAt),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(soldAt),
             totalAmount,
             0m,
             totalAmount,

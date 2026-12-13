@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>
 /// A trial the accepted order named, with the shop's recorded trial and its latest extension (if any), read in

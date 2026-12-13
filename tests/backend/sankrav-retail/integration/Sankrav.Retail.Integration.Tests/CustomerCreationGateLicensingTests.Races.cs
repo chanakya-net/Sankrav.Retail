@@ -2,12 +2,12 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Claims;
-using Intelibill.Application.Common.Security;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class CustomerCreationGateLicensingTests
 {

@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Domain.Policies;
+using Sankrav.Retail.Admin.Domain.Policies;
 
-namespace Intelibill.Licensing.Domain.Entities;
+namespace Sankrav.Retail.Admin.Domain.Entities;
 
 /// <summary>
 /// Durable planned notification intent (the licensing outbox intent). One row exists per

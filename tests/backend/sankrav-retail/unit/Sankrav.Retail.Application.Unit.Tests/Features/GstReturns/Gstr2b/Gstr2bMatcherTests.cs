@@ -1,9 +1,9 @@
-using Intelibill.Application.Features.GstReturns.Gstr2b.Matching;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Matching;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Unit.Tests.Features.GstReturns.Gstr2b;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.GstReturns.Gstr2b;
 
 public sealed class Gstr2bMatcherTests
 {

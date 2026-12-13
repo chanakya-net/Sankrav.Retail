@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Entitlements;
+namespace Sankrav.Retail.Admin.Application.Entitlements;
 
 /// <summary>Appends a snapshot to the current account-fenced licensing transaction.</summary>
 public interface IEntitlementPublisher

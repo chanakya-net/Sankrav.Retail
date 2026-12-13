@@ -1,22 +1,22 @@
 using System.Data.Common;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Common.Time;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Services.Returns;
+namespace Sankrav.Retail.Application.Features.Sales.Services.Returns;
 
 internal sealed class SaleReturnMutationCoordinator(
     ISaleRepository saleRepository,
     IShopRepository shopRepository,
     IPostingPeriodPolicy postingPeriodPolicy,
     IBusinessClock businessClock,
-    IUnitOfWork unitOfWork, Intelibill.Application.Features.Expiry.IExpiryPolicyFence expiryFence,
+    IUnitOfWork unitOfWork, Sankrav.Retail.Application.Features.Expiry.IExpiryPolicyFence expiryFence,
     IShopLicenceFence licenceFence)
     : ISaleReturnMutationCoordinator
 {

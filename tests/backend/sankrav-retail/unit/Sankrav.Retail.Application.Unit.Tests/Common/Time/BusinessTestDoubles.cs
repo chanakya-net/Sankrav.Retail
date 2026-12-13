@@ -1,11 +1,11 @@
-using Intelibill.Application.Features.Tills;
-using Intelibill.Application.Features.Tills.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Services.Time;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Application.Features.Tills.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Services.Time;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Common.Time;
+namespace Sankrav.Retail.Application.Unit.Tests.Common.Time;
 
 /// <summary>Shared doubles for handlers that read the business date of the shop they post to.</summary>
 internal static class BusinessTestDoubles

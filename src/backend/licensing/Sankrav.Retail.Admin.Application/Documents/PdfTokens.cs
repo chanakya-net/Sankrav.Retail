@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Intelibill.Licensing.Application.Documents;
+namespace Sankrav.Retail.Admin.Application.Documents;
 
 internal readonly record struct PdfRange(int Start, int Length)
 {

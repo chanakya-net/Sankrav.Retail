@@ -2,11 +2,11 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class SupplierReturnGateLicensingTests
 {

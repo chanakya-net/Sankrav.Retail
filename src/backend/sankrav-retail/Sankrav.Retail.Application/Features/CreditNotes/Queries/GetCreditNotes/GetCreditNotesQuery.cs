@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.CreditNotes.Queries.GetCreditNotes;
+namespace Sankrav.Retail.Application.Features.CreditNotes.Queries.GetCreditNotes;
 
 public sealed record GetCreditNotesQuery(
     Guid UserId,

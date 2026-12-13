@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
 
 public sealed record ReceivePurchaseOrderLineInput(
     Guid PurchaseOrderLineId,

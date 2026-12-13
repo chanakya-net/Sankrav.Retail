@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Reporting;
+namespace Sankrav.Retail.Admin.Application.Reporting;
 
 /// <summary>
 /// Provider money report, version 1. Every amount is an exact signed paise integer serialised as a string so no

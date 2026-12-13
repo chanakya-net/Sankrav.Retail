@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Sales.Services;
+namespace Sankrav.Retail.Application.Features.Sales.Services;
 
 /// <summary>
 /// Enforces PR 7 per-sellable GST approval on converted shops before pricing, numbering or stock writes.

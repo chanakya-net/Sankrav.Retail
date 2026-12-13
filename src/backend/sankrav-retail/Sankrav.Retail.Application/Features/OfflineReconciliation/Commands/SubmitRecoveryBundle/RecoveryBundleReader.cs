@@ -2,9 +2,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
-namespace Intelibill.Application.Features.OfflineReconciliation.Commands.SubmitRecoveryBundle;
+namespace Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.SubmitRecoveryBundle;
 
 internal static class RecoveryBundleReader
 {

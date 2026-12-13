@@ -1,3 +1,3 @@
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 public sealed record PaymentConfirmationDocument(byte[] Content, string? Reference);

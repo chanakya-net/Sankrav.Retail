@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Intelibill.Api.Options;
+namespace Sankrav.Retail.Api.Options;
 
 /// <summary>
 /// Whether, and how far, to believe the <c>X-Forwarded-*</c> headers on an

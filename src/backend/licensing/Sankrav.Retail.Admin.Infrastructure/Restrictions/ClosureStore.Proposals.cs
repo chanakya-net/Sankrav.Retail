@@ -1,12 +1,12 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Restrictions;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Restrictions;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Restrictions;
+namespace Sankrav.Retail.Admin.Infrastructure.Restrictions;
 
 internal sealed partial class ClosureStore
 {
@@ -25,13 +25,13 @@ internal sealed partial class ClosureStore
 
     public async Task<int?> BillingOwnerRevisionAsync(Guid account, Guid actor, CancellationToken ct)
     {
-        var rows = await db.Set<Intelibill.Licensing.Domain.Entities.BillingAccountMember>()
+        var rows = await db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccountMember>()
             .AsNoTracking()
             .Where(
                 persistedRow => (((persistedRow.AccountId == account
                 && persistedRow.MerchantUserId == actor)
-                && persistedRow.Role == (Intelibill.Licensing.Domain.Entities.BillingAccountRole)((int)BillingAccountRole.Owner))
-                && persistedRow.Status == (Intelibill.Licensing.Domain.Entities.BillingAccountMemberStatus)((int)BillingAccountMemberStatus
+                && persistedRow.Role == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountRole)((int)BillingAccountRole.Owner))
+                && persistedRow.Status == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountMemberStatus)((int)BillingAccountMemberStatus
                     .Active)))
             .ForShare()
             .Select(persistedRow => (int)persistedRow.Revision)
@@ -70,7 +70,7 @@ internal sealed partial class ClosureStore
 
     public Task<Guid[]> ReadNoticesAsync(Guid account, Guid proposal, CancellationToken ct) =>
         (
-        from persistedRow119 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.OperationalClosureConsentNoticeRecord>()
+        from persistedRow119 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.OperationalClosureConsentNoticeRecord>()
         .AsNoTracking()
         where ((persistedRow119.AccountId == account)
             && (persistedRow119.ProposalId == proposal))

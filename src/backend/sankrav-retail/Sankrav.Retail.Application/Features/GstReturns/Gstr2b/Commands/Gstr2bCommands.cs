@@ -1,7 +1,7 @@
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Commands;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Commands;
 
 public sealed record ImportGstr2bCommand(Gstr2bActor Actor, GstReturnMonth Period, string? OperationId, string Json);
 

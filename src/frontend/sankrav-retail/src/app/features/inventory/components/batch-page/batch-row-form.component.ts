@@ -12,7 +12,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { IbAutocompleteComponent, IbButtonDirective } from '@intelibill/ui';
+import { IbAutocompleteComponent, IbButtonDirective } from '@sankrav.retail/ui';
 import { LucideMinus, LucidePlus } from '@lucide/angular';
 import { BrnCollapsible, BrnCollapsibleContent, BrnCollapsibleTrigger } from '@spartan-ng/brain/collapsible';
 

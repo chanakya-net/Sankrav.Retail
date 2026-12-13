@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Audit;
+namespace Sankrav.Retail.Admin.Application.Audit;
 
 /// <summary>What the provider identity audit read serves: its one scope and its largest page.</summary>
 public static class AdminAuditScope

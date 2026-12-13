@@ -1,7 +1,7 @@
-using Intelibill.Domain.ReadModels;
-using Intelibill.Application.Features.Customers.DTOs;
+using Sankrav.Retail.Domain.ReadModels;
+using Sankrav.Retail.Application.Features.Customers.DTOs;
 
-namespace Intelibill.Application.Features.Customers.Queries.GetCustomerDirectory;
+namespace Sankrav.Retail.Application.Features.Customers.Queries.GetCustomerDirectory;
 
 public sealed record GetCustomerDirectoryQuery(Guid ShopId, PartyDirectoryQuery Filter);
 public sealed record CustomerDirectoryDto(

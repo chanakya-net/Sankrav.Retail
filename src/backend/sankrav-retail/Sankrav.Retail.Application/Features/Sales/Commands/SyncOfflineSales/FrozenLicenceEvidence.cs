@@ -1,8 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Intelibill.Application.Common.Normalization;
+using Sankrav.Retail.Application.Common.Normalization;
 
-namespace Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
 /// <summary>Opaque until the receipt commits. Unknown versions and malformed claims remain evidence.</summary>
 [JsonConverter(typeof(FrozenLicenceEvidence.Converter))]

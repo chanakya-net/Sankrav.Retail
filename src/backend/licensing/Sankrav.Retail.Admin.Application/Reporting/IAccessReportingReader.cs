@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Reporting;
+namespace Sankrav.Retail.Admin.Application.Reporting;
 
 public sealed record RosterShop(Guid ShopId, string ShopName, Guid AffiliationId);
 

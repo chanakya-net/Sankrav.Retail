@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Application.Common.Errors;
-namespace Intelibill.Application.Features.Expiry;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+namespace Sankrav.Retail.Application.Features.Expiry;
 
 public interface IOfflineExpiryAuthority
 {

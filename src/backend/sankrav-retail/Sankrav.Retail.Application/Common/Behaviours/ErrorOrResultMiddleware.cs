@@ -2,7 +2,7 @@ using System.Diagnostics;
 using ErrorOr;
 using Serilog;
 
-namespace Intelibill.Application.Common.Behaviours;
+namespace Sankrav.Retail.Application.Common.Behaviours;
 
 /// <summary>
 /// Wolverine conventional middleware. Intercepts any handler that returns IErrorOr

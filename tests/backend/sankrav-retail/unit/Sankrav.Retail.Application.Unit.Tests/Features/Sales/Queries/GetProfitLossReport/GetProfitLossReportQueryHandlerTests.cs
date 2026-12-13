@@ -1,15 +1,15 @@
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Application.Features.Sales.Queries.GetProfitLossReport;
-using Intelibill.Application.Unit.Tests.Features.Exports.Accounting;
-using Intelibill.Application.Unit.Tests.Common.Time;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport;
+using Sankrav.Retail.Application.Unit.Tests.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Queries.GetProfitLossReport;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Queries.GetProfitLossReport;
 
 public partial class GetProfitLossReportQueryHandlerTests
 {
@@ -288,7 +288,7 @@ public partial class GetProfitLossReportQueryHandlerTests
             sale.Id,
             "RET-001",
             new DateTimeOffset(2026, 5, 3, 10, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 3, 10, 0, 0, TimeSpan.Zero)),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 3, 10, 0, 0, TimeSpan.Zero)),
             Guid.NewGuid(),
             null,
             100m,
@@ -431,7 +431,7 @@ public partial class GetProfitLossReportQueryHandlerTests
             sale.Id,
             "RET-001",
             new DateTimeOffset(2026, 5, 3, 10, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 3, 10, 0, 0, TimeSpan.Zero)),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 3, 10, 0, 0, TimeSpan.Zero)),
             Guid.NewGuid(),
             null,
             100m,

@@ -1,13 +1,13 @@
 using System.Security.Cryptography;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Status;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Status;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using MimeKit;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal sealed class StandaloneProofEmail(
     LicensingDbContext db,

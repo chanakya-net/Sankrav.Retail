@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>Lists an order's payment confirmations under live payment authority.</summary>
 public sealed class ListPaymentConfirmationsQueryHandler(IManualPaymentStore admins, PaymentConfirmationReads reads)

@@ -1,11 +1,11 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.SupplierReturns.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.SupplierReturns.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Inventory.Commands.VoidBatch;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.VoidBatch;
 
 /// <summary>Reads the batch a void acts on and its source receipt, and decides whether the receipt can be fully reversed.</summary>
 public sealed class BatchVoidSourceReader(

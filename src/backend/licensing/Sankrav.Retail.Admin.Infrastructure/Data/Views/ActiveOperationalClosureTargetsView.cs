@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Infrastructure.Data.Views;
+namespace Sankrav.Retail.Admin.Infrastructure.Data.Views;
 
 internal sealed class ActiveOperationalClosureTargetsView
 {

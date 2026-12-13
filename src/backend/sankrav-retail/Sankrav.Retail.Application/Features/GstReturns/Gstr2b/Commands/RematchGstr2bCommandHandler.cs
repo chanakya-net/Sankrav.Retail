@@ -1,15 +1,15 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.GstReturns.Gstr2b.DTOs;
-using Intelibill.Application.Features.GstReturns.Gstr2b.Services;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.DTOs;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Services;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Commands;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Commands;
 
 public sealed class RematchGstr2bCommandHandler(
     Gstr2bAccess access,

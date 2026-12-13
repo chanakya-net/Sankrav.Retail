@@ -1,5 +1,5 @@
 using System.Net.Sockets;
-using Intelibill.Licensing.Infrastructure.AdminIdentities;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
 using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -7,7 +7,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using MimeKit;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal sealed class BillingEmailTransport(
     IOptions<BillingEmailOptions> email,

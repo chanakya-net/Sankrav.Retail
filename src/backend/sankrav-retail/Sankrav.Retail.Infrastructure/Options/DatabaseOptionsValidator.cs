@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Options;
+namespace Sankrav.Retail.Infrastructure.Options;
 
 /// <summary>
 /// <c>Password</c> cannot carry a <c>[Required]</c> attribute any more, because

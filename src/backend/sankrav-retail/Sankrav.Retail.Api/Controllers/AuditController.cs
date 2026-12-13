@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Audit.Commands.RebuildAuditTable;
-using Intelibill.Application.Features.Audit.Queries.ListRecentAuditEvents;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Audit.Commands.RebuildAuditTable;
+using Sankrav.Retail.Application.Features.Audit.Queries.ListRecentAuditEvents;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 public sealed record RebuildAuditTableRequest(
     DateOnly FromUtcDay,

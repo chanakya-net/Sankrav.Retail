@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Documents;
+namespace Sankrav.Retail.Admin.Application.Documents;
 
 internal static class PdfPageTree
 {

@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Application.Common.Operations;
+namespace Sankrav.Retail.Application.Common.Operations;
 
 /// <summary>
 /// Runs a financial mutation at most once per <see cref="FinancialOperationScope"/>.

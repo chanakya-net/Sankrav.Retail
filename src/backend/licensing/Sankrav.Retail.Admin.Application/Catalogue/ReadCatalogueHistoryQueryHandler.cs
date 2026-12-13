@@ -1,8 +1,8 @@
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 public sealed record CatalogueHistoryItem(Guid? PlanId, Guid VersionId, int Version, string Status, JsonElement Snapshot,
     DateTimeOffset PublishedAt, string SnapshotHash, PlanRetirementSummary? Retirement);

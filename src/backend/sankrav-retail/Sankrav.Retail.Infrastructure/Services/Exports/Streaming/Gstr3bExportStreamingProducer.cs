@@ -1,13 +1,13 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Exports.Jobs;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Application.Features.GstReturns.Gstr3b;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Exports.Jobs;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Infrastructure.Services.Exports.Streaming;
+namespace Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
 internal sealed class Gstr3bExportStreamingProducer(
     Gstr3bWorksheetService worksheets,

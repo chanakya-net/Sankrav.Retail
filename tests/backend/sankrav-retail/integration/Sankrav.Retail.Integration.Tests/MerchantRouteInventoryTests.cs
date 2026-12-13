@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Tests.Integration;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Tests.Integration;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// Pins every route the merchant host serves, as read from the running endpoint table, with its licence-action
@@ -15,7 +15,7 @@ namespace Intelibill.Integration.Tests;
 public sealed class MerchantRouteInventoryTests(PostgreSqlTestFixture fixture)
 {
     private const string InventoryFile =
-        "tests/backend/intelibill/integration/Intelibill.Integration.Tests/merchant-route-inventory.tsv";
+        "tests/backend/sankrav-retail/integration/Sankrav.Retail.Integration.Tests/merchant-route-inventory.tsv";
 
     // Literal paths, not the contract constants: licensing signs these paths, so they must never move silently.
     private static readonly string[] SignedReceiverPaths =

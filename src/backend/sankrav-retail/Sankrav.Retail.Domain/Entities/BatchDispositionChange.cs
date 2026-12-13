@@ -1,9 +1,9 @@
 using System.Text.Json;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Events;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Events;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>Immutable source-rooted physical hold; children consume only their own root.</summary>
 public sealed class BatchDispositionChange : BaseEntity

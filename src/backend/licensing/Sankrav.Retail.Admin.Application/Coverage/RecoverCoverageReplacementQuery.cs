@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>The coverage replacement the caller scheduled under <paramref name="Key"/>.</summary>
 public sealed record RecoverCoverageReplacementQuery(VerifiedBillingDelegation Proof, Guid Account, Guid Term, Guid Key)

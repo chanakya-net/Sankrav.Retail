@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.Tills;
+namespace Sankrav.Retail.Application.Features.Tills;
 
 /// <summary>Runs inside the source transaction. The caller acquires all posting-period fences first.</summary>
 public interface ITillPostingService

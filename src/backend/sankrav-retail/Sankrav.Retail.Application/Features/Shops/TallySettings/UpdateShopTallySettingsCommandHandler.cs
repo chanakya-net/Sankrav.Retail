@@ -1,12 +1,12 @@
 using ErrorOr;
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Shops.Setup;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Shops.Setup;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Shops.TallySettings;
+namespace Sankrav.Retail.Application.Features.Shops.TallySettings;
 
 public sealed class UpdateShopTallySettingsCommandValidator : AbstractValidator<UpdateShopTallySettingsCommand>
 {

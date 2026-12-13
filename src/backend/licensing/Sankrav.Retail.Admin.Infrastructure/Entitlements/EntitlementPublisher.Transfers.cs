@@ -1,8 +1,8 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Entitlements;
+namespace Sankrav.Retail.Admin.Infrastructure.Entitlements;
 
 internal sealed partial class EntitlementPublisher
 {

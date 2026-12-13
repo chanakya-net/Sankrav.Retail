@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Intelibill.Infrastructure.Data.Views;
+namespace Sankrav.Retail.Infrastructure.Data.Views;
 
 internal sealed class MerchantEntitlementBindingsViewConfiguration : IEntityTypeConfiguration<MerchantEntitlementBindingsView>
 {

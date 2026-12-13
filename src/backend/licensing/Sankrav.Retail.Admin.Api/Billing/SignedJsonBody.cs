@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 
-namespace Intelibill.Licensing.Api.Billing;
+namespace Sankrav.Retail.Admin.Api.Billing;
 
 /// <summary>A JSON body whose exact bytes a signed assertion names by their SHA-256 digest.</summary>
 internal static class SignedJsonBody

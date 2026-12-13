@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>
 /// What a challenge may be spent on. A challenge is bound to one of these and is refused anywhere

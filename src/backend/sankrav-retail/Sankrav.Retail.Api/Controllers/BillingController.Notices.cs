@@ -1,9 +1,9 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 /// <summary>
 /// Role-appropriate licence notice reads and narrow billing contact consent routes.

@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>What was observed for one device, aggregated over its retained observations.</summary>
 public sealed record DevicePermitRow(Guid ShopId, string ShopName, string DeviceRef, DateTimeOffset LastContactAt,

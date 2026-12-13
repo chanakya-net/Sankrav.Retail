@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Reporting;
+namespace Sankrav.Retail.Admin.Application.Reporting;
 
 public sealed record BillingDescriptorTarget(Guid AccountId, Guid? OrderId);
 public sealed record BillingDescriptorRequest(string Purpose, BillingDescriptorTarget[] Targets);

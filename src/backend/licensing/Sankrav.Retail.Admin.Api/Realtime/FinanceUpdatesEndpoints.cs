@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
 using Microsoft.AspNetCore.Http.Connections;
 
-namespace Intelibill.Licensing.Api.Realtime;
+namespace Sankrav.Retail.Admin.Api.Realtime;
 
 /// <summary>The provider finance updates hub: Billing administrators on a real provider session, over WebSockets only.</summary>
 internal static class FinanceUpdatesEndpoints

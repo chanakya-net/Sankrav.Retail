@@ -1,5 +1,5 @@
-using Intelibill.Application.Common.Security;
-namespace Intelibill.Application.Features.PurchaseOrders.Commands.CancelPurchaseOrder;
+using Sankrav.Retail.Application.Common.Security;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Commands.CancelPurchaseOrder;
 
 public sealed record CancelPurchaseOrderCommand(
     Guid ActorUserId,

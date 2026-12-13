@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideReceiptText, LucideUndo2 } from '@lucide/angular';
-import { IbButtonDirective, IbTagComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { LocaleInstantPipe } from '../../../shared/pipes/locale-instant.pipe';

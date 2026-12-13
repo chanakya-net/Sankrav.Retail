@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { IbButtonDirective, IbErrorBannerComponent, IbPageHeaderComponent, IbSelectComponent, IbTagComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbErrorBannerComponent, IbPageHeaderComponent, IbSelectComponent, IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Actions, ofType } from '@ngrx/effects';
 

@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class MemberSeatCapacityLicensingTests
 {

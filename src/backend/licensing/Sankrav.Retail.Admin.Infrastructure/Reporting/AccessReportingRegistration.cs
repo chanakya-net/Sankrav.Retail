@@ -1,8 +1,8 @@
-using Intelibill.Licensing.Application.Reporting;
-using Intelibill.Licensing.Application.Status;
+using Sankrav.Retail.Admin.Application.Reporting;
+using Sankrav.Retail.Admin.Application.Status;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Infrastructure.Reporting;
+namespace Sankrav.Retail.Admin.Infrastructure.Reporting;
 
 internal static class AccessReportingRegistration
 {
@@ -18,7 +18,7 @@ internal static class AccessReportingRegistration
             provider.GetRequiredService<IBillingLookupReader>(),
             provider.GetRequiredService<Application.ApplicationClock>()));
         services.AddScoped(provider => new BillingLookupClock(
-            provider.GetRequiredKeyedService<TimeProvider>(Intelibill.Shared.Contracts.V1.CheckoutOrdersV1.Policy)));
+            provider.GetRequiredKeyedService<TimeProvider>(Sankrav.Retail.Shared.Contracts.V1.CheckoutOrdersV1.Policy)));
         services.AddScoped<IAccessReportingReader, AccessReportingReader>();
         services.AddSingleton<IReportingCursorProtector, ReportingCursorProtector>();
         // Wolverine builds dispatched handlers itself from their constructor; these wrappers keep the singletons they

@@ -2,7 +2,7 @@ import { type OnDestroy, type OnInit, ChangeDetectionStrategy, Component, Destro
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { IbButtonDirective, IbThemeToggleComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbThemeToggleComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideArrowLeft, LucideGlobe, LucidePhone } from '@lucide/angular';
 import { BrnTabs, BrnTabsList, BrnTabsTrigger } from '@spartan-ng/brain/tabs';

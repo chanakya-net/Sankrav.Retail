@@ -1,7 +1,7 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
+using Sankrav.Retail.Application.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
 
-namespace Intelibill.Application.Unit.Tests.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
 
 public sealed class ExportProfitLossQueryValidatorTests
 {

@@ -1,16 +1,16 @@
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.Policies;
-using Intelibill.Domain.ValueObjects;
-using AppErrors = Intelibill.Application.Common.Errors.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Domain.ValueObjects;
+using AppErrors = Sankrav.Retail.Application.Common.Errors.Errors;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr3b;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
 
 public sealed class Gstr3bAccess(
     IShopRepository shops,

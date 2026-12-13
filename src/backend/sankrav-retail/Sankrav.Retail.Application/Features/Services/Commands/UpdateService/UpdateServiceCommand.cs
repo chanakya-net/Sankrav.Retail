@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Services.Commands.UpdateService;
+namespace Sankrav.Retail.Application.Features.Services.Commands.UpdateService;
 
 public sealed record UpdateServiceCommand(
     Guid ActorUserId,

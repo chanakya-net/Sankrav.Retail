@@ -1,11 +1,11 @@
-using Intelibill.Application.Features.Discounts.DTOs;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Application.Features.Sales.Services.Pricing;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.Discounts.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Sales.Services.Pricing;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Discounts.Services;
+namespace Sankrav.Retail.Application.Features.Discounts.Services;
 
 public sealed class DiscountRuleValidationService(
     IInventoryBatchRepository inventoryBatchRepository,

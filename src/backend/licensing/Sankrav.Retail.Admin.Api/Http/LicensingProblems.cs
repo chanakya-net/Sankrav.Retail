@@ -1,10 +1,10 @@
 using ErrorOr;
-using Intelibill.Shared.Web.PublicErrors;
+using Sankrav.Retail.Shared.Web.PublicErrors;
 
-namespace Intelibill.Licensing.Api.Http;
+namespace Sankrav.Retail.Admin.Api.Http;
 
 /// <summary>
-/// The problem answers that several licensing features share. The provider console answers carry the request's trace
+/// The problem answers that several licensing features share. Sankrav Retail Admin answers carry the request's trace
 /// identifier and answer an unlisted error kind with 400. The merchant-facing answers carry <see cref="SafeTraceId"/>
 /// and answer an unlisted error kind with 503. Keep the two families apart: merging them changes answers.
 /// </summary>

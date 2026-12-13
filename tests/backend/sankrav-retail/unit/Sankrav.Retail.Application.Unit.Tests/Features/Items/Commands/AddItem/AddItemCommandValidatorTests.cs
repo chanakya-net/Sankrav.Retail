@@ -1,8 +1,8 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.Items.Commands.AddItem;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Items.Commands.AddItem;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Unit.Tests.Features.Items.Commands.AddItem;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Items.Commands.AddItem;
 
 public class AddItemCommandValidatorTests
 {

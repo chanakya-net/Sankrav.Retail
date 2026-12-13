@@ -12,6 +12,13 @@
 ## Release sequence
 
 - Before switching origins, finish queued offline sales and export any remaining local drafts. Browser storage, installed apps and authenticated sessions belong to an origin. They do not follow a DNS change. Keep the previous origin available for recovery until each device has been checked.
-- Coordinate both APIs and both web clients. Existing authenticator entries continue to use their original label. A new enrollment must show Sankrav Retail Admin. Verify verification mail, password reset, invitations, admin MFA, offline sync, printed receipts and payment checkout.
+- Coordinate both APIs and both web clients. Existing authenticator entries continue to use their original label. A new enrollment must show Sankrav Retail Admin. Check verification mail, password reset, invitations, admin MFA, offline sync, printed receipts and payment checkout.
 - Follow the Dev infrastructure runbook for DNS validation, certificate binding, import and review. Keep deployment settings outside Git. Preserve the direct Azure hostname for diagnostics.
 - If a regression is found, pause the rollout, restore last known good image digests as a group, and revert the public link setting separately. Keep both origins reachable during recovery. Never destroy the database, vault, storage or Container Apps environment to roll back branding.
+
+## Compatibility checklist
+
+- Check existing Dev resources by their resource IDs. The GitHub repository, published image paths and operational environment variables remain compatible with installed automation. Move local ignored configuration to the new project paths privately, including GST Info Finder settings. Do not copy credentials into example files.
+- Keep persisted cookie names, signing audiences, token purposes, cryptographic labels, webhook headers, offline bundle formats, origin-local keys and analytics identifiers compatible. Cross-check encrypted payment recovery and signed service requests during a mixed-version deployment. Never rewrite previously issued records.
+- Review downstream Tally masters before the first renamed export. Check existing customer company mappings to avoid duplicate stock groups. Update telemetry views for the renamed merchant service.
+- Use the [Dev hostname runbook](../.tofu/README.md#sankrav-retail-merchant-hostname-cutover) after review. Keep Azure's generated hostname available and protect the imported binding even when rolling back images.

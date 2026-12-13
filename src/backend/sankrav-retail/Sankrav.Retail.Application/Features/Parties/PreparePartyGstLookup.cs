@@ -1,13 +1,13 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Shops.GstLookup;
-using Gstin = Intelibill.Domain.Common.Gstin;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Shops.GstLookup;
+using Gstin = Sankrav.Retail.Domain.Common.Gstin;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Parties;
+namespace Sankrav.Retail.Application.Features.Parties;
 
 public sealed record PreparePartyGstLookup(string? Gstin, string? PartyType, SessionClaims? Session)
 {

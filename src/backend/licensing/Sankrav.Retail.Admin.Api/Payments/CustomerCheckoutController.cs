@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.Billing;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Api.Billing;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Payments;
+namespace Sankrav.Retail.Admin.Api.Payments;
 
 /// <summary>
 /// Checkout orders, delegated by the merchant API: a quote, its acceptance, their recovery by operation key and the

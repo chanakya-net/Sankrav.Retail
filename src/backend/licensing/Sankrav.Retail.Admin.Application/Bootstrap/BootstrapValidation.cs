@@ -2,7 +2,7 @@ using System.Buffers;
 using System.Net.Mail;
 using System.Text;
 
-namespace Intelibill.Licensing.Application.Bootstrap;
+namespace Sankrav.Retail.Admin.Application.Bootstrap;
 
 public static class BootstrapValidation
 {

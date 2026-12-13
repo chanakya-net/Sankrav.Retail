@@ -1,8 +1,8 @@
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
-namespace Intelibill.Infrastructure.Migrations;
+namespace Sankrav.Retail.Infrastructure.Migrations;
 
 [DbContext(typeof(ApplicationDbContext))]
 [Migration("20261205120000_RetainShopEnforcementActivation")]

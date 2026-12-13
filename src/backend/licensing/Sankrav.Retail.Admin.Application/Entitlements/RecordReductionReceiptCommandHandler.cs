@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Entitlements;
+namespace Sankrav.Retail.Admin.Application.Entitlements;
 
 public sealed class RecordReductionReceiptCommandHandler(IEntitlementMerchantEvents events)
 {

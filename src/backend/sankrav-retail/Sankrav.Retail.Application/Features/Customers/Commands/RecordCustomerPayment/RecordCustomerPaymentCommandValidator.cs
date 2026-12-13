@@ -1,8 +1,8 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.Customers.Commands.RecordCustomerPayment;
+namespace Sankrav.Retail.Application.Features.Customers.Commands.RecordCustomerPayment;
 
 public sealed class RecordCustomerPaymentCommandValidator : AbstractValidator<RecordCustomerPaymentCommand>
 {

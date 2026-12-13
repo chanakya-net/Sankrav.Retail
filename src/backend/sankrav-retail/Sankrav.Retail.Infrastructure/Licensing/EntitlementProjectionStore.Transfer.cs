@@ -1,12 +1,12 @@
-using Intelibill.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Domain.Entities;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 public sealed partial class EntitlementProjectionStore
 {
@@ -63,7 +63,7 @@ public sealed partial class EntitlementProjectionStore
         }
 
         var bytes = await (
-            from persistedRow22 in db.Set<Intelibill.Infrastructure.Data.Records.MerchantTransferDecisionRecord>()
+            from persistedRow22 in db.Set<Sankrav.Retail.Infrastructure.Data.Records.MerchantTransferDecisionRecord>()
             .AsNoTracking()
             where (((((((persistedRow22.TransferId == s.EventId)
                 && (persistedRow22.ShopId == s.ShopId))
@@ -72,7 +72,7 @@ public sealed partial class EntitlementProjectionStore
                 && (persistedRow22.AffiliationId == predecessor.AffiliationRequestId))
                 && (persistedRow22.Outcome == "Consumed"))
                 && !((
-                from a in db.Set<Intelibill.Infrastructure.Data.Records.MerchantTransferDecisionRecord>()
+                from a in db.Set<Sankrav.Retail.Infrastructure.Data.Records.MerchantTransferDecisionRecord>()
             .AsNoTracking()
                 where ((a.TransferId == s.EventId)
                 && (a.Outcome == "Aborted"))

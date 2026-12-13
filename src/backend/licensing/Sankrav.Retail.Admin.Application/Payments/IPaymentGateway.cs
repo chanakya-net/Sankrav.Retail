@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>
 /// Provider-neutral gateway port. Adapters own provider SDKs, statuses and identifiers; licensing sees only the

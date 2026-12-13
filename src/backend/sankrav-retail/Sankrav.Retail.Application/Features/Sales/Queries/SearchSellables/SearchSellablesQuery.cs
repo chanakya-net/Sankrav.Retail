@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Sales.Queries.SearchSellables;
+namespace Sankrav.Retail.Application.Features.Sales.Queries.SearchSellables;
 
 public sealed record SearchSellablesQuery(
     Guid UserId,

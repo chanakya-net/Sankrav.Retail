@@ -57,7 +57,7 @@ openssl("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", 
 merchant = signing_key("merchant")
 licensing = signing_key("licensing")
 delegation = signing_key("delegation")
-api = secure_service("licensing-api", "backend", licensing, merchant, "Intelibill.Licensing.Api.dll")
+api = secure_service("licensing-api", "backend", licensing, merchant, "Sankrav.Retail.Admin.Api.dll")
 api["environment"].update({
     "AdminMfa__ActiveKeyId": "local",
     "AdminMfa__Keys__local": base64.b64encode(secrets.token_bytes(32)).decode(),
@@ -65,7 +65,7 @@ api["environment"].update({
     "MerchantBillingVerification__PublicKeys__notice-email-delivery": delegation[1],
     "Notifications__IntervalMilliseconds": "500",
 })
-backend = secure_service("backend", "licensing-api", merchant, licensing, "Intelibill.Api.dll")
+backend = secure_service("backend", "licensing-api", merchant, licensing, "Sankrav.Retail.Api.dll")
 backend["ports"] = ["127.0.0.1::8443"]
 backend["environment"].update({
     "MerchantBillingDelegation__LicensingOrigin": "https://licensing-api:8443",

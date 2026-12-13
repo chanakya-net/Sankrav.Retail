@@ -1,9 +1,9 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 /// <summary>Paid and exception-bridge access gates share one read of the current signed head while the shop fence is held.</summary>
 internal sealed record CoverageActivationEvidence(

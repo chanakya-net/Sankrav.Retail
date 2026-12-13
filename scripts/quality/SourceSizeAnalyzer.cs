@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
-namespace Intelibill.Quality;
+namespace Sankrav.Retail.Quality;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SourceSizeAnalyzer : DiagnosticAnalyzer

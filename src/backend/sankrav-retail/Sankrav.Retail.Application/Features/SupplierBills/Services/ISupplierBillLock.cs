@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.SupplierBills.Services;
+namespace Sankrav.Retail.Application.Features.SupplierBills.Services;
 
 public interface ISupplierBillLock
 {

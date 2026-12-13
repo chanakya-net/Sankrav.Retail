@@ -1,7 +1,7 @@
 using ErrorOr;
-using LicenceErrors = Intelibill.Application.Common.Errors.Errors.Licence;
+using LicenceErrors = Sankrav.Retail.Application.Common.Errors.Errors.Licence;
 
-namespace Intelibill.Api.Internal;
+namespace Sankrav.Retail.Api.Internal;
 
 /// <summary>The answer licensing reads from a signed write command: applied, refused, in conflict or worth retrying.</summary>
 internal static class SignedWriteAnswers

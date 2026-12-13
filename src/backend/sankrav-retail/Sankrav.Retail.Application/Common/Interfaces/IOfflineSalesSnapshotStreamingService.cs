@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Application.Features.OfflineSalesSnapshot.DTOs;
+using Sankrav.Retail.Application.Features.OfflineSalesSnapshot.DTOs;
 
-namespace Intelibill.Application.Common.Interfaces;
+namespace Sankrav.Retail.Application.Common.Interfaces;
 
 public interface IOfflineSalesSnapshotStreamingService
 {

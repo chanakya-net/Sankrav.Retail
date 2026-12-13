@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Interfaces;
 
-namespace Intelibill.Api.Middleware.RateLimiting;
+namespace Sankrav.Retail.Api.Middleware.RateLimiting;
 
 /// <summary>
 /// What a fail-open endpoint is limited by while the shared store is unreachable: fixed windows

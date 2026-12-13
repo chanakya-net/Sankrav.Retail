@@ -1,4 +1,4 @@
-namespace Intelibill.Infrastructure;
+namespace Sankrav.Retail.Infrastructure;
 
 public class Class1
 {

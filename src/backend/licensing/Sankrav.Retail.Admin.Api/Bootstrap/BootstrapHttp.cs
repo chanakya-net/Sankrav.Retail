@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Bootstrap;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Bootstrap;
 
-namespace Intelibill.Licensing.Api.Bootstrap;
+namespace Sankrav.Retail.Admin.Api.Bootstrap;
 
 internal static class BootstrapHttp
 {

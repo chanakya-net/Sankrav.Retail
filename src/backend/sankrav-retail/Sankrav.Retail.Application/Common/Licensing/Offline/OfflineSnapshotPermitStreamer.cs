@@ -1,8 +1,8 @@
 using System.Runtime.CompilerServices;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.OfflineSalesSnapshot.DTOs;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.OfflineSalesSnapshot.DTOs;
 
-namespace Intelibill.Application.Common.Licensing.Offline;
+namespace Sankrav.Retail.Application.Common.Licensing.Offline;
 
 /// <summary>
 /// Streams a snapshot bound to a reserved invoice lease, issues the matching offline licence

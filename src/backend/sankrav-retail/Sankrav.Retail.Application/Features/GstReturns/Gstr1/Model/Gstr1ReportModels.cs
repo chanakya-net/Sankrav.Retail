@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr1.Model;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
 
 public enum Gstr1ChecklistSeverity
 {

@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-using Intelibill.Application.Features.Shops.Commands.DeclareShopTaxProfile;
+using Sankrav.Retail.Application.Features.Shops.Commands.DeclareShopTaxProfile;
 
-namespace Intelibill.Application.Features.Shops.Commands.CreateShop;
+namespace Sankrav.Retail.Application.Features.Shops.Commands.CreateShop;
 
 public sealed record CreateShopCommand(
     Guid UserId,

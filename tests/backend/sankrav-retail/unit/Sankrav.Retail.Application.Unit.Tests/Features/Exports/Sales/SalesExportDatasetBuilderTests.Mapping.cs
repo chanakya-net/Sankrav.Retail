@@ -1,15 +1,15 @@
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Application.Features.Exports.Sales;
-using Intelibill.Application.Features.Exports.Sales.DTOs;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Application.Unit.Tests.Features.Exports.Accounting;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Exports.Sales;
+using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Application.Unit.Tests.Features.Exports.Accounting;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Exports.Sales;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Exports.Sales;
 
 public partial class SalesExportDatasetBuilderTests
 {
@@ -205,7 +205,7 @@ public partial class SalesExportDatasetBuilderTests
             sale.Id,
             "RET-001",
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow),
             user.Id,
             null,
             150,
@@ -402,7 +402,7 @@ public partial class SalesExportDatasetBuilderTests
             approved: 118m, taxable: 100m, tax: 18m);
         saleReturn.Void(
             new DateTimeOffset(2026, 5, 6, 9, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.Common.BusinessCalendar.DateOf(new DateTimeOffset(2026, 5, 6, 9, 0, 0, TimeSpan.Zero)),
+            global::Sankrav.Retail.Domain.Common.BusinessCalendar.DateOf(new DateTimeOffset(2026, 5, 6, 9, 0, 0, TimeSpan.Zero)),
             Guid.NewGuid(),
             "Entered twice");
         Arrange(shop, [sale], [saleReturn]);
@@ -467,7 +467,7 @@ public partial class SalesExportDatasetBuilderTests
     }
 
     private static Sale AccountingSale(Guid shopId, string invoiceNumber, DateTimeOffset soldAt, Guid? customerId = null) =>
-        Intelibill.Application.Unit.Tests.Features.Exports.Accounting.ReturnAccountingFixtures.Sale(
+        Sankrav.Retail.Application.Unit.Tests.Features.Exports.Accounting.ReturnAccountingFixtures.Sale(
             shopId,
             invoiceNumber,
             customerId,
@@ -484,7 +484,7 @@ public partial class SalesExportDatasetBuilderTests
         decimal dueReduction = 0m,
         Guid? creditNoteId = null) =>
 #pragma warning restore IB1004
-        Intelibill.Application.Unit.Tests.Features.Exports.Accounting.ReturnAccountingFixtures.Return(
+        Sankrav.Retail.Application.Unit.Tests.Features.Exports.Accounting.ReturnAccountingFixtures.Return(
             sale,
             approved,
             taxable,

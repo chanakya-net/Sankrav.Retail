@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-namespace Intelibill.Infrastructure.Data.Configurations;
+namespace Sankrav.Retail.Infrastructure.Data.Configurations;
 
 internal sealed class BatchDispositionChangeConfiguration : IEntityTypeConfiguration<BatchDispositionChange>
 {

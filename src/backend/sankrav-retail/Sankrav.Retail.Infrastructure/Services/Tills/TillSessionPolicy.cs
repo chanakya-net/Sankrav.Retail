@@ -1,13 +1,13 @@
 using ErrorOr;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
-using TillErrors = Intelibill.Application.Common.Errors.Errors.Till;
+using TillErrors = Sankrav.Retail.Application.Common.Errors.Errors.Till;
 
-namespace Intelibill.Infrastructure.Services.Tills;
+namespace Sankrav.Retail.Infrastructure.Services.Tills;
 
 internal sealed class TillSessionPolicy : ITillSessionPolicy
 {

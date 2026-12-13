@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
 
-namespace Intelibill.Infrastructure.Observability;
+namespace Sankrav.Retail.Infrastructure.Observability;
 
 public sealed class RequestTelemetryMetrics
 {

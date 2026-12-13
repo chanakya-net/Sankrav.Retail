@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>The coverage transfer the caller requested under <paramref name="Key"/>.</summary>
 public sealed record RecoverCoverageTransferRequestQuery(VerifiedBillingDelegation Proof, Guid Source, Guid Term, Guid Key)

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IbButtonDirective, ZonedInstantComponent } from '@intelibill/ui';
+import { IbButtonDirective, ZonedInstantComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   type AccountStatus,

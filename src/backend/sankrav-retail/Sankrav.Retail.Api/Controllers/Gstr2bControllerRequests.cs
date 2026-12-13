@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 public sealed record Gstr2bImportRequest(string? OperationId, string? Period, string? Format, JsonElement Document);
 

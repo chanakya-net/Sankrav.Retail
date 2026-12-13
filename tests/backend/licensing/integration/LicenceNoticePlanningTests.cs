@@ -1,11 +1,11 @@
 using System.Diagnostics;
-using Intelibill.Domain.Enums;
-using Intelibill.Licensing.Application.Notifications;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Admin.Application.Notifications;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class LicenceNoticePlanningTests(LicensingPostgreSqlFixture database, MailpitFixture mailpit)
     : IClassFixture<LicensingPostgreSqlFixture>, IClassFixture<MailpitFixture>

@@ -1,9 +1,9 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 using System.Net;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class ExpiryDispositionConcurrencyTests(PostgreSqlTestFixture fixture) : ExpiryDispositionFixture(fixture)

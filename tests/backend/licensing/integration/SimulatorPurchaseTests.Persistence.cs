@@ -1,13 +1,13 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Json;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class SimulatorPurchaseTests
 {
@@ -126,7 +126,7 @@ public sealed partial class SimulatorPurchaseTests
         Assert.Equal("PriorPaidThrough", renewal.StartRule);
         Assert.Equal(term, renewal.TermId);
 
-        var owner = await AccessStatusFixture.SignInAsync(fixture.Hosts, Intelibill.Domain.Enums.ShopRole.Owner);
+        var owner = await AccessStatusFixture.SignInAsync(fixture.Hosts, Sankrav.Retail.Domain.Enums.ShopRole.Owner);
         using var join = await payer.Client.PostAsJsonAsync($"/api/billing/accounts/{account:D}/affiliations",
             new { operationKey = Guid.NewGuid(), shopId = owner.ShopId, withoutCoverage = false, termId = term });
         Assert.False(join.IsSuccessStatusCode);

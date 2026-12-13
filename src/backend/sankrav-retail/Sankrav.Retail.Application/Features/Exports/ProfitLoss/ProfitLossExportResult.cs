@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Exports.ProfitLoss;
+namespace Sankrav.Retail.Application.Features.Exports.ProfitLoss;
 
 public sealed record ProfitLossExportResult(
     byte[] Content,

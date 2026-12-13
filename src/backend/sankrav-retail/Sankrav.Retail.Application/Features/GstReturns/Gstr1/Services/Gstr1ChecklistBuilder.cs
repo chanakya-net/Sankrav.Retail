@@ -1,10 +1,10 @@
 using System.Globalization;
-using Intelibill.Application.Features.GstReturns.Gstr1.Model;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr1.Services;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
 
 /// <summary>
 /// Produces the 12-item GSTR-1 pre-filing checklist (Blocking, Warning, Info) with bounded sample references.

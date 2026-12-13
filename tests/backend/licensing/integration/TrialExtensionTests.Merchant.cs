@@ -1,9 +1,9 @@
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using Sankrav.Retail.Domain.Enums;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class TrialExtensionTests
 {

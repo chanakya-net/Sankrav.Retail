@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using Intelibill.Licensing.Domain.ValueObjects;
+using Sankrav.Retail.Admin.Domain.ValueObjects;
 
-namespace Intelibill.Licensing.Domain.Policies;
+namespace Sankrav.Retail.Admin.Domain.Policies;
 
 public enum NoticeRestrictionScope
 {

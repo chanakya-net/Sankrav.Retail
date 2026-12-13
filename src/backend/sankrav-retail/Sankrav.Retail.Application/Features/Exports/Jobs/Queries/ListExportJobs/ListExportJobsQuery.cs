@@ -1,11 +1,11 @@
 using ErrorOr;
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Exports.Jobs.Queries.ListExportJobs;
+namespace Sankrav.Retail.Application.Features.Exports.Jobs.Queries.ListExportJobs;
 
 public sealed record ListExportJobsQuery(
     Guid ShopId,

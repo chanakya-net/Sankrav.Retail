@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Discounts.Commands.CreateDiscountRule;
+namespace Sankrav.Retail.Application.Features.Discounts.Commands.CreateDiscountRule;
 
 public sealed record CreateDiscountRuleCommand(
     Guid UserId,

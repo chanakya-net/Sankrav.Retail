@@ -1,8 +1,8 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Events;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Events;
 
-namespace Intelibill.Domain.Unit.Tests.Entities;
+namespace Sankrav.Retail.Domain.Unit.Tests.Entities;
 
 public class PendingInvitationUserTests
 {

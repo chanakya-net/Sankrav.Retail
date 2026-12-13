@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Payments.Services;
+namespace Sankrav.Retail.Application.Features.Payments.Services;
 
 /// <summary>Adds the reversing ledger entry for a reversed payment's party, voiding a supplier payment's expense.</summary>
 public sealed class ReversalLedgerEntryPoster(

@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Exports.Accounting;
+namespace Sankrav.Retail.Application.Features.Exports.Accounting;
 
 /// <summary>Positive immutable magnitudes. Consumers post their negative revenue/cost effects.</summary>
 public sealed record SaleCancellationAdjustmentEntry(

@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>Whether a GST return period spans one calendar month or one fiscal quarter.</summary>
 public enum GstPeriodKind

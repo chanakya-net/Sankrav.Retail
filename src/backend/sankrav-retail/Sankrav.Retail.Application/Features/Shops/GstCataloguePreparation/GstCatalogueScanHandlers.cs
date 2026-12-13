@@ -2,20 +2,20 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using ErrorOr;
-using Intelibill.Application.Common.Gst;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Application.Features.Shops.Setup;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Errors = Intelibill.Application.Common.Errors.Errors;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Application.Features.Shops.Setup;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Errors = Sankrav.Retail.Application.Common.Errors.Errors;
 
-namespace Intelibill.Application.Features.Shops.GstCataloguePreparation;
+namespace Sankrav.Retail.Application.Features.Shops.GstCataloguePreparation;
 
 public sealed record StartGstCatalogueScanCommand(
     Guid UserId,

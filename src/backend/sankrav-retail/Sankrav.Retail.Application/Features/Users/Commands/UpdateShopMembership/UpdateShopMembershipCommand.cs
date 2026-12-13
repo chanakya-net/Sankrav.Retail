@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Features.Users.Commands.UpdateShopMembership;
+namespace Sankrav.Retail.Application.Features.Users.Commands.UpdateShopMembership;
 
 /// <summary>
 /// Changes one membership's shop-scoped role and status. <paramref name="ExpectedVersion"/> is the

@@ -1,15 +1,15 @@
 using System.Data.Common;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Events;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Events;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Wolverine;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class SaveChangesAndCommitTests(PostgreSqlTestFixture fixture) : SalesControllerTestBase(fixture)

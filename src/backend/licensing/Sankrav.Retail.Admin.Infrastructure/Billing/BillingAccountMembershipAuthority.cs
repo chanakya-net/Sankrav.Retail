@@ -1,14 +1,14 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.BillingAccounts;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 /// <summary>
 /// Licensing-owned membership check: the actor's active role in the account, locked FOR SHARE in the
@@ -23,12 +23,12 @@ internal sealed class BillingAccountMembershipAuthority(LicensingDbContext db) :
         string action,
         CancellationToken cancellationToken)
     {
-        var roles = await db.Set<Intelibill.Licensing.Domain.Entities.BillingAccountMember>()
+        var roles = await db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccountMember>()
             .AsNoTracking()
             .Where(
                 persistedRow => ((persistedRow.AccountId == accountId
                 && persistedRow.MerchantUserId == actorId)
-                && persistedRow.Status == (Intelibill.Licensing.Domain.Entities.BillingAccountMemberStatus)((int)BillingAccountMemberStatus
+                && persistedRow.Status == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountMemberStatus)((int)BillingAccountMemberStatus
                     .Active)))
             .ForShare()
             .Select(persistedRow => (int)persistedRow.Role)

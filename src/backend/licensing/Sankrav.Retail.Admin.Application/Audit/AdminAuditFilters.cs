@@ -3,9 +3,9 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Audit;
+namespace Sankrav.Retail.Admin.Application.Audit;
 
 public sealed partial record AdminAuditFilters(BootstrapAuditAction? Action, DateTimeOffset? FromUtc,
     DateTimeOffset? ToUtc, int PageSize, DateTimeOffset? BeforeTime = null, Guid? BeforeId = null)

@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 // Keep these expressions translatable: only one aggregate row per party leaves PostgreSQL.
 internal static class PartyLedgerQueries

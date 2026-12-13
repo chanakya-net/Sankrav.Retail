@@ -1,9 +1,9 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Entitlements;
+namespace Sankrav.Retail.Admin.Infrastructure.Entitlements;
 
 /// <summary>
 /// Aggregates the retained, append-only observations per shop and opaque device reference in account-scoped
@@ -24,7 +24,7 @@ internal sealed class DevicePermitObservationReader(LicensingDbContext db) : IDe
         if (shop is { } named
                 && !await db.SelectScalar(
                 () => ((
-            from persistedRow160 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+            from persistedRow160 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
             .AsNoTracking()
             where ((persistedRow160.AccountId != null
                 && persistedRow160.AccountId == account)
@@ -69,7 +69,7 @@ internal sealed class DevicePermitObservationReader(LicensingDbContext db) : IDe
             .ToListAsync(ct);
         var since = await db.SelectScalar(
                 () => (
-            from persistedRow161 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.OfflineDeviceObservationRecord>()
+            from persistedRow161 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.OfflineDeviceObservationRecord>()
             .AsNoTracking()
             where (persistedRow161.AccountId == account)
             select (DateTimeOffset?)persistedRow161.ObservedAt).Min())

@@ -1,8 +1,8 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Sales.Queries.SearchSellables;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Sales.Queries.SearchSellables;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Queries.SearchSellables;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Queries.SearchSellables;
 
 public sealed class SearchSellablesQueryValidatorTests
 {

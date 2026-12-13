@@ -1,8 +1,8 @@
 using System.Globalization;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 public readonly record struct Gstr2bDocumentKey(string SupplierGstin, string Kind, string NumberKey, int FiscalYearStart)
 {

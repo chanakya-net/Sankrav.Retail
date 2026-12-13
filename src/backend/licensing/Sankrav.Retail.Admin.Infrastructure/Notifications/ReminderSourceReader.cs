@@ -1,14 +1,14 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Restrictions;
-using Intelibill.Licensing.Infrastructure.Status;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Restrictions;
+using Sankrav.Retail.Admin.Infrastructure.Status;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal sealed class ReminderSourceReader(
     LicensingDbContext db,
@@ -81,7 +81,7 @@ internal sealed class ReminderSourceReader(
 
         var nextRestriction = await db.SelectScalar(
                 () => (
-            from persistedRow188 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.ActiveOperationalRestrictionsView>()
+            from persistedRow188 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.ActiveOperationalRestrictionsView>()
             .AsNoTracking()
             where (((persistedRow188.AccountId != null
                 && persistedRow188.AccountId == job.AccountId)

@@ -1,8 +1,8 @@
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Application.Payments;
 
-namespace Intelibill.Licensing.Infrastructure.Payments.Razorpay;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments.Razorpay;
 
 internal sealed partial class RazorpayGateway
 {

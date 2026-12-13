@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 /// <summary>Prepares the publication of the open trial policy draft: its approved snapshot, under the draft's lock.</summary>
 public sealed class PreviewTrialPolicyPublicationCommandHandler(ICatalogueDraftStore drafts,

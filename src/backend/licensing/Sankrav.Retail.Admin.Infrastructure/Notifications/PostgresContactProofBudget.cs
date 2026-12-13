@@ -1,9 +1,9 @@
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 /// <summary>
 /// One fixed window in <c>bootstrap_rate_buckets</c>: 60 contact proof confirmations a minute across all replicas.

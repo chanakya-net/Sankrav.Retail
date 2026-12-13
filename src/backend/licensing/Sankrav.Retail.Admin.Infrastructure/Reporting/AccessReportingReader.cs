@@ -1,9 +1,9 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Reporting;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Reporting;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Reporting;
+namespace Sankrav.Retail.Admin.Infrastructure.Reporting;
 
 /// <summary>
 /// Bounded, account-scoped reads over licensing-owned facts. Current observations and closures are bound to the
@@ -15,14 +15,14 @@ internal sealed partial class AccessReportingReader(LicensingDbContext db) : IAc
     public async Task<bool> AccountExistsAsync(Guid account, CancellationToken ct)
     {
         await db.SetLocalConfigAsync(LicensingSessionSetting.RestrictionAccountId, account.ToString("D"), ct);
-        return await db.Set<Intelibill.Licensing.Domain.Entities.BillingAccount>()
+        return await db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccount>()
             .AnyAsync(row => row.Id == account, ct);
     }
 
     public async Task<ReportingRoster?> ReadRosterAsync(Guid account, Guid? shop, Guid? afterShop, int take, CancellationToken ct)
     {
         var shops = await (
-            from persistedRow35 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+            from persistedRow35 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
             .AsNoTracking()
             where (((persistedRow35.AccountId != null
                 && persistedRow35.AccountId == account)
@@ -60,14 +60,14 @@ internal sealed partial class AccessReportingReader(LicensingDbContext db) : IAc
         Guid[] shops,
         CancellationToken ct) =>
         await (
-        from r in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.OperationalRestrictionRecord>()
+        from r in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.OperationalRestrictionRecord>()
         .AsNoTracking()
         where (((r.AccountId == account)
             && (((r.ShopId == null)
             || (r.ShopId != null
             && (shops).Contains((System.Guid)r.ShopId!)))))
             && !((
-            from l in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.OperationalRestrictionReleaseRecord>()
+            from l in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.OperationalRestrictionReleaseRecord>()
         .AsNoTracking()
             where (l.RestrictionId == r.Id)
             select 1)).Any())
@@ -77,7 +77,7 @@ internal sealed partial class AccessReportingReader(LicensingDbContext db) : IAc
 
     public Task<Guid?[]> ReadBlockedScopesAsync(Guid account, Guid[] shops, DateTimeOffset at, CancellationToken ct) =>
         (
-        from r in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.ActiveOperationalRestrictionsView>()
+        from r in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.ActiveOperationalRestrictionsView>()
         .AsNoTracking()
         where (((r.AccountId != null
             && r.AccountId == account)
@@ -111,16 +111,16 @@ internal sealed partial class AccessReportingReader(LicensingDbContext db) : IAc
 
     public async Task<IReadOnlyList<ClosureRow>> ReadClosuresAsync(Guid account, Guid[] shops, CancellationToken ct) =>
         await (
-        from t in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.ActiveOperationalClosureTargetsView>()
+        from t in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.ActiveOperationalClosureTargetsView>()
         .AsNoTracking()
-        from c in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.OperationalClosureRecord>()
+        from c in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.OperationalClosureRecord>()
         .AsNoTracking()
         .Where(
             c => ((t.ClosureId != null
             && c.Id == t.ClosureId)
             && (t.AccountId != null
             && c.AccountId == t.AccountId)))
-        from a in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+        from a in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
         .AsNoTracking()
         .Where(
             a => (((a.AccountId != null
@@ -145,16 +145,16 @@ internal sealed partial class AccessReportingReader(LicensingDbContext db) : IAc
         CancellationToken ct) =>
         await db.SelectScalar(
             () => (
-        from t in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.ActiveOperationalClosureTargetsView>()
+        from t in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.ActiveOperationalClosureTargetsView>()
         .AsNoTracking()
-        from c in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.OperationalClosureRecord>()
+        from c in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.OperationalClosureRecord>()
         .AsNoTracking()
         .Where(
             c => ((t.ClosureId != null
             && c.Id == t.ClosureId)
             && (t.AccountId != null
             && c.AccountId == t.AccountId)))
-        from a in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+        from a in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
         .AsNoTracking()
         .Where(
             a => (((a.AccountId != null

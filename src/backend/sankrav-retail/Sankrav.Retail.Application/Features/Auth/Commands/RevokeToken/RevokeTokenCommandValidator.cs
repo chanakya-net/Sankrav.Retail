@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Application.Features.Auth.Commands.RevokeToken;
+namespace Sankrav.Retail.Application.Features.Auth.Commands.RevokeToken;
 
 internal sealed class RevokeTokenCommandValidator : AbstractValidator<RevokeTokenCommand>
 {

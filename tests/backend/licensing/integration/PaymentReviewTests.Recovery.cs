@@ -2,11 +2,11 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class PaymentReviewTests
 {
@@ -183,12 +183,12 @@ public sealed partial class PaymentReviewTests
         var start = anchor.ToUniversalTime();
         var end = anchor.AddMonths(1).ToUniversalTime();
         fixture.At(consentNow.ToUniversalTime().AddSeconds(2));
-        var payer = await AccessStatusFixture.SignInAsync(fixture.Hosts, Intelibill.Domain.Enums.ShopRole.Owner);
+        var payer = await AccessStatusFixture.SignInAsync(fixture.Hosts, Sankrav.Retail.Domain.Enums.ShopRole.Owner);
         var account = await AccessStatusFixture.CreateAccountAsync(payer.Client);
         var prior = await AccessStatusFixture.SeedTermAsync(fixture.Hosts, account,
             new(start, end, AnchorLocal: anchor.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
                 Grouped: true, Capacity: 3));
-        var second = await AccessStatusFixture.SignInAsync(fixture.Hosts, Intelibill.Domain.Enums.ShopRole.Owner);
+        var second = await AccessStatusFixture.SignInAsync(fixture.Hosts, Sankrav.Retail.Domain.Enums.ShopRole.Owner);
         foreach (var shop in new[] { payer, second })
         {
             await EntitlementDeliveryFixture.LinkAsync(account, payer, shop, prior);

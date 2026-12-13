@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Reporting;
+namespace Sankrav.Retail.Admin.Application.Reporting;
 
 /// <summary>A provider's page of one account's access overview, optionally for one shop.</summary>
 public sealed record ReadAccessOverviewQuery(AdminSessionCaller Caller, Guid Account, Guid? Shop, int Limit, string? After)

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { effect, inject, type Signal } from '@angular/core';
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 import { AdminSessionService } from '../auth/admin-session.service';
 import {
   ManualPaymentApi,

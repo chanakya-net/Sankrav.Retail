@@ -2,11 +2,11 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
-using static Intelibill.Licensing.Integration.Tests.CapacityIncreaseQuoteTests;
+using Sankrav.Retail.Domain.Enums;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.CapacityIncreaseQuoteTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// CoverageTransferConsent: a source Billing Owner proposes moving one named shop to another billing account and the three required

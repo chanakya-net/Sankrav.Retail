@@ -1,6 +1,6 @@
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Domain.Common;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>One HSN code a product can be classified under, with the total GST rate in percent.</summary>
 public sealed record HsnSuggestion(string HsnCode, decimal GstRate);

@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Registrations;
+namespace Sankrav.Retail.Admin.Application.Registrations;
 
 /// <summary>A provider session's registered shop search.</summary>
 public sealed record ReadRegisteredShopsQuery(AdminSessionCaller Caller, RegisteredShopRequest? Request)

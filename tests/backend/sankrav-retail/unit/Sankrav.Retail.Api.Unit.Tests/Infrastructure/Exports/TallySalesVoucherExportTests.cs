@@ -1,15 +1,15 @@
 using System.Xml.Linq;
 using ErrorOr;
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Application.Features.Exports.Tally;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Services.Exports;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Exports.Tally;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Services.Exports;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Exports;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Exports;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed class TallySalesVoucherExportTests

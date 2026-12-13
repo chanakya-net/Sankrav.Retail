@@ -2,14 +2,14 @@ using System.Buffers;
 using System.IO.Pipelines;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Shared.Web.PublicErrors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Shared.Web.PublicErrors;
 using Microsoft.AspNetCore.Http.Features;
 using Npgsql;
-using LicenceErrors = Intelibill.Application.Common.Errors.Errors.Licence;
+using LicenceErrors = Sankrav.Retail.Application.Common.Errors.Errors.Licence;
 
-namespace Intelibill.Api.Extensions;
+namespace Sankrav.Retail.Api.Extensions;
 
 internal sealed class SuspensionResponseBodyFeature(
     HttpContext http, IHttpResponseBodyFeature inner, ISuspensionAccessReader reader, SessionClaims session, Guid shop)

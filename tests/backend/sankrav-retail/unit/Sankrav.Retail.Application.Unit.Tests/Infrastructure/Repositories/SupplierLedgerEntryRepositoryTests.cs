@@ -1,11 +1,11 @@
-using Intelibill.Tests.Fixtures;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Repositories;
+using Sankrav.Retail.Tests.Fixtures;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Application.Unit.Tests.Infrastructure.Repositories;
+namespace Sankrav.Retail.Application.Unit.Tests.Infrastructure.Repositories;
 
 public sealed class SupplierLedgerEntryRepositoryTests
 {

@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.GstReturns.Gstr1;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr1;
 
 /// <summary>
 /// Statutory B2CL (interstate B2C large invoice) invoice-value threshold by document date.

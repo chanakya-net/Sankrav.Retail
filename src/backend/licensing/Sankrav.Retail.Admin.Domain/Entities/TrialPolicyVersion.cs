@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Domain.Entities;
+namespace Sankrav.Retail.Admin.Domain.Entities;
 
 /// <summary>
 /// One numbered version of the trial policy. The trial lasts a fixed 14 calendar days; its caps have no

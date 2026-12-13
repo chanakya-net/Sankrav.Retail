@@ -1,13 +1,13 @@
-using Intelibill.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Sales.Services;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Inventory.Commands.AddInventoryBatch;
-using Intelibill.Application.Common.Time;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Inventory.Commands.AddInventoryBatch;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Inventory.Services;
+namespace Sankrav.Retail.Application.Features.Inventory.Services;
 
 internal sealed class BatchFactory(
     IInventoryBatchRepository inventoryBatchRepository,

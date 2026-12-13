@@ -1,4 +1,4 @@
-namespace Intelibill.Shared.Contracts.V1;
+namespace Sankrav.Retail.Shared.Contracts.V1;
 
 [System.Text.Json.Serialization.JsonUnmappedMemberHandling(System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow)]
 public sealed record ShopRegistrationV1(int Version, Guid EventId, Guid ShopId, long Revision,

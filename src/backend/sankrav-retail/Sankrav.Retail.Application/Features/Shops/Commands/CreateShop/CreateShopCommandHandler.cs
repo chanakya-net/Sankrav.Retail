@@ -1,18 +1,18 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Auth.DTOs;
-using Intelibill.Application.Features.Shops.Commands.DeclareShopTaxProfile;
-using Intelibill.Application.Features.Shops.GstLookup;
-using Intelibill.Application.Features.Shops.Setup;
-using Gstin = Intelibill.Domain.Common.Gstin;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Features.Shops.Commands.DeclareShopTaxProfile;
+using Sankrav.Retail.Application.Features.Shops.GstLookup;
+using Sankrav.Retail.Application.Features.Shops.Setup;
+using Gstin = Sankrav.Retail.Domain.Common.Gstin;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Shops.Commands.CreateShop;
+namespace Sankrav.Retail.Application.Features.Shops.Commands.CreateShop;
 
 public sealed class CreateShopCommandHandler(
     IUserRepository userRepository,

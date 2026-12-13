@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Application.Features.Exports.ProfitLoss;
-using Intelibill.Application.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
-using Intelibill.Application.Features.Sales.Queries.GetProfitLossReport;
-using Intelibill.Application.Unit.Tests.Common.Time;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.Exports.ProfitLoss;
+using Sankrav.Retail.Application.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
 
 public sealed class ExportProfitLossQueryHandlerTests
 {

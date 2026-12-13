@@ -3,15 +3,15 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Security.Claims;
 using ErrorOr;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Shops.Queries.GetShopDetails;
-using Intelibill.Application.Features.Shops.Setup;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Shops.Queries.GetShopDetails;
+using Sankrav.Retail.Application.Features.Shops.Setup;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class ShopSetupGateLicensingTests
@@ -140,7 +140,7 @@ public sealed partial class ShopSetupGateLicensingTests
             && x.Status == MembershipStatus.Active, Ct));
     }
 
-    private static Task<ErrorOr<Intelibill.Application.Features.Shops.DTOs.ShopDetailsDto>> ReadDetailsAsync(
+    private static Task<ErrorOr<Sankrav.Retail.Application.Features.Shops.DTOs.ShopDetailsDto>> ReadDetailsAsync(
         ApiWebApplicationFactory host, HttpClient caller, GetShopDetailsQuery query) =>
         DirectAsync(host, caller, services =>
             ActivatorUtilities.CreateInstance<GetShopDetailsQueryHandler>(services).HandleAsync(query, Ct));

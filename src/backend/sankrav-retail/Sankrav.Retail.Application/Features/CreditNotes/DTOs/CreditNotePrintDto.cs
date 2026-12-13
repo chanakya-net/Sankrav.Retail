@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.CreditNotes.DTOs;
+namespace Sankrav.Retail.Application.Features.CreditNotes.DTOs;
 
 public sealed record CreditNotePrintDto(
     Guid CreditNoteId,

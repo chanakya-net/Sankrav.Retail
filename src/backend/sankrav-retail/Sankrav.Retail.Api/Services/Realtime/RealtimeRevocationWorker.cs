@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Interfaces;
 
-namespace Intelibill.Api.Services.Realtime;
+namespace Sankrav.Retail.Api.Services.Realtime;
 
 /// <summary>
 /// Closes notification sockets whose authority has gone, and clears the leases they left behind.

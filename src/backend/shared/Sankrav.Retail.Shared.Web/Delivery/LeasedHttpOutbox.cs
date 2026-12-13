@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Shared.Web.Delivery;
+namespace Sankrav.Retail.Shared.Web.Delivery;
 
 public sealed record LeasedHttpMessage(Guid EventId, string Kind, byte[] Payload, int Attempts);
 

@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IbButtonDirective, IbKbdComponent, IbShortcutRegistryService } from '@intelibill/ui';
+import { IbButtonDirective, IbKbdComponent, IbShortcutRegistryService } from '@sankrav.retail/ui';
 import { TranslocoDirective, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { injectAdminLanguage, injectAdminTranslations } from '../../core/i18n/admin-languages';

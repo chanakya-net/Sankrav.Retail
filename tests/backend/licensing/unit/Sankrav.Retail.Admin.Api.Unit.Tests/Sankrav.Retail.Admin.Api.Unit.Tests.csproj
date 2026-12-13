@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../../../../src/backend/licensing/Intelibill.Licensing.Api/Intelibill.Licensing.Api.csproj" />
+    <ProjectReference Include="../../../../../src/backend/licensing/Sankrav.Retail.Admin.Api/Sankrav.Retail.Admin.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>

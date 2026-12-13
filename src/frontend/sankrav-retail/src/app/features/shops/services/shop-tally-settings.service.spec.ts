@@ -67,16 +67,16 @@ describe('ShopTallySettingsService', () => {
     const { service, http, release } = setup('Owner');
 
     const promise = firstValueFrom(
-      service.update('shop-1', { companyName: 'Intelibill QA', expectedVersion: 1 }),
+      service.update('shop-1', { companyName: 'Sankrav Retail QA', expectedVersion: 1 }),
     );
     const req = http.expectOne(SHOP_ENDPOINTS.tallySettings('shop-1'));
     expect(req.request.method).toBe('PUT');
-    expect(req.request.body).toEqual({ companyName: 'Intelibill QA', expectedVersion: 1 });
-    req.flush({ shopId: 'shop-1', companyName: 'Intelibill QA', version: 2 });
+    expect(req.request.body).toEqual({ companyName: 'Sankrav Retail QA', expectedVersion: 1 });
+    req.flush({ shopId: 'shop-1', companyName: 'Sankrav Retail QA', version: 2 });
 
     await expect(promise).resolves.toEqual({
       shopId: 'shop-1',
-      companyName: 'Intelibill QA',
+      companyName: 'Sankrav Retail QA',
       version: 2,
     });
     expect(release).toHaveBeenCalledTimes(1);

@@ -1,6 +1,6 @@
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Domain.Common;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// The shop's business date as the product computes it (Asia/Kolkata, UTC+05:30, no DST).

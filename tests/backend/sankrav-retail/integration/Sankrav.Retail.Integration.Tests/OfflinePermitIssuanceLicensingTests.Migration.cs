@@ -1,8 +1,8 @@
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class OfflinePermitIssuanceLicensingTests
 {

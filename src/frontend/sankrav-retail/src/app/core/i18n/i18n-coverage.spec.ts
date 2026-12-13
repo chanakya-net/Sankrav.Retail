@@ -33,7 +33,7 @@ const NON_TRANSLATION_DOTTED_LITERALS = new Set([
 ]);
 
 const INVARIANT_TRANSLATION_VALUES = new Set([
-  'Intelibill',
+  'Sankrav Retail',
   'HSN',
   'HSN/SAC',
   'SAC',
@@ -295,7 +295,7 @@ function isInvariantTranslationValue(value: string): boolean {
 
   const remainingText = value
     .replace(PLACEHOLDER_PATTERN, '')
-    .replace(/\b(?:Intelibill|HSN|SAC|GSTIN|GST|IFSC|SKU|UOM|MRP|UPI|A4|PDF|Excel|Tally)\b/gi, '')
+    .replace(/\b(?:Sankrav Retail|HSN|SAC|GSTIN|GST|IFSC|SKU|UOM|MRP|UPI|A4|PDF|Excel|Tally)\b/gi, '')
     .replace(/[^\p{L}]+/gu, '');
 
   return remainingText.length === 0;

@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Licensing.Offline;
-using static Intelibill.Application.Common.Licensing.Offline.OfflineLicencePermitPolicy;
+using Sankrav.Retail.Application.Common.Licensing.Offline;
+using static Sankrav.Retail.Application.Common.Licensing.Offline.OfflineLicencePermitPolicy;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class PermitLeaseBindingLicensingTests
 {

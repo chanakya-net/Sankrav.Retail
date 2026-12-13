@@ -1,8 +1,8 @@
 using System.Diagnostics.Metrics;
 using System.Net.Http;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Observability;
-using Intelibill.Shared.Web.Observability;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Observability;
+using Sankrav.Retail.Shared.Web.Observability;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
@@ -16,17 +16,17 @@ using Polly;
 using Polly.CircuitBreaker;
 using Serilog;
 
-namespace Intelibill.Infrastructure.Extensions;
+namespace Sankrav.Retail.Infrastructure.Extensions;
 
 public static class OpenTelemetryServiceCollectionExtensions
 {
     private const string OtlpTraceHttpClientName = "OtlpTraceExporter";
     private const string OtlpMetricHttpClientName = "OtlpMetricExporter";
-    public const string ApplicationMeterName = "InteliBill.Application";
+    public const string ApplicationMeterName = "Sankrav.Retail.Application";
 
 #pragma warning disable CA1062 // An explicit null guard on configuration would change exception behavior.
 #pragma warning disable CA1506 // Keep provider registration and exporter ordering intact.
-    public static IServiceCollection AddInteliBillOpenTelemetry(
+    public static IServiceCollection AddSankravRetailOpenTelemetry(
         this IServiceCollection services,
         IConfiguration configuration)
     {

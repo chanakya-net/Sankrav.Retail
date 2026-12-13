@@ -1,7 +1,7 @@
-using Intelibill.Tests.Fixtures;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Tests.Fixtures;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Domain.Unit.Tests.Entities;
+namespace Sankrav.Retail.Domain.Unit.Tests.Entities;
 
 public class SupplierTests
 {

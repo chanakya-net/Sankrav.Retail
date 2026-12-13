@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Audit;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Application.Audit;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Bootstrap;
+namespace Sankrav.Retail.Admin.Application.Bootstrap;
 
 /// <summary>
 /// Issues the pending first owner a fresh enrollment credential, from the prepared origin, on the owner's email and

@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Application.Common.Licensing;
+namespace Sankrav.Retail.Application.Common.Licensing;
 
 /// <summary>
 /// Called after live merchant authority and any operation receipt/reconciliation lock, within the

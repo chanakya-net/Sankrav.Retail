@@ -2,12 +2,12 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using Intelibill.Application.Features.Customers.Commands.AddCustomer;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Customers.Commands.AddCustomer;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class CustomerCreationGateLicensingTests

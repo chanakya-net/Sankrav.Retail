@@ -1,18 +1,18 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Infrastructure.Data.Records;
 using System.Globalization;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 internal sealed class MerchantCapacityReservationStore(
     ApplicationDbContext db,
@@ -60,7 +60,7 @@ internal sealed class MerchantCapacityReservationStore(
         else
         {
             var statementAt = transportClock.GetUtcNow();
-            await db.Set<Intelibill.Infrastructure.Data.Records.EntitlementOutboxRecord>()
+            await db.Set<Sankrav.Retail.Infrastructure.Data.Records.EntitlementOutboxRecord>()
                 .Where(
                     row => row.AccountId == c.AccountId
                     && row.ShopId == c.RoutingShopId
@@ -186,7 +186,7 @@ internal sealed class MerchantCapacityReservationStore(
 
         var busy = await db.SelectScalar(
                 () => ((
-            from r in db.Set<Intelibill.Infrastructure.Data.Records.CapacityReservationReceiptRecord>()
+            from r in db.Set<Sankrav.Retail.Infrastructure.Data.Records.CapacityReservationReceiptRecord>()
             .AsNoTracking()
             where ((((((r.AccountId == c.AccountId)
                 && (r.TermId == c.TermId))
@@ -194,7 +194,7 @@ internal sealed class MerchantCapacityReservationStore(
                 && (r.Outcome == "Reserved"))
                 && (r.ExpiresAt > now))
                 && !((
-                from x in db.Set<Intelibill.Infrastructure.Data.Records.CapacityReservationReceiptRecord>()
+                from x in db.Set<Sankrav.Retail.Infrastructure.Data.Records.CapacityReservationReceiptRecord>()
             .AsNoTracking()
                 where (((x.OrderId == r.OrderId)
                 && (x.AccountId == r.AccountId))

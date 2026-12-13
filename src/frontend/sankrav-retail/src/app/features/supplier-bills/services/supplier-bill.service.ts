@@ -10,7 +10,7 @@ import type {
   SupplierBillWriteResult,
   UnbilledReceiptLotPage,
   UnbilledReceiptLotQuery,
-} from '@intelibill/api';
+} from '@sankrav.retail/api';
 import { catchError, map, of, throwError } from 'rxjs';
 
 import { API_BASE_URL, FINANCIAL_OPERATION_ENDPOINTS, SUPPLIER_ENDPOINTS } from '../../../core/auth/auth.constants';

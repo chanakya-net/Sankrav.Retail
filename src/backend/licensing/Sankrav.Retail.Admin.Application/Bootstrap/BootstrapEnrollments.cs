@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Bootstrap;
+namespace Sankrav.Retail.Admin.Application.Bootstrap;
 
 /// <summary>The first owner's MFA-pending enrollment credential, issued by both setup consumption and resumption.</summary>
 internal static class BootstrapEnrollments

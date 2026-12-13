@@ -1,7 +1,7 @@
 using System.Data.Common;
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Interfaces;
 
-namespace Intelibill.Infrastructure.Data.Interceptors;
+namespace Sankrav.Retail.Infrastructure.Data.Interceptors;
 
 /// <summary>
 /// The statement that tells PostgreSQL which user and shop the row-level security policies answer for. The third

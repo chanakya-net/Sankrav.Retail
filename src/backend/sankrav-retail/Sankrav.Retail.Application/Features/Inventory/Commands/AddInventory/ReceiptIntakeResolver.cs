@@ -1,15 +1,15 @@
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Application.Features.Shops.GstApproval;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Shops.GstApproval;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Inventory.Commands.AddInventory;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.AddInventory;
 
 /// <summary>Resolves a receipt's item, batch number and supplier before anything is staged.</summary>
 public sealed class ReceiptIntakeResolver(

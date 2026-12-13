@@ -1,5 +1,5 @@
-using Intelibill.Domain.Common;
-namespace Intelibill.Domain.Events;
+using Sankrav.Retail.Domain.Common;
+namespace Sankrav.Retail.Domain.Events;
 /// <summary>Idempotent invalidation of current item stock, published only after a committed operation.</summary>
 public sealed record InventoryStockChangedDomainEvent(Guid ShopId, IReadOnlyCollection<Guid> ItemIds) : IDomainEvent
 {

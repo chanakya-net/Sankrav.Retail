@@ -1,17 +1,17 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Registrations;
-using Intelibill.Licensing.Application.Reporting;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Registrations;
+using Sankrav.Retail.Admin.Application.Reporting;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using Intelibill.Licensing.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
 
-namespace Intelibill.Licensing.Infrastructure.Registrations;
+namespace Sankrav.Retail.Admin.Infrastructure.Registrations;
 
 public sealed class RegisteredShopLookup(LicensingDbContext db, ISubscriptionStatusStore authority,
     IReportingCursorProtector cursors, TimeProvider clock) : IRegisteredShopLookup

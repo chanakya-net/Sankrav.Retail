@@ -1,8 +1,8 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.Payments.Commands.ReversePayment;
+namespace Sankrav.Retail.Application.Features.Payments.Commands.ReversePayment;
 
 internal sealed class ReversePaymentCommandValidator : AbstractValidator<ReversePaymentCommand>
 {

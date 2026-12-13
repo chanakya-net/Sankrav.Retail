@@ -1,4 +1,4 @@
-namespace Intelibill.Shared.Web.Middleware;
+namespace Sankrav.Retail.Shared.Web.Middleware;
 
 /// <summary>
 /// Whether a failure is just the caller going away: the request was aborted, and what surfaced is

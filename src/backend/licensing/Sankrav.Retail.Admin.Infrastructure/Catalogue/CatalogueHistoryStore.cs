@@ -1,9 +1,9 @@
-using Intelibill.Licensing.Application.Catalogue;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Application.Catalogue;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Catalogue;
+namespace Sankrav.Retail.Admin.Infrastructure.Catalogue;
 
 internal sealed class CatalogueHistoryStore(LicensingDbContext db) : ICatalogueHistoryStore
 {

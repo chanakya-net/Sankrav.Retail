@@ -1,7 +1,7 @@
 using System.Globalization;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Tests.Integration;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Tests.Integration;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,9 +11,9 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Npgsql;
 
-[assembly: AssemblyFixture(typeof(Intelibill.Integration.Tests.MerchantSlotPoolFixture))]
+[assembly: AssemblyFixture(typeof(Sankrav.Retail.Integration.Tests.MerchantSlotPoolFixture))]
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// Assembly-scoped fixture that cleanly disposes every warm pooled merchant API host at assembly exit.

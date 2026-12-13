@@ -1,7 +1,7 @@
-using Intelibill.Domain.Common;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>
 /// One signed-in device. The session id travels in the access token as <c>sid</c>, so every

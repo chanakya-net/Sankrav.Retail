@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Features.Tills.Services;
+using Sankrav.Retail.Application.Features.Tills.Services;
 
-namespace Intelibill.Application.Features.Tills.Commands.CloseTill;
+namespace Sankrav.Retail.Application.Features.Tills.Commands.CloseTill;
 
 public sealed class CloseTillCommandHandler(TillLifecycleService service)
 {

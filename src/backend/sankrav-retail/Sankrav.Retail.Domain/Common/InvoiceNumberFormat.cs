@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Domain.Common;
+namespace Sankrav.Retail.Domain.Common;
 
 /// <summary>
 /// Fiscal invoice numbers: <c>{series}/{yyyy}/{counter}</c>, e.g. <c>A/2627/000001</c>. Rule 46 allows

@@ -20,7 +20,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.SuppressModelStateInvalidFilter = true;
 });
-const string serviceTitle = "intelliBill GST Info Finder";
+const string serviceTitle = "Sankrav Retail GST Info Finder";
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
 {
     document.Info.Title = serviceTitle;

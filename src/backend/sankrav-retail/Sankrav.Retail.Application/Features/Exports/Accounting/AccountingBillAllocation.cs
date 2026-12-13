@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Exports.Accounting;
+namespace Sankrav.Retail.Application.Features.Exports.Accounting;
 
 public enum AccountingBillKind
 {

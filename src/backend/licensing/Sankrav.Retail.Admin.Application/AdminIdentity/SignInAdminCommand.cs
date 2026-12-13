@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>A provider sign-in attempt as submitted: email, password and authenticator code, each possibly absent.</summary>
 public sealed record SignInAdminCommand(string? Email, string? Password, string? Otp)

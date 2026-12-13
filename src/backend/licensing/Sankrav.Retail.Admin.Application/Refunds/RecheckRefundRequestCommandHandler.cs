@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.BillingAccounts;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Payments;
 
-namespace Intelibill.Licensing.Application.Refunds;
+namespace Sankrav.Retail.Admin.Application.Refunds;
 
 /// <summary>Schedules a provider lookup of one refund request under live payment authority and recent MFA.</summary>
 public sealed class RecheckRefundRequestCommandHandler(IManualPaymentStore admins, IRefundRequestStore store,

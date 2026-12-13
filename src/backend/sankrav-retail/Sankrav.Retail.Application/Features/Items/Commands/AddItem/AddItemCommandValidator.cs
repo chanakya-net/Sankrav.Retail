@@ -1,10 +1,10 @@
 using FluentValidation;
-using Intelibill.Domain.Enums;
-using Errors = Intelibill.Application.Common.Errors.Errors;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Errors = Sankrav.Retail.Application.Common.Errors.Errors;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Items.Commands.AddItem;
+namespace Sankrav.Retail.Application.Features.Items.Commands.AddItem;
 
 internal sealed class AddItemCommandValidator : AbstractValidator<AddItemCommand>
 {

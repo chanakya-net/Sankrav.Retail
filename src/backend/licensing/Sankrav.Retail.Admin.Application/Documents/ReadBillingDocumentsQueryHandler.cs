@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Documents;
+namespace Sankrav.Retail.Admin.Application.Documents;
 
 /// <summary>Lists an accepted order's billing document versions under live payment authority.</summary>
 public sealed class ReadBillingDocumentsQueryHandler(IManualPaymentStore authority, ICheckoutOrderStore orders,

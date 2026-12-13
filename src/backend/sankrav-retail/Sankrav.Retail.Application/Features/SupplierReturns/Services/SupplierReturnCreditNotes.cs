@@ -1,16 +1,16 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Gst;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Features.SupplierBills.Services;
-using Intelibill.Application.Features.SupplierReturns.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using BillErrors = Intelibill.Domain.Common.Errors.SupplierBill;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Features.SupplierBills.Services;
+using Sankrav.Retail.Application.Features.SupplierReturns.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using BillErrors = Sankrav.Retail.Domain.Common.Errors.SupplierBill;
 
-namespace Intelibill.Application.Features.SupplierReturns.Services;
+namespace Sankrav.Retail.Application.Features.SupplierReturns.Services;
 
 public sealed class SupplierReturnCreditNotes(
     ISupplierBillRepository bills,

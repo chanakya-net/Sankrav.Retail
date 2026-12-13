@@ -1,9 +1,9 @@
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal static class RowLocks
 {

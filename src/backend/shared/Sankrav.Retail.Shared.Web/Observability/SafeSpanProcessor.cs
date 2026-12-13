@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using OpenTelemetry;
 
-namespace Intelibill.Shared.Web.Observability;
+namespace Sankrav.Retail.Shared.Web.Observability;
 
 /// <summary>
 /// Removes SQL text and exception details before spans are exported. EF Core instrumentation sets a

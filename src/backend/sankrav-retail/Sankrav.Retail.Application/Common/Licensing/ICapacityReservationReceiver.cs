@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
 
-namespace Intelibill.Application.Common.Licensing;
+namespace Sankrav.Retail.Application.Common.Licensing;
 
 public interface ICapacityReservationReceiver
 {

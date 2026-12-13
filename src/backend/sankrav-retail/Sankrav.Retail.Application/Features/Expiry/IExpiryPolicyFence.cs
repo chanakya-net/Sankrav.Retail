@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Application.Features.Expiry;
+namespace Sankrav.Retail.Application.Features.Expiry;
 
 /// <summary>Requires the caller's transaction. Lock after posting period and before till/party/document/batch.
 /// Shared locks protect posting decisions; exclusive locks protect policy/date edits until commit.</summary>

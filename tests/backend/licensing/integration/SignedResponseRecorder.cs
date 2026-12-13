@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>Owns one observer subscription and captures successful signed exchanges without consuming their content.</summary>
 internal sealed class SignedResponseRecorder : IDisposable

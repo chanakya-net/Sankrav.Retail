@@ -3,7 +3,7 @@ using System.Text.Json;
 using Serilog.Core;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class MfaEnrollmentTests
 {

@@ -1,15 +1,15 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Application.Common.Gst;
-using Intelibill.Application.Features.Items.Queries.GetItems;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Application.Features.Items.Queries.GetItems;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed class ItemRepository(ApplicationDbContext context)
     : RepositoryBase<Item>(context), IItemRepository, IItemCatalogRepository

@@ -7,7 +7,7 @@ import {
   IbPaginationComponent,
   IbTagComponent,
   type IbTagTone,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { LucideBan, LucideCheck, LucidePencil, LucideWrench } from '@lucide/angular';
 
 import type { Service } from '../services/service.models';

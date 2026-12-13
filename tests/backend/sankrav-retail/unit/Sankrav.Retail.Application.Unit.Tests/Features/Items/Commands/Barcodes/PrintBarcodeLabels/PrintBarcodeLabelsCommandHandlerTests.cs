@@ -1,12 +1,12 @@
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Items.Barcodes;
-using Intelibill.Application.Features.Items.Barcodes.PrintBarcodeLabels;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Items.Barcodes;
+using Sankrav.Retail.Application.Features.Items.Barcodes.PrintBarcodeLabels;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Items.Commands.Barcodes.PrintBarcodeLabels;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Items.Commands.Barcodes.PrintBarcodeLabels;
 
 public sealed class PrintBarcodeLabelsCommandHandlerTests
 {

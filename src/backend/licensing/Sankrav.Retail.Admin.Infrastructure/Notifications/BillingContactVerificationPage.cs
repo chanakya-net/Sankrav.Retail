@@ -1,11 +1,11 @@
 using System.Net;
 using System.Security.Cryptography;
-using Intelibill.Licensing.Infrastructure.AdminIdentities;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 public sealed class BillingContactVerificationPage
 {

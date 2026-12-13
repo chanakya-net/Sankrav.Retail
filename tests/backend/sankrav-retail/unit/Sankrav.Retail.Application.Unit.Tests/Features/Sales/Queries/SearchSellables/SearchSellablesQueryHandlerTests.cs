@@ -1,12 +1,12 @@
-using Intelibill.Application.Unit.Tests.Common.Time;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Application.Features.Sales.Queries.SearchSellables;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Queries.SearchSellables;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Queries.SearchSellables;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Queries.SearchSellables;
 
 public sealed class SearchSellablesQueryHandlerTests
 {

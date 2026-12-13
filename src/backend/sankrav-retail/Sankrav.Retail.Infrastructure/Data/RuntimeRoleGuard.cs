@@ -1,12 +1,12 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using System.Data.Common;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Data;
+namespace Sankrav.Retail.Infrastructure.Data;
 
 /// <summary>
 /// Refuses to start when the runtime identity can ignore row-level security.

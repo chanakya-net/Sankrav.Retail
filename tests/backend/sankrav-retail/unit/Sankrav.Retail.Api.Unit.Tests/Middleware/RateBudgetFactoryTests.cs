@@ -1,8 +1,8 @@
 using System.Net;
 using System.Security.Claims;
-using Intelibill.Api.Middleware.RateLimiting;
-using Intelibill.Api.Options;
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Api.Options;
+using Sankrav.Retail.Application.Common.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Routing;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.Middleware;
+namespace Sankrav.Retail.Api.Unit.Tests.Middleware;
 
 public sealed class RateBudgetFactoryTests
 {

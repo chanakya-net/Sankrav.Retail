@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Users.Commands.UpdateMyProfile;
+namespace Sankrav.Retail.Application.Features.Users.Commands.UpdateMyProfile;
 
 public sealed record UpdateMyProfileCommand(
     Guid UserId,

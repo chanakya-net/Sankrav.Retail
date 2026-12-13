@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Inventory.Queries.GetInventoryBatches;
+namespace Sankrav.Retail.Application.Features.Inventory.Queries.GetInventoryBatches;
 
 public sealed record GetInventoryBatchesQuery(Guid UserId, Guid ShopId, BatchDirectoryRequest? Directory = null);
 

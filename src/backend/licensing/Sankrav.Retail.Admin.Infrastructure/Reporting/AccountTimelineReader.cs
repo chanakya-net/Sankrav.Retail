@@ -1,9 +1,9 @@
-using Intelibill.Licensing.Application.Reporting;
+using Sankrav.Retail.Admin.Application.Reporting;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using NpgsqlTypes;
 
-namespace Intelibill.Licensing.Infrastructure.Reporting;
+namespace Sankrav.Retail.Admin.Infrastructure.Reporting;
 
 internal sealed partial class AccessReportingReader
 {

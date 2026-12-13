@@ -1,4 +1,4 @@
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 /// <summary>
 /// How often the merchant consent and trial delivery workers look for pending deliveries.

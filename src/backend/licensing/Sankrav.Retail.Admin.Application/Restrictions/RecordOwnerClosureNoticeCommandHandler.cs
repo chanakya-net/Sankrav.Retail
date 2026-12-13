@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Restrictions;
+namespace Sankrav.Retail.Admin.Application.Restrictions;
 
 /// <summary>Records a shop owner's notice of the account closure proposal that names the shop; a recorded notice replays.</summary>
 public sealed class RecordOwnerClosureNoticeCommandHandler(IBillingDelegationAccess access, IClosureStore store, ApplicationClock clock,

@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Infrastructure.Data;
 
-namespace Intelibill.Api.Extensions;
+namespace Sankrav.Retail.Api.Extensions;
 
 /// <summary>
 /// Routes session reads to <see cref="HttpCurrentSessionContext"/> whenever an HTTP request is active,

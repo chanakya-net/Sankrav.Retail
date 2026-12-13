@@ -1,12 +1,12 @@
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Auth.DTOs;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Shops.Commands.SetDefaultShop;
+namespace Sankrav.Retail.Application.Features.Shops.Commands.SetDefaultShop;
 
 public sealed class SetDefaultShopCommandHandler(
     IUserRepository userRepository,

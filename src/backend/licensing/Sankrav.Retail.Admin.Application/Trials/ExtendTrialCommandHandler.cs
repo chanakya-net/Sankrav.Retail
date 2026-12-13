@@ -1,11 +1,11 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Domain.Policies;
-using static Intelibill.Licensing.Application.Trials.TrialExtensionFacts;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Domain.Policies;
+using static Sankrav.Retail.Admin.Application.Trials.TrialExtensionFacts;
 
-namespace Intelibill.Licensing.Application.Trials;
+namespace Sankrav.Retail.Admin.Application.Trials;
 
 /// <summary>
 /// Extends a shop's own unpaid trial to a later end for a Licensing Manager with recent MFA. Authority is re-read after

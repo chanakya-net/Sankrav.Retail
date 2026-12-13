@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { IbButtonDirective, IbTagComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideArrowRight, LucideRefreshCw, LucideSparkles } from '@lucide/angular';
 import { finalize } from 'rxjs';

@@ -1,12 +1,12 @@
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Sales.Queries.GetSaleByIdempotencyKey;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetSaleByIdempotencyKey;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Queries.GetSaleByIdempotencyKey;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Queries.GetSaleByIdempotencyKey;
 
 public sealed class GetSaleByIdempotencyKeyQueryHandlerTests
 {
@@ -63,7 +63,7 @@ public sealed class GetSaleByIdempotencyKeyQueryHandlerTests
             118m,
             0m,
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow)).Value;
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow)).Value;
     }
 
     [Fact]

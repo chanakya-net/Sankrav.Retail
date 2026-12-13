@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Mvc;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Mvc;
 
 public enum ProbeOrder
 {

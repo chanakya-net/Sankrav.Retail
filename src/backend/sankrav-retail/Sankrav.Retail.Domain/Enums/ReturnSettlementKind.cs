@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>How the approved refund of a sale return was settled with the customer.</summary>
 public enum ReturnSettlementKind

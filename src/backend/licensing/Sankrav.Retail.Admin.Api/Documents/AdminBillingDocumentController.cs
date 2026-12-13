@@ -1,14 +1,14 @@
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 using ErrorOr;
-using Intelibill.Licensing.Api.AdminIdentities;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Documents;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Documents;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
-using static Intelibill.Licensing.Api.AdminIdentities.ProviderConsoleRequests;
+using static Sankrav.Retail.Admin.Api.AdminIdentities.ProviderConsoleRequests;
 
-namespace Intelibill.Licensing.Api.Documents;
+namespace Sankrav.Retail.Admin.Api.Documents;
 
 /// <summary>
 /// The provider-issued billing documents of one accepted order: the version list, the upload and its supersession with

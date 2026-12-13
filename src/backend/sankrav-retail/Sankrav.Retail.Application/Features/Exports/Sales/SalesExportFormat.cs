@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Exports.Sales;
+namespace Sankrav.Retail.Application.Features.Exports.Sales;
 
 public static class SalesExportFormat
 {

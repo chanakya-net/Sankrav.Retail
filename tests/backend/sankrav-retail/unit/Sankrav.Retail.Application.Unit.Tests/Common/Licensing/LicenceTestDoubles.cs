@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Common.Licensing;
+namespace Sankrav.Retail.Application.Unit.Tests.Common.Licensing;
 
 internal static class LicenceTestDoubles
 {

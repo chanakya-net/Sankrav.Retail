@@ -1,7 +1,7 @@
-using Intelibill.Api.Hubs;
-using Intelibill.Api.Services.Realtime;
+using Sankrav.Retail.Api.Hubs;
+using Sankrav.Retail.Api.Services.Realtime;
 
-namespace Intelibill.Api.Unit.Tests.Hubs;
+namespace Sankrav.Retail.Api.Unit.Tests.Hubs;
 
 public class ProductHubTests : RealtimeHubContractTests<ProductHub>
 {

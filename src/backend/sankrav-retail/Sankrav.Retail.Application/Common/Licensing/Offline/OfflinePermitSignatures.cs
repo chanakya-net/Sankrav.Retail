@@ -2,9 +2,9 @@ using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using ErrorOr;
-using PermitErrors = Intelibill.Application.Common.Errors.Errors.OfflinePermit;
+using PermitErrors = Sankrav.Retail.Application.Common.Errors.Errors.OfflinePermit;
 
-namespace Intelibill.Application.Common.Licensing.Offline;
+namespace Sankrav.Retail.Application.Common.Licensing.Offline;
 
 /// <summary>
 /// RS256 compact form of the offline evidence: <c>header.payload.signature</c>, each base64url. The

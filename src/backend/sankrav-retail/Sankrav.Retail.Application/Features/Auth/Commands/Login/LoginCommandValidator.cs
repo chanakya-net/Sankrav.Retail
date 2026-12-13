@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Application.Features.Auth.Commands.Login;
+namespace Sankrav.Retail.Application.Features.Auth.Commands.Login;
 
 internal sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
 {

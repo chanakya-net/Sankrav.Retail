@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Common.Audit;
+namespace Sankrav.Retail.Application.Common.Audit;
 
 /// <summary>
 /// Scoped stack of explicit audit actor overrides. Supports nested scopes and restores the

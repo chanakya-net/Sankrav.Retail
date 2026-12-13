@@ -1,10 +1,10 @@
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 public abstract class RepositoryBase<TEntity>(ApplicationDbContext context) : IRepository<TEntity>
     where TEntity : BaseEntity

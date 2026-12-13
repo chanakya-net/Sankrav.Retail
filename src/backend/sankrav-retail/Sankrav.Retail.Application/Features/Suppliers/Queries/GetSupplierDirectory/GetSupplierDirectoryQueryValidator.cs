@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Application.Features.Suppliers.Queries.GetSupplierDirectory;
+namespace Sankrav.Retail.Application.Features.Suppliers.Queries.GetSupplierDirectory;
 
 internal sealed class GetSupplierDirectoryQueryValidator : AbstractValidator<GetSupplierDirectoryQuery>
 {

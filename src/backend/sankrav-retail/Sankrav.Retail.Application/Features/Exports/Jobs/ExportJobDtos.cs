@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text.Json;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Exports.Jobs;
+namespace Sankrav.Retail.Application.Features.Exports.Jobs;
 
 public sealed record ExportJobDto(
     Guid Id,

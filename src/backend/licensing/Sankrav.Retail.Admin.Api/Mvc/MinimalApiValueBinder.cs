@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 
-namespace Intelibill.Licensing.Api.Mvc;
+namespace Sankrav.Retail.Admin.Api.Mvc;
 
 /// <summary>
 /// Binds a <c>[FromRoute]</c>, <c>[FromQuery]</c> or <c>[FromHeader]</c> parameter as a Minimal API endpoint did, so

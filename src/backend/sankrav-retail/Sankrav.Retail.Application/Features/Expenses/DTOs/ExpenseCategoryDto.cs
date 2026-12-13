@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Expenses.DTOs;
+namespace Sankrav.Retail.Application.Features.Expenses.DTOs;
 
 public sealed record ExpenseCategoryDto(
     Guid Id,

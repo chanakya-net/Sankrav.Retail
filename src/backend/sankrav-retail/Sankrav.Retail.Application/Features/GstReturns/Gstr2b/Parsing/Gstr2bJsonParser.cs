@@ -1,12 +1,12 @@
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using static Intelibill.Application.Features.GstReturns.Gstr2b.Parsing.Gstr2bJsonFields;
-using Errors = Intelibill.Application.Common.Errors.Errors;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using static Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Parsing.Gstr2bJsonFields;
+using Errors = Sankrav.Retail.Application.Common.Errors.Errors;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Parsing;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Parsing;
 
 public static class Gstr2bJsonParser
 {

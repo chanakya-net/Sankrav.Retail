@@ -7,7 +7,7 @@ import {
   IbPaginationComponent,
   IbTagComponent,
   type IbTagTone,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideFunnelX, LucideSearch } from '@lucide/angular';
 import { PageSkeletonComponent } from '../../../../shared/components/page-skeleton/page-skeleton.component';

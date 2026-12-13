@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Injector, computed, inject, input, output } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { IbErrorBannerComponent } from '@intelibill/ui';
+import { IbErrorBannerComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { of, startWith, switchMap } from 'rxjs';
 

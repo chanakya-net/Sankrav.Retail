@@ -13,31 +13,31 @@ COPY ["Directory.Build.props", "./"]
 COPY ["Directory.Packages.props", "./"]
 
 # Copy project files and restore dependencies
-COPY ["src/backend/intelibill/Intelibill.Api/Intelibill.Api.csproj", "src/backend/intelibill/Intelibill.Api/"]
-COPY ["src/backend/intelibill/Intelibill.Application/Intelibill.Application.csproj", "src/backend/intelibill/Intelibill.Application/"]
-COPY ["src/backend/intelibill/Intelibill.Domain/Intelibill.Domain.csproj", "src/backend/intelibill/Intelibill.Domain/"]
-COPY ["src/backend/intelibill/Intelibill.Infrastructure/Intelibill.Infrastructure.csproj", "src/backend/intelibill/Intelibill.Infrastructure/"]
-COPY ["src/backend/shared/Intelibill.Shared.Web/Intelibill.Shared.Web.csproj", "src/backend/shared/Intelibill.Shared.Web/"]
+COPY ["src/backend/sankrav-retail/Sankrav.Retail.Api/Sankrav.Retail.Api.csproj", "src/backend/sankrav-retail/Sankrav.Retail.Api/"]
+COPY ["src/backend/sankrav-retail/Sankrav.Retail.Application/Sankrav.Retail.Application.csproj", "src/backend/sankrav-retail/Sankrav.Retail.Application/"]
+COPY ["src/backend/sankrav-retail/Sankrav.Retail.Domain/Sankrav.Retail.Domain.csproj", "src/backend/sankrav-retail/Sankrav.Retail.Domain/"]
+COPY ["src/backend/sankrav-retail/Sankrav.Retail.Infrastructure/Sankrav.Retail.Infrastructure.csproj", "src/backend/sankrav-retail/Sankrav.Retail.Infrastructure/"]
+COPY ["src/backend/shared/Sankrav.Retail.Shared.Web/Sankrav.Retail.Shared.Web.csproj", "src/backend/shared/Sankrav.Retail.Shared.Web/"]
 
 # Restore NuGet packages
-COPY ["src/backend/shared/Intelibill.Shared.Contracts/Intelibill.Shared.Contracts.csproj", "src/backend/shared/Intelibill.Shared.Contracts/"]
-COPY ["src/backend/shared/Intelibill.Shared.Security/Intelibill.Shared.Security.csproj", "src/backend/shared/Intelibill.Shared.Security/"]
+COPY ["src/backend/shared/Sankrav.Retail.Shared.Contracts/Sankrav.Retail.Shared.Contracts.csproj", "src/backend/shared/Sankrav.Retail.Shared.Contracts/"]
+COPY ["src/backend/shared/Sankrav.Retail.Shared.Security/Sankrav.Retail.Shared.Security.csproj", "src/backend/shared/Sankrav.Retail.Shared.Security/"]
 ARG TARGETARCH
 RUN case "$TARGETARCH" in \
         amd64) echo linux-x64 ;; \
         arm64) echo linux-arm64 ;; \
         *) echo "Unsupported architecture: $TARGETARCH" >&2; exit 1 ;; \
     esac > /tmp/rid
-RUN dotnet restore -r "$(cat /tmp/rid)" "src/backend/intelibill/Intelibill.Api/Intelibill.Api.csproj"
+RUN dotnet restore -r "$(cat /tmp/rid)" "src/backend/sankrav-retail/Sankrav.Retail.Api/Sankrav.Retail.Api.csproj"
 
 # Copy the rest of the backend source code
-COPY ["src/backend/intelibill/", "src/backend/intelibill/"]
+COPY ["src/backend/sankrav-retail/", "src/backend/sankrav-retail/"]
 COPY ["src/backend/shared/", "src/backend/shared/"]
 
 # Build and publish the API project
-WORKDIR "/app/src/backend/intelibill/Intelibill.Api"
+WORKDIR "/app/src/backend/sankrav-retail/Sankrav.Retail.Api"
 RUN dotnet run --no-launch-profile --no-restore -c Release -- codegen write \
-    && dotnet publish "Intelibill.Api.csproj" --no-restore -c Release -r "$(cat /tmp/rid)" \
+    && dotnet publish "Sankrav.Retail.Api.csproj" --no-restore -c Release -r "$(cat /tmp/rid)" \
         -o /app/publish -p:UseAppHost=false -p:SatelliteResourceLanguages=en
 
 # Use the ASP.NET 11.0 runtime for the final image
@@ -66,4 +66,4 @@ EXPOSE 8080
 USER $APP_UID
 
 # Run the app
-ENTRYPOINT ["dotnet", "Intelibill.Api.dll"]
+ENTRYPOINT ["dotnet", "Sankrav.Retail.Api.dll"]

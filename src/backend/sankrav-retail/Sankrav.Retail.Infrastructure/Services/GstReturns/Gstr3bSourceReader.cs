@@ -1,16 +1,16 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Data;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.GstReturns.Gstr1.Services;
-using Intelibill.Application.Features.GstReturns.Gstr2b.ReadModels;
-using Intelibill.Application.Features.GstReturns.Gstr3b;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.ReadModels;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Services.GstReturns;
+namespace Sankrav.Retail.Infrastructure.Services.GstReturns;
 
 internal sealed partial class Gstr3bSourceReader(
     ApplicationDbContext db, Gstr1ReportLoader gstr1, IGstr2bItcReadModel gstr2b, IBusinessClock clock) : IGstr3bSourceReader

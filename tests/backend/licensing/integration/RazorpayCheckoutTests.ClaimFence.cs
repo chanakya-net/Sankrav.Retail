@@ -1,10 +1,10 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
-using static Intelibill.Licensing.Integration.Tests.RazorpayCheckoutTests;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.RazorpayCheckoutTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// A browser claim whose event is inserted but not yet committed must still fence an older proof-free read: the

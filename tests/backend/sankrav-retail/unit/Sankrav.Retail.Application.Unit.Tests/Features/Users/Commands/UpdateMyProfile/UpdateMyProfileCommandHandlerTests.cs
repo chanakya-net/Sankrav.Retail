@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Users.Commands.UpdateMyProfile;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Users.Commands.UpdateMyProfile;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Users.Commands.UpdateMyProfile;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Users.Commands.UpdateMyProfile;
 
 public class UpdateMyProfileCommandHandlerTests
 {

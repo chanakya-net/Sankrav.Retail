@@ -1,11 +1,11 @@
 using Azure;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
-using Intelibill.Application.Common.Storage;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Common.Storage;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Storage;
+namespace Sankrav.Retail.Infrastructure.Services.Storage;
 
 internal sealed class AzureBlobTenantFileStore : ITenantFileStore, IDisposable
 {

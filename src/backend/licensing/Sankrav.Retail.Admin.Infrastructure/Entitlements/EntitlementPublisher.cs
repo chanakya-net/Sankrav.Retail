@@ -1,16 +1,16 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Entitlements;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Entitlements;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Status;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Status;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Infrastructure.Entitlements;
+namespace Sankrav.Retail.Admin.Infrastructure.Entitlements;
 
 /// <summary>Freezes source facts inside the writer's existing account-fenced transaction.</summary>
 internal sealed partial class EntitlementPublisher(LicensingDbContext db, ISubscriptionAccessFactsReader reader,
@@ -69,7 +69,7 @@ internal sealed partial class EntitlementPublisher(LicensingDbContext db, ISubsc
         await db.SetLocalConfigAsync(LicensingSessionSetting.StatusShopId, shop.ToString("D"), ct);
         var now = evaluatedAt is { } at ? new DateTimeOffset(at.UtcTicks - at.UtcTicks % 10, TimeSpan.Zero) : Now;
         var request = await (
-            from persistedRow146 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+            from persistedRow146 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
             .AsNoTracking()
             where ((persistedRow146.ShopId != null
                 && persistedRow146.ShopId == shop)
@@ -170,7 +170,7 @@ internal sealed partial class EntitlementPublisher(LicensingDbContext db, ISubsc
         CancellationToken ct)
     {
         var suspension = await (
-            from persistedRow147 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.ActiveOperationalRestrictionsView>()
+            from persistedRow147 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.ActiveOperationalRestrictionsView>()
             .AsNoTracking()
             where ((persistedRow147.AccountId != null
                 && persistedRow147.AccountId == account)
@@ -183,9 +183,9 @@ internal sealed partial class EntitlementPublisher(LicensingDbContext db, ISubsc
             .SingleOrDefaultAsync(ct);
         var released = await db.SelectScalar(
                 () => (
-            from l in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.OperationalRestrictionReleaseRecord>()
+            from l in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.OperationalRestrictionReleaseRecord>()
             .AsNoTracking()
-            from r in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.OperationalRestrictionRecord>()
+            from r in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.OperationalRestrictionRecord>()
             .AsNoTracking()
             .Where(r => (r.Id == l.RestrictionId))
             where ((l.AccountId == account)
@@ -214,9 +214,9 @@ internal sealed partial class EntitlementPublisher(LicensingDbContext db, ISubsc
                             """,
                 ct);
         var row = await (
-            from h in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.EntitlementAccountHeadRecord>()
+            from h in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.EntitlementAccountHeadRecord>()
             .AsNoTracking()
-            from r in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.ActiveOperationalRestrictionsView>()
+            from r in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.ActiveOperationalRestrictionsView>()
             .AsNoTracking()
             .Where(
                 r => ((r.AccountId != null

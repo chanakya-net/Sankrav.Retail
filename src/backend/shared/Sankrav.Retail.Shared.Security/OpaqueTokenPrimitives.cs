@@ -2,9 +2,9 @@ using System.Buffers.Text;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Shared.Security;
+namespace Sankrav.Retail.Shared.Security;
 
 /// <summary>Generates high-entropy opaque credentials and hashes their exact UTF-8 representation for storage.</summary>
 public sealed class OpaqueTokenPrimitives

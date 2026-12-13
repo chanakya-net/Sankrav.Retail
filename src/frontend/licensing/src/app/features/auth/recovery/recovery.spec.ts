@@ -39,6 +39,7 @@ describe('administrator recovery', () => {
     const http = configure();
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/auth/recovery');
+    http.expectOne('/assets/i18n/en-IN.json').flush(en);
     http.expectOne(context).flush({ requestToken: 'recovery-csrf' });
     harness.detectChanges();
     const page: HTMLElement = requiredValue(harness.routeNativeElement);
@@ -62,6 +63,7 @@ describe('administrator recovery', () => {
     const http = configure();
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/auth/recovery');
+    http.expectOne('/assets/i18n/en-IN.json').flush(en);
     http.expectOne(context).flush({ requestToken: 'recovery-csrf' });
     harness.detectChanges();
     const page = requiredValue(harness.routeNativeElement);
@@ -105,6 +107,7 @@ describe('administrator recovery', () => {
     const http = configure();
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/auth/recovery');
+    http.expectOne('/assets/i18n/en-IN.json').flush(en);
     http.expectOne(context).flush({ requestToken: 'recovery-csrf' });
     harness.detectChanges();
     const page: HTMLElement = requiredValue(harness.routeNativeElement);

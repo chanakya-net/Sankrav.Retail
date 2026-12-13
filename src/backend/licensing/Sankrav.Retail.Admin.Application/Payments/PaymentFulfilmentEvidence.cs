@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>The fulfilment row as written, with the paid term, order and shop links it must agree with.</summary>
 public sealed record FulfilledPaymentFacts(

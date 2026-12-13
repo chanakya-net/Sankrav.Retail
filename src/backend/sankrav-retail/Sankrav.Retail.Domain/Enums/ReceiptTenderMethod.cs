@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>
 /// How the money of a payment receipt moved, as the cashier recorded it. An external reference

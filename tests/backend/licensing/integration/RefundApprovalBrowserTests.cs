@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Shipping admin and merchant web builds in Chromium against the real licensing and merchant APIs on real PostgreSQL.
@@ -47,7 +47,7 @@ public sealed partial class RefundApprovalBrowserTests(LicensingPostgreSqlFixtur
 
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(12));
         var ct = deadline.Token;
-        var merchantRoot = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill");
+        var merchantRoot = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail");
         var adminRoot = Path.Combine(ProjectPaths.Root, "src/frontend/licensing");
         using var staged = new MerchantWebBuild(merchantRoot);
         await using var merchantApi = await ProviderSwitchApiRelay.StartAsync(package.Payer.Client.BaseAddress!, ct);

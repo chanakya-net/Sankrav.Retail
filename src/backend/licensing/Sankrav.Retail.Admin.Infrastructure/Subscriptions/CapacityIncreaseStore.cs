@@ -1,14 +1,14 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Changes;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Admin.Application.Changes;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Subscriptions;
+namespace Sankrav.Retail.Admin.Infrastructure.Subscriptions;
 
 internal sealed class CapacityIncreaseStore(LicensingDbContext db, TimeProvider clock) : ICapacityIncreaseStore
 {
@@ -65,9 +65,9 @@ internal sealed class CapacityIncreaseStore(LicensingDbContext db, TimeProvider 
 
     public Task<string?> StateAsync(Guid account, Guid order, CancellationToken ct) =>
         (
-        from i in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CapacityIncreaseRecord>()
+        from i in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CapacityIncreaseRecord>()
         .AsNoTracking()
-        from o in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.EntitlementOutboxRecord>()
+        from o in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.EntitlementOutboxRecord>()
         .AsNoTracking()
         .Where(o => (o.EventId == (i.ConsumeEvent ?? i.ReserveEvent)))
         where ((i.AccountId == account)

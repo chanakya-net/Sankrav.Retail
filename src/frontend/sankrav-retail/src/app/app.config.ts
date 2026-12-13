@@ -17,7 +17,7 @@ import { metaReducers, rootReducers } from './core/state';
 import { provideServiceWorker } from '@angular/service-worker';
 import { firstValueFrom } from 'rxjs';
 import { provideTransloco, translocoConfig } from '@jsverse/transloco';
-import { IB_THEME_APP_ID, IbThemeService } from '@intelibill/ui/theme';
+import { IB_THEME_APP_ID, IbThemeService } from '@sankrav.retail/ui/theme';
 
 import { AuthService } from './core/auth/auth.service';
 import { authInterceptor } from './core/interceptors/auth.interceptor';

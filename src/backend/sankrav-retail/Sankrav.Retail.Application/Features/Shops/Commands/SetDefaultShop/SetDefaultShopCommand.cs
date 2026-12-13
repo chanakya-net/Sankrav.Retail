@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Shops.Commands.SetDefaultShop;
+namespace Sankrav.Retail.Application.Features.Shops.Commands.SetDefaultShop;
 
 /// <summary>
 /// Saves which shop opens on the next sign-in. <paramref name="ActiveShopId"/> is the scope the

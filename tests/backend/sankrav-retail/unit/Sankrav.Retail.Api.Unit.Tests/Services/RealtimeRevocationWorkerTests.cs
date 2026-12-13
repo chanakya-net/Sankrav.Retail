@@ -1,14 +1,14 @@
-using Intelibill.Api.Hubs;
-using Intelibill.Api.Services.Realtime;
-using Intelibill.Api.Unit.Tests.Hubs;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Realtime;
+using Sankrav.Retail.Api.Hubs;
+using Sankrav.Retail.Api.Services.Realtime;
+using Sankrav.Retail.Api.Unit.Tests.Hubs;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Realtime;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 
-namespace Intelibill.Api.Unit.Tests.Services;
+namespace Sankrav.Retail.Api.Unit.Tests.Services;
 
 /// <summary>
 /// The sweep closes sockets whose authority has gone. It is not what makes delivery safe — the

@@ -1,8 +1,8 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 #pragma warning disable CA1506 // Keep the existing scoped dependencies and transaction boundary.
 internal sealed partial class CoverageTransferStore
@@ -55,7 +55,7 @@ internal sealed partial class CoverageTransferStore
         await SetAccountAsync(c.DestinationAccountId, ct);
         var restricted = await db.SelectScalar(
                 () => ((((
-            from persistedRow208 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.ActiveOperationalRestrictionsView>()
+            from persistedRow208 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.ActiveOperationalRestrictionsView>()
             .AsNoTracking()
             where (((persistedRow208.AccountId != null
                 && persistedRow208.AccountId == c.DestinationAccountId)
@@ -65,13 +65,13 @@ internal sealed partial class CoverageTransferStore
                 && (persistedRow208.EffectiveAt <= now))
             select 1)).Any()
                 || ((
-            from persistedRow209 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.OperationalClosureRecord>()
+            from persistedRow209 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.OperationalClosureRecord>()
             .AsNoTracking()
             where ((persistedRow209.AccountId == c.DestinationAccountId)
                 && (persistedRow209.ShopId == null))
             select 1)).Any())
                 || ((
-            from persistedRow210 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.ActiveOperationalClosureTargetsView>()
+            from persistedRow210 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.ActiveOperationalClosureTargetsView>()
             .AsNoTracking()
             where ((persistedRow210.AccountId != null
                 && persistedRow210.AccountId == c.DestinationAccountId)

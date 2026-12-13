@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Exports.Sales.Services;
+namespace Sankrav.Retail.Application.Features.Exports.Sales.Services;
 
 public interface IExportFileNameBuilder
 {

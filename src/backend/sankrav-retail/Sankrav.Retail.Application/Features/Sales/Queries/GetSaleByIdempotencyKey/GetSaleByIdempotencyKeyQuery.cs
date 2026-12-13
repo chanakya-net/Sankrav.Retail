@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Sales.Queries.GetSaleByIdempotencyKey;
+namespace Sankrav.Retail.Application.Features.Sales.Queries.GetSaleByIdempotencyKey;
 
 public sealed record GetSaleByIdempotencyKeyQuery(
     Guid UserId,

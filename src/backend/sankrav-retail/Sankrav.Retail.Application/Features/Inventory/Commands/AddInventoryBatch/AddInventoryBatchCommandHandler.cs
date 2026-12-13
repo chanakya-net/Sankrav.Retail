@@ -1,14 +1,14 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using System.Globalization;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Features.Inventory.Commands.AddInventory;
-using Intelibill.Application.Features.Inventory.Services;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Features.Inventory.Commands.AddInventory;
+using Sankrav.Retail.Application.Features.Inventory.Services;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Inventory.Commands.AddInventoryBatch;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.AddInventoryBatch;
 
 /// <summary>
 /// Receives up to 100 stock rows with partial success: each row commits on its own or not at all.

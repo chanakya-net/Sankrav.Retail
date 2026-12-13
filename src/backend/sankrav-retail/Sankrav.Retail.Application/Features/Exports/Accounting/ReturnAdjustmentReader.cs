@@ -1,9 +1,9 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Application.Features.Sales.Services.Pricing;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Application.Features.Sales.Services.Pricing;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Exports.Accounting;
+namespace Sankrav.Retail.Application.Features.Exports.Accounting;
 
 /// <summary>
 /// Loads every return posting in a period, with the sales they belong to (also those sold outside

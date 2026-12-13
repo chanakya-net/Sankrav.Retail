@@ -1,6 +1,6 @@
 using System.Net.Http.Json;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// A cookie jar the test controls: it can be copied to replay exactly what a browser held,

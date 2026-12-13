@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 
-namespace Intelibill.Shared.Web.Persistence;
+namespace Sankrav.Retail.Shared.Web.Persistence;
 
 /// <summary>Builds a server-side scalar projection without reading any application or system table.</summary>
 public static class SingleValueQuery

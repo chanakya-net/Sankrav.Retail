@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using ErrorOr;
-using Intelibill.Licensing.Api.Messaging;
+using Sankrav.Retail.Admin.Api.Messaging;
 using JasperFx;
 using JasperFx.CodeGeneration;
 using Microsoft.AspNetCore.Http;
@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Messaging;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Messaging;
 
 /// <summary>A failing handler's message carries <see cref="WolverineProbes.Sentinel"/> as a signed proof.</summary>
 public sealed record FailingProbe(string SignedProof);

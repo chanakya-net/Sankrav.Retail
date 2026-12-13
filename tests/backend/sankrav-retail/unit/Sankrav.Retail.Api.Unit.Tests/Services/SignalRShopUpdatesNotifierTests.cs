@@ -1,10 +1,10 @@
-using Intelibill.Api.Hubs;
-using Intelibill.Api.Services;
-using Intelibill.Api.Services.Realtime;
+using Sankrav.Retail.Api.Hubs;
+using Sankrav.Retail.Api.Services;
+using Sankrav.Retail.Api.Services.Realtime;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 
-namespace Intelibill.Api.Unit.Tests.Services;
+namespace Sankrav.Retail.Api.Unit.Tests.Services;
 
 /// <summary>
 /// The notifier's whole job is now the payload and the event name. Who may receive it is the

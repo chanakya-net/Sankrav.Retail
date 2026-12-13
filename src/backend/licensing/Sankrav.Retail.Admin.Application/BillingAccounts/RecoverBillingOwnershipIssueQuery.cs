@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.BillingAccounts;
+namespace Sankrav.Retail.Admin.Application.BillingAccounts;
 
 /// <summary>The recorded outcome of the ownership transfer issue with operation key <paramref name="Key"/>.</summary>
 public sealed record RecoverBillingOwnershipIssueQuery(VerifiedBillingDelegation Proof, Guid Key)

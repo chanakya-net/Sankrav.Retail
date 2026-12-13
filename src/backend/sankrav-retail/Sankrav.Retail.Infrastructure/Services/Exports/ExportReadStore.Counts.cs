@@ -1,9 +1,9 @@
-using Intelibill.Application.Features.Exports.Sales;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Features.Exports.Sales;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 internal sealed partial class ExportReadSnapshot
 {

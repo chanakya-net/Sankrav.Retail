@@ -1,7 +1,7 @@
-using Intelibill.Shared.Web.Logging;
-using Intelibill.Shared.Web.PublicErrors;
+using Sankrav.Retail.Shared.Web.Logging;
+using Sankrav.Retail.Shared.Web.PublicErrors;
 
-namespace Intelibill.Shared.Web;
+namespace Sankrav.Retail.Shared.Web;
 
 public static class DependencyInjection
 {

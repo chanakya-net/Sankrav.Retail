@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { IbSearchDebounce, IbButtonDirective, IbKbdComponent } from '@intelibill/ui';
+import { IbSearchDebounce, IbButtonDirective, IbKbdComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideSearch } from '@lucide/angular';
 import { catchError, of, type Subscription } from 'rxjs';

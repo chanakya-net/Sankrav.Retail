@@ -1,4 +1,4 @@
-namespace Intelibill.Shared.Web.Delivery;
+namespace Sankrav.Retail.Shared.Web.Delivery;
 
 public static class LeasedHttpOutboxSchema
 {

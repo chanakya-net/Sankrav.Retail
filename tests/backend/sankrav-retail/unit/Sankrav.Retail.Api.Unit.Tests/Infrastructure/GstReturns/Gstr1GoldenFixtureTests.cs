@@ -1,13 +1,13 @@
 using System.Globalization;
 using System.Text.Json;
-using Intelibill.Application.Features.GstReturns.Gstr1.Services;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Policies;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Services.GstReturns;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Services.GstReturns;
 using Json.Schema;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.GstReturns;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.GstReturns;
 
 /// <summary>
 /// Executes the approved Step 01 GSTR-1 golden fixtures (<c>G1-*.json</c>) through

@@ -1,24 +1,24 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using System.Text.Json.Serialization;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Application.Features.Tills.Commands.CreateTill;
-using Intelibill.Application.Features.Tills.Commands.OpenTill;
-using Intelibill.Application.Features.Tills.Commands.RecordTillCashMovement;
-using Intelibill.Application.Features.Tills.Commands.CloseTill;
-using Intelibill.Application.Features.Tills.Commands.ReviewTillClose;
-using Intelibill.Application.Features.Tills.Queries.GetTills;
-using Intelibill.Application.Features.Tills.Queries.GetTillSessions;
-using Intelibill.Application.Features.Tills.Queries.GetTillSession;
-using Intelibill.Application.Features.Tills.Queries.GetTillOperation;
-using Intelibill.Application.Features.Tills.Queries.GetTillCapabilities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Application.Features.Tills.Commands.CreateTill;
+using Sankrav.Retail.Application.Features.Tills.Commands.OpenTill;
+using Sankrav.Retail.Application.Features.Tills.Commands.RecordTillCashMovement;
+using Sankrav.Retail.Application.Features.Tills.Commands.CloseTill;
+using Sankrav.Retail.Application.Features.Tills.Commands.ReviewTillClose;
+using Sankrav.Retail.Application.Features.Tills.Queries.GetTills;
+using Sankrav.Retail.Application.Features.Tills.Queries.GetTillSessions;
+using Sankrav.Retail.Application.Features.Tills.Queries.GetTillSession;
+using Sankrav.Retail.Application.Features.Tills.Queries.GetTillOperation;
+using Sankrav.Retail.Application.Features.Tills.Queries.GetTillCapabilities;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/tills")]

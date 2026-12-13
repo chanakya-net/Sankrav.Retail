@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Application.Features.Tills.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Application.Features.Tills.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Tills;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Tills;
 
 public sealed class TillCommandHandlerTests
 {

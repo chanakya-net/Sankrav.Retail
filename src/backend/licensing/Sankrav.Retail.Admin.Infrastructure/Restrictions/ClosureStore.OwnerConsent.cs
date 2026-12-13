@@ -1,24 +1,24 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Licensing.Application.Restrictions;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Application.Restrictions;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Restrictions;
+namespace Sankrav.Retail.Admin.Infrastructure.Restrictions;
 
 internal sealed partial class ClosureStore
 {
 
     public Task<ReopeningChoiceV1[]> OpenReopeningsAsync(Guid account, Guid shop, Guid affiliation, CancellationToken ct) =>
         (
-        from t in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.ActiveOperationalClosureTargetsView>()
+        from t in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.ActiveOperationalClosureTargetsView>()
         .AsNoTracking()
-        from c in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.OperationalClosureRecord>()
+        from c in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.OperationalClosureRecord>()
         .AsNoTracking()
         .Where(c => (t.ClosureId != null
             && c.Id == t.ClosureId))
-        from a in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+        from a in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
         .AsNoTracking()
         .Where(
             a => (((a.AccountId != null

@@ -1,6 +1,6 @@
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Domain.Common;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>
 /// One outbound identity SMS, held encrypted until a worker delivers it. The verification code

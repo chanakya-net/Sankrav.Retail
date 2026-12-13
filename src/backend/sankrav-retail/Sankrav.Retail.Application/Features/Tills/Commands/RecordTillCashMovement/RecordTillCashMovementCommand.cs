@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Tills.Commands.RecordTillCashMovement;
+namespace Sankrav.Retail.Application.Features.Tills.Commands.RecordTillCashMovement;
 
 public sealed record RecordTillCashMovementCommand(
     Guid ShopId,

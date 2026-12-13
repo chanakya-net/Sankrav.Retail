@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Repositories;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Repositories;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Infrastructure.Services.GstCataloguePreparation;
+namespace Sankrav.Retail.Infrastructure.Services.GstCataloguePreparation;
 
 internal static class GstCataloguePreparationRegistration
 {

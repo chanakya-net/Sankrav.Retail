@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Intelibill.Domain.ValueObjects;
-namespace Intelibill.Domain.Unit.Tests.ValueObjects;
+using Sankrav.Retail.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.Unit.Tests.ValueObjects;
 
 public sealed class ExpiryPolicyContractTests
 {

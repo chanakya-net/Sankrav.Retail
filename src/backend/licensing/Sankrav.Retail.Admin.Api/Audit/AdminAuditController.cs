@@ -1,13 +1,13 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.AdminIdentities;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Audit;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Audit;
+using Sankrav.Retail.Admin.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Audit;
+namespace Sankrav.Retail.Admin.Api.Audit;
 
 /// <summary>
 /// The provider identity audit, for administrators holding the audit capability. A refused caller is audited by

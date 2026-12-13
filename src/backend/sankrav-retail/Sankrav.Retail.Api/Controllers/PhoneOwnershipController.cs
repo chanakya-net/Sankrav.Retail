@@ -1,14 +1,14 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using System.Globalization;
 using System.Security.Claims;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Api.Middleware.RateLimiting;
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Application.Common.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 /// <summary>
 /// Verified phone authentication. One endpoint pair per purpose rather than a purpose field, so a

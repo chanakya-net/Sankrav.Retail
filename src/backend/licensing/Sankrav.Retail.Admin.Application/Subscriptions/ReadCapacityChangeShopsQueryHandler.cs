@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Subscriptions;
+namespace Sankrav.Retail.Admin.Application.Subscriptions;
 
 /// <summary>One page of the shops a quote froze, bound to its account, term and quote; never derived from the caller.</summary>
 public sealed class ReadCapacityChangeShopsQueryHandler(IBillingDelegationAccess access, ICapacityChangeQuoteStore store)

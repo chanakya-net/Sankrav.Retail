@@ -1,11 +1,11 @@
-using Intelibill.Licensing.Application.Notifications;
+using Sankrav.Retail.Admin.Application.Notifications;
 using System.Security.Cryptography;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using MailKit.Net.Smtp;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal sealed class BillingEmailDispatcher(
     LicensingDbContext db,

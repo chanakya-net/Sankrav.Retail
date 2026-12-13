@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Auth;
+namespace Sankrav.Retail.Infrastructure.Services.Auth;
 
 /// <summary>
 /// HS256 with the configured shared secret. Local development and tests only —

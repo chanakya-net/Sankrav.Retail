@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Application.Features.Users.Commands.UpdateShopMembership;
+namespace Sankrav.Retail.Application.Features.Users.Commands.UpdateShopMembership;
 
 internal sealed class UpdateShopMembershipCommandValidator : AbstractValidator<UpdateShopMembershipCommand>
 {

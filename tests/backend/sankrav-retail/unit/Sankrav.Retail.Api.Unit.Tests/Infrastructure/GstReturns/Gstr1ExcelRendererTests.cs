@@ -1,7 +1,7 @@
 using ClosedXML.Excel;
-using Intelibill.Infrastructure.Services.GstReturns;
+using Sankrav.Retail.Infrastructure.Services.GstReturns;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.GstReturns;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.GstReturns;
 
 public sealed class Gstr1ExcelRendererTests
 {

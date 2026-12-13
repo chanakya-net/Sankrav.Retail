@@ -1,6 +1,6 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 
-namespace Intelibill.Licensing.Infrastructure.Data;
+namespace Sankrav.Retail.Admin.Infrastructure.Data;
 
 /// <summary>Names the existing transaction-local policy keys without changing their values or statement order.</summary>
 internal enum LicensingSessionSetting

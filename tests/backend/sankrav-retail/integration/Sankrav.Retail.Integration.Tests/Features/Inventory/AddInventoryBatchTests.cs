@@ -2,12 +2,12 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests.Features.Inventory;
+namespace Sankrav.Retail.Integration.Tests.Features.Inventory;
 
 [Collection("Integration Tests")]
 public sealed class AddInventoryBatchTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable

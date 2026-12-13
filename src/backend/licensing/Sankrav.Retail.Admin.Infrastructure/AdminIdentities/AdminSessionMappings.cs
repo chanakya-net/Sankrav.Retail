@@ -1,8 +1,8 @@
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Intelibill.Licensing.Infrastructure.AdminIdentities;
+namespace Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
 
 internal sealed class AdminSessionMapping : IEntityTypeConfiguration<AdminSession>
 {

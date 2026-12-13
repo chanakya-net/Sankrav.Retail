@@ -8,7 +8,7 @@ import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { from, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { IbToastService } from '@intelibill/ui';
+import { IbToastService } from '@sankrav.retail/ui';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { AudioService } from '../../../core/services/audio.service';

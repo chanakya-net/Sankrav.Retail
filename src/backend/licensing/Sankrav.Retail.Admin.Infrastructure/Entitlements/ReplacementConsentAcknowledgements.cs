@@ -1,12 +1,12 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Infrastructure.Entitlements;
+namespace Sankrav.Retail.Admin.Infrastructure.Entitlements;
 
 /// <summary>
 /// A replacement moves AwaitingConsent -> Scheduled -> Applied, or to Blocked before it applies. The consent and
@@ -95,16 +95,16 @@ internal sealed class ReplacementConsentAcknowledgements(LicensingDbContext db, 
                 () => (((((bool)LicensingDbContext.ReplacementTermAvailableValue(c.AccountId, c.TermId)!)
                 && ((bool)LicensingDbContext.SlotShopEligibleValue(c.AccountId, c.ShopId, now, DateTimeOffset.MaxValue)!))
                 && ((
-            from persistedRow21 in db.Set<Intelibill.Licensing.Domain.Entities.BillingAccountMember>()
+            from persistedRow21 in db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccountMember>()
             .AsNoTracking()
             where (((((persistedRow21.AccountId == c.AccountId)
                 && (persistedRow21.MerchantUserId == row.RequesterId))
-                && (persistedRow21.Status == (Intelibill.Licensing.Domain.Entities.BillingAccountMemberStatus)(1)))
-                && (persistedRow21.Role == (Intelibill.Licensing.Domain.Entities.BillingAccountRole)(1)))
+                && (persistedRow21.Status == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountMemberStatus)(1)))
+                && (persistedRow21.Role == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountRole)(1)))
                 && (persistedRow21.Revision == row.RequesterRevision))
             select 1)).Any())
                 && !((
-            from q in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CheckoutOrderRecord>()
+            from q in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CheckoutOrderRecord>()
             .AsNoTracking()
             where ((((q.AccountId == c.AccountId)
                 && (q.TermId != null
@@ -112,23 +112,23 @@ internal sealed class ReplacementConsentAcknowledgements(LicensingDbContext db, 
                 && (PostgresJsonFunctions.Text(q.Snapshot, "startRule") != null
                 && PostgresJsonFunctions.Text(q.Snapshot, "startRule") == "PriorPaidThrough"))
                 && (((((
-                from a in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentAttemptRecord>()
+                from a in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentAttemptRecord>()
             .AsNoTracking()
                 where ((a.OrderId == q.OrderId)
                 && !((
-                    from e in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentEventRecord>()
+                    from e in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentEventRecord>()
             .AsNoTracking()
                     where ((e.AttemptId == a.AttemptId)
                 && (e.Kind == "CheckoutFailed"))
                     select 1)).Any())
                 select 1)).Any()
                 || ((
-                from v in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.VerifiedPaymentRecord>()
+                from v in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.VerifiedPaymentRecord>()
             .AsNoTracking()
                 where (v.OrderId == q.OrderId)
                 select 1)).Any())
                 || ((
-                from m in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.ManualPaymentReceiptRecord>()
+                from m in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.ManualPaymentReceiptRecord>()
             .AsNoTracking()
                 where (m.OrderId == q.OrderId)
                 select 1)).Any())))

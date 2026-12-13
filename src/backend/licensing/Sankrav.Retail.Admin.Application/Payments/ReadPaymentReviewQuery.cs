@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>One payment review case with its order, decision and recovery preview; the order's shops page after a cursor.</summary>
 public sealed record ReadPaymentReviewQuery(AdminSessionCaller Caller, Guid Account, Guid Case, Guid? After)

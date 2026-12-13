@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Shipping merchant web build in Chromium against real merchant and licensing APIs (loopback Kestrel), each on its
@@ -34,8 +34,8 @@ public sealed class SubscriptionRenewalBrowserTests(LicensingPostgreSqlFixture d
         // 2 May 2027, 13:00 IST: two days and three hours into grace after the 30 April 10:00 IST paid-through.
         fixture.At(SubscriptionRenewalTests.April30.AddDays(2).AddHours(3));
 
-        var run = new Run(Path.Combine(ProjectPaths.Root, "src/frontend/intelibill"), evidence, package.Payer.Email, package.Account, term,
-            first.AmountPaise);
+        var run = new Run(Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail"),
+            evidence, package.Payer.Email, package.Account, term, first.AmountPaise);
         using var staged = new MerchantWebBuild(run.Frontend);
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(6));
         await using var web = await StartMerchantWebAsync(staged.Root, package.Payer.Client.BaseAddress!, timeout.Token);

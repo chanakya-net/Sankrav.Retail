@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Features.Shops.Queries.GetShopDetails;
+namespace Sankrav.Retail.Application.Features.Shops.Queries.GetShopDetails;
 
 public sealed record GetShopDetailsQuery(Guid UserId, Guid ShopId)
 {

@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Shared.Security;
 using Microsoft.AspNetCore.DataProtection;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 internal sealed class BillingInvitationSecrets(IDataProtectionProvider protection, OpaqueTokenPrimitives tokens)
 {

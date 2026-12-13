@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.BillingAccounts;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 public sealed partial class ReconcilePaymentOperation
 {

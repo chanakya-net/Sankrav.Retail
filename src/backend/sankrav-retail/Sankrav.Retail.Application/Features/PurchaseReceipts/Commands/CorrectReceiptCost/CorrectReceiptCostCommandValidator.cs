@@ -1,8 +1,8 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.PurchaseReceipts.Commands.CorrectReceiptCost;
+namespace Sankrav.Retail.Application.Features.PurchaseReceipts.Commands.CorrectReceiptCost;
 
 internal sealed class CorrectReceiptCostCommandValidator : AbstractValidator<CorrectReceiptCostCommand>
 {

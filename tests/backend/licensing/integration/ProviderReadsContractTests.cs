@@ -2,10 +2,10 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using Intelibill.Domain.Enums;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using Sankrav.Retail.Domain.Enums;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Golden success answers for the provider reads that had only refusals recorded: the provider cancellation detail,

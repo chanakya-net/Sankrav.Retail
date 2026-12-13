@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Customers.DTOs;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Customers.DTOs;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Customers.Queries.GetCustomers;
+namespace Sankrav.Retail.Application.Features.Customers.Queries.GetCustomers;
 
 public sealed class GetCustomersQueryHandler(
     ICustomerRepository customerRepository,
@@ -25,7 +25,7 @@ public sealed class GetCustomersQueryHandler(
 
     internal async Task<ErrorOr<IReadOnlyList<CustomerDto>>> EnrichAsync(
         Guid shopId,
-        IReadOnlyList<Intelibill.Domain.Entities.Customer> customers,
+        IReadOnlyList<Sankrav.Retail.Domain.Entities.Customer> customers,
         CancellationToken cancellationToken)
     {
         var customerIds = customers.Select(c => c.Id).ToList();

@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Subscriptions;
+namespace Sankrav.Retail.Admin.Application.Subscriptions;
 
 /// <summary>The merchant read of a term's cancellation: the saved one, or what scheduling one now would cover.</summary>
 public sealed class ReadCustomerSubscriptionCancellationQueryHandler(IBillingDelegationAccess access,

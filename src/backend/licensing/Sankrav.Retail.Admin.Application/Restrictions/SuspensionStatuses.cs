@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Restrictions;
+namespace Sankrav.Retail.Admin.Application.Restrictions;
 
 /// <summary>A recorded suspension with its delivery and, once released, its release and that delivery.</summary>
 internal static class SuspensionStatuses

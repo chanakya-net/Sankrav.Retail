@@ -1,10 +1,10 @@
 using System.Globalization;
 using System.Text.Json;
-using Intelibill.Application.Features.GstReturns.Gstr1.Model;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr1.Services;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
 
 /// <summary>
 /// Reconstructs a <see cref="Gstr1Report"/> from the immutable <see cref="GstReturnPeriod.FiledFiguresJson"/>

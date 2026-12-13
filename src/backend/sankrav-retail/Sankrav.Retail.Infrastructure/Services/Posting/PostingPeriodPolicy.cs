@@ -1,16 +1,16 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Services.Posting;
+namespace Sankrav.Retail.Infrastructure.Services.Posting;
 
 /// <inheritdoc cref="IPostingPeriodPolicy"/>
 /// <remarks>
@@ -261,7 +261,7 @@ internal sealed partial class PostingPeriodPolicy(
             {
                 await periods.EnsureExistsAsync(shopId, start, end, cancellationToken);
                 row = (await (
-                    from persistedRow235 in context.Set<Intelibill.Domain.Entities.PostingPeriod>()
+                    from persistedRow235 in context.Set<Sankrav.Retail.Domain.Entities.PostingPeriod>()
                     .AsNoTracking()
                     where ((persistedRow235.ShopId == shopId)
                         && (persistedRow235.StartDate == start))
@@ -334,11 +334,11 @@ internal sealed partial class PostingPeriodPolicy(
         try
         {
             rows = await (
-                from persistedRow236 in context.Set<Intelibill.Domain.Entities.GstReturnPeriod>()
+                from persistedRow236 in context.Set<Sankrav.Retail.Domain.Entities.GstReturnPeriod>()
                 .AsNoTracking()
                 where ((((persistedRow236.ShopId == shopId)
                     && (persistedRow236.Gstin == gstin))
-                    && (persistedRow236.Status == (Intelibill.Domain.Enums.GstReturnStatus)((int)GstReturnStatus.Filed)))
+                    && (persistedRow236.Status == (Sankrav.Retail.Domain.Enums.GstReturnStatus)((int)GstReturnStatus.Filed)))
                     && (persistedRow236.PeriodEnd >= fromMonthStart))
                 orderby persistedRow236.PeriodStart, persistedRow236.ReturnType
                 select new FiledPeriodRow

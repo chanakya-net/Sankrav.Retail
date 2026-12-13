@@ -1,7 +1,7 @@
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class SubscriptionPlanSwitchTests
@@ -20,7 +20,7 @@ public sealed partial class SubscriptionPlanSwitchTests
         await using var fixture = await StartAsync(database, April1, browser: true);
         var (upgrade, prior) = await BuySingleAndPublishUpgradeAsync(fixture);
         fixture.At(April11);
-        var frontend = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill");
+        var frontend = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail");
         using var staged = new MerchantWebBuild(frontend);
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(4));
         var ct = timeout.Token;

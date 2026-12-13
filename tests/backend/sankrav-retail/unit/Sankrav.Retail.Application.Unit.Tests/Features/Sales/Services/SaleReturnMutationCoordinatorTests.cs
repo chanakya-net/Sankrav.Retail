@@ -1,20 +1,20 @@
-using Intelibill.Application.Unit.Tests.Infrastructure;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Unit.Tests.Common;
+using Sankrav.Retail.Application.Unit.Tests.Infrastructure;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Unit.Tests.Common;
 using System.Data.Common;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Unit.Tests.Common.Time;
-using Intelibill.Application.Features.Sales.Services.Returns;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Application.Features.Sales.Services.Returns;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Services;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Services;
 
 public sealed class SaleReturnMutationCoordinatorTests
 {

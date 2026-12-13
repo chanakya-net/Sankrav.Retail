@@ -7,7 +7,7 @@ import {
   IbPageHeaderComponent,
   IbTagComponent,
   type IbTagTone,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   LucideArrowLeft,

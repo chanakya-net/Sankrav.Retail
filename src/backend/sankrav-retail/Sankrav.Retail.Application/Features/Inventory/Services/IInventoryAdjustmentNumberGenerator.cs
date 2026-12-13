@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Inventory.Services;
+namespace Sankrav.Retail.Application.Features.Inventory.Services;
 
 public interface IInventoryAdjustmentNumberGenerator
 {

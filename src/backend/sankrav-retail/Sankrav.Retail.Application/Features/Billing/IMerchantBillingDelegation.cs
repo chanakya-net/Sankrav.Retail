@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Application.Common.Security;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Billing;
+namespace Sankrav.Retail.Application.Features.Billing;
 
 /// <summary>The live verified merchant session a delegation is issued for, with its access-token expiry.</summary>
 public sealed record MerchantBillingCaller(SessionClaims Session, long AccessExpiry);

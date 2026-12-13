@@ -1,9 +1,9 @@
 using ClosedXML.Excel;
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Application.Features.Exports.Sales.DTOs;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 /// <summary>
 /// One row per return adjustment posted in the period, with the original returned value beside the

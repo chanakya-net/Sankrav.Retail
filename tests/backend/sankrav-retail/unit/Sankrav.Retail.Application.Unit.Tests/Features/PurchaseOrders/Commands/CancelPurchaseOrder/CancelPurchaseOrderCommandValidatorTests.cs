@@ -1,7 +1,7 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.PurchaseOrders.Commands.CancelPurchaseOrder;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.CancelPurchaseOrder;
 
-namespace Intelibill.Application.Unit.Tests.Features.PurchaseOrders.Commands.CancelPurchaseOrder;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.PurchaseOrders.Commands.CancelPurchaseOrder;
 
 public class CancelPurchaseOrderCommandValidatorTests
 {

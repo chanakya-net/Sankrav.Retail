@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Exports;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Exports;
 
 /// <summary>Checks the original TallyPrime QA files independently of the current exporter.</summary>
 public sealed class SalesTallyGoldenTests
@@ -13,7 +13,7 @@ public sealed class SalesTallyGoldenTests
 
         Assert.Equal("All Masters", Assert.Single(masters.Descendants("REPORTNAME")).Value);
         Assert.Equal("Vouchers", Assert.Single(vouchers.Descendants("REPORTNAME")).Value);
-        Assert.Equal("Intelibill QA", Assert.Single(vouchers.Descendants("SVCURRENTCOMPANY")).Value);
+        Assert.Equal("Sankrav Retail QA", Assert.Single(vouchers.Descendants("SVCURRENTCOMPANY")).Value);
         var entries = vouchers.Descendants("VOUCHER").ToArray();
         Assert.Equal(9, entries.Length);
         Assert.Equal(9, entries.Select(entry => entry.Attribute("REMOTEID")?.Value).Distinct().Count());

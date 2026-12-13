@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Features.Sales.Commands.RecordSaleReturn;
-using Intelibill.Application.Features.Sales.Commands.VoidSaleReturn;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Features.Sales.Commands.RecordSaleReturn;
+using Sankrav.Retail.Application.Features.Sales.Commands.VoidSaleReturn;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Services.Returns;
+namespace Sankrav.Retail.Application.Features.Sales.Services.Returns;
 
 /// <summary>
 /// Posts a return's stock movements (restoring returned stock, or reversing that restoration on void);

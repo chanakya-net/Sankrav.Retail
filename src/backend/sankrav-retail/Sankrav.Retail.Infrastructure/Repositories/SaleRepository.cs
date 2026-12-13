@@ -1,15 +1,15 @@
-using Intelibill.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using DashboardLatestSaleReadModel = Intelibill.Domain.Interfaces.Repositories.DashboardLatestSaleReadModel;
+using DashboardLatestSaleReadModel = Sankrav.Retail.Domain.Interfaces.Repositories.DashboardLatestSaleReadModel;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed partial class SaleRepository : RepositoryBase<Sale>, ISaleRepository
 {
@@ -53,7 +53,7 @@ internal sealed partial class SaleRepository : RepositoryBase<Sale>, ISaleReposi
         // The sale's customer never changes, so it is read before any lock. A due reduction is
         // capped by the customer's balance across all of their sales, so returns on two sales of
         // one customer must also queue: the customer row is locked first, then the sale.
-        var customerIds = await _context.Set<Intelibill.Domain.Entities.Sale>()
+        var customerIds = await _context.Set<Sankrav.Retail.Domain.Entities.Sale>()
             .AsNoTracking()
             .Where(persistedRow => (persistedRow.Id == saleId
                 && persistedRow.ShopId == shopId))
@@ -69,7 +69,7 @@ internal sealed partial class SaleRepository : RepositoryBase<Sale>, ISaleReposi
         {
             if (customerIds[0] is { } customerId)
             {
-                _ = await _context.Set<Intelibill.Domain.Entities.Customer>()
+                _ = await _context.Set<Sankrav.Retail.Domain.Entities.Customer>()
                     .Where(row => row.Id == customerId
                         && row.ShopId == shopId)
                     .ForNoKeyUpdate()
@@ -80,7 +80,7 @@ internal sealed partial class SaleRepository : RepositoryBase<Sale>, ISaleReposi
             // NO KEY UPDATE, not UPDATE: every return, void and credit-note decision on the sale takes
             // this same lock, so they exclude one another, while inserts that merely reference the
             // sale or customer (their key-share check) are not made to queue behind it.
-            locked = await _context.Set<Intelibill.Domain.Entities.Sale>()
+            locked = await _context.Set<Sankrav.Retail.Domain.Entities.Sale>()
                 .Where(row => row.Id == saleId
                     && row.ShopId == shopId)
                 .ForNoKeyUpdate()

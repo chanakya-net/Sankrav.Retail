@@ -1,6 +1,6 @@
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Domain.Policies;
+namespace Sankrav.Retail.Domain.Policies;
 
 public enum LicenseProjectionDecision
 {

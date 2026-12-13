@@ -4,16 +4,16 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Application.Features.Exports.Tally;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Services.Exports;
-using Intelibill.Infrastructure.Services.Time;
-using Intelibill.Tests.Fixtures;
+using Sankrav.Retail.Application.Features.Exports.Tally;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Services.Exports;
+using Sankrav.Retail.Infrastructure.Services.Time;
+using Sankrav.Retail.Tests.Fixtures;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class SupplierBillRecordingTests
 {

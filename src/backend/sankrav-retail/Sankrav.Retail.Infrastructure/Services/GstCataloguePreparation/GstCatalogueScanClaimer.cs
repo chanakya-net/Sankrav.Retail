@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.GstCataloguePreparation;
+namespace Sankrav.Retail.Infrastructure.Services.GstCataloguePreparation;
 
 internal sealed record ClaimedGstCatalogueScan(Guid ShopId, Guid ScanId, int AttemptCount, DateTimeOffset LeaseExpiresAt);
 

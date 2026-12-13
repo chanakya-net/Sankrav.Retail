@@ -3,15 +3,15 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class RefundApprovalTests
 {

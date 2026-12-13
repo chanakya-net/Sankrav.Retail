@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// An offline permit never runs past the instant its grant's coverage leaves the binding: a prepared coverage

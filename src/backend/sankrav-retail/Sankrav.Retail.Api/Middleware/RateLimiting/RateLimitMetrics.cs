@@ -1,6 +1,6 @@
 using System.Diagnostics.Metrics;
 
-namespace Intelibill.Api.Middleware.RateLimiting;
+namespace Sankrav.Retail.Api.Middleware.RateLimiting;
 
 /// <summary>
 /// Rate-limit decisions and store outages on the application meter. Tags are a closed set —

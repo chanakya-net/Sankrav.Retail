@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>Kind of GST document recorded in the outward/inward ledger.</summary>
 public enum GstDocumentKind

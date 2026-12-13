@@ -2,15 +2,15 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Storage;
-using Intelibill.Application.Features.Exports.Jobs;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Services.Exports;
-using Intelibill.Infrastructure.Services.Storage;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Storage;
+using Sankrav.Retail.Application.Features.Exports.Jobs;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Services.Exports;
+using Sankrav.Retail.Infrastructure.Services.Storage;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
@@ -19,7 +19,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure;
 
 public sealed class TenantFileStoreAndWorkerSessionTests : IDisposable
 {
@@ -320,7 +320,7 @@ public sealed class TenantFileStoreAndWorkerSessionTests : IDisposable
     private sealed class FakeHostEnvironment(string environmentName) : IHostEnvironment
     {
         public string EnvironmentName { get; set; } = environmentName;
-        public string ApplicationName { get; set; } = "Intelibill.Tests";
+        public string ApplicationName { get; set; } = "Sankrav.Retail.Tests";
         public string ContentRootPath { get; set; } = string.Empty;
         public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
     }

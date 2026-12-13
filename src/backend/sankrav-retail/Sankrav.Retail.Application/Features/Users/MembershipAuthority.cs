@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Users;
+namespace Sankrav.Retail.Application.Features.Users;
 
 /// <summary>
 /// Shared parsing and labelling for the two shop-scoped authority values a shop administrator may

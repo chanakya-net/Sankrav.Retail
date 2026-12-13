@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Common;
+namespace Sankrav.Retail.Domain.Common;
 
 public abstract class BaseEntity
 {

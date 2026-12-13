@@ -1,10 +1,10 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Catalogue;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Catalogue;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Catalogue;
+namespace Sankrav.Retail.Admin.Infrastructure.Catalogue;
 
 internal sealed class CataloguePublicationStore(LicensingDbContext context) : ICataloguePublicationStore
 {
@@ -51,7 +51,7 @@ internal sealed class CataloguePublicationStore(LicensingDbContext context) : IC
             BillingChangeVersions.CatalogueChanged(context);
         }
 
-        return context.Set<Intelibill.Licensing.Infrastructure.Data.Records.BillingCatalogueChangeVersionRecord>()
+        return context.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.BillingCatalogueChangeVersionRecord>()
             .Where(row => row.DevelopmentFixture == developmentFixture)
             .ExecuteUpdateAsync(setters => setters
             .SetProperty(row => row.Stamp, row => Guid.NewGuid()), ct);

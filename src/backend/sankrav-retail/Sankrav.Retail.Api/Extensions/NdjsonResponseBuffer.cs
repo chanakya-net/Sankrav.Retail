@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Intelibill.Api.Extensions;
+namespace Sankrav.Retail.Api.Extensions;
 
 /// <summary>Sends the first record promptly and bounds subsequent batches before each protected handoff.</summary>
 internal sealed class NdjsonResponseBuffer(HttpResponse response)

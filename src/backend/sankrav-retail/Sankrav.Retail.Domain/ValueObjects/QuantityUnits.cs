@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 public sealed record QuantityUnit(string Code, int Scale, string DocumentUnit, IReadOnlyList<string> Aliases);
 

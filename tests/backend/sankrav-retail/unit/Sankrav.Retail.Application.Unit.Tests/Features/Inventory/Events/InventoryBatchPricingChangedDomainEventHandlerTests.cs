@@ -1,9 +1,9 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Inventory.Events;
-using Intelibill.Domain.Events;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Inventory.Events;
+using Sankrav.Retail.Domain.Events;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Inventory.Events;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Inventory.Events;
 
 public class InventoryBatchPricingChangedDomainEventHandlerTests
 {

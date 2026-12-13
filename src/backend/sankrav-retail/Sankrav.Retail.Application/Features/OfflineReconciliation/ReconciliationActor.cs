@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.OfflineReconciliation;
+namespace Sankrav.Retail.Application.Features.OfflineReconciliation;
 
 /// <summary>The caller's live authority in the shop, read on every request rather than trusted from the token.</summary>
 internal static class ReconciliationActor

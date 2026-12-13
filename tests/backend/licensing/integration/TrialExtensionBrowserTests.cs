@@ -2,14 +2,14 @@ using System.Diagnostics;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class TrialExtensionBrowserTests(LicensingPostgreSqlFixture database, ITestOutputHelper output)
     : IClassFixture<LicensingPostgreSqlFixture>
@@ -38,7 +38,7 @@ public sealed class TrialExtensionBrowserTests(LicensingPostgreSqlFixture databa
         var adminRoot = Path.Combine(ProjectPaths.Root, "src/frontend/licensing");
         using var licensingClient = hosts.Licensing.CreateClient();
         await using var adminWeb = await StartAdminWebAsync(adminRoot, licensingClient.BaseAddress!, ct);
-        using var staging = new MerchantWebBuild(Path.Combine(ProjectPaths.Root, "src/frontend/intelibill"));
+        using var staging = new MerchantWebBuild(Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail"));
         await using var merchantWeb = await StartMerchantWebAsync(staging.Root, owner.Client.BaseAddress!, ct);
         var temporary = Directory.CreateTempSubdirectory("intelibill-trial-extension-");
         var run = new BrowserRun(adminRoot, adminWeb.Origin, merchantWeb.Origin, evidence, temporary.FullName, account, owner, staff);
@@ -188,7 +188,7 @@ public sealed class TrialExtensionBrowserTests(LicensingPostgreSqlFixture databa
         await git.Process.WaitForExitAsync(ct);
         Assert.Equal(0, git.Process.ExitCode);
         using var worker = JsonDocument.Parse(await File.ReadAllTextAsync(
-            Path.Combine(ProjectPaths.Root, "src/frontend/intelibill/dist/INVENTORY/browser/ngsw.json"), ct));
+            Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail/dist/INVENTORY/browser/ngsw.json"), ct));
         var adminIndex = Path.Combine(run.Root, "dist/ADMIN/browser/index.html");
         await WriteEvidenceAsync(run, "build-evidence.json", new
         {

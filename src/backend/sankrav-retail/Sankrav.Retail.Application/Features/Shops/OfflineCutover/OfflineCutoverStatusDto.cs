@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Shops.OfflineCutover;
+namespace Sankrav.Retail.Application.Features.Shops.OfflineCutover;
 
 public sealed record OfflineCutoverStatusDto(
     bool Draining,

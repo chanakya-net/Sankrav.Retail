@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Exports.ProfitLoss.DTOs;
+using Sankrav.Retail.Application.Features.Exports.ProfitLoss.DTOs;
 
-namespace Intelibill.Application.Features.Exports.ProfitLoss;
+namespace Sankrav.Retail.Application.Features.Exports.ProfitLoss;
 
 public interface IProfitLossExcelExportRenderer
 {

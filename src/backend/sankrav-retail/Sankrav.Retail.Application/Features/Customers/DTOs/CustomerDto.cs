@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Customers.DTOs;
+namespace Sankrav.Retail.Application.Features.Customers.DTOs;
 
 public sealed record CustomerDto(
     Guid CustomerId,

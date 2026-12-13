@@ -1,13 +1,13 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 
-namespace Intelibill.Licensing.Api.AdminIdentities;
+namespace Sankrav.Retail.Admin.Api.AdminIdentities;
 
 /// <summary>
-/// The provider console's write gate (origin and CSRF proof) and its bounded strict JSON body read, shared by the
+/// Sankrav Retail Admin's write gate (origin and CSRF proof) and its bounded strict JSON body read, shared by the
 /// catalogue controllers and the provider routes that answer like them.
 /// </summary>
 internal static class ProviderConsoleWrites

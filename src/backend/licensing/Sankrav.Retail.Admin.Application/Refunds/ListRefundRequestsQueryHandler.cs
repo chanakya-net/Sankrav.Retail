@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Refunds;
+namespace Sankrav.Retail.Admin.Application.Refunds;
 
 /// <summary>One page of an account's customer refund requests and their status.</summary>
 public sealed class ListRefundRequestsQueryHandler(IBillingDelegationAccess access, IRefundRequestStore store)

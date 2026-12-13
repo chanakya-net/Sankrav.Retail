@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>Verifies the first authenticator code and issues the recovery codes; attempts are throttled.</summary>
 public sealed class CompleteMfaEnrollmentCommandHandler(IAdminMfaEnrollment enrollment)

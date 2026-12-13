@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.GstReturns.Gstr1.Model;
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
+using Sankrav.Retail.Domain.Common;
 
-namespace Intelibill.Infrastructure.Services.Exports.Streaming;
+namespace Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
 internal static class Gstr1ExcelSaxWriter
 {

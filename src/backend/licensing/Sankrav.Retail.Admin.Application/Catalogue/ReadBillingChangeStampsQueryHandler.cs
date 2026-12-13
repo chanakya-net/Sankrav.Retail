@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 /// <summary>Reads the change stamps through the reader, which checks the delegation itself.</summary>
 public sealed class ReadBillingChangeStampsQueryHandler(IBillingChangeStampReader reader)

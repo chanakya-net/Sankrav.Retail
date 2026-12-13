@@ -22,7 +22,7 @@ import {
   type IbPaletteId,
   type IbThemePreference,
   type IbTableColumn,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { requiredValue } from '../../../tests/helpers/required-value';
 
 interface SampleRow {
@@ -79,7 +79,7 @@ class AutocompleteHostComponent {
 }
 
 // eslint-disable-next-line max-lines-per-function -- Keep Vitest registration order and the shared suite scope intact.
-describe('@intelibill/ui foundation', () => {
+describe('@sankrav.retail/ui foundation', () => {
   const storage = new Map<string, string>();
   const mockStorage: Storage = {
     get length() {

@@ -1,17 +1,17 @@
-using Intelibill.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Net;
 using System.Text.Json;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 [LicenceAction(LicenceAction.InternalService)]
 public sealed partial class ShopRegistrationDelivery(ApplicationDbContext db, MerchantEntitlementTransport transport,
@@ -147,7 +147,7 @@ public sealed partial class ShopRegistrationDelivery(ApplicationDbContext db, Me
         if (changed == 1
                 && state == "Delivered")
         {
-            await db.Set<Intelibill.Infrastructure.Data.Records.ShopRegistrationRecord>()
+            await db.Set<Sankrav.Retail.Infrastructure.Data.Records.ShopRegistrationRecord>()
                 .Where(row => row.ShopId == message.ShopId)
                 .ExecuteUpdateAsync(
                     setters => setters

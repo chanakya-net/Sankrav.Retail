@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Items.Events;
-using Intelibill.Domain.Events;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Items.Events;
+using Sankrav.Retail.Domain.Events;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 
-namespace Intelibill.Application.Unit.Tests.Features.Items.Events;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Items.Events;
 
 public class ItemCreatedDomainHandlerTests
 {

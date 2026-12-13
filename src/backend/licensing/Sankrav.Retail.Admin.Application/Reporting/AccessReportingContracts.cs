@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Reporting;
+namespace Sankrav.Retail.Admin.Application.Reporting;
 
 /// <summary>
 /// Provider reporting sections a live grant may read. Each response names only the sections it was

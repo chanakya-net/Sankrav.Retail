@@ -49,7 +49,8 @@ test.describe.configure({ timeout: 240_000 });
 
 test.beforeAll(() => {
   for (const file of ['ngsw-worker.js', 'ngsw-angular-worker.js', 'ngsw.json', 'ngsw-lite.json']) {
-    if (!existsSync(join(BUILD, file))) throw new Error(`No ${file} in ${BUILD}. Run \`bun run build\` in src/frontend/intelibill first.`);
+    if (!existsSync(join(BUILD, file)))
+      throw new Error(`No ${file} in ${BUILD}. Run \`bun run build\` in src/frontend/sankrav-retail first.`);
   }
 });
 

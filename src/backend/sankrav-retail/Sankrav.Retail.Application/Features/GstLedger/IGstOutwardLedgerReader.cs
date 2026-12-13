@@ -1,7 +1,7 @@
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstLedger;
+namespace Sankrav.Retail.Application.Features.GstLedger;
 
 public sealed record UndocumentedSale(
     Guid SaleId,

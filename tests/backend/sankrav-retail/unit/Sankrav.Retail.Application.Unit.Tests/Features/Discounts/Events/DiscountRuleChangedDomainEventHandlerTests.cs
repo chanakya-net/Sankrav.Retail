@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Discounts.Events;
-using Intelibill.Domain.Events;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Discounts.Events;
+using Sankrav.Retail.Domain.Events;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 
-namespace Intelibill.Application.Unit.Tests.Features.Discounts.Events;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Discounts.Events;
 
 public class DiscountRuleChangedDomainEventHandlerTests
 {

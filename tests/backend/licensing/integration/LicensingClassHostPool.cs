@@ -1,18 +1,18 @@
 using System.Collections.Concurrent;
 using System.Text;
-using Intelibill.Infrastructure.Billing;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Options;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Options;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Npgsql;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 internal sealed record LicensingHostOptions(
     bool PublishEntitlements,

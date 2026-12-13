@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import type { ListAuditEventsQuery, ListAuditEventsResponse } from '@intelibill/api';
+import type { ListAuditEventsQuery, ListAuditEventsResponse } from '@sankrav.retail/api';
 import { map, type Observable } from 'rxjs';
 
 import { AUDIT_ENDPOINTS, USER_ENDPOINTS } from '../../../core/auth/auth.constants';

@@ -1,12 +1,12 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Services.Expiry;
+namespace Sankrav.Retail.Infrastructure.Services.Expiry;
 
 internal sealed class ExpiryPolicyFence(ApplicationDbContext db) : IExpiryPolicyFence
 {

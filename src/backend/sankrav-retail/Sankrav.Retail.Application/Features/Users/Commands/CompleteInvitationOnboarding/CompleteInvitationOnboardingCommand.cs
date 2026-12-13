@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Users.Commands.CompleteInvitationOnboarding;
+namespace Sankrav.Retail.Application.Features.Users.Commands.CompleteInvitationOnboarding;
 
 public sealed record CompleteInvitationOnboardingCommand(
     Guid InvitationId,

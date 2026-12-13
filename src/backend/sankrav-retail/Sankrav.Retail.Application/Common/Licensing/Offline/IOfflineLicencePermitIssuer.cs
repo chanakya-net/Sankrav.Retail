@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Common.Licensing.Offline;
+namespace Sankrav.Retail.Application.Common.Licensing.Offline;
 
 /// <summary>
 /// Server-side issuance of offline licence evidence. Nothing here is reachable from a request body:

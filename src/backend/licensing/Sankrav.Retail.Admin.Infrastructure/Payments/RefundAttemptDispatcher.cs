@@ -1,14 +1,14 @@
-using Intelibill.Licensing.Application.Entitlements;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Payments.Development;
-using Intelibill.Licensing.Infrastructure.Payments.Razorpay;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Entitlements;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Payments.Development;
+using Sankrav.Retail.Admin.Infrastructure.Payments.Razorpay;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 internal sealed class RefundAttemptDispatcher(LicensingDbContext db, IPaymentGatewayResolver gateways,
     IEntitlementPublisher publisher, IHostEnvironment environment,

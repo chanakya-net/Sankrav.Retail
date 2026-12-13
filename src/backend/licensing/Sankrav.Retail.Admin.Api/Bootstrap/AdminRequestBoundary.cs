@@ -1,12 +1,12 @@
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Bootstrap;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Web.Logging;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Bootstrap;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Web.Logging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Licensing.Api.Bootstrap;
+namespace Sankrav.Retail.Admin.Api.Bootstrap;
 
 internal sealed class AdminRequestBoundary(RequestDelegate next, IConfiguration configuration)
 {

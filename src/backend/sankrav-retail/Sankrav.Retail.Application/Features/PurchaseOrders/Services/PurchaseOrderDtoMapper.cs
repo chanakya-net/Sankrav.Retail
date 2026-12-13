@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.PurchaseOrders.DTOs;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Features.PurchaseOrders.DTOs;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.PurchaseOrders.Services;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Services;
 
 public static class PurchaseOrderDtoMapper
 {

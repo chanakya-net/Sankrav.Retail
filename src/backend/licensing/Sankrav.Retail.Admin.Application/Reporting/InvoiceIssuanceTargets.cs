@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Reporting;
+namespace Sankrav.Retail.Admin.Application.Reporting;
 
 /// <summary>
 /// The invoice issuance target policy as a dispatched handler takes it. The policy is a singleton, which Wolverine

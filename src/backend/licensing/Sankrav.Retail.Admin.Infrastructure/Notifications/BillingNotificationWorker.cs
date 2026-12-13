@@ -1,11 +1,11 @@
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Infrastructure.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal sealed partial class BillingNotificationWorker(
     IServiceScopeFactory scopes,

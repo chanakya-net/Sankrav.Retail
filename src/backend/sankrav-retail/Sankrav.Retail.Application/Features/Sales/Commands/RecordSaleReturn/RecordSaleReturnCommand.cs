@@ -1,8 +1,8 @@
-using Intelibill.Application.Features.Tills;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Sales.Commands.RecordSaleReturn;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.RecordSaleReturn;
 
 public sealed record RecordSaleReturnCommand(
     Guid ActorUserId,

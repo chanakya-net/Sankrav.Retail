@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Restrictions;
+namespace Sankrav.Retail.Admin.Application.Restrictions;
 
 /// <summary>The shop owner's view of the closure proposal naming shop <paramref name="Shop"/>.</summary>
 public sealed record ReadOwnerClosureProposalQuery(VerifiedBillingDelegation Proof, Guid Account, Guid Shop, Guid Affiliation)

@@ -17,7 +17,7 @@ import {
   IbPageHeaderComponent,
   IbShortcutRegistryService,
   type IbKpiItem,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucidePlus, LucideRefreshCw } from '@lucide/angular';
 import { startWith } from 'rxjs';

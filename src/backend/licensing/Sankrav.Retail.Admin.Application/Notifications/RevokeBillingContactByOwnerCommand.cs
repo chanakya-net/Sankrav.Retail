@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Notifications;
+namespace Sankrav.Retail.Admin.Application.Notifications;
 
 /// <summary>The account's revocation of its billing contact <paramref name="Contact"/>.</summary>
 public sealed record RevokeBillingContactByOwnerCommand(VerifiedBillingDelegation Proof, Guid Account, Guid Contact,

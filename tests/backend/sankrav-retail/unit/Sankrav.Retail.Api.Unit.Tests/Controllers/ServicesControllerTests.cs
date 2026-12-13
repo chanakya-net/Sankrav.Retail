@@ -1,21 +1,21 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using ErrorOr;
-using Intelibill.Api.Controllers;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Gst;
-using Intelibill.Application.Features.Services.Commands.ActivateService;
-using Intelibill.Application.Features.Services.Commands.AddService;
-using Intelibill.Application.Features.Services.Commands.DeactivateService;
-using Intelibill.Application.Features.Services.Commands.UpdateService;
-using Intelibill.Application.Features.Services.DTOs;
-using Intelibill.Application.Features.Services.Queries.GetServices;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Application.Features.Services.Commands.ActivateService;
+using Sankrav.Retail.Application.Features.Services.Commands.AddService;
+using Sankrav.Retail.Application.Features.Services.Commands.DeactivateService;
+using Sankrav.Retail.Application.Features.Services.Commands.UpdateService;
+using Sankrav.Retail.Application.Features.Services.DTOs;
+using Sankrav.Retail.Application.Features.Services.Queries.GetServices;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using Wolverine;
 
-namespace Intelibill.Api.Unit.Tests.Controllers;
+namespace Sankrav.Retail.Api.Unit.Tests.Controllers;
 
 public class ServicesControllerTests
 {

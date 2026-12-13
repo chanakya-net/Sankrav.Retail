@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Intelibill.Shared.Contracts.V1;
+namespace Sankrav.Retail.Shared.Contracts.V1;
 
 /// <summary>
 /// Versioned subscription status shared by merchant and provider. One evaluation per response at

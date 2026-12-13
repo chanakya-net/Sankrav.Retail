@@ -1,13 +1,13 @@
-using Intelibill.Licensing.Application.Restrictions;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Licensing.Infrastructure.Entitlements;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Restrictions;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Infrastructure.Entitlements;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Restrictions;
+namespace Sankrav.Retail.Admin.Infrastructure.Restrictions;
 
 internal sealed partial class SuspensionStore
 {

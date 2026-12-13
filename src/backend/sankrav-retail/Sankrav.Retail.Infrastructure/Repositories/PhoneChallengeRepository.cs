@@ -1,13 +1,13 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed class PhoneChallengeRepository(ApplicationDbContext db, IUnitOfWork unitOfWork) : IPhoneChallengeRepository
 {
@@ -106,7 +106,7 @@ internal sealed class PhoneChallengeRepository(ApplicationDbContext db, IUnitOfW
         // takes. Acquiring them the other way round here would deadlock against a renewal holding
         // the account row while it touches the session.
         _ = await db
-            .Set<Intelibill.Domain.Entities.User>()
+            .Set<Sankrav.Retail.Domain.Entities.User>()
             .Where(row => row.Id == userId)
             .ForUpdate()
             .Select(row => row.Id)

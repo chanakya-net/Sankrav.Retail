@@ -1,10 +1,10 @@
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Licensing.Infrastructure.Subscriptions;
-using Intelibill.Licensing.Application.Status;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Admin.Infrastructure.Subscriptions;
+using Sankrav.Retail.Admin.Application.Status;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace Intelibill.Licensing.Infrastructure.Status;
+namespace Sankrav.Retail.Admin.Infrastructure.Status;
 
 internal static class SubscriptionStatusRegistration
 {

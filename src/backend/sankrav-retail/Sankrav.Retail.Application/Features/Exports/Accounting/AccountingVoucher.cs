@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Exports.Accounting;
+namespace Sankrav.Retail.Application.Features.Exports.Accounting;
 
 /// <summary>
 /// A double-entry voucher, format-neutral, as it must balance before any renderer writes it.

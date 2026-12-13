@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using Intelibill.Licensing.Infrastructure.Data.Functions;
+using Sankrav.Retail.Admin.Infrastructure.Data.Functions;
 
-namespace Intelibill.Licensing.Infrastructure.Data;
+namespace Sankrav.Retail.Admin.Infrastructure.Data;
 
 public sealed partial class LicensingDbContext
 {

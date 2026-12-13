@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { IbButtonDirective, type IbRecordChoice } from '@intelibill/ui';
+import { IbButtonDirective, type IbRecordChoice } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideHistory, LucideSearch, LucideUndo2 } from '@lucide/angular';
 import { map } from 'rxjs';

@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.SupplierReturns.DTOs;
+namespace Sankrav.Retail.Application.Features.SupplierReturns.DTOs;
 
 public sealed record SupplierReturnHistoryRequest(
     Guid? SupplierId = null,

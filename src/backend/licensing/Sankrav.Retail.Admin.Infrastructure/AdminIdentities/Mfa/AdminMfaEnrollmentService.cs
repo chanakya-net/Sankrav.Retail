@@ -1,11 +1,11 @@
 using System.Security.Cryptography;
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Bootstrap;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Bootstrap;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Infrastructure.AdminIdentities.Mfa;
+namespace Sankrav.Retail.Admin.Infrastructure.AdminIdentities.Mfa;
 
 internal sealed class AdminMfaEnrollmentService(AdminMfaStore store, IBootstrapStore bootstrap, AdminMfaKeys keys, TimeProvider clock)
     : IAdminMfaEnrollment

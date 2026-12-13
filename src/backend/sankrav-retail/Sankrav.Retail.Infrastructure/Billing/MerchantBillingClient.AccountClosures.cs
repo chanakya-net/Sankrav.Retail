@@ -1,10 +1,10 @@
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Features.Billing;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 #pragma warning disable CA1506 // Keep the typed operations on the registered billing client.
 internal sealed partial class MerchantBillingClient

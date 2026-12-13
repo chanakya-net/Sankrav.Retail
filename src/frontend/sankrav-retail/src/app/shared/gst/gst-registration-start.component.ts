@@ -1,8 +1,8 @@
 import { type OnInit, ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { problemCode } from '@intelibill/api';
-import { IbButtonDirective } from '@intelibill/ui';
+import { problemCode } from '@sankrav.retail/api';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideArrowLeft, LucideArrowRight, LucideFileText, LucidePencil, LucideStore } from '@lucide/angular';
 import { type Observable, EMPTY, Subject, catchError, finalize, map, switchMap, takeWhile, tap, timer } from 'rxjs';

@@ -1,11 +1,11 @@
 using System.Text.Json;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using static Intelibill.Integration.Tests.TillTestContext;
+using static Sankrav.Retail.Integration.Tests.TillTestContext;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class TillSessionListTests(PostgreSqlTestFixture fixture)

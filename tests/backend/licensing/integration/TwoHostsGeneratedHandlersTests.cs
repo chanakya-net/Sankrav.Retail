@@ -2,8 +2,8 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Text;
 using ErrorOr;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Tests.Integration;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Tests.Integration;
 using JasperFx;
 using JasperFx.CodeGeneration;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,7 +11,7 @@ using Serilog.Core;
 using Wolverine;
 using Wolverine.Runtime.Handlers;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Both APIs run in this process, each with its own Wolverine. Each loads the handler classes <c>codegen write</c>

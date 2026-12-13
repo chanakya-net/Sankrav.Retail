@@ -4,7 +4,7 @@ import {
   IbEmptyStateComponent,
   IbPaginationComponent,
   IbTagComponent,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucidePencil, LucideReceipt } from '@lucide/angular';
 

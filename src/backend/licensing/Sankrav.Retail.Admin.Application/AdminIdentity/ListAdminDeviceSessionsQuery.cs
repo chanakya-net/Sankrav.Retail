@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>
 /// A page of the caller's own device sessions; <paramref name="PageSize"/> and <paramref name="Cursor"/> are the raw

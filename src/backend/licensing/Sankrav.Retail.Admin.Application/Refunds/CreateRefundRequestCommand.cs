@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Refunds;
+namespace Sankrav.Retail.Admin.Application.Refunds;
 
 /// <summary>A refund request against a verified payment confirmation, or the replay of an earlier one.</summary>
 public sealed record CreateRefundRequestCommand(VerifiedBillingDelegation Proof, Guid Account, CreateRefundRequestV1 Request)

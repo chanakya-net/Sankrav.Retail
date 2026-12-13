@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Net.Sockets;
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -10,7 +10,7 @@ using Microsoft.Extensions.Options;
 using MimeKit;
 using MimeKit.Text;
 
-namespace Intelibill.Licensing.Infrastructure.AdminIdentities;
+namespace Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
 
 internal sealed partial class SmtpAdminInvitationMailer(
     IOptions<AdminMailOptions> options, IHostEnvironment environment, ILogger<SmtpAdminInvitationMailer> logger)
@@ -63,12 +63,12 @@ internal sealed partial class SmtpAdminInvitationMailer(
         var message = new MimeMessage();
         message.From.Add(new MailboxAddress(settings.FromName, settings.FromEmail));
         message.To.Add(MailboxAddress.Parse(invitation.Recipient));
-        message.Subject = "Your InteliBill Provider Console invitation";
+        message.Subject = "Your Sankrav Retail Admin invitation";
         var expiry = invitation.ExpiresAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture);
         message.Body = new TextPart(TextFormat.Plain)
         {
             Text = $"""
-                You have been invited to administer the InteliBill Provider Console.
+                You have been invited to manage Sankrav Retail through Sankrav Retail Admin.
 
                 Accept the invitation:
                 {invitation.Link.AbsoluteUri}

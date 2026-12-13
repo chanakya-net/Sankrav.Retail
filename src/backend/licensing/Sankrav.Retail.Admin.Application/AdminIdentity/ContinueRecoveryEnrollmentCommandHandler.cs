@@ -1,10 +1,10 @@
 using System.Security.Cryptography;
 using ErrorOr;
-using Intelibill.Licensing.Application.Audit;
-using Intelibill.Licensing.Application.Bootstrap;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Application.Audit;
+using Sankrav.Retail.Admin.Application.Bootstrap;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>
 /// Issues a fresh recovery enrollment credential to an administrator who redeemed the last recovery code and has not yet

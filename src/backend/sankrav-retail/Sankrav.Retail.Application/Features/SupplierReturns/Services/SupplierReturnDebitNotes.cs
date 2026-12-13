@@ -1,13 +1,13 @@
 using ErrorOr;
-using Intelibill.Application.Common.Gst;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.SupplierReturns.Services;
+namespace Sankrav.Retail.Application.Features.SupplierReturns.Services;
 
 public sealed class SupplierReturnDebitNotes(
     IInvoiceNumberAllocator numbers,

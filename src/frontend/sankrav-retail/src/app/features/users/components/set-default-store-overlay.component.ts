@@ -1,5 +1,5 @@
 import { type OnInit, ChangeDetectionStrategy, Component, EventEmitter, Input, Output, effect, inject, signal } from '@angular/core';
-import { IbButtonDirective, IbDialogComponent, IbErrorBannerComponent, IbTagComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbDialogComponent, IbErrorBannerComponent, IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideCheck, LucideStore } from '@lucide/angular';
 import { Store } from '@ngrx/store';

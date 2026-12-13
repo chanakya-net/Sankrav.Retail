@@ -1,15 +1,15 @@
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.OfflineReconciliation.DTOs;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.OfflineReconciliation;
+namespace Sankrav.Retail.Application.Features.OfflineReconciliation;
 
 /// <summary>
 /// Builds the case DTOs the console reads: names every person once, renders the frozen invoice

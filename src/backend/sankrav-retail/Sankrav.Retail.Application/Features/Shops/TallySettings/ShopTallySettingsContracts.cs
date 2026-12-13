@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.Shops.TallySettings;
+namespace Sankrav.Retail.Application.Features.Shops.TallySettings;
 
 public sealed record ShopTallySettingsDto(Guid ShopId, string? CompanyName, int Version)
 {

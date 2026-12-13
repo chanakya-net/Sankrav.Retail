@@ -1,7 +1,7 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.PurchaseOrders.Commands.CreatePurchaseOrderDraft;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Commands.CreatePurchaseOrderDraft;
 
 internal sealed class CreatePurchaseOrderDraftCommandValidator : AbstractValidator<CreatePurchaseOrderDraftCommand>
 {

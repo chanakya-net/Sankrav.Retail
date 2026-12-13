@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Restrictions;
+namespace Sankrav.Retail.Admin.Application.Restrictions;
 
 /// <summary>The billing owner's confirmation of closure proposal <paramref name="ProposalId"/>.</summary>
 public sealed record ConfirmAccountClosureCommand(VerifiedBillingDelegation Proof, Guid Account, Guid ProposalId,

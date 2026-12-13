@@ -1,11 +1,11 @@
 using System.Data;
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure.Status;
+namespace Sankrav.Retail.Admin.Infrastructure.Status;
 
 internal sealed partial class SubscriptionStatusStore
 {

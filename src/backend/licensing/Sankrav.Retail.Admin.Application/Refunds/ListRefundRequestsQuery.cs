@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Refunds;
+namespace Sankrav.Retail.Admin.Application.Refunds;
 
 /// <summary>A page of the account's refund requests after <paramref name="After"/>.</summary>
 public sealed record ListRefundRequestsQuery(VerifiedBillingDelegation Proof, Guid Account, Guid? After)

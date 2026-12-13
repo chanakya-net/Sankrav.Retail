@@ -1,17 +1,17 @@
-using Intelibill.Licensing.Application;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Licensing.Application.Restrictions;
-using Intelibill.Licensing.Infrastructure.Restrictions;
-using Intelibill.Licensing.Application.Entitlements;
-using Intelibill.Licensing.Application.Registrations;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Admin.Application;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Admin.Application.Restrictions;
+using Sankrav.Retail.Admin.Infrastructure.Restrictions;
+using Sankrav.Retail.Admin.Application.Entitlements;
+using Sankrav.Retail.Admin.Application.Registrations;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Infrastructure.Entitlements;
+namespace Sankrav.Retail.Admin.Infrastructure.Entitlements;
 
 internal static class EntitlementDeliveryRegistration
 {

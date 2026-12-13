@@ -1,16 +1,16 @@
 using ErrorOr;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Auth.DTOs;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Features.Shops.Commands.CreateShop;
-using Intelibill.Application.Features.Shops.Commands.UpdateShop;
-using Intelibill.Application.Features.Shops.Setup;
-using Intelibill.Application.Features.Shops.TillSettings;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Features.Shops.Commands.CreateShop;
+using Sankrav.Retail.Application.Features.Shops.Commands.UpdateShop;
+using Sankrav.Retail.Application.Features.Shops.Setup;
+using Sankrav.Retail.Application.Features.Shops.TillSettings;
+using Sankrav.Retail.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class ShopSetupGateLicensingTests
 {
@@ -131,7 +131,7 @@ public sealed partial class ShopSetupGateLicensingTests
         await AssertSetupFactsAsync(shop, session.UserId, "Recovered name", 1);
     }
 
-    private static Task<ErrorOr<Intelibill.Application.Features.Shops.DTOs.ShopDetailsDto>> UpdateDirectAsync(
+    private static Task<ErrorOr<Sankrav.Retail.Application.Features.Shops.DTOs.ShopDetailsDto>> UpdateDirectAsync(
         ApiWebApplicationFactory host, HttpClient caller, UpdateShopCommand command) =>
         DirectAsync(host, caller, services =>
             ActivatorUtilities.CreateInstance<UpdateShopCommandHandler>(services).HandleAsync(command, Ct));

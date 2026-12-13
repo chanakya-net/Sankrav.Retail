@@ -3,21 +3,21 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text.Json;
-using Intelibill.Domain.Entities;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Intelibill.Application.Common.Time;
+using Sankrav.Retail.Application.Common.Time;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Options;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 [Collection("Integration Tests")]
@@ -30,7 +30,7 @@ public sealed partial class SaleCancellationTests(PostgreSqlTestFixture fixture)
         services.RemoveAll<IBusinessClock>();
         services.AddSingleton<SettableClock>();
         services.AddSingleton<IBusinessClock>(
-            sp => new Intelibill.Infrastructure.Services.Time.BusinessClock(sp.GetRequiredService<SettableClock>()));
+            sp => new Sankrav.Retail.Infrastructure.Services.Time.BusinessClock(sp.GetRequiredService<SettableClock>()));
     },
         // The one test whose request is meant to give up on a held lock waits production's budget, not the raised one.
         productionLockBudgets: RunningTest.Is(nameof(BatchLockTimeout_IsRetryableAndRollsBackAllEffects)));

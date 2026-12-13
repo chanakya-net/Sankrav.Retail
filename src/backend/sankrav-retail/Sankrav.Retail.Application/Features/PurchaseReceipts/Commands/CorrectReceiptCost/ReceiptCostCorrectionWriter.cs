@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.PurchaseReceipts.Commands.CorrectReceiptCost;
+namespace Sankrav.Retail.Application.Features.PurchaseReceipts.Commands.CorrectReceiptCost;
 
 /// <summary>
 /// Stages a cost correction's writes: the corrected receipt, the touched batch row, the

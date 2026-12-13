@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>Reads an order's attempt routing for a live Owner, Billing or Support administrator within the account scope.</summary>
 public sealed class ReadPaymentRoutingQueryHandler(IPaymentProviderRoutingStore store, IPaymentProviderRegistry registry,

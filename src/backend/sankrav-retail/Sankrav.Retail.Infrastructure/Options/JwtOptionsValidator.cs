@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Options;
+namespace Sankrav.Retail.Infrastructure.Options;
 
 /// <summary>
 /// The two signing modes need different configuration, and the dangerous mistake

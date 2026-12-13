@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 /// <summary>Published plan version <paramref name="VersionId"/>.</summary>
 public sealed record ReadPublishedPlanVersionQuery(VerifiedBillingDelegation Proof, Guid VersionId)

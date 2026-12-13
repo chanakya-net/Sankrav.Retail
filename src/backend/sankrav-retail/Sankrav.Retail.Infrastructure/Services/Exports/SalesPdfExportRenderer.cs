@@ -1,9 +1,9 @@
-using Intelibill.Application.Features.Exports.Sales;
-using Intelibill.Application.Features.Exports.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Exports.Sales;
+using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 public sealed class SalesPdfExportRenderer : ISalesPdfExportRenderer
 {

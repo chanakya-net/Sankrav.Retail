@@ -2,16 +2,16 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Application.Features.Shops.TillSettings;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Repositories;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Features.Shops.TillSettings;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Repositories;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using static Intelibill.Integration.Tests.TillTestContext;
+using static Sankrav.Retail.Integration.Tests.TillTestContext;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 [Collection("Integration Tests")]
@@ -117,7 +117,7 @@ public sealed class TillSettingsTests(PostgreSqlTestFixture fixture)
         await using var changer = new TillTestContext(db.MigratorConnectionString);
         await using var barrier = await TillPostgresBarrier.CreateAsync(db.MigratorConnectionString,
             openingWins ? "till_sessions" : "shop_till_setting_events", shop);
-        Task<ErrorOr.ErrorOr<Intelibill.Application.Features.Tills.TillSessionDto>> Open() =>
+        Task<ErrorOr.ErrorOr<Sankrav.Retail.Application.Features.Tills.TillSessionDto>> Open() =>
             opener.Lifecycle.OpenAsync(new(shop, cashier, till.Id, cashier, 0m, "settings-race-open"), default);
         Task<ErrorOr.ErrorOr<ShopTillSettingsDto>> Disable() =>
             Settings(
@@ -132,7 +132,7 @@ public sealed class TillSettingsTests(PostgreSqlTestFixture fixture)
                         true)
                     { Session = ExpirySettingsFixture.Session(owner, shop) },
                     default);
-        Task<ErrorOr.ErrorOr<Intelibill.Application.Features.Tills.TillSessionDto>> opening;
+        Task<ErrorOr.ErrorOr<Sankrav.Retail.Application.Features.Tills.TillSessionDto>> opening;
         Task<ErrorOr.ErrorOr<ShopTillSettingsDto>> disabling;
         if (openingWins)
         {

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Intelibill.Shared.Contracts.V1;
+namespace Sankrav.Retail.Shared.Contracts.V1;
 
 /// <summary>
 /// Account-scoped refund request evidence (RefundRequest). A request records the customer's stated amount and reason against

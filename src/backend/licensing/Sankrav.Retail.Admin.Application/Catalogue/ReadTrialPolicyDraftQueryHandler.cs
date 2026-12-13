@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 /// <summary>Reads the single open trial policy draft, if there is one.</summary>
 public sealed class ReadTrialPolicyDraftQueryHandler(ICatalogueDraftStore store, ApplicationClock clock)

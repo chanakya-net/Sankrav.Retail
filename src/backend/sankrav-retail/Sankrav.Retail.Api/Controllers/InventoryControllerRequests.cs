@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.Inventory.DTOs;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Inventory.DTOs;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 public sealed record AddInventoryRequest(
     string ItemName,

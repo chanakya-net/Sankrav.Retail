@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 import {
   IbButtonDirective,
   IbCardComponent,
@@ -12,7 +12,7 @@ import {
   IbPageHeaderComponent,
   IbShortcutRegistryService,
   IbTagComponent,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import {
   LucideArrowRightLeft,
   LucideCreditCard,

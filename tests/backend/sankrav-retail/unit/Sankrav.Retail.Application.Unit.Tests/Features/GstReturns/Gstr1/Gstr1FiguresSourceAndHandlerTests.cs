@@ -1,17 +1,17 @@
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Application.Features.GstReturns.Gstr1.Model;
-using Intelibill.Application.Features.GstReturns.Gstr1.Queries.ExportGstr1;
-using Intelibill.Application.Features.GstReturns.Gstr1.Queries.GetGstr1Summary;
-using Intelibill.Application.Features.GstReturns.Gstr1.Services;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Queries.ExportGstr1;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Queries.GetGstr1Summary;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.GstReturns.Gstr1;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.GstReturns.Gstr1;
 
 public sealed class Gstr1FiguresSourceAndHandlerTests
 {

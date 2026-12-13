@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Intelibill.Application.Common.Licensing.Offline;
+namespace Sankrav.Retail.Application.Common.Licensing.Offline;
 
 /// <summary>
 /// The verified entitlement a new invoice lease was reserved under, frozen at reservation. Later

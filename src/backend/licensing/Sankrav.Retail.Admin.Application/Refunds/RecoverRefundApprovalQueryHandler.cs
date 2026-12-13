@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Payments;
 
-namespace Intelibill.Licensing.Application.Refunds;
+namespace Sankrav.Retail.Admin.Application.Refunds;
 
 /// <summary>Recovers the caller's own approval of a refund request under live payment authority and recent MFA.</summary>
 public sealed class RecoverRefundApprovalQueryHandler(IManualPaymentStore admins, IRefundApprovalStore store)

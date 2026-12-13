@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Common.Gst;
+namespace Sankrav.Retail.Application.Common.Gst;
 
 /// <summary>Shared GST catalogue gap predicates for items and services.</summary>
 internal static class GstGapRules

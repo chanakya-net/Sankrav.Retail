@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Infrastructure.AdminIdentities.Mfa;
+namespace Sankrav.Retail.Admin.Infrastructure.AdminIdentities.Mfa;
 
 internal sealed class AdminMfaOptions
 {

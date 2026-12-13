@@ -1,19 +1,19 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.ValueObjects;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Features.Payments.Commands.AllocatePayment;
-using Intelibill.Application.Features.Payments.Commands.ReversePayment;
-using Intelibill.Application.Features.Payments.DTOs;
-using Intelibill.Application.Features.Payments.Queries.GetPartyBalances;
-using Intelibill.Application.Features.Payments.Queries.GetPaymentReceipt;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Features.Payments.Commands.AllocatePayment;
+using Sankrav.Retail.Application.Features.Payments.Commands.ReversePayment;
+using Sankrav.Retail.Application.Features.Payments.DTOs;
+using Sankrav.Retail.Application.Features.Payments.Queries.GetPartyBalances;
+using Sankrav.Retail.Application.Features.Payments.Queries.GetPaymentReceipt;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 /// <summary>
 /// Payment receipts of customers and suppliers: their detail, later allocation to invoices or

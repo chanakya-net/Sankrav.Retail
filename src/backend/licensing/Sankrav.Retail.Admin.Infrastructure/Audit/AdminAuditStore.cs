@@ -1,10 +1,10 @@
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Audit;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Audit;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Audit;
+namespace Sankrav.Retail.Admin.Infrastructure.Audit;
 
 internal sealed class AdminAuditStore(LicensingDbContext context, TimeProvider clock, AuditEvidenceFactory evidence)
     : IAdminAuditStore

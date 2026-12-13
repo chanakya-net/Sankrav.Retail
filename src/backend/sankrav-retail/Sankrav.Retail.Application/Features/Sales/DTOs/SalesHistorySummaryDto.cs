@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Sales.DTOs;
+namespace Sankrav.Retail.Application.Features.Sales.DTOs;
 
 public sealed record SalesHistorySummaryDto(
     decimal PeriodSales,

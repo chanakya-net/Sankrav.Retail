@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Realtime;
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Realtime;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Services.Realtime;
+namespace Sankrav.Retail.Infrastructure.Services.Realtime;
 
 /// <summary>
 /// The lease registry on PostgreSQL. Shared storage rather than process memory, because a revocation

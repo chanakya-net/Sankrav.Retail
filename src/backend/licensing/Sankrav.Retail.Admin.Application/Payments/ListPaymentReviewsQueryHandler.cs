@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>Lists an account's payment review cases; the store checks live payment authority in its own scope.</summary>
 public sealed class ListPaymentReviewsQueryHandler(IPaymentReviewStore store)

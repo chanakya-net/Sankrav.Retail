@@ -14,7 +14,7 @@ import {
   IbPaginationComponent,
   IbTagComponent,
   type IbTagTone,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { LucidePencil, LucidePrinter } from '@lucide/angular';
 
 import type { Item } from '../services/inventory.models';

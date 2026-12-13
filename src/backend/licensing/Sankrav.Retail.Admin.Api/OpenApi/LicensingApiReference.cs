@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.ApiExplorer;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Scalar.AspNetCore;
 
-namespace Intelibill.Licensing.Api.OpenApi;
+namespace Sankrav.Retail.Admin.Api.OpenApi;
 
 /// <summary>
 /// The OpenAPI document and the Scalar reference, in Development only, as the merchant API serves them. Routes another

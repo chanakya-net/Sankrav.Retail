@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Restrictions;
+namespace Sankrav.Retail.Admin.Application.Restrictions;
 
 public sealed record SuspensionSelection(string? Scope, Guid? ShopId)
 {

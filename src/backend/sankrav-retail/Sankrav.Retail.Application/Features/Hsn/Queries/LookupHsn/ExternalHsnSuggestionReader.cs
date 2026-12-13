@@ -1,8 +1,8 @@
 using System.Globalization;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.Hsn.Queries.LookupHsn;
+namespace Sankrav.Retail.Application.Features.Hsn.Queries.LookupHsn;
 
 /// <summary>
 /// Turns the finder's pairs into suggestions. The finder relays an AI model's answer, so each pair is checked

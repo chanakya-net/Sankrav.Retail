@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Inventory.DTOs;
+using Sankrav.Retail.Application.Features.Inventory.DTOs;
 
-namespace Intelibill.Application.Features.Inventory.Services;
+namespace Sankrav.Retail.Application.Features.Inventory.Services;
 
 public static class InboundInventoryLineResultMapper
 {

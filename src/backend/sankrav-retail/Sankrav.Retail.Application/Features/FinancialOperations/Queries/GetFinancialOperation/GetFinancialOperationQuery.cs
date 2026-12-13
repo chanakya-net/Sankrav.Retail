@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Features.FinancialOperations.Queries.GetFinancialOperation;
+namespace Sankrav.Retail.Application.Features.FinancialOperations.Queries.GetFinancialOperation;
 
 public sealed record GetFinancialOperationQuery(
     Guid UserId,

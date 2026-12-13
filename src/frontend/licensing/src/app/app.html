@@ -24,8 +24,7 @@
             <img class="adm-brand__mark" src="favicon.svg" alt="" aria-hidden="true" width="32" height="32" />
             @if (!sidebarCollapsed()) {
               <div class="adm-brand__text">
-                <span class="adm-brand__name">InteliBill</span>
-                <span class="adm-brand__eyebrow">{{ 'console.shell.eyebrow' | transloco }}</span>
+                <span class="adm-brand__name">{{ 'console.shell.eyebrow' | transloco }}</span>
               </div>
             }
           </a>
@@ -76,9 +75,9 @@
           <div class="adm-brand">
             <img class="adm-brand__mark" src="favicon.svg" alt="" aria-hidden="true" width="32" height="32" />
             <div class="adm-brand__text">
-              <span brnSheetTitle class="adm-brand__eyebrow">{{ 'console.shell.eyebrow' | transloco }}</span>
+              <span brnSheetTitle class="sr-only">{{ 'console.shell.sidebar' | transloco }}</span>
               <a class="adm-brand__name" routerLink="/" (click)="onNavigate()"
-                [attr.aria-label]="'console.nav.overview' | transloco">InteliBill</a>
+                [attr.aria-label]="'console.nav.overview' | transloco">{{ 'console.shell.eyebrow' | transloco }}</a>
             </div>
             <button
               brnSheetClose
@@ -200,8 +199,7 @@
       <div class="adm-auth-brand">
         <img class="adm-brand__mark" src="favicon.svg" alt="" aria-hidden="true" width="32" height="32" />
         <div class="adm-brand__text">
-          <span class="adm-brand__eyebrow">{{ 'console.shell.eyebrow' | transloco }}</span>
-          <span class="adm-brand__name">InteliBill</span>
+          <span class="adm-brand__name">{{ 'console.shell.eyebrow' | transloco }}</span>
         </div>
       </div>
 

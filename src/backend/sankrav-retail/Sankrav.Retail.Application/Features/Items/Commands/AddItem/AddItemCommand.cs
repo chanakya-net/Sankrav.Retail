@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Items.Commands.AddItem;
+namespace Sankrav.Retail.Application.Features.Items.Commands.AddItem;
 
 public sealed record AddItemCommand(
     SessionClaims Session,

@@ -2,12 +2,12 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class PurchaseOrderLifecycleTests(PostgreSqlTestFixture fixture) : PurchaseOrdersControllerTestBase(fixture)
@@ -40,7 +40,7 @@ public sealed class PurchaseOrderLifecycleTests(PostgreSqlTestFixture fixture) :
         await using var scope = _factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var po = await db.PurchaseOrders.SingleAsync(p => p.Id == poId);
-        Assert.Equal(Intelibill.Domain.Enums.PurchaseOrderStatus.Closed, po.Status);
+        Assert.Equal(Sankrav.Retail.Domain.Enums.PurchaseOrderStatus.Closed, po.Status);
         Assert.Equal("Supplier short shipped", po.CloseReason);
         Assert.NotNull(po.ClosedAt);
         Assert.NotNull(po.ClosedBy);

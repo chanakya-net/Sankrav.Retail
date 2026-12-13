@@ -1,8 +1,8 @@
 using System.Net;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class ReminderSuppressionTests
@@ -158,7 +158,7 @@ public sealed partial class ReminderSuppressionTests
     public async Task DeliversOnlyTheCurrentThresholdAndGuidanceForNegotiatedAgreement()
     {
         await using var paid = await SubscriptionRenewalFixture.StartAsync(database, Start, Settings(mailpit));
-        var payer = await SignInAsync(paid.Hosts, Intelibill.Domain.Enums.ShopRole.Owner);
+        var payer = await SignInAsync(paid.Hosts, Sankrav.Retail.Domain.Enums.ShopRole.Owner);
         var account = await CreateAccountAsync(payer.Client);
         var version = await PublishCustomVersionAsync(paid);
         var local = paid.Hosts.Fixture.Clock.GetUtcNow().ToOffset(TimeSpan.FromHours(5.5));

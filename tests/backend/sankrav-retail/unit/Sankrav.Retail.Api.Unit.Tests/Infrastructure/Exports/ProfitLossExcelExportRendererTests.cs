@@ -1,10 +1,10 @@
 using ClosedXML.Excel;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Application.Features.Exports.ProfitLoss;
-using Intelibill.Application.Features.Exports.ProfitLoss.DTOs;
-using Intelibill.Infrastructure.Services.Exports;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Exports.ProfitLoss;
+using Sankrav.Retail.Application.Features.Exports.ProfitLoss.DTOs;
+using Sankrav.Retail.Infrastructure.Services.Exports;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Exports;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Exports;
 
 public sealed class ProfitLossExcelExportRendererTests
 {

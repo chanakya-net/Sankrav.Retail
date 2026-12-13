@@ -1,22 +1,22 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using ErrorOr;
-using Intelibill.Api.Controllers;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Auth.DTOs;
-using Intelibill.Application.Features.Shops.Commands.CreateShop;
-using Intelibill.Application.Features.Shops.Commands.SetDefaultShop;
-using Intelibill.Application.Features.Shops.Commands.SwitchActiveShop;
-using Intelibill.Application.Features.Shops.Commands.UpdateShop;
-using Intelibill.Application.Features.Shops.DTOs;
-using Intelibill.Application.Features.Shops.Queries.GetShopDetails;
-using Intelibill.Application.Features.Shops.Queries.GetMyShops;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Features.Shops.Commands.CreateShop;
+using Sankrav.Retail.Application.Features.Shops.Commands.SetDefaultShop;
+using Sankrav.Retail.Application.Features.Shops.Commands.SwitchActiveShop;
+using Sankrav.Retail.Application.Features.Shops.Commands.UpdateShop;
+using Sankrav.Retail.Application.Features.Shops.DTOs;
+using Sankrav.Retail.Application.Features.Shops.Queries.GetShopDetails;
+using Sankrav.Retail.Application.Features.Shops.Queries.GetMyShops;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using Wolverine;
 
-namespace Intelibill.Api.Unit.Tests.Controllers;
+namespace Sankrav.Retail.Api.Unit.Tests.Controllers;
 
 public class ShopsControllerTests
 {

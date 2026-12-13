@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Exports.Sales.Queries.ExportSales;
+namespace Sankrav.Retail.Application.Features.Exports.Sales.Queries.ExportSales;
 
 public static class SalesExportRange
 {

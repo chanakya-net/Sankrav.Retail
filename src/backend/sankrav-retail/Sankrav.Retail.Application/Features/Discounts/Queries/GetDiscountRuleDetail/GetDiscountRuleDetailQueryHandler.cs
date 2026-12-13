@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Discounts.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Discounts.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Discounts.Queries.GetDiscountRuleDetail;
+namespace Sankrav.Retail.Application.Features.Discounts.Queries.GetDiscountRuleDetail;
 
 public sealed class GetDiscountRuleDetailQueryHandler(
     IUserRepository userRepository,

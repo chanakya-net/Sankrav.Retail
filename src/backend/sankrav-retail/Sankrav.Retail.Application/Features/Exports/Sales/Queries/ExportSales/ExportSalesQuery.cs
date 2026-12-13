@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Exports.Sales.Queries.ExportSales;
+namespace Sankrav.Retail.Application.Features.Exports.Sales.Queries.ExportSales;
 
 public sealed record ExportSalesQuery(
     Guid UserId,

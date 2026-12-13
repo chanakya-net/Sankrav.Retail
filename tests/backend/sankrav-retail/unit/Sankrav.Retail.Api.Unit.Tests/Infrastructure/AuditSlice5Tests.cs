@@ -1,17 +1,17 @@
 using System.Diagnostics.Metrics;
 using System.Text;
 using System.Text.Json;
-using Intelibill.Api.Filters.Audit;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Events;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Data.Audit;
-using Intelibill.Infrastructure.Data.Interceptors;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Repositories;
-using Intelibill.Infrastructure.Services.Audit;
+using Sankrav.Retail.Api.Filters.Audit;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Events;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data.Audit;
+using Sankrav.Retail.Infrastructure.Data.Interceptors;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Repositories;
+using Sankrav.Retail.Infrastructure.Services.Audit;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
@@ -25,7 +25,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed class AuditSlice5Tests : IDisposable
@@ -302,9 +302,9 @@ public sealed class AuditSlice5Tests : IDisposable
     {
         var actorScope = new AuditActorScope();
         var buffer = new AuditStagingBuffer();
-        var session = Substitute.For<Intelibill.Application.Common.Interfaces.ICurrentSessionContext>();
+        var session = Substitute.For<Sankrav.Retail.Application.Common.Interfaces.ICurrentSessionContext>();
         var httpAccessor = Substitute.For<IHttpContextAccessor>();
-        var auditContext = new Intelibill.Api.Services.Audit.HttpAuditContext(session, httpAccessor, actorScope);
+        var auditContext = new Sankrav.Retail.Api.Services.Audit.HttpAuditContext(session, httpAccessor, actorScope);
         var interceptor = new AuditCaptureInterceptor(
             auditContext,
             buffer,

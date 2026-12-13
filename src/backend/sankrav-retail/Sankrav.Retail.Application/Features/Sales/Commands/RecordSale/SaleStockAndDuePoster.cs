@@ -1,10 +1,10 @@
 using ErrorOr;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Sales.Commands.RecordSale;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
 
 /// <summary>Posts a sale's stock deduction and the customer due it leaves on the customer ledger.</summary>
 public sealed class SaleStockAndDuePoster(

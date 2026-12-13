@@ -2,23 +2,23 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Api.Controllers;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Items.Commands.AddItem;
-using Intelibill.Application.Features.Items.Barcodes.GenerateItemBarcode;
-using Intelibill.Application.Features.Items.Barcodes.PrintBarcodeLabels;
-using Intelibill.Application.Features.Items.Commands.UpdateItem;
-using Intelibill.Application.Features.Items.DTOs;
-using Intelibill.Application.Features.Items.Barcodes;
-using Intelibill.Application.Features.Items.Queries.GetProductDetails;
-using Intelibill.Application.Features.Items.Queries.GetItems;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Items.Commands.AddItem;
+using Sankrav.Retail.Application.Features.Items.Barcodes.GenerateItemBarcode;
+using Sankrav.Retail.Application.Features.Items.Barcodes.PrintBarcodeLabels;
+using Sankrav.Retail.Application.Features.Items.Commands.UpdateItem;
+using Sankrav.Retail.Application.Features.Items.DTOs;
+using Sankrav.Retail.Application.Features.Items.Barcodes;
+using Sankrav.Retail.Application.Features.Items.Queries.GetProductDetails;
+using Sankrav.Retail.Application.Features.Items.Queries.GetItems;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using Wolverine;
 
-namespace Intelibill.Api.Unit.Tests.Controllers;
+namespace Sankrav.Retail.Api.Unit.Tests.Controllers;
 
 public partial class ItemsControllerTests
 {

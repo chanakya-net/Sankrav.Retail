@@ -1,12 +1,12 @@
-using Intelibill.Licensing.Infrastructure;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Npgsql;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class HostIsolationTests
 {
@@ -33,7 +33,7 @@ public sealed partial class HostIsolationTests
             Assert.Contains("LicensingMigrationDatabase", error.Message, StringComparison.Ordinal);
             SetEnvironment(migratorSettings);
             await AssertMigratorIdentityAsync(factory, ProjectPaths.Root);
-            await AssertMigratorIdentityAsync(factory, Path.Combine(ProjectPaths.Root, "src/backend/licensing/Intelibill.Licensing.Api"));
+            await AssertMigratorIdentityAsync(factory, Path.Combine(ProjectPaths.Root, "src/backend/licensing/Sankrav.Retail.Admin.Api"));
             output.WriteLine(
                 "Design-time factory selected licensing:licensing_migrator from both directories and refused runtime-only settings.");
         }

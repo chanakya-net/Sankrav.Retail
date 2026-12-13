@@ -1,6 +1,6 @@
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>Pauses a real posting after its INSERT while its business row locks remain held.</summary>
 internal sealed class TillPostgresBarrier : IAsyncDisposable

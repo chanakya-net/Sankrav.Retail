@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-namespace Intelibill.Application.Common.Operations;
+namespace Sankrav.Retail.Application.Common.Operations;
 
 /// <summary>
 /// Hashes a command's canonical business payload. The payload names the target and the business

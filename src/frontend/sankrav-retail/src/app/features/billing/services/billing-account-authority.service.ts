@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 
 export interface BillingAccountAuthorityState {
   readonly revision: number;

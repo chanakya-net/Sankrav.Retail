@@ -1,19 +1,19 @@
 using ErrorOr;
-using Intelibill.Application.Features.Billing;
-using static Intelibill.Infrastructure.Billing.ShopAffiliationConsentStore;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Data.Records;
-using Intelibill.Infrastructure.Licensing;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Application.Features.Billing;
+using static Sankrav.Retail.Infrastructure.Billing.ShopAffiliationConsentStore;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data.Records;
+using Sankrav.Retail.Infrastructure.Licensing;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Owner = Intelibill.Infrastructure.Billing.ShopAffiliationConsentStore.LiveOwner;
+using Owner = Sankrav.Retail.Infrastructure.Billing.ShopAffiliationConsentStore.LiveOwner;
 using System.Text.Json;
-using static Intelibill.Shared.Contracts.V1.CoverageTransfersV1;
+using static Sankrav.Retail.Shared.Contracts.V1.CoverageTransfersV1;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 internal sealed partial class CoverageTransferShopConsentStore
 {

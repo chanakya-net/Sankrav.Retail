@@ -1,10 +1,10 @@
 using System.Reflection;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Domain.Unit.Tests.Entities;
+namespace Sankrav.Retail.Domain.Unit.Tests.Entities;
 
 public partial class SaleTests
 {
@@ -63,7 +63,7 @@ public partial class SaleTests
             354m,
             0m,
             soldAt,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(soldAt));
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(soldAt));
 
         AssertRecordedTotals(shopId, invoiceNumber, customerId, soldAt, result);
     }
@@ -147,7 +147,7 @@ public partial class SaleTests
             100m,
             0m,
             soldAt,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(soldAt));
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(soldAt));
 
         Assert.False(result.IsError);
         var sale = result.Value;
@@ -194,7 +194,7 @@ public partial class SaleTests
             100m,
             0m,
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow));
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow));
 
         Assert.True(result.IsError);
         Assert.Equal(Errors.Sale.InvalidLineReferences.Code, result.FirstError.Code);
@@ -234,7 +234,7 @@ public partial class SaleTests
             100.004m,
             0m,
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow));
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow));
 
         Assert.True(result.IsError);
         Assert.Equal(Errors.Sale.PaidAndDueAmountMismatch.Code, result.FirstError.Code);
@@ -274,7 +274,7 @@ public partial class SaleTests
             118m,
             0m,
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow));
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow));
 
         Assert.True(result.IsError);
         Assert.Equal(Errors.Sale.CreditRequiresDueAmount.Code, result.FirstError.Code);
@@ -297,7 +297,7 @@ public partial class SaleTests
             0m,
             0m,
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow));
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow));
 
         Assert.True(result.IsError);
         Assert.Equal(Errors.Sale.ItemsRequired.Code, result.FirstError.Code);

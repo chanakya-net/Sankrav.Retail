@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 public sealed class PartyGstLookupSnapshot
 {

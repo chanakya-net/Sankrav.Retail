@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.Auth.DTOs;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Unit.Tests;
+namespace Sankrav.Retail.Application.Unit.Tests;
 
 /// <summary>
 /// A stand-in for what the session service returns, so handler tests can assert what they hand it

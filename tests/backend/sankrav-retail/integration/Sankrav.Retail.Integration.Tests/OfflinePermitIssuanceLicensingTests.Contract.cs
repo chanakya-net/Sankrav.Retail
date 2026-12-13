@@ -1,8 +1,8 @@
 using System.Text;
 using System.Text.Json;
-using Intelibill.Application.Common.Licensing.Offline;
+using Sankrav.Retail.Application.Common.Licensing.Offline;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class OfflinePermitIssuanceLicensingTests
 {

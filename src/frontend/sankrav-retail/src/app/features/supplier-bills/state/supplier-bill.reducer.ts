@@ -1,5 +1,5 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
-import type { SupplierBillPage, UnbilledReceiptLotPage } from '@intelibill/api';
+import type { SupplierBillPage, UnbilledReceiptLotPage } from '@sankrav.retail/api';
 import { SupplierBillRead, type BillReadKind, type BillReadQueries, type BillReadValues } from './supplier-bill-read.actions';
 
 export interface BillReadState<Kind extends BillReadKind> {

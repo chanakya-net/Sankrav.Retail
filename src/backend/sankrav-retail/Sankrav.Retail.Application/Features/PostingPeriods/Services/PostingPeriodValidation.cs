@@ -1,8 +1,8 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.PostingPeriods.Services;
+namespace Sankrav.Retail.Application.Features.PostingPeriods.Services;
 
 internal static class PostingPeriodValidation
 {

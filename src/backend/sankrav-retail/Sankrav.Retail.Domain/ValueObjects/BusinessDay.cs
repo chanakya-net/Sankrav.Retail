@@ -1,6 +1,6 @@
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Domain.Common;
 
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 /// <summary>A calendar date as a shop reads it, with the zone it was read in.</summary>
 public readonly record struct BusinessDay(DateOnly Date, string TimeZoneId)

@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Xml;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Exports.Tally;
+namespace Sankrav.Retail.Application.Features.Exports.Tally;
 
 public static class TallyProfileRules
 {

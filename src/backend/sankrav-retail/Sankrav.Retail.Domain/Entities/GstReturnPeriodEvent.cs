@@ -1,7 +1,7 @@
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>One prepare, file or posting-reopen acknowledgement recorded on a <see cref="GstReturnPeriod"/>. Immutable.</summary>
 public sealed class GstReturnPeriodEvent : BaseEntity

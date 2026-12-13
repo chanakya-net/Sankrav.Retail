@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Events;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Events;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>Immutable commercial cancellation facts; the issued sale remains intact.</summary>
 public sealed class SaleCancellation : BaseEntity

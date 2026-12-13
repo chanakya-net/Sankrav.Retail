@@ -1,9 +1,9 @@
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
 
-namespace Intelibill.Infrastructure.Data;
+namespace Sankrav.Retail.Infrastructure.Data;
 
 public sealed class ApplicationDbContextFactory : IDesignTimeDbContextFactory<ApplicationDbContext>
 {
@@ -41,13 +41,13 @@ public sealed class ApplicationDbContextFactory : IDesignTimeDbContextFactory<Ap
     {
         var candidates = new[]
         {
-            Path.GetFullPath(Path.Combine(currentDirectory, "src/backend/intelibill/Intelibill.Api")),
-            Path.GetFullPath(Path.Combine(currentDirectory, "../Intelibill.Api")),
+            Path.GetFullPath(Path.Combine(currentDirectory, "src/backend/sankrav-retail/Sankrav.Retail.Api")),
+            Path.GetFullPath(Path.Combine(currentDirectory, "../Sankrav.Retail.Api")),
         };
 
         foreach (var candidate in candidates)
         {
-            if (File.Exists(Path.Combine(candidate, "Intelibill.Api.csproj")))
+            if (File.Exists(Path.Combine(candidate, "Sankrav.Retail.Api.csproj")))
             {
                 return candidate;
             }

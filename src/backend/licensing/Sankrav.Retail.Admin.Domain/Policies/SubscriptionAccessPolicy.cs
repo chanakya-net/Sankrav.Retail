@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Domain.ValueObjects;
+using Sankrav.Retail.Admin.Domain.ValueObjects;
 
-namespace Intelibill.Licensing.Domain.Policies;
+namespace Sankrav.Retail.Admin.Domain.Policies;
 
 /// <summary>
 /// Pure, versioned access evaluation at an explicit instant. State advances at exact <c>[start, end)</c>

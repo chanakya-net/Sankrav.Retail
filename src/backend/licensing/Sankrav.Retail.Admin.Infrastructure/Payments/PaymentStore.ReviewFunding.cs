@@ -1,24 +1,24 @@
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Payments;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 internal sealed partial class PaymentStore
 {
 
     public Task<PaymentReviewReferences> FindReferencesAsync(Guid account, Guid id, CancellationToken ct) =>
         (
-        from c in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.UnmatchedPaymentRecord>()
+        from c in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.UnmatchedPaymentRecord>()
         .AsNoTracking()
-        from s in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentAttemptSessionRecord>()
+        from s in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentAttemptSessionRecord>()
         .AsNoTracking()
         .Where(
             s => ((s.AccountId == c.AccountId)
             && (c.AttemptId != null
             && s.AttemptId == c.AttemptId))).DefaultIfEmpty()
-        from v in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.VerifiedPaymentRecord>()
+        from v in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.VerifiedPaymentRecord>()
         .AsNoTracking()
         .Where(
             v => (((((((v.AccountId == c.AccountId)

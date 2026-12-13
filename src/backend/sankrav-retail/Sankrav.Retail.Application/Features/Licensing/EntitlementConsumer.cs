@@ -1,8 +1,8 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Policies;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Application.Features.Licensing;
+namespace Sankrav.Retail.Application.Features.Licensing;
 
 public static class EntitlementConsumer
 {

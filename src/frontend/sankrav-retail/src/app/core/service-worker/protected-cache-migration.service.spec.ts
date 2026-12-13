@@ -71,7 +71,7 @@ class FakeCacheStorage {
   }
 }
 
-/** A worker at `ngsw-worker.js`: Intelibill's answers the isolation query, an earlier one stays silent. */
+/** A worker at `ngsw-worker.js`: Sankrav Retail's answers the isolation query, an earlier one stays silent. */
 class FakeWorker extends EventTarget {
   readonly queries: unknown[] = [];
 
@@ -222,7 +222,7 @@ describe('ProtectedCacheMigrationService', () => {
 
   // eslint-disable-next-line max-lines-per-function -- Keep Vitest registration order and the shared suite scope intact.
   describe('the worker serving this origin', () => {
-    it('leaves Intelibill’s worker alone', async () => {
+    it('leaves Sankrav Retail’s worker alone', async () => {
       const registration = new FakeRegistration(new FakeWorker(true));
       const service = createService({
         caches: asCaches(new FakeCacheStorage(LEGACY)),

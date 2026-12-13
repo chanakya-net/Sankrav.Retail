@@ -7,8 +7,8 @@ import {
   output,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { AuditSearchExportJobParameters } from '@intelibill/api';
-import { IbButtonDirective, IbDialogComponent, IbErrorBannerComponent } from '@intelibill/ui';
+import type { AuditSearchExportJobParameters } from '@sankrav.retail/api';
+import { IbButtonDirective, IbDialogComponent, IbErrorBannerComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideDownload } from '@lucide/angular';
 

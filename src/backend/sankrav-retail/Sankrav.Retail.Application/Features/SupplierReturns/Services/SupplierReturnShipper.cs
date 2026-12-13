@@ -1,11 +1,11 @@
 using ErrorOr;
-using Intelibill.Application.Features.SupplierReturns.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.SupplierReturns.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.SupplierReturns.Services;
+namespace Sankrav.Retail.Application.Features.SupplierReturns.Services;
 
 /// <summary>Checks the source supplier and ships each requested receipt lot out of batch and inventory stock.</summary>
 public sealed class SupplierReturnShipper(
@@ -185,5 +185,5 @@ public sealed class SupplierReturnShipper(
         PurchaseReceiptValue Receipt,
         InventoryBatch Batch,
         Item Item,
-        Intelibill.Domain.Entities.Inventory Stock);
+        Sankrav.Retail.Domain.Entities.Inventory Stock);
 }

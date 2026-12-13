@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../../../../src/backend/licensing/Intelibill.Licensing.Domain/Intelibill.Licensing.Domain.csproj" />
+    <ProjectReference Include="../../../../../src/backend/licensing/Sankrav.Retail.Admin.Domain/Sankrav.Retail.Admin.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

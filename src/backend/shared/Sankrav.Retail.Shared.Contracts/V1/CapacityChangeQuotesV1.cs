@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Intelibill.Shared.Contracts.V1;
+namespace Sankrav.Retail.Shared.Contracts.V1;
 
 /// <summary>
 /// Owner preview of a prorated capacity increase on one subscription term. A quote is immutable evidence; it never

@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>A billing owner's accept or revoke of one consent <paramref name="Purpose"/> of a coverage transfer.</summary>
 public sealed record DecideCoverageTransferConsentCommand(VerifiedBillingDelegation Proof, Guid Account, Guid Transfer,

@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.SupplierLedger.Commands.MakeSupplierPayment;
+namespace Sankrav.Retail.Application.Features.SupplierLedger.Commands.MakeSupplierPayment;
 
 public sealed class SupplierPaymentSubjectReader(
     IUserRepository userRepository,

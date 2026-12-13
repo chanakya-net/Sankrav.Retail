@@ -1,8 +1,8 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Inventory.Commands.AddInventory;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.AddInventory;
 
 internal sealed class AddInventoryCommandValidator : AbstractValidator<AddInventoryCommand>
 {

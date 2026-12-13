@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>A proposal to transfer one shop's coverage from <paramref name="Source"/> to another billing account.</summary>
 public sealed record RequestCoverageTransferCommand(VerifiedBillingDelegation Proof, Guid Source, Guid Term,

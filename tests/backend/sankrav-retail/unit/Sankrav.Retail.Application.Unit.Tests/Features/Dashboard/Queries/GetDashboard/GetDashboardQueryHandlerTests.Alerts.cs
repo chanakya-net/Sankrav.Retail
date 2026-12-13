@@ -1,20 +1,20 @@
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Dashboard.DTOs;
-using Intelibill.Application.Features.Dashboard.Queries.GetDashboard;
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Application.Features.Sales.Queries.GetProfitLossReport;
-using Intelibill.Application.Unit.Tests.Common.Time;
-using Intelibill.Application.Unit.Tests.Features.Exports.Accounting;
-using BusinessTimeZones = Intelibill.Domain.Common.BusinessTimeZones;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Dashboard.DTOs;
+using Sankrav.Retail.Application.Features.Dashboard.Queries.GetDashboard;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Application.Unit.Tests.Features.Exports.Accounting;
+using BusinessTimeZones = Sankrav.Retail.Domain.Common.BusinessTimeZones;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using NSubstitute;
 using System.Globalization;
 using System.Text.Json;
 
-namespace Intelibill.Application.Unit.Tests.Features.Dashboard.Queries.GetDashboard;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Dashboard.Queries.GetDashboard;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class GetDashboardQueryHandlerTests

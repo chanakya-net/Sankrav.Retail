@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Features.CreditNotes.Services;
-using Intelibill.Application.Features.Sales.Services.Returns;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.CreditNotes.Services;
+using Sankrav.Retail.Application.Features.Sales.Services.Returns;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Commands.RecordSaleReturn;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.RecordSaleReturn;
 
 /// <summary>Issues a recorded return's customer credit (the ledger return credit and the credit note) and stages it for the save.</summary>
 public sealed class SaleReturnCreditIssuer(

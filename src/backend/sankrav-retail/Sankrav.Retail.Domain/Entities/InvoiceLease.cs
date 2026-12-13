@@ -1,8 +1,8 @@
-using Intelibill.Domain.Common;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.ValueObjects;
 using System.Globalization;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 public sealed class InvoiceLease : BaseEntity
 {

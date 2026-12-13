@@ -1,8 +1,8 @@
 using ClosedXML.Excel;
-using Intelibill.Application.Features.GstReturns.Gstr1.Model;
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
+using Sankrav.Retail.Domain.Common;
 
-namespace Intelibill.Infrastructure.Services.GstReturns;
+namespace Sankrav.Retail.Infrastructure.Services.GstReturns;
 
 internal static class Gstr1ExcelSummaryRenderer
 {

@@ -1,5 +1,5 @@
 import { type ElementRef, ChangeDetectionStrategy, Component, EventEmitter, Input, Output, viewChild } from '@angular/core';
-import { IbKbdComponent } from '@intelibill/ui';
+import { IbKbdComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideSearch, LucideX } from '@lucide/angular';
 

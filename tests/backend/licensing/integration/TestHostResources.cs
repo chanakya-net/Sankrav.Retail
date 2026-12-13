@@ -1,7 +1,7 @@
-using Intelibill.Tests.Integration;
+using Sankrav.Retail.Tests.Integration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Test-host service overrides that keep a suite of thousands of short-lived API hosts cheap.

@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 public enum ExpiryMode { Ignore = 0, Warn = 1, Block = 2 }
 

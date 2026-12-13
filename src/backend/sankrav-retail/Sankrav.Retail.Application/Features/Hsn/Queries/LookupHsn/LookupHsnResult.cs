@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Hsn.Queries.LookupHsn;
+namespace Sankrav.Retail.Application.Features.Hsn.Queries.LookupHsn;
 
 /// <summary>The HSN lookup answer sent to clients: every plausible classification, most likely first.</summary>
 public sealed record LookupHsnResult(IReadOnlyList<HsnSuggestionResult> Suggestions);

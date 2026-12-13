@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Auth.DTOs;
+namespace Sankrav.Retail.Application.Features.Auth.DTOs;
 
 public sealed record AuthResult(
     string AccessToken,

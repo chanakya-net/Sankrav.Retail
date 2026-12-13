@@ -1,8 +1,8 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Payments;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Payments.Development;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments.Development;
 
 internal sealed partial class DevelopmentPaymentGateway
 {
@@ -17,9 +17,9 @@ internal sealed partial class DevelopmentPaymentGateway
         var captured = await InGatewayAsync(
                 token => db.SelectScalar(
                 () => ((
-            from p in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.DevelopmentGatewayPaymentRecord>()
+            from p in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.DevelopmentGatewayPaymentRecord>()
             .AsNoTracking()
-            from s in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.DevelopmentGatewaySessionRecord>()
+            from s in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.DevelopmentGatewaySessionRecord>()
             .AsNoTracking()
             .Where(s => (p.ProviderOrderReference == s.ProviderOrderReference))
             where ((((((((p.ProviderPaymentReference == request.ProviderPaymentReference)
@@ -83,15 +83,15 @@ internal sealed partial class DevelopmentPaymentGateway
         CancellationToken ct) =>
         InGatewayAsync(
             token => (
-        from r in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.DevelopmentGatewayRefundRecord>()
+        from r in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.DevelopmentGatewayRefundRecord>()
         .AsNoTracking()
-        from p in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.DevelopmentGatewayPaymentRecord>()
+        from p in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.DevelopmentGatewayPaymentRecord>()
         .AsNoTracking()
         .Where(p => (p.ProviderPaymentReference == r.PaymentReference))
-        from s in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.DevelopmentGatewaySessionRecord>()
+        from s in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.DevelopmentGatewaySessionRecord>()
         .AsNoTracking()
         .Where(s => (p.ProviderOrderReference == s.ProviderOrderReference))
-        from c in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.DevelopmentRefundControlRecord>()
+        from c in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.DevelopmentRefundControlRecord>()
         .AsNoTracking()
         .Where(c => (c.Receipt == r.Receipt)).DefaultIfEmpty()
         where (((((((((r.Receipt == request.Receipt)

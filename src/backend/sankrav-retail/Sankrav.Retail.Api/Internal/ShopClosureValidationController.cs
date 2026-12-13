@@ -1,14 +1,14 @@
 using System.Text.Json;
-using Intelibill.Api.Middleware.RateLimiting;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Infrastructure.Billing;
-using Intelibill.Infrastructure.Licensing;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web.Http;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Infrastructure.Billing;
+using Sankrav.Retail.Infrastructure.Licensing;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Http;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Intelibill.Api.Internal;
+namespace Sankrav.Retail.Api.Internal;
 
 /// <summary>
 /// Licensing's signed question about an account closure's shops; the validation is signed back. Licensing calls it with a

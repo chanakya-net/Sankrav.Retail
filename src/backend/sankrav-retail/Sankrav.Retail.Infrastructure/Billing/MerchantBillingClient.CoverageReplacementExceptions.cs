@@ -1,9 +1,9 @@
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Features.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Features.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 internal sealed partial class MerchantBillingClient : IMerchantCoverageReplacementExceptions
 {

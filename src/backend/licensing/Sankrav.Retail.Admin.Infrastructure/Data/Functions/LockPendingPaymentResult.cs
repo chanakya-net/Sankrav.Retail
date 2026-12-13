@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Infrastructure.Data.Functions;
+namespace Sankrav.Retail.Admin.Infrastructure.Data.Functions;
 
 internal sealed class LockPendingPaymentResult
 {

@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>
 /// A non-repeatable financial command that carries a durable operation key. Stored as its number;

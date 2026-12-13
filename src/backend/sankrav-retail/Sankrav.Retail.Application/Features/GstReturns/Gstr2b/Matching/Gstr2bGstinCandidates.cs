@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using static Intelibill.Application.Features.GstReturns.Gstr2b.Matching.Gstr2bMatchDifferences;
+using Sankrav.Retail.Domain.Entities;
+using static Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Matching.Gstr2bMatchDifferences;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Matching;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Matching;
 
 internal static class Gstr2bGstinCandidates
 {

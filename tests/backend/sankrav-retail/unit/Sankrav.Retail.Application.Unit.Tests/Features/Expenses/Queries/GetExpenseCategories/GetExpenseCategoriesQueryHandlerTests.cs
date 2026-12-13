@@ -1,10 +1,10 @@
-using Intelibill.Application.Features.Expenses.DTOs;
-using Intelibill.Application.Features.Expenses.Queries.GetExpenseCategories;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.Expenses.DTOs;
+using Sankrav.Retail.Application.Features.Expenses.Queries.GetExpenseCategories;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Expenses.Queries.GetExpenseCategories;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Expenses.Queries.GetExpenseCategories;
 
 public class GetExpenseCategoriesQueryHandlerTests
 {

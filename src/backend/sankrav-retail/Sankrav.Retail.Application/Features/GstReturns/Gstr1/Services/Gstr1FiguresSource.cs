@@ -1,11 +1,11 @@
 using ErrorOr;
-using Intelibill.Application.Common.Gst;
-using Intelibill.Application.Features.GstReturns.Gstr1.Model;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using AppErrors = Intelibill.Application.Common.Errors.Errors;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using AppErrors = Sankrav.Retail.Application.Common.Errors.Errors;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr1.Services;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
 
 /// <summary>
 /// Production <see cref="IGstReturnFiguresSource"/> for <see cref="GstReturnType.Gstr1"/> and

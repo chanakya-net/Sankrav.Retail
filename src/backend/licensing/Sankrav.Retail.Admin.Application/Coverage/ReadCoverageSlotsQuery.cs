@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>One page of <paramref name="Term"/>'s slots and their assignments.</summary>
 public sealed record ReadCoverageSlotsQuery(VerifiedBillingDelegation Proof, Guid Account, Guid Term, int Page)

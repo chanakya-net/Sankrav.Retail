@@ -1,8 +1,8 @@
-using Intelibill.Application.Features.Items.Barcodes;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Features.Items.Barcodes;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed class BarcodeLabelRepository(ApplicationDbContext context) : IBarcodeLabelRepository
 {

@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Grants;
+using Sankrav.Retail.Admin.Application.Grants;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Infrastructure.Grants;
+namespace Sankrav.Retail.Admin.Infrastructure.Grants;
 
 internal static class ComplimentaryGrantRegistration
 {

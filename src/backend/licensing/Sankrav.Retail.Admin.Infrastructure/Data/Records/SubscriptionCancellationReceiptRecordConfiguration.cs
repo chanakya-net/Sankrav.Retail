@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Intelibill.Licensing.Infrastructure.Data.Records;
+namespace Sankrav.Retail.Admin.Infrastructure.Data.Records;
 
 internal sealed class SubscriptionCancellationReceiptRecordConfiguration
     : IEntityTypeConfiguration<SubscriptionCancellationReceiptRecord>

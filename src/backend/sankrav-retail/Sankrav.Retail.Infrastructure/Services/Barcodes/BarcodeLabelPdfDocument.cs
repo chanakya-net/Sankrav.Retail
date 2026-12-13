@@ -1,5 +1,5 @@
 using System.Globalization;
-using Intelibill.Application.Features.Items.Barcodes;
+using Sankrav.Retail.Application.Features.Items.Barcodes;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -9,7 +9,7 @@ using ZXing.Common;
 using ZXing.SkiaSharp;
 using ZXing.SkiaSharp.Rendering;
 
-namespace Intelibill.Infrastructure.Services.Barcodes;
+namespace Sankrav.Retail.Infrastructure.Services.Barcodes;
 
 internal sealed class BarcodeLabelPdfDocument(BarcodeLabelPrintDataset dataset) : IDocument
 {

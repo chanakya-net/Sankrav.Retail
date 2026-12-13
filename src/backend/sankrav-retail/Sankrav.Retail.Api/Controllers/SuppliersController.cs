@@ -1,28 +1,28 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.ReadModels;
-using Intelibill.Application.Features.Suppliers.Queries.GetSupplier;
-using Intelibill.Application.Features.Suppliers.Queries.GetSupplierDirectory;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Domain.Enums;
-using Intelibill.Application.Features.Payments.DTOs;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.ReadModels;
+using Sankrav.Retail.Application.Features.Suppliers.Queries.GetSupplier;
+using Sankrav.Retail.Application.Features.Suppliers.Queries.GetSupplierDirectory;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Application.Features.Payments.DTOs;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Api.Filters.Audit;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Features.Suppliers.Commands.AddSupplier;
-using Intelibill.Application.Features.Suppliers.Commands.DeleteSupplier;
-using Intelibill.Application.Features.Suppliers.Commands.EditSupplier;
-using Intelibill.Application.Features.SupplierLedger.Commands.MakeSupplierPayment;
-using Intelibill.Application.Features.Suppliers.DTOs;
-using Intelibill.Application.Features.Suppliers.Queries.GetSuppliers;
-using Intelibill.Application.Features.SupplierLedger.DTOs;
-using Intelibill.Application.Features.SupplierLedger.Queries.GetSupplierEntries;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Api.Filters.Audit;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Features.Suppliers.Commands.AddSupplier;
+using Sankrav.Retail.Application.Features.Suppliers.Commands.DeleteSupplier;
+using Sankrav.Retail.Application.Features.Suppliers.Commands.EditSupplier;
+using Sankrav.Retail.Application.Features.SupplierLedger.Commands.MakeSupplierPayment;
+using Sankrav.Retail.Application.Features.Suppliers.DTOs;
+using Sankrav.Retail.Application.Features.Suppliers.Queries.GetSuppliers;
+using Sankrav.Retail.Application.Features.SupplierLedger.DTOs;
+using Sankrav.Retail.Application.Features.SupplierLedger.Queries.GetSupplierEntries;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/suppliers")]

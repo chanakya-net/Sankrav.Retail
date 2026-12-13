@@ -1,20 +1,20 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Expiry;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Expiry;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Inventory.Services;
-using Intelibill.Application.Features.PurchaseOrders.DTOs;
-using Intelibill.Application.Features.PurchaseOrders.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Inventory.Services;
+using Sankrav.Retail.Application.Features.PurchaseOrders.DTOs;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
 
 public sealed class ReceivePurchaseOrderCommandHandler(
     IPurchaseOrderRepository purchaseOrderRepository,

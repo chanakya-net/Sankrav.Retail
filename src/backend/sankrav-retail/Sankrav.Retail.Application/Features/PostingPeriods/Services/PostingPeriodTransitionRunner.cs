@@ -1,17 +1,17 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Interfaces;
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.PostingPeriods.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.PostingPeriods.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.PostingPeriods.Services;
+namespace Sankrav.Retail.Application.Features.PostingPeriods.Services;
 
 /// <summary>The one flow a close and a reopen share; they differ only in the transition applied.</summary>
 internal sealed class PostingPeriodTransitionRunner(

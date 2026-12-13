@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Billing;
+namespace Sankrav.Retail.Admin.Application.Billing;
 
 /// <summary>Authorises the delegated actor's live access to the named billing account.</summary>
 public sealed class ReadBillingAccountAccessQueryHandler(IBillingDelegationAccess access)

@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 public sealed partial class EntitlementProjectionStore
 {

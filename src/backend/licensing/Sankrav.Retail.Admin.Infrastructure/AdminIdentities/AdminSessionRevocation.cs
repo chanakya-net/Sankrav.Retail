@@ -1,8 +1,8 @@
-using Intelibill.Licensing.Application.Audit;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Application.Audit;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 
-namespace Intelibill.Licensing.Infrastructure.AdminIdentities;
+namespace Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
 
 internal static class AdminSessionRevocation
 {

@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>
 /// The caller revokes one of its own device sessions, <paramref name="SessionId"/>, for the submitted reason (null when

@@ -1,13 +1,13 @@
 using System.Diagnostics.Metrics;
 using Azure;
 using Azure.Data.Tables;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Data.Audit;
-using Intelibill.Infrastructure.Data.Interceptors;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Repositories;
-using Intelibill.Infrastructure.Services.Audit;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data.Audit;
+using Sankrav.Retail.Infrastructure.Data.Interceptors;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Repositories;
+using Sankrav.Retail.Infrastructure.Services.Audit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
@@ -16,7 +16,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure;
 
 public sealed partial class AuditShipperAndStorageTests
 {
@@ -77,7 +77,7 @@ public sealed partial class AuditShipperAndStorageTests
     private sealed class FakeHostEnvironment(string environmentName) : IHostEnvironment
     {
         public string EnvironmentName { get; set; } = environmentName;
-        public string ApplicationName { get; set; } = "Intelibill.Tests";
+        public string ApplicationName { get; set; } = "Sankrav.Retail.Tests";
         public string ContentRootPath { get; set; } = string.Empty;
         public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
     }

@@ -1,13 +1,13 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.PurchaseOrders.Services;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Services;
 
 public sealed class PurchaseOrderHistory(
     IUnitOfWork unitOfWork, IShopRepository shops, ILiveSessionAuthority sessions, IShopLicenceFence fence)

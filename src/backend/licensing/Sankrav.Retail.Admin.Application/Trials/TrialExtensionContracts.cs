@@ -1,10 +1,10 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Intelibill.Licensing.Application.Grants;
-using Intelibill.Licensing.Domain.Policies;
+using Sankrav.Retail.Admin.Application.Grants;
+using Sankrav.Retail.Admin.Domain.Policies;
 
-namespace Intelibill.Licensing.Application.Trials;
+namespace Sankrav.Retail.Admin.Application.Trials;
 
 public sealed record TrialExtensionDraftV1(string? EndsAt, string? Reason, string? ReviewReference);
 

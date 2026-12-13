@@ -13,7 +13,7 @@ export const sessionPath = '/api/admin/auth/session';
 export const refreshPath = '/api/admin/auth/refresh';
 export const signOutPath = '/api/admin/auth/sign-out';
 export const devicesPath = '/api/admin/sessions';
-export const sessionCookies = /^InteliBill\.Admin\.(Access|Refresh)$/;
+export const sessionCookies = /^Sankrav Retail\.Admin\.(Access|Refresh)$/;
 const bootstrap = '/api/admin/auth/bootstrap';
 
 export async function createOwner(page: Page) {

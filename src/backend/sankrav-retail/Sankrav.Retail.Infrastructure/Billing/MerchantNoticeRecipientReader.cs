@@ -1,18 +1,18 @@
-using Intelibill.Infrastructure.Data.Records;
+using Sankrav.Retail.Infrastructure.Data.Records;
 using System.Data;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Licensing;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Licensing;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 public interface INoticeRecipientAuthorityReceiver
 {
@@ -131,7 +131,7 @@ internal sealed class MerchantNoticeRecipientReader(
         Guid expectedAffiliationRequestId,
         CancellationToken ct)
     {
-        var projected = await db.Set<Intelibill.Domain.Entities.ShopLicenseState>()
+        var projected = await db.Set<Sankrav.Retail.Domain.Entities.ShopLicenseState>()
             .AsNoTracking()
             .Where(persistedRow => persistedRow.ShopId == shopId)
             .Select(

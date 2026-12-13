@@ -1,8 +1,8 @@
 using System.Diagnostics;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Interfaces;
 
-namespace Intelibill.Api.Services.Audit;
+namespace Sankrav.Retail.Api.Services.Audit;
 
 internal sealed class HttpAuditContext(
     ICurrentSessionContext sessionContext,

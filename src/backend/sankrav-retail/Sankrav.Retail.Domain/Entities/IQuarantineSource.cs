@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>
 /// A recovered source line (a sale return item or a sale cancellation line) whose held goods name exactly one

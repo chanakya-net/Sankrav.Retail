@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Golden success answers for the provider catalogue routes, which had only refusals recorded: draft listing and saving,

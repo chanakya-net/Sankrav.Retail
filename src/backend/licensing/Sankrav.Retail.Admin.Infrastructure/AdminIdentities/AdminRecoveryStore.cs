@@ -1,13 +1,13 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Data;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Audit;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.AdminIdentities.Mfa;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Audit;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities.Mfa;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.AdminIdentities;
+namespace Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
 
 /// <summary>
 /// Recovery locks identities before sessions and credentials, in the same order as sign-in and refresh.

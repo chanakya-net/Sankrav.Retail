@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Hsn.Queries.LookupHsn;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Hsn.Queries.LookupHsn;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Unit.Tests.Features.Hsn;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Hsn;
 
 public sealed class ExternalHsnSuggestionReaderTests
 {

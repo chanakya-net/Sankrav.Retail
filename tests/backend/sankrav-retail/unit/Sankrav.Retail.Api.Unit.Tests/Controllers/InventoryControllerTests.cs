@@ -1,20 +1,20 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using ErrorOr;
-using Intelibill.Api.Controllers;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Inventory.Commands.AddInventory;
-using Intelibill.Application.Features.Inventory.Commands.AddInventoryBatch;
-using Intelibill.Application.Features.Inventory.Commands.ReassignBatchSupplier;
-using Intelibill.Application.Features.Inventory.Commands.VoidAdjustment;
-using Intelibill.Application.Features.Inventory.DTOs;
-using Intelibill.Application.Features.Inventory.Queries.GetAvailableBatches;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Inventory.Commands.AddInventory;
+using Sankrav.Retail.Application.Features.Inventory.Commands.AddInventoryBatch;
+using Sankrav.Retail.Application.Features.Inventory.Commands.ReassignBatchSupplier;
+using Sankrav.Retail.Application.Features.Inventory.Commands.VoidAdjustment;
+using Sankrav.Retail.Application.Features.Inventory.DTOs;
+using Sankrav.Retail.Application.Features.Inventory.Queries.GetAvailableBatches;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using Wolverine;
 
-namespace Intelibill.Api.Unit.Tests.Controllers;
+namespace Sankrav.Retail.Api.Unit.Tests.Controllers;
 
 public class InventoryControllerTests
 {

@@ -1,6 +1,6 @@
 import { provideLocationMocks } from '@angular/common/testing';
 import { TestBed } from '@angular/core/testing';
-import { SESSION_PORT } from '@intelibill/api';
+import { SESSION_PORT } from '@sankrav.retail/api';
 import { Router } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { appConfig } from '../../app.config';

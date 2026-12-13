@@ -1,5 +1,5 @@
-using Intelibill.Application.Common.Security;
-namespace Intelibill.Application.Features.Inventory.Commands.VoidAdjustment;
+using Sankrav.Retail.Application.Common.Security;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.VoidAdjustment;
 
 public sealed record VoidAdjustmentCommand(
     Guid AdjustmentId,

@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 public sealed record SaleExpiryDecision(Guid SaleId, Guid ItemId, Guid InventoryBatchId, decimal Quantity,
     DateOnly? ExpiryDate, DateOnly? ManufacturingDate, ExpiryPolicy Policy, long CatalogVersion,

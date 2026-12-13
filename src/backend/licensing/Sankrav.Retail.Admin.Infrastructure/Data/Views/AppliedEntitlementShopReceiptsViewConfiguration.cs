@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Intelibill.Licensing.Infrastructure.Data.Views;
+namespace Sankrav.Retail.Admin.Infrastructure.Data.Views;
 
 internal sealed class AppliedEntitlementShopReceiptsViewConfiguration : IEntityTypeConfiguration<AppliedEntitlementShopReceiptsView>
 {

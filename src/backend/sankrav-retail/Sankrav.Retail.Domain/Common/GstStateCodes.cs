@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Common;
+namespace Sankrav.Retail.Domain.Common;
 
 /// <summary>
 /// The GST state and union-territory codes a domestic supply can be made in. Codes retired by

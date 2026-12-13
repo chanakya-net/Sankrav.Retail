@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Exports.Accounting;
+namespace Sankrav.Retail.Application.Features.Exports.Accounting;
 
 public sealed class AccountingVoucherValidator : IAccountingVoucherValidator
 {

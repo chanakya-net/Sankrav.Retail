@@ -5,7 +5,7 @@ using Wolverine;
 using Wolverine.Configuration;
 using Wolverine.FluentValidation;
 
-namespace Intelibill.Shared.Web.Messaging;
+namespace Sankrav.Retail.Shared.Web.Messaging;
 
 public static class WolverineHostExtensions
 {
@@ -21,7 +21,7 @@ public static class WolverineHostExtensions
     /// every non-Development environment loads it.
     /// </param>
     /// <param name="configureHost">What only this host adds: handler discovery and host middleware.</param>
-    public static IServiceCollection AddInteliBillWolverine(
+    public static IServiceCollection AddSankravRetailWolverine(
         this IServiceCollection services,
         Assembly applicationAssembly,
         Action<WolverineOptions> configureHost)

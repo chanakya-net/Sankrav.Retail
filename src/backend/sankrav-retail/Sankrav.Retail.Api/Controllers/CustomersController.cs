@@ -1,27 +1,27 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.ReadModels;
-using Intelibill.Application.Features.Customers.Queries.GetCustomer;
-using Intelibill.Application.Features.Customers.Queries.GetCustomerDirectory;
-using Intelibill.Application.Features.Tills;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.ReadModels;
+using Sankrav.Retail.Application.Features.Customers.Queries.GetCustomer;
+using Sankrav.Retail.Application.Features.Customers.Queries.GetCustomerDirectory;
+using Sankrav.Retail.Application.Features.Tills;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Api.Filters.Audit;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Features.Customers.Commands.AddCustomer;
-using Intelibill.Application.Features.Customers.Commands.EditCustomer;
-using Intelibill.Application.Features.Customers.Commands.RecordCustomerPayment;
-using Intelibill.Application.Features.Customers.DTOs;
-using Intelibill.Application.Features.Customers.Queries.GetCustomerAccount;
-using Intelibill.Application.Features.Customers.Queries.GetCustomerCredit;
-using Intelibill.Application.Features.Customers.Queries.GetCustomers;
-using Intelibill.Application.Features.Payments.DTOs;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Api.Filters.Audit;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Features.Customers.Commands.AddCustomer;
+using Sankrav.Retail.Application.Features.Customers.Commands.EditCustomer;
+using Sankrav.Retail.Application.Features.Customers.Commands.RecordCustomerPayment;
+using Sankrav.Retail.Application.Features.Customers.DTOs;
+using Sankrav.Retail.Application.Features.Customers.Queries.GetCustomerAccount;
+using Sankrav.Retail.Application.Features.Customers.Queries.GetCustomerCredit;
+using Sankrav.Retail.Application.Features.Customers.Queries.GetCustomers;
+using Sankrav.Retail.Application.Features.Payments.DTOs;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/customers")]

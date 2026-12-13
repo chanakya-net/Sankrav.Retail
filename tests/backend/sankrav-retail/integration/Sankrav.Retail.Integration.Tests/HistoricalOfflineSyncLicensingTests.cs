@@ -2,11 +2,11 @@ using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Intelibill.Domain.Enums;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed partial class HistoricalOfflineSyncLicensingTests(PostgreSqlTestFixture fixture, ITestOutputHelper output)

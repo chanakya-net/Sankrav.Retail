@@ -1,15 +1,15 @@
 using ErrorOr;
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.SupplierBills.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
-using BillErrors = Intelibill.Domain.Common.Errors.SupplierBill;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.SupplierBills.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using BillErrors = Sankrav.Retail.Domain.Common.Errors.SupplierBill;
 
-namespace Intelibill.Application.Features.SupplierBills.Queries;
+namespace Sankrav.Retail.Application.Features.SupplierBills.Queries;
 
 public sealed record PreviewSupplierBillQuery(Guid Actor, Guid Shop, SupplierBillRequest Request);
 

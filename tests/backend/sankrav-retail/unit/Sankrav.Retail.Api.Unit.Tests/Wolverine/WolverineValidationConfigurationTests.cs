@@ -5,7 +5,7 @@ using Microsoft.Extensions.Hosting;
 using Wolverine;
 using Wolverine.FluentValidation;
 
-namespace Intelibill.Api.Unit.Tests.Wolverine;
+namespace Sankrav.Retail.Api.Unit.Tests.Wolverine;
 
 public sealed class WolverineValidationConfigurationTests
 {

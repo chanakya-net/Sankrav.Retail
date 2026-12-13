@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Status;
+namespace Sankrav.Retail.Admin.Application.Status;
 
 /// <summary>
 /// The provider shop status read. Authority is <see cref="ProviderStatusAuthority"/>'s, re-read under lock in the

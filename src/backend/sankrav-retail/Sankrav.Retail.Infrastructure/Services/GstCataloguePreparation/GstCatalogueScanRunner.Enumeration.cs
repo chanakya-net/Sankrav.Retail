@@ -1,9 +1,9 @@
-using Intelibill.Application.Features.Shops.GstCataloguePreparation;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Shops.GstCataloguePreparation;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Services.GstCataloguePreparation;
+namespace Sankrav.Retail.Infrastructure.Services.GstCataloguePreparation;
 
 internal sealed partial class GstCatalogueScanRunner
 {

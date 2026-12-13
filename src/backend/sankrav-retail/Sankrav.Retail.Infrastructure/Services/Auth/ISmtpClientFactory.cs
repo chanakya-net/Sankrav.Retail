@@ -1,4 +1,4 @@
-namespace Intelibill.Infrastructure.Services.Auth;
+namespace Sankrav.Retail.Infrastructure.Services.Auth;
 
 internal interface ISmtpClientFactory
 {

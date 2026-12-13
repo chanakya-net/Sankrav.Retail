@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>Applies a delivered affiliation decision once, under the replay identity and expiry of its signed delivery.</summary>
 public sealed class ApplyShopAffiliationDecisionCommandHandler(IShopAffiliationStore store)

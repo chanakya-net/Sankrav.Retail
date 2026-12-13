@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary><paramref name="Actor"/> invites the submitted email address (absent when the body gave none).</summary>
 public sealed record InviteAdminCommand(ProviderActor Actor, string? Email)

@@ -1,11 +1,11 @@
-using Intelibill.Application.Features.Shops.GstLookup;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Repositories;
+using Sankrav.Retail.Application.Features.Shops.GstLookup;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.GstLookup;
+namespace Sankrav.Retail.Infrastructure.Services.GstLookup;
 
 internal static class ShopGstLookupRegistration
 {

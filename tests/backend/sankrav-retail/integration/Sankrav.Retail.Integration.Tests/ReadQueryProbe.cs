@@ -4,7 +4,7 @@ using System.Data;
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>Request/operation-local observations; never captures SQL parameter values.</summary>
 internal sealed class ReadQueryProbe : DbCommandInterceptor

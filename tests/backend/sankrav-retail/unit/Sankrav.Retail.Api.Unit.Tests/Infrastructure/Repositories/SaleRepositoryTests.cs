@@ -1,11 +1,11 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Repositories;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Repositories;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Repositories;
 
 public sealed class SaleRepositoryTests
 {

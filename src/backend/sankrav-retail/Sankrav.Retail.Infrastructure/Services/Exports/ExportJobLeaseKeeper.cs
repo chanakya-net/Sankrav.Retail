@@ -1,13 +1,13 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 /// <summary>The claim a worker holds: the job and the attempt number its claim recorded.</summary>
 internal sealed record ExportJobLease(Guid ShopId, Guid JobId, int Attempt);

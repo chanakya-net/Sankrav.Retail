@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Intelibill.Licensing.Infrastructure.Migrations;
+namespace Sankrav.Retail.Admin.Infrastructure.Migrations;
 
 /// <inheritdoc />
 public partial class _20261212135408_IndexBillingDelegationReplay : Migration

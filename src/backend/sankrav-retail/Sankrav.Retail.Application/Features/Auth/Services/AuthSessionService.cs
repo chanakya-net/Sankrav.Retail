@@ -1,16 +1,16 @@
 using ErrorOr;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Auth.DTOs;
-using Intelibill.Application.Features.Users.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Features.Users.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using Microsoft.Extensions.Logging;
 
-namespace Intelibill.Application.Features.Auth.Services;
+namespace Sankrav.Retail.Application.Features.Auth.Services;
 
 /// <summary>
 /// Owns the one transaction a session may be born in. Every path through here takes the account

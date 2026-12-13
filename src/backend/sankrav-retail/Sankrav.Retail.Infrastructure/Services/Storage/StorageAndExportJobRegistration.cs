@@ -1,15 +1,15 @@
-using Intelibill.Application.Common.Storage;
-using Intelibill.Application.Features.Exports.Jobs;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Repositories;
-using Intelibill.Infrastructure.Services.Exports;
+using Sankrav.Retail.Application.Common.Storage;
+using Sankrav.Retail.Application.Features.Exports.Jobs;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Repositories;
+using Sankrav.Retail.Infrastructure.Services.Exports;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Storage;
+namespace Sankrav.Retail.Infrastructure.Services.Storage;
 
 internal static class StorageAndExportJobRegistration
 {

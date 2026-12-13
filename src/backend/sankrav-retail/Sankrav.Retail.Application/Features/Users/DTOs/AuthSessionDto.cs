@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Users.DTOs;
+namespace Sankrav.Retail.Application.Features.Users.DTOs;
 
 /// <summary>
 /// One of the owner's own devices, as shown to them. The label and user agent are there so they can

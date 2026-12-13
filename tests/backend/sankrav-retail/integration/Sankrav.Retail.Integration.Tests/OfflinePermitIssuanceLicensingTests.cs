@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Licensing.Offline;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Common.Licensing.Offline;
+using Sankrav.Retail.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class OfflinePermitIssuanceLicensingTests
 {

@@ -1,4 +1,4 @@
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 // EF scaffolds composite keys and indexes as arrays local to each migration operation.
 #pragma warning disable CA1861
 
-namespace Intelibill.Infrastructure.Migrations;
+namespace Sankrav.Retail.Infrastructure.Migrations;
 
 [DbContext(typeof(ApplicationDbContext))]
 [Migration("20261207062311_SupplierReturnGstDocuments")]

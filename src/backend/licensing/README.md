@@ -1,4 +1,4 @@
-# InteliBill Licensing API
+# Sankrav Retail Licensing API
 
 Provider-side licensing and billing service: administrator identities and MFA, billing accounts, shop affiliations, plan catalogue, subscription terms, checkout/payments, and signed entitlement delivery to the merchant API. Runs against its own PostgreSQL database and shares no storage with the merchant API.
 
@@ -10,18 +10,18 @@ Provider-side licensing and billing service: administrator identities and MFA, b
 Run from the repository root:
 
 ```bash
-dotnet build src/backend/licensing/Intelibill.Licensing.slnx
-dotnet run --project src/backend/licensing/Intelibill.Licensing.Api
-dotnet test --project tests/backend/licensing/unit/Intelibill.Licensing.Domain.Unit.Tests/Intelibill.Licensing.Domain.Unit.Tests.csproj
-dotnet test --project tests/backend/licensing/unit/Intelibill.Licensing.Application.Unit.Tests/Intelibill.Licensing.Application.Unit.Tests.csproj
-dotnet test --project tests/backend/licensing/unit/Intelibill.Licensing.Api.Unit.Tests/Intelibill.Licensing.Api.Unit.Tests.csproj
+dotnet build src/backend/licensing/Sankrav.Retail.Admin.slnx
+dotnet run --project src/backend/licensing/Sankrav.Retail.Admin.Api
+dotnet test --project tests/backend/licensing/unit/Sankrav.Retail.Admin.Domain.Unit.Tests/Sankrav.Retail.Admin.Domain.Unit.Tests.csproj
+dotnet test --project tests/backend/licensing/unit/Sankrav.Retail.Admin.Application.Unit.Tests/Sankrav.Retail.Admin.Application.Unit.Tests.csproj
+dotnet test --project tests/backend/licensing/unit/Sankrav.Retail.Admin.Api.Unit.Tests/Sankrav.Retail.Admin.Api.Unit.Tests.csproj
 scripts/dev/test-integration.sh --licensing                              # Docker required (starts licensing + merchant hosts)
 .github/scripts/test-licensing-startup-without-handlers.sh                # source-only process startup check
 scripts/dev/test-integration.sh --licensing -- --filter-class '*OwnerBootstrapTests'
 ```
 
-- For a fast API unit run skipping explicit timeout probes, pass `--filter-not-trait Category=Timing` to `Intelibill.Licensing.Api.Unit.Tests` (run the full suite before finishing).
-- **Wolverine pre-generated handlers & stale `bin/` `--no-build` trap**: outside `Development` (including `Production`, `Staging`, and `Testing`), the API loads only pre-generated handlers (`TypeLoadMode.Static`) and refuses to start if any handler is missing (`Dockerfile` generates them; to publish outside Docker, run `dotnet run --project src/backend/licensing/Intelibill.Licensing.Api --no-launch-profile -c Release -- codegen write` into gitignored `Intelibill.Licensing.Api/Internal/Generated/`). `scripts/dev/test-integration.sh` pre-generates handlers for both APIs under `.cache/wolverine-codegen/` and removes the source files afterwards, whereas plain `dotnet test` compiles handlers at run time (unless `INTEGRATION_TEST_PREGENERATED_HANDLERS=1`) and runs a `Production` missing-handler process exit check. **Rebuild the test project before running `dotnet test --no-build` after the integration script** — otherwise `bin/` still holds the script's generated-handler API assembly, causing the missing-handler check to start instead of exiting.
+- For a fast API unit run skipping explicit timeout probes, pass `--filter-not-trait Category=Timing` to `Sankrav.Retail.Admin.Api.Unit.Tests` (run the full suite before finishing).
+- **Wolverine pre-generated handlers & stale `bin/` `--no-build` trap**: outside `Development` (including `Production`, `Staging`, and `Testing`), the API loads only pre-generated handlers (`TypeLoadMode.Static`) and refuses to start if any handler is missing (`Dockerfile` generates them; to publish outside Docker, run `dotnet run --project src/backend/licensing/Sankrav.Retail.Admin.Api --no-launch-profile -c Release -- codegen write` into gitignored `Sankrav.Retail.Admin.Api/Internal/Generated/`). `scripts/dev/test-integration.sh` pre-generates handlers for both APIs under `.cache/wolverine-codegen/` and removes the source files afterwards, whereas plain `dotnet test` compiles handlers at run time (unless `INTEGRATION_TEST_PREGENERATED_HANDLERS=1`) and runs a `Production` missing-handler process exit check. **Rebuild the test project before running `dotnet test --no-build` after the integration script** — otherwise `bin/` still holds the script's generated-handler API assembly, causing the missing-handler check to start instead of exiting.
 - OpenAPI (`/openapi/v1.json`) and Scalar (`/scalar/v1`) are mapped in `Development` only and omit `/internal/**` and payment webhook routes.
 
 ## Runtime configuration traps
@@ -44,8 +44,8 @@ export LicensingMigrationDatabase__Host=localhost \
   LicensingMigrationDatabase__Password=intelibill_licensing_migrator_password
 
 dotnet ef migrations add <Name> \
-  --project src/backend/licensing/Intelibill.Licensing.Infrastructure \
-  --startup-project src/backend/licensing/Intelibill.Licensing.Api \
+  --project src/backend/licensing/Sankrav.Retail.Admin.Infrastructure \
+  --startup-project src/backend/licensing/Sankrav.Retail.Admin.Api \
   --context LicensingDbContext
 ```
 
@@ -59,7 +59,7 @@ scripts/dev/start-registration-stack.sh prepare-owner "$VERIFIED_EMAIL" "$ATTEST
 
 # Deployed / standalone (with LicensingMigrationDatabase__* set):
 umask 077
-dotnet run --project src/backend/licensing/Intelibill.Licensing.Api -- \
+dotnet run --project src/backend/licensing/Sankrav.Retail.Admin.Api -- \
   bootstrap-admin prepare --verified-email "$VERIFIED_EMAIL" \
   --verification-reference "$ATTESTATION_REFERENCE" --admin-origin "$ADMIN_ORIGIN" \
   > "$PROTECTED_PROOF_FILE"

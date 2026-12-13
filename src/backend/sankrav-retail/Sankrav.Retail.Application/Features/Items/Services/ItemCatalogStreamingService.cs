@@ -1,11 +1,11 @@
 using System.Runtime.CompilerServices;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Items.DTOs;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Items.DTOs;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Items.Services;
+namespace Sankrav.Retail.Application.Features.Items.Services;
 
 public sealed class ItemCatalogStreamingService(
     IUserRepository userRepository,

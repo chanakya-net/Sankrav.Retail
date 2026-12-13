@@ -1,20 +1,20 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Features.Discounts.Commands.CreateDiscountRule;
-using Intelibill.Application.Features.Discounts.Commands.DisableDiscountRule;
-using Intelibill.Application.Features.Discounts.Commands.ReplaceDiscountRule;
-using Intelibill.Application.Features.Discounts.DTOs;
-using Intelibill.Application.Features.Discounts.Queries.GetDiscountRuleDetail;
-using Intelibill.Application.Features.Discounts.Queries.GetDiscountRules;
-using Intelibill.Application.Features.Discounts.Queries.PreviewDiscountRule;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Features.Discounts.Commands.CreateDiscountRule;
+using Sankrav.Retail.Application.Features.Discounts.Commands.DisableDiscountRule;
+using Sankrav.Retail.Application.Features.Discounts.Commands.ReplaceDiscountRule;
+using Sankrav.Retail.Application.Features.Discounts.DTOs;
+using Sankrav.Retail.Application.Features.Discounts.Queries.GetDiscountRuleDetail;
+using Sankrav.Retail.Application.Features.Discounts.Queries.GetDiscountRules;
+using Sankrav.Retail.Application.Features.Discounts.Queries.PreviewDiscountRule;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/discounts")]
@@ -43,7 +43,8 @@ public sealed class DiscountsController : AuthenticatedControllerBase
             return auth;
         }
 
-        var result = await Bus.InvokeAsync<ErrorOr<Intelibill.Application.Features.Expenses.DTOs.PaginatedList<DiscountRuleListItemDto>>>(
+        var result = await Bus
+            .InvokeAsync<ErrorOr<Sankrav.Retail.Application.Features.Expenses.DTOs.PaginatedList<DiscountRuleListItemDto>>>(
             new GetDiscountRulesQuery(UserId!.Value, ActiveShopId!.Value, status, ruleType, search, sort, page, pageSize),
             cancellationToken);
 

@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Shops.TallySettings;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Shops.TallySettings;
 
-namespace Intelibill.Application.Unit.Tests.Features.Shops.TallySettings;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Shops.TallySettings;
 
 public sealed class UpdateShopTallySettingsCommandValidatorTests
 {

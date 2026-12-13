@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.GstReturns.Gstr2b.Matching;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Matching;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Unit.Tests.Features.GstReturns.Gstr2b;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.GstReturns.Gstr2b;
 
 public sealed class Gstr2bCaseAdviceTests
 {

@@ -1,10 +1,10 @@
-using Intelibill.Licensing.Application.Changes;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Changes;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// The rules a capacity quote, reduction preview, scheduled reduction and cancellation change must meet before they are

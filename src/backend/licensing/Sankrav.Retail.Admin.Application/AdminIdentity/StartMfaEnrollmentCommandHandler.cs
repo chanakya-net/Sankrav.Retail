@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>Issues the setup secret for the enrollment credential's administrator.</summary>
 public sealed class StartMfaEnrollmentCommandHandler(IAdminMfaEnrollment enrollment)

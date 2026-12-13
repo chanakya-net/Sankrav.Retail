@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Reporting;
+namespace Sankrav.Retail.Admin.Application.Reporting;
 
 /// <summary>A merchant's page of its order history, under the verified delegation <paramref name="Proof"/>.</summary>
 public sealed record ReadMerchantOrderLookupQuery(VerifiedBillingDelegation Proof, MerchantOrderLookupV1 Input)

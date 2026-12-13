@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Inventory.Commands.AddInventoryBatch;
+using Sankrav.Retail.Application.Features.Inventory.Commands.AddInventoryBatch;
 
-namespace Intelibill.Application.Features.Inventory.Services;
+namespace Sankrav.Retail.Application.Features.Inventory.Services;
 
 public static class InboundInventoryLineInputMapper
 {

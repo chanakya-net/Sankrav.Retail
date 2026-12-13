@@ -1,6 +1,6 @@
 import { InjectionToken, type Signal } from '@angular/core';
-import type { ExportJobDto } from '@intelibill/api';
-import type { IbTagTone } from '@intelibill/ui';
+import type { ExportJobDto } from '@sankrav.retail/api';
+import type { IbTagTone } from '@sankrav.retail/ui';
 
 export type NotificationCategory = 'export' | 'system' | 'stock' | 'gst' | 'licence';
 

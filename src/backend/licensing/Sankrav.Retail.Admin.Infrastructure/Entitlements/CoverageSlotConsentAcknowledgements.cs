@@ -1,13 +1,13 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Restrictions;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Restrictions;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Infrastructure.Entitlements;
+namespace Sankrav.Retail.Admin.Infrastructure.Entitlements;
 
 internal sealed class CoverageSlotConsentAcknowledgements(LicensingDbContext db, CoverageSlotAssignmentStore slots,
     EntitlementPublisher publisher, [FromKeyedServices(CheckoutOrdersV1.Policy)] TimeProvider clock)
@@ -120,13 +120,13 @@ internal sealed class CoverageSlotConsentAcknowledgements(LicensingDbContext db,
 
         await db.SetLocalConfigAsync(LicensingSessionSetting.BillingActorId, row.RequesterId.ToString("D"), ct);
         var authorized = await (
-            from persistedRow157 in db.Set<Intelibill.Licensing.Domain.Entities.BillingAccountMember>()
+            from persistedRow157 in db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccountMember>()
             .AsNoTracking()
             where ((((persistedRow157.AccountId == c.AccountId)
                 && (persistedRow157.MerchantUserId == row.RequesterId))
-                && (persistedRow157.Status == (Intelibill.Licensing.Domain.Entities.BillingAccountMemberStatus)(1)))
-                && (persistedRow157.Role == (Intelibill.Licensing.Domain.Entities.BillingAccountRole)(1)
-                || persistedRow157.Role == (Intelibill.Licensing.Domain.Entities.BillingAccountRole)(2)))
+                && (persistedRow157.Status == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountMemberStatus)(1)))
+                && (persistedRow157.Role == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountRole)(1)
+                || persistedRow157.Role == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountRole)(2)))
             select (int)persistedRow157.Revision)
             .ForShare()
             .ToListAsync(ct);

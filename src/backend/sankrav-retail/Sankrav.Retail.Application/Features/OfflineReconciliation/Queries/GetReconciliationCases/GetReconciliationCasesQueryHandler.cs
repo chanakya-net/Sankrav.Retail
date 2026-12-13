@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.OfflineReconciliation.DTOs;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.DTOs;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.OfflineReconciliation.Queries.GetReconciliationCases;
+namespace Sankrav.Retail.Application.Features.OfflineReconciliation.Queries.GetReconciliationCases;
 
 /// <summary>
 /// The review queue: one page of cases, newest first. Owners and managers see every case in the

@@ -1,10 +1,10 @@
-using LicenceErrors = Intelibill.Application.Common.Errors.Errors.Licence;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Policies;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Application.Common.Licensing.LicenceOutcome;
+using LicenceErrors = Sankrav.Retail.Application.Common.Errors.Errors.Licence;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Application.Common.Licensing.LicenceOutcome;
 
-namespace Intelibill.Application.Common.Licensing;
+namespace Sankrav.Retail.Application.Common.Licensing;
 
 public sealed class LicenceActionPolicy : ILicenceActionPolicy
 {

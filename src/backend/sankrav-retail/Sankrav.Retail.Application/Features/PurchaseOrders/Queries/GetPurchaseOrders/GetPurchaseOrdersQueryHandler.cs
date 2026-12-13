@@ -1,14 +1,14 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.PurchaseOrders.DTOs;
-using Intelibill.Application.Features.PurchaseOrders.Services;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.PurchaseOrders.DTOs;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Services;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.PurchaseOrders.Queries.GetPurchaseOrders;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Queries.GetPurchaseOrders;
 
 public sealed record GetPurchaseOrdersQuery(
     Guid ActorUserId,

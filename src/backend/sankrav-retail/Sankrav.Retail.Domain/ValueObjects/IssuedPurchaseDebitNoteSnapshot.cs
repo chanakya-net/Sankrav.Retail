@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 /// <summary>A merchant's commercial evidence for a shipment returned to a supplier.</summary>
 public sealed record IssuedPurchaseDebitNoteSnapshot(

@@ -3,14 +3,14 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text.Json;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.FinancialOperations.Queries.GetFinancialOperation;
-using Intelibill.Application.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
-using Intelibill.Application.Features.PurchaseOrders.Queries.GetPurchaseOrders;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.FinancialOperations.Queries.GetFinancialOperation;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Queries.GetPurchaseOrders;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class PurchaseOrderGateLicensingTests
 {

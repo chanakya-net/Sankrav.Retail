@@ -1,8 +1,8 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Items.Barcodes;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Items.Barcodes;
 
-namespace Intelibill.Application.Features.Items.Barcodes.PrintBarcodeLabels;
+namespace Sankrav.Retail.Application.Features.Items.Barcodes.PrintBarcodeLabels;
 
 internal sealed class PrintBarcodeLabelsCommandValidator : AbstractValidator<PrintBarcodeLabelsCommand>
 {

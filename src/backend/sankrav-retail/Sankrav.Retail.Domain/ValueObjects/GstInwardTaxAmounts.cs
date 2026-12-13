@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 public readonly record struct GstInwardTaxAmounts(decimal Igst, decimal Cgst, decimal SgstUtgst, decimal Cess)
 {

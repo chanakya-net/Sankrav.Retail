@@ -1,6 +1,6 @@
 # Admin Web Architecture
 
-Scope: `src/frontend/licensing/` (Angular project `ADMIN`, "InteliBill Provider Console"). Commands and runtime env vars: [README](../README.md). Peers: [shared web packages](../../shared/architecture_doc/architecture.md) and [licensing backend](../../../backend/licensing/architecture_doc/architecture.md).
+Scope: `src/frontend/licensing/` (Angular project `ADMIN`, "Sankrav Retail Admin"). Commands and runtime env vars: [README](../README.md). Peers: [shared web packages](../../shared/architecture_doc/architecture.md) and [licensing backend](../../../backend/licensing/architecture_doc/architecture.md).
 
 ## Session, cross-tab, and state invariants
 

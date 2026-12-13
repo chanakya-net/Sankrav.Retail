@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Sales.Queries.GetProfitLossReport;
+namespace Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport;
 
 public sealed record GetProfitLossReportQuery(
     Guid UserId,

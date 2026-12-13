@@ -1,10 +1,10 @@
 using ErrorOr;
-using Intelibill.Application.Features.Inventory.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.Inventory.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Expiry;
+namespace Sankrav.Retail.Application.Features.Expiry;
 
 /// <summary>
 /// Posts the stock side of disposing quarantined stock: the physical reduction, its damage movement and its loss adjustment.

@@ -1,8 +1,8 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Domain.Interfaces.Repositories;
+namespace Sankrav.Retail.Domain.Interfaces.Repositories;
 
 /// <summary>One bucket of carried-forward outward ledger rows for overview counts.</summary>
 public sealed record CarriedForwardBucket(int ReturnPeriod, bool BuyerIsRegistered, int RowCount);

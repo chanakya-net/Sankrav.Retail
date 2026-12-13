@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { SESSION_PORT, type SessionState } from '@intelibill/api';
+import { SESSION_PORT, type SessionState } from '@sankrav.retail/api';
 import { type Observable, Subject, of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type AccountDevicePermits, type DevicePermit, DevicePermitApi, remaining } from './device-permit-api.service';

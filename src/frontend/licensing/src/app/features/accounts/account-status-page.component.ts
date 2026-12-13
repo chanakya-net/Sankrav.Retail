@@ -4,8 +4,8 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { SESSION_PORT } from '@intelibill/api';
-import { IbButtonDirective, IbShortcutRegistryService } from '@intelibill/ui';
+import { SESSION_PORT } from '@sankrav.retail/api';
+import { IbButtonDirective, IbShortcutRegistryService } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideArrowRight, LucideRefreshCw } from '@lucide/angular';
 import { injectAdminLanguage, injectAdminTranslations } from '../../core/i18n/admin-languages';

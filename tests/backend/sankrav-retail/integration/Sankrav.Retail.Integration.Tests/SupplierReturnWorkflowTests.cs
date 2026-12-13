@@ -1,18 +1,18 @@
-using Intelibill.Tests.Fixtures;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Tests.Fixtures;
+using Sankrav.Retail.Domain.Entities;
 using Npgsql;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Linq;
-using Intelibill.Domain.Enums;
-using Intelibill.Api.Controllers;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 [Collection("Integration Tests")]
@@ -23,9 +23,10 @@ public sealed partial class SupplierReturnWorkflowTests : IAsyncLifetime, IDispo
     private readonly ApiWebApplicationFactory _factory;
     public SupplierReturnWorkflowTests(PostgreSqlTestFixture fixture)
     {
-        _factory = new(fixture, services => services.AddSingleton<Intelibill.Application.Common.Interfaces.IShopUpdatesNotifier>(_updates));
+        _factory = new(fixture,
+            services => services.AddSingleton<Sankrav.Retail.Application.Common.Interfaces.IShopUpdatesNotifier>(_updates));
     }
-    private sealed class CapturingStockUpdates : Intelibill.Application.Common.Interfaces.IShopUpdatesNotifier
+    private sealed class CapturingStockUpdates : Sankrav.Retail.Application.Common.Interfaces.IShopUpdatesNotifier
     {
         public System.Threading.Channels.Channel<(Guid ShopId, IReadOnlyCollection<Guid> Items)> Queue { get; } = System.Threading.Channels
             .Channel.CreateUnbounded<(Guid, IReadOnlyCollection<Guid>)>();

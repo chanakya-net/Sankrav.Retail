@@ -1,4 +1,4 @@
-namespace Intelibill.Shared.Contracts.V1;
+namespace Sankrav.Retail.Shared.Contracts.V1;
 
 /// <summary>
 /// Licensing tells a connected merchant replica that billing data changed for these scopes, or for

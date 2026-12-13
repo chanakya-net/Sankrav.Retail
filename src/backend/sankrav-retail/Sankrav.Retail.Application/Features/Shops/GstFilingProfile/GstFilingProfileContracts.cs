@@ -1,9 +1,9 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Policies;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Policies;
 
-namespace Intelibill.Application.Features.Shops.GstFilingProfile;
+namespace Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
 
 public sealed record GstFilingProfileDto(
     Guid ShopId,

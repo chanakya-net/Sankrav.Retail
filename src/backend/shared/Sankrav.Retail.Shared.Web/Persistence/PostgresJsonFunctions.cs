@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Shared.Web.Persistence;
+namespace Sankrav.Retail.Shared.Web.Persistence;
 
 /// <summary>Native JSONB extraction for existing string-backed JSON columns, including SQL-null propagation.</summary>
 public static class PostgresJsonFunctions

@@ -1,7 +1,7 @@
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Domain.Unit.Tests.Entities;
+namespace Sankrav.Retail.Domain.Unit.Tests.Entities;
 
 public sealed class ShopTallySettingsTests
 {

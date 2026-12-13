@@ -2,12 +2,12 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class ShopTallySettingsIntegrationTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
@@ -169,13 +169,13 @@ public sealed class ShopTallySettingsIntegrationTests(PostgreSqlTestFixture fixt
 
         using var put = await client.PutAsJsonAsync(
             $"/api/shops/{shopId}/tally-settings",
-            new { companyName = "Intelibill QA", expectedVersion = 0 });
+            new { companyName = "Sankrav Retail QA", expectedVersion = 0 });
         Assert.Equal(HttpStatusCode.OK, put.StatusCode);
 
         using var configuredResponse = await client.GetAsync(exportUrl);
         Assert.Equal(HttpStatusCode.OK, configuredResponse.StatusCode);
         var configuredPackage = TallyImportXml.ReadPackage(await configuredResponse.Content.ReadAsByteArrayAsync());
-        Assert.Equal("Intelibill QA", configuredPackage.Masters.Descendants("SVCURRENTCOMPANY").Single().Value);
-        Assert.Equal("Intelibill QA", configuredPackage.Vouchers.Descendants("SVCURRENTCOMPANY").Single().Value);
+        Assert.Equal("Sankrav Retail QA", configuredPackage.Masters.Descendants("SVCURRENTCOMPANY").Single().Value);
+        Assert.Equal("Sankrav Retail QA", configuredPackage.Vouchers.Descendants("SVCURRENTCOMPANY").Single().Value);
     }
 }

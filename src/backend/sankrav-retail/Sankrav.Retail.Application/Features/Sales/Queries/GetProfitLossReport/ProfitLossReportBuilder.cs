@@ -1,12 +1,12 @@
 using System.Globalization;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Application.Features.Sales.Services.Pricing;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Services.Pricing;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Sales.Queries.GetProfitLossReport;
+namespace Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport;
 
 public sealed class ProfitLossReportBuilder(
     ISaleRepository saleRepository,

@@ -1,10 +1,10 @@
-using Intelibill.Application.Features.Tills;
+using Sankrav.Retail.Application.Features.Tills;
 using FluentValidation;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.DTOs;
+namespace Sankrav.Retail.Application.Features.Sales.DTOs;
 
 public sealed record CancelSaleRequest(
     string OperationKey,

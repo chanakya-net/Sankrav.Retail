@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Domain.Policies;
+namespace Sankrav.Retail.Admin.Domain.Policies;
 
 /// <summary>Where the evaluated instant sits relative to the source term.</summary>
 public enum CapacityChangeTiming { Current, Grace, AfterGrace, Trial, NotStarted }

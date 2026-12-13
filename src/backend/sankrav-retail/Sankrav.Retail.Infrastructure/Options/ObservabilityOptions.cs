@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Intelibill.Infrastructure.Options;
+namespace Sankrav.Retail.Infrastructure.Options;
 
 public sealed class ObservabilityOptions
 {
@@ -45,7 +45,7 @@ public sealed class NewRelicOptions
     public string ApiKey { get; init; } = string.Empty;
 
     [Required]
-    public string ServiceName { get; init; } = "InteliBill";
+    public string ServiceName { get; init; } = "Sankrav Retail";
 
     [Required]
     public string ServiceVersion { get; init; } = string.Empty;

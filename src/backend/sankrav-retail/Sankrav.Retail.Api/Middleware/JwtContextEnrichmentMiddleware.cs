@@ -3,7 +3,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Serilog.Context;
 
-namespace Intelibill.Api.Middleware;
+namespace Sankrav.Retail.Api.Middleware;
 
 public sealed class JwtContextEnrichmentMiddleware(RequestDelegate next)
 {

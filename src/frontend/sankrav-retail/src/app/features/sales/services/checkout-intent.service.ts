@@ -1,4 +1,4 @@
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { type Observable, Subject, catchError, from, map, of, switchMap } from 'rxjs';

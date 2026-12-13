@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { AuditEventDto } from '@intelibill/api';
+import type { AuditEventDto } from '@sankrav.retail/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { afterEach, describe, expect, it } from 'vitest';
 

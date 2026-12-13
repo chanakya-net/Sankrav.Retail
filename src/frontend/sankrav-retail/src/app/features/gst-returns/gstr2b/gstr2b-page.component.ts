@@ -4,8 +4,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import type { SupplierBillListItem } from '@intelibill/api';
-import { IbButtonDirective, IbPageHeaderComponent, IbSegmentedControlComponent } from '@intelibill/ui';
+import type { SupplierBillListItem } from '@sankrav.retail/api';
+import { IbButtonDirective, IbPageHeaderComponent, IbSegmentedControlComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom, takeUntil } from 'rxjs';
 

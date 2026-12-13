@@ -2,7 +2,7 @@ import { type OnInit, ChangeDetectionStrategy, Component, DestroyRef, inject, si
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IbButtonDirective, IbThemeToggleComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbThemeToggleComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideEye, LucideEyeOff, LucideGlobe } from '@lucide/angular';
 import { Store } from '@ngrx/store';

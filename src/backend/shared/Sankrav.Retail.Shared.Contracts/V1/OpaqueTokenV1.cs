@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Intelibill.Shared.Contracts.V1;
+namespace Sankrav.Retail.Shared.Contracts.V1;
 
 /// <summary>An opaque credential and its stored digest. The issuing application owns its lifetime and authority.</summary>
 public sealed record OpaqueTokenV1(

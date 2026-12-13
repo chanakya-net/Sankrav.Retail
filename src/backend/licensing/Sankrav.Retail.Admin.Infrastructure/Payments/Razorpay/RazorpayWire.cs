@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Application.Payments;
 
-namespace Intelibill.Licensing.Infrastructure.Payments.Razorpay;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments.Razorpay;
 
 /// <summary>The provider's order entity, reduced to the fields licensing relies on.</summary>
 internal sealed record WireOrder(string Id, long Amount, string Currency, string? Receipt, string? Status,

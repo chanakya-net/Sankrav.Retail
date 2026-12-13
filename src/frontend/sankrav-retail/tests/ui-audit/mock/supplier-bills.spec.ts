@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import type { SupplierBillDetail, SupplierBillPreviewRequest, SupplierBillRecordRequest, UnbilledReceiptLot } from '@intelibill/api';
+import type { SupplierBillDetail, SupplierBillPreviewRequest, SupplierBillRecordRequest, UnbilledReceiptLot } from '@sankrav.retail/api';
 
 import { mockExternalRequests } from '../support/audit-page';
 

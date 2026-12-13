@@ -1,8 +1,8 @@
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Intelibill.Licensing.Infrastructure.Data.Configurations;
+namespace Sankrav.Retail.Admin.Infrastructure.Data.Configurations;
 
 /// <summary>Every fact is nullable (missing); the database refuses negative, unlimited or out-of-range values.</summary>
 internal sealed class PlanVersionConfiguration : IEntityTypeConfiguration<PlanVersion>

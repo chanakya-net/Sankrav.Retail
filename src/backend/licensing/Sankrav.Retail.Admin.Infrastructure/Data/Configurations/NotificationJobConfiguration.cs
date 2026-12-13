@@ -1,8 +1,8 @@
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Intelibill.Licensing.Infrastructure.Data.Configurations;
+namespace Sankrav.Retail.Admin.Infrastructure.Data.Configurations;
 
 internal sealed class NotificationJobConfiguration : IEntityTypeConfiguration<NotificationJob>
 {

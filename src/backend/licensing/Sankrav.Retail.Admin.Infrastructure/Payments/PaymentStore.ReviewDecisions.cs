@@ -1,15 +1,15 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 internal sealed partial class PaymentStore
 {
@@ -59,7 +59,7 @@ internal sealed partial class PaymentStore
         var (acceptedSourceHash, recoveryPolicy) = recovery;
         var protectedPayload = ReviewProtector(account, decision.CaseId, decision.OperationKey).Protect(Canonical(command));
         {
-            var statementRow = new Intelibill.Licensing.Infrastructure.Data.Records.PaymentReviewDecisionRecord
+            var statementRow = new Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentReviewDecisionRecord
             {
 
                 AccountId = account,
@@ -93,7 +93,7 @@ internal sealed partial class PaymentStore
         bool byOperation,
         CancellationToken ct) =>
         (
-        from persistedRow69 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentReviewDecisionRecord>()
+        from persistedRow69 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentReviewDecisionRecord>()
         .AsNoTracking()
         where ((persistedRow69.AccountId == account)
             && (byOperation ? (persistedRow69.OperationKey == key) : (persistedRow69.CaseId == key)))

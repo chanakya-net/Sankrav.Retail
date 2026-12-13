@@ -1,12 +1,12 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Auth;
+namespace Sankrav.Retail.Infrastructure.Services.Auth;
 
 /// <summary>
 /// Retires abandoned invitation placeholder accounts after their retention window expires.

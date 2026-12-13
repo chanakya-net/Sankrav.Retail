@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using Intelibill.Infrastructure.Data.Functions;
+using Sankrav.Retail.Infrastructure.Data.Functions;
 
-namespace Intelibill.Infrastructure.Data;
+namespace Sankrav.Retail.Infrastructure.Data;
 
 public partial class ApplicationDbContext
 {

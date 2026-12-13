@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Status;
+namespace Sankrav.Retail.Admin.Application.Status;
 
 /// <summary>A provider's read of one account's closures.</summary>
 public sealed record ReadAccountClosuresQuery(AdminSessionCaller Caller, Guid Account)

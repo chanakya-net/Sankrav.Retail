@@ -1,9 +1,9 @@
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Documents;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Application.Refunds;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Documents;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Application.Refunds;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Messaging;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Messaging;
 
 /// <summary>
 /// Provider payment messages carry the caller's session and request bodies that hold payment references, evidence,

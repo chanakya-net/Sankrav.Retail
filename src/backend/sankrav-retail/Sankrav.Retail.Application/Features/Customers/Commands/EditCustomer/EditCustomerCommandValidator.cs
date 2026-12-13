@@ -1,10 +1,10 @@
 using FluentValidation;
-using Intelibill.Application.Common.Gst;
-using Intelibill.Domain.ValueObjects;
-using DomainErrors = Intelibill.Domain.Common.Errors;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Domain.ValueObjects;
+using DomainErrors = Sankrav.Retail.Domain.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Customers.Commands.EditCustomer;
+namespace Sankrav.Retail.Application.Features.Customers.Commands.EditCustomer;
 
 public sealed class EditCustomerCommandValidator : AbstractValidator<EditCustomerCommand>
 {
@@ -49,14 +49,14 @@ public sealed class EditCustomerCommandValidator : AbstractValidator<EditCustome
             .WithMessage(DomainErrors.CustomerCredit.PolicyModeInvalid.Description);
 
         RuleFor(x => x.CreditTermsDays)
-            .InclusiveBetween(0, Intelibill.Domain.Entities.Customer.MaxCreditTermsDays)
+            .InclusiveBetween(0, Sankrav.Retail.Domain.Entities.Customer.MaxCreditTermsDays)
             .When(x => x.CreditTermsDays is not null)
             .WithErrorCode(DomainErrors.CustomerCredit.TermsDaysInvalid.Code)
             .WithMessage(DomainErrors.CustomerCredit.TermsDaysInvalid.Description);
 
         RuleFor(x => x.CreditLimit)
             .GreaterThan(0m)
-            .When(x => x.CreditPolicyMode == Intelibill.Domain.Enums.CreditPolicyMode.Enforced)
+            .When(x => x.CreditPolicyMode == Sankrav.Retail.Domain.Enums.CreditPolicyMode.Enforced)
             .WithErrorCode(DomainErrors.CustomerCredit.EnforcedPolicyRequiresLimit.Code)
             .WithMessage(DomainErrors.CustomerCredit.EnforcedPolicyRequiresLimit.Description);
 

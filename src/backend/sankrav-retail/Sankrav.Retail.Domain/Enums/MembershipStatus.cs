@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>
 /// Lifecycle of one shop membership. Suspension and removal are shop-scoped: they end access to

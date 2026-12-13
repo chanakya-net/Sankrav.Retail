@@ -1,11 +1,11 @@
 using System.Security.Cryptography;
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Documents;
+namespace Sankrav.Retail.Admin.Application.Documents;
 
 /// <summary>Reads the bytes of an invoice version of an order its actor may access, refusing bytes that fail their digest.</summary>
 public sealed class ReadCustomerBillingDocumentContentQueryHandler(IBillingDelegationAccess access,

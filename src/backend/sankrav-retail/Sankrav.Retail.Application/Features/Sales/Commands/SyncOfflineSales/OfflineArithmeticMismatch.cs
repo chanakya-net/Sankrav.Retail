@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
 public sealed record OfflineArithmeticMismatch(string Path, decimal? Supplied, decimal? Expected, string Code);
 

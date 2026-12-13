@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Trials;
+namespace Sankrav.Retail.Admin.Application.Trials;
 
 /// <summary>
 /// The clock shop trials evaluate against: the keyed trial delivery clock, which only a test host replaces. A

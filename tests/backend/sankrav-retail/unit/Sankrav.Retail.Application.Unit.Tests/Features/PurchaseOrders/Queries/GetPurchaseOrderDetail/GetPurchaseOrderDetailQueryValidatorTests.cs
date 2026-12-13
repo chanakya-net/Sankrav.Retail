@@ -1,7 +1,7 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
 
-namespace Intelibill.Application.Unit.Tests.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
 
 public class GetPurchaseOrderDetailQueryValidatorTests
 {

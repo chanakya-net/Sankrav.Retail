@@ -1,4 +1,4 @@
-import type { IbTagTone } from '@intelibill/ui';
+import type { IbTagTone } from '@sankrav.retail/ui';
 
 import { KNOWN_AUDIT_ACTIONS, KNOWN_AUDIT_ENTITY_TYPES } from './audit.models';
 

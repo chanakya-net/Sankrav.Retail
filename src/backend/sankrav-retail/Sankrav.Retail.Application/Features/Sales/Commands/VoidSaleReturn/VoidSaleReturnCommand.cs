@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Tills;
-using Intelibill.Domain.ValueObjects;
-namespace Intelibill.Application.Features.Sales.Commands.VoidSaleReturn;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.ValueObjects;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.VoidSaleReturn;
 
 public sealed record VoidSaleReturnCommand(
     Guid ActorUserId,

@@ -1,9 +1,9 @@
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Application.Features.Sales.Services.Pricing;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Sales.Services.Pricing;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Commands.RecordSale;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
 
 /// <summary>Pure mappings from validated sale lines to the pricing request and the domain line inputs.</summary>
 internal static class RecordSaleLineMapping

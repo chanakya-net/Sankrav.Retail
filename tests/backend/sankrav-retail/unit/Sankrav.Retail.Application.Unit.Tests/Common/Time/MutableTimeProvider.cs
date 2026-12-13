@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Intelibill.Application.Unit.Tests.Common.Time;
+namespace Sankrav.Retail.Application.Unit.Tests.Common.Time;
 
 /// <summary>A <see cref="TimeProvider"/> whose instant a test sets; defaults to the real time.</summary>
 internal sealed class MutableTimeProvider(DateTimeOffset? now = null) : TimeProvider

@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Audit;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Application.Audit;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>
 /// A live Platform Owner changes an administrator's capabilities, or disables them, under the owner fence and the

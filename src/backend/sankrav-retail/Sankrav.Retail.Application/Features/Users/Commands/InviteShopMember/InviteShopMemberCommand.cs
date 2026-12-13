@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Users.Commands.InviteShopMember;
+namespace Sankrav.Retail.Application.Features.Users.Commands.InviteShopMember;
 
 /// <summary>
 /// Offers a shop-scoped role to one email address. Re-issuing for the same address supersedes the

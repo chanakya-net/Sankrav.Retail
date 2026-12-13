@@ -1,12 +1,12 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.Auth.Commands.Login;
-using Intelibill.Application.Features.Auth.Commands.RefreshToken;
-using Intelibill.Application.Features.Auth.Commands.RequestPasswordReset;
-using Intelibill.Application.Features.Auth.Commands.ResetPassword;
-using Intelibill.Application.Features.Auth.Commands.RevokeToken;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Auth.Commands.Login;
+using Sankrav.Retail.Application.Features.Auth.Commands.RefreshToken;
+using Sankrav.Retail.Application.Features.Auth.Commands.RequestPasswordReset;
+using Sankrav.Retail.Application.Features.Auth.Commands.ResetPassword;
+using Sankrav.Retail.Application.Features.Auth.Commands.RevokeToken;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Unit.Tests.Features.Auth.Validators;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Auth.Validators;
 
 public class LoginCommandValidatorTests
 {

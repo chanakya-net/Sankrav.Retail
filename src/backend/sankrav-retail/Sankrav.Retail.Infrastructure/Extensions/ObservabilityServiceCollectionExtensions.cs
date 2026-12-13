@@ -1,8 +1,8 @@
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Infrastructure.Extensions;
+namespace Sankrav.Retail.Infrastructure.Extensions;
 
 public static class ObservabilityServiceCollectionExtensions
 {

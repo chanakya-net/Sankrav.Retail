@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Bootstrap;
+namespace Sankrav.Retail.Admin.Application.Bootstrap;
 
 /// <summary>
 /// The credential secrets as a dispatched handler takes them. The secrets service is a singleton, which Wolverine would

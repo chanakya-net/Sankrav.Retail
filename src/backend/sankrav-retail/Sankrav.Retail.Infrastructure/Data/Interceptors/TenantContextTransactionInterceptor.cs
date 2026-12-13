@@ -1,8 +1,8 @@
 using System.Data.Common;
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Interfaces;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace Intelibill.Infrastructure.Data.Interceptors;
+namespace Sankrav.Retail.Infrastructure.Data.Interceptors;
 
 /// <summary>
 /// Applies the tenant context once, when a transaction starts, for every statement inside it. Statements in the

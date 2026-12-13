@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Api.Mvc;
+namespace Sankrav.Retail.Admin.Api.Mvc;
 
 internal static class LicensingControllers
 {

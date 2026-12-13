@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Common.Storage;
+namespace Sankrav.Retail.Application.Common.Storage;
 
 public interface ITenantFileStore
 {

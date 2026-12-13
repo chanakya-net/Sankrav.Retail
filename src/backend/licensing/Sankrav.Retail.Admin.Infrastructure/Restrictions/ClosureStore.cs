@@ -1,13 +1,13 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Licensing.Application.Restrictions;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Entitlements;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Application.Restrictions;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Entitlements;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Restrictions;
+namespace Sankrav.Retail.Admin.Infrastructure.Restrictions;
 
 internal sealed partial class ClosureStore(LicensingDbContext db, EntitlementPublisher publisher) : IClosureStore
 {
@@ -15,16 +15,16 @@ internal sealed partial class ClosureStore(LicensingDbContext db, EntitlementPub
 
     public Task<ClosureTargetV1[]> TargetsAsync(Guid account, Guid? shop, CancellationToken ct) =>
         (
-        from a in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+        from a in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
         .AsNoTracking()
-        from h in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.EntitlementShopHeadRecord>()
+        from h in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.EntitlementShopHeadRecord>()
         .AsNoTracking()
         .Where(
             h => ((a.AccountId != null
             && h.AccountId == a.AccountId)
             && (a.ShopId != null
             && h.ShopId == a.ShopId))).DefaultIfEmpty()
-        from s in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.EntitlementSnapshotRecord>()
+        from s in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.EntitlementSnapshotRecord>()
         .AsNoTracking()
         .Where(
             s => ((((a.ShopId != null
@@ -44,7 +44,7 @@ internal sealed partial class ClosureStore(LicensingDbContext db, EntitlementPub
             (Guid)a.ShopId!,
             (Guid)a.RequestId!,
             (long)(s.ClosureRevision ?? (((
-            from t in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.ActiveOperationalClosureTargetsView>()
+            from t in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.ActiveOperationalClosureTargetsView>()
         .AsNoTracking()
             where (((t.AccountId != null
             && a.AccountId != null
@@ -84,9 +84,9 @@ internal sealed partial class ClosureStore(LicensingDbContext db, EntitlementPub
     {
         // Each target keeps the cycle its own publication signed. A publication without one is the first closure.
         var targets = await (
-            from t in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.OperationalClosureTargetRecord>()
+            from t in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.OperationalClosureTargetRecord>()
             .AsNoTracking()
-            from s in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.EntitlementSnapshotRecord>()
+            from s in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.EntitlementSnapshotRecord>()
             .AsNoTracking()
             .Where(s => (s.EventId == t.EventId)).DefaultIfEmpty()
             where (t.ClosureId == saved.Id)

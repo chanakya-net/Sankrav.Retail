@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>A platform owner's reviewed reset of another administrator's MFA, with the submitted evidence.</summary>
 public sealed record ReviewRecoveryResetCommand(AdminSessionCaller Caller, AdminRecoveryReview Review)

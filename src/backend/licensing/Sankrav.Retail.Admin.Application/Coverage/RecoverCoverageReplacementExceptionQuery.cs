@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>The early replacement exception the caller requested under <paramref name="Key"/>.</summary>
 public sealed record RecoverCoverageReplacementExceptionQuery(VerifiedBillingDelegation Proof, Guid Account, Guid Term, Guid Key)

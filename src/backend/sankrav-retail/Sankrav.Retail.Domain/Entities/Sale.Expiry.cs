@@ -1,5 +1,5 @@
-using Intelibill.Domain.ValueObjects;
-namespace Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.Entities;
 
 public sealed partial class Sale
 {

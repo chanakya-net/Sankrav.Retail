@@ -5,7 +5,7 @@ import {
   IbPaginationComponent,
   IbTagComponent,
   type IbTagTone,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucidePencil, LucidePlus, LucideUsers } from '@lucide/angular';
 

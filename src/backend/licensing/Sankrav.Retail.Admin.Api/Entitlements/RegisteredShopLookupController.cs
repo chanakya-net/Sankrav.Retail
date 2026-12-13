@@ -1,11 +1,11 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.AdminIdentities;
-using Intelibill.Licensing.Application.Registrations;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Registrations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Entitlements;
+namespace Sankrav.Retail.Admin.Api.Entitlements;
 
 /// <summary>
 /// The provider's registered shop search, through a real provider session holding the registration read capability: origin

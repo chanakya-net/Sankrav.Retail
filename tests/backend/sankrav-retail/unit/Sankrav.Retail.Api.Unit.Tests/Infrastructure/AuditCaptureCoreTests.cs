@@ -1,16 +1,16 @@
 using System.Security.Claims;
 using System.Text.Json;
-using Intelibill.Api.Services.Audit;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Events;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Data.Audit;
-using Intelibill.Infrastructure.Data.Interceptors;
-using Intelibill.Infrastructure.Services.Audit;
+using Sankrav.Retail.Api.Services.Audit;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Events;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data.Audit;
+using Sankrav.Retail.Infrastructure.Data.Interceptors;
+using Sankrav.Retail.Infrastructure.Services.Audit;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -19,7 +19,7 @@ using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Wolverine;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed class AuditCaptureCoreTests

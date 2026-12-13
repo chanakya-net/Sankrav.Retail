@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Exports.Accounting;
+namespace Sankrav.Retail.Application.Features.Exports.Accounting;
 
 /// <summary>A physical quantity and its recorded value. A ledger is required only for a financial inventory allocation.</summary>
 public sealed record AccountingInventoryLine(

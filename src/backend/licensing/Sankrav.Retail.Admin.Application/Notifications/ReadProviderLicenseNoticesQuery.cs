@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Notifications;
+namespace Sankrav.Retail.Admin.Application.Notifications;
 
 /// <summary>The provider preview of the account's licence notices, after the job <paramref name="After"/> when given.</summary>
 public sealed record ReadProviderLicenseNoticesQuery(AdminSessionCaller Caller, Guid Account, Guid? After)

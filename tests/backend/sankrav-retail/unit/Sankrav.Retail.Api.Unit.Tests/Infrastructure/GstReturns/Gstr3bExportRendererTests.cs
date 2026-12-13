@@ -1,11 +1,11 @@
 using System.Globalization;
 using ClosedXML.Excel;
-using Intelibill.Application.Features.GstReturns.Gstr3b;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Services.Exports;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Services.Exports;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.GstReturns;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.GstReturns;
 
 public sealed class Gstr3bExportRendererTests
 {

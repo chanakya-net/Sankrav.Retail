@@ -10,7 +10,7 @@ import {
   IbTagComponent,
   type IbTagTone,
   ZonedInstantComponent,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideArrowLeft, LucideRefreshCw } from '@lucide/angular';
 import { type Subscription, map } from 'rxjs';

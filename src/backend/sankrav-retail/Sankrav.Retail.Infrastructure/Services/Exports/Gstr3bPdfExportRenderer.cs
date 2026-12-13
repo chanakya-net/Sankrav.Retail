@@ -1,8 +1,8 @@
-using Intelibill.Application.Features.GstReturns.Gstr3b;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 public sealed class Gstr3bPdfExportRenderer : IGstr3bPdfRenderer
 {

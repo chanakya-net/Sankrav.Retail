@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Billing;
+namespace Sankrav.Retail.Admin.Application.Billing;
 
 public interface IBillingAccountDelegationAuthority
 {

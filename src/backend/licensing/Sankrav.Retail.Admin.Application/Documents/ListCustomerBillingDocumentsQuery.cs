@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Documents;
+namespace Sankrav.Retail.Admin.Application.Documents;
 
 /// <summary>A page of the invoice versions of <paramref name="Order"/>, older than <paramref name="BeforeVersion"/> when named.</summary>
 public sealed record ListCustomerBillingDocumentsQuery(VerifiedBillingDelegation Proof, Guid Account, Guid Order,

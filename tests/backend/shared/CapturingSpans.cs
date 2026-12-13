@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using OpenTelemetry;
 
-namespace Intelibill.Tests.Observability;
+namespace Sankrav.Retail.Tests.Observability;
 
 /// <summary>Registered after the licensing processors, so it sees each span where an exporter would.</summary>
 internal sealed class CapturingSpans : BaseProcessor<Activity>

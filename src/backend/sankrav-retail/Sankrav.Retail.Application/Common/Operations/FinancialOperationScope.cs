@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Common.Operations;
+namespace Sankrav.Retail.Application.Common.Operations;
 
 /// <summary>The uniqueness scope of one financial operation: shop, type and key — never the actor.</summary>
 public sealed record FinancialOperationScope(Guid ShopId, FinancialOperationType OperationType, string Key)

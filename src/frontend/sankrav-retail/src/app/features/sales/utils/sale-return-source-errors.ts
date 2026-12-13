@@ -1,4 +1,4 @@
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 import { hasProblemCode } from '../../../shared/utils/problem-code.util';
 
 const SOURCE_ERROR_KEYS = {

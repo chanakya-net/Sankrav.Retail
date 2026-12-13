@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Billing;
+namespace Sankrav.Retail.Application.Features.Billing;
 
 public enum ShopAffiliationConsentAction { Read, Grant, Revoke, Accept }
 

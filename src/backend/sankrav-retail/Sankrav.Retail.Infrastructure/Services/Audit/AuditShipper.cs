@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Audit;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Repositories;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Repositories;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Audit;
+namespace Sankrav.Retail.Infrastructure.Services.Audit;
 
 /// <summary>
 /// Drains pending rows from <c>audit_outbox</c> per shop into WORM Blob storage and the 7-day Table

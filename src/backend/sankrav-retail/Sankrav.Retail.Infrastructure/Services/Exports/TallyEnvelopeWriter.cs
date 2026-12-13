@@ -2,7 +2,7 @@ using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 internal static class TallyEnvelopeWriter
 {
@@ -46,7 +46,7 @@ internal static class TallyEnvelopeWriter
 
         return new XDocument(
             new XDeclaration("1.0", "utf-8", null),
-            new XComment($" Intelibill sales export; Tally format {FormatId}; accounting v{accountingExportVersion} "),
+            new XComment($" Sankrav Retail sales export; Tally format {FormatId}; accounting v{accountingExportVersion} "),
             envelope);
     }
 
@@ -135,7 +135,7 @@ internal static class TallyEnvelopeWriter
 
         using var writer = XmlWriter.Create(destination, CreateSettings());
         writer.WriteStartDocument();
-        writer.WriteComment($" Intelibill sales export; Tally format {FormatId}; accounting v{accountingExportVersion} ");
+        writer.WriteComment($" Sankrav Retail sales export; Tally format {FormatId}; accounting v{accountingExportVersion} ");
         if (!string.IsNullOrEmpty(extraComment))
         {
             writer.WriteComment(extraComment);

@@ -3,9 +3,9 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class ManualPaymentBrowserTests(LicensingPostgreSqlFixture database, ITestOutputHelper output)
     : IClassFixture<LicensingPostgreSqlFixture>
@@ -42,7 +42,7 @@ public sealed class ManualPaymentBrowserTests(LicensingPostgreSqlFixture databas
         var ct = timeout.Token;
         var root = Path.Combine(ProjectPaths.Root, "src/frontend/licensing");
         await using var web = await StartAdminWebAsync(root, fixture.Delivery.LicensingApi.BaseAddress!, ct);
-        using var staged = new MerchantWebBuild(Path.Combine(ProjectPaths.Root, "src/frontend/intelibill"));
+        using var staged = new MerchantWebBuild(Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail"));
         await using var merchant = await StartMerchantWebAsync(staged.Root, purchase.Payer.Client.BaseAddress!, ct);
         await SetFixtureBrowserOriginAsync(fixture, web.Origin, ct);
         var secrets = JsonSerializer.SerializeToUtf8Bytes(new

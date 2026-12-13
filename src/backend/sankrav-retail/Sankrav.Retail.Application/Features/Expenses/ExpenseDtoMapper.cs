@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.Expenses.DTOs;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Features.Expenses.DTOs;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.Expenses;
+namespace Sankrav.Retail.Application.Features.Expenses;
 
 internal static class ExpenseDtoMapper
 {

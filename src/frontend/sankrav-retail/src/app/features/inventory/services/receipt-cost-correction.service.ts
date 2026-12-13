@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 import { firstValueFrom } from 'rxjs';
 import type { ShopScope } from '../../../core/context/shop-scope';
 import { InventoryService } from './inventory.service';

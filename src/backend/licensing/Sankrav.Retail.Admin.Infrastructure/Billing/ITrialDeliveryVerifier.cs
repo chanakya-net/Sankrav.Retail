@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Trials;
+using Sankrav.Retail.Admin.Application.Trials;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 public interface ITrialDeliveryVerifier
 {

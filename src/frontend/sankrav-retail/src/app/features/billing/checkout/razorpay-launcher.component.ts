@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core';
-import { IbButtonDirective } from '@intelibill/ui';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideCreditCard } from '@lucide/angular';
 import { RAZORPAY_OPENER, type RazorpayLaunch, type RazorpayOutcome } from './razorpay-checkout';

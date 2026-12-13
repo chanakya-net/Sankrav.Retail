@@ -7,12 +7,12 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Application.Payments;
 using Microsoft.Extensions.DependencyInjection;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class ProviderSwitchBrowserTests(LicensingPostgreSqlFixture database, ITestOutputHelper output)
     : IClassFixture<LicensingPostgreSqlFixture>
@@ -56,7 +56,7 @@ public sealed partial class ProviderSwitchBrowserTests(LicensingPostgreSqlFixtur
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(8));
         var ct = timeout.Token;
         var adminRoot = Path.Combine(ProjectPaths.Root, "src/frontend/licensing");
-        var merchantRoot = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill");
+        var merchantRoot = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail");
         using var staged = new MerchantWebBuild(merchantRoot);
         await using var merchantApi = await ProviderSwitchApiRelay.StartAsync(purchase.Payer.Client.BaseAddress!, ct);
         await using var adminApi = await ProviderSwitchApiRelay.StartAsync(fixture.Delivery.LicensingApi.BaseAddress!, ct);

@@ -1,8 +1,8 @@
-using Intelibill.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Api.Options;
+namespace Sankrav.Retail.Api.Options;
 
 /// <summary>
 /// Guards the settings here that weaken a protection rather than tune it. Mirrors

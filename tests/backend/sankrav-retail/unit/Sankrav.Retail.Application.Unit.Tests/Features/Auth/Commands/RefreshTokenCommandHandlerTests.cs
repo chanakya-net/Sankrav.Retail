@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Auth.Commands.RefreshToken;
-using Intelibill.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Auth.Commands.RefreshToken;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Auth.Commands.RefreshToken;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Auth.Commands.RefreshToken;
 
 /// <summary>
 /// Rotation is a session operation: the handler forwards the credential and the shop the expiring

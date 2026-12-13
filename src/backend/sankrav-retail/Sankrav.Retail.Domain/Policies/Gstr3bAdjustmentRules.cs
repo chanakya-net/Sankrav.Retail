@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.Policies;
+namespace Sankrav.Retail.Domain.Policies;
 
 public static class Gstr3bAdjustmentRules
 {

@@ -1,6 +1,6 @@
 import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
-import type { SessionPort, SessionState } from '@intelibill/api';
+import type { SessionPort, SessionState } from '@sankrav.retail/api';
 import { type Observable, catchError, map, of } from 'rxjs';
 import { AdminRefreshCoordinator, explicitSessionRecovery } from '../../core/auth/admin-refresh-coordinator';
 

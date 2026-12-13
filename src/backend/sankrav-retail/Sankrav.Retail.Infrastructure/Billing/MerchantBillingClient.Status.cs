@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Features.Billing;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Policies;
-using Intelibill.Infrastructure.Licensing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Features.Billing;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Infrastructure.Licensing;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 internal sealed partial class MerchantBillingClient
 {

@@ -1,4 +1,4 @@
-import type { SupplierBillItcEligibility, SupplierBillItcNature } from '@intelibill/api';
+import type { SupplierBillItcEligibility, SupplierBillItcNature } from '@sankrav.retail/api';
 
 import type { GstSupplyClass } from '../../../shared/gst/gst-supply-class';
 import type { ExpenseTreatment } from './expense.service';

@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Features.Items.Queries.GetProductDetails;
+namespace Sankrav.Retail.Application.Features.Items.Queries.GetProductDetails;
 
 public sealed record GetProductDetailsByNameOrBarcodeQuery(
     SessionClaims Session,

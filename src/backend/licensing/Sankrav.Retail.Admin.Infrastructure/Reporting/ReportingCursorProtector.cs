@@ -1,9 +1,9 @@
 using System.Buffers.Text;
 using System.Security.Cryptography;
-using Intelibill.Licensing.Application.Reporting;
+using Sankrav.Retail.Admin.Application.Reporting;
 using Microsoft.AspNetCore.DataProtection;
 
-namespace Intelibill.Licensing.Infrastructure.Reporting;
+namespace Sankrav.Retail.Admin.Infrastructure.Reporting;
 
 /// <summary>Reporting continuations under the service's existing Data Protection key ring, bound to query and account.</summary>
 internal sealed class ReportingCursorProtector(IDataProtectionProvider protection) : IReportingCursorProtector

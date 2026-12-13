@@ -1,7 +1,7 @@
 using JasperFx;
 using JasperFx.CodeGeneration;
 
-namespace Intelibill.Shared.Web.Messaging;
+namespace Sankrav.Retail.Shared.Web.Messaging;
 
 public static class WolverineCodeGenerationExtensions
 {

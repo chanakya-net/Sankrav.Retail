@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Common.Posting;
+namespace Sankrav.Retail.Application.Common.Posting;
 
 /// <summary>
 /// The fence every posting passes before it writes a business date: it refuses a closed month,

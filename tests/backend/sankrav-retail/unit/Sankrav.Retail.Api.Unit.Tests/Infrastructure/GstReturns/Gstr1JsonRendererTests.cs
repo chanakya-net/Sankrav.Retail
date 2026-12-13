@@ -1,15 +1,15 @@
 using System.Globalization;
 using System.Text.Json;
-using Intelibill.Application.Features.GstReturns.Gstr1.Model;
-using Intelibill.Application.Features.GstReturns.Gstr1.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Services.Exports;
-using Intelibill.Infrastructure.Services.GstReturns;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Services.Exports;
+using Sankrav.Retail.Infrastructure.Services.GstReturns;
 using Json.Schema;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.GstReturns;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.GstReturns;
 
 public sealed class Gstr1JsonRendererTests
 {

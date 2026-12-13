@@ -1,13 +1,13 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed class MembershipAuthorityRepository(ApplicationDbContext db, IUnitOfWork unitOfWork)
     : IMembershipAuthorityRepository
@@ -26,7 +26,7 @@ internal sealed class MembershipAuthorityRepository(ApplicationDbContext db, IUn
         // Ascending id order, de-duplicated: the first leg of the authority-lock protocol.
         foreach (var userId in userIds.Distinct().OrderBy(id => id))
         {
-            _ = await db.Set<Intelibill.Domain.Entities.User>().Where(row => row.Id == userId).ForUpdate().Select(row => row.Id)
+            _ = await db.Set<Sankrav.Retail.Domain.Entities.User>().Where(row => row.Id == userId).ForUpdate().Select(row => row.Id)
                 .ToListAsync(ct);
         }
     }
@@ -43,7 +43,7 @@ internal sealed class MembershipAuthorityRepository(ApplicationDbContext db, IUn
     public async Task<ShopMembership?> LockMembershipAsync(Guid shopId, Guid userId, CancellationToken ct)
     {
         _ = await db
-            .Set<Intelibill.Domain.Entities.ShopMembership>()
+            .Set<Sankrav.Retail.Domain.Entities.ShopMembership>()
             .Where(row => row.ShopId == shopId
             && row.UserId == userId)
             .ForUpdate()
@@ -215,7 +215,7 @@ internal sealed class MembershipAuthorityRepository(ApplicationDbContext db, IUn
 
     public async Task<ShopInvitation?> LockInvitationAsync(Guid invitationId, CancellationToken ct)
     {
-        _ = await db.Set<Intelibill.Domain.Entities.ShopInvitation>().Where(row => row.Id == invitationId).ForUpdate().Select(row => row.Id)
+        _ = await db.Set<ShopInvitation>().Where(row => row.Id == invitationId).ForUpdate().Select(row => row.Id)
             .ToListAsync(ct);
 
         return await db.Set<ShopInvitation>().FirstOrDefaultAsync(x => x.Id == invitationId, ct);

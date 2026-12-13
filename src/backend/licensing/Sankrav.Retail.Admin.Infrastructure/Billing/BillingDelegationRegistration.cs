@@ -1,18 +1,18 @@
-using Intelibill.Licensing.Infrastructure.Reporting;
-using Intelibill.Licensing.Infrastructure.Payments;
-using Intelibill.Licensing.Infrastructure.Entitlements;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.BillingAccounts;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Licensing.Infrastructure.Grants;
-using Intelibill.Licensing.Infrastructure.Notifications;
-using Intelibill.Licensing.Infrastructure.Status;
-using Intelibill.Licensing.Infrastructure.Trials;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Infrastructure.Reporting;
+using Sankrav.Retail.Admin.Infrastructure.Payments;
+using Sankrav.Retail.Admin.Infrastructure.Entitlements;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Admin.Infrastructure.Grants;
+using Sankrav.Retail.Admin.Infrastructure.Notifications;
+using Sankrav.Retail.Admin.Infrastructure.Status;
+using Sankrav.Retail.Admin.Infrastructure.Trials;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 internal static class BillingDelegationRegistration
 {

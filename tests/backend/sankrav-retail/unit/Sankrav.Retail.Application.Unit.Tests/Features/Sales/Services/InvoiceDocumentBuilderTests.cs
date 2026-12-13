@@ -1,10 +1,10 @@
 using System.Text.Json;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Services;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Services;
 
 public partial class InvoiceDocumentBuilderTests
 {
@@ -71,7 +71,7 @@ public partial class InvoiceDocumentBuilderTests
     [Fact]
     public void unsupported_transaction_is_blocked()
     {
-        var undeclared = global::Intelibill.Domain.Entities.Shop.Create(
+        var undeclared = global::Sankrav.Retail.Domain.Entities.Shop.Create(
             "Shop",
             "1 Road",
             "City",

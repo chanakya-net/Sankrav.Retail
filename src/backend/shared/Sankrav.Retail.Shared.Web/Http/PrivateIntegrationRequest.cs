@@ -1,7 +1,7 @@
 using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Http.Features;
 
-namespace Intelibill.Shared.Web.Http;
+namespace Sankrav.Retail.Shared.Web.Http;
 
 public static class PrivateIntegrationRequest
 {

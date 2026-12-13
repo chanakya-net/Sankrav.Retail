@@ -1,10 +1,10 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Repositories;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Repositories;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Repositories;
 
 public sealed partial class CreditNoteRepositoryTests
 {
@@ -51,7 +51,7 @@ public sealed partial class CreditNoteRepositoryTests
         var saleReturn = SaleReturn.Record(
             shopId, sale.Id, returnNumber,
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow), Guid.NewGuid(), null,
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow), Guid.NewGuid(), null,
             0m, 0m, 0m, null, 0m, 0m, null, null, []).Value;
         await context.SaleReturns.AddAsync(saleReturn);
 

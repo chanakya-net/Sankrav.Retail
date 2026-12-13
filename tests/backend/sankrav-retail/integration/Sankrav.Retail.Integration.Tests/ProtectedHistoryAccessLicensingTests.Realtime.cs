@@ -1,13 +1,13 @@
 using System.Security.Cryptography;
-using Intelibill.Api.Hubs;
-using Intelibill.Api.Services.Realtime;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Api.Hubs;
+using Sankrav.Retail.Api.Services.Realtime;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class ProtectedHistoryAccessLicensingTests
 {

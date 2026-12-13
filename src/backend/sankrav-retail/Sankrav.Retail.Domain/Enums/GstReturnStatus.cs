@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>Lifecycle state of a GST return period. <see cref="Filed"/> is terminal.</summary>
 public enum GstReturnStatus

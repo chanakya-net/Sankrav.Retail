@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit.v3;
 
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>Real merchant API and database with a throwaway offline signing key for the browser fixture.</summary>
 #pragma warning disable CA2000 // Keep the resource available for the full test fixture lifetime.

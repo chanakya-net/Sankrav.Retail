@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Features.Tills.Commands.CloseTill;
-using Intelibill.Application.Features.Tills.Commands.ReviewTillClose;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using TillErrors = Intelibill.Application.Common.Errors.Errors.Till;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Features.Tills.Commands.CloseTill;
+using Sankrav.Retail.Application.Features.Tills.Commands.ReviewTillClose;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using TillErrors = Sankrav.Retail.Application.Common.Errors.Errors.Till;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Tills.Services;
+namespace Sankrav.Retail.Application.Features.Tills.Services;
 
 public sealed partial class TillLifecycleService
 {

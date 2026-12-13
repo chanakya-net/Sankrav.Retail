@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>What an allocation settles. Stored as text; never renumber.</summary>
 public enum PaymentAllocationTargetType

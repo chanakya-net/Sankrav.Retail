@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Common.Gst;
+namespace Sankrav.Retail.Application.Common.Gst;
 
 /// <summary>
 /// Computes canonical JSON figures and their lowercase hex SHA-256 hash for one GST return type.

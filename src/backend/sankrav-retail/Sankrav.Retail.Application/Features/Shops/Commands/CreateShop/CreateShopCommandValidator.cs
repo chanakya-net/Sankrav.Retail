@@ -1,7 +1,7 @@
 using FluentValidation;
 using System.Text.RegularExpressions;
 
-namespace Intelibill.Application.Features.Shops.Commands.CreateShop;
+namespace Sankrav.Retail.Application.Features.Shops.Commands.CreateShop;
 
 public sealed class CreateShopCommandValidator : AbstractValidator<CreateShopCommand>
 {

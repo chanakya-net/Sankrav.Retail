@@ -1,7 +1,7 @@
-using Intelibill.Api.Controllers;
+using Sankrav.Retail.Api.Controllers;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Intelibill.Api.Unit.Tests.Controllers;
+namespace Sankrav.Retail.Api.Unit.Tests.Controllers;
 
 public class ConnectivityControllerTests
 {

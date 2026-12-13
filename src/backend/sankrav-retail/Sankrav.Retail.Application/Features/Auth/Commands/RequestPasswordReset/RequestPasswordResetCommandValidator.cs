@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Application.Features.Auth.Commands.RequestPasswordReset;
+namespace Sankrav.Retail.Application.Features.Auth.Commands.RequestPasswordReset;
 
 internal sealed class RequestPasswordResetCommandValidator : AbstractValidator<RequestPasswordResetCommand>
 {

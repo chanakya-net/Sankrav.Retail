@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Domain.Entities;
+namespace Sankrav.Retail.Admin.Domain.Entities;
 
 /// <summary>
 /// A purpose-bound, one-use invitation for a provider administrator. Only the SHA-256 digest of

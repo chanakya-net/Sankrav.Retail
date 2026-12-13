@@ -1,7 +1,7 @@
 import '@angular/compiler';
 
 import { TestBed } from '@angular/core/testing';
-import { IbThemeService } from '@intelibill/ui';
+import { IbThemeService } from '@sankrav.retail/ui';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Chart } from 'chart.js';

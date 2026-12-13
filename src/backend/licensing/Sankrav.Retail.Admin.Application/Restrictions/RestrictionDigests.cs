@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 
-namespace Intelibill.Licensing.Application.Restrictions;
+namespace Sankrav.Retail.Admin.Application.Restrictions;
 
 /// <summary>The lower-case SHA-256 of a value's JSON: the payload and impact digests of suspensions and reopenings.</summary>
 internal static class RestrictionDigests

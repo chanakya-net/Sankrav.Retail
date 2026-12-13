@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Intelibill.Api.Unit.Tests.Architecture;
+namespace Sankrav.Retail.Api.Unit.Tests.Architecture;
 
 public sealed partial class AuditSourceGuardTests
 {
@@ -34,136 +34,136 @@ public sealed partial class AuditSourceGuardTests
     private static readonly Dictionary<string, string> BulkWriteAllowlist = new(StringComparer.Ordinal)
     {
         // Audit outbox infrastructure
-        ["Intelibill.Infrastructure/Repositories/AuditOutboxRepository.cs::DeleteShippedAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/AuditOutboxRepository.cs::DeleteShippedAsync"] =
             "NotAudited: Shipper drains already-archived audit_outbox rows.",
-        ["Intelibill.Infrastructure/Repositories/IdentityAuditOutboxRepository.cs::DeleteShippedAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/IdentityAuditOutboxRepository.cs::DeleteShippedAsync"] =
             "NotAudited: Identity shipper drains already-archived identity_audit_outbox rows.",
-        ["Intelibill.Infrastructure/Services/Audit/AuditOutboxWriter.cs::WriteAsync"] =
+        ["Sankrav.Retail.Infrastructure/Services/Audit/AuditOutboxWriter.cs::WriteAsync"] =
             "Audited: Single-statement autocommit INSERT for AuditedReadFilter downloads and reports (design §3.2 exception).",
-        ["Intelibill.Infrastructure/Services/Audit/IdentityAuditOutboxWriter.cs::WriteAsync"] =
+        ["Sankrav.Retail.Infrastructure/Services/Audit/IdentityAuditOutboxWriter.cs::WriteAsync"] =
             "Audited: Single-statement autocommit INSERT for account-scoped billing downloads in identity_audit_outbox.",
 
         // Identity, sessions, tokens, realtime leases
-        ["Intelibill.Infrastructure/Repositories/AuthSessionRepository.cs::RevokeAllAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/AuthSessionRepository.cs::RevokeAllAsync"] =
             "Audited at caller: AuthSessionService and password-change/reset handlers stage identity audit events.",
-        ["Intelibill.Infrastructure/Repositories/EmailOwnershipChallengeRepository.cs::InvalidateCredentialsAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/EmailOwnershipChallengeRepository.cs::InvalidateCredentialsAsync"] =
             "NotAudited: Ephemeral email ownership challenge revocation and pending mail purge.",
-        ["Intelibill.Infrastructure/Repositories/PhoneChallengeRepository.cs::DetachUnverifiedPhoneAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/PhoneChallengeRepository.cs::DetachUnverifiedPhoneAsync"] =
             "NotAudited: Ephemeral unverified phone challenge cleanup.",
-        ["Intelibill.Infrastructure/Repositories/PhoneChallengeRepository.cs::InvalidateCredentialsAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/PhoneChallengeRepository.cs::InvalidateCredentialsAsync"] =
             "NotAudited: Ephemeral phone challenge revocation and pending SMS purge.",
-        ["Intelibill.Infrastructure/Repositories/RowLocks.cs::RevokeAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/RowLocks.cs::RevokeAsync"] =
             "NotAudited: Credential refresh token revocation.",
-        ["Intelibill.Infrastructure/Services/Realtime/PostgresRealtimeConnectionRegistry.cs::RemoveAsync"] =
+        ["Sankrav.Retail.Infrastructure/Services/Realtime/PostgresRealtimeConnectionRegistry.cs::RemoveAsync"] =
             "NotAudited: Ephemeral SignalR connection lease removal.",
-        ["Intelibill.Infrastructure/Services/Realtime/PostgresRealtimeConnectionRegistry.cs::RemoveExpiredAsync"] =
+        ["Sankrav.Retail.Infrastructure/Services/Realtime/PostgresRealtimeConnectionRegistry.cs::RemoveExpiredAsync"] =
             "NotAudited: Ephemeral SignalR connection lease cleanup.",
 
         // Background export retention & worker lease heartbeats
-        ["Intelibill.Infrastructure/Services/Exports/ExportJobLeaseKeeper.cs::TryRenewAsync"] =
+        ["Sankrav.Retail.Infrastructure/Services/Exports/ExportJobLeaseKeeper.cs::TryRenewAsync"] =
             "NotAudited: Worker lease heartbeat on export_jobs.",
-        ["Intelibill.Infrastructure/Services/Exports/ExportJobRetentionWorker.cs::MarkJobsExpiredAsync"] =
+        ["Sankrav.Retail.Infrastructure/Services/Exports/ExportJobRetentionWorker.cs::MarkJobsExpiredAsync"] =
             "NotAudited: Scheduled retention expiry of old export_jobs.",
-        ["Intelibill.Infrastructure/Services/Exports/TallyExportTracking.cs::ClearExpiredFilesAsync"] =
+        ["Sankrav.Retail.Infrastructure/Services/Exports/TallyExportTracking.cs::ClearExpiredFilesAsync"] =
             "NotAudited: Scheduled retention cleanup of expired tally_export_batches storage keys.",
 
         // Sequence initializers, idempotency receipts, and no-op row locks
-        ["Intelibill.Infrastructure/Repositories/GstReturnPeriodRepository.cs::InsertIfMissingAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/GstReturnPeriodRepository.cs::InsertIfMissingAsync"] =
             "NotAudited: ON CONFLICT DO NOTHING initializer for gst_return_periods.",
-        ["Intelibill.Infrastructure/Repositories/PostingPeriodRepository.cs::InsertIfMissingAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/PostingPeriodRepository.cs::InsertIfMissingAsync"] =
             "NotAudited: ON CONFLICT DO NOTHING initializer for posting_periods.",
-        ["Intelibill.Infrastructure/Repositories/ItemBarcodeSequenceRepository.cs::GetNextCodeAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/ItemBarcodeSequenceRepository.cs::GetNextCodeAsync"] =
             "NotAudited: ON CONFLICT DO NOTHING initializer for item_barcode_sequences.",
-        ["Intelibill.Infrastructure/Repositories/ServiceRepository.cs::AllocateCodeAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/ServiceRepository.cs::AllocateCodeAsync"] =
             "NotAudited: ON CONFLICT DO NOTHING initializer for service_code_sequences.",
-        ["Intelibill.Infrastructure/Repositories/PurchaseOrderSequenceRepository.cs::GetOrCreateByShopAndYearAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/PurchaseOrderSequenceRepository.cs::GetOrCreateByShopAndYearAsync"] =
             "NotAudited: ON CONFLICT DO NOTHING initializer for purchase_order_sequences.",
-        ["Intelibill.Infrastructure/Repositories/PurchaseOrderReceiptSequenceRepository.cs::GetOrCreateByShopAndYearAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/PurchaseOrderReceiptSequenceRepository.cs::GetOrCreateByShopAndYearAsync"] =
             "NotAudited: ON CONFLICT DO NOTHING initializer for purchase_order_receipt_sequences.",
-        ["Intelibill.Infrastructure/Services/Invoicing/InvoiceNumberAllocator.cs::EnsureAndLockSequenceAsync"] =
+        ["Sankrav.Retail.Infrastructure/Services/Invoicing/InvoiceNumberAllocator.cs::EnsureAndLockSequenceAsync"] =
             "NotAudited: ON CONFLICT DO NOTHING initializer for invoice_sequences.",
-        ["Intelibill.Infrastructure/Services/Operations/FinancialOperationExecutor.cs::ExecuteAsync"] =
+        ["Sankrav.Retail.Infrastructure/Services/Operations/FinancialOperationExecutor.cs::ExecuteAsync"] =
             "NotAudited: Idempotency operation_receipts reservation and completion.",
-        ["Intelibill.Infrastructure/Repositories/PaymentReceiptRepository.cs::LockPartyAndTargetsAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/PaymentReceiptRepository.cs::LockPartyAndTargetsAsync"] =
             "NotAudited: No-op UPDATE row lock (col = col) on supplier_bills and purchase_receipt_values.",
-        ["Intelibill.Infrastructure/Services/SupplierBills/SupplierBillLock.cs::LockBillsAsync"] =
+        ["Sankrav.Retail.Infrastructure/Services/SupplierBills/SupplierBillLock.cs::LockBillsAsync"] =
             "NotAudited: No-op UPDATE row lock (col = col) on supplier_bills.",
-        ["Intelibill.Infrastructure/Services/SupplierBills/SupplierBillLock.cs::LockLotsAsync"] =
+        ["Sankrav.Retail.Infrastructure/Services/SupplierBills/SupplierBillLock.cs::LockLotsAsync"] =
             "NotAudited: No-op UPDATE row lock (col = col) on purchase_receipt_values.",
 
         // Derived GSTR-2B matches, offline submission intake, and review evidence
-        ["Intelibill.Infrastructure/Repositories/Gstr2bRepository.cs::ReplaceMatchesAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/Gstr2bRepository.cs::ReplaceMatchesAsync"] =
             "Audited at root: Replaces derived gstr2b_matches during GSTR-2B import/rematch (slice 2c).",
-        ["Intelibill.Infrastructure/Repositories/OfflineSubmissionRepository.cs::RecordAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/OfflineSubmissionRepository.cs::RecordAsync"] =
             "Audited at root: Idempotent offline_submissions intake CTE (slice 2b).",
-        ["Intelibill.Infrastructure/Repositories/LicenseHistoryReviewObservationRepository.cs::RecordAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/LicenseHistoryReviewObservationRepository.cs::RecordAsync"] =
             "NotAudited: Immutable offline licence history review evidence row.",
 
         // Licensing and billing transport/consent/inbox/outbox/replay stores
-        ["Intelibill.Infrastructure/Repositories/ShopRepository.Registrations.cs::PublishRegistrationAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/ShopRepository.Registrations.cs::PublishRegistrationAsync"] =
             "NotAudited: Licensing shop_registrations and shop_registration_outbox projection.",
-        ["Intelibill.Infrastructure/Repositories/ShopRepository.Registrations.cs::ReserveAsync"] =
+        ["Sankrav.Retail.Infrastructure/Repositories/ShopRepository.Registrations.cs::ReserveAsync"] =
             "NotAudited: Licensing shop_registrations seed row.",
-        ["Intelibill.Infrastructure/Licensing/CoverageExceptionActivationGate.cs::RecordAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/CoverageExceptionActivationGate.cs::RecordAsync"] =
             "NotAudited: Licensing coverage exception activation receipt.",
-        ["Intelibill.Infrastructure/Licensing/EntitlementProjectionStore.Inbox.cs::ConsumeAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/EntitlementProjectionStore.Inbox.cs::ConsumeAsync"] =
             "NotAudited: Signed request replay-protection cache.",
-        ["Intelibill.Infrastructure/Licensing/EntitlementProjectionStore.cs::ReplayPriorAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/EntitlementProjectionStore.cs::ReplayPriorAsync"] =
             "NotAudited: Licensing entitlement_outbox retry scheduling.",
-        ["Intelibill.Infrastructure/Licensing/EntitlementProjectionStore.Inbox.cs::ReserveInboxAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/EntitlementProjectionStore.Inbox.cs::ReserveInboxAsync"] =
             "NotAudited: Licensing entitlement_snapshot_inbox idempotency receipt.",
-        ["Intelibill.Infrastructure/Licensing/MerchantCapacityReservationStore.cs::DecideAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/MerchantCapacityReservationStore.cs::DecideAsync"] =
             "NotAudited: Licensing capacity reservation receipts and applied_shop_capacity projection.",
-        ["Intelibill.Infrastructure/Licensing/MerchantCapacityReservationStore.cs::ReceiveAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/MerchantCapacityReservationStore.cs::ReceiveAsync"] =
             "NotAudited: Licensing entitlement_outbox refresh scheduling.",
-        ["Intelibill.Infrastructure/Licensing/MerchantCoverageExceptionReceiver.cs::DecideAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/MerchantCoverageExceptionReceiver.cs::DecideAsync"] =
             "NotAudited: Licensing coverage exception decision and cutoff inbox.",
-        ["Intelibill.Infrastructure/Licensing/MerchantCoverageExceptionReceiver.cs::ReceiveAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/MerchantCoverageExceptionReceiver.cs::ReceiveAsync"] =
             "NotAudited: Licensing entitlement_outbox refresh scheduling.",
-        ["Intelibill.Infrastructure/Licensing/MerchantCoverageTransferReceiver.cs::ReceiveAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/MerchantCoverageTransferReceiver.cs::ReceiveAsync"] =
             "NotAudited: Licensing entitlement_outbox refresh scheduling.",
-        ["Intelibill.Infrastructure/Licensing/MerchantCoverageTransferReceiver.cs::RecordAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/MerchantCoverageTransferReceiver.cs::RecordAsync"] =
             "NotAudited: Licensing transfer decision inbox.",
-        ["Intelibill.Infrastructure/Licensing/MerchantEntitlementDelivery.cs::QueueAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/MerchantEntitlementDelivery.cs::QueueAsync"] =
             "NotAudited: Licensing entitlement_reconciliation_requests schedule.",
-        ["Intelibill.Infrastructure/Licensing/MerchantReductionReservationStore.cs::DecideAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/MerchantReductionReservationStore.cs::DecideAsync"] =
             "NotAudited: Licensing reduction reservation receipts and applied_shop_reductions projection.",
-        ["Intelibill.Infrastructure/Licensing/MerchantReductionReservationStore.cs::ReceiveReservationAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/MerchantReductionReservationStore.cs::ReceiveReservationAsync"] =
             "NotAudited: Licensing entitlement_outbox refresh scheduling.",
-        ["Intelibill.Infrastructure/Licensing/MerchantReductionReservationStore.cs::SaveManifestPageAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/MerchantReductionReservationStore.cs::SaveManifestPageAsync"] =
             "NotAudited: Licensing reduction manifest page and shop inbox.",
-        ["Intelibill.Infrastructure/Licensing/OfflineLicenceEvidenceStore.cs::RetainKeyAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/OfflineLicenceEvidenceStore.cs::RetainKeyAsync"] =
             "NotAudited: Offline licence public verification key cache.",
-        ["Intelibill.Infrastructure/Licensing/OfflineLicenceEvidenceStore.cs::TryInsertPermitAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/OfflineLicenceEvidenceStore.cs::TryInsertPermitAsync"] =
             "NotAudited: Offline licence permit cache.",
-        ["Intelibill.Infrastructure/Licensing/ReplacementActivationGate.cs::RecordAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/ReplacementActivationGate.cs::RecordAsync"] =
             "NotAudited: Licensing coverage replacement activation receipt.",
-        ["Intelibill.Infrastructure/Licensing/ShopEnforcementActivationSweep.cs::ActivateOneAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/ShopEnforcementActivationSweep.cs::ActivateOneAsync"] =
             "NotAudited: Licensing reconciliation check schedule.",
-        ["Intelibill.Infrastructure/Licensing/ShopRegistrationDelivery.cs::ClaimAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/ShopRegistrationDelivery.cs::ClaimAsync"] =
             "NotAudited: Licensing shop_registration_outbox lease claim.",
-        ["Intelibill.Infrastructure/Licensing/ShopRegistrationDelivery.cs::FinishAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/ShopRegistrationDelivery.cs::FinishAsync"] =
             "NotAudited: Licensing shop_registration_outbox delivery outcome.",
-        ["Intelibill.Infrastructure/Licensing/SlotActivationGate.cs::RecordAsync"] =
+        ["Sankrav.Retail.Infrastructure/Licensing/SlotActivationGate.cs::RecordAsync"] =
             "NotAudited: Licensing coverage slot activation receipt.",
-        ["Intelibill.Infrastructure/Billing/CoverageSlotConsentStore.cs::SaveAsync"] =
+        ["Sankrav.Retail.Infrastructure/Billing/CoverageSlotConsentStore.cs::SaveAsync"] =
             "NotAudited: Billing consent idempotency receipt.",
-        ["Intelibill.Infrastructure/Billing/MerchantClosureConsentStore.Confirm.cs::InsertConsentAsync"] =
+        ["Sankrav.Retail.Infrastructure/Billing/MerchantClosureConsentStore.Confirm.cs::InsertConsentAsync"] =
             "NotAudited: Billing closure consent idempotency receipt.",
-        ["Intelibill.Infrastructure/Billing/MerchantClosureConsentStore.Validation.cs::ConsumeValidationAsync"] =
+        ["Sankrav.Retail.Infrastructure/Billing/MerchantClosureConsentStore.Validation.cs::ConsumeValidationAsync"] =
             "NotAudited: Signed request replay-protection cache.",
-        ["Intelibill.Infrastructure/Billing/ReplacementConsentStore.cs::SaveAsync"] =
+        ["Sankrav.Retail.Infrastructure/Billing/ReplacementConsentStore.cs::SaveAsync"] =
             "NotAudited: Billing replacement consent idempotency receipt.",
-        ["Intelibill.Infrastructure/Billing/ShopAffiliationDelivery.cs::DeliverAsync"] =
+        ["Sankrav.Retail.Infrastructure/Billing/ShopAffiliationDelivery.cs::DeliverAsync"] =
             "NotAudited: Billing affiliation delivery receipt.",
-        ["Intelibill.Infrastructure/Billing/TrialActivationDelivery.cs::TryDeliverAsync"] =
+        ["Sankrav.Retail.Infrastructure/Billing/TrialActivationDelivery.cs::TryDeliverAsync"] =
             "NotAudited: Billing trial activation delivery receipt.",
     };
 
     [Fact]
     public void EveryBulkOrRawSqlWriteCall_IsExplicitlyClassifiedInAllowlist()
     {
-        var merchantSrc = Path.Combine(FindRepoRoot(), "src/backend/intelibill");
+        var merchantSrc = Path.Combine(FindRepoRoot(), "src/backend/sankrav-retail");
         var migrationsDir = $"{Path.DirectorySeparatorChar}Migrations{Path.DirectorySeparatorChar}";
         var objDir = $"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}";
         var binDir = $"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}";

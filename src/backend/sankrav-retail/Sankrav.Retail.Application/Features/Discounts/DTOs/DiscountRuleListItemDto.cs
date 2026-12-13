@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Discounts.DTOs;
+namespace Sankrav.Retail.Application.Features.Discounts.DTOs;
 
 public sealed record DiscountRuleListItemDto(
     Guid Id,

@@ -1,11 +1,11 @@
 using System.Diagnostics.Metrics;
-using Intelibill.Api.Middleware;
-using Intelibill.Infrastructure.Observability;
+using Sankrav.Retail.Api.Middleware;
+using Sankrav.Retail.Infrastructure.Observability;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Patterns;
 
-namespace Intelibill.Api.Unit.Tests.Middleware;
+namespace Sankrav.Retail.Api.Unit.Tests.Middleware;
 
 public sealed class RequestDatabaseTelemetryMiddlewareTests
 {

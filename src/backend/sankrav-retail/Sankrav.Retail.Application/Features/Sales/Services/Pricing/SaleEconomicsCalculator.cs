@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Sales.Services.Pricing;
+namespace Sankrav.Retail.Application.Features.Sales.Services.Pricing;
 
 public sealed record EconomicLine(
     decimal NetRevenue,

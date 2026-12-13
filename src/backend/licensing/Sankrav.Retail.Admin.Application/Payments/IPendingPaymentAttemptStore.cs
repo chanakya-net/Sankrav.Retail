@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 public sealed record PendingPaymentLease(Guid AccountId, Guid AttemptId, Guid Token);
 

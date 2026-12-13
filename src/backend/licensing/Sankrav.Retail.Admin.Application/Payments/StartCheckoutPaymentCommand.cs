@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>A payment attempt for <paramref name="Order"/>, or the replay of an earlier one.</summary>
 public sealed record StartCheckoutPaymentCommand(VerifiedBillingDelegation Proof, Guid Account, Guid Order, StartCheckoutPaymentV1 Request)

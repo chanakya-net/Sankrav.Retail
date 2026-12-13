@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.CreditNotes.Services;
+namespace Sankrav.Retail.Application.Features.CreditNotes.Services;
 
 public interface ICreditNoteCodeGenerator
 {

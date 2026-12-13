@@ -1,6 +1,6 @@
 using BC = BCrypt.Net.BCrypt;
 
-namespace Intelibill.Shared.Security;
+namespace Sankrav.Retail.Shared.Security;
 
 public sealed class BcryptPasswordHashing : IPasswordHashing
 {

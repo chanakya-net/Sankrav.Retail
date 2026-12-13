@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Realtime;
+using Sankrav.Retail.Application.Common.Realtime;
 
-namespace Intelibill.Application.Common.Interfaces;
+namespace Sankrav.Retail.Application.Common.Interfaces;
 
 /// <summary>
 /// Where live notification transports are recorded so that any replica can decide who a payload may

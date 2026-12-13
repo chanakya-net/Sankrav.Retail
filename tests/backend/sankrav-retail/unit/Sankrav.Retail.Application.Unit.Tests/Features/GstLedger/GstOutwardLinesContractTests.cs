@@ -1,12 +1,12 @@
 using System.Globalization;
 using System.Text.Json;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Policies;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Unit.Tests.Features.GstLedger;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.GstLedger;
 
 /// <summary>
 /// Pins GstOutwardProjection.ForInvoice against every valid invoice document case in

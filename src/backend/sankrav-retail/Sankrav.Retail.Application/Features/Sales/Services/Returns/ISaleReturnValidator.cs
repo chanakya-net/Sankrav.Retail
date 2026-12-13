@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Sales.Services.Returns;
+namespace Sankrav.Retail.Application.Features.Sales.Services.Returns;
 
 public sealed record SaleReturnValidationRequest(
     Guid ActorUserId,
@@ -36,7 +36,7 @@ public sealed record ValidatedSaleReturnLine(
     SaleItem SaleItem,
     InventoryBatch? Batch,
     decimal ReturnedQuantity,
-    decimal ReturnableQuantity, Intelibill.Application.Features.Expiry.RestorationDisposition? Disposition = null);
+    decimal ReturnableQuantity, Sankrav.Retail.Application.Features.Expiry.RestorationDisposition? Disposition = null);
 
 public interface ISaleReturnValidator
 {

@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.Suppliers.Commands.AddSupplier;
-using Intelibill.Application.Features.Suppliers.Commands.EditSupplier;
-using Intelibill.Application.Features.SupplierLedger.Commands.MakeSupplierPayment;
+using Sankrav.Retail.Application.Features.Suppliers.Commands.AddSupplier;
+using Sankrav.Retail.Application.Features.Suppliers.Commands.EditSupplier;
+using Sankrav.Retail.Application.Features.SupplierLedger.Commands.MakeSupplierPayment;
 
-namespace Intelibill.Application.Unit.Tests.Features.Suppliers.Validators;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Suppliers.Validators;
 
 public class AddSupplierCommandValidatorTests
 {

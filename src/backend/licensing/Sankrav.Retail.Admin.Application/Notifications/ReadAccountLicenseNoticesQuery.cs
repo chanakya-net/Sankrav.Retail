@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Notifications;
+namespace Sankrav.Retail.Admin.Application.Notifications;
 
 /// <summary>A billing account's current licence notices, under the verified delegation <paramref name="Proof"/>.</summary>
 public sealed record ReadAccountLicenseNoticesQuery(VerifiedBillingDelegation Proof, Guid Account, Guid? After)

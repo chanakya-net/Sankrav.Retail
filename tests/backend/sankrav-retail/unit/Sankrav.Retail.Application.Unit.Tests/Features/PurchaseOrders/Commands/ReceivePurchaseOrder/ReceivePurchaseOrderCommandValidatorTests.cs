@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
 
-namespace Intelibill.Application.Unit.Tests.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
 
 public class ReceivePurchaseOrderCommandValidatorTests
 {

@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Realtime;
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Realtime;
+using Sankrav.Retail.Application.Common.Security;
 using Microsoft.AspNetCore.SignalR;
 
-namespace Intelibill.Api.Services.Realtime;
+namespace Sankrav.Retail.Api.Services.Realtime;
 
 /// <summary>
 /// Sends a shop event to the connections that may still receive it.

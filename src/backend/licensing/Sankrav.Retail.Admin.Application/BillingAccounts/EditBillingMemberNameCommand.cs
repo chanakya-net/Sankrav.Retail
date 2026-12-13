@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.BillingAccounts;
+namespace Sankrav.Retail.Admin.Application.BillingAccounts;
 
 /// <summary>The delegated actor's edit of its own display name in the account.</summary>
 public sealed record EditBillingMemberNameCommand(VerifiedBillingDelegation Proof, EditBillingMemberNameV1 Request)

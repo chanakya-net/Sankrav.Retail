@@ -1,7 +1,7 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.Inventory.Commands.AddInventory;
+using Sankrav.Retail.Application.Features.Inventory.Commands.AddInventory;
 
-namespace Intelibill.Application.Unit.Tests.Features.Inventory.Validators;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Inventory.Validators;
 
 public class AddInventoryCommandValidatorTests
 {

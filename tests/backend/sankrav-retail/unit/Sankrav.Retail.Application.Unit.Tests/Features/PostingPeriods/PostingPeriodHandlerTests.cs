@@ -1,18 +1,18 @@
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Interfaces;
 using ErrorOr;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.PostingPeriods.Commands.ClosePostingPeriod;
-using Intelibill.Application.Features.PostingPeriods.Commands.ReopenPostingPeriod;
-using Intelibill.Application.Features.PostingPeriods.DTOs;
-using Intelibill.Application.Features.PostingPeriods.Queries.GetPostingPeriods;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.PostingPeriods.Commands.ClosePostingPeriod;
+using Sankrav.Retail.Application.Features.PostingPeriods.Commands.ReopenPostingPeriod;
+using Sankrav.Retail.Application.Features.PostingPeriods.DTOs;
+using Sankrav.Retail.Application.Features.PostingPeriods.Queries.GetPostingPeriods;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.PostingPeriods;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.PostingPeriods;
 
 public sealed class PostingPeriodHandlerTests
 {

@@ -1,15 +1,15 @@
 using System.Text.Json.Serialization;
 using ErrorOr;
-using Intelibill.Application.Common.Normalization;
-using Errors = Intelibill.Application.Common.Errors.Errors;
-using Intelibill.Application.Common.Gst;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Normalization;
+using Errors = Sankrav.Retail.Application.Common.Errors.Errors;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
 /// <summary>The particulars on an issued receipt that cannot be recovered from its lease and priced sale lines.</summary>
 public sealed record FrozenOfflineReceipt(InvoiceBuyer Buyer, IReadOnlyList<FrozenOfflineReceiptLine> Lines)

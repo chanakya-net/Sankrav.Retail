@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.ReadModels;
+namespace Sankrav.Retail.Domain.ReadModels;
 
 public sealed record PartyDirectoryQuery(string? Search, string Status = "all", int PageNumber = 1, int PageSize = 20);
 public sealed record PartyDirectoryPage<T>(IReadOnlyList<T> Items, int TotalCount, int PageNumber, int PageSize);

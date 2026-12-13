@@ -1,7 +1,7 @@
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Configuration;
 
-namespace Intelibill.Api.Unit.Tests.Options;
+namespace Sankrav.Retail.Api.Unit.Tests.Options;
 
 public sealed class ObservabilityOptionsTests
 {

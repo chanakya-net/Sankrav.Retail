@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
-import { IbButtonDirective, IbEmptyStateComponent, IbTagComponent, type IbTagTone } from '@intelibill/ui';
+import { IbButtonDirective, IbEmptyStateComponent, IbTagComponent, type IbTagTone } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideChevronLeft, LucideChevronRight, LucideTag } from '@lucide/angular';
 

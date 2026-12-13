@@ -1,4 +1,4 @@
-import type { ListAuditEventsResponse } from '@intelibill/api';
+import type { ListAuditEventsResponse } from '@sankrav.retail/api';
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 
 import type { ShopScope } from '../../../core/context/shop-scope';

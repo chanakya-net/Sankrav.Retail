@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Features.SupplierReturns.DTOs;
-using static Intelibill.Application.Common.Operations.FinancialOperationHasher;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Features.SupplierReturns.DTOs;
+using static Sankrav.Retail.Application.Common.Operations.FinancialOperationHasher;
 
-namespace Intelibill.Application.Features.SupplierReturns.Services;
+namespace Sankrav.Retail.Application.Features.SupplierReturns.Services;
 
 internal static class SupplierReturnCreditIntentHash
 {

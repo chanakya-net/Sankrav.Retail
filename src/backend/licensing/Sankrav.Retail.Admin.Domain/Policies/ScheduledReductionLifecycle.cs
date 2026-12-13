@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Domain.Policies;
+namespace Sankrav.Retail.Admin.Domain.Policies;
 
 /// <summary>
 /// The forward-only lifecycle of one scheduled capacity reduction (<c>scheduled_capacity_reductions.state</c>). A

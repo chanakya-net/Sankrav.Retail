@@ -4,7 +4,7 @@ import {
   computed, effect, inject, signal, untracked, viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IbButtonDirective, IbKbdComponent, IbShortcutRegistryService, IbTagComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbKbdComponent, IbShortcutRegistryService, IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoDirective, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideArrowRight, LucideRefreshCw } from '@lucide/angular';
 import { firstValueFrom } from 'rxjs';

@@ -1,13 +1,13 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Api.Services.Realtime;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Realtime;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Api.Services.Realtime;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Realtime;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 
-namespace Intelibill.Api.Unit.Tests.Hubs;
+namespace Sankrav.Retail.Api.Unit.Tests.Hubs;
 
 /// <summary>
 /// The admission contract both notification hubs owe. A signed token is not a subscription: the
@@ -24,7 +24,7 @@ public abstract class RealtimeHubContractTests<THub>
     private static ISuspensionAccessReader PermittedSuspensions()
     {
         var reader = Substitute.For<ISuspensionAccessReader>();
-        reader.DeliverAsync(Arg.Any<Guid>(), Arg.Any<Intelibill.Application.Common.Security.SessionClaims?>(),
+        reader.DeliverAsync(Arg.Any<Guid>(), Arg.Any<Sankrav.Retail.Application.Common.Security.SessionClaims?>(),
                 Arg.Any<Func<CancellationToken, Task>>(), Arg.Any<CancellationToken>(),
                 Arg.Any<LicenceAction>(), Arg.Any<Func<CancellationToken, Task>?>())
             .Returns(async call =>

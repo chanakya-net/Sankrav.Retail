@@ -1,15 +1,15 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Security.Cryptography;
 using System.Text;
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal sealed partial class BillingContactStore(
     LicensingDbContext db,
@@ -65,7 +65,7 @@ internal sealed partial class BillingContactStore(
         DateTimeOffset? cursorApprovedAt = null;
         if (after is { } cursorId)
         {
-            var found = await db.Set<Intelibill.Licensing.Domain.Entities.BillingNoticeContact>()
+            var found = await db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingNoticeContact>()
                 .AsNoTracking()
                 .Where(
                     persistedRow => (persistedRow.AccountId == accountId
@@ -80,7 +80,7 @@ internal sealed partial class BillingContactStore(
             cursorApprovedAt = value;
         }
 
-        var totalCount = await db.Set<Intelibill.Licensing.Domain.Entities.BillingNoticeContact>()
+        var totalCount = await db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingNoticeContact>()
             .AsNoTracking()
             .Where(persistedRow => persistedRow.AccountId == accountId)
             .CountAsync(ct);
@@ -139,7 +139,7 @@ internal sealed partial class BillingContactStore(
         CancellationToken ct) =>
         db.SelectScalar(
             () => ((
-        from persistedRow179 in db.Set<Intelibill.Licensing.Domain.Entities.BillingNoticeContact>()
+        from persistedRow179 in db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingNoticeContact>()
         .AsNoTracking()
         where (((persistedRow179.AccountId == accountId)
             && (persistedRow179.RevokedAt == null))
@@ -228,7 +228,7 @@ internal sealed partial class BillingContactStore(
         Guid accountId,
         Guid contactId,
         CancellationToken ct) =>
-        db.Set<Intelibill.Licensing.Domain.Entities.BillingNoticeContact>()
+        db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingNoticeContact>()
         .AsNoTracking()
         .Where(
             persistedRow => (persistedRow.AccountId == accountId
@@ -254,7 +254,7 @@ internal sealed partial class BillingContactStore(
         Guid accountId,
         Guid contactId,
         CancellationToken ct) =>
-        db.Set<Intelibill.Licensing.Domain.Entities.BillingNoticeContact>()
+        db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingNoticeContact>()
         .AsNoTracking()
         .Where(
             persistedRow => (persistedRow.AccountId == accountId
@@ -282,7 +282,7 @@ internal sealed partial class BillingContactStore(
         string action,
         Guid operationKey,
         CancellationToken ct) =>
-        db.Set<Intelibill.Licensing.Domain.Entities.BillingNoticeContactOperation>()
+        db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingNoticeContactOperation>()
         .AsNoTracking()
         .Where(
             persistedRow => ((persistedRow.AccountId == accountId

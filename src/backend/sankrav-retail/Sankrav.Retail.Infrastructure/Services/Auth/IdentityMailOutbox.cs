@@ -2,13 +2,13 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
-namespace Intelibill.Infrastructure.Services.Auth;
+namespace Sankrav.Retail.Infrastructure.Services.Auth;
 
 internal sealed class IdentityMailOutbox(IEmailOwnershipRepository repository, IConfiguration configuration,
     IOptions<EmailOptions> emailOptions) : IIdentityMailOutbox
@@ -18,7 +18,7 @@ internal sealed class IdentityMailOutbox(IEmailOwnershipRepository repository, I
     {
         var baseUrl = configuration["App:BaseUrl"]?.TrimEnd('/') ?? throw new InvalidOperationException("App:BaseUrl is required.");
         var link = $"{baseUrl}/auth/verify-email#challengeId={id}&token={Uri.EscapeDataString(token)}&purpose={purpose}";
-        var subject = purpose == "email-change" ? "Confirm your new Intelibill email" : "Verify your Intelibill email";
+        var subject = purpose == "email-change" ? "Confirm your new Sankrav Retail email" : "Verify your Sankrav Retail email";
         var body =
             $"{subject}\n\n{link}\n\nThis single-use link expires at {expiresAt:O}. Choose your own password "
                 + $"when confirming enrollment.\nIf you did not request this, ignore this email.";
@@ -34,10 +34,11 @@ internal sealed class IdentityMailOutbox(IEmailOwnershipRepository repository, I
     {
         var baseUrl = configuration["App:BaseUrl"]?.TrimEnd('/') ?? throw new InvalidOperationException("App:BaseUrl is required.");
         var link = $"{baseUrl}/invitations/accept#invitationId={invitationId}&token={Uri.EscapeDataString(token)}&purpose=shop-invitation";
-        var subject = $"You are invited to {shopName} on Intelibill";
+        var subject = $"You are invited to {shopName} on Sankrav Retail";
         var body =
             $"{subject}\n\n{link}\n\nYou have been invited as {role}. Open the single-use link above to set a "
-                + $"first password for this email address, or sign in with your existing Intelibill account; it expires at {expiresAt:O}.\n"
+                + "first password for this email address, or sign in with your existing Sankrav Retail account. "
+                + $"The link expires at {expiresAt:O}.\n"
                 + "Accepting adds this shop to your account. It does not give the shop control of "
                 + "your sign-in details.\nIf you did not expect this, ignore this email.";
         QueueInvitation(invitationId, destination, subject, body, expiresAt);
@@ -48,11 +49,11 @@ internal sealed class IdentityMailOutbox(IEmailOwnershipRepository repository, I
         var baseUrl = configuration["App:BaseUrl"]?.TrimEnd('/') ?? throw new InvalidOperationException("App:BaseUrl is required.");
         var link = $"{baseUrl}/reset-password?token={Uri.EscapeDataString(token)}&email={Uri.EscapeDataString(destination)}";
         repository.AddMail(IdentityMail.CreateForPasswordReset(passwordResetTokenId, destination,
-            Encrypt(destination, "Reset your Intelibill password", BuildPasswordResetBody(link, expiresAt)), expiresAt));
+            Encrypt(destination, "Reset your Sankrav Retail password", BuildPasswordResetBody(link, expiresAt)), expiresAt));
     }
 
-    public void QueuePasswordChangedNotice(string destination) => Queue(null, destination, "Your Intelibill password was changed",
-        "The password for your Intelibill account was just changed, and every device signed in to it has been signed out.\n\n" +
+    public void QueuePasswordChangedNotice(string destination) => Queue(null, destination, "Your Sankrav Retail password was changed",
+        "The password for your Sankrav Retail account was just changed, and every device signed in to it has been signed out.\n\n" +
         "If you made this change, no action is needed. If this was not you, reset your password from the "
             + "sign-in page and contact support immediately.",
         DateTimeOffset.UtcNow.AddDays(1));
@@ -77,8 +78,8 @@ internal sealed class IdentityMailOutbox(IEmailOwnershipRepository repository, I
         return utcTime.ToOffset(TimeSpan.FromHours(5.5));
     }
 
-    public void QueueSecurityNotice(string destination) => Queue(null, destination, "Your Intelibill email changed",
-        "Your Intelibill sign-in email was changed. Existing sessions have been signed out. If this was not "
+    public void QueueSecurityNotice(string destination) => Queue(null, destination, "Your Sankrav Retail email changed",
+        "Your Sankrav Retail sign-in email was changed. Existing sessions have been signed out. If this was not "
             + "you, contact support immediately.",
         DateTimeOffset.UtcNow.AddDays(1));
     private void QueueInvitation(Guid invitationId, string destination, string subject, string body, DateTimeOffset expiresAt) =>

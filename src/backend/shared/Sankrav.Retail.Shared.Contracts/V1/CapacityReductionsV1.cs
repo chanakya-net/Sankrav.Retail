@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Intelibill.Shared.Contracts.V1;
+namespace Sankrav.Retail.Shared.Contracts.V1;
 
 /// <summary>
 /// Owner-selected capacity reduction at renewal (<c>capacity-reduction/1</c>). Previews name every covered shop with

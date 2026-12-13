@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Gstin = Intelibill.Domain.Common.Gstin;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Gstin = Sankrav.Retail.Domain.Common.Gstin;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Parties;
+namespace Sankrav.Retail.Application.Features.Parties;
 
 public sealed class PartyCounterpartCreation(ICustomerRepository customers, ISupplierRepository suppliers)
 {

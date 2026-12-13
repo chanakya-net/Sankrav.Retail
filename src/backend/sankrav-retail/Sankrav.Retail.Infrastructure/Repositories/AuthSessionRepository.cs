@@ -1,13 +1,13 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed class AuthSessionRepository(ApplicationDbContext db, IUnitOfWork unitOfWork)
     : IAuthSessionRepository
@@ -17,7 +17,7 @@ internal sealed class AuthSessionRepository(ApplicationDbContext db, IUnitOfWork
 
     public async Task<UserAuthority?> LockUserAuthorityAsync(Guid userId, CancellationToken ct)
     {
-        _ = await db.Set<Intelibill.Domain.Entities.User>().Where(row => row.Id == userId).ForUpdate().Select(row => row.Id)
+        _ = await db.Set<Sankrav.Retail.Domain.Entities.User>().Where(row => row.Id == userId).ForUpdate().Select(row => row.Id)
             .ToListAsync(ct);
 
         // Projected and untracked so the values come from the database rather than from a user

@@ -1,7 +1,7 @@
 
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Suppliers.DTOs;
+namespace Sankrav.Retail.Application.Features.Suppliers.DTOs;
 
 public sealed record SupplierDto(
     Guid SupplierId,

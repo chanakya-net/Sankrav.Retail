@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Intelibill.Application.Common.Audit;
+namespace Sankrav.Retail.Application.Common.Audit;
 
 /// <summary>
 /// Deduplicates NDJSON audit lines by event <c>id</c>, preserving first-seen order.

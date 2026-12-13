@@ -1,15 +1,15 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.PostingPeriods.DTOs;
-using Intelibill.Application.Features.PostingPeriods.Services;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.PostingPeriods.DTOs;
+using Sankrav.Retail.Application.Features.PostingPeriods.Services;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.PostingPeriods.Commands.ClosePostingPeriod;
+namespace Sankrav.Retail.Application.Features.PostingPeriods.Commands.ClosePostingPeriod;
 
 /// <summary>
 /// Closes a finished month. Owner only, with a reason and an operation key; the month's row is

@@ -1,24 +1,24 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Audit;
-using Intelibill.Licensing.Application.Catalogue;
-using Intelibill.Licensing.Infrastructure.Catalogue;
-using Intelibill.Licensing.Infrastructure.Audit;
-using Intelibill.Licensing.Application.Bootstrap;
-using Intelibill.Licensing.Infrastructure.AdminIdentities;
-using Intelibill.Licensing.Infrastructure.Bootstrap;
-using Intelibill.Licensing.Infrastructure.AdminIdentities.Mfa;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Options;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Audit;
+using Sankrav.Retail.Admin.Application.Catalogue;
+using Sankrav.Retail.Admin.Infrastructure.Catalogue;
+using Sankrav.Retail.Admin.Infrastructure.Audit;
+using Sankrav.Retail.Admin.Application.Bootstrap;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
+using Sankrav.Retail.Admin.Infrastructure.Bootstrap;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities.Mfa;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Options;
+using Sankrav.Retail.Shared.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure;
+namespace Sankrav.Retail.Admin.Infrastructure;
 
 public static class DependencyInjection
 {

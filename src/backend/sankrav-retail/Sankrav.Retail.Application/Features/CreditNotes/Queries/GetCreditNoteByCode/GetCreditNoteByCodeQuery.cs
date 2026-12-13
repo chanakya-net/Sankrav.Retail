@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.CreditNotes.Queries.GetCreditNoteByCode;
+namespace Sankrav.Retail.Application.Features.CreditNotes.Queries.GetCreditNoteByCode;
 
 public sealed record GetCreditNoteByCodeQuery(
     Guid UserId,

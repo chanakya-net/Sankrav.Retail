@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Shared.Web.Persistence;
+namespace Sankrav.Retail.Shared.Web.Persistence;
 
 public static class DatabaseTransactionModes
 {

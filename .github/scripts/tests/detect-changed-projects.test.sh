@@ -18,7 +18,7 @@ expect() {
   fi
 }
 
-merchant_suite='{"name":"merchant","roots":"tests/backend/intelibill tests/backend/shared"}'
+merchant_suite='{"name":"merchant","roots":"tests/backend/sankrav-retail tests/backend/shared"}'
 licensing_first='{"name":"licensing-1","roots":"tests/backend/licensing tests/backend/shared","shard":"1/2"}'
 licensing_second='{"name":"licensing-2","roots":"tests/backend/licensing/integration","shard":"2/2"}'
 licensing_suite="${licensing_first},${licensing_second}"
@@ -26,45 +26,45 @@ licensing_only_first='{"name":"licensing-1","roots":"tests/backend/licensing","s
 licensing_only_suite="${licensing_only_first},${licensing_second}"
 shared_suite='{"name":"shared","roots":"tests/backend/shared"}'
 hsn_suite='{"name":"hsn-finder","roots":"tests/backend/hsn-finder-ai"}'
-api_image='{"name":"api","dockerfile":"src/backend/intelibill/Dockerfile","tag":"intelibill-api-pr"}'
-migrate_image='{"name":"migrate","dockerfile":"src/backend/intelibill/Dockerfile.migrate","tag":"intelibill-migrate-pr"}'
-licensing_api_image='{"name":"licensing-api","dockerfile":"src/backend/licensing/Dockerfile","tag":"intelibill-licensing-api-pr"}'
-licensing_migrate_image='{"name":"licensing-migrate","dockerfile":"src/backend/licensing/Dockerfile.migrate","tag":"intelibill-licensing-migrate-pr"}'
-web_image='{"name":"web","dockerfile":"src/frontend/intelibill/Dockerfile","tag":"intelibill-web-pr"}'
-admin_image='{"name":"admin-web","dockerfile":"src/frontend/licensing/Dockerfile","tag":"intelibill-admin-web-pr"}'
-hsn_image='{"name":"hsn-finder","dockerfile":"src/backend/hsn-finder-ai/Dockerfile","tag":"intelibill-hsn-finder-pr"}'
+api_image='{"name":"api","dockerfile":"src/backend/sankrav-retail/Dockerfile","tag":"sankrav-retail-api-pr"}'
+migrate_image='{"name":"migrate","dockerfile":"src/backend/sankrav-retail/Dockerfile.migrate","tag":"sankrav-retail-migrate-pr"}'
+licensing_api_image='{"name":"licensing-api","dockerfile":"src/backend/licensing/Dockerfile","tag":"sankrav-retail-licensing-api-pr"}'
+licensing_migrate_image='{"name":"licensing-migrate","dockerfile":"src/backend/licensing/Dockerfile.migrate","tag":"sankrav-retail-licensing-migrate-pr"}'
+web_image='{"name":"web","dockerfile":"src/frontend/sankrav-retail/Dockerfile","tag":"sankrav-retail-web-pr"}'
+admin_image='{"name":"admin-web","dockerfile":"src/frontend/licensing/Dockerfile","tag":"sankrav-retail-admin-web-pr"}'
+hsn_image='{"name":"hsn-finder","dockerfile":"src/backend/hsn-finder-ai/Dockerfile","tag":"sankrav-retail-hsn-finder-pr"}'
 merchant_and_licensing_suites="[${merchant_suite},${licensing_only_suite}]"
 all_suites="[${merchant_suite},${licensing_only_suite},${hsn_suite}]"
 all_images="[${api_image},${migrate_image},${licensing_api_image},${licensing_migrate_image},${web_image},${admin_image},${hsn_image}]"
 
 # A merchant API change runs the merchant suite and nothing else.
-merchant_change=src/backend/intelibill/Intelibill.Api/Program.cs
+merchant_change=src/backend/sankrav-retail/Sankrav.Retail.Api/Program.cs
 expect 'merchant API' backend_suites "[${merchant_suite}]" "${merchant_change}"
 expect 'merchant API' images "[${api_image},${migrate_image}]" "${merchant_change}"
 expect 'merchant API' merchant_web false "${merchant_change}"
 expect 'merchant API' admin_web false "${merchant_change}"
 expect 'merchant tests' backend_suites "[${merchant_suite}]" \
-  tests/backend/intelibill/unit/Intelibill.Domain.Unit.Tests/SomeTests.cs
+  tests/backend/sankrav-retail/unit/Sankrav.Retail.Domain.Unit.Tests/SomeTests.cs
 expect 'release fixture' backend_suites "[${merchant_suite}]" \
-  tests/release/Intelibill.Onboarding.Fixture/Program.cs
+  tests/release/Sankrav.Retail.Onboarding.Fixture/Program.cs
 expect 'release fixture' images "[${api_image},${migrate_image}]" \
-  tests/release/Intelibill.Onboarding.Fixture/Program.cs
+  tests/release/Sankrav.Retail.Onboarding.Fixture/Program.cs
 
 # A licensing change runs the licensing suite and nothing else.
-licensing_change=src/backend/licensing/Intelibill.Licensing.Api/Program.cs
+licensing_change=src/backend/licensing/Sankrav.Retail.Admin.Api/Program.cs
 expect 'licensing API' backend_suites "[${licensing_suite}]" "${licensing_change}"
 expect 'licensing API' images "[${licensing_api_image},${licensing_migrate_image}]" "${licensing_change}"
 expect 'licensing API' merchant_web false "${licensing_change}"
 expect 'licensing API startup probe' licensing_backend true "${licensing_change}"
 expect 'merchant API startup probe' licensing_backend false "${merchant_change}"
-expect 'shared backend startup probe' licensing_backend true src/backend/shared/Intelibill.Shared.Web/SafeErrorFactory.cs
+expect 'shared backend startup probe' licensing_backend true src/backend/shared/Sankrav.Retail.Shared.Web/SafeErrorFactory.cs
 expect 'shared regression-only startup probe' licensing_backend false tests/backend/shared/SafeDiagnosticsConsumerRegressionTests/SomeTests.cs
 expect 'admin web startup probe' licensing_backend false src/frontend/licensing/src/app/app.ts
 for project in Domain Application Api; do
   expect "licensing ${project} unit tests" backend_suites "[${licensing_suite}]" \
-    "tests/backend/licensing/unit/Intelibill.Licensing.${project}.Unit.Tests/SomeTests.cs"
+    "tests/backend/licensing/unit/Sankrav.Retail.Admin.${project}.Unit.Tests/SomeTests.cs"
   expect "licensing ${project} unit tests" images "[${licensing_api_image},${licensing_migrate_image}]" \
-    "tests/backend/licensing/unit/Intelibill.Licensing.${project}.Unit.Tests/SomeTests.cs"
+    "tests/backend/licensing/unit/Sankrav.Retail.Admin.${project}.Unit.Tests/SomeTests.cs"
 done
 expect 'licensing contracts' backend_suites "[${licensing_suite}]" \
   tests/contracts/licensing/billing-accounts-v1.json
@@ -79,7 +79,7 @@ expect 'isolated licensing startup check' backend_suites "${all_suites}" \
   .github/scripts/test-licensing-startup-without-handlers.sh
 
 # A web change runs that web app and no backend.
-merchant_web_change=src/frontend/intelibill/src/app/app.ts
+merchant_web_change=src/frontend/sankrav-retail/src/app/app.ts
 expect 'merchant web' merchant_web true "${merchant_web_change}"
 expect 'merchant web' admin_web false "${merchant_web_change}"
 expect 'merchant web' backend_suites '[]' "${merchant_web_change}"
@@ -92,9 +92,9 @@ expect 'admin web' images "[${admin_image}]" "${admin_web_change}"
 
 # Publication keeps the images for a service together. The HSN finder ships
 # with the merchant stack.
-merchant_release='[{"name":"api","dockerfile":"src/backend/intelibill/Dockerfile"},'
-merchant_release+='{"name":"migrate","dockerfile":"src/backend/intelibill/Dockerfile.migrate"},'
-merchant_release+='{"name":"web","dockerfile":"src/frontend/intelibill/Dockerfile"},'
+merchant_release='[{"name":"api","dockerfile":"src/backend/sankrav-retail/Dockerfile"},'
+merchant_release+='{"name":"migrate","dockerfile":"src/backend/sankrav-retail/Dockerfile.migrate"},'
+merchant_release+='{"name":"web","dockerfile":"src/frontend/sankrav-retail/Dockerfile"},'
 merchant_release+='{"name":"hsn-finder","dockerfile":"src/backend/hsn-finder-ai/Dockerfile"}]'
 licensing_release='[{"name":"licensing-api","dockerfile":"src/backend/licensing/Dockerfile"},'
 licensing_release+='{"name":"licensing-migrate","dockerfile":"src/backend/licensing/Dockerfile.migrate"},'
@@ -105,7 +105,7 @@ expect 'Licensing API publication' release_images "$licensing_release" "$licensi
 expect 'Licensing web publication' release_images "$licensing_release" "$admin_web_change"
 
 # An HSN finder change runs its tests and validates its image.
-hsn_change=src/backend/hsn-finder-ai/Sankra.HsnFinder.Api/Program.cs
+hsn_change=src/backend/hsn-finder-ai/Sankrav.Retail.HsnFinder.Api/Program.cs
 hsn_test_change=tests/backend/hsn-finder-ai/HsnFinder.Api.Tests/HsnEndpointTests.cs
 expect 'HSN finder' images "[${hsn_image}]" "${hsn_change}"
 expect 'HSN finder' backend_suites "[${hsn_suite}]" "${hsn_change}"
@@ -116,11 +116,11 @@ expect 'HSN finder publication' release_images "$merchant_release" "$hsn_change"
 
 # Shared code reaches every consumer.
 expect 'shared backend library' backend_suites "${merchant_and_licensing_suites}" \
-  src/backend/shared/Intelibill.Shared.Web/SafeErrorFactory.cs
+  src/backend/shared/Sankrav.Retail.Shared.Web/SafeErrorFactory.cs
 expect 'shared backend library' merchant_web false \
-  src/backend/shared/Intelibill.Shared.Web/SafeErrorFactory.cs
+  src/backend/shared/Sankrav.Retail.Shared.Web/SafeErrorFactory.cs
 # The shared Wolverine setup runs in both API hosts, so both suites run and both API images are built.
-shared_wolverine=src/backend/shared/Intelibill.Shared.Web/Messaging/WolverineHostExtensions.cs
+shared_wolverine=src/backend/shared/Sankrav.Retail.Shared.Web/Messaging/WolverineHostExtensions.cs
 expect 'shared Wolverine setup' backend_suites "${merchant_and_licensing_suites}" "${shared_wolverine}"
 expect 'shared Wolverine setup' images \
   "[${api_image},${migrate_image},${licensing_api_image},${licensing_migrate_image}]" "${shared_wolverine}"
@@ -147,7 +147,7 @@ done
 
 # Repository-wide inputs select everything.
 for path in .github/workflows/build.yml .github/scripts/detect-changed-projects.sh \
-  Directory.Build.props Directory.Packages.props global.json Intelibill.slnx .dockerignore; do
+  Directory.Build.props Directory.Packages.props global.json Sankrav.Retail.slnx .dockerignore; do
   expect "${path}" backend_suites "${all_suites}" "${path}"
   expect "${path}" images "${all_images}" "${path}"
   expect "${path}" merchant_web true "${path}"
@@ -155,8 +155,8 @@ for path in .github/workflows/build.yml .github/scripts/detect-changed-projects.
 done
 
 # Documentation selects nothing, wherever it lives.
-for path in README.md docs/licensing-rollout.md src/backend/intelibill/README.md \
-  src/frontend/intelibill/architecture_doc/architecture.md \
+for path in README.md docs/licensing-rollout.md src/backend/sankrav-retail/README.md \
+  src/frontend/sankrav-retail/architecture_doc/architecture.md \
   .tofu/architecture_doc/architecture.md; do
   expect "${path}" backend_suites '[]' "${path}"
   expect "${path}" images '[]' "${path}"

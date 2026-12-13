@@ -1,7 +1,7 @@
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Queries.PreviewSale;
+namespace Sankrav.Retail.Application.Features.Sales.Queries.PreviewSale;
 
 public sealed record PreviewSaleQuery(
     Guid ActorUserId,

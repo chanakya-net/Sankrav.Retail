@@ -1,9 +1,9 @@
 using System.Text.Json.Serialization;
-using Intelibill.Domain.Enums;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
 public sealed record SyncOfflineSalesCommand(
     Guid ActorUserId,

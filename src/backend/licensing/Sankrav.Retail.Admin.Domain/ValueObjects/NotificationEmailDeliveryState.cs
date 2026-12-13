@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Domain.ValueObjects;
+namespace Sankrav.Retail.Admin.Domain.ValueObjects;
 
 /// <summary>States of one email delivery, as stored in <c>notification_email_deliveries.state</c>.</summary>
 public static class NotificationEmailStates

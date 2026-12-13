@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.Exports.Tally;
+using Sankrav.Retail.Application.Features.Exports.Tally;
 using Xunit;
 
-namespace Intelibill.Application.Unit.Tests.Features.Exports.Tally;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Exports.Tally;
 
 public sealed class TallyExportDiffTests
 {

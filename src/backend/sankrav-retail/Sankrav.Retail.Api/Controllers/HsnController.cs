@@ -1,12 +1,12 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Features.Hsn.Queries.LookupHsn;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Features.Hsn.Queries.LookupHsn;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/hsn")]

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { AuditEventChangeDto, AuditEventDto } from '@intelibill/api';
-import { IbButtonDirective, IbDialogComponent, IbTagComponent, type IbTagTone } from '@intelibill/ui';
+import type { AuditEventChangeDto, AuditEventDto } from '@sankrav.retail/api';
+import { IbButtonDirective, IbDialogComponent, IbTagComponent, type IbTagTone } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideAlertTriangle } from '@lucide/angular';
 

@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Application.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
 
 public static class PurchaseOrderReceiptErrors
 {

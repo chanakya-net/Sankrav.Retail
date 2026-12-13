@@ -1,11 +1,11 @@
 using ErrorOr;
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using PermitErrors = Intelibill.Application.Common.Errors.Errors.OfflinePermit;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using PermitErrors = Sankrav.Retail.Application.Common.Errors.Errors.OfflinePermit;
 
-namespace Intelibill.Application.Common.Licensing.Offline;
+namespace Sankrav.Retail.Application.Common.Licensing.Offline;
 
 public sealed partial class OfflineLicencePermitIssuer
 {

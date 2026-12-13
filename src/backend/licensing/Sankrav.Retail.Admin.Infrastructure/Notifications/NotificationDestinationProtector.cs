@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Shared.Security;
 using Microsoft.AspNetCore.DataProtection;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal sealed class NotificationDestinationProtector(
     IDataProtectionProvider protection,

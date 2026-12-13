@@ -1,11 +1,11 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Sales.Commands.RecordSale;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Commands.RecordSale;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Commands.RecordSale;
 
 public class RecordSaleCommandValidatorTests
 {

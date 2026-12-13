@@ -16,7 +16,7 @@ import {
   IbDialogComponent,
   IbTagComponent,
   type IbTagTone,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideBan, LucidePrinter, LucideUndo2 } from '@lucide/angular';
 

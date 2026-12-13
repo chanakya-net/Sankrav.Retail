@@ -1,7 +1,7 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.Customers.Commands.RecordCustomerPayment;
+using Sankrav.Retail.Application.Features.Customers.Commands.RecordCustomerPayment;
 
-namespace Intelibill.Application.Unit.Tests.Features.Customers.Commands.RecordCustomerPayment;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Customers.Commands.RecordCustomerPayment;
 
 public class RecordCustomerPaymentCommandValidatorTests
 {

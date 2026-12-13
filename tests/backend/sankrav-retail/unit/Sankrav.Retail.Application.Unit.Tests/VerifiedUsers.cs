@@ -1,5 +1,5 @@
-using Intelibill.Domain.Entities;
-namespace Intelibill.Application.Unit.Tests;
+using Sankrav.Retail.Domain.Entities;
+namespace Sankrav.Retail.Application.Unit.Tests;
 
 internal static class VerifiedUsers
 {

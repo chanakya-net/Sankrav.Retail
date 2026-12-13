@@ -1,10 +1,10 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Auth.Commands.RevokeToken;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Auth.Commands.RevokeToken;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Auth.Commands.RevokeToken;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Auth.Commands.RevokeToken;
 
 /// <summary>
 /// Sign-out is a session operation, taken under the same locks as a renewal so the two cannot

@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import {
   compositeOver, contrastRatio, expectContrastAtLeast, parseRgbaChannels, readRootTokenRgb, sampleElementColors,
-} from '../../../intelibill/tests/ui-audit/fixtures/palette-audit.helper';
+} from '../../../sankrav-retail/tests/ui-audit/fixtures/palette-audit.helper';
 
 async function settleTransitions(locator: Locator): Promise<void> {
   await locator.evaluate(async element => {

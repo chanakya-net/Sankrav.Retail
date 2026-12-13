@@ -1,11 +1,11 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed class EmailOwnershipChallengeRepository(ApplicationDbContext db, IUnitOfWork unitOfWork) : IEmailOwnershipRepository
 {
@@ -61,7 +61,7 @@ internal sealed class EmailOwnershipChallengeRepository(ApplicationDbContext db,
         // account row while it touches the session; acquiring these the other way round here would
         // make the two deadlock. Callers that already hold this lock simply re-acquire it.
         _ = await db
-            .Set<Intelibill.Domain.Entities.User>()
+            .Set<Sankrav.Retail.Domain.Entities.User>()
             .Where(row => row.Id == userId)
             .ForUpdate()
             .Select(row => row.Id)

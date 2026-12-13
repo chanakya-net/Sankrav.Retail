@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Sales.Services.Pricing;
+namespace Sankrav.Retail.Application.Features.Sales.Services.Pricing;
 
 /// <summary>
 /// Assigns the original rounded sale-line cost to dated return facts. Prior assignments never change;

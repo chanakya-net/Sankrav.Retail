@@ -1,8 +1,8 @@
-using Intelibill.Application.Features.GstReturns.Gstr2b.Parsing;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Parsing;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Unit.Tests.Features.GstReturns.Gstr2b;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.GstReturns.Gstr2b;
 
 public sealed class Gstr2bJsonParserTests
 {

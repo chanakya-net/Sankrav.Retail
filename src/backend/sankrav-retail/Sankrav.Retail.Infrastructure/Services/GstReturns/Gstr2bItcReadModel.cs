@@ -1,13 +1,13 @@
-using Intelibill.Application.Features.GstReturns.Gstr2b.ReadModels;
-using Intelibill.Application.Features.GstReturns.Gstr2b.Parsing;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.ReadModels;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Parsing;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Services.GstReturns;
+namespace Sankrav.Retail.Infrastructure.Services.GstReturns;
 
 internal sealed class Gstr2bItcReadModel(
     ApplicationDbContext context, IGstr2bRepository repository, IGstFilingProfileReader filingProfiles) : IGstr2bItcReadModel

@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class ExpenseRecordingGateLicensingTests
 {
@@ -111,7 +111,7 @@ public sealed partial class ExpenseRecordingGateLicensingTests
     }
 
     private static async Task<string> SupplierFactsAsync(
-        Intelibill.Infrastructure.Data.ApplicationDbContext db,
+        Sankrav.Retail.Infrastructure.Data.ApplicationDbContext db,
         Guid shop,
         Guid expenseId,
         Guid receiptId)

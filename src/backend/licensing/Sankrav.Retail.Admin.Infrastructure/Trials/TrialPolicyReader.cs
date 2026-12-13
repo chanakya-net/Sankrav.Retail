@@ -1,16 +1,16 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Catalogue;
-using Intelibill.Licensing.Application.Trials;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Catalogue;
+using Sankrav.Retail.Admin.Application.Trials;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Trials;
+namespace Sankrav.Retail.Admin.Infrastructure.Trials;
 
 internal sealed class TrialPolicyReader(LicensingDbContext db, ICataloguePublicationApproval approval) : ITrialPolicyReader
 {
@@ -33,10 +33,10 @@ internal sealed class TrialPolicyReader(LicensingDbContext db, ICataloguePublica
                     ct);
         }
 
-        var row = await db.Set<Intelibill.Licensing.Domain.Entities.TrialPolicyVersion>()
+        var row = await db.Set<Sankrav.Retail.Admin.Domain.Entities.TrialPolicyVersion>()
             .AsNoTracking()
             .Where(
-                persistedRow => persistedRow.Status == (Intelibill.Licensing.Domain.Entities.CatalogueVersionStatus)(2))
+                persistedRow => persistedRow.Status == (Sankrav.Retail.Admin.Domain.Entities.CatalogueVersionStatus)(2))
             .Select(
                 persistedRow => new PolicyRow(
                 persistedRow.Id,

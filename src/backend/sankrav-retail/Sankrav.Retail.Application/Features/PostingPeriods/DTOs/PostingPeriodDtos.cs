@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.PostingPeriods.DTOs;
+namespace Sankrav.Retail.Application.Features.PostingPeriods.DTOs;
 
 public sealed record PostingPeriodEventDto(string Action, string Reason, Guid ActorUserId, DateTimeOffset OccurredAt);
 

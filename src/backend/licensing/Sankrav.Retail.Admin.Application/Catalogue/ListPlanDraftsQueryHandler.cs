@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 /// <summary>Lists plans with their open drafts, a page at a time.</summary>
 public sealed class ListPlanDraftsQueryHandler(ICatalogueDraftStore store, ApplicationClock clock)

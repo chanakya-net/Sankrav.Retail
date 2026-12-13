@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { IbButtonDirective, IbPageHeaderComponent, IbToastService, type IbToastTone } from '@intelibill/ui';
+import { IbButtonDirective, IbPageHeaderComponent, IbToastService, type IbToastTone } from '@sankrav.retail/ui';
 import { LucideAlertTriangle } from '@lucide/angular';
 import { firstValueFrom } from 'rxjs';
 

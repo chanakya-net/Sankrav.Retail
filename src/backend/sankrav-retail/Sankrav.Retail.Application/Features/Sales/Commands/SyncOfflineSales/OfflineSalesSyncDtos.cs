@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
 public sealed record OfflineSalesSyncResponseDto(IReadOnlyList<OfflineSaleSyncResultDto> Results);
 

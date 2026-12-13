@@ -1,15 +1,15 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 internal sealed partial class ExportJobClaimer(
     ApplicationDbContext db,
@@ -78,7 +78,7 @@ internal sealed partial class ExportJobClaimer(
         await tenantScope.EnterAsync(shopId, cancellationToken);
 
         var lockedId = await db
-            .Set<Intelibill.Domain.Entities.ExportJob>()
+            .Set<Sankrav.Retail.Domain.Entities.ExportJob>()
             .Where(row => row.ShopId == shopId
             && row.Id == jobId)
             .ForUpdateSkipLocked()
@@ -111,7 +111,7 @@ internal sealed partial class ExportJobClaimer(
         var queued = (int)ExportJobState.Queued;
         var running = (int)ExportJobState.Running;
         var lockedId = await db
-            .Set<Intelibill.Domain.Entities.ExportJob>()
+            .Set<Sankrav.Retail.Domain.Entities.ExportJob>()
             .Where(row => row.ShopId == shopId
             && ((int)row.State == queued
             || ((int)row.State == running

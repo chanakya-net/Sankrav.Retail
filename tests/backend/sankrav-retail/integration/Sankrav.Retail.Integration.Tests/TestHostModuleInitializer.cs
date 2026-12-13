@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 internal static class TestHostModuleInitializer
 {

@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Matching;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Matching;
 
 public sealed class Gstr2bMatchingOptions
 {

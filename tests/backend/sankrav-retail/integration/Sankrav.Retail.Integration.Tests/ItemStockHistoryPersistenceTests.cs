@@ -1,9 +1,9 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class ItemStockHistoryPersistenceTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
@@ -42,12 +42,13 @@ public sealed class ItemStockHistoryPersistenceTests(PostgreSqlTestFixture fixtu
         db.InventoryBatches.Add(voided);
         await db.SaveChangesAsync();
 
-        Assert.Equal(Intelibill.Domain.ValueObjects.ItemStockHistory.None, await repository.GetStockHistoryAsync(shop.Id, untouched.Id));
         Assert.Equal(
-            new Intelibill.Domain.ValueObjects.ItemStockHistory(true),
+            Sankrav.Retail.Domain.ValueObjects.ItemStockHistory.None, await repository.GetStockHistoryAsync(shop.Id, untouched.Id));
+        Assert.Equal(
+            new Sankrav.Retail.Domain.ValueObjects.ItemStockHistory(true),
             await repository.GetStockHistoryAsync(shop.Id, fractional.Id));
         Assert.Equal(
-            new Intelibill.Domain.ValueObjects.ItemStockHistory(true),
+            new Sankrav.Retail.Domain.ValueObjects.ItemStockHistory(true),
             await repository.GetStockHistoryAsync(shop.Id, voidedOnly.Id));
     }
 

@@ -5,15 +5,15 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Xml.Linq;
 using ClosedXML.Excel;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class ExpiryDispositionTests
 {
@@ -42,7 +42,7 @@ public sealed partial class ExpiryDispositionTests
         using var replay = await DisposeAsync(shop, sale.BatchId, held.Root, held.Batch.Version, key: key);
         Assert.False(replay.IsSuccessStatusCode);
         await using var scope = Factory.Services.CreateAsyncScope();
-        var service = scope.ServiceProvider.GetRequiredService<Intelibill.Application.Features.Expiry.BatchDispositionService>();
+        var service = scope.ServiceProvider.GetRequiredService<Sankrav.Retail.Application.Features.Expiry.BatchDispositionService>();
         var denied = await service.PostAsync(
             held.Batch.ShopId,
             held.Batch.CreatedBy,

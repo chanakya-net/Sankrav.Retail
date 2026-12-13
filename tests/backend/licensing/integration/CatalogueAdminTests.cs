@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// CatalogueAdmin: Licensing Managers draft versioned plans and the trial policy. A missing fact stays visibly

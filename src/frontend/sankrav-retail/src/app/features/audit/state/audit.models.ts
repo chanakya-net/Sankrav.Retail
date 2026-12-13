@@ -2,8 +2,8 @@ import type {
   AuditEventDto,
   AuditSearchExportJobParameters,
   ListAuditEventsQuery,
-} from '@intelibill/api';
-import { problemCode } from '@intelibill/api';
+} from '@sankrav.retail/api';
+import { problemCode } from '@sankrav.retail/api';
 
 import { hasProblemCode } from '../../../shared/utils/problem-code.util';
 import { formatLocalIsoDate, parseDateOnlyAsLocalDate } from '../../../shared/utils/date-time.util';

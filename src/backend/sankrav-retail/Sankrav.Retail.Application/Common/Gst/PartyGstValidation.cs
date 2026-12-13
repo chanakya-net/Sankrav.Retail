@@ -2,7 +2,7 @@ using ErrorOr;
 using FluentValidation;
 using FluentValidation.Results;
 
-namespace Intelibill.Application.Common.Gst;
+namespace Sankrav.Retail.Application.Common.Gst;
 
 internal static class PartyGstValidation
 {

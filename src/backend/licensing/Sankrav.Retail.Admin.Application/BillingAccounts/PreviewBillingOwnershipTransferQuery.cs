@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.BillingAccounts;
+namespace Sankrav.Retail.Admin.Application.BillingAccounts;
 
 /// <summary>The proposal of ownership transfer <paramref name="Transfer"/>, as its prospective owner sees it.</summary>
 public sealed record PreviewBillingOwnershipTransferQuery(VerifiedBillingDelegation Proof, Guid Transfer)

@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Reporting;
+namespace Sankrav.Retail.Admin.Application.Reporting;
 
 /// <summary>
 /// The cursor protector as a dispatched handler takes it. The protector is a singleton, which Wolverine would resolve

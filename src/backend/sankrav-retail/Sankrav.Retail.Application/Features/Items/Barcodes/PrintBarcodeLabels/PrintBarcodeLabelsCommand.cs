@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Items.Barcodes;
+using Sankrav.Retail.Application.Features.Items.Barcodes;
 
-namespace Intelibill.Application.Features.Items.Barcodes.PrintBarcodeLabels;
+namespace Sankrav.Retail.Application.Features.Items.Barcodes.PrintBarcodeLabels;
 
 public sealed record PrintBarcodeLabelsCommand(
     Guid ActorUserId,

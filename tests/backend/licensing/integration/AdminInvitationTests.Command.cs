@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class AdminInvitationTests
 {
@@ -18,7 +18,7 @@ public sealed partial class AdminInvitationTests
         };
         foreach (var argument in new[]
         {
-            Path.Combine(AppContext.BaseDirectory, "Intelibill.Licensing.Api.dll"), "bootstrap-admin", "prepare",
+            Path.Combine(AppContext.BaseDirectory, "Sankrav.Retail.Admin.Api.dll"), "bootstrap-admin", "prepare",
             "--verified-email", "fixture.owner@example.test", "--verification-reference", "AdminInvitation-fixture-attestation",
             "--admin-origin", "http://localhost:4001",
         })

@@ -1,8 +1,8 @@
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
-namespace Intelibill.Licensing.Infrastructure.Migrations;
+namespace Sankrav.Retail.Admin.Infrastructure.Migrations;
 
 [DbContext(typeof(LicensingDbContext))]
 [Migration("20261130152000_BillingMembershipChangeTarget")]

@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Exports.Sales.Services;
+namespace Sankrav.Retail.Application.Features.Exports.Sales.Services;
 
 public static class ExportReadLimits
 {

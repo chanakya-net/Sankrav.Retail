@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>The caller's own decision on a payment review case, saved under <paramref name="Key"/>.</summary>
 public sealed record RecoverPaymentReviewDecisionQuery(AdminSessionCaller Caller, Guid Account, Guid Case, Guid Key)

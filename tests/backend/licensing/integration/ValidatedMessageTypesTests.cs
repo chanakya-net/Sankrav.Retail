@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Wolverine's FluentValidation middleware runs a message's registered <see cref="IValidator{T}"/> before its handler,

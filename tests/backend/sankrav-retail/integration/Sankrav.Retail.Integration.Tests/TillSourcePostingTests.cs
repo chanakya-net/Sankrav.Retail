@@ -3,17 +3,17 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Intelibill.Application.Features.Tills;
-using static Intelibill.Integration.Tests.TillTestContext;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Features.Tills;
+using static Sankrav.Retail.Integration.Tests.TillTestContext;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 [Collection("Integration Tests")]
@@ -231,7 +231,7 @@ public sealed class TillSourcePostingTests(PostgreSqlTestFixture fixture)
         Success(await blocker.Periods.AuthorizeForWriteAsync(setup.Shop, setup.Session.BusinessDate));
         var session = Success(
             await blocker.Posting.AcquireAsync(setup.Shop, setup.Actor, new(setup.Session.Id), setup.Session.BusinessDate))!;
-        var totals = Intelibill.Domain.ValueObjects.TillTotals.From([], []);
+        var totals = Sankrav.Retail.Domain.ValueObjects.TillTotals.From([], []);
         var close = Success(
             session.Close(totals, 1000m, setup.Actor, DateTimeOffset.UtcNow, setup.Session.BusinessDate, null, false, false));
         blocker.Db.TillCloses.Add(close);

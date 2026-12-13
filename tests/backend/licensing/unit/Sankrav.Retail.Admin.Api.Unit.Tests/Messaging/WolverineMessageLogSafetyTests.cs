@@ -1,9 +1,9 @@
-using Intelibill.Tests.Observability;
+using Sankrav.Retail.Tests.Observability;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
-using Intelibill.Licensing.Api.Observability;
+using Sankrav.Retail.Admin.Api.Observability;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,7 +12,7 @@ using Serilog.Core;
 using Serilog.Events;
 using Serilog.Formatting.Compact;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Messaging;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Messaging;
 
 /// <summary>
 /// A dispatched message carries signed proofs and caller data, and a handler's answer can carry a grant or a reset

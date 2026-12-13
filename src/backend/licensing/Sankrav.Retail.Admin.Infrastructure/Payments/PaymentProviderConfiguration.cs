@@ -1,10 +1,10 @@
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Infrastructure.Payments.Development;
-using Intelibill.Licensing.Infrastructure.Payments.Razorpay;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Infrastructure.Payments.Development;
+using Sankrav.Retail.Admin.Infrastructure.Payments.Razorpay;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 /// <summary>Retained immutable profile references. Secret values never enter the routing API or database.</summary>
 internal sealed class PaymentProviderProfile

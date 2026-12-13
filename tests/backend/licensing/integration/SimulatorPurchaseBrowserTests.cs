@@ -3,12 +3,12 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Shipping merchant web build in Chromium against real merchant and licensing APIs (loopback Kestrel), each on
@@ -34,7 +34,7 @@ public sealed class SimulatorPurchaseBrowserTests(LicensingPostgreSqlFixture dat
             new BillingDelegationClock { Now = SimulatorPurchaseFixture.WholeSecondStart },
             browser: true);
         var (payer, quote) = await PrepareAsync(fixture);
-        var run = new Run(Path.Combine(ProjectPaths.Root, "src/frontend/intelibill"), evidence, payer.Email, quote);
+        var run = new Run(Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail"), evidence, payer.Email, quote);
         using var staged = new MerchantWebBuild(run.Frontend);
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(6));
         await using var web = await StartMerchantWebAsync(staged.Root, payer.Client.BaseAddress!, timeout.Token);

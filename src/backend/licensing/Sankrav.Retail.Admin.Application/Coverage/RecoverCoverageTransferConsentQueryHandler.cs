@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>Recovers the caller's consent decision by its operation key under the verified delegation.</summary>
 public sealed class RecoverCoverageTransferConsentQueryHandler(IBillingDelegationAccess access, ICoverageTransferStore store)

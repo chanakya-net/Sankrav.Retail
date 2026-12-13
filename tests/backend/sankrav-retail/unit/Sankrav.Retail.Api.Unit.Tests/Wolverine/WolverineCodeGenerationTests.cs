@@ -1,8 +1,8 @@
-using Intelibill.Shared.Web.Messaging;
+using Sankrav.Retail.Shared.Web.Messaging;
 using JasperFx;
 using JasperFx.CodeGeneration;
 
-namespace Intelibill.Api.Unit.Tests.Wolverine;
+namespace Sankrav.Retail.Api.Unit.Tests.Wolverine;
 
 public sealed class WolverineCodeGenerationTests
 {

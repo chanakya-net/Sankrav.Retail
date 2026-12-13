@@ -1,13 +1,13 @@
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using AuthErrors = Intelibill.Application.Common.Errors.Errors.Auth;
-using PermitErrors = Intelibill.Application.Common.Errors.Errors.OfflinePermit;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using AuthErrors = Sankrav.Retail.Application.Common.Errors.Errors.Auth;
+using PermitErrors = Sankrav.Retail.Application.Common.Errors.Errors.OfflinePermit;
 
-namespace Intelibill.Application.Common.Licensing.Offline;
+namespace Sankrav.Retail.Application.Common.Licensing.Offline;
 
 /// <summary>
 /// Lock order, matching the sale: licence fence (shared account then shop) → actor row (shared) →

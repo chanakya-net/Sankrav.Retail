@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Application.Features.Exports.Tally;
+namespace Sankrav.Retail.Application.Features.Exports.Tally;
 
 public interface ITallyOpeningBalancesExport
 {

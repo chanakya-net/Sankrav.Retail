@@ -19,7 +19,7 @@ check_workspace_install() {
   [[ -n "${install_line}" ]] || fail "${name} image does not run a frozen root workspace install."
   grep -Fq 'curl -fsSL https://bun.sh/install | bash -s -- bun-v1.3.11' <<<"${build_stage}" \
     || fail "${name} image does not pin Bun 1.3.11."
-  for manifest in 'package.json bun.lock' src/frontend/intelibill/package.json src/frontend/licensing/package.json \
+  for manifest in 'package.json bun.lock' src/frontend/sankrav-retail/package.json src/frontend/licensing/package.json \
     src/frontend/shared/api/package.json src/frontend/shared/ui/package.json; do
     manifest_line="$(grep -nF "COPY ${manifest}" <<<"${build_stage}" | head -1 | cut -d: -f1)"
     [[ -n "${manifest_line}" && "${manifest_line}" -lt "${install_line}" ]] \
@@ -46,7 +46,7 @@ check_runtime() {
   fi
 }
 
-merchant="${repository_root}/src/frontend/intelibill/Dockerfile"
+merchant="${repository_root}/src/frontend/sankrav-retail/Dockerfile"
 admin="${repository_root}/src/frontend/licensing/Dockerfile"
 [[ -f "${merchant}" ]] || fail "Frontend Dockerfile is missing: ${merchant}"
 [[ -f "${admin}" ]] || fail "Admin web Dockerfile is missing: ${admin}"

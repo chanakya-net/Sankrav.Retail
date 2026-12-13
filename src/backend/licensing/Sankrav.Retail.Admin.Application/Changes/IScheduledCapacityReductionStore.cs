@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Changes;
+namespace Sankrav.Retail.Admin.Application.Changes;
 
 public sealed record StoredReductionPreview(CapacityReductionPreviewV1 Preview, Guid ActorId, string RequestHash);
 public sealed record StoredScheduledReduction(ScheduledCapacityReductionV1 Schedule, Guid ActorId, string RequestHash,

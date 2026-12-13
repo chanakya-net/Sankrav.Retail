@@ -1,16 +1,16 @@
 using System.Runtime.CompilerServices;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.OfflineSalesSnapshot.DTOs;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Common.Time;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.OfflineSalesSnapshot.DTOs;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Common.Time;
 
-namespace Intelibill.Application.Features.OfflineSalesSnapshot.Services;
+namespace Sankrav.Retail.Application.Features.OfflineSalesSnapshot.Services;
 
 public sealed class OfflineSalesSnapshotStreamingService(
     IUserRepository userRepository,

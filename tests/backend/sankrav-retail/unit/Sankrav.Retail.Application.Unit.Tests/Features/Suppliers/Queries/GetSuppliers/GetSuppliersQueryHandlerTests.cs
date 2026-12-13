@@ -1,12 +1,12 @@
-using Intelibill.Tests.Fixtures;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Suppliers.Queries.GetSuppliers;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Tests.Fixtures;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Suppliers.Queries.GetSuppliers;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Suppliers.Queries.GetSuppliers;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Suppliers.Queries.GetSuppliers;
 
 public class GetSuppliersQueryHandlerTests
 {

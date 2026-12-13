@@ -1,9 +1,9 @@
-using Intelibill.Tests.Observability;
+using Sankrav.Retail.Tests.Observability;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
 using System.Text;
-using Intelibill.Licensing.Api.Observability;
+using Sankrav.Retail.Admin.Api.Observability;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -14,7 +14,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using OpenTelemetry.Trace;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Observability;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Observability;
 
 /// <summary>
 /// Licensing traces a request and the HTTP calls it makes without their query strings, headers or bodies: a sentinel in

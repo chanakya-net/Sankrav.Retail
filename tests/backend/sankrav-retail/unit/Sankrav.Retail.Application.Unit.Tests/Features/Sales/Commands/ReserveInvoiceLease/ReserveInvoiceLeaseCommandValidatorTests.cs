@@ -1,7 +1,7 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.Sales.Commands.ReserveInvoiceLease;
+using Sankrav.Retail.Application.Features.Sales.Commands.ReserveInvoiceLease;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Commands.ReserveInvoiceLease;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Commands.ReserveInvoiceLease;
 
 public class ReserveInvoiceLeaseCommandValidatorTests
 {

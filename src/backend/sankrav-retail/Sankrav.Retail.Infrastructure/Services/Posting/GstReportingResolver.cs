@@ -1,13 +1,13 @@
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Policies;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Services.Posting;
+namespace Sankrav.Retail.Infrastructure.Services.Posting;
 
 /// <summary>
 /// Pure-walk and read-only helper for <see cref="PostingPeriodPolicy"/>: resolves a shop's GSTIN,

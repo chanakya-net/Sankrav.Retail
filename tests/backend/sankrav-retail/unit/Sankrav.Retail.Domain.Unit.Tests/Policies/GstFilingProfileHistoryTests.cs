@@ -1,9 +1,9 @@
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Policies;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Policies;
 
-namespace Intelibill.Domain.Unit.Tests.Policies;
+namespace Sankrav.Retail.Domain.Unit.Tests.Policies;
 
 public sealed class GstFilingProfileHistoryTests
 {

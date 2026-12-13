@@ -1,11 +1,11 @@
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Time;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using TillErrors = Intelibill.Application.Common.Errors.Errors.Till;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using TillErrors = Sankrav.Retail.Application.Common.Errors.Errors.Till;
 
-namespace Intelibill.Application.Features.Tills.Services;
+namespace Sankrav.Retail.Application.Features.Tills.Services;
 
 public sealed class TillReadService(ITillRepository tills, IShopRepository shops, IOperationReceiptRepository receipts,
     ITillSessionPolicy policy, IBusinessClock clock, TillDtoBuilder builder)

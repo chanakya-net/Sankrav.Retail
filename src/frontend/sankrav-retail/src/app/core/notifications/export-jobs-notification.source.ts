@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import type { CreateExportJobRequest, ExportJobDto, ExportJobState } from '@intelibill/api';
-import { IbToastService } from '@intelibill/ui';
+import type { CreateExportJobRequest, ExportJobDto, ExportJobState } from '@sankrav.retail/api';
+import { IbToastService } from '@sankrav.retail/ui';
 import { TranslocoService } from '@jsverse/transloco';
 import { type Observable, type Subscription, firstValueFrom, tap, throwError } from 'rxjs';
 

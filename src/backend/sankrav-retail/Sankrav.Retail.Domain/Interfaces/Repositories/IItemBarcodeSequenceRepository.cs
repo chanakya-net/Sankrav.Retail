@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Interfaces.Repositories;
+namespace Sankrav.Retail.Domain.Interfaces.Repositories;
 
 public interface IItemBarcodeSequenceRepository
 {

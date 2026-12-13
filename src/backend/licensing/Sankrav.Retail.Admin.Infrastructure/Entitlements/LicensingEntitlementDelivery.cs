@@ -1,14 +1,14 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Net;
 using System.Text.Json;
 using Azure;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Entitlements;
+namespace Sankrav.Retail.Admin.Infrastructure.Entitlements;
 
 internal sealed class LicensingEntitlementDelivery(LicensingDbContext db, EntitlementPublisher publisher,
     LicensingEntitlementTransport transport, IHttpClientFactory clients,
@@ -159,7 +159,7 @@ internal sealed class LicensingEntitlementDelivery(LicensingDbContext db, Entitl
         await EntitlementMerchantEvents.EnterAccountAsync(db, binding.AccountId, ct);
         var due = await db.SelectScalar(
                 () => !((
-            from persistedRow158 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.EntitlementShopHeadRecord>()
+            from persistedRow158 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.EntitlementShopHeadRecord>()
             .AsNoTracking()
             where (((persistedRow158.AccountId == binding.AccountId)
                 && (persistedRow158.ShopId == binding.ShopId))

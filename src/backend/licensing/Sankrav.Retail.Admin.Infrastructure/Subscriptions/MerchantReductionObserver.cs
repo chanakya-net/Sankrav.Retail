@@ -4,14 +4,14 @@ using System.Text.Json;
 using Azure;
 using Azure.Identity;
 using ErrorOr;
-using Intelibill.Licensing.Application.Changes;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Licensing.Infrastructure.Entitlements;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Admin.Application.Changes;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Admin.Infrastructure.Entitlements;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Delivery;
 
-namespace Intelibill.Licensing.Infrastructure.Subscriptions;
+namespace Sankrav.Retail.Admin.Infrastructure.Subscriptions;
 
 /// <summary>
 /// Requests bounded, signed live active-member observations from the merchant service for one term's shops.

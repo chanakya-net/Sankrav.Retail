@@ -1,12 +1,12 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Discounts.DTOs;
-using Intelibill.Application.Features.Discounts.Services;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Discounts.DTOs;
+using Sankrav.Retail.Application.Features.Discounts.Services;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Discounts.Queries.PreviewDiscountRule;
+namespace Sankrav.Retail.Application.Features.Discounts.Queries.PreviewDiscountRule;
 
 public sealed class PreviewDiscountRuleQueryHandler(
     IUserRepository userRepository,

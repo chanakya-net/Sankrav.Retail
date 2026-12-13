@@ -1,10 +1,10 @@
 using System.Linq.Expressions;
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Licensing.Application.Documents;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Application.Documents;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Documents;
+namespace Sankrav.Retail.Admin.Infrastructure.Documents;
 
 internal sealed class BillingDocumentStore(LicensingDbContext db) : IBillingDocumentStore
 {

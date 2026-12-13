@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>The provider profile new payment attempts use, and the profiles that can be selected.</summary>
 public sealed record ReadPaymentProviderStatusQuery(AdminSessionCaller Caller)

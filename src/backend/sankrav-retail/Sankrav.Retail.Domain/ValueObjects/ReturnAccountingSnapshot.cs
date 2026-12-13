@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 /// <summary>How one return line's approved refund divides into taxable value, output tax and a commercial-only remainder.</summary>
 public sealed record ReturnLineAccounting(

@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Entitlements;
+using Sankrav.Retail.Admin.Application.Entitlements;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>Migration fixtures for releases that predate entitlement delivery seed their original facts only.</summary>
 internal sealed class PreEntitlementPublisher : IEntitlementPublisher

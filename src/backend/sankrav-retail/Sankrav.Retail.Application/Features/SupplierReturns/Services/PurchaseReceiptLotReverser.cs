@@ -1,11 +1,11 @@
 using ErrorOr;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.SupplierReturns.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.SupplierReturns.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.SupplierReturns.Services;
+namespace Sankrav.Retail.Application.Features.SupplierReturns.Services;
 
 /// <summary>Decides whether a locked receipt lot is fully reversible and posts its stock, batch and supplier ledger reversal.</summary>
 public sealed class PurchaseReceiptLotReverser(
@@ -147,5 +147,5 @@ public sealed class PurchaseReceiptLotReverser(
         string Reason,
         Shop Shop,
         DateTimeOffset Now);
-    internal sealed record ReversibleLot(InventoryBatch Batch, Intelibill.Domain.Entities.Inventory Stock);
+    internal sealed record ReversibleLot(InventoryBatch Batch, Sankrav.Retail.Domain.Entities.Inventory Stock);
 }

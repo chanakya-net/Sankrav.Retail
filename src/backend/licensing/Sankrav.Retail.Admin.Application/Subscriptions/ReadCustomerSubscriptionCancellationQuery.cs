@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Subscriptions;
+namespace Sankrav.Retail.Admin.Application.Subscriptions;
 
 /// <summary>The cancellation detail of <paramref name="Term"/>, one page of shops after <paramref name="After"/>.</summary>
 public sealed record ReadCustomerSubscriptionCancellationQuery(VerifiedBillingDelegation Proof, Guid Account, Guid Term, Guid? After)

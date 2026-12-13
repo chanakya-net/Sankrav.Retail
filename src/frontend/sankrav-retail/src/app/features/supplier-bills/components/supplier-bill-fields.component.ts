@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { SupplierBillListItem } from '@intelibill/api';
-import { IbButtonDirective } from '@intelibill/ui';
+import type { SupplierBillListItem } from '@sankrav.retail/api';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { GST_STATE_OPTIONS } from '../../../shared/gst/gst-state-codes';

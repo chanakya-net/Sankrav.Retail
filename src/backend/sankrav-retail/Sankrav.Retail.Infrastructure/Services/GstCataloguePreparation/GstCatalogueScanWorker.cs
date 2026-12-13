@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.GstCataloguePreparation;
+namespace Sankrav.Retail.Infrastructure.Services.GstCataloguePreparation;
 
 [LicenceAction(LicenceAction.InternalService)]
 internal sealed partial class GstCatalogueScanWorker(

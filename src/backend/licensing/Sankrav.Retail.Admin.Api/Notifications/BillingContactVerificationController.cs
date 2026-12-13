@@ -1,14 +1,14 @@
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Licensing.Api.Bootstrap;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Infrastructure.Notifications;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Api.Bootstrap;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Infrastructure.Notifications;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Notifications;
+namespace Sankrav.Retail.Admin.Api.Notifications;
 
 /// <summary>
 /// The standalone billing contact proof page and its confirmation. Anonymous: the emailed proof token is the

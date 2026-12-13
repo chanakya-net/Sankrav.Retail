@@ -125,7 +125,7 @@ public sealed class RawSqlJustificationGuardTests
     private static string FindRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Intelibill.slnx")))
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Sankrav.Retail.slnx")))
         {
             directory = directory.Parent;
         }

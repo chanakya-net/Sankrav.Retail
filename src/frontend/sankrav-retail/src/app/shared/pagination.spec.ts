@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { IbPaginationComponent } from '@intelibill/ui';
+import { IbPaginationComponent } from '@sankrav.retail/ui';
 import { describe, expect, it, vi } from 'vitest';
 
 async function setup(total: number) {

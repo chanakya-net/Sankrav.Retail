@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.BillingAccounts;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
-using static Intelibill.Shared.Contracts.V1.BillingInvitationsV1;
+using static Sankrav.Retail.Shared.Contracts.V1.BillingInvitationsV1;
 
-namespace Intelibill.Licensing.Api.Billing;
+namespace Sankrav.Retail.Admin.Api.Billing;
 
 /// <summary>
 /// Billing invitations and the account roster, delegated by the merchant API. The verified delegation must bind each

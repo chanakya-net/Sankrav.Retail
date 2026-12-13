@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Domain.Entities;
+namespace Sankrav.Retail.Admin.Domain.Entities;
 
 public sealed record MerchantBillingDelegationUse(
     string Issuer, Guid ReplayId, Guid? AccountId, Guid ActorId, string Action,

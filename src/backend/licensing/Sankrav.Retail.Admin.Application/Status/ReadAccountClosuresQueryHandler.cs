@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Restrictions;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Restrictions;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Status;
+namespace Sankrav.Retail.Admin.Application.Status;
 
 /// <summary>
 /// The provider closures read. Authority is <see cref="ProviderStatusAuthority"/>'s, re-read under lock in the read's

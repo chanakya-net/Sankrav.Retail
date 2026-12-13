@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Bootstrap;
+namespace Sankrav.Retail.Admin.Application.Bootstrap;
 
 /// <summary>
 /// The setup page context for a request that arrived on <paramref name="RequestAuthority"/>; loopback HTTP origins

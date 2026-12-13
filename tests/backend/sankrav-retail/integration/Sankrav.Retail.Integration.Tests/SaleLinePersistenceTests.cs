@@ -1,11 +1,11 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class SaleLinePersistenceTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
@@ -81,7 +81,7 @@ public sealed class SaleLinePersistenceTests(PostgreSqlTestFixture fixture) : IA
             paidAmount: 100m,
             dueAmount: 0m,
             soldAt,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(soldAt)).Value;
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(soldAt)).Value;
 
         db.Sales.Add(sale);
         await db.SaveChangesAsync();
@@ -166,7 +166,7 @@ public sealed class SaleLinePersistenceTests(PostgreSqlTestFixture fixture) : IA
             paidAmount: 100m,
             dueAmount: 0m,
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow)).Value;
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow)).Value;
 
         db.Shops.Add(shop);
         db.Services.Add(service);

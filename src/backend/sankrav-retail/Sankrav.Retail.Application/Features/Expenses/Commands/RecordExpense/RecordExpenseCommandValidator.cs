@@ -1,9 +1,9 @@
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Entities;
 using FluentValidation;
-using Intelibill.Domain.Enums;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Expenses.Commands.RecordExpense;
+namespace Sankrav.Retail.Application.Features.Expenses.Commands.RecordExpense;
 
 internal sealed class RecordExpenseCommandValidator : AbstractValidator<RecordExpenseCommand>
 {

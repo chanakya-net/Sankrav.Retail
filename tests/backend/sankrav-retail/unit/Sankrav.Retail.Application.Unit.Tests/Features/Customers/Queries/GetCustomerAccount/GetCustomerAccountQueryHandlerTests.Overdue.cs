@@ -1,15 +1,15 @@
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Customers.Queries.GetCustomerAccount;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Customers.Queries.GetCustomerAccount;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
-using Intelibill.Application.Unit.Tests.Common.Time;
-using Intelibill.Infrastructure.Services.Time;
-using Intelibill.Application.Features.Payments.DTOs;
-using Intelibill.Application.Features.Payments.Services;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Infrastructure.Services.Time;
+using Sankrav.Retail.Application.Features.Payments.DTOs;
+using Sankrav.Retail.Application.Features.Payments.Services;
 
-namespace Intelibill.Application.Unit.Tests.Features.Customers.Queries.GetCustomerAccount;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Customers.Queries.GetCustomerAccount;
 
 public partial class GetCustomerAccountQueryHandlerTests
 {
@@ -104,7 +104,7 @@ public partial class GetCustomerAccountQueryHandlerTests
         var customer = Customer.Create(fixture.shop.Id, "Customer A", "+919000000001", null, true, 1000m);
         Assert.False(customer.SetCreditPolicy(CreditPolicyMode.Enforced, dueInDays is null ? null : 10).IsError);
         fixture.customer = customer;
-        var sale = DueSale(fixture.shop.Id, customer, 500m, Intelibill.Domain.Common.BusinessCalendar.StartOf(asOf).AddHours(12));
+        var sale = DueSale(fixture.shop.Id, customer, 500m, Sankrav.Retail.Domain.Common.BusinessCalendar.StartOf(asOf).AddHours(12));
         DateOnly? dueDate = dueInDays is null ? null : asOf.AddDays(dueInDays.Value);
         if (dueDate is not null)
         {

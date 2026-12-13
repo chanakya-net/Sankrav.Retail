@@ -1,17 +1,17 @@
-using Intelibill.Api.Extensions;
-using Intelibill.Api.Middleware.RateLimiting;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Auth.DTOs;
-using Intelibill.Application.Features.Users.Commands.AcceptShopInvitation;
-using Intelibill.Application.Features.Users.Commands.CompleteInvitationOnboarding;
-using Intelibill.Application.Features.Users.DTOs;
-using Intelibill.Application.Features.Users.Queries.GetInvitationOnboardingContext;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Features.Users.Commands.AcceptShopInvitation;
+using Sankrav.Retail.Application.Features.Users.Commands.CompleteInvitationOnboarding;
+using Sankrav.Retail.Application.Features.Users.DTOs;
+using Sankrav.Retail.Application.Features.Users.Queries.GetInvitationOnboardingContext;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 /// <summary>
 /// Acceptance and first-password onboarding live outside <c>/api/shops</c> on purpose: the invited

@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Application.Features.Exports.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
 
-namespace Intelibill.Application.Features.Exports.Sales.Services;
+namespace Sankrav.Retail.Application.Features.Exports.Sales.Services;
 
 public sealed record ExportWindow(DateOnly From, DateOnly To);
 public sealed record ExportCounts(long OutputRows, long SourceRows);

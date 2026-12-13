@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>Renews a provider session with the refresh credential the browser presented, if any.</summary>
 public sealed record RefreshAdminSessionCommand(string? RefreshCredential)

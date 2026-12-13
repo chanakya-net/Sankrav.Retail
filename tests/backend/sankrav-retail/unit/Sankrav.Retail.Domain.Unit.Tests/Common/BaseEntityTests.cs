@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Events;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Events;
 
-namespace Intelibill.Domain.Unit.Tests.Common;
+namespace Sankrav.Retail.Domain.Unit.Tests.Common;
 
 public class BaseEntityTests
 {

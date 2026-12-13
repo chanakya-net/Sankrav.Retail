@@ -1,16 +1,16 @@
 using System.Security.Claims;
 using ErrorOr;
-using Intelibill.Api.Controllers;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.BankAccounts.Commands.AddBankAccount;
-using Intelibill.Application.Features.BankAccounts.DTOs;
-using Intelibill.Application.Features.BankAccounts.Queries.GetBankAccounts;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.BankAccounts.Commands.AddBankAccount;
+using Sankrav.Retail.Application.Features.BankAccounts.DTOs;
+using Sankrav.Retail.Application.Features.BankAccounts.Queries.GetBankAccounts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using Wolverine;
 
-namespace Intelibill.Api.Unit.Tests.Controllers;
+namespace Sankrav.Retail.Api.Unit.Tests.Controllers;
 
 public class BankAccountsControllerTests
 {

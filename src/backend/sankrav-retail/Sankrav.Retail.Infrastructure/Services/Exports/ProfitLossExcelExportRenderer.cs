@@ -1,9 +1,9 @@
 using ClosedXML.Excel;
-using Intelibill.Application.Features.Exports.ProfitLoss;
-using Intelibill.Application.Features.Exports.ProfitLoss.DTOs;
-using Intelibill.Infrastructure.Services.Exports.Streaming;
+using Sankrav.Retail.Application.Features.Exports.ProfitLoss;
+using Sankrav.Retail.Application.Features.Exports.ProfitLoss.DTOs;
+using Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 public sealed class ProfitLossExcelExportRenderer : IProfitLossExcelExportRenderer
 {

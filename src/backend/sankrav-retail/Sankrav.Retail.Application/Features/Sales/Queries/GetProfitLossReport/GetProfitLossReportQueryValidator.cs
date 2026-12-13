@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Application.Features.Sales.Queries.GetProfitLossReport;
+namespace Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport;
 
 internal sealed class GetProfitLossReportQueryValidator : AbstractValidator<GetProfitLossReportQuery>
 {

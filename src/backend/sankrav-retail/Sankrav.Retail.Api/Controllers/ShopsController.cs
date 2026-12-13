@@ -1,31 +1,31 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Api.Extensions;
-using Intelibill.Api.Middleware.RateLimiting;
-using Intelibill.Application.Features.Auth.DTOs;
-using Intelibill.Application.Features.Shops.Commands.CreateShop;
-using Intelibill.Application.Features.Shops.Commands.DeclareShopTaxProfile;
-using Intelibill.Application.Features.Shops.Commands.SetDefaultShop;
-using Intelibill.Application.Features.Shops.Commands.SwitchActiveShop;
-using Intelibill.Application.Features.Shops.Commands.UpdateShop;
-using Intelibill.Application.Features.Shops.Commands.UpdateShopBankDetails;
-using Intelibill.Application.Features.Shops.DTOs;
-using Intelibill.Application.Features.Shops.Setup;
-using Intelibill.Application.Features.Shops.TillSettings;
-using Intelibill.Application.Features.Shops.Queries.GetShopDetails;
-using Intelibill.Application.Features.Shops.OfflineCutover;
-using Intelibill.Application.Features.Shops.Queries.GetMyShops;
-using Intelibill.Application.Features.Users.Commands.InviteShopMember;
-using Intelibill.Application.Features.Users.Commands.RevokeShopInvitation;
-using Intelibill.Application.Features.Users.Commands.UpdateShopMembership;
-using Intelibill.Application.Features.Users.Queries.GetShopInvitations;
-using Intelibill.Application.Features.Users.DTOs;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Features.Shops.Commands.CreateShop;
+using Sankrav.Retail.Application.Features.Shops.Commands.DeclareShopTaxProfile;
+using Sankrav.Retail.Application.Features.Shops.Commands.SetDefaultShop;
+using Sankrav.Retail.Application.Features.Shops.Commands.SwitchActiveShop;
+using Sankrav.Retail.Application.Features.Shops.Commands.UpdateShop;
+using Sankrav.Retail.Application.Features.Shops.Commands.UpdateShopBankDetails;
+using Sankrav.Retail.Application.Features.Shops.DTOs;
+using Sankrav.Retail.Application.Features.Shops.Setup;
+using Sankrav.Retail.Application.Features.Shops.TillSettings;
+using Sankrav.Retail.Application.Features.Shops.Queries.GetShopDetails;
+using Sankrav.Retail.Application.Features.Shops.OfflineCutover;
+using Sankrav.Retail.Application.Features.Shops.Queries.GetMyShops;
+using Sankrav.Retail.Application.Features.Users.Commands.InviteShopMember;
+using Sankrav.Retail.Application.Features.Users.Commands.RevokeShopInvitation;
+using Sankrav.Retail.Application.Features.Users.Commands.UpdateShopMembership;
+using Sankrav.Retail.Application.Features.Users.Queries.GetShopInvitations;
+using Sankrav.Retail.Application.Features.Users.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/shops")]

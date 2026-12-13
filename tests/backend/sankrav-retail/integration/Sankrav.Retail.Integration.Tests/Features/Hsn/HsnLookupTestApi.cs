@@ -6,7 +6,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests.Features.Hsn;
+namespace Sankrav.Retail.Integration.Tests.Features.Hsn;
 
 /// <summary>
 /// What the HSN lookup test classes share. Nothing here is static state: each test class builds its own

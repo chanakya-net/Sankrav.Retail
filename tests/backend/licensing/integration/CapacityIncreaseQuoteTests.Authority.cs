@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class CapacityIncreaseQuoteTests
 {
@@ -57,7 +57,7 @@ public sealed partial class CapacityIncreaseQuoteTests
             INSERT INTO billing_account_members (id, account_id, merchant_user_id, role, status, revision, created_at)
             VALUES ('{Guid.NewGuid():D}', '{package.Account:D}', '{manager.UserId:D}', 2, 1, 1, now())
             """);
-        var stranger = await AccessStatusFixture.SignInAsync(fixture.Hosts, Intelibill.Domain.Enums.ShopRole.Owner);
+        var stranger = await AccessStatusFixture.SignInAsync(fixture.Hosts, Sankrav.Retail.Domain.Enums.ShopRole.Owner);
         foreach (var client in new[] { manager.Client, stranger.Client })
         {
             using var create = await client.PostAsJsonAsync(QuotesPath(package.Account, term), Request(package.Plan, 4, 3, February29));

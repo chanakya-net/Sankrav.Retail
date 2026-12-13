@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Gst;
+using Sankrav.Retail.Application.Common.Gst;
 using ErrorOr;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Services.CreditNotes;
+namespace Sankrav.Retail.Application.Features.Sales.Services.CreditNotes;
 
 public sealed record CreditNoteIssueContext(
     string SeriesCode,

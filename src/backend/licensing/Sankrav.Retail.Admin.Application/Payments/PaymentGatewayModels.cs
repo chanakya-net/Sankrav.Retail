@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>Provider, receiving account, environment and configuration pinned on every attempt and payment.</summary>
 public sealed record PaymentProviderPin(string ProviderId, string ProviderAccountId, string Environment, string ConfigurationVersion);

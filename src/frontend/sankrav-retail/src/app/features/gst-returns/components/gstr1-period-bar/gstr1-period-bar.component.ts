@@ -14,7 +14,7 @@ import {
   IbSegmentedControlComponent,
   type IbPeriodPickerMode,
   type IbSegmentedOption,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   LucideCalendar,

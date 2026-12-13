@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>A continued recovery enrollment as submitted: email, password and continuation key, each possibly absent.</summary>
 public sealed record ContinueRecoveryEnrollmentCommand(string? Email, string? Password, string? ContinuationKey)

@@ -1,11 +1,11 @@
 using System.Globalization;
 using System.Security.Claims;
-using Intelibill.Licensing.Api.Bootstrap;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Catalogue;
+using Sankrav.Retail.Admin.Api.Bootstrap;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Catalogue;
 using Microsoft.AspNetCore.Authentication;
 
-namespace Intelibill.Licensing.Api.AdminIdentities;
+namespace Sankrav.Retail.Admin.Api.AdminIdentities;
 
 internal static class ProviderSessions
 {

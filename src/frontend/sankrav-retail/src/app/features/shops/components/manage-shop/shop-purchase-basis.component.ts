@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { IbButtonDirective, IbErrorBannerComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbErrorBannerComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ShopContextService } from '../../../../core/context/shop-context.service';
 import { ApiErrorMessageService } from '../../../../core/i18n/api-error-message.service';

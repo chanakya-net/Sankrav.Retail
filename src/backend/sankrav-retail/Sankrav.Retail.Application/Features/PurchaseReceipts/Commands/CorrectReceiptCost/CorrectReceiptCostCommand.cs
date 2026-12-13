@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Features.PurchaseReceipts.Commands.CorrectReceiptCost;
+namespace Sankrav.Retail.Application.Features.PurchaseReceipts.Commands.CorrectReceiptCost;
 
 /// <summary>
 /// Corrects a purchase receipt's total cost, entered against the receipt version the operator was shown.

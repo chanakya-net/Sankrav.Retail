@@ -1,9 +1,9 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using Intelibill.Api.Middleware;
+using Sankrav.Retail.Api.Middleware;
 using Microsoft.AspNetCore.Http;
 
-namespace Intelibill.Api.Unit.Tests.Middleware;
+namespace Sankrav.Retail.Api.Unit.Tests.Middleware;
 
 public class JwtContextEnrichmentMiddlewareTests
 {

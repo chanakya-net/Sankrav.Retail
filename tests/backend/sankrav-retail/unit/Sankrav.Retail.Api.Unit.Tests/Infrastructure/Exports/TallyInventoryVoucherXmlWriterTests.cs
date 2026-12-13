@@ -1,9 +1,9 @@
 using System.Xml.Linq;
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Infrastructure.Services.Exports;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Infrastructure.Services.Exports;
 using Xunit;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Exports;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Exports;
 
 public sealed class TallyInventoryVoucherXmlWriterTests
 {

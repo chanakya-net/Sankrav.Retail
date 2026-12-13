@@ -1,13 +1,13 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Licensing.Application.Restrictions;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Entitlements;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Restrictions;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Entitlements;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Restrictions;
+namespace Sankrav.Retail.Admin.Infrastructure.Restrictions;
 
 internal sealed partial class SuspensionStore(LicensingDbContext db, EntitlementPublisher publisher) : ISuspensionStore
 {
@@ -34,7 +34,7 @@ internal sealed partial class SuspensionStore(LicensingDbContext db, Entitlement
     public async Task<string?> ReadAccountNameAsync(Guid account, CancellationToken ct)
     {
         await db.SetLocalConfigAsync(LicensingSessionSetting.RestrictionAccountId, account.ToString("D"), ct);
-        return await db.Set<Intelibill.Licensing.Domain.Entities.BillingAccount>()
+        return await db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccount>()
             .AsNoTracking()
             .Where(persistedRow => persistedRow.Id == account)
             .Select(persistedRow => persistedRow.Name)
@@ -43,9 +43,9 @@ internal sealed partial class SuspensionStore(LicensingDbContext db, Entitlement
 
     public async Task<IReadOnlyList<SuspensionShop>> ReadShopsAsync(Guid account, Guid? shop, CancellationToken ct) =>
         await (
-        from a in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+        from a in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
         .AsNoTracking()
-        from t in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.SubscriptionCoverageTermRecord>()
+        from t in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.SubscriptionCoverageTermRecord>()
         .AsNoTracking()
         .Where(
             t => (a.AccountId != null
@@ -75,7 +75,7 @@ internal sealed partial class SuspensionStore(LicensingDbContext db, Entitlement
 
     public Task<SavedSuspension?> ReadOperationAsync(Guid account, Guid key, CancellationToken ct) =>
         (
-        from persistedRow109 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.OperationalRestrictionRecord>()
+        from persistedRow109 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.OperationalRestrictionRecord>()
         .AsNoTracking()
         where ((persistedRow109.AccountId == account)
             && (persistedRow109.OperationKey == key))
@@ -98,7 +98,7 @@ internal sealed partial class SuspensionStore(LicensingDbContext db, Entitlement
 
     public Task<SavedSuspension?> ReadAsync(Guid account, Guid id, CancellationToken ct) =>
         (
-        from persistedRow110 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.OperationalRestrictionRecord>()
+        from persistedRow110 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.OperationalRestrictionRecord>()
         .AsNoTracking()
         where ((persistedRow110.AccountId == account)
             && (persistedRow110.Id == id))
@@ -121,7 +121,7 @@ internal sealed partial class SuspensionStore(LicensingDbContext db, Entitlement
 
     public async Task<IReadOnlyList<SavedSuspension>> ListAsync(Guid account, CancellationToken ct) =>
         await (
-        from persistedRow111 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.OperationalRestrictionRecord>()
+        from persistedRow111 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.OperationalRestrictionRecord>()
         .AsNoTracking()
         where (persistedRow111.AccountId == account)
         orderby persistedRow111.RecordedAt descending, persistedRow111.Id

@@ -1,10 +1,10 @@
-using Intelibill.Application.Features.GstLedger;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Features.GstLedger;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Services.GstLedger;
+namespace Sankrav.Retail.Infrastructure.Services.GstLedger;
 
 internal sealed class GstOutwardLedgerReader(ApplicationDbContext context) : IGstOutwardLedgerReader
 {

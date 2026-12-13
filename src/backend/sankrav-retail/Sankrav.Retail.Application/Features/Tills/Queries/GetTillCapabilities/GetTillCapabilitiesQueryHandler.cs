@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Features.Tills.Services;
+using Sankrav.Retail.Application.Features.Tills.Services;
 
-namespace Intelibill.Application.Features.Tills.Queries.GetTillCapabilities;
+namespace Sankrav.Retail.Application.Features.Tills.Queries.GetTillCapabilities;
 
 public sealed class GetTillCapabilitiesQueryHandler(TillReadService service)
 {

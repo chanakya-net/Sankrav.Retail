@@ -1,9 +1,9 @@
 using System.Diagnostics.Metrics;
 using System.Text;
-using Intelibill.Api.Filters.Audit;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Infrastructure.Services.Audit;
+using Sankrav.Retail.Api.Filters.Audit;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Infrastructure.Services.Audit;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.Filters;
+namespace Sankrav.Retail.Api.Unit.Tests.Filters;
 
 public sealed class AuditedReadFilterTests : IDisposable
 {

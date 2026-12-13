@@ -1,14 +1,14 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 internal sealed partial class CoverageReplacementStore(LicensingDbContext db, ICapacityChangeQuoteStore terms,
     [FromKeyedServices(CheckoutOrdersV1.Policy)] TimeProvider clock) : ICoverageReplacementStore
@@ -17,7 +17,7 @@ internal sealed partial class CoverageReplacementStore(LicensingDbContext db, IC
     private Task<SlotShopV1[]> EligibleShopsAsync(Guid account, DateTimeOffset now, int offset, CancellationToken ct)
     {
         return (
-            from shop in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+            from shop in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
             .AsNoTracking()
             where ((shop.AccountId != null
                 && shop.AccountId == account)
@@ -64,7 +64,7 @@ internal sealed partial class CoverageReplacementStore(LicensingDbContext db, IC
             .Take(size + 1)
             .ToArrayAsync(ct);
         // Raw SQL reason: Pending EF conversion: preserve this legacy query's snapshot, null and authorization semantics until converted.
-        var canSchedule = Intelibill.Licensing.Application.Changes.ScheduledChangeValidator.ValidateSource(source, now) is null
+        var canSchedule = Sankrav.Retail.Admin.Application.Changes.ScheduledChangeValidator.ValidateSource(source, now) is null
                 && await db.Database.SqlQuery<bool>(
                 $"""
                 SELECT public.replacement_term_available({account},{term}) AND EXISTS(SELECT FROM public.billing_account_members

@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using PermitErrors = Intelibill.Application.Common.Errors.Errors.OfflinePermit;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using PermitErrors = Sankrav.Retail.Application.Common.Errors.Errors.OfflinePermit;
 
-namespace Intelibill.Application.Common.Licensing.Offline;
+namespace Sankrav.Retail.Application.Common.Licensing.Offline;
 
 /// <summary>Normalized till authority produced only after checking the shop's till gate.</summary>
 public readonly record struct OfflineTillGateResult(Guid? TillSessionId, DateTimeOffset? TillDayEndsAt);

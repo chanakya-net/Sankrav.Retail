@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.GstReturns.Gstr1.Model;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr1.Services;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
 
 /// <summary>
 /// Builds Table 12 HSN/SAC summaries split into <c>hsn_b2b</c> (registered buyers) and <c>hsn_b2c</c>

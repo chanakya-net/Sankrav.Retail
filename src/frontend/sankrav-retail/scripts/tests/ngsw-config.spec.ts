@@ -146,7 +146,7 @@ describe('ngsw-config.json', () => {
   });
 
   it('prefetches everything an offline device needs in the full manifest ' +
-    '(src/frontend/intelibill/architecture_doc/architecture.md § Offline Pack)', async () => {
+    '(src/frontend/sankrav-retail/architecture_doc/architecture.md § Offline Pack)', async () => {
     const manifest = await generate();
     const prefetched = manifest.assetGroups.filter((group) => group.installMode === 'prefetch').flatMap((group) => group.urls);
 

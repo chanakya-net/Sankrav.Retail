@@ -1,8 +1,8 @@
-namespace Intelibill.Application.Features.Sales.Services.Pricing;
+namespace Sankrav.Retail.Application.Features.Sales.Services.Pricing;
 
 internal sealed record LineDraft(
     int LineIndex,
-    Intelibill.Domain.Enums.SaleLineType LineType,
+    Sankrav.Retail.Domain.Enums.SaleLineType LineType,
     Guid InventoryBatchId,
     Guid? ServiceId,
     decimal Quantity,

@@ -2,14 +2,14 @@ using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Runtime.CompilerServices;
 using ErrorOr;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Api.Hubs;
+namespace Sankrav.Retail.Api.Hubs;
 
 [Authorize]
 public sealed class BillingUpdatesHub(

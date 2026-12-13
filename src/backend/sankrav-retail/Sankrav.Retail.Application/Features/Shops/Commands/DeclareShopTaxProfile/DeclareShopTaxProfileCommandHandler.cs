@@ -1,17 +1,17 @@
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Shops.DTOs;
-using Intelibill.Application.Features.Shops.OfflineCutover;
-using Intelibill.Application.Features.Shops.Setup;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using DomainErrors = Intelibill.Domain.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Shops.DTOs;
+using Sankrav.Retail.Application.Features.Shops.OfflineCutover;
+using Sankrav.Retail.Application.Features.Shops.Setup;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using DomainErrors = Sankrav.Retail.Domain.Common.Errors;
 
-namespace Intelibill.Application.Features.Shops.Commands.DeclareShopTaxProfile;
+namespace Sankrav.Retail.Application.Features.Shops.Commands.DeclareShopTaxProfile;
 
 public sealed class DeclareShopTaxProfileCommandHandler(
     ShopSetupAccess access,

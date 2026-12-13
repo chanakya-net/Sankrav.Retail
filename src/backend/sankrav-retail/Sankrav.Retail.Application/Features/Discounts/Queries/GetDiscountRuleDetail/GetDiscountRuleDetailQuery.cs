@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Discounts.Queries.GetDiscountRuleDetail;
+namespace Sankrav.Retail.Application.Features.Discounts.Queries.GetDiscountRuleDetail;
 
 public sealed record GetDiscountRuleDetailQuery(
     Guid UserId,

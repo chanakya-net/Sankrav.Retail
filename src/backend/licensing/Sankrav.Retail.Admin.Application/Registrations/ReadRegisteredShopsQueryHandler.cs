@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Registrations;
+namespace Sankrav.Retail.Admin.Application.Registrations;
 
 public sealed class ReadRegisteredShopsQueryHandler(IRegisteredShopLookup directory)
 {

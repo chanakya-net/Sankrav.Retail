@@ -48,4 +48,4 @@ Each channel (`MerchantBillingDelegation` / `MerchantBillingVerification`, `Shop
   COMMIT;
   ```
 
-- **Administrator MFA reset verification**: verify identity over a pre-recorded non-email channel (video, in person, or callback to a number on file), record only a compact ticket ID as the evidence reference (no PII or narrative in InteliBill), and deliver the 24-hour reset code over that same channel — never via email, chat, or ticket. Keep at least two active MFA-enrolled platform owners, and retain old `AdminMfa:Keys:<id>` entries while any authenticator or unused recovery code still references them.
+- **Administrator MFA reset verification**: verify identity over a pre-recorded non-email channel (video, in person, or callback to a number on file), record only a compact ticket ID as the evidence reference (no PII or narrative in Sankrav Retail), and deliver the 24-hour reset code over that same channel — never via email, chat, or ticket. Keep at least two active MFA-enrolled platform owners, and retain old `AdminMfa:Keys:<id>` entries while any authenticator or unused recovery code still references them.

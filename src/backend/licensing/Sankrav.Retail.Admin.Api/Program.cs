@@ -1,23 +1,23 @@
-using Intelibill.Licensing.Api.Billing;
-using Intelibill.Licensing.Api.AdminIdentities;
-using Intelibill.Licensing.Api.Audit;
-using Intelibill.Licensing.Api.Bootstrap;
-using Intelibill.Licensing.Api.Observability;
-using Intelibill.Licensing.Api.OpenApi;
-using Intelibill.Licensing.Api.Messaging;
-using Intelibill.Licensing.Api.Mvc;
-using Intelibill.Licensing.Api.Realtime;
-using Intelibill.Licensing.Application;
-using Intelibill.Licensing.Infrastructure;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web;
-using Intelibill.Shared.Web.Middleware;
+using Sankrav.Retail.Admin.Api.Billing;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Api.Audit;
+using Sankrav.Retail.Admin.Api.Bootstrap;
+using Sankrav.Retail.Admin.Api.Observability;
+using Sankrav.Retail.Admin.Api.OpenApi;
+using Sankrav.Retail.Admin.Api.Messaging;
+using Sankrav.Retail.Admin.Api.Mvc;
+using Sankrav.Retail.Admin.Api.Realtime;
+using Sankrav.Retail.Admin.Application;
+using Sankrav.Retail.Admin.Infrastructure;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web;
+using Sankrav.Retail.Shared.Web.Middleware;
 using JasperFx;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Authorization;
 
-namespace Intelibill.Licensing.Api;
+namespace Sankrav.Retail.Admin.Api;
 
 public sealed class Program
 {

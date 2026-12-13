@@ -1,7 +1,7 @@
 using ErrorOr;
-using LicenceErrors = Intelibill.Application.Common.Errors.Errors.Licence;
+using LicenceErrors = Sankrav.Retail.Application.Common.Errors.Errors.Licence;
 
-namespace Intelibill.Application.Common.Licensing;
+namespace Sankrav.Retail.Application.Common.Licensing;
 
 /// <summary>
 /// Decides whether one more Active membership (an acceptance or a reinstatement) fits the shop's

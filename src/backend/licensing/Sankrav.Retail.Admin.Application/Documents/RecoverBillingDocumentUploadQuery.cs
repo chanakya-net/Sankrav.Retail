@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Documents;
+namespace Sankrav.Retail.Admin.Application.Documents;
 
 /// <summary>The caller's own billing document version of an order, saved under <paramref name="OperationKey"/>.</summary>
 public sealed record RecoverBillingDocumentUploadQuery(AdminSessionCaller Caller, Guid Account, Guid Order, Guid OperationKey)

@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Audit;
+namespace Sankrav.Retail.Admin.Application.Audit;
 
 public sealed class AuditEvidenceFactory
 {

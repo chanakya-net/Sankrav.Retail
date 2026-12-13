@@ -1,4 +1,4 @@
-namespace Intelibill.Infrastructure.Data.Audit;
+namespace Sankrav.Retail.Infrastructure.Data.Audit;
 
 /// <summary>
 /// Persistence entity for <c>public.identity_audit_outbox</c>. Holds global account- and

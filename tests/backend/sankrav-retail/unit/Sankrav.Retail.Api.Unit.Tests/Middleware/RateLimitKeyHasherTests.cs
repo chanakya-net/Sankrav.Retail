@@ -1,7 +1,7 @@
-using Intelibill.Api.Middleware.RateLimiting;
-using Intelibill.Api.Options;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Api.Options;
 
-namespace Intelibill.Api.Unit.Tests.Middleware;
+namespace Sankrav.Retail.Api.Unit.Tests.Middleware;
 
 public sealed class RateLimitKeyHasherTests
 {

@@ -15,7 +15,7 @@ import {
   IbShortcutRegistryService,
   IbTagComponent,
   type IbTagTone,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import {
   LucideArrowRight,
   LucideDynamicIcon,

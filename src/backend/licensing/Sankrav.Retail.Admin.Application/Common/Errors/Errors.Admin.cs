@@ -1,13 +1,13 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Common.Errors;
+namespace Sankrav.Retail.Admin.Application.Common.Errors;
 
 public static partial class Errors
 {
     public static class Admin
     {
         /// <summary>
-        /// The request fails the provider console authority check at the boundary, or the audit read names a scope other
+        /// The request fails Sankrav Retail Admin authority check at the boundary, or the audit read names a scope other
         /// than the provider identity audit.
         /// </summary>
         public static Error AccessDenied => Error.Forbidden("Admin.AccessDenied", "Provider access is unavailable.");

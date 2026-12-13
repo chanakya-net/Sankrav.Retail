@@ -1,8 +1,8 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.Sales.Commands.RecordSaleReturn;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Sales.Commands.RecordSaleReturn;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Commands.RecordSaleReturn;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Commands.RecordSaleReturn;
 
 public sealed class RecordSaleReturnCommandValidatorTests
 {

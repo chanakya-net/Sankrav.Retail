@@ -2,13 +2,13 @@ using System.Buffers;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Documents;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Documents;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Net.Http.Headers;
 
-namespace Intelibill.Licensing.Api.Documents;
+namespace Sankrav.Retail.Admin.Api.Documents;
 
 internal static class BillingDocumentMultipart
 {

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http;
 
-namespace Intelibill.Infrastructure.Data;
+namespace Sankrav.Retail.Infrastructure.Data;
 
 /// <summary>
 /// Single-use per-DI-scope session context for background workers executing shop-scoped work

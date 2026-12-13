@@ -1,10 +1,10 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>Retained recovery facts for read-path fixtures which predate the disposition journal.
 /// Represents an original sale followed by a zero-refund physical recovery. The pair's net
@@ -17,7 +17,7 @@ internal static class QuarantineFixture
     {
         await using var tx = await db.Database.BeginTransactionAsync();
         var batch = await db.InventoryBatches.SingleAsync(x => x.Id == batchId);
-        var effective = await new Intelibill.Infrastructure.Repositories.ExpiryPolicyRepository(
+        var effective = await new Sankrav.Retail.Infrastructure.Repositories.ExpiryPolicyRepository(
             db).GetEffectiveAsync(batch.ShopId, batch.ItemId, null, default);
         if (!effective.HistoryKnown || effective.Policy is null || (!batch.ExpiryDate.HasValue && !effective.Policy.ExpiryRequired))
         {

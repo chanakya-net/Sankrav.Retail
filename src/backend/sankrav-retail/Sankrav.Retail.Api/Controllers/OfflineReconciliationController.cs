@@ -1,19 +1,19 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase;
-using Intelibill.Application.Features.OfflineReconciliation.Commands.SubmitRecoveryBundle;
-using Intelibill.Application.Features.OfflineReconciliation.DTOs;
-using Intelibill.Application.Features.OfflineReconciliation.Queries.GetReconciliationCase;
-using Intelibill.Application.Features.OfflineReconciliation.Queries.GetReconciliationCases;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.SubmitRecoveryBundle;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.DTOs;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.Queries.GetReconciliationCase;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.Queries.GetReconciliationCases;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 /// <summary>
 /// The offline reconciliation console: review cases filed while syncing offline invoices, and take
@@ -210,4 +210,4 @@ public sealed record ResolveReconciliationCaseRequest(
     string? Action,
     string? Reason,
     Guid? LinkedOperationId,
-    Intelibill.Application.Features.Sales.Commands.SyncOfflineSales.TillReconciliationEvidence? TillReconciliationEvidence = null);
+    Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales.TillReconciliationEvidence? TillReconciliationEvidence = null);

@@ -1,7 +1,7 @@
 import { type OnInit, ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { IbButtonDirective, IbThemeToggleComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbThemeToggleComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideArrowLeft, LucideGlobe, LucideMail, LucideSend, LucideUserPlus } from '@lucide/angular';
 import { Store } from '@ngrx/store';

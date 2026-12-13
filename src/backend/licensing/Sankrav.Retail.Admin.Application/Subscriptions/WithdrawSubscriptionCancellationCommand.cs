@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Subscriptions;
+namespace Sankrav.Retail.Admin.Application.Subscriptions;
 
 /// <summary>The owner's withdrawal of the cancellation scheduled for <paramref name="Term"/>.</summary>
 public sealed record WithdrawSubscriptionCancellationCommand(VerifiedBillingDelegation Proof, Guid Account, Guid Term,

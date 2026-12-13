@@ -1,7 +1,7 @@
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Queries;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Queries;
 
 public sealed record GetGstr2bImportsQuery(Guid ShopId, Guid Actor, GstReturnMonth Period);
 

@@ -2,12 +2,12 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Cryptography;
 using Azure;
 using Azure.Security.KeyVault.Keys;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Services.Auth;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Services.Auth;
 using Microsoft.IdentityModel.Tokens;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure;
 
 public sealed class JwtValidationKeyCacheTests
 {

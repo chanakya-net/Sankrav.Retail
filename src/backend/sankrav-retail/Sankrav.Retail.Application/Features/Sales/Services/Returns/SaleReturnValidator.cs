@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Time;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Services.Returns;
+namespace Sankrav.Retail.Application.Features.Sales.Services.Returns;
 
 internal sealed class SaleReturnValidator(
     IUserRepository userRepository,
@@ -18,7 +18,7 @@ internal sealed class SaleReturnValidator(
     IPaymentReceiptRepository paymentReceiptRepository,
     ISaleReturnCalculator saleReturnCalculator,
     IItemRepository itemRepository,
-    IBusinessClock businessClock, Intelibill.Application.Features.Expiry.BatchDispositionService dispositions)
+    IBusinessClock businessClock, Sankrav.Retail.Application.Features.Expiry.BatchDispositionService dispositions)
     : ISaleReturnValidator
 {
     public async Task<ErrorOr<SaleReturnValidationResult>> ValidateAsync(
@@ -271,7 +271,7 @@ internal sealed class SaleReturnValidator(
             return Errors.Sale.ReturnBatchVoided(batch.BatchNumber);
         }
 
-        Intelibill.Application.Features.Expiry.RestorationDisposition? disposition = null;
+        Sankrav.Retail.Application.Features.Expiry.RestorationDisposition? disposition = null;
         if (item.Condition == SaleReturnCondition.Restockable)
         {
             var evaluated = await dispositions.EvaluateAsync(batch, today, item.Quantity, cancellationToken);

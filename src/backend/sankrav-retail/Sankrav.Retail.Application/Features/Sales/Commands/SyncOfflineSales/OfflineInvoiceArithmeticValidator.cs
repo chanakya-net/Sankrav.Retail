@@ -1,8 +1,8 @@
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Codes = Intelibill.Application.Features.Sales.Commands.SyncOfflineSales.OfflineArithmeticMismatchCodes;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Codes = Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales.OfflineArithmeticMismatchCodes;
 
-namespace Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
 // Recomputes an offline invoice from its own frozen inputs under the version 1 contract and compares every line
 // and header amount exactly. An invoice that declares no version or another one is held as unsupported. Current

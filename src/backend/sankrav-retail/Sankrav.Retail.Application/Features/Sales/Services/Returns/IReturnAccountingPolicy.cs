@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Services.Returns;
+namespace Sankrav.Retail.Application.Features.Sales.Services.Returns;
 
 /// <summary>
 /// One return line as the policy sees it: the paid invoice share that came back (its gross and the

@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Features.Sales.Commands.ReserveInvoiceLease;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.ReserveInvoiceLease;
 
 public sealed record ReserveInvoiceLeaseCommand(
     Guid ActorUserId,

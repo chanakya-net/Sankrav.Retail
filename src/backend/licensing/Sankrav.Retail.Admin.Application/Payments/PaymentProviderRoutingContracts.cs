@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 public sealed record PaymentProviderProfileStatus(string Id, PaymentProviderPin Pin, bool Available, string? Blocker);
 public sealed record PaymentProviderSelection(long Revision, string? ProfileId, PaymentProviderPin? Pin);

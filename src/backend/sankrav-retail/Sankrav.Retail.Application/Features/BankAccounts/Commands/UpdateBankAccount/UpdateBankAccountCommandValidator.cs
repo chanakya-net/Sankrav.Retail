@@ -1,8 +1,8 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 using System.Text.RegularExpressions;
 
-namespace Intelibill.Application.Features.BankAccounts.Commands.UpdateBankAccount;
+namespace Sankrav.Retail.Application.Features.BankAccounts.Commands.UpdateBankAccount;
 
 public sealed partial class UpdateBankAccountCommandValidator : AbstractValidator<UpdateBankAccountCommand>
 {
@@ -24,7 +24,7 @@ public sealed partial class UpdateBankAccountCommandValidator : AbstractValidato
 
         RuleFor(x => x.AccountType)
             .Must(type => string.IsNullOrWhiteSpace(type) ||
-                          Enum.TryParse<Intelibill.Domain.Enums.BankAccountType>(type, true, out _))
+                          Enum.TryParse<Sankrav.Retail.Domain.Enums.BankAccountType>(type, true, out _))
             .WithErrorCode(Errors.BankAccount.BankAccountTypeInvalid.Code)
             .WithMessage(Errors.BankAccount.BankAccountTypeInvalid.Description)
             .When(x => !string.IsNullOrWhiteSpace(x.AccountType));

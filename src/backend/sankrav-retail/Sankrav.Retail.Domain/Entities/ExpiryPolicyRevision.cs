@@ -1,6 +1,6 @@
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>Immutable full policy or inheritance event. Version 1 can explicitly prove the pre-feature baseline.</summary>
 public sealed class ExpiryPolicyRevision

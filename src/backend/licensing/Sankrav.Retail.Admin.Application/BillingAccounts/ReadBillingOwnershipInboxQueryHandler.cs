@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.BillingAccounts;
+namespace Sankrav.Retail.Admin.Application.BillingAccounts;
 
 /// <summary>Reads one page of the ownership transfers addressed to the delegated actor.</summary>
 public sealed class ReadBillingOwnershipInboxQueryHandler(IBillingDelegationAccess access, IBillingOwnershipTransferStore store)

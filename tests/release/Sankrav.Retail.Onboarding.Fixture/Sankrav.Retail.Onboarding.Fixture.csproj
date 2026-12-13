@@ -8,7 +8,7 @@
     <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../backend/intelibill/integration/Intelibill.Integration.Tests/Intelibill.Integration.Tests.csproj" />
+    <ProjectReference Include="../../backend/sankrav-retail/integration/Sankrav.Retail.Integration.Tests/Sankrav.Retail.Integration.Tests.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
   </ItemGroup>
 </Project>

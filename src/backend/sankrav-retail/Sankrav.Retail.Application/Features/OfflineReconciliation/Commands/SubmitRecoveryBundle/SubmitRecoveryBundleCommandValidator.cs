@@ -1,10 +1,10 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Normalization;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Normalization;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.OfflineReconciliation.Commands.SubmitRecoveryBundle;
+namespace Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.SubmitRecoveryBundle;
 
 /// <summary>
 /// The shape checks that need no database: a usable operation key and a bundle with a device id

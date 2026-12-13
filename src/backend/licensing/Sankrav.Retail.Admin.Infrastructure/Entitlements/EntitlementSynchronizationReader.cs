@@ -1,10 +1,10 @@
 using System.Text.Json;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Entitlements;
+namespace Sankrav.Retail.Admin.Infrastructure.Entitlements;
 
 /// <summary>Reads retained confirmation and current delivery state in one account-scoped PostgreSQL statement.</summary>
 internal sealed class EntitlementSynchronizationReader(LicensingDbContext db, LicensingEntitlementTransport transport)

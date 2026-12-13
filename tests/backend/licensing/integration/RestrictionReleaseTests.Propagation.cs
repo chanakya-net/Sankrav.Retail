@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class RestrictionReleaseTests
 {
@@ -224,7 +224,7 @@ public sealed partial class RestrictionReleaseTests
 
     private static async Task EnrollAsync(EntitlementDeliveryFixture fixture, Merchant shop)
     {
-        var activatedAt = Intelibill.Shared.Contracts.V1.EntitlementSnapshotsV1.Instant(fixture.AuthClock);
+        var activatedAt = Sankrav.Retail.Shared.Contracts.V1.EntitlementSnapshotsV1.Instant(fixture.AuthClock);
         Assert.Equal(shop.ShopId, await fixture.MerchantScalarAsync($"""
             UPDATE shop_license_states SET enforcement_activated_at = '{activatedAt:O}'::timestamptz
             WHERE shop_id = '{shop.ShopId:D}' RETURNING shop_id

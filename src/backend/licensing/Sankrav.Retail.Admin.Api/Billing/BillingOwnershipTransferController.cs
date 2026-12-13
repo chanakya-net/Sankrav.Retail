@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.BillingAccounts;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
-using static Intelibill.Shared.Contracts.V1.BillingOwnershipTransfersV1;
+using static Sankrav.Retail.Shared.Contracts.V1.BillingOwnershipTransfersV1;
 
-namespace Intelibill.Licensing.Api.Billing;
+namespace Sankrav.Retail.Admin.Api.Billing;
 
 /// <summary>
 /// Billing ownership transfers, delegated by the merchant API. The verified delegation must bind each request's

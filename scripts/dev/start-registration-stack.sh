@@ -17,7 +17,7 @@ if [[ ! -f "$REGISTRATION_LOCAL_DIR/server.pfx" || ! -f "$REGISTRATION_LOCAL_DIR
   || ! -f "$REGISTRATION_LOCAL_DIR/ca.crt" || ! -f "$REGISTRATION_LOCAL_DIR/pfx-password" ]]; then
   staging="$(mktemp -d "$REGISTRATION_LOCAL_DIR/keys.XXXXXX")"
   trap cleanup_staging EXIT
-  openssl req -x509 -newkey rsa:3072 -nodes -days 365 -subj '/CN=Intelibill local registration CA' \
+  openssl req -x509 -newkey rsa:3072 -nodes -days 365 -subj '/CN=Sankrav Retail local registration CA' \
     -keyout "$staging/ca.key" -out "$staging/ca.crt" >/dev/null 2>&1
   openssl rand -hex 24 > "$staging/pfx-password"
   issue_server_pfx() {

@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 using System;
 using System.Collections.Generic;
 
-namespace Intelibill.Application.Features.PurchaseOrders.Commands.UpdatePurchaseOrderDraft;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Commands.UpdatePurchaseOrderDraft;
 
 public sealed record UpdatePurchaseOrderLineInput(
     Guid ItemId,

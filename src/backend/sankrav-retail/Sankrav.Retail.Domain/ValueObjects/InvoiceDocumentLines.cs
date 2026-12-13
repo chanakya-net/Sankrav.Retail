@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 /// <summary>Reads supply classification from issued invoice snapshots across v2 and v3 formats.</summary>
 public static class InvoiceDocumentLines

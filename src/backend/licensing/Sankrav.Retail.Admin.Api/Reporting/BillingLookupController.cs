@@ -1,15 +1,15 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.AdminIdentities;
-using Intelibill.Licensing.Application.Reporting;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Reporting;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Reporting;
+namespace Sankrav.Retail.Admin.Api.Reporting;
 
 /// <summary>
-/// Provider billing lookups through a real provider session only. Each is a POST from the provider console: origin and
+/// Provider billing lookups through a real provider session only. Each is a POST from Sankrav Retail Admin: origin and
 /// CSRF are checked, then the session, then the bounded body is read; the live grant is re-read in the handler.
 /// </summary>
 [Route("api/admin")]

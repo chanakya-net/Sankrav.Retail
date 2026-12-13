@@ -1,11 +1,11 @@
 using System.Globalization;
-using Intelibill.Licensing.Domain.Policies;
+using Sankrav.Retail.Admin.Domain.Policies;
 using System.Text.Json;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 using MimeKit;
 using MimeKit.Text;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal static class BillingEmailRenderer
 {
@@ -93,7 +93,7 @@ internal static class BillingEmailRenderer
             Subject = subject,
             Body = new TextPart(TextFormat.Plain) { Text = body },
         };
-        message.From.Add(new MailboxAddress("InteliBill", options.FromEmail));
+        message.From.Add(new MailboxAddress("Sankrav Retail", options.FromEmail));
         message.To.Add(new MailboxAddress("", address));
         message.ReplyTo.Add(new MailboxAddress("", options.SupportEmail));
         return message;

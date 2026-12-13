@@ -1,24 +1,24 @@
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Application.Features.Tills.Commands.CreateTill;
-using Intelibill.Application.Features.Tills.Commands.OpenTill;
-using Intelibill.Application.Features.Tills.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Licensing;
-using Intelibill.Infrastructure.Repositories;
-using Intelibill.Infrastructure.Services.Operations;
-using Intelibill.Infrastructure.Services.Posting;
-using Intelibill.Infrastructure.Services.Tills;
-using Intelibill.Infrastructure.Services.Time;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Application.Features.Tills.Commands.CreateTill;
+using Sankrav.Retail.Application.Features.Tills.Commands.OpenTill;
+using Sankrav.Retail.Application.Features.Tills.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Licensing;
+using Sankrav.Retail.Infrastructure.Repositories;
+using Sankrav.Retail.Infrastructure.Services.Operations;
+using Sankrav.Retail.Infrastructure.Services.Posting;
+using Sankrav.Retail.Infrastructure.Services.Tills;
+using Sankrav.Retail.Infrastructure.Services.Time;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 internal sealed class TillTestContext : IAsyncDisposable
 {

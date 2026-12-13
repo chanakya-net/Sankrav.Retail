@@ -1,7 +1,7 @@
 using FluentValidation;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Tills.Commands.RecordTillCashMovement;
+namespace Sankrav.Retail.Application.Features.Tills.Commands.RecordTillCashMovement;
 
 public sealed class RecordTillCashMovementCommandValidator : AbstractValidator<RecordTillCashMovementCommand>
 {

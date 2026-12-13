@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
-using Intelibill.Licensing.Application.Bootstrap;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Admin.Application.Bootstrap;
+using Sankrav.Retail.Shared.Security;
 
-namespace Intelibill.Licensing.Infrastructure.Bootstrap;
+namespace Sankrav.Retail.Admin.Infrastructure.Bootstrap;
 
 internal sealed class BootstrapSecrets(OpaqueTokenPrimitives tokens, IPasswordHashing passwords) : IBootstrapSecrets
 {

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import type { UnbilledReceiptLot } from '@intelibill/api';
-import { IbButtonDirective, IbDialogComponent, IbErrorBannerComponent } from '@intelibill/ui';
+import type { UnbilledReceiptLot } from '@sankrav.retail/api';
+import { IbButtonDirective, IbDialogComponent, IbErrorBannerComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LocaleMoneyPipe } from '../../../shared/pipes/locale-money.pipe';
 import { LocaleBusinessDatePipe } from '../../../shared/pipes/locale-business-date.pipe';

@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Common.Licensing;
+namespace Sankrav.Retail.Application.Common.Licensing;
 
 /// <summary>Request-level suspension check for an already authenticated caller.</summary>
 public interface ISuspensionAccessReader

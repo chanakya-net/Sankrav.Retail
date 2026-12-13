@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Application.Features.BankAccounts.Commands.DeleteBankAccount;
+namespace Sankrav.Retail.Application.Features.BankAccounts.Commands.DeleteBankAccount;
 
 public sealed class DeleteBankAccountCommandValidator : AbstractValidator<DeleteBankAccountCommand>
 {

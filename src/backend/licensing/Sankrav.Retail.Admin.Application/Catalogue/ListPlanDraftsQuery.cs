@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 /// <summary>A page of plans and their open drafts after the plan <paramref name="After"/>.</summary>
 public sealed record ListPlanDraftsQuery(AdminSessionCaller Caller, Guid? After)

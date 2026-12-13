@@ -1,13 +1,13 @@
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
-using static Intelibill.Shared.Contracts.V1.CoverageTransfersV1;
-using Outcome = Intelibill.Licensing.Application.Coverage.CoverageTransferReviewOutcome;
+using static Sankrav.Retail.Shared.Contracts.V1.CoverageTransfersV1;
+using Outcome = Sankrav.Retail.Admin.Application.Coverage.CoverageTransferReviewOutcome;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 internal sealed partial class CoverageTransferStore
 {

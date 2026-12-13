@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>
 /// The GST registration a shop has declared. Stored as its number. Never inferred from a GSTIN:

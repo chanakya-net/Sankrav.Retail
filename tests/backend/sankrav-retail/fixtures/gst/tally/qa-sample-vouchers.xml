@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Intelibill sales export; Tally format tallyprime/1; accounting v2 -->
+<!-- Sankrav Retail sales export; Tally format tallyprime/1; accounting v2 -->
 <ENVELOPE>
   <HEADER>
     <TALLYREQUEST>Import Data</TALLYREQUEST>
@@ -9,7 +9,7 @@
       <REQUESTDESC>
         <REPORTNAME>Vouchers</REPORTNAME>
         <STATICVARIABLES>
-          <SVCURRENTCOMPANY>Intelibill QA</SVCURRENTCOMPANY>
+          <SVCURRENTCOMPANY>Sankrav Retail QA</SVCURRENTCOMPANY>
         </STATICVARIABLES>
       </REQUESTDESC>
       <REQUESTDATA>

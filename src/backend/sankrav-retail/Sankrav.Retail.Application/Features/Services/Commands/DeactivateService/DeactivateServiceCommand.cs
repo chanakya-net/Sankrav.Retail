@@ -1,5 +1,5 @@
-using Intelibill.Application.Common.Security;
-namespace Intelibill.Application.Features.Services.Commands.DeactivateService;
+using Sankrav.Retail.Application.Common.Security;
+namespace Sankrav.Retail.Application.Features.Services.Commands.DeactivateService;
 
 public sealed record DeactivateServiceCommand(
     Guid ActorUserId,

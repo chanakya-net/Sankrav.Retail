@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Hosting;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 internal sealed class MerchantBillingDelegationOptions
 {

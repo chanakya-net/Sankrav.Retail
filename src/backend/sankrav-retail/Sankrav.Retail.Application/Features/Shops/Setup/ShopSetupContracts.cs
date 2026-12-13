@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Shops.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Shops.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Shops.Setup;
+namespace Sankrav.Retail.Application.Features.Shops.Setup;
 
 public sealed record UpdateShopSetupPreferencesCommand(Guid ShopId, Guid ActorUserId, Guid? ActiveShopId,
     int ExpectedVersion, bool ShowOnStartup, bool AcknowledgeSample)

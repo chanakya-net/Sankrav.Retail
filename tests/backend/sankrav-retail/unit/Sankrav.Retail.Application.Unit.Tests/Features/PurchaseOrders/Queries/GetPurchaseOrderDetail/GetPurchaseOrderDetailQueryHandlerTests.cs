@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
 
 public class GetPurchaseOrderDetailQueryHandlerTests
 {

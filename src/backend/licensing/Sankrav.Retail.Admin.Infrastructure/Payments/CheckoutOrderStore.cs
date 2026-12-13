@@ -1,12 +1,12 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 internal sealed partial class CheckoutOrderStore(LicensingDbContext db, Application.Subscriptions.ICapacityChangeQuoteStore changes,
     Application.Changes.IScheduledCapacityReductionStore reductions) : ICheckoutOrderStore
@@ -49,7 +49,7 @@ internal sealed partial class CheckoutOrderStore(LicensingDbContext db, Applicat
         var hash = live.Hash();
         return await db.SelectScalar(
                 () => ((
-            from persistedRow8 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CapacityChangeQuoteRecord>()
+            from persistedRow8 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CapacityChangeQuoteRecord>()
             .AsNoTracking()
             where ((((((persistedRow8.AccountId == quote.AccountId)
                 && (persistedRow8.QuoteId == quote.OrderId))
@@ -66,17 +66,17 @@ internal sealed partial class CheckoutOrderStore(LicensingDbContext db, Applicat
     public Task<bool> IsIncreaseOwnerAsync(Guid account, Guid order, Guid actor, CancellationToken ct) =>
         db.SelectScalar(
             () => ((
-        from q in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CapacityChangeQuoteRecord>()
+        from q in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CapacityChangeQuoteRecord>()
         .AsNoTracking()
-        from m in db.Set<Intelibill.Licensing.Domain.Entities.BillingAccountMember>()
+        from m in db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccountMember>()
         .AsNoTracking()
         .Where(m => (q.AccountId == m.AccountId))
         where ((((((q.AccountId == account)
             && (q.QuoteId == order))
             && (q.ActorId == actor))
             && (m.MerchantUserId == actor))
-            && (m.Status == (Intelibill.Licensing.Domain.Entities.BillingAccountMemberStatus)(1)))
-            && (m.Role == (Intelibill.Licensing.Domain.Entities.BillingAccountRole)(1)))
+            && (m.Status == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountMemberStatus)(1)))
+            && (m.Role == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountRole)(1)))
         select 1)).Any())
         .SingleAsync(ct);
 

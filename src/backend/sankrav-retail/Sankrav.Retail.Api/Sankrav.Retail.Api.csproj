@@ -5,9 +5,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Intelibill.Application\Intelibill.Application.csproj" />
-    <ProjectReference Include="..\..\shared\Intelibill.Shared.Web\Intelibill.Shared.Web.csproj" />
-    <ProjectReference Include="..\Intelibill.Infrastructure\Intelibill.Infrastructure.csproj" />
+    <ProjectReference Include="..\Sankrav.Retail.Application\Sankrav.Retail.Application.csproj" />
+    <ProjectReference Include="..\..\shared\Sankrav.Retail.Shared.Web\Sankrav.Retail.Shared.Web.csproj" />
+    <ProjectReference Include="..\Sankrav.Retail.Infrastructure\Sankrav.Retail.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

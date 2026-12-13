@@ -1,13 +1,13 @@
-using Intelibill.Application.Common.Audit;
-using Intelibill.Infrastructure.Data.Interceptors;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Repositories;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Infrastructure.Data.Interceptors;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Audit;
+namespace Sankrav.Retail.Infrastructure.Services.Audit;
 
 internal static class AuditRegistration
 {

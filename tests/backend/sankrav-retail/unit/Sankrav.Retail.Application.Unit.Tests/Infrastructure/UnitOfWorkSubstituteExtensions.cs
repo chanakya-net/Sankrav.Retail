@@ -1,8 +1,8 @@
-using Intelibill.Domain.Interfaces;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Shared.Web.Persistence;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Infrastructure;
+namespace Sankrav.Retail.Application.Unit.Tests.Infrastructure;
 
 /// <summary>
 /// Makes an <see cref="IUnitOfWork"/> substitute classify persistence failures the way the real

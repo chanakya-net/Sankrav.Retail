@@ -1,7 +1,7 @@
 using System.Globalization;
-using Intelibill.Domain.Events;
+using Sankrav.Retail.Domain.Events;
 
-namespace Intelibill.Application.Common.Audit;
+namespace Sankrav.Retail.Application.Common.Audit;
 
 public sealed class CoreAuditActionMapProvider : IAuditDomainEventMapProvider
 {

@@ -1,8 +1,8 @@
 using System.Text.Json;
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Application.Payments;
 using Microsoft.AspNetCore.DataProtection;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 internal sealed class GatewayInboxEvidenceProtector(IDataProtectionProvider protection) : IGatewayInboxEvidence
 {

@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.GstReturns.Gstr2b.Matching;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Matching;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Services;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Services;
 
 public sealed class Gstr2bPeriodSynchronizer(
     IGstr2bRepository repository,

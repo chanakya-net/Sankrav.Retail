@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Payments.DTOs;
+using Sankrav.Retail.Application.Features.Payments.DTOs;
 
-namespace Intelibill.Application.Features.Payments.Commands.AllocatePayment;
+namespace Sankrav.Retail.Application.Features.Payments.Commands.AllocatePayment;
 
 public sealed record AllocatePaymentCommand(
     Guid ActorUserId,

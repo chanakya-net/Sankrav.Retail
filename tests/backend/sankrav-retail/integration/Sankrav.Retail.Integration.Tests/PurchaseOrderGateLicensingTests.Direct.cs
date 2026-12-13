@@ -1,17 +1,17 @@
 using System.Net;
 using System.Net.Http.Json;
 using ErrorOr;
-using Intelibill.Application.Features.PurchaseOrders.Commands.CreatePurchaseOrderDraft;
-using Intelibill.Application.Features.PurchaseOrders.Commands.PlacePurchaseOrder;
-using Intelibill.Application.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
-using Intelibill.Application.Features.PurchaseOrders.Commands.UpdatePurchaseOrderDraft;
-using Intelibill.Application.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
-using Intelibill.Application.Features.PurchaseOrders.Queries.GetPurchaseOrders;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.CreatePurchaseOrderDraft;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.PlacePurchaseOrder;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.UpdatePurchaseOrderDraft;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Queries.GetPurchaseOrders;
+using Sankrav.Retail.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class PurchaseOrderGateLicensingTests
 {

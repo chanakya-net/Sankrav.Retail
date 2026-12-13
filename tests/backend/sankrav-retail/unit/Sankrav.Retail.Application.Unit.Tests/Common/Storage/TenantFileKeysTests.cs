@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Storage;
+using Sankrav.Retail.Application.Common.Storage;
 
-namespace Intelibill.Application.Unit.Tests.Common.Storage;
+namespace Sankrav.Retail.Application.Unit.Tests.Common.Storage;
 
 public sealed class TenantFileKeysTests
 {

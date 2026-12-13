@@ -9,17 +9,17 @@ COPY [".editorconfig", "Directory.Build.targets", "./"]
 COPY ["scripts/quality/SourceSizeAnalyzer.cs", "scripts/quality/"]
 COPY ["Directory.Build.props", "./"]
 COPY ["Directory.Packages.props", "./"]
-COPY ["src/backend/intelibill/Intelibill.Api/Intelibill.Api.csproj", "src/backend/intelibill/Intelibill.Api/"]
-COPY ["src/backend/intelibill/Intelibill.Application/Intelibill.Application.csproj", "src/backend/intelibill/Intelibill.Application/"]
-COPY ["src/backend/intelibill/Intelibill.Domain/Intelibill.Domain.csproj", "src/backend/intelibill/Intelibill.Domain/"]
-COPY ["src/backend/intelibill/Intelibill.Infrastructure/Intelibill.Infrastructure.csproj", "src/backend/intelibill/Intelibill.Infrastructure/"]
-COPY ["src/backend/shared/Intelibill.Shared.Web/Intelibill.Shared.Web.csproj", "src/backend/shared/Intelibill.Shared.Web/"]
+COPY ["src/backend/sankrav-retail/Sankrav.Retail.Api/Sankrav.Retail.Api.csproj", "src/backend/sankrav-retail/Sankrav.Retail.Api/"]
+COPY ["src/backend/sankrav-retail/Sankrav.Retail.Application/Sankrav.Retail.Application.csproj", "src/backend/sankrav-retail/Sankrav.Retail.Application/"]
+COPY ["src/backend/sankrav-retail/Sankrav.Retail.Domain/Sankrav.Retail.Domain.csproj", "src/backend/sankrav-retail/Sankrav.Retail.Domain/"]
+COPY ["src/backend/sankrav-retail/Sankrav.Retail.Infrastructure/Sankrav.Retail.Infrastructure.csproj", "src/backend/sankrav-retail/Sankrav.Retail.Infrastructure/"]
+COPY ["src/backend/shared/Sankrav.Retail.Shared.Web/Sankrav.Retail.Shared.Web.csproj", "src/backend/shared/Sankrav.Retail.Shared.Web/"]
 
-COPY ["src/backend/shared/Intelibill.Shared.Contracts/Intelibill.Shared.Contracts.csproj", "src/backend/shared/Intelibill.Shared.Contracts/"]
-COPY ["src/backend/shared/Intelibill.Shared.Security/Intelibill.Shared.Security.csproj", "src/backend/shared/Intelibill.Shared.Security/"]
-RUN dotnet restore "src/backend/intelibill/Intelibill.Api/Intelibill.Api.csproj"
+COPY ["src/backend/shared/Sankrav.Retail.Shared.Contracts/Sankrav.Retail.Shared.Contracts.csproj", "src/backend/shared/Sankrav.Retail.Shared.Contracts/"]
+COPY ["src/backend/shared/Sankrav.Retail.Shared.Security/Sankrav.Retail.Shared.Security.csproj", "src/backend/shared/Sankrav.Retail.Shared.Security/"]
+RUN dotnet restore "src/backend/sankrav-retail/Sankrav.Retail.Api/Sankrav.Retail.Api.csproj"
 
-COPY ["src/backend/intelibill/", "src/backend/intelibill/"]
+COPY ["src/backend/sankrav-retail/", "src/backend/sankrav-retail/"]
 COPY ["src/backend/shared/", "src/backend/shared/"]
 
 # EF tooling constructs the DbContext while generating the bundle but never
@@ -38,8 +38,8 @@ RUN dotnet tool install --tool-path /tools dotnet-ef --version 11.0.0 \
        *) printf 'Unsupported target architecture: %s\n' "${TARGETARCH}" >&2; exit 1 ;; \
        esac \
     && /tools/dotnet-ef migrations bundle \
-         --project src/backend/intelibill/Intelibill.Infrastructure/Intelibill.Infrastructure.csproj \
-         --startup-project src/backend/intelibill/Intelibill.Api/Intelibill.Api.csproj \
+         --project src/backend/sankrav-retail/Sankrav.Retail.Infrastructure/Sankrav.Retail.Infrastructure.csproj \
+         --startup-project src/backend/sankrav-retail/Sankrav.Retail.Api/Sankrav.Retail.Api.csproj \
          --configuration Release \
          --target-runtime "${runtime_id}" \
          --output /out/efbundle

@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 public sealed record PrepareCataloguePublication(Guid OperationKey, int ExpectedVersion, Guid? TrialPolicyVersionId, string? Reason);
 public sealed record ConfirmCataloguePublication(

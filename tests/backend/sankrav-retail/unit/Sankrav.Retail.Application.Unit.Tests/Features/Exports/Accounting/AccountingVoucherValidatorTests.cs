@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
 
-namespace Intelibill.Application.Unit.Tests.Features.Exports.Accounting;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Exports.Accounting;
 
 public class AccountingVoucherValidatorTests
 {

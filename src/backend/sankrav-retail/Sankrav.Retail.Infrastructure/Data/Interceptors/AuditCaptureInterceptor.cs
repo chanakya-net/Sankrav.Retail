@@ -1,9 +1,9 @@
-using Intelibill.Application.Common.Audit;
-using Intelibill.Infrastructure.Data.Audit;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Infrastructure.Data.Audit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace Intelibill.Infrastructure.Data.Interceptors;
+namespace Sankrav.Retail.Infrastructure.Data.Interceptors;
 
 /// <summary>
 /// Writes audit events into <c>audit_outbox</c> as part of the operation's own <c>SaveChanges</c>

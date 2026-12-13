@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { SupplierBillListItem } from '@intelibill/api';
-import { IbButtonDirective } from '@intelibill/ui';
+import type { SupplierBillListItem } from '@sankrav.retail/api';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { ineligibilityReasons, type CaseAction, type CaseActionRequest, type CaseDetail, type Ineligibility } from './gstr2b.models';

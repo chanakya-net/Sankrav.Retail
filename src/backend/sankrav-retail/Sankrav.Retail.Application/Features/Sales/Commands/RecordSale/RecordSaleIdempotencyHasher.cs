@@ -1,13 +1,13 @@
-using Intelibill.Application.Features.Expiry;
+using Sankrav.Retail.Application.Features.Expiry;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Intelibill.Domain.Enums;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Commands.RecordSale;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
 
 internal static class RecordSaleIdempotencyHasher
 {

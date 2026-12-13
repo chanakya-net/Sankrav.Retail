@@ -1,14 +1,14 @@
 using System.Net;
 using System.Text.Json;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.GstReturns.Gstr2b.ReadModels;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.ReadModels;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class Gstr2bImportTests
 {

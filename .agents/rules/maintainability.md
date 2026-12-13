@@ -36,11 +36,11 @@ These rules apply to every code change. Keep this file under 12,000 characters (
 
 ## 6. Web (Angular)
 
-- Feature code stays in its feature folder; shared app services/guards/interceptors live in `core/`; cross-app UI primitives live in `@intelibill/ui`. Features never import another feature's internals, and routes stay lazy-loaded (`loadComponent` / `loadChildren`).
+- Feature code stays in its feature folder; shared app services/guards/interceptors live in `core/`; cross-app UI primitives live in `@sankrav.retail/ui`. Features never import another feature's internals, and routes stay lazy-loaded (`loadComponent` / `loadChildren`).
 - Every component uses `ChangeDetectionStrategy.OnPush`, keeps templates free of method-call logic (derive via `computed()` or pure pipes), and tracks stable identities in `@for`.
 - Component-local UI state uses signals; shared/server state stays in the store or service layer. Use `effect()` only to sync outside Angular, never to write signals. Never leave bare `.subscribe(` calls in components (`toSignal`, `async` pipe, or `takeUntilDestroyed()`), and never call HTTP directly from components.
 - Require an inline one-line reason next to any `any`, `@ts-ignore`, `innerHTML`, `bypassSecurityTrust*`, or non-null `!`.
-- Use `@intelibill/ui` primitives and CSS tokens (no hard-coded colours, sizes or z-indexes), and pass every user-visible string through Transloco i18n across all shipped locales using parameters rather than string concatenation.
+- Use `@sankrav.retail/ui` primitives and CSS tokens (no hard-coded colours, sizes or z-indexes), and pass every user-visible string through Transloco i18n across all shipped locales using parameters rather than string concatenation.
 
 ## 7. Tests and commits
 

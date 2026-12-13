@@ -1,10 +1,10 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed class UserRepository(ApplicationDbContext context) : RepositoryBase<User>(context), IUserRepository
 {
@@ -34,7 +34,7 @@ internal sealed class UserRepository(ApplicationDbContext context) : RepositoryB
     /// shop id from the request body rather than the token, so a single filtered load is what
     /// makes suspension effective everywhere instead of relying on each handler to remember.
     /// Membership administration, which must see suspended and removed rows, reads them through
-    /// <see cref="Intelibill.Domain.Interfaces.Repositories.IMembershipAuthorityRepository"/>.
+    /// <see cref="Sankrav.Retail.Domain.Interfaces.Repositories.IMembershipAuthorityRepository"/>.
     /// </remarks>
     public async Task<User?> GetByIdWithDetailsAsync(Guid userId, CancellationToken cancellationToken = default) =>
         await DbSet

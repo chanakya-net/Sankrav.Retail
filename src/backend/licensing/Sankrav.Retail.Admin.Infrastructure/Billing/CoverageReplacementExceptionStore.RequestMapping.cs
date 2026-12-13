@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 internal sealed partial class CoverageReplacementExceptionStore
 {
@@ -35,7 +35,7 @@ internal sealed partial class CoverageReplacementExceptionStore
 
     private IQueryable<IncomingAffiliation> IncomingRows(Guid account, Guid incomingShop) =>
         (
-        from persistedRow225 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+        from persistedRow225 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
         .AsNoTracking()
         where ((persistedRow225.AccountId != null
             && persistedRow225.AccountId == account)
@@ -49,7 +49,7 @@ internal sealed partial class CoverageReplacementExceptionStore
     private IQueryable<long> NextProposalRevision(Guid account, Guid term) =>
         db.SelectScalar(
             () => (((
-        from persistedRow226 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CoverageReplacementExceptionRecord>()
+        from persistedRow226 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CoverageReplacementExceptionRecord>()
         .AsNoTracking()
         where ((persistedRow226.AccountId == account)
             && (persistedRow226.TermId == term))

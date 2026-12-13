@@ -1,8 +1,8 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Common;
 
-namespace Intelibill.Application.Features.GstReturns;
+namespace Sankrav.Retail.Application.Features.GstReturns;
 
 public static class GstReturnsEligibility
 {

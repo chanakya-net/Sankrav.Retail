@@ -1,7 +1,7 @@
-using Intelibill.Api.Logging;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Shared.Web.Logging;
-using Intelibill.Shared.Web.Middleware;
+using Sankrav.Retail.Api.Logging;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Shared.Web.Logging;
+using Sankrav.Retail.Shared.Web.Middleware;
 using Microsoft.Extensions.Options;
 using Serilog;
 using Serilog.Core;
@@ -10,7 +10,7 @@ using Serilog.Formatting.Compact;
 using Serilog.Sinks.OpenTelemetry;
 using Serilog.AspNetCore;
 
-namespace Intelibill.Api.Extensions;
+namespace Sankrav.Retail.Api.Extensions;
 
 public static class SerilogExtensions
 {
@@ -20,7 +20,7 @@ public static class SerilogExtensions
     /// Reads <see cref="ObservabilityOptions"/> from DI so appsettings.json changes
     /// take effect on restart without recompilation.
     /// </summary>
-    public static WebApplicationBuilder AddInteliBillSerilog(
+    public static WebApplicationBuilder AddSankravRetailSerilog(
         this WebApplicationBuilder builder)
     {
         builder.Host.UseSerilog((_, services, config) =>
@@ -41,7 +41,7 @@ public static class SerilogExtensions
                 .Enrich.FromLogContext()
                 .Enrich.WithMachineName()
                 .Enrich.WithEnvironmentName()
-                .Enrich.WithProperty("Application", "InteliBill");
+                .Enrich.WithProperty("Application", "Sankrav Retail");
 
             // Attribute-driven masking for DTOs that opt in; the name-based redaction below
             // applies to every event whether or not a type was annotated.

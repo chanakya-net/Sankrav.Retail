@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Exports.Sales.DTOs;
+namespace Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
 
 public sealed record SalesExportTaxBreakupDto(
     decimal TaxRatePercent,

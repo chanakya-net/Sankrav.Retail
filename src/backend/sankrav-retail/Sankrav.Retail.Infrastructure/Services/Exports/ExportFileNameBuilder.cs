@@ -1,8 +1,8 @@
 using System.Text.RegularExpressions;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 public sealed partial class ExportFileNameBuilder : IExportFileNameBuilder
 {

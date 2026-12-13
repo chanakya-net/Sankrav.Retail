@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>An early replacement exception of <paramref name="Account"/>, as the outgoing shop's owner reviews it.</summary>
 public sealed record ReadCoverageReplacementExceptionForOwnerQuery(VerifiedBillingDelegation Proof, Guid Account, Guid Shop,

@@ -1,9 +1,9 @@
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 internal sealed partial class CheckoutOrderStore
 {
@@ -18,7 +18,7 @@ internal sealed partial class CheckoutOrderStore
     {
         var (capacity, allowance) = package;
         var candidate = await (
-            from r in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CoverageReplacementRecord>()
+            from r in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CoverageReplacementRecord>()
             .AsNoTracking()
             where ((((((((((((r.AccountId == account)
                 && (r.TermId == term))
@@ -32,7 +32,7 @@ internal sealed partial class CheckoutOrderStore
                 && (LicensingDbContext.ReplacementOwnerCurrentValue(account, r.ReplacementId) == true))
                 && (LicensingDbContext.SlotShopEligibleValue(account, r.IncomingShopId, now, DateTimeOffset.MaxValue) == true))
                 && ((
-                from a in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+                from a in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
             .AsNoTracking()
                 where (((a.AccountId != null
                 && a.AccountId == r.AccountId)

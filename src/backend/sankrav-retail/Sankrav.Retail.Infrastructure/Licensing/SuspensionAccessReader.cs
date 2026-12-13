@@ -1,22 +1,22 @@
 using System.Data;
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Policies;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Billing;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Application.Features.Billing;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Billing;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Application.Features.Billing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using LicenceErrors = Intelibill.Application.Common.Errors.Errors.Licence;
-using Intelibill.Application.Common.Errors;
+using LicenceErrors = Sankrav.Retail.Application.Common.Errors.Errors.Licence;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 internal sealed class SuspensionAccessReader(
     ApplicationDbContext db,

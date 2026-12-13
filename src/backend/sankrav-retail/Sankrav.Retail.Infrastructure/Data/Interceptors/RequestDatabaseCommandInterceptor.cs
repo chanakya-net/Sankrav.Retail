@@ -1,8 +1,8 @@
 using System.Data.Common;
-using Intelibill.Infrastructure.Observability;
+using Sankrav.Retail.Infrastructure.Observability;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace Intelibill.Infrastructure.Data.Interceptors;
+namespace Sankrav.Retail.Infrastructure.Data.Interceptors;
 
 internal sealed class RequestDatabaseCommandInterceptor(RequestDatabaseTelemetryAccessor telemetryAccessor)
     : DbCommandInterceptor

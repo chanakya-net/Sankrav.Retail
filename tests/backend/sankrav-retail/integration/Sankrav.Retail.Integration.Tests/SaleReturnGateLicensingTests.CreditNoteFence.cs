@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class SaleReturnGateLicensingTests
@@ -46,7 +46,7 @@ public sealed partial class SaleReturnGateLicensingTests
         Assert.True(await db.CreditNotes.Where(note => note.ShopId == shop).Select(note => note.IsVoided).SingleAsync(Ct));
     }
 
-    private async Task<Intelibill.Infrastructure.Data.ApplicationDbContext> HoldCreditNoteFenceAsync(Binding binding)
+    private async Task<Sankrav.Retail.Infrastructure.Data.ApplicationDbContext> HoldCreditNoteFenceAsync(Binding binding)
     {
         var holder = Open(Migrator);
         await holder.Database.OpenConnectionAsync(Ct);
@@ -56,7 +56,8 @@ public sealed partial class SaleReturnGateLicensingTests
         return holder;
     }
 
-    private static async Task WaitForCreditNoteWriterAsync(Intelibill.Infrastructure.Data.ApplicationDbContext db, int holder, Task request)
+    private static async Task WaitForCreditNoteWriterAsync(
+        Sankrav.Retail.Infrastructure.Data.ApplicationDbContext db, int holder, Task request)
     {
         using var budget = new CancellationTokenSource(TimeSpan.FromSeconds(2));
         while (!request.IsCompleted)

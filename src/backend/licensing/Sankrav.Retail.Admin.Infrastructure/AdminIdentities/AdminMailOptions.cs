@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Infrastructure.AdminIdentities;
+namespace Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
 
 /// <summary>
 /// SMTP transport for provider-administrator messages. Unconfigured means invitations fail
@@ -12,7 +12,7 @@ public sealed class AdminMailOptions
     public string Host { get; init; } = "";
     public int Port { get; init; } = 587;
     public string FromEmail { get; init; } = "";
-    public string FromName { get; init; } = "InteliBill Provider Console";
+    public string FromName { get; init; } = "Sankrav Retail Admin";
     public string Username { get; init; } = "";
     public string Password { get; init; } = "";
     public bool UseStartTls { get; init; } = true;

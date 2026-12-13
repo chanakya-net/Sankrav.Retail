@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Time;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Infrastructure.Services.Time;
+namespace Sankrav.Retail.Infrastructure.Services.Time;
 
 public sealed class BusinessClock(TimeProvider timeProvider) : IBusinessClock
 {

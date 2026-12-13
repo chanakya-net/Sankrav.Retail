@@ -1,13 +1,13 @@
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Inventory.Services;
-using Intelibill.Application.Features.PurchaseOrders.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Inventory.Services;
+using Sankrav.Retail.Application.Features.PurchaseOrders.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces;
 
-namespace Intelibill.Application.Features.PurchaseOrders.Services;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Services;
 
 public sealed class PurchaseOrderTrading(StockIntakeAccess access, IUnitOfWork unitOfWork)
 {

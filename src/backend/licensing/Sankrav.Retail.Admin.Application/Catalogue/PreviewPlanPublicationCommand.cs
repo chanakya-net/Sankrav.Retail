@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 /// <summary>A preview of publishing a plan draft; <paramref name="Request"/> is null when the body was not readable JSON.</summary>
 public sealed record PreviewPlanPublicationCommand(AdminSessionCaller Caller, Guid PlanId, Guid VersionId,

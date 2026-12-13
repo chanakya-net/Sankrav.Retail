@@ -1,4 +1,4 @@
-import type { AuditEventDto } from '@intelibill/api';
+import type { AuditEventDto } from '@sankrav.retail/api';
 import { createFeature, createReducer, on } from '@ngrx/store';
 
 import { AuditActions } from './audit.actions';

@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Users.DTOs;
+namespace Sankrav.Retail.Application.Features.Users.DTOs;
 
 /// <summary>
 /// One member as a shop administrator sees them. <c>Status</c> and <c>MembershipVersion</c> are

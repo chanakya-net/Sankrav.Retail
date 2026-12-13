@@ -1,14 +1,14 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Subscriptions;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Subscriptions;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Infrastructure.Entitlements;
+namespace Sankrav.Retail.Admin.Infrastructure.Entitlements;
 
 internal sealed partial class CapacityReservationAcknowledgements(LicensingDbContext db, CapacityIncreaseStore increases,
     ICapacityChangeQuoteStore quotes, EntitlementPublisher publisher,
@@ -18,13 +18,13 @@ internal sealed partial class CapacityReservationAcknowledgements(LicensingDbCon
     private Task<SourceCommand?> ReadSourceCommandAsync(CapacityReceiptV1 ack, CancellationToken ct)
     {
         return (
-            from i in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CapacityIncreaseRecord>()
+            from i in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CapacityIncreaseRecord>()
             .AsNoTracking()
-            from q in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CapacityChangeQuoteRecord>()
+            from q in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CapacityChangeQuoteRecord>()
             .AsNoTracking()
             .Where(q => ((q.AccountId == i.AccountId)
                 && (q.QuoteId == i.OrderId)))
-            from m in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.EntitlementMessageRecord>()
+            from m in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.EntitlementMessageRecord>()
             .AsNoTracking()
             .Where(
                 m => ((m.AccountId == i.AccountId)

@@ -1,11 +1,11 @@
-using Intelibill.Application.Features.Payments.Services;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Payments.Services;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Services.Cancellations;
+namespace Sankrav.Retail.Application.Features.Sales.Services.Cancellations;
 
 public sealed record SaleCancellationEvaluation(
     IReadOnlyList<SaleCancellationReasonDto> Reasons,

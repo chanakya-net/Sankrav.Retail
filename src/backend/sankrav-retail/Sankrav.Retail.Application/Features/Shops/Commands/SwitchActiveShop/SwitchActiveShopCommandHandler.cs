@@ -1,9 +1,9 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
 
-namespace Intelibill.Application.Features.Shops.Commands.SwitchActiveShop;
+namespace Sankrav.Retail.Application.Features.Shops.Commands.SwitchActiveShop;
 
 /// <summary>
 /// Moves the device that asked into another of its shops. It reissues that device's access token

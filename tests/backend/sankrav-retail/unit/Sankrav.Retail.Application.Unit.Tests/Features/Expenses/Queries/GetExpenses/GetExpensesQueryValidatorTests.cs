@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Expenses.Queries.GetExpenses;
+using Sankrav.Retail.Application.Features.Expenses.Queries.GetExpenses;
 
-namespace Intelibill.Application.Unit.Tests.Features.Expenses.Queries.GetExpenses;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Expenses.Queries.GetExpenses;
 
 public sealed class GetExpensesQueryValidatorTests
 {

@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.RateLimiting;
+namespace Sankrav.Retail.Infrastructure.Services.RateLimiting;
 
 /// <summary>
 /// Keeps <c>rate_limit_buckets</c> to the buckets that still decide something. Every replica runs

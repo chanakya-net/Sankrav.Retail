@@ -2,7 +2,7 @@ import type {
   CreateExportJobRequest,
   ExportJobDto,
   ExportJobParametersMap,
-} from '@intelibill/api';
+} from '@sankrav.retail/api';
 
 export function createExportOperationKey(): string {
   return (

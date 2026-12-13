@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Audit;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed record PendingIdentityAuditUser(Guid UserId, DateTimeOffset OldestOccurredAt);
 

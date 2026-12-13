@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Subscriptions;
+namespace Sankrav.Retail.Admin.Application.Subscriptions;
 
 /// <summary>The withdrawal the caller made under <paramref name="Operation"/>.</summary>
 public sealed record RecoverSubscriptionCancellationWithdrawalQuery(

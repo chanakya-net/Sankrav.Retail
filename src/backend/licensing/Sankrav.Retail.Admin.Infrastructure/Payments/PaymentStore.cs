@@ -1,18 +1,18 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Entitlements;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Entitlements;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Entitlements;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Entitlements;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 /// <summary>
 /// SQL-owned payment evidence under forced row-level security. Online sessions, events and money use the attempt
@@ -84,9 +84,9 @@ internal sealed partial class PaymentStore(LicensingDbContext db, IEntitlementPu
 
     private IQueryable<AttemptRow> Attempts(Guid account) =>
         (
-        from a in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentAttemptRecord>()
+        from a in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentAttemptRecord>()
         .AsNoTracking()
-        from s in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentAttemptSessionRecord>()
+        from s in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentAttemptSessionRecord>()
         .AsNoTracking()
         .Where(s => (a.AccountId == s.AccountId)
             && (a.AttemptId == s.AttemptId)).DefaultIfEmpty()

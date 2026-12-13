@@ -1,12 +1,12 @@
 using System.Diagnostics;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class ShopTrialBrowserTests(LicensingPostgreSqlFixture database, ITestOutputHelper output)
     : IClassFixture<LicensingPostgreSqlFixture>
@@ -31,7 +31,7 @@ public sealed class ShopTrialBrowserTests(LicensingPostgreSqlFixture database, I
         var evidence = Environment.GetEnvironmentVariable("SHOP_TRIAL_EVIDENCE_DIR");
         Assert.False(string.IsNullOrWhiteSpace(evidence), "Set SHOP_TRIAL_EVIDENCE_DIR for the required browser observations.");
         Directory.CreateDirectory(evidence);
-        var root = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill");
+        var root = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail");
         using var staged = new MerchantWebBuild(root);
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(6));
         await using var web = await StartMerchantWebAsync(staged.Root, owner.Client.BaseAddress!, timeout.Token);

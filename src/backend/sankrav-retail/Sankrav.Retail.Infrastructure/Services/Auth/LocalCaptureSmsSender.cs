@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.ValueObjects;
 using Microsoft.Extensions.Logging;
 
-namespace Intelibill.Infrastructure.Services.Auth;
+namespace Sankrav.Retail.Infrastructure.Services.Auth;
 
 /// <summary>
 /// Development and Testing only, and the options validator refuses it anywhere else. It is the SMS

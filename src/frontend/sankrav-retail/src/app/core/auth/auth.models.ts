@@ -143,7 +143,7 @@ export interface AuthSession {
   readonly sessionId?: string | null;
 }
 
-export type { ProblemDetails as ApiErrorPayload } from '@intelibill/api';
+export type { ProblemDetails as ApiErrorPayload } from '@sankrav.retail/api';
 
 export type BootstrapSessionStatus =
   | 'READY'

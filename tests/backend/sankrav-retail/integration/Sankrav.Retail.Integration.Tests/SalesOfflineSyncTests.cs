@@ -3,15 +3,15 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text.Json;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed partial class SalesOfflineSyncTests(PostgreSqlTestFixture fixture) : SalesControllerTestBase(fixture)
@@ -294,7 +294,7 @@ public sealed partial class SalesOfflineSyncTests(PostgreSqlTestFixture fixture)
         ApplicationDbContext db,
         OfflineSubmission envelope)
     {
-        var frozen = JsonSerializer.Deserialize<Intelibill.Application.Features.Sales.Commands.SyncOfflineSales.OfflineSaleSyncCommand>(
+        var frozen = JsonSerializer.Deserialize<Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales.OfflineSaleSyncCommand>(
             envelope.PayloadJson,
             EnvelopeJsonOptions)!;
         Assert.Equal(invoiceNumber, frozen.InvoiceNumber);

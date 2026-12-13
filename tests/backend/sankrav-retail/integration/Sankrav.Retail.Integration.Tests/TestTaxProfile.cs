@@ -1,4 +1,4 @@
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// A declared Regular GST profile for shops created through the API: sales and offline ranges are

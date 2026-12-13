@@ -21,8 +21,8 @@ yarn-error.log*
 .yarn/install-state.gz
 
 # Angular environment generated files
-src/frontend/intelibill/src/environments/*.js
-src/frontend/intelibill/src/environments/*.js.map
+src/frontend/sankrav-retail/src/environments/*.js
+src/frontend/sankrav-retail/src/environments/*.js.map
 
 # Service worker
 ngsw-worker.js
@@ -175,7 +175,7 @@ GoogleService-Info.plist
 coverage/
 # Source folders named Coverage are code, not test output (git ignores case on macOS).
 !src/backend/licensing/**/Coverage/
-!src/frontend/intelibill/src/app/features/billing/coverage/
+!src/frontend/sankrav-retail/src/app/features/billing/coverage/
 *.coverage
 *.coveragexml
 lcov.info
@@ -235,8 +235,8 @@ docs/superpowers/
 docs/reviews/
 docs/environment-infrastructure-handoff.md
 # Wolverine handler code written by `codegen write`; always regenerated, never committed.
-src/backend/intelibill/Intelibill.Api/Internal/Generated/
-src/backend/licensing/Intelibill.Licensing.Api/Internal/Generated/
+src/backend/sankrav-retail/Sankrav.Retail.Api/Internal/Generated/
+src/backend/licensing/Sankrav.Retail.Admin.Api/Internal/Generated/
 band
 coverage-report/
 coveragereport/

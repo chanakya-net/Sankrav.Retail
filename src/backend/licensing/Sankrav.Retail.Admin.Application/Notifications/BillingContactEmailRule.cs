@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Notifications;
+namespace Sankrav.Retail.Admin.Application.Notifications;
 
 /// <summary>
 /// The billing contact email rule that the delegated contact writes, the standalone proof and the email options share.

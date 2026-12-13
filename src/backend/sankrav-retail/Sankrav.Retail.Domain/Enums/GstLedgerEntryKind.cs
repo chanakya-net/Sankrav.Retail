@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>Distinguishes original GST ledger rows from append-only cancellation rows that negate them.</summary>
 public enum GstLedgerEntryKind

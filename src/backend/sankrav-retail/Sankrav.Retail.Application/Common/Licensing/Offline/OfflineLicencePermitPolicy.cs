@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Shared.Contracts.V1;
-using PermitErrors = Intelibill.Application.Common.Errors.Errors.OfflinePermit;
+using Sankrav.Retail.Shared.Contracts.V1;
+using PermitErrors = Sankrav.Retail.Application.Common.Errors.Errors.OfflinePermit;
 
-namespace Intelibill.Application.Common.Licensing.Offline;
+namespace Sankrav.Retail.Application.Common.Licensing.Offline;
 
 /// <summary>
 /// Every server fact that can end an offline window. Each is required: an unknown cap is a refusal,

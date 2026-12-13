@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 /// <summary>The caller's own retirement recorded under <paramref name="OperationKey"/>.</summary>
 public sealed record RecoverPlanRetirementQuery(AdminSessionCaller Caller, Guid OperationKey)

@@ -1,9 +1,9 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Inventory.Commands.CreateAdjustment;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Inventory.Commands.CreateAdjustment;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Unit.Tests.Features.Inventory.Commands.CreateAdjustment;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Inventory.Commands.CreateAdjustment;
 
 public sealed class CreateAdjustmentCommandValidatorTests
 {

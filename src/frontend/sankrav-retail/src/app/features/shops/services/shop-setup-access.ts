@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 
 import type { UpdateShopRequest } from './shop.service';
 import { OPERATING_ACCESS_ERROR_KEYS } from '../../billing/status/operating-access-hint.service';
