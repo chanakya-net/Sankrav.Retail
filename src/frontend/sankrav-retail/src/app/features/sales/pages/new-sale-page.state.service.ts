@@ -460,6 +460,7 @@ export abstract class NewSalePageStateService {
   readonly getCartItemHsnErrorFn = (itemId: string) => this.getCartItemHsnError(itemId);
   readonly getCartItemTaxErrorFn = (itemId: string) => this.getCartItemTaxError(itemId);
   readonly getCartItemDiscountErrorFn = (itemId: string) => this.getCartItemDiscountError(itemId);
+  readonly getLineDiscountLimitsFn = (itemId: string) => this.getLineDiscountLimits(itemId);
 
   readonly isOfflineMode = computed(() => !this.networkStatus.canReachApi());
   readonly noGstSale = computed(() => {

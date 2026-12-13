@@ -259,9 +259,17 @@
 
                       <div class="discount-editor">
                         <select
+                          #discountTypeModel="ngModel"
                           [ngModel]="item.itemDiscountType"
                           [ngModelOptions]="{ standalone: true }"
-                          (ngModelChange)="emitDiscountType(item.clientLineKey, $event)"
+                          (ngModelChange)="
+                            emitDiscountType(
+                              item.clientLineKey,
+                              $event,
+                              discountTypeModel,
+                              item.itemDiscountType
+                            )
+                          "
                           class="ib-select discount-type-select"
                           [id]="controlId(item, 'discount-type')"
                           [attr.aria-label]="
@@ -274,7 +282,10 @@
                           "
                         >
                           @for (opt of instantDiscountTypeOptions; track opt.value) {
-                            <option [ngValue]="opt.value">
+                            <option
+                              [ngValue]="opt.value"
+                              [disabled]="isLineDiscountOptionDisabled(item.clientLineKey, opt.value)"
+                            >
                               @if (opt.value === 0 && configuredBatchPercent !== null) {
                                 {{
                                   'sales.newSale.discounts.configuredPercent'

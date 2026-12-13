@@ -138,16 +138,20 @@
           {{ 'sales.newSale.discounts.editSale' | transloco }}
         </label>
         <select
+          #saleDiscountTypeModel="ngModel"
           class="ib-select"
           [id]="controlPrefix + '-discount-type'"
           [attr.aria-labelledby]="controlPrefix + '-discount-type-label'"
           [disabled]="loading || isSubmitting"
           [ngModel]="saleDiscountType"
           [ngModelOptions]="{ standalone: true }"
-          (ngModelChange)="onDiscountTypeChanged($event)"
+          (ngModelChange)="onDiscountTypeChanged($event, saleDiscountTypeModel)"
         >
           @for (opt of instantDiscountTypeOptions; track opt.value) {
-            <option [ngValue]="opt.value">
+            <option
+              [ngValue]="opt.value"
+              [disabled]="isSaleDiscountOptionDisabled(opt.value)"
+            >
               @if (opt.value === 0 && configuredSaleDiscountPercent !== null) {
                 {{
                   'sales.newSale.discounts.configuredSalePercent'

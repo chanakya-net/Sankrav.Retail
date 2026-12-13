@@ -207,6 +207,28 @@ describe('DiscountTargetItemsComponent', () => {
     }
   });
 
+  it('keeps selected batch and skips searching when trailing spaces are added to the label', () => {
+    const component = TestBed.createComponent(DiscountTargetItemsComponent).componentInstance;
+    const selected: string[][] = [];
+    component.selectionChange.subscribe((next) => selected.push([...next]));
+    const batch = makeBatch();
+
+    vi.useFakeTimers();
+    try {
+      component.onSelectBatch(batch);
+      component.onBatchSearchTermChange(`${component.selectedBatchLabel()}   `);
+      vi.advanceTimersByTime(350);
+
+      expect(inventoryService.getAvailableBatchesBySearchTerm).not.toHaveBeenCalled();
+      expect(component.form.controls.inventoryBatchId.value).toBe('batch-1');
+      expect(component.selectedBatchLabel()).toBe('Rice · BATCH-001');
+      expect(component.batchSearchNoResults()).toBe(false);
+      expect(selected).toEqual([['batch-1']]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('links touched target validation feedback to the batch search input', () => {
     const fixture = TestBed.createComponent(DiscountTargetItemsComponent);
     fixture.componentInstance.markAllAsTouched();

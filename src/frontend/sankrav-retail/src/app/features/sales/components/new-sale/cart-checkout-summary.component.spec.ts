@@ -446,4 +446,51 @@ describe('CartCheckoutSummaryComponent', () => {
       ['Total Due', '₹2,121.65'],
     ]);
   });
+
+  it('disables sale discount options whose limits are zero and keeps select synced', async () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: LocalizationService, useValue: { currentLanguage: () => 'en-IN' } }],
+      imports: [
+        CartCheckoutSummaryComponent,
+        TranslocoTestingModule.forRoot({ langs: { en: {} }, preloadLangs: true }),
+      ],
+    });
+    const fixture = TestBed.createComponent(CartCheckoutSummaryComponent);
+    const typeSpy = vi.fn();
+    Object.assign(fixture.componentInstance, {
+      isDiscountEditorOpen: true,
+      saleDiscountType: 0 as const,
+      isSaleDiscountEligible: true,
+      saleDiscountLimits: { isEligible: true, maxPercent: 0, maxFlat: 0.5 },
+      instantDiscountTypeOptions: [
+        { value: 0 as const, labelKey: 'sales.newSale.discounts.none' },
+        { value: 1 as const, labelKey: 'sales.newSale.discounts.percent' },
+        { value: 2 as const, labelKey: 'sales.newSale.discounts.flat' },
+      ],
+      preview: {
+        totalAmount: 100,
+        totalTaxableAmount: 100,
+        totalTaxAmount: 0,
+        totalDiscountAmount: 0,
+        saleLevelEligibleSubtotal: 100,
+        configuredSaleRule: null,
+        lines: [],
+        infos: [],
+        warnings: [],
+      },
+    });
+    fixture.componentInstance.saleDiscountTypeChanged.subscribe(typeSpy);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
+    expect([select.options[0].disabled, select.options[1].disabled, select.options[2].disabled]).toEqual([false, true, false]);
+
+    const setValue = vi.fn();
+    fixture.componentInstance.onDiscountTypeChanged(1, { control: { setValue } } as never);
+
+    expect(typeSpy).not.toHaveBeenCalled();
+    expect(setValue).toHaveBeenCalledWith(0, { emitEvent: false });
+  });
 });
