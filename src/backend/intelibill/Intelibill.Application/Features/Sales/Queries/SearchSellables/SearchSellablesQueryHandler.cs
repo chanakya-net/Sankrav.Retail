@@ -17,6 +17,7 @@ public sealed class SearchSellablesQueryHandler(
     IShopRepository shopRepository,
     IInventoryBatchRepository inventoryBatchRepository,
     IServiceRepository serviceRepository,
+    IDiscountRuleRepository discountRules,
     SaleExpiryGuard expiryGuard,
     IBusinessClock clock,
     IExpiryPolicyFence expiryFence,
@@ -64,7 +65,8 @@ public sealed class SearchSellablesQueryHandler(
             return locked.Errors;
         }
 
-        var date = clock.Today(shop.BusinessTimeZoneId);
+        var now = clock.UtcNow;
+        var date = clock.GetBusinessDate(now, shop.BusinessTimeZoneId);
         var searchTerm = query.SearchTerm.Trim();
 
         var goodsBatches = query.IsBarcodeLookup
@@ -78,6 +80,10 @@ public sealed class SearchSellablesQueryHandler(
             : await serviceRepository.SearchActiveAsync(query.ShopId, searchTerm, ct);
 
         var evaluation = await expiryGuard.BeginEvaluationAsync(query.ShopId, date, goodsBatches.Select(x => x.ItemId), ct);
+        var batchIds = goodsBatches.Select(batch => batch.Id).ToArray();
+        var offers = batchIds.Length == 0
+            ? null
+            : await discountRules.GetActiveBatchPercentagesAsync(query.ShopId, batchIds, now, ct);
         var sellables = new List<SellableDto>();
         var orderedBatches = goodsBatches
             .OrderBy(x => x.Item?.Name)
@@ -112,6 +118,9 @@ public sealed class SearchSellablesQueryHandler(
                 batch.Item?.SupplyClass ?? GstSupplyClass.Taxable) with
             {
                 ItemId = batch.ItemId,
+                ConfiguredBatchRulePercentage = decision.Allowed && offers?.TryGetValue(batch.Id, out var percent) == true
+                    ? percent
+                    : null,
                 QuarantinedQuantity = batch.QuarantinedQuantity,
                 AvailableQuantity = decision.AvailableQuantity,
                 Version = batch.Version,

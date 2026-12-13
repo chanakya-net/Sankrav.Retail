@@ -21,6 +21,7 @@ export * from './offline-sale-sync.models';
 // ─── Sellable DTOs (GET /api/sales/sellables) ───────────────────────────────
 
 export interface SellableGoodsDto {
+  readonly configuredBatchRulePercentage?: number | null;
   readonly sellability?: SellabilityDecision | null;
   readonly quarantinedQuantity?: number | null;
   readonly availableQuantity?: number | null;

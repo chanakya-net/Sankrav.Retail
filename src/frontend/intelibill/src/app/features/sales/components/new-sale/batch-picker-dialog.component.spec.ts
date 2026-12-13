@@ -118,6 +118,17 @@ describe('BatchPickerDialogComponent', () => {
     ).toEqual(['a', 'b', 'l', 'u']);
   });
 
+  it('prioritises eligible offers and keeps earliest expiry first for equal offers', () => {
+    const special = { ...batch, configuredBatchRulePercentage: 15 };
+    const { component } = renderWithSelection(special);
+    const early = { ...special, inventoryBatchId: 'early', expiryDate: '2027-01-01' };
+    const blocked = { ...special, inventoryBatchId: 'blocked', configuredBatchRulePercentage: 50, availableQuantity: 0 };
+    const plain = { ...batch, inventoryBatchId: 'regular', expiryDate: '2026-12-31' };
+    component.batches = [blocked, plain, special, early];
+    expect(component.orderedBatches).toEqual([early, special, plain, blocked]);
+    expect(document.querySelector('.batch-offer')).toBeTruthy();
+  });
+
   it('emits quantity changes', () => {
     TestBed.configureTestingModule({
       imports: [

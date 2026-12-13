@@ -416,6 +416,7 @@ export interface AdjustmentRowDto {
 }
 
 export interface AvailableBatchDto {
+  readonly configuredBatchRulePercentage?: number | null;
   readonly sellability?: SellabilityDecision | null;
   readonly quarantinedQuantity?: number | null;
   readonly availableQuantity?: number | null;

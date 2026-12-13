@@ -190,6 +190,7 @@
         }
 
         <app-batch-picker-dialog
+          [noGst]="vm.noGstSale()"
           [visible]="vm.showBatchPicker()"
           [batches]="vm.pickerSellables()"
           [loading]="vm.isSearchingBatches()"
@@ -216,6 +217,12 @@
               vm.cart().length + vm.serviceCart().length
             }})
           </h2>
+          @if (vm.checkoutPreview() | saleSavings; as savings) {
+            <ib-tag class="cart-savings" tone="success" role="status">
+              <svg lucideCircleCheck [size]="14" aria-hidden="true" />
+              {{ 'sales.newSale.discounts.saved' | transloco: { amount: (savings | localeMoney) } }}
+            </ib-tag>
+          }
 
           <button
             type="button"

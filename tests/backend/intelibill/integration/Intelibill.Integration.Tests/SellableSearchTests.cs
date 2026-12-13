@@ -106,6 +106,31 @@ public sealed class SellableSearchTests(PostgreSqlTestFixture fixture) : IAsyncL
     }
 
     [Fact]
+    public async Task Search_ReportsActiveBatchOfferOnlyOnTheMatchingLot()
+    {
+        using var client = await CreateShopClientAsync();
+        var barcode = $"890{Guid.NewGuid():N}"[..16];
+        var offerBatch = await ReceiveBatchAsync(client, "Filter Coffee", barcode, "LOT-OFFER");
+        var regularBatch = await ReceiveBatchAsync(client, "Filter Coffee", barcode, "LOT-REGULAR");
+        using var created = await client.PostAsJsonAsync("/api/discounts", new
+        {
+            ruleType = "BatchPercentage",
+            name = "Coffee offer",
+            percentage = 12.5m,
+            inventoryBatchId = offerBatch,
+            belowCostConfirmed = false,
+        });
+        created.EnsureSuccessStatusCode();
+
+        var results = await SearchSellablesAsync(client, barcode);
+
+        var discounted = results.Single(row => row.GetProperty("inventoryBatchId").GetGuid() == offerBatch);
+        var regular = results.Single(row => row.GetProperty("inventoryBatchId").GetGuid() == regularBatch);
+        Assert.Equal(12.5m, discounted.GetProperty("configuredBatchRulePercentage").GetDecimal());
+        Assert.False(regular.TryGetProperty("configuredBatchRulePercentage", out var rule) && rule.ValueKind != JsonValueKind.Null);
+    }
+
+    [Fact]
     public async Task Search_ByExactBarcode_ReturnsTheBatch()
     {
         using var client = await CreateShopClientAsync();

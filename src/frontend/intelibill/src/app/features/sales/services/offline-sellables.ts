@@ -2,11 +2,13 @@ import type { SellabilityDecision } from '../../expiry/services/expiry.models';
 import { evaluateExpiry } from '../../expiry/services/expiry-policy-evaluator';
 import { hasOfflineExpiryAuthority } from '../utils/offline-sales-snapshot.schema';
 import type {
+  OfflineDiscountRuleSnapshot,
   OfflineSellableBatchSnapshot,
   OfflineSellableServiceSnapshot,
 } from '../../../core/storage/offline-sales-snapshot-indexeddb.service';
 import type { CartItem } from './sale-cart-state.service';
 import type { AvailableBatchDto } from '../../inventory/services/inventory.models';
+import { isRuleActive } from './offline-sale-pricing-calculator';
 import { OfflineSalePreviewError } from './offline-sale-state.models';
 
 /** Expired authority needs a catalog refresh even when its captured policy would allow the lot. */
@@ -29,12 +31,44 @@ function offlineSellability(
     : decision;
 }
 
+export function activeBatchOffers(rules: readonly OfflineDiscountRuleSnapshot[], now: number): Map<string, number> {
+  const offers = new Map<string, number>();
+  const soldAt = new Date(now).toISOString();
+  for (const rule of rules) {
+    const id = rule.inventoryBatchId;
+    if (id && rule.ruleType === 'BatchPercentage' && isRuleActive(rule, soldAt)) {
+      offers.set(id, Math.max(offers.get(id) ?? 0, rule.percentage));
+    }
+  }
+  return offers;
+}
+
+function serviceRows(services: readonly OfflineSellableServiceSnapshot[]): AvailableBatchDto[] {
+  return services.map((s) => ({
+    barcode: s.code ?? s.serviceId,
+    itemName: s.name,
+    batchNumber: '',
+    inventoryBatchId: s.serviceId,
+    quantity: Number.MAX_SAFE_INTEGER,
+    costPrice: 0,
+    salesPrice: s.price,
+    mrp: 0,
+    taxRatePercent: s.taxRatePercent,
+    taxIncluded: s.taxIncluded,
+    hsnCode: s.hsnCode ?? null,
+    expiryDate: null,
+    lineType: 'service',
+    serviceId: s.serviceId,
+  }));
+}
+
 export function matchingOfflineSellables(
   catalog: readonly OfflineSellableBatchSnapshot[],
   services: readonly OfflineSellableServiceSnapshot[],
   q: string,
   catalogVersion: number,
   businessDate: string,
+  offers: ReadonlyMap<string, number>,
 ): AvailableBatchDto[] {
   const matchedBatches = catalog.filter(
     (b) => b.itemName.toLowerCase().includes(q) || b.barcode.toLowerCase().startsWith(q),
@@ -65,6 +99,7 @@ export function matchingOfflineSellables(
       const sellability = offlineSellability(decision, b.expiryEvidenceExpiresAt);
       return {
         sellability,
+        configuredBatchRulePercentage: sellability.allowed ? offers.get(b.batchId) : undefined,
         availableQuantity: sellability.availableQuantity,
         quarantinedQuantity: b.quarantinedQuantity,
         version: b.batchVersion,
@@ -89,24 +124,7 @@ export function matchingOfflineSellables(
       };
     });
 
-  const serviceResults: AvailableBatchDto[] = matchedServices.map((s) => ({
-    barcode: s.code ?? s.serviceId,
-    itemName: s.name,
-    batchNumber: '',
-    inventoryBatchId: s.serviceId,
-    quantity: Number.MAX_SAFE_INTEGER,
-    costPrice: 0,
-    salesPrice: s.price,
-    mrp: 0,
-    taxRatePercent: s.taxRatePercent,
-    taxIncluded: s.taxIncluded,
-    hsnCode: s.hsnCode ?? null,
-    expiryDate: null,
-    lineType: 'service',
-    serviceId: s.serviceId,
-  }));
-
-  return [...batchResults, ...serviceResults];
+  return [...batchResults, ...serviceRows(matchedServices)];
 }
 
 export function previewExpiry(
