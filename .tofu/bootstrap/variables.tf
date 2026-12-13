@@ -1,5 +1,5 @@
 variable "subscription_id" {
-  description = "Azure subscription that hosts Intelibill dev"
+  description = "Azure subscription that hosts Sankrav Retail dev"
   type        = string
 }
 
@@ -10,7 +10,7 @@ variable "location" {
 }
 
 variable "resource_group_name" {
-  description = "Resource group that hosts Intelibill dev"
+  description = "Resource group that hosts Sankrav Retail dev"
   type        = string
 }
 

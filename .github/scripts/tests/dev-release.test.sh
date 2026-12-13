@@ -260,7 +260,9 @@ case "$operation" in
     printf '%s\n' "${EXECUTION_STATUS:-Succeeded}"
     ;;
   show)
-    if [[ "$query" == properties.configuration.ingress.fqdn ]]; then
+    if [[ "$query" == properties.configuration.ingress.customDomains ]]; then
+      printf '[{"name":"retail.example.org","bindingType":"SniEnabled","certificateId":"/managedCertificates/example"}]\n'
+    elif [[ "$query" == properties.configuration.ingress.fqdn ]]; then
       printf '%s.example.test\n' "$name"
     else
       printf 'previous\n'
@@ -297,6 +299,7 @@ cat >"$work/bin/curl" <<'SH'
 #!/usr/bin/env bash
 case "${!#}" in
   */api/admin/auth/bootstrap/context) printf '{"available":false,"canResume":false}' ;;
+  https://retail.example.org/api/ping) printf '%s' "${RETAIL_STATUS:-200}" ;;
   */api/ping) printf '%s' "${SMOKE_STATUS:-200}" ;;
   */) printf 200 ;;
   *) exit 98 ;;
@@ -349,5 +352,10 @@ bash "$deploy" >/dev/null
 export IMAGES="$(bash "$manifest" select "$work/release.json" 2 merchant-web)"
 SMOKE_STATUS=503 reject bash "$deploy"
 [[ "$(sed -E 's/ ghcr.io\/[^ ]+//' "$work/events")" == $'update intelibill-dev-web\nupdate intelibill-dev-web previous' ]]
+
+MERCHANT_HOSTNAME=retail.example.org bash "$deploy" >/dev/null
+MERCHANT_HOSTNAME=retail.unknown.example reject bash "$deploy"
+MERCHANT_HOSTNAME=retail.example.org RETAIL_STATUS=503 reject bash "$deploy"
+MERCHANT_HOSTNAME='retail.example.org/other' reject bash "$deploy"
 
 printf 'Dev release manifest, rollout order and rollback passed.\n'

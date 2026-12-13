@@ -140,6 +140,14 @@ assert(plan_commands.include?("vars.AZURE_CLIENT_ID_PLAN"), "plan identity missi
 assert(!plan_commands.include?("vars.AZURE_CLIENT_ID_INFRA"), "plan uses infra identity")
 assert(!plan_commands.include?("vars.AZURE_CLIENT_ID_DEPLOY"), "plan uses deploy identity")
 assert(
+  plan_commands.include?("public-plan-summary.jq") && !plan_commands.include?('cp "${PLAN_LOG}"'),
+  "public PR comments must exclude raw plan data and diagnostics",
+)
+[plan, apply].each do |workflow|
+  assert(workflow.dig("env", "TF_VAR_merchant_hostname") == '${{ vars.TOFU_DEV_MERCHANT_HOSTNAME }}',
+         "Dev plan and apply must use the same externally supplied merchant hostname")
+end
+assert(
   plan_commands.include?("-lock=false"),
   "read-only pull-request plans must not acquire the state lock",
 )
@@ -306,7 +314,7 @@ assert(
 # Discovery errors must fail the ordinary command, not disappear through process substitution into an empty array.
 backend_run = backend_test.fetch("run")
 assert(backend_test.dig("env", "TEST_SHARD") == "${{ matrix.suite.shard }}", "Pass the selected shard to the test loop")
-assert(backend_run.include?('"${project}" == */Intelibill.Licensing.Integration.Tests.csproj'),
+assert(backend_run.include?('"${project}" == */Sankrav.Retail.Admin.Integration.Tests.csproj'),
        "Only the licensing integration project may receive class filters")
 assert(backend_run.include?("python3 .github/scripts/shard-test-classes.py") &&
        !backend_run.match?(/<\s*<\([^\n]*shard-test-classes/), "Do not hide failed discovery in process substitution")
@@ -335,7 +343,7 @@ cache_scopes.each do |job_name, scope|
 end
 cache_index = backend_job.fetch("steps").index { |step| step.fetch("uses", "").start_with?("actions/cache@") }
 restore_index = backend_job.fetch("steps").index { |step| step["name"] == "Restore backends" }
-assert(cache_index < restore_index && backend_job.fetch("steps")[restore_index]["run"] == "dotnet restore Intelibill.slnx",
+assert(cache_index < restore_index && backend_job.fetch("steps")[restore_index]["run"] == "dotnet restore Sankrav.Retail.slnx",
        "Package caching must precede, not skip, normal restore and vulnerability auditing")
 
 # Production loads only pre-generated Wolverine handlers, and the integration tests load them the same way. Both
@@ -350,8 +358,8 @@ assert(
 )
 generate_command = backend_steps[generate_step_index].fetch("run").gsub(/\\\n\s*/, " ")
 {
-  "src/backend/intelibill/Intelibill.Api" => "src/backend/intelibill/Dockerfile",
-  "src/backend/licensing/Intelibill.Licensing.Api" => "src/backend/licensing/Dockerfile",
+  "src/backend/sankrav-retail/Sankrav.Retail.Api" => "src/backend/sankrav-retail/Dockerfile",
+  "src/backend/licensing/Sankrav.Retail.Admin.Api" => "src/backend/licensing/Dockerfile",
 }.each do |api_project, dockerfile|
   assert(
     generate_command.match?(%r{dotnet run --project #{Regexp.escape(api_project)} .*-- codegen write}),
@@ -369,12 +377,12 @@ end
 # The licensing unit-test projects sit under the licensing suite's root, so change detection already selects them
 # and the backend job already runs them; the solutions must list them so "Build backends" compiles them.
 %w[Domain Application Api].each do |layer|
-  project = "Intelibill.Licensing.#{layer}.Unit.Tests"
+  project = "Sankrav.Retail.Admin.#{layer}.Unit.Tests"
   relative = "tests/backend/licensing/unit/#{project}/#{project}.csproj"
   assert(File.exist?(File.join(root, relative)), "#{project} must exist under the licensing test root")
-  assert(File.read(File.join(root, "Intelibill.slnx")).include?(relative), "#{project} must be in the root solution")
+  assert(File.read(File.join(root, "Sankrav.Retail.slnx")).include?(relative), "#{project} must be in the root solution")
   assert(
-    File.read(File.join(root, "src/backend/licensing/Intelibill.Licensing.slnx")).include?("../../../#{relative}"),
+    File.read(File.join(root, "src/backend/licensing/Sankrav.Retail.Admin.slnx")).include?("../../../#{relative}"),
     "#{project} must be in the licensing solution",
   )
 end
@@ -392,11 +400,11 @@ merchant_paths = %w[
   .github/scripts/**
   .github/workflows/build.yml
   .github/workflows/deploy-dev.yml
-  src/backend/intelibill/**
+  src/backend/sankrav-retail/**
   src/backend/shared/**
-  src/frontend/intelibill/**
+  src/frontend/sankrav-retail/**
   src/frontend/shared/**
-  tests/backend/intelibill/**
+  tests/backend/sankrav-retail/**
   tests/release/**
   tests/contracts/**
   Directory.Build.props
@@ -414,7 +422,7 @@ licensing_and_shared_paths = %w[
   tests/contracts/licensing/**
   src/backend/hsn-finder-ai/**
   tests/backend/hsn-finder-ai/**
-  Intelibill.slnx
+  Sankrav.Retail.slnx
   package.json
   bun.lock
   docker-compose.yml
@@ -446,11 +454,11 @@ assert(
   "main publishes both application stacks using the validation change filters",
 )
 assert(
-  backend_commands.include?("dotnet restore Intelibill.slnx") &&
-    backend_commands.include?("dotnet build Intelibill.slnx"),
+  backend_commands.include?("dotnet restore Sankrav.Retail.slnx") &&
+    backend_commands.include?("dotnet build Sankrav.Retail.slnx"),
   "validation must restore and build the root solution so both backends compile against shared code",
 )
-%w[tests/backend/intelibill tests/backend/licensing tests/backend/shared].each do |test_root|
+%w[tests/backend/sankrav-retail tests/backend/licensing tests/backend/shared].each do |test_root|
   assert(
     detect_script.include?(test_root),
     "backend test enumeration omits #{test_root}",
@@ -458,7 +466,7 @@ assert(
 end
 
 {
-  "merchant_web" => ["src/frontend/intelibill", "merchant web"],
+  "merchant_web" => ["src/frontend/sankrav-retail", "merchant web"],
   "admin_web" => ["src/frontend/licensing", "admin web"],
 }.each do |job_name, (directory, consumer)|
   web_steps = Array(build_jobs.fetch(job_name)["steps"]).select { |step| step.is_a?(Hash) }
@@ -528,9 +536,9 @@ assert(
   "pull-request validation must build the selected Dockerfile without publishing it",
 )
 %w[
-  src/backend/intelibill/Dockerfile
-  src/frontend/intelibill/Dockerfile
-  src/backend/intelibill/Dockerfile.migrate
+  src/backend/sankrav-retail/Dockerfile
+  src/frontend/sankrav-retail/Dockerfile
+  src/backend/sankrav-retail/Dockerfile.migrate
   src/backend/licensing/Dockerfile
   src/backend/licensing/Dockerfile.migrate
   src/frontend/licensing/Dockerfile
@@ -542,9 +550,9 @@ assert(
   )
 end
 %w[
-  intelibill-api-pr intelibill-migrate-pr intelibill-web-pr
-  intelibill-licensing-api-pr intelibill-licensing-migrate-pr intelibill-admin-web-pr
-  intelibill-hsn-finder-pr
+  sankrav-retail-api-pr sankrav-retail-migrate-pr sankrav-retail-web-pr
+  sankrav-retail-licensing-api-pr sankrav-retail-licensing-migrate-pr sankrav-retail-admin-web-pr
+  sankrav-retail-hsn-finder-pr
 ].each do |local_tag|
   assert(detect_script.include?(local_tag), "pull-request validation does not build #{local_tag}")
 end
