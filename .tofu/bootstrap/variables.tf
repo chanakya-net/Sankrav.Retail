@@ -15,14 +15,14 @@ variable "resource_group_name" {
 }
 
 
-variable "github_repository" {
-  description = "owner/name of the repository whose workflows federate into these identities"
+variable "github_subject_prefix" {
+  description = "Immutable GitHub Actions OIDC subject prefix returned by the repository OIDC settings API"
   type        = string
-  default     = "chanakya-net/intelibill"
+  default     = "repo:chanakya-net@43135504/Sankrav.Retail@1192608839"
 
   validation {
-    condition     = can(regex("^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$", var.github_repository))
-    error_message = "Must be owner/name, with no scheme and no trailing slash."
+    condition     = can(regex("^repo:[A-Za-z0-9-]+@[0-9]+/[A-Za-z0-9._-]+@[0-9]+$", var.github_subject_prefix))
+    error_message = "Expected repo:OWNER@OWNER_ID/REPOSITORY@REPOSITORY_ID."
   }
 }
 

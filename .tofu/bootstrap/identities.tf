@@ -16,20 +16,20 @@ resource "azurerm_user_assigned_identity" "plan" {
   location            = var.location
 }
 
-resource "azurerm_federated_identity_credential" "plan" {
-  name      = "gha-plan"
+resource "azurerm_federated_identity_credential" "plan_immutable" {
+  name      = "gha-immutable-plan"
   parent_id = azurerm_user_assigned_identity.plan.id
   audience  = local.oidc_audience
   issuer    = local.oidc_issuer
-  subject   = "repo:${var.github_repository}:pull_request"
+  subject   = "${var.github_subject_prefix}:pull_request"
 }
 
-resource "azurerm_federated_identity_credential" "plan_main" {
-  name      = "gha-plan-main"
+resource "azurerm_federated_identity_credential" "plan_main_immutable" {
+  name      = "gha-immutable-plan-main"
   parent_id = azurerm_user_assigned_identity.plan.id
   audience  = local.oidc_audience
   issuer    = local.oidc_issuer
-  subject   = "repo:${var.github_repository}:ref:refs/heads/main"
+  subject   = "${var.github_subject_prefix}:ref:refs/heads/main"
 }
 
 # The approval job can apply only through the Dev infrastructure environment.
@@ -39,13 +39,13 @@ resource "azurerm_user_assigned_identity" "infra_apply" {
   location            = var.location
 }
 
-resource "azurerm_federated_identity_credential" "infra_apply" {
+resource "azurerm_federated_identity_credential" "infra_apply_immutable" {
   for_each  = local.environments
-  name      = "gha-infra-apply-${each.key}"
+  name      = "gha-immutable-infra-apply-${each.key}"
   parent_id = azurerm_user_assigned_identity.infra_apply.id
   audience  = local.oidc_audience
   issuer    = local.oidc_issuer
-  subject   = "repo:${var.github_repository}:environment:${each.key}-infra"
+  subject   = "${var.github_subject_prefix}:environment:${each.key}-infra"
 }
 
 # Application deployment uses resource-scoped grants assigned by the dev root.
@@ -56,11 +56,11 @@ resource "azurerm_user_assigned_identity" "deploy" {
   location            = var.location
 }
 
-resource "azurerm_federated_identity_credential" "deploy" {
+resource "azurerm_federated_identity_credential" "deploy_immutable" {
   for_each  = local.environments
-  name      = "gha-deploy-${each.key}"
+  name      = "gha-immutable-deploy-${each.key}"
   parent_id = azurerm_user_assigned_identity.deploy[each.key].id
   audience  = local.oidc_audience
   issuer    = local.oidc_issuer
-  subject   = "repo:${var.github_repository}:environment:${each.key}"
+  subject   = "${var.github_subject_prefix}:environment:${each.key}"
 }
