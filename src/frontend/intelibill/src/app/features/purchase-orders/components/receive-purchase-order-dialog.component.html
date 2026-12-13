@@ -68,7 +68,7 @@
   </div>
 
   @let summary = grid();
-  @let unavailable = checking() || generating() || frozen() || submitting;
+  @let unavailable = generating() || frozen() || submitting;
   @let invalid = summary.blocked || !summary.items || unavailable;
   @let recovery = recoveryOnly() && status() === 'editing';
   <form class="receive-form" [hidden]="recovery || reviewing()" [formGroup]="form" (submit)="$event.preventDefault()">
@@ -188,7 +188,8 @@
               <span class="ib-label" aria-hidden="true">{{ 'inventory.barcode' | transloco }}</span>
               <app-inventory-barcode-field
                 [control]="row.controls.barcode"
-                [suggestions]="barcodeSuggestionsFor(index)"
+                [suggestions]="barcodeSuggestions()[id] ?? emptySuggestions"
+                [generationDisabled]="frozen()"
                 [barcodeGenerating]="isBarcodeGenerating(index)"
                 [barcodeGenerateError]="barcodeGenerateErrorFor(index)"
                 [showScanner]="false"
@@ -286,7 +287,9 @@
               size="icon"
               class="expand"
               [attr.aria-expanded]="expandedRow"
-              [attr.aria-label]="('purchaseOrders.detail.title' | transloco) + ' · ' + entry.line?.description"
+              [attr.aria-label]="
+                ('purchaseOrders.detail.title' | transloco) + (entry.line?.description ? ' · ' + entry.line?.description : '')
+              "
               (click)="expanded.set(expandedRow ? '' : id)"
             >
               <svg lucideChevronDown [size]="17" />
@@ -300,6 +303,8 @@
                   <input
                     #pair
                     type="checkbox"
+                    role="switch"
+                    [disabled]="frozen() || isBarcodeGenerating(index)"
                     class="ib-switch"
                     [checked]="generatePair()"
                     (change)="generatePair.set(pair.checked)"
@@ -312,6 +317,7 @@
                 type="button"
                 size="sm"
                 variant="primary"
+                [disabled]="frozen() || isBarcodeGenerating(index)"
                 (click)="runGeneration(index, generatePair() ? 'both' : replaceAction())"
               >
                 {{ 'inventory.confirmReplace' | transloco }}
@@ -362,8 +368,8 @@
                     [id]="fieldId(id, 'taxRatePercent')"
                     [attr.aria-describedby]="fieldDescription(id, 'taxRatePercent')"
                     [attr.aria-invalid]="fieldDescription(id, 'taxRatePercent') ? 'true' : null"
-                    min="0"
-                    max="100"
+                    [attr.min]="0"
+                    [attr.max]="100"
                     step="0.01"
                   />
                   <button
@@ -420,7 +426,7 @@
                 ibButton
                 type="button"
                 size="sm"
-                [disabled]="frozen() || row.controls.quantity.value < 2"
+                [disabled]="frozen() || !entry.splittable || row.controls.totalPurchaseCost.invalid"
                 (click)="splitLot(index)"
               >
                 {{ 'purchaseOrders.grid.split' | transloco }}
@@ -463,6 +469,9 @@
     } @else if (!busy() && status() === 'editing') {
       <p class="receive-notice">{{ 'purchaseOrders.receiving.noReceivable' | transloco }}</p>
     }
+    @if (summary.invalidQuantity) {
+      <p class="ib-error-banner" role="alert">{{ 'purchaseOrders.receiving.invalidQuantity' | transloco }}</p>
+    }
     @if (remainingError()) {
       <p class="ib-error-banner" role="alert">{{ 'purchaseOrders.receiveDialog.quantityOverRemaining' | transloco }}</p>
     }
@@ -473,7 +482,12 @@
   @if (reviewing()) {
     <section class="review">
       <h3>{{ 'purchaseOrders.grid.review' | transloco }}</h3>
-      <p>{{ form.controls.referenceNumber.value }} {{ form.controls.notes.value }}</p>
+      @if (form.controls.referenceNumber.value.trim(); as reference) {
+        <p><strong>{{ 'purchaseOrders.receiveDialog.reference' | transloco }}</strong> · {{ reference }}</p>
+      }
+      @if (form.controls.notes.value.trim(); as notes) {
+        <p><strong>{{ 'purchaseOrders.receiveDialog.notes' | transloco }}</strong> · {{ notes }}</p>
+      }
       @for (entry of summary.rows; track entry.id) {
         @let lot = lines.at(entry.index).controls;
         <div class="review-lot">
@@ -499,8 +513,10 @@
   </div>
   <ng-container ibDialogFooter>
     @if (reviewing()) {
-      <button ibButton type="button" (click)="reviewing.set(false)">{{ 'common.edit' | transloco }}</button>
-      <button ibButton variant="primary" type="button" [disabled]="!!invalid" (click)="submit()">
+      <button ibButton type="button" [disabled]="checking()" (click)="reviewing.set(false)">
+        {{ 'common.edit' | transloco }}
+      </button>
+      <button ibButton variant="primary" type="button" [loading]="checking()" [disabled]="!!invalid" (click)="submit()">
         {{ 'purchaseOrders.actions.receive' | transloco }}
       </button>
     } @else {
@@ -512,7 +528,6 @@
           ibButton
           variant="primary"
           type="button"
-          [loading]="checking()"
           [disabled]="!!invalid"
           (click)="reviewing.set(true)"
         >
