@@ -3,13 +3,27 @@ import type { PurchaseOrderLine } from '../services/purchase-order.service';
 
 export type ReceiptFilter = 'all' | 'exceptions' | 'blocked';
 
-interface GridLot {
+export const RECEIVING_BARCODE_MAX_LENGTH = 120;
+export const RECEIVING_BATCH_MAX_LENGTH = 80;
+
+export interface LotValidationError {
+  readonly field: string;
+  readonly messageKey: string;
+}
+
+export interface GridLot {
   readonly clientLineId: string;
   readonly purchaseOrderLineId: string;
   readonly barcode: string;
   readonly batchNumber: string;
   readonly quantity: number | null;
   readonly totalPurchaseCost: number | null;
+  readonly mrp: number | null;
+  readonly salesPrice: number | null;
+  readonly taxRatePercent: number | null;
+  readonly expiryDate: string | null;
+  readonly manufacturingDate: string | null;
+  readonly noGst: boolean;
   readonly invalid: boolean;
 }
 
@@ -31,8 +45,20 @@ function validCost(cost: number | null): cost is number {
   return typeof cost === 'number' && Number.isFinite(cost) && cost >= 0;
 }
 
+function validPercentage(rate: number | null): rate is number {
+  return typeof rate === 'number' && Number.isFinite(rate) && rate >= 0 && rate <= 100;
+}
+
+function positivePrice(price: number | null): price is number {
+  return typeof price === 'number' && Number.isFinite(price) && price > 0;
+}
+
 export function canSplitLot(quantity: number | null, cost: number | null): boolean {
   return positiveUnits(quantity) && quantity >= 2 && validCost(cost);
+}
+
+function hasInvalidDateOrder(lot: GridLot): boolean {
+  return Boolean(lot.expiryDate && lot.manufacturingDate && lot.manufacturingDate > lot.expiryDate);
 }
 
 function lotErrors(lot: GridLot, grouped: number, remaining: number, batchCount: number) {
@@ -40,8 +66,82 @@ function lotErrors(lot: GridLot, grouped: number, remaining: number, batchCount:
   const invalidQuantity = !skipped && !positiveUnits(lot.quantity);
   const over = !skipped && !invalidQuantity && grouped > remaining;
   const duplicate = !skipped && batchCount > 1;
-  const blocked = !skipped && (lot.invalid || invalidQuantity || !validCost(lot.totalPurchaseCost) || over || duplicate);
-  return { skipped, invalidQuantity, over, duplicate, blocked };
+  const invalidDateOrder = !skipped && hasInvalidDateOrder(lot);
+  const blocked = !skipped && (
+    lot.invalid ||
+    invalidQuantity ||
+    !validCost(lot.totalPurchaseCost) ||
+    over ||
+    duplicate ||
+    invalidDateOrder
+  );
+  return { skipped, invalidQuantity, over, duplicate, invalidDateOrder, blocked };
+}
+
+function identityValidationErrors(
+  lot: GridLot,
+  errors: ReturnType<typeof lotErrors>,
+): LotValidationError[] {
+  const findings: LotValidationError[] = [];
+  if (!lot.purchaseOrderLineId.trim()) {
+    findings.push({ field: 'purchaseOrderLineId', messageKey: 'purchaseOrders.receiveDialog.validation.lineRequired' });
+  }
+  const barcode = lot.barcode.trim();
+  if (!barcode) {
+    findings.push({ field: 'barcode', messageKey: 'purchaseOrders.receiveDialog.validation.barcodeRequired' });
+  } else if (barcode.length > RECEIVING_BARCODE_MAX_LENGTH) {
+    findings.push({ field: 'barcode', messageKey: 'purchaseOrders.receiveDialog.validation.barcodeTooLong' });
+  }
+  const batch = lot.batchNumber.trim();
+  if (!batch) {
+    findings.push({ field: 'batchNumber', messageKey: 'purchaseOrders.receiveDialog.validation.batchRequired' });
+  } else if (batch.length > RECEIVING_BATCH_MAX_LENGTH) {
+    findings.push({ field: 'batchNumber', messageKey: 'purchaseOrders.receiveDialog.validation.batchTooLong' });
+  }
+  if (errors.invalidQuantity) {
+    findings.push({ field: 'quantity', messageKey: 'purchaseOrders.receiving.invalidQuantity' });
+  } else if (errors.over) {
+    findings.push({ field: 'quantity', messageKey: 'purchaseOrders.receiveDialog.quantityOverRemaining' });
+  }
+  if (errors.duplicate) {
+    findings.push({ field: 'batchNumber', messageKey: 'purchaseOrders.receiving.duplicateLot' });
+  }
+  return findings;
+}
+
+function pricingAndDateValidationErrors(
+  lot: GridLot,
+  errors: ReturnType<typeof lotErrors>,
+): LotValidationError[] {
+  const findings: LotValidationError[] = [];
+  if (!validCost(lot.totalPurchaseCost)) {
+    findings.push({ field: 'totalPurchaseCost', messageKey: 'purchaseOrders.receiveDialog.validation.totalCostInvalid' });
+  }
+  const mrpValid = validCost(lot.mrp);
+  if (!mrpValid) {
+    findings.push({ field: 'mrp', messageKey: 'purchaseOrders.receiveDialog.validation.mrpInvalid' });
+  }
+  const salesPriceValid = validCost(lot.salesPrice);
+  if (!salesPriceValid) {
+    findings.push({ field: 'salesPrice', messageKey: 'purchaseOrders.receiveDialog.validation.salesPriceInvalid' });
+  } else if (mrpValid && lot.salesPrice > lot.mrp) {
+    findings.push({ field: 'salesPrice', messageKey: 'purchaseOrders.receiveDialog.validation.salesPriceExceedsMrp' });
+  }
+  if (!lot.noGst && !validPercentage(lot.taxRatePercent)) {
+    findings.push({ field: 'taxRatePercent', messageKey: 'purchaseOrders.receiveDialog.validation.taxRateInvalid' });
+  }
+  if (errors.invalidDateOrder) {
+    findings.push({ field: 'expiryDate', messageKey: 'expiry.dateOrder' });
+  }
+  return findings;
+}
+
+function lotValidationErrors(
+  lot: GridLot,
+  errors: ReturnType<typeof lotErrors>,
+): readonly LotValidationError[] {
+  if (errors.skipped) return [];
+  return [...identityValidationErrors(lot, errors), ...pricingAndDateValidationErrors(lot, errors)];
 }
 
 export function receivingGrid(lines: readonly PurchaseOrderLine[], lots: readonly GridLot[]) {
@@ -69,9 +169,14 @@ export function receivingGrid(lines: readonly PurchaseOrderLine[], lots: readonl
     const splittable = !!line && canSplitLot(lot.quantity, lot.totalPurchaseCost);
     const partial = grouped < remaining;
     const status = lotStatus(lot, errors.blocked, partial);
+    const missingMrp = !errors.skipped && !positivePrice(lot.mrp);
+    const missingSalesPrice = !errors.skipped && !positivePrice(lot.salesPrice);
+    const missingPrice = missingMrp || missingSalesPrice;
+    const validationErrors = lotValidationErrors(lot, errors);
     const search = [line?.description, lot.barcode, lot.batchNumber].join(' ').toLocaleLowerCase();
     return {
       id: lot.clientLineId, index, line, remaining, status, search, splittable,
+      missingMrp, missingSalesPrice, missingPrice, validationErrors,
       ...errors,
       exception: errors.skipped || errors.blocked || partial,
     };
@@ -84,6 +189,7 @@ export function receivingGrid(lines: readonly PurchaseOrderLine[], lots: readonl
     invalidQuantity: rows.some(row => row.invalidQuantity),
     exceptions: rows.filter(row => row.exception).length,
     blocked: rows.filter(row => row.blocked).length,
+    missingPriceCount: rows.filter(row => row.missingPrice).length,
   };
 }
 

@@ -38,12 +38,16 @@
         </div>
 
         <div class="ib-field">
-          <label for="edit-service-name">{{ 'services.name' | transloco }}</label>
+          <label for="edit-service-name">
+            {{ 'services.name' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <input
             id="edit-service-name"
             type="text"
             class="ib-input"
             formControlName="name"
+            [placeholder]="'common.placeholders.serviceName' | transloco"
             (blur)="onNameBlur()"
             [attr.aria-invalid]="
               form.controls.name.invalid && form.controls.name.touched ? 'true' : null
@@ -72,6 +76,7 @@
             class="ib-textarea"
             rows="2"
             formControlName="description"
+            [placeholder]="'common.placeholders.description' | transloco"
             [attr.aria-invalid]="
               form.controls.description.invalid && form.controls.description.touched
                 ? 'true'
@@ -98,7 +103,10 @@
       }
 
       <div class="ib-field">
-        <label for="edit-service-price">{{ 'services.price' | transloco }}</label>
+        <label for="edit-service-price">
+          {{ 'services.price' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </label>
         <input
           id="edit-service-price"
           type="number"
@@ -106,6 +114,7 @@
           formControlName="price"
           min="0"
           step="0.01"
+          [placeholder]="'common.placeholders.amount' | transloco"
           [attr.aria-invalid]="
             form.controls.price.invalid && form.controls.price.touched ? 'true' : null
           "

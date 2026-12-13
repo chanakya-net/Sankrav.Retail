@@ -102,12 +102,16 @@
             <p class="ib-field__hint">{{ 'tills.settings.singleTender' | transloco }}</p>
           }
           <div class="ib-field">
-            <label for="till-setting-reason">{{ 'tills.settings.reason' | transloco }}</label>
+            <label for="till-setting-reason">
+              {{ 'tills.settings.reason' | transloco }}
+              <span class="ib-required" aria-hidden="true"></span>
+            </label>
             <textarea
               id="till-setting-reason"
               class="ib-textarea"
               rows="2"
               maxlength="500"
+              [placeholder]="'common.placeholders.reason' | transloco"
               [(ngModel)]="reason"
               [disabled]="saving() || disabled()"
               required

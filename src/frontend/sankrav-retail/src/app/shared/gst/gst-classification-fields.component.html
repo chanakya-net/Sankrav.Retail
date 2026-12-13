@@ -1,12 +1,18 @@
 <ng-container [formGroup]="formGroup()">
   <div class="ib-field">
-    <label [for]="idPrefix() + '-hsn'">{{ hsnLabelKey() | transloco }}</label>
+    <label [for]="idPrefix() + '-hsn'">
+      {{ hsnLabelKey() | transloco }}
+      @if (showHsnMinDigitsHint()) {
+        <span class="ib-required" aria-hidden="true"></span>
+      }
+    </label>
     <input
       #hsnInput
       [id]="idPrefix() + '-hsn'"
       type="text"
       class="ib-input"
       formControlName="hsnCode"
+      [placeholder]="'common.placeholders.hsnSac' | transloco"
       [attr.role]="hsnComboboxRole() ? 'combobox' : null"
       [attr.aria-autocomplete]="hsnComboboxRole() ? 'list' : null"
       [attr.aria-expanded]="hsnComboboxRole() ? hsnAriaExpanded() : null"
@@ -42,7 +48,12 @@
   </div>
 
   <div class="ib-field">
-    <label [for]="idPrefix() + '-tax'">{{ taxRateLabelKey() | transloco }}</label>
+    <label [for]="idPrefix() + '-tax'">
+      {{ taxRateLabelKey() | transloco }}
+      @if (!taxRateControl()?.disabled) {
+        <span class="ib-required" aria-hidden="true"></span>
+      }
+    </label>
     <input
       [id]="idPrefix() + '-tax'"
       type="number"
@@ -51,6 +62,7 @@
       max="100"
       step="0.01"
       [formControlName]="taxRateControlName()"
+      [placeholder]="'common.placeholders.taxRate' | transloco"
       [attr.aria-invalid]="taxRateControl()?.invalid && taxRateControl()?.touched ? 'true' : null"
       [attr.aria-describedby]="
         taxRateControl()?.invalid && taxRateControl()?.touched ? idPrefix() + '-tax-error' : null
@@ -68,7 +80,10 @@
   </div>
 
   <div class="ib-field ib-form-grid__wide">
-    <label [for]="idPrefix() + '-supply-class'">{{ 'gst.supplyClass.label' | transloco }}</label>
+    <label [for]="idPrefix() + '-supply-class'">
+      {{ 'gst.supplyClass.label' | transloco }}
+      <span class="ib-required" aria-hidden="true"></span>
+    </label>
     <select
       [id]="idPrefix() + '-supply-class'"
       class="ib-select"

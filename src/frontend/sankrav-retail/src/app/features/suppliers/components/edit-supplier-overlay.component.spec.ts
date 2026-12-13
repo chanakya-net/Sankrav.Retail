@@ -23,7 +23,7 @@ describe('EditSupplierOverlayComponent', () => {
     editSupplier: vi.fn(),
   };
 
-  function setup(isActive = true): EditSupplierOverlayComponent {
+  function setupFixture(isActive = true) {
     TestBed.configureTestingModule({
       imports: [
         EditSupplierOverlayComponent,
@@ -51,7 +51,11 @@ describe('EditSupplierOverlayComponent', () => {
       balanceDue: 1500,
     });
     fixture.detectChanges();
-    return fixture.componentInstance;
+    return fixture;
+  }
+
+  function setup(isActive = true): EditSupplierOverlayComponent {
+    return setupFixture(isActive).componentInstance;
   }
 
   beforeEach(() => {
@@ -152,5 +156,39 @@ describe('EditSupplierOverlayComponent', () => {
     expect(suppliersFacade.editSupplier).toHaveBeenCalledWith(
       's1', expect.objectContaining({ name: 'Updated contact', isActive: false }),
     );
+  });
+
+  it('displays inline validation errors and aria-invalid when required fields are cleared', () => {
+    const fixture = setupFixture();
+    const component = fixture.componentInstance;
+
+    component.form.patchValue({
+      name: '',
+      address: '',
+      city: '',
+      pin: '',
+      contactPersonPhone: '123',
+    });
+    component.onSubmit();
+    fixture.detectChanges();
+
+    expect(suppliersFacade.editSupplier).not.toHaveBeenCalled();
+    const errorTexts = Array.from(document.querySelectorAll('.ib-field__error')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(errorTexts).toEqual(
+      expect.arrayContaining([
+        'en.errors.suppliers.nameRequired',
+        'en.errors.suppliers.invalidContactPhone',
+        'en.errors.suppliers.addressRequired',
+        'en.errors.suppliers.cityRequired',
+        'en.errors.suppliers.pinRequired',
+      ]),
+    );
+    for (const control of ['name', 'contactPersonPhone', 'address', 'city', 'pin']) {
+      expect(
+        document.querySelector(`input[formcontrolname="${control}"]`)?.getAttribute('aria-invalid'),
+      ).toBe('true');
+    }
   });
 });

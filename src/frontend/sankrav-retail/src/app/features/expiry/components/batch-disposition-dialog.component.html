@@ -76,7 +76,9 @@
       @if (policies.role() === 'owner' && roots().length > 0 && !pending().length) {
         <fieldset class="ib-form-section disposition-fields" [disabled]="busy()">
           <div class="ib-field">
-            <label for="disposition-root">{{ 'expiry.sourceHold' | transloco }}</label>
+            <label for="disposition-root">
+              {{ 'expiry.sourceHold' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+            </label>
             <select
               id="disposition-root"
               class="ib-select"
@@ -94,7 +96,9 @@
 
           <div class="ib-form-grid">
             <div class="ib-field">
-              <label for="disposition-action">{{ 'expiry.actionLabel' | transloco }}</label>
+              <label for="disposition-action">
+                {{ 'expiry.actionLabel' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+              </label>
               <select
                 id="disposition-action"
                 class="ib-select"
@@ -112,7 +116,9 @@
             </div>
 
             <div class="ib-field">
-              <label for="disposition-quantity">{{ 'expiry.quantity' | transloco }}</label>
+              <label for="disposition-quantity">
+                {{ 'expiry.quantity' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+              </label>
               <app-quantity-field
                 inputId="disposition-quantity"
                 [value]="quantity"
@@ -132,12 +138,15 @@
           }
 
           <div class="ib-field">
-            <label for="disposition-reason">{{ 'expiry.auditReason' | transloco }}</label>
+            <label for="disposition-reason">
+              {{ 'expiry.auditReason' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+            </label>
             <textarea
               id="disposition-reason"
               class="ib-textarea"
               maxlength="500"
               rows="3"
+              [placeholder]="'common.placeholders.reason' | transloco"
               [(ngModel)]="reason"
             ></textarea>
           </div>

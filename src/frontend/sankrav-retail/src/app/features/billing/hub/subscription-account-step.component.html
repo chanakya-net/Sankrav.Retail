@@ -98,7 +98,9 @@
           (submit)="$event.preventDefault(); submit()"
         >
           <div class="ib-field">
-            <label for="billing-account-name">{{ 'billing.hub.account.nameLabel' | transloco }}</label>
+            <label for="billing-account-name">
+              {{ 'billing.hub.account.nameLabel' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+            </label>
             <input
               class="ib-input"
               id="billing-account-name"
@@ -106,6 +108,7 @@
               data-testid="billing-account-name"
               autocomplete="organization"
               [attr.maxlength]="nameLimit"
+              [placeholder]="'common.placeholders.accountName' | transloco"
               [readOnly]="pending() !== null"
               [value]="name()"
               (input)="onNameInput($event)"
@@ -139,7 +142,9 @@
       (submit)="$event.preventDefault(); submit()"
     >
       <div class="ib-field">
-        <label for="billing-account-name">{{ 'billing.hub.account.nameLabel' | transloco }}</label>
+        <label for="billing-account-name">
+          {{ 'billing.hub.account.nameLabel' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+        </label>
         <input
           class="ib-input"
           id="billing-account-name"

@@ -101,6 +101,7 @@
           <div class="ib-field">
             <label for="gst-filing-effective-month">
               {{ 'shops.settings.gstFiling.effectiveFrom' | transloco }}
+              <span class="ib-required" aria-hidden="true"></span>
             </label>
             <input
               id="gst-filing-effective-month"
@@ -138,12 +139,14 @@
         <div class="ib-field">
           <label for="gst-filing-reason">
             {{ 'shops.settings.gstFiling.reason' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
           </label>
           <textarea
             id="gst-filing-reason"
             class="ib-input"
             rows="2"
             data-testid="gst-filing-reason"
+            [placeholder]="'common.placeholders.reason' | transloco"
             [attr.maxlength]="maxReasonLength"
             [value]="reason()"
             [disabled]="formDisabled()"

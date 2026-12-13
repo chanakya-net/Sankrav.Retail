@@ -12,6 +12,7 @@ import { of, Subject } from 'rxjs';
 import { ExpiryPolicyService } from '../../expiry/services/expiry-policy.service';
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
 
+import { IbConfirmService } from '@sankrav.retail/ui';
 import { OperatingAccessHintService } from '../../billing/status/operating-access-hint.service';
 import { ShopContextService } from '../../../core/context/shop-context.service';
 import { ReceivingDraftService } from '../services/receiving-draft.service';
@@ -115,6 +116,10 @@ describe('ReceivePurchaseOrderDialogComponent', () => {
     receivingState: (c: Parameters<typeof receivingKey>[0]) => results()[receivingKey(c)] ?? null,
     checkReceipt: vi.fn(),
   };
+  const confirmService = {
+    confirm: vi.fn(() => Promise.resolve(true)),
+    respond: vi.fn(),
+  };
 
   beforeEach(async () => {
     noGst.set(false);
@@ -132,6 +137,9 @@ describe('ReceivePurchaseOrderDialogComponent', () => {
       { itemId: 'item-2', name: 'Complete line', barcode: 'IT-PO-002' },
     ]);
     catalogSync.filterByBarcode.mockClear();
+    confirmService.confirm.mockReset();
+    confirmService.confirm.mockResolvedValue(true);
+    confirmService.respond.mockClear();
 
     TestBed.configureTestingModule({
       imports: [
@@ -145,6 +153,7 @@ describe('ReceivePurchaseOrderDialogComponent', () => {
         } },
         ...knownExpiryPolicyProviders(),
         { provide: PurchaseOrdersFacade, useValue: facade },
+        { provide: IbConfirmService, useValue: confirmService },
         { provide: InventoryBatchDefaultsService, useValue: batchDefaults },
         { provide: InventoryService, useValue: inventoryService },
         { provide: ProductCatalogSyncService, useValue: catalogSync },
@@ -165,49 +174,81 @@ describe('ReceivePurchaseOrderDialogComponent', () => {
     fixture.detectChanges();
   });
 
-  function receiptTranslations() {
-    return TranslocoTestingModule.forRoot({
-      langs: {
-        en: {
-          inventory: {
-            barcode: 'Barcode',
-            openScanner: 'Open scanner',
-            generateBarcode: 'Generate',
-            generateBarcodeReplaceConfirm: 'Replace current barcode?',
-            confirmReplace: 'Replace',
-            keepCurrentBarcode: 'Keep current',
-            generateBarcodeError: 'Generate barcode failed',
-          },
-          purchaseOrders: {
-            actions: { cancel: 'Cancel', receive: 'Receive' },
-            receiveDialog: {
-              title: 'Receive purchase order',
-              line: 'Line',
-              selectLine: 'Select line',
-              barcode: 'Barcode',
-              batchNumber: 'Batch number',
-              generateBatchNumber: 'Generate batch number',
-              quantity: 'Units received',
-              totalPurchaseCost: 'Total purchase cost',
-              mrp: 'MRP/unit',
-              salesPrice: 'Sale price/unit',
-              taxRate: 'Tax rate',
-              lookupTaxRate: 'Lookup tax rate',
-              expiryDate: 'Expiry date',
-              manufacturingDate: 'Manufacturing date',
-              reference: 'Reference',
-              notes: 'Notes',
-              searchLines: 'Search by product name',
-              taxIncluded: 'Tax included',
-              purchaseTaxIncluded: 'Purchase tax included',
-              quantityOverRemaining: 'Quantity cannot exceed remaining quantity.',
-              addLine: 'Add line',
-              removeLine: 'Remove',
-              duplicateLine: 'Duplicate line',
-            },
-          },
+  const receiptEnTranslations = {
+    inventory: {
+      barcode: 'Barcode',
+      openScanner: 'Open scanner',
+      generateBarcode: 'Generate',
+      generateBarcodeReplaceConfirm: 'Replace current barcode?',
+      confirmReplace: 'Replace',
+      keepCurrentBarcode: 'Keep current',
+      generateBarcodeError: 'Generate barcode failed',
+    },
+    purchaseOrders: {
+      actions: { cancel: 'Cancel', receive: 'Receive' },
+      receiveDialog: {
+        title: 'Receive purchase order',
+        line: 'Line',
+        selectLine: 'Select line',
+        barcode: 'Barcode',
+        batchNumber: 'Batch number',
+        generateBatchNumber: 'Generate batch number',
+        quantity: 'Units received',
+        totalPurchaseCost: 'Total purchase cost',
+        mrp: 'MRP/unit',
+        salesPrice: 'Sale price/unit',
+        taxRate: 'Tax rate',
+        lookupTaxRate: 'Lookup tax rate',
+        expiryDate: 'Expiry date',
+        manufacturingDate: 'Manufacturing date',
+        reference: 'Reference',
+        notes: 'Notes',
+        searchLines: 'Search by product name',
+        taxIncluded: 'Tax included',
+        purchaseTaxIncluded: 'Purchase tax included',
+        quantityOverRemaining: 'Quantity cannot exceed remaining quantity.',
+        addLine: 'Add line',
+        removeLine: 'Remove',
+        duplicateLine: 'Duplicate line',
+        reviewPricingSummary: 'MRP {{ mrp }} · Sale price {{ salesPrice }}',
+        missingPricingTitle: 'Missing MRP or selling price',
+        missingPricingBannerOne:
+          'MRP or selling price has not been entered for 1 lot. ' +
+          'This will impact sales and the sale price will show as 0 at the time of sale.',
+        missingPricingBannerMany:
+          'MRP or selling price has not been entered for {{ count }} lots. ' +
+          'This will impact sales and the sale price will show as 0 at the time of sale.',
+        missingPricingMessageOne:
+          'You have not entered the MRP or selling price for 1 lot. ' +
+          'This will impact sales, and the sale price will show as 0 at the time of sale. ' +
+          'Do you still want to proceed?',
+        missingPricingMessageMany:
+          'You have not entered the MRP or selling price for {{ count }} lots. ' +
+          'This will impact sales, and the sale price will show as 0 at the time of sale. ' +
+          'Do you still want to proceed?',
+        missingPricingConfirm: 'Proceed anyway',
+        missingPricingCancel: 'Edit prices',
+        validation: {
+          lineRequired: 'Select a purchase order line.',
+          barcodeRequired: 'Enter or generate a barcode.',
+          barcodeTooLong: 'Barcode must be 120 characters or fewer.',
+          batchRequired: 'Enter or generate a batch number.',
+          batchTooLong: 'Batch number must be 80 characters or fewer.',
+          totalCostInvalid: 'Enter a valid total purchase cost (0 or more).',
+          mrpInvalid: 'Enter a valid MRP/unit (0 or more).',
+          salesPriceInvalid: 'Enter a valid sale price/unit (0 or more).',
+          salesPriceExceedsMrp: 'Sale price/unit cannot exceed MRP/unit.',
+          taxRateInvalid: 'Enter a tax rate between 0 and 100%.',
+          atLeastOneUnit: 'Enter a received quantity of at least 1 for at least one lot.',
         },
       },
+    },
+    common: { close: 'Close' },
+  };
+
+  function receiptTranslations() {
+    return TranslocoTestingModule.forRoot({
+      langs: { en: receiptEnTranslations },
       translocoConfig: {
         defaultLang: 'en',
         availableLangs: ['en'],
@@ -555,6 +596,7 @@ describe('ReceivePurchaseOrderDialogComponent', () => {
 
   it('keeps review locked through access and expiry checks and returns to editing on failure', async () => {
     const c = fixture.componentInstance;
+    c['lines'].at(0).patchValue({ mrp: 15, salesPrice: 12 });
     const policy = new Subject<typeof expiryPolicyState>();
     const read = vi.spyOn(TestBed.inject(ExpiryPolicyService), 'read').mockReturnValueOnce(policy);
     const refresh = vi.spyOn(TestBed.inject(OperatingAccessHintService), 'refresh').mockResolvedValueOnce(true);
@@ -767,16 +809,23 @@ describe('ReceivePurchaseOrderDialogComponent', () => {
   it('refuses invalid receipt date order before freezing or sending the PO group', async () => {
     const c = fixture.componentInstance;
     const emitted = vi.spyOn(c.receive, 'emit');
-    c['lines']
-      .at(0)
-      .patchValue({
-        quantity: 1,
-        expiryDate: new Date(2026, 10, 8),
-        manufacturingDate: new Date(2026, 10, 9),
-      });
+    const row = c['lines'].at(0);
+    row.patchValue({
+      quantity: 1,
+      expiryDate: new Date(2026, 10, 8),
+      manufacturingDate: new Date(2026, 10, 9),
+    });
+    row.controls.expiryDate.markAsTouched();
+    c['onGridInteraction']();
+    expect(c['grid']().blocked).toBe(1);
+    expect(c['canSubmit']()).toBe(false);
+    expect(c['errorsFor'](row.controls.clientLineId.value)).toContainEqual({
+      field: 'expiryDate',
+      messageKey: 'expiry.dateOrder',
+    });
     await c['submit']();
     expect(emitted).not.toHaveBeenCalled();
-    expect(c['errorMessage']()).toBe('expiry.dateOrder');
+    expect(c['frozen']()).toBe(false);
   });
 
   it('stays open on submission and rejection; only a matching confirmed operation closes it', async () => {
@@ -1317,5 +1366,163 @@ describe('ReceivePurchaseOrderDialogComponent', () => {
     expect(
       await storage.isConfirmed(command.correlation.scope, 'po-1', command.correlation.operationId),
     ).toBe(true);
+  });
+
+  it('warns and requires confirmation before receiving when MRP or sale price is missing', async () => {
+    const c = fixture.componentInstance;
+    const emitted = vi.spyOn(c.receive, 'emit');
+
+    // Both MRP and sale price default to 0.
+    c['reviewing'].set(true);
+    fixture.detectChanges();
+    const warning = document.querySelector('[data-testid="missing-pricing-warning"]');
+    expect(warning?.textContent).toContain('sale price will show as 0');
+
+    confirmService.confirm.mockResolvedValueOnce(false);
+    await c['submit']();
+    expect(confirmService.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Missing MRP or selling price',
+        message: expect.stringContaining('sale price will show as 0'),
+        confirmLabel: 'Proceed anyway',
+        cancelLabel: 'Edit prices',
+      }),
+    );
+    expect(emitted).not.toHaveBeenCalled();
+    expect(c['reviewing']()).toBe(false);
+    expect(c['expanded']()).toBe(c['lines'].at(0).controls.clientLineId.value);
+
+    // Providing only MRP while sale price remains 0 still warns and requires confirmation.
+    c['lines'].at(0).patchValue({ mrp: 20, salesPrice: 0 });
+    fixture.detectChanges();
+    confirmService.confirm.mockResolvedValueOnce(true);
+    await c['submit']();
+    expect(confirmService.confirm).toHaveBeenCalledTimes(2);
+    expect(emitted).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips missing-price confirmation when all active lots have MRP and sale price and ignores skipped lots', async () => {
+    const c = fixture.componentInstance;
+    const emitted = vi.spyOn(c.receive, 'emit');
+    c['splitLot'](0);
+    c['lines'].at(0).patchValue({ mrp: 25, salesPrice: 20 });
+    c['lines'].at(1).patchValue({ quantity: 0, mrp: 0, salesPrice: 0 });
+    c['reviewing'].set(true);
+    fixture.detectChanges();
+
+    expect(document.querySelector('[data-testid="missing-pricing-warning"]')).toBeNull();
+    await c['submit']();
+    expect(confirmService.confirm).not.toHaveBeenCalled();
+    expect(emitted).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports the count of lots missing pricing when multiple active lots omit prices', async () => {
+    const c = fixture.componentInstance;
+    c['splitLot'](0);
+    c['lines'].at(0).patchValue({ mrp: 0, salesPrice: 0 });
+    c['lines'].at(1).patchValue({ mrp: 30, salesPrice: 0 });
+    c['reviewing'].set(true);
+    fixture.detectChanges();
+
+    const warning = document.querySelector('[data-testid="missing-pricing-warning"]');
+    expect(warning?.textContent).toContain('2 lots');
+
+    confirmService.confirm.mockResolvedValueOnce(false);
+    await c['submit']();
+    expect(confirmService.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining('2 lots'),
+      }),
+    );
+  });
+
+  it('hides inline errors on untouched rows until the field is interacted with', async () => {
+    fixture.destroy();
+    catalogSync.catalogEntries.set([]);
+    const dialog = createDialog();
+    dialog.componentRef.setInput('order', { ...order, purchaseOrderId: 'po-missing-barcode' });
+    dialog.componentRef.setInput('visible', true);
+    dialog.detectChanges();
+    await vi.waitFor(() => expect(dialog.componentInstance['loading']()).toBe(false));
+    dialog.detectChanges();
+
+    expect(dialog.componentInstance['grid']().blocked).toBe(1);
+    expect(document.querySelectorAll('.row-errors .ib-field__error')).toHaveLength(0);
+
+    const missingRow = dialog.componentInstance['lines'].at(0);
+    missingRow.controls.barcode.markAsTouched();
+    dialog.componentInstance['onGridInteraction']();
+    dialog.detectChanges();
+    expect(document.querySelector('.row-errors')?.textContent).toContain('Enter or generate a barcode.');
+  });
+
+  it('displays inline client-side validation errors with aria-invalid and clears them once fixed', () => {
+    const c = fixture.componentInstance;
+    const row = c['lines'].at(0);
+    row.patchValue({ mrp: 0, salesPrice: 120, taxRatePercent: 150 });
+    row.controls.salesPrice.markAsDirty();
+    row.controls.taxRatePercent.markAsDirty();
+    fixture.detectChanges();
+
+    const errors = Array.from(document.querySelectorAll('.row-errors .ib-field__error')).map(
+      (node) => node.textContent?.trim(),
+    );
+    expect(errors).toContain('Sale price/unit cannot exceed MRP/unit.');
+    expect(errors).toContain('Enter a tax rate between 0 and 100%.');
+    expect(
+      document.querySelector('input[formcontrolname="salesPrice"]')?.getAttribute('aria-invalid'),
+    ).toBe('true');
+    expect(
+      document.querySelector('input[formcontrolname="taxRatePercent"]')?.getAttribute('aria-invalid'),
+    ).toBe('true');
+
+    row.patchValue({ mrp: 150, salesPrice: 120, taxRatePercent: 5 });
+    fixture.detectChanges();
+
+    expect(document.querySelectorAll('.row-errors .ib-field__error')).toHaveLength(0);
+    expect(
+      document.querySelector('input[formcontrolname="salesPrice"]')?.getAttribute('aria-invalid'),
+    ).toBeNull();
+  });
+
+  it('auto-populates tax rate from PO line defaults including 0% exempt items without HSN lookup', async () => {
+    batchDefaults.lookupHsn.mockClear();
+    const dialog = createDialog();
+    dialog.componentRef.setInput('order', {
+      ...order,
+      purchaseOrderId: 'po-saved-tax',
+      lines: [
+        { ...order.lines[0], defaultTaxRatePercent: 5 },
+        { ...order.lines[1], receivedQuantity: 0, remainingQuantity: 2, defaultTaxRatePercent: 0 },
+      ],
+    });
+    dialog.componentRef.setInput('visible', true);
+    dialog.detectChanges();
+    await vi.waitFor(() => expect(dialog.componentInstance['loading']()).toBe(false));
+    await dialog.whenStable();
+
+    expect(dialog.componentInstance['lines'].at(0).controls.taxRatePercent.value).toBe(5);
+    expect(dialog.componentInstance['lines'].at(1).controls.taxRatePercent.value).toBe(0);
+    expect(batchDefaults.lookupHsn).not.toHaveBeenCalled();
+  });
+
+  it('toggles tax inclusion switches in expanded lot details via their labels', () => {
+    const c = fixture.componentInstance;
+    const row = c['lines'].at(0);
+    c['expanded'].set(row.controls.clientLineId.value);
+    fixture.detectChanges();
+
+    const taxSwitch = requiredValue(
+      document.querySelector<HTMLInputElement>('input[formcontrolname="taxIncluded"]'),
+    );
+    const purchaseTaxSwitch = requiredValue(
+      document.querySelector<HTMLInputElement>('input[formcontrolname="purchaseTaxIncluded"]'),
+    );
+    taxSwitch.click();
+    purchaseTaxSwitch.click();
+    fixture.detectChanges();
+
+    expect(row.controls.taxIncluded.value).toBe(true);
+    expect(row.controls.purchaseTaxIncluded.value).toBe(true);
   });
 });

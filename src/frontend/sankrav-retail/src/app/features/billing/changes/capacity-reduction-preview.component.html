@@ -25,7 +25,9 @@
         <p class="billing-muted" data-testid="reduction-no-plans">{{ 'billing.reductions.noPlans' | transloco }}</p>
       } @else {
         <div class="ib-field">
-          <label [attr.for]="'reduction-plan-' + term().termId">{{ 'billing.reductions.plan' | transloco }}</label>
+          <label [attr.for]="'reduction-plan-' + term().termId">
+            {{ 'billing.reductions.plan' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <select
             class="ib-select"
             [id]="'reduction-plan-' + term().termId"
@@ -41,13 +43,16 @@
           </select>
         </div>
         <div class="ib-field">
-          <label [attr.for]="'reduction-capacity-' + term().termId">{{ 'billing.reductions.capacity' | transloco }}</label>
+          <label [attr.for]="'reduction-capacity-' + term().termId">
+            {{ 'billing.reductions.capacity' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <input
             class="ib-input ib-num"
             [id]="'reduction-capacity-' + term().termId"
             name="capacity"
             type="number"
             data-testid="reduction-capacity"
+            [placeholder]="'common.placeholders.shopCount' | transloco"
             [min]="selectedPlan()?.includedShops ?? 1"
             [max]="maxCapacity(selectedPlan())"
             [readOnly]="!selectedPlan()?.extraShopsOffered"

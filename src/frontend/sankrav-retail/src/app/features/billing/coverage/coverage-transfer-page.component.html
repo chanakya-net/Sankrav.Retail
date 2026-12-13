@@ -46,7 +46,9 @@
         data-testid="transfer-request-form"
       >
         <div class="ib-field">
-          <label for="transfer-shop-select">{{ 'billing.coverageTransfer.shop' | transloco }}</label>
+          <label for="transfer-shop-select">
+            {{ 'billing.coverageTransfer.shop' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <select
             class="ib-select"
             id="transfer-shop-select"
@@ -72,7 +74,9 @@
         </p>
 
         <div class="ib-field">
-          <label for="transfer-treatment-select">{{ 'billing.coverageTransfer.treatment' | transloco }}</label>
+          <label for="transfer-treatment-select">
+            {{ 'billing.coverageTransfer.treatment' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <select
             class="ib-select"
             id="transfer-treatment-select"
@@ -88,13 +92,16 @@
 
         @if (treatment() === 'ReviewedAllocation') {
           <div class="ib-field">
-            <label for="transfer-cutover-input">{{ 'billing.coverageTransfer.cutover' | transloco }}</label>
+            <label for="transfer-cutover-input">
+              {{ 'billing.coverageTransfer.cutover' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+            </label>
             <input
               class="ib-input ib-num"
               id="transfer-cutover-input"
               #cut
               type="text"
               data-testid="transfer-cutover"
+              [placeholder]="'common.placeholders.dateTime' | transloco"
               [value]="cutover()"
               (input)="edit(setCutover(cut.value))"
             />
@@ -141,13 +148,16 @@
           </article>
 
           <div class="ib-field">
-            <label for="transfer-reason-input">{{ 'billing.coverageTransfer.reason' | transloco }}</label>
+            <label for="transfer-reason-input">
+              {{ 'billing.coverageTransfer.reason' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+            </label>
             <textarea
               class="ib-textarea"
               id="transfer-reason-input"
               rows="2"
               maxlength="500"
               data-testid="transfer-reason"
+              [placeholder]="'common.placeholders.reason' | transloco"
               [value]="reason()"
               (input)="onReasonInput($event)"
             ></textarea>

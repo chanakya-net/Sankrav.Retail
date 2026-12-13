@@ -16,23 +16,31 @@
       <fieldset class="tally-fieldset" [disabled]="disabled()">
         <div class="tally-fields tally-fields--profile">
           <label class="ib-field">
-            <span class="ib-label">{{ 'tally.profile.companyName' | transloco }}</span>
+            <span class="ib-label">
+              {{ 'tally.profile.companyName' | transloco }}
+              <span class="ib-required" aria-hidden="true"></span>
+            </span>
             <input
               class="ib-input"
               name="tallyCompany"
               maxlength="100"
               required
+              [placeholder]="'common.placeholders.companyName' | transloco"
               [ngModel]="draft().companyName"
               (ngModelChange)="changeField('companyName', $event)"
             />
           </label>
           <label class="ib-field">
-            <span class="ib-label">{{ 'tally.profile.godown' | transloco }}</span>
+            <span class="ib-label">
+              {{ 'tally.profile.godown' | transloco }}
+              <span class="ib-required" aria-hidden="true"></span>
+            </span>
             <input
               class="ib-input"
               name="tallyGodown"
               maxlength="100"
               required
+              [placeholder]="'common.placeholders.godown' | transloco"
               [ngModel]="draft().defaultGodownName"
               (ngModelChange)="changeField('defaultGodownName', $event)"
             />

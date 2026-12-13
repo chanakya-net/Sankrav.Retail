@@ -34,7 +34,9 @@
     <form class="account-form" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
       <div class="ib-form-grid">
         <div class="ib-field">
-          <label for="first-name">{{ 'common.firstName' | transloco }}</label>
+          <label for="first-name">
+            {{ 'common.firstName' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <input
             id="first-name"
             class="ib-input"
@@ -42,6 +44,7 @@
             formControlName="firstName"
             autocomplete="given-name"
             maxlength="100"
+            [placeholder]="'common.placeholders.firstName' | transloco"
           />
           @if (profileForm.controls.firstName.invalid && profileForm.controls.firstName.touched) {
             <p role="alert" class="ib-field__error">{{ 'common.required' | transloco }}</p>
@@ -49,7 +52,9 @@
         </div>
 
         <div class="ib-field">
-          <label for="last-name">{{ 'common.lastName' | transloco }}</label>
+          <label for="last-name">
+            {{ 'common.lastName' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <input
             id="last-name"
             class="ib-input"
@@ -57,6 +62,7 @@
             formControlName="lastName"
             autocomplete="family-name"
             maxlength="100"
+            [placeholder]="'common.placeholders.lastName' | transloco"
           />
           @if (profileForm.controls.lastName.invalid && profileForm.controls.lastName.touched) {
             <p role="alert" class="ib-field__error">{{ 'common.required' | transloco }}</p>
@@ -72,6 +78,7 @@
             formControlName="email"
             autocomplete="email"
             maxlength="256"
+            [placeholder]="'common.placeholders.email' | transloco"
           />
           @if (profileForm.controls.email.invalid && profileForm.controls.email.touched) {
             <p role="alert" class="ib-field__error">{{ 'auth.validation.emailInvalid' | transloco }}</p>
@@ -88,6 +95,7 @@
             formControlName="phoneNumber"
             autocomplete="tel"
             maxlength="32"
+            [placeholder]="'shops.placeholders.mobileNumber' | transloco"
           />
         </div>
       </div>
@@ -148,7 +156,9 @@
           <form class="account-form" [formGroup]="passwordForm" (ngSubmit)="confirmPassword()">
             <div class="ib-form-grid">
               <div class="ib-field">
-                <label for="reauth-password">{{ 'auth.password' | transloco }}</label>
+                <label for="reauth-password">
+                  {{ 'auth.password' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+                </label>
                 <div class="account-password-wrap">
                   <input
                     id="reauth-password"
@@ -156,6 +166,7 @@
                     class="ib-input account-password-input"
                     formControlName="password"
                     autocomplete="current-password"
+                    [placeholder]="'common.placeholders.password' | transloco"
                   />
                   <button
                     type="button"

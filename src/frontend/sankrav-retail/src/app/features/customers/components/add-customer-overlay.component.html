@@ -77,22 +77,30 @@
       <div class="ib-dialog-split__main">
         <div class="ib-form-grid">
           <label class="ib-field">
-            <span class="ib-label">{{ 'customers.name' | transloco }}</span>
+            <span class="ib-label">
+              {{ 'customers.name' | transloco }}
+              <span class="ib-required" aria-hidden="true"></span>
+            </span>
             <input
               type="text"
               class="ib-input"
               formControlName="name"
+              [placeholder]="'common.placeholders.fullName' | transloco"
               [attr.aria-describedby]="fieldError('name') ? 'add-customer-overlay-name-error' : null"
               [attr.aria-invalid]="fieldError('name') ? 'true' : null"
             />
           </label>
 
           <label class="ib-field">
-            <span class="ib-label">{{ 'customers.phoneNumber' | transloco }}</span>
+            <span class="ib-label">
+              {{ 'customers.phoneNumber' | transloco }}
+              <span class="ib-required" aria-hidden="true"></span>
+            </span>
             <input
               type="text"
               class="ib-input ib-num"
               formControlName="phoneNumber"
+              [placeholder]="'shops.placeholders.mobileNumber' | transloco"
               [attr.aria-describedby]="
                 fieldError('phoneNumber') ? 'add-customer-overlay-phoneNumber-error' : null
               "
@@ -101,11 +109,17 @@
           </label>
 
           <label class="ib-field ib-form-grid__wide">
-            <span class="ib-label">{{ 'customers.address' | transloco }}</span>
+            <span class="ib-label">
+              {{ 'customers.address' | transloco }}
+              @if (alsoAddsSupplier()) {
+                <span class="ib-required" aria-hidden="true"></span>
+              }
+            </span>
             <input
               type="text"
               class="ib-input"
               formControlName="address"
+              [placeholder]="'shops.placeholders.address' | transloco"
               [attr.aria-describedby]="
                 fieldError('address') ? 'add-customer-overlay-address-error' : null
               "
@@ -155,6 +169,9 @@
           <div class="ib-field">
             <label for="add-customer-state" class="ib-label">
               {{ (alsoAddsSupplier() ? 'suppliers.state' : 'customers.stateOptional') | transloco }}
+              @if (alsoAddsSupplier()) {
+                <span class="ib-required" aria-hidden="true"></span>
+              }
             </label>
             <select
               id="add-customer-state"
@@ -184,16 +201,36 @@
           </div>
           @if (alsoAddsSupplier()) {
             <label class="ib-field">
-              <span class="ib-label">{{ 'suppliers.city' | transloco }}</span>
-              <input class="ib-input" type="text" formControlName="supplierCity" maxlength="120" aria-required="true" />
+              <span class="ib-label">
+                {{ 'suppliers.city' | transloco }}
+                <span class="ib-required" aria-hidden="true"></span>
+              </span>
+              <input
+                class="ib-input"
+                type="text"
+                formControlName="supplierCity"
+                maxlength="120"
+                aria-required="true"
+                [placeholder]="'shops.placeholders.city' | transloco"
+              />
               @if (form.controls.supplierCity.touched && form.hasError('supplierCityRequired')) {
                 <small class="ib-field__error">{{ 'parties.createGst.cityRequired' | transloco }}</small>
               }
             </label>
 
             <label class="ib-field">
-              <span class="ib-label">{{ 'suppliers.pin' | transloco }}</span>
-              <input class="ib-input ib-num" type="text" formControlName="supplierPin" maxlength="16" aria-required="true" />
+              <span class="ib-label">
+                {{ 'suppliers.pin' | transloco }}
+                <span class="ib-required" aria-hidden="true"></span>
+              </span>
+              <input
+                class="ib-input ib-num"
+                type="text"
+                formControlName="supplierPin"
+                maxlength="16"
+                aria-required="true"
+                [placeholder]="'shops.placeholders.pincode' | transloco"
+              />
               @if (form.controls.supplierPin.touched && form.hasError('supplierPinRequired')) {
                 <small class="ib-field__error">{{ 'parties.createGst.pinRequired' | transloco }}</small>
               }
@@ -205,7 +242,12 @@
       <div class="ib-dialog-split__rail">
         <div class="ib-form-grid">
           <label class="ib-field ib-form-grid__wide">
-            <span class="ib-label">{{ 'customers.creditLimit' | transloco }}</span>
+            <span class="ib-label">
+              {{ 'customers.creditLimit' | transloco }}
+              @if (canEditCredit()) {
+                <span class="ib-required" aria-hidden="true"></span>
+              }
+            </span>
             <div class="ib-currency-field">
               <span class="ib-currency-prefix" aria-hidden="true">
                 {{ 'common.currencySymbol' | transloco }}
@@ -217,6 +259,7 @@
                 min="0"
                 max="99999999.99"
                 step="0.01"
+                [placeholder]="'common.placeholders.amount' | transloco"
                 [attr.aria-describedby]="
                   fieldError('creditLimit') ? 'add-customer-overlay-creditLimit-error' : null
                 "
@@ -228,6 +271,9 @@
           <div class="ib-field ib-form-grid__wide">
             <label for="add-customer-credit-policy" class="ib-label">
               {{ 'customers.creditPolicy.label' | transloco }}
+              @if (canEditCredit()) {
+                <span class="ib-required" aria-hidden="true"></span>
+              }
             </label>
             <select
               id="add-customer-credit-policy"
