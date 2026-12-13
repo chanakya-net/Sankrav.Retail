@@ -474,6 +474,12 @@ jobs:
 
       - uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
 
+      - name: Resolve lowercase registry path
+        id: image_path
+        env:
+          IMAGE_NAME: ${{ matrix.image.name }}
+        run: echo "path=ghcr.io/${GITHUB_REPOSITORY,,}/$IMAGE_NAME" >>"$GITHUB_OUTPUT"
+
       - name: Build and push image
         id: image
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
@@ -482,7 +488,7 @@ jobs:
           file: ${{ matrix.image.dockerfile }}
           platforms: linux/amd64
           push: true
-          tags: ghcr.io/${{ github.repository }}/${{ matrix.image.name }}:${{ github.sha }}
+          tags: ${{ steps.image_path.outputs.path }}:${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
@@ -494,12 +500,13 @@ jobs:
       - name: Capture immutable image reference
         id: reference
         env:
+          IMAGE_PATH: ${{ steps.image_path.outputs.path }}
           IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
           IMAGE_NAME: ${{ matrix.image.name }}
         run: |
           set -euo pipefail
           [[ "$IMAGE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
-          image_ref="ghcr.io/${GITHUB_REPOSITORY,,}/$IMAGE_NAME@$IMAGE_DIGEST"
+          image_ref="$IMAGE_PATH@$IMAGE_DIGEST"
           printf 'image=%s\n' "$image_ref" >>"$GITHUB_OUTPUT"
           jq -n --arg name "$IMAGE_NAME" --arg image "$image_ref" '{($name): $image}' >"$IMAGE_NAME.json"
 
