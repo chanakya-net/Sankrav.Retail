@@ -1,6 +1,6 @@
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Infrastructure.Data;
+namespace Sankrav.Retail.Admin.Infrastructure.Data;
 
 /// <summary>Passes committed billing change scopes to the merchant replicas connected to this Licensing replica.</summary>
 public interface IBillingChangeHintPublisher

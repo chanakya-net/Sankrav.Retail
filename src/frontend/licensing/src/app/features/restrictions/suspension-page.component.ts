@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, type ParamMap, RouterLink } from '@angular/router';
-import { IbButtonDirective } from '@intelibill/ui';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideRefreshCw } from '@lucide/angular';
 import { firstValueFrom } from 'rxjs';

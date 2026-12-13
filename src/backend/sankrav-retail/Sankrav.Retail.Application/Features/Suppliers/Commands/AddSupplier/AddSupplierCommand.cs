@@ -1,8 +1,8 @@
 
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Suppliers.Commands.AddSupplier;
+namespace Sankrav.Retail.Application.Features.Suppliers.Commands.AddSupplier;
 
 public sealed record AddSupplierCommand(
     SessionClaims Session,

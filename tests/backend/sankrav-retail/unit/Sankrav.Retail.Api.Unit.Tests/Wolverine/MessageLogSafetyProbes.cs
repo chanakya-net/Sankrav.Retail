@@ -1,10 +1,10 @@
 using System.Globalization;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Infrastructure.Extensions;
-using Intelibill.Shared.Web;
-using Intelibill.Shared.Web.Messaging;
-using Intelibill.Shared.Web.Middleware;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Infrastructure.Extensions;
+using Sankrav.Retail.Shared.Web;
+using Sankrav.Retail.Shared.Web.Messaging;
+using Sankrav.Retail.Shared.Web.Middleware;
 using JasperFx;
 using JasperFx.CodeGeneration;
 using Microsoft.AspNetCore.Builder;
@@ -15,7 +15,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Wolverine;
 
-namespace Intelibill.Api.Unit.Tests.Wolverine;
+namespace Sankrav.Retail.Api.Unit.Tests.Wolverine;
 
 /// <summary>A failing handler's message carries <see cref="MessageLogSafetyProbes.Sentinel"/> as a signed proof.</summary>
 public sealed record FailingLogProbe(string SignedProof);
@@ -66,10 +66,10 @@ internal static class MessageLogSafetyProbes
             ["Observability:NewRelic:Environment"] = "unit-test",
         });
         builder.Services.AddObservabilityOptions(builder.Configuration);
-        builder.AddInteliBillSerilog();
-        builder.Services.AddInteliBillOpenTelemetry(builder.Configuration);
+        builder.AddSankravRetailSerilog();
+        builder.Services.AddSankravRetailOpenTelemetry(builder.Configuration);
         builder.Services.AddSafeErrorHandling();
-        builder.Services.AddInteliBillWolverine(typeof(MessageLogSafetyProbes).Assembly, opts =>
+        builder.Services.AddSankravRetailWolverine(typeof(MessageLogSafetyProbes).Assembly, opts =>
         {
             opts.Discovery.DisableConventionalDiscovery();
             opts.Discovery.IncludeType<FailingLogProbeHandler>();

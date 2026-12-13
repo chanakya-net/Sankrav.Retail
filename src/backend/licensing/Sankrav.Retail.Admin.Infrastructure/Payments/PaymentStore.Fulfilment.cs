@@ -1,14 +1,14 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
 using System.Globalization;
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Domain.Policies;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Domain.Policies;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 internal sealed partial class PaymentStore
 {
@@ -147,7 +147,7 @@ internal sealed partial class PaymentStore
         CancellationToken ct)
     {
         var candidates = await (
-            from persistedRow79 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+            from persistedRow79 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
             .AsNoTracking()
             where ((persistedRow79.AccountId != null
                 && persistedRow79.AccountId == f.AccountId)

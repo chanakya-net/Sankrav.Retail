@@ -1,16 +1,16 @@
-using Intelibill.Application.Unit.Tests.Common.Time;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Items.Commands.AddItem;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Events;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Items.Commands.AddItem;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Events;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Items.Commands.AddItem;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Items.Commands.AddItem;
 
 public class AddItemCommandHandlerTests
 {
@@ -102,7 +102,8 @@ public class AddItemCommandHandlerTests
     private DefinitionCreationTransaction CreateTransaction()
     {
         var authority = Substitute.For<ILiveSessionAuthority>();
-        authority.IsValidAsync(Arg.Any<Intelibill.Application.Common.Security.SessionClaims>(), Arg.Any<CancellationToken>()).Returns(true);
+        authority.IsValidAsync(
+            Arg.Any<Sankrav.Retail.Application.Common.Security.SessionClaims>(), Arg.Any<CancellationToken>()).Returns(true);
         return new(_unitOfWork, authority, Substitute.For<IShopLicenceFence>());
     }
 

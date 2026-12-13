@@ -1,5 +1,5 @@
 import { type HttpResponse, HttpErrorResponse } from '@angular/common/http';
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 import type { ShopContextService } from './shop-context.service';
 import type { ShopScope } from './shop-scope';
 

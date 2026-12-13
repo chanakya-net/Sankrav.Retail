@@ -1,14 +1,14 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Domain.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Domain.Interfaces;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Inventory.DTOs;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Inventory.DTOs;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Inventory.Queries.GetAvailableBatches;
+namespace Sankrav.Retail.Application.Features.Inventory.Queries.GetAvailableBatches;
 
 public sealed class GetAvailableBatchesQueryHandler(
     IUserRepository userRepository,

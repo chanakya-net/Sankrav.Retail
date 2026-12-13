@@ -2,7 +2,7 @@ import type {
   SupplierBillPreviewRequest,
   SupplierBillRequestLine,
   UnbilledReceiptLot,
-} from '@intelibill/api';
+} from '@sankrav.retail/api';
 
 import { isWellFormedHsnCode } from '../../../shared/gst/gst-supply-class';
 import { QUANTITY_UNITS } from '../../../shared/quantity/quantity-units';

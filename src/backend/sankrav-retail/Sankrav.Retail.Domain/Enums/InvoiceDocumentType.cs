@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>The kind of document a sale was issued as.</summary>
 public enum InvoiceDocumentType

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Shared.Web.Persistence;
+namespace Sankrav.Retail.Shared.Web.Persistence;
 
 /// <summary>
 /// PostgreSQL row locks for entity queries. Register <see cref="RowLockCommandInterceptor"/> on the context.

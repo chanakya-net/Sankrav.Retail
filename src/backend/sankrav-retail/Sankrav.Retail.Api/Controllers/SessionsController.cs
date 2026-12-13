@@ -1,12 +1,12 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Users.DTOs;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Users.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 /// <summary>
 /// The caller's own signed-in devices. Everything here is scoped to the account the request

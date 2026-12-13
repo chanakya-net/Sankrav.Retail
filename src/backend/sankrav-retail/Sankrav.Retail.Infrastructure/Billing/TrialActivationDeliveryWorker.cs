@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 [LicenceAction(LicenceAction.InternalService)]
 internal sealed class TrialActivationDeliveryWorker(IServiceScopeFactory scopes,

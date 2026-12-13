@@ -1,7 +1,7 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.Exports.Sales.Queries.ExportSales;
+using Sankrav.Retail.Application.Features.Exports.Sales.Queries.ExportSales;
 
-namespace Intelibill.Application.Unit.Tests.Features.Exports.Sales.Queries.ExportSales;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Exports.Sales.Queries.ExportSales;
 
 public class ExportSalesQueryValidatorTests
 {

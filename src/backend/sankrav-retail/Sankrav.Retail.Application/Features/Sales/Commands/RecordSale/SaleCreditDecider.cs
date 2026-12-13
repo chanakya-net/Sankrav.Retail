@@ -1,11 +1,11 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Customers.Services;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Customers.Services;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Sales.Commands.RecordSale;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
 
 /// <summary>Locks the sale's customer and decides whether its new due is allowed, overridden or refused.</summary>
 public sealed class SaleCreditDecider(

@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Operations;
 
-namespace Intelibill.Application.Unit.Tests.Common.Operations;
+namespace Sankrav.Retail.Application.Unit.Tests.Common.Operations;
 
 public class FinancialOperationHasherTests
 {

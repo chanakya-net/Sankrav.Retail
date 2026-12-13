@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>The provider pin of one order's payment attempt and whether it can still be served.</summary>
 public sealed record ReadPaymentRoutingQuery(AdminSessionCaller Caller, Guid Account, Guid Order)

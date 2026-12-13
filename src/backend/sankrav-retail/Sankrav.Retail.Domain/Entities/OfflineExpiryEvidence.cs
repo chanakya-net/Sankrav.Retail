@@ -1,6 +1,6 @@
-using Intelibill.Domain.Common;
-using Intelibill.Domain.ValueObjects;
-namespace Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>Immutable server-issued authority, independent of the device's copy and mutable stock.</summary>
 public sealed class OfflineExpiryEvidence : BaseEntity

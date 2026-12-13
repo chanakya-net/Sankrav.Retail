@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Status;
+using Sankrav.Retail.Admin.Application.Status;
 
-namespace Intelibill.Licensing.Application.Subscriptions;
+namespace Sankrav.Retail.Admin.Application.Subscriptions;
 
 /// <summary>
 /// The paid boundary every cancellation change is recorded against, scheduling or withdrawing: a priced paid term that

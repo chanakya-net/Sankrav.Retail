@@ -145,7 +145,7 @@ function checkoutOptions(launch: RazorpayLaunch, resolve: (outcome: RazorpayOutc
     order_id: launch.orderId,
     amount: launch.amount,
     currency: launch.currency,
-    name: 'InteliBill',
+    name: 'Sankrav Retail',
     config: displayConfig(launch.methods),
     retry: { enabled: false },
     handler: (response: unknown) => {

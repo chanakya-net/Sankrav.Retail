@@ -1,8 +1,8 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.Items.Barcodes;
-using Intelibill.Application.Features.Items.Barcodes.PrintBarcodeLabels;
+using Sankrav.Retail.Application.Features.Items.Barcodes;
+using Sankrav.Retail.Application.Features.Items.Barcodes.PrintBarcodeLabels;
 
-namespace Intelibill.Application.Unit.Tests.Features.Items.Commands.Barcodes.PrintBarcodeLabels;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Items.Commands.Barcodes.PrintBarcodeLabels;
 
 public sealed class PrintBarcodeLabelsCommandValidatorTests
 {

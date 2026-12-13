@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.AdminIdentities;
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 using Microsoft.AspNetCore.SignalR;
 
-namespace Intelibill.Licensing.Api.Realtime;
+namespace Sankrav.Retail.Admin.Api.Realtime;
 
 /// <summary>A socket observes only its own authorized revision. Snapshot contents remain on the bounded HTTP read.</summary>
 internal abstract class AdminLiveHub(AdminSignInHttp http, IServiceScopeFactory scopes) : Hub

@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.Unit.Tests.Entities;
+namespace Sankrav.Retail.Domain.Unit.Tests.Entities;
 
 public class CustomerLedgerEntryTests
 {

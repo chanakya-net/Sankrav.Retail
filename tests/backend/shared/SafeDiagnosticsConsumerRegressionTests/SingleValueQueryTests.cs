@@ -1,8 +1,8 @@
 using System.Linq.Expressions;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.SafeDiagnosticsConsumerRegressionTests;
+namespace Sankrav.Retail.SafeDiagnosticsConsumerRegressionTests;
 
 public sealed class SingleValueQueryTests(PostgresPersistenceFixture database) : IClassFixture<PostgresPersistenceFixture>
 {

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { IbTagComponent } from '@intelibill/ui';
+import { IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideInfo } from '@lucide/angular';
 import { firstValueFrom } from 'rxjs';

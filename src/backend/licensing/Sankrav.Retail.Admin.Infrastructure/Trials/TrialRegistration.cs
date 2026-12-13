@@ -1,10 +1,10 @@
-using Intelibill.Licensing.Application.Trials;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Trials;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace Intelibill.Licensing.Infrastructure.Trials;
+namespace Sankrav.Retail.Admin.Infrastructure.Trials;
 
 internal static class TrialRegistration
 {

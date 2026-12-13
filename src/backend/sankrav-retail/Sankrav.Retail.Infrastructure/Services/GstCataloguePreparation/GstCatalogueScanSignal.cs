@@ -1,7 +1,7 @@
 using System.Threading.Channels;
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Interfaces;
 
-namespace Intelibill.Infrastructure.Services.GstCataloguePreparation;
+namespace Sankrav.Retail.Infrastructure.Services.GstCataloguePreparation;
 
 internal sealed class GstCatalogueScanSignal : IGstCatalogueScanSignal
 {

@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Normalization;
+using Sankrav.Retail.Application.Common.Normalization;
 
-namespace Intelibill.Application.Unit.Tests.Common.Normalization;
+namespace Sankrav.Retail.Application.Unit.Tests.Common.Normalization;
 
 public sealed class CreditNoteCodeNormalizerTests
 {

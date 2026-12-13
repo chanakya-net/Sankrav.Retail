@@ -4,13 +4,13 @@ using System.Net.Sockets;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using Intelibill.Api.Options;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Api.Options;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.ValueObjects;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Api.Middleware.RateLimiting;
+namespace Sankrav.Retail.Api.Middleware.RateLimiting;
 
 /// <summary>
 /// The budgets one request is counted against. <see cref="Request"/> comes first and is the only

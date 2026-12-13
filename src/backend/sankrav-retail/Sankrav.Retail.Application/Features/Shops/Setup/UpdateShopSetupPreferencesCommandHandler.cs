@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using FluentValidation;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Shops.Setup;
+namespace Sankrav.Retail.Application.Features.Shops.Setup;
 
 internal static class ShopSetupErrors
 {

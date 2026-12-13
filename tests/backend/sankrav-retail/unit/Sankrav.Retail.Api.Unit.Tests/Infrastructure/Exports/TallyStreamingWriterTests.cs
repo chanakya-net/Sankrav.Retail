@@ -1,12 +1,12 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Xml.Linq;
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Application.Features.Exports.Tally;
-using Intelibill.Infrastructure.Services.Exports;
-using Intelibill.Infrastructure.Services.Exports.Streaming;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Exports.Tally;
+using Sankrav.Retail.Infrastructure.Services.Exports;
+using Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Exports;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Exports;
 
 public sealed class TallyStreamingWriterTests
 {

@@ -1,8 +1,8 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Domain.Unit.Tests.Entities;
+namespace Sankrav.Retail.Domain.Unit.Tests.Entities;
 
 public class SaleReturnAccountingTests
 {
@@ -190,7 +190,7 @@ public class SaleReturnAccountingTests
         Assert.False(
             saleReturn.Void(
                 DateTimeOffset.UtcNow,
-                global::Intelibill.Domain.Common.BusinessCalendar.DateOf(DateTimeOffset.UtcNow),
+                global::Sankrav.Retail.Domain.Common.BusinessCalendar.DateOf(DateTimeOffset.UtcNow),
                 Guid.NewGuid(),
                 "Mistake").IsError);
 
@@ -257,7 +257,7 @@ public class SaleReturnAccountingTests
             Guid.NewGuid(),
             "RET-20261103-ACC00001",
             new DateTimeOffset(2026, 11, 3, 10, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 11, 3, 10, 0, 0, TimeSpan.Zero)),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 11, 3, 10, 0, 0, TimeSpan.Zero)),
             Guid.NewGuid(),
             notes: null,
             totalRefundAmount: approved,

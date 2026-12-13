@@ -22,7 +22,7 @@ import {
   IbKpiStripComponent,
   IbPageHeaderComponent,
   IbShortcutRegistryService,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { LucidePlus, LucidePrinter, LucideRefreshCw } from '@lucide/angular';
 
 import { DefinitionAccessNoticeComponent } from '../../billing/status/definition-access-notice.component';

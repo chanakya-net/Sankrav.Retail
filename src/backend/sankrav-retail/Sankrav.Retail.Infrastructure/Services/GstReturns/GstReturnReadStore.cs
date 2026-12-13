@@ -1,13 +1,13 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Data;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Application.Features.GstReturns.Gstr1.Services;
-using Intelibill.Domain.Common;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
-namespace Intelibill.Infrastructure.Services.GstReturns;
+namespace Sankrav.Retail.Infrastructure.Services.GstReturns;
 
 /// <summary>
 /// Read-only repeatable-read snapshot store for GSTR-1 / IFF report generation, with a passthrough mode

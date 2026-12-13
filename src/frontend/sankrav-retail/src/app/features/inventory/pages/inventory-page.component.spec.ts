@@ -7,7 +7,7 @@ import { Store } from '@ngrx/store';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { vi } from 'vitest';
 import { of } from 'rxjs';
-import { IbConfirmService } from '@intelibill/ui';
+import { IbConfirmService } from '@sankrav.retail/ui';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { InventoryService } from '../services/inventory.service';

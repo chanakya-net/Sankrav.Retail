@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>
 /// The verified entitlement one new invoice lease was reserved under. Written once, in the

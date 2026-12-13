@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Refunds;
+namespace Sankrav.Retail.Admin.Application.Refunds;
 
 /// <summary>
 /// Previews approving one refund request under live payment authority and recent MFA: the amount it would reserve and

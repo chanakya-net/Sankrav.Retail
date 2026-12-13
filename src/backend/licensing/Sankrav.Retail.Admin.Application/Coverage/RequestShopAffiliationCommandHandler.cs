@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>Records an explicit shop affiliation request for the account under the verified delegation.</summary>
 public sealed class RequestShopAffiliationCommandHandler(IBillingDelegationAccess access, IShopAffiliationStore store)

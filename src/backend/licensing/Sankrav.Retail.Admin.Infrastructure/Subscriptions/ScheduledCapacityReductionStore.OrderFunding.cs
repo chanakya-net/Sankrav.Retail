@@ -1,41 +1,41 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Changes;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Changes;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure.Subscriptions;
+namespace Sankrav.Retail.Admin.Infrastructure.Subscriptions;
 
 internal sealed partial class ScheduledCapacityReductionStore
 {
 
     public Task<Guid?> FindReusableOrderAsync(Guid account, Guid scheduleId, DateTimeOffset now, CancellationToken ct) =>
         (
-        from q in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CheckoutOrderRecord>()
+        from q in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CheckoutOrderRecord>()
         .AsNoTracking()
         where (((q.AccountId == account)
             && (PostgresJsonFunctions.Text(q.Snapshot, "reduction", "scheduleId") != null
             && PostgresJsonFunctions.Text(q.Snapshot, "reduction", "scheduleId") == scheduleId.ToString("D")))
             && ((((q.ExpiresAt > now)
             || ((
-            from a in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentAttemptRecord>()
+            from a in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentAttemptRecord>()
         .AsNoTracking()
             where (((a.AccountId == q.AccountId)
             && (a.OrderId == q.OrderId))
             && !((
-                from e in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentEventRecord>()
+                from e in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentEventRecord>()
         .AsNoTracking()
                 where ((e.AttemptId == a.AttemptId)
             && (e.Kind == "CheckoutFailed"))
                 select 1)).Any())
             select 1)).Any())
             || ((
-            from r in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.ManualPaymentReceiptRecord>()
+            from r in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.ManualPaymentReceiptRecord>()
         .AsNoTracking()
             where ((r.AccountId == q.AccountId)
             && (r.OrderId == q.OrderId))
@@ -49,13 +49,13 @@ internal sealed partial class ScheduledCapacityReductionStore
         Guid account,
         Guid actorId,
         CancellationToken ct) =>
-        db.Set<Intelibill.Licensing.Domain.Entities.BillingAccountMember>()
+        db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccountMember>()
         .AsNoTracking()
         .Where(
             persistedRow => (((persistedRow.AccountId == account
             && persistedRow.MerchantUserId == actorId)
-            && persistedRow.Status == (Intelibill.Licensing.Domain.Entities.BillingAccountMemberStatus)(1))
-            && persistedRow.Role == (Intelibill.Licensing.Domain.Entities.BillingAccountRole)(1)))
+            && persistedRow.Status == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountMemberStatus)(1))
+            && persistedRow.Role == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountRole)(1)))
         .AnyAsync(ct);
 
     public Task<bool> IsReductionOwnerAsync(
@@ -65,17 +65,17 @@ internal sealed partial class ScheduledCapacityReductionStore
         CancellationToken ct) =>
         db.SelectScalar(
             () => ((
-        from q in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CheckoutOrderRecord>()
+        from q in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CheckoutOrderRecord>()
         .AsNoTracking()
-        from m in db.Set<Intelibill.Licensing.Domain.Entities.BillingAccountMember>()
+        from m in db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccountMember>()
         .AsNoTracking()
         .Where(m => (m.AccountId == q.AccountId))
         where ((((((q.AccountId == account)
             && (q.OrderId == orderId))
             && (PostgresJsonFunctions.Json(q.Snapshot, "reduction") != null))
             && (m.MerchantUserId == actorId))
-            && (m.Status == (Intelibill.Licensing.Domain.Entities.BillingAccountMemberStatus)(1)))
-            && (m.Role == (Intelibill.Licensing.Domain.Entities.BillingAccountRole)(1)))
+            && (m.Status == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountMemberStatus)(1)))
+            && (m.Role == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountRole)(1)))
         select 1)).Any())
         .SingleAsync(ct);
 
@@ -100,7 +100,7 @@ internal sealed partial class ScheduledCapacityReductionStore
         var hash = live.Hash();
         return await db.SelectScalar(
                 () => ((
-            from s in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.ScheduledCapacityReductionRecord>()
+            from s in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.ScheduledCapacityReductionRecord>()
             .AsNoTracking()
             where ((((((((s.AccountId == quote.AccountId)
                 && (s.ScheduleId == red.ScheduleId))
@@ -150,9 +150,9 @@ internal sealed partial class ScheduledCapacityReductionStore
 
     public Task<string?> OrderStateAsync(Guid account, Guid orderId, CancellationToken ct) =>
         (
-        from s in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.ScheduledCapacityReductionRecord>()
+        from s in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.ScheduledCapacityReductionRecord>()
         .AsNoTracking()
-        from o in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.EntitlementOutboxRecord>()
+        from o in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.EntitlementOutboxRecord>()
         .AsNoTracking()
         .Where(o => (o.EventId == (s.ConsumeEvent ?? s.ReserveEvent))).DefaultIfEmpty()
         where ((s.AccountId == account)

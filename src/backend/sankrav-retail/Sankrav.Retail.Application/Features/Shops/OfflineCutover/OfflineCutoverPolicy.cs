@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Shops.OfflineCutover;
+namespace Sankrav.Retail.Application.Features.Shops.OfflineCutover;
 
 /// <summary>
 /// Computes the conservative activation boundary from active offline ranges that can still issue

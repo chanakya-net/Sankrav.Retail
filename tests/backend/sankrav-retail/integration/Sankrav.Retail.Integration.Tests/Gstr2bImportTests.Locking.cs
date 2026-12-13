@@ -1,12 +1,12 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class Gstr2bImportTests
 {

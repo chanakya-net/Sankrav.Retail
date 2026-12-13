@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.OfflineReconciliation.DTOs;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using static Intelibill.Application.Features.OfflineReconciliation.Commands.SubmitRecoveryBundle.SubmitRecoveryBundleCommandHandler;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using static Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.SubmitRecoveryBundle.SubmitRecoveryBundleCommandHandler;
 
-namespace Intelibill.Application.Features.OfflineReconciliation.Commands.SubmitRecoveryBundle;
+namespace Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.SubmitRecoveryBundle;
 
 /// <summary>
 /// Decides whether a recovered invoice is received (identity, structure, owned lease, issuer), records

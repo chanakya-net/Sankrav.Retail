@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Restrictions;
+namespace Sankrav.Retail.Admin.Application.Restrictions;
 
 /// <summary>The owner's consent to reopening closure <paramref name="Closure"/> of shop <paramref name="Shop"/>.</summary>
 public sealed record RecordReopeningConsentCommand(VerifiedBillingDelegation Proof, Guid Shop, Guid Closure,

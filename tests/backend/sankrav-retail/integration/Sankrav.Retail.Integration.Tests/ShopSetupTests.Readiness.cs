@@ -2,9 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Npgsql;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class ShopSetupTests
 {

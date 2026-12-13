@@ -1,9 +1,9 @@
 using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Auth;
+namespace Sankrav.Retail.Infrastructure.Services.Auth;
 
 /// <summary>
 /// RS256 with a key that lives in Key Vault. The private key is not readable by

@@ -1,17 +1,17 @@
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Licensing;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Licensing;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-using static Intelibill.Application.Common.Licensing.LicenceOutcome;
+using static Sankrav.Retail.Application.Common.Licensing.LicenceOutcome;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed partial class VerifiedTradingAuthorityLicensingTests(PostgreSqlTestFixture fixture) : IAsyncLifetime

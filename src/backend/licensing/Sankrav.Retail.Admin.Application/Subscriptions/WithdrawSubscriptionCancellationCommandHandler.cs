@@ -1,13 +1,13 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Entitlements;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Domain.ValueObjects;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Entitlements;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.ValueObjects;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Subscriptions;
+namespace Sankrav.Retail.Admin.Application.Subscriptions;
 
 /// <summary>
 /// Withdraws a scheduled cancellation strictly before its boundary by appending the next revision. Term dates,

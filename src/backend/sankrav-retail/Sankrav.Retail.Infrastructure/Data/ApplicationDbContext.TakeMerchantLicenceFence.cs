@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 
-namespace Intelibill.Infrastructure.Data;
+namespace Sankrav.Retail.Infrastructure.Data;
 
 public partial class ApplicationDbContext
 {

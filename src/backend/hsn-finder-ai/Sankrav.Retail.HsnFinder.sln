@@ -5,9 +5,9 @@ VisualStudioVersion = 17.0.31919.166
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Sankra.HsnFinder.Api", "Sankra.HsnFinder.Api", "{B069E913-03D3-7379-1C30-D72D9F7EE456}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Sankrav.Retail.HsnFinder.Api", "Sankrav.Retail.HsnFinder.Api", "{B069E913-03D3-7379-1C30-D72D9F7EE456}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HsnFinder.Api", "Sankra.HsnFinder.Api\HsnFinder.Api.csproj", "{9B883813-570D-4566-8F10-F2195B170D37}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HsnFinder.Api", "Sankrav.Retail.HsnFinder.Api\HsnFinder.Api.csproj", "{9B883813-570D-4566-8F10-F2195B170D37}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
 EndProject

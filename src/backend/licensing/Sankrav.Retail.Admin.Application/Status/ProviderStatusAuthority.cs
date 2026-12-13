@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Status;
+namespace Sankrav.Retail.Admin.Application.Status;
 
 /// <summary>
 /// Live authority for every provider status read. A live, MFA-enrolled administrator on a live session needs the

@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.BillingAccounts;
+namespace Sankrav.Retail.Admin.Application.BillingAccounts;
 
 public static class BillingAccountRules
 {

@@ -4,9 +4,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../shared/Intelibill.Shared.Contracts/Intelibill.Shared.Contracts.csproj" />
-    <ProjectReference Include="../../shared/Intelibill.Shared.Security/Intelibill.Shared.Security.csproj" />
-    <ProjectReference Include="../Intelibill.Licensing.Domain/Intelibill.Licensing.Domain.csproj" />
+    <ProjectReference Include="../../shared/Sankrav.Retail.Shared.Contracts/Sankrav.Retail.Shared.Contracts.csproj" />
+    <ProjectReference Include="../../shared/Sankrav.Retail.Shared.Security/Sankrav.Retail.Shared.Security.csproj" />
+    <ProjectReference Include="../Sankrav.Retail.Admin.Domain/Sankrav.Retail.Admin.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

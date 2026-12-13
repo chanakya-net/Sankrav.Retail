@@ -1,15 +1,15 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.BillingAccounts;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 internal sealed partial class BillingInvitationStore
 {

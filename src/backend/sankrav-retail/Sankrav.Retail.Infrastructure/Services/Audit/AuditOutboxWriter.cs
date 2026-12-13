@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Audit;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Services.Audit;
+namespace Sankrav.Retail.Infrastructure.Services.Audit;
 
 /// <summary>
 /// Writes one audit event directly through <c>ApplicationDbContext.Database.ExecuteSqlAsync</c>

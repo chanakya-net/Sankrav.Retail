@@ -14,7 +14,7 @@ import {
   IbDataTableComponent,
   IbEmptyStateComponent,
   type IbTableColumn,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideDownload, LucideFileSpreadsheet } from '@lucide/angular';
 

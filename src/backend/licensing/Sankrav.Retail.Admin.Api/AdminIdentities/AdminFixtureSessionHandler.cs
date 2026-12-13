@@ -6,7 +6,7 @@ using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Api.AdminIdentities;
+namespace Sankrav.Retail.Admin.Api.AdminIdentities;
 
 /// <summary>
 /// LOCAL FIXTURE ONLY. Registered solely in Development/Testing when a fixture digest is

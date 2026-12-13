@@ -15,7 +15,7 @@ import type {
   AuditSearchExportJobParameters,
   ExportJobDto,
   ExportJobState,
-} from '@intelibill/api';
+} from '@sankrav.retail/api';
 import {
   IbButtonDirective,
   IbCardComponent,
@@ -24,7 +24,7 @@ import {
   IbPageHeaderComponent,
   IbTagComponent,
   type IbTagTone,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   LucideAlertTriangle,

@@ -1,7 +1,7 @@
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Restrictions;
+namespace Sankrav.Retail.Admin.Infrastructure.Restrictions;
 
 internal sealed partial class ClosureStore
 {

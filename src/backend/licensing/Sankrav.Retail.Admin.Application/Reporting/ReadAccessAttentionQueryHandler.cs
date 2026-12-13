@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Status;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Status;
 
-namespace Intelibill.Licensing.Application.Reporting;
+namespace Sankrav.Retail.Admin.Application.Reporting;
 
 /// <summary>
 /// Live role-filtered query of access and delivery attention items in one repeatable-read transaction per page.

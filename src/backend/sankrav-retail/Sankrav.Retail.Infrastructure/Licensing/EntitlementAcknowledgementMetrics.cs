@@ -1,12 +1,12 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Diagnostics.Metrics;
 using System.Text.Json;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 internal sealed class EntitlementAcknowledgementMetrics(ApplicationDbContext db, Meter meter, TimeProvider clock)
 {

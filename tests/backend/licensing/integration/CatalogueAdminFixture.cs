@@ -3,12 +3,12 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// One licensing host on its own migrated database: the bootstrap platform owner, an invited operator and

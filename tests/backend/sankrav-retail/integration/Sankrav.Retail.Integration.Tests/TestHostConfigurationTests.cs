@@ -1,4 +1,4 @@
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed class TestHostConfigurationTests
 {

@@ -1,9 +1,9 @@
 using FluentValidation;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Gst;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Gst;
 
-namespace Intelibill.Application.Features.Suppliers.Commands.EditSupplier;
+namespace Sankrav.Retail.Application.Features.Suppliers.Commands.EditSupplier;
 
 internal sealed class EditSupplierCommandValidator : AbstractValidator<EditSupplierCommand>
 {

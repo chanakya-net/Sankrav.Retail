@@ -2,17 +2,17 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Claims;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Items.Commands.AddItem;
-using Intelibill.Application.Features.Items.Queries.GetProductDetails;
-using Intelibill.Application.Features.Services.Commands.AddService;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Items.Commands.AddItem;
+using Sankrav.Retail.Application.Features.Items.Queries.GetProductDetails;
+using Sankrav.Retail.Application.Features.Services.Commands.AddService;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class DefinitionCreationGateLicensingTests
 {

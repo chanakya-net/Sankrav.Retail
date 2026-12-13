@@ -603,7 +603,9 @@
       "administration": "Administration"
     },
     "shell": {
-      "eyebrow": "Provider Console",
+      "eyebrow": "Sankrav Retail Admin",
+      "signIn": "Sign in to Sankrav Retail Admin",
+      "newAuthenticator": "You must set up a new authenticator before you can use Sankrav Retail Admin again.",
       "sidebar": "Console sidebar",
       "sections": "Console sections",
       "openNavigation": "Open navigation",
@@ -669,7 +671,7 @@
     },
     "language": "Console language",
     "landing": {
-      "eyebrow": "InteliBill Operations",
+      "eyebrow": "Sankrav Retail Admin Operations",
       "subtitle": "Access the provider tools and administrative workflows granted to your current session.",
       "authenticated": "Authenticated session",
       "workspacesTitle": "Operational workspaces",
@@ -734,7 +736,7 @@
   },
   "resolution": {
     "common": {
-      "backToConsole": "Provider Console",
+      "backToConsole": "Sankrav Retail Admin",
       "retry": "Try again",
       "signInMfa": "Sign in with MFA",
       "accountId": "Billing account ID",
@@ -1879,7 +1881,7 @@
     },
     "tabPurpose": {
       "adminUsers": "View provider staff accounts, toggle least-privilege capability grants, or disable administrator access.",
-      "invitations": "Send a one-use email invitation for a new provider console administrator; capabilities are granted separately.",
+      "invitations": "Invite someone to Sankrav Retail Admin by email. The invitation works once. Grant capabilities separately.",
       "recovery": "Verify out-of-band identity evidence and issue a one-use 24-hour MFA reset code for a locked-out administrator.",
       "audit": "Trace immutable provider administrator sign-ins, capability changes, invitations, and recovery reviews in UTC.",
       "sessions": "Review active signed-in console sessions for your account and revoke unused or unrecognized devices."
@@ -1961,10 +1963,10 @@
     "invitations": {
       "backToAdminUsers": "Admin Users",
       "title": "Invite an administrator",
-      "subtitle": "Send a one-use email invitation for a new provider console administrator.",
+      "subtitle": "Send a single-use email invitation to join Sankrav Retail Admin.",
       "panelAria": "Administrator invitations",
       "checkingAccess": "Checking your access…",
-      "returnToConsole": "Return to the Provider Console",
+      "returnToConsole": "Return to Sankrav Retail Admin",
       "sentHeading": "Invitation sent",
       "sentPill": "Email dispatched",
       "sentLead": "An invitation was emailed to {{email}}. The one-use link expires",

@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.CataloguePublicationBrowserTests;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.CataloguePublicationBrowserTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class PlanRetirementBrowserTests(LicensingPostgreSqlFixture database, ITestOutputHelper output)
     : IClassFixture<LicensingPostgreSqlFixture>
@@ -43,7 +43,7 @@ public sealed class PlanRetirementBrowserTests(LicensingPostgreSqlFixture databa
     {
         var adminRoot = Path.Combine(ProjectPaths.Root, "src/frontend/licensing");
         await using var adminWeb = await StartAdminWebAsync(adminRoot, licensingOrigin, token);
-        using var staging = new MerchantWebBuild(Path.Combine(ProjectPaths.Root, "src/frontend/intelibill"));
+        using var staging = new MerchantWebBuild(Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail"));
         await using var merchantWeb = await StartMerchantWebAsync(staging.Root, merchantOrigin, token);
         var evidence = Environment.GetEnvironmentVariable("PLAN_RETIREMENT_EVIDENCE_DIR") is { Length: > 0 } path
             ? Directory.CreateDirectory(path).FullName : Directory.CreateTempSubdirectory("intelibill-plan-retirement-").FullName;

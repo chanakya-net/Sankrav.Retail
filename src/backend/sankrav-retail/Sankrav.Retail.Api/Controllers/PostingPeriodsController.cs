@@ -1,18 +1,18 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Licensing;
 using System.Globalization;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.PostingPeriods.Commands.ClosePostingPeriod;
-using Intelibill.Application.Features.PostingPeriods.Commands.ReopenPostingPeriod;
-using Intelibill.Application.Features.PostingPeriods.DTOs;
-using Intelibill.Application.Features.PostingPeriods.Queries.GetPostingPeriods;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.PostingPeriods.Commands.ClosePostingPeriod;
+using Sankrav.Retail.Application.Features.PostingPeriods.Commands.ReopenPostingPeriod;
+using Sankrav.Retail.Application.Features.PostingPeriods.DTOs;
+using Sankrav.Retail.Application.Features.PostingPeriods.Queries.GetPostingPeriods;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 /// <summary>
 /// Monthly posting periods: the twelve months of a fiscal year with their state and audit trail,

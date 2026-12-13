@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.PurchaseOrders.Commands.UpdatePurchaseOrderDraft;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.UpdatePurchaseOrderDraft;
 using System;
 using System.Threading.Tasks;
 using Xunit;
 
-namespace Intelibill.Application.Unit.Tests.Features.PurchaseOrders.Commands.UpdatePurchaseOrderDraft;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.PurchaseOrders.Commands.UpdatePurchaseOrderDraft;
 
 public class UpdatePurchaseOrderDraftCommandValidatorTests
 {

@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>Persistence for administrator recovery. Every member runs inside <see cref="InTransactionAsync{T}"/>.</summary>
 public interface IAdminRecoveryStore

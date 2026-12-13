@@ -1,14 +1,14 @@
 using System.Globalization;
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.BillingAccounts;
-using Intelibill.Licensing.Application.Catalogue;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Licensing.Domain.ValueObjects;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Sankrav.Retail.Admin.Application.Catalogue;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Admin.Domain.ValueObjects;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 public sealed record CheckoutQuoteCreation(CheckoutQuoteV1 Quote, bool Created);
 

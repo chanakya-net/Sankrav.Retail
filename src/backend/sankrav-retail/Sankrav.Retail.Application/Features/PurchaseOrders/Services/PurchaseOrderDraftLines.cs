@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.PurchaseOrders.Services;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Services;
 
 internal static class PurchaseOrderDraftLines
 {

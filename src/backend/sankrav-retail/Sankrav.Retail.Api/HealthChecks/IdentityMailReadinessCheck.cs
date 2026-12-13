@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Interfaces;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Npgsql;
 
-namespace Intelibill.Api.HealthChecks;
+namespace Sankrav.Retail.Api.HealthChecks;
 
 /// <summary>
 /// Readiness for identity mail. A replica that cannot queue mail (delivery disabled or no outbox

@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Restrictions;
+namespace Sankrav.Retail.Admin.Application.Restrictions;
 
 /// <summary>A shop owner's view of the live account closure proposal that names the shop under the owner's affiliation.</summary>
 public sealed class ReadOwnerClosureProposalQueryHandler(IBillingDelegationAccess access, ClosureProposalViews views)

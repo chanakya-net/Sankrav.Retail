@@ -1,8 +1,8 @@
 using System.Text.Json;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// A head never moves to an earlier verification stamp, except to correct a saved stamp that postdates its own

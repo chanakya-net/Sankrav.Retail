@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Tills.Commands.OpenTill;
+namespace Sankrav.Retail.Application.Features.Tills.Commands.OpenTill;
 
 public sealed record OpenTillCommand(
     Guid ShopId,

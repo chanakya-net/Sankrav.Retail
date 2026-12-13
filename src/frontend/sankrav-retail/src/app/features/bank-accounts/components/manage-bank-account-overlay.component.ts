@@ -1,6 +1,6 @@
 import { type OnInit, ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { IbButtonDirective, IbDialogComponent, IbErrorBannerComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbDialogComponent, IbErrorBannerComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { BankAccountFormComponent } from '../../../shared/components/bank-account-form/bank-account-form.component';

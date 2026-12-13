@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Refunds;
+namespace Sankrav.Retail.Admin.Application.Refunds;
 
 /// <summary>The caller's own approval of a refund request, saved under <paramref name="OperationKey"/>.</summary>
 public sealed record RecoverRefundApprovalQuery(AdminSessionCaller Caller, Guid Account, Guid Request, Guid OperationKey)

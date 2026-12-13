@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Application.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
 
 internal sealed class GetPurchaseOrderDetailQueryValidator : AbstractValidator<GetPurchaseOrderDetailQuery>
 {

@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
 using ErrorOr;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Application.Features.Billing;
+namespace Sankrav.Retail.Application.Features.Billing;
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record MerchantOwnershipTransferRequest(Guid OperationKey, int ExpectedVersion, string? RecipientKind,

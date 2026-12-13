@@ -1,8 +1,8 @@
 using FluentValidation;
 using FluentValidation.Results;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 
-namespace Intelibill.Shared.Web.PublicErrors;
+namespace Sankrav.Retail.Shared.Web.PublicErrors;
 
 /// <summary>A field-level reason a request was refused, safe to show the caller.</summary>
 public sealed record PublicFieldError(string Code, string Description);

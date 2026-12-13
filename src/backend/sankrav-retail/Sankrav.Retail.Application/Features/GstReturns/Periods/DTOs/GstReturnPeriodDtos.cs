@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.GstReturns.Periods.DTOs;
+namespace Sankrav.Retail.Application.Features.GstReturns.Periods.DTOs;
 
 public sealed record GstReturnPeriodSummaryDto(
     GstReturnType ReturnType,

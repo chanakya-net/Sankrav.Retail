@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.Billing;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.Restrictions;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Api.Billing;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.Restrictions;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Restrictions;
+namespace Sankrav.Retail.Admin.Api.Restrictions;
 
 /// <summary>
 /// An owner's request to reopen a closed shop, delegated by the merchant API for an actor rather than an account: the

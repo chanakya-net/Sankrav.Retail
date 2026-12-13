@@ -1,12 +1,12 @@
-using Intelibill.Infrastructure.Billing;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Bootstrap;
+using Sankrav.Retail.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Bootstrap;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Npgsql;
 using NpgsqlTypes;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 internal sealed class SwappableTimeProvider(TimeProvider initial) : TimeProvider
 {

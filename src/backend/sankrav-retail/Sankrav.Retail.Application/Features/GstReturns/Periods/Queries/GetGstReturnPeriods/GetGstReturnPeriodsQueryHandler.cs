@@ -1,18 +1,18 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.GstReturns.Periods.DTOs;
-using Intelibill.Application.Features.GstReturns.Periods.Services;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.Policies;
-using Intelibill.Domain.ValueObjects;
-using AppErrors = Intelibill.Application.Common.Errors.Errors;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.DTOs;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.Services;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Domain.ValueObjects;
+using AppErrors = Sankrav.Retail.Application.Common.Errors.Errors;
 
-namespace Intelibill.Application.Features.GstReturns.Periods.Queries.GetGstReturnPeriods;
+namespace Sankrav.Retail.Application.Features.GstReturns.Periods.Queries.GetGstReturnPeriods;
 
 /// <summary>
 /// Lists all GST return periods applicable to the shop across an Indian fiscal year (April to March)

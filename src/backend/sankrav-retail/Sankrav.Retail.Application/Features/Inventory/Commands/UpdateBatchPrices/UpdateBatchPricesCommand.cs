@@ -1,5 +1,5 @@
-using Intelibill.Application.Common.Security;
-namespace Intelibill.Application.Features.Inventory.Commands.UpdateBatchPrices;
+using Sankrav.Retail.Application.Common.Security;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.UpdateBatchPrices;
 
 /// <summary>
 /// Changes a batch's retail prices and lot details against the batch version the editor was shown.

@@ -1,8 +1,8 @@
 using System.Globalization;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 public sealed partial class EntitlementProjectionStore
 {

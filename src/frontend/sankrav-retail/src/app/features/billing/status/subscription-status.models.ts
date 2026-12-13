@@ -1,5 +1,5 @@
-import { formatZonedInstant } from '@intelibill/ui';
-import type { EntitlementSynchronization } from '@intelibill/api';
+import { formatZonedInstant } from '@sankrav.retail/ui';
+import type { EntitlementSynchronization } from '@sankrav.retail/api';
 import type { CancellationSummary } from '../subscriptions/subscription-cancellation.service';
 
 /** Mirror of the versioned licensing status contract (subscription-status-v1). No entitlement arithmetic here. */

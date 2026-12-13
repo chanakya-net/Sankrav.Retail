@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Audit;
+namespace Sankrav.Retail.Admin.Application.Audit;
 
 public sealed class ReadAdminAuditQueryHandler(IAdminAuditStore store)
 {

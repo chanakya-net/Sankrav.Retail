@@ -1,10 +1,10 @@
-using AuthErrors = Intelibill.Application.Common.Errors.Errors.Auth;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Interfaces;
+using AuthErrors = Sankrav.Retail.Application.Common.Errors.Errors.Auth;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Interfaces;
 using ErrorOr;
-using LicenceErrors = Intelibill.Application.Common.Errors.Errors.Licence;
+using LicenceErrors = Sankrav.Retail.Application.Common.Errors.Errors.Licence;
 
-namespace Intelibill.Application.Common.Licensing;
+namespace Sankrav.Retail.Application.Common.Licensing;
 
 public static class LicenceGate
 {

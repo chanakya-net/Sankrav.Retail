@@ -2,12 +2,12 @@ using System.Collections.Concurrent;
 using System.Diagnostics.Metrics;
 using System.Net;
 using System.Net.Http.Json;
-using Intelibill.Infrastructure.Observability;
+using Sankrav.Retail.Infrastructure.Observability;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class RequestTelemetryIntegrationTests(PostgreSqlTestFixture fixture)

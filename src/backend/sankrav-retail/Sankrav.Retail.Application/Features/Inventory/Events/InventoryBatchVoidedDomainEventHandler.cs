@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Events;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Events;
 
-namespace Intelibill.Application.Features.Inventory.Events;
+namespace Sankrav.Retail.Application.Features.Inventory.Events;
 
 public sealed class InventoryBatchVoidedDomainHandler(IShopUpdatesNotifier notifier)
 {

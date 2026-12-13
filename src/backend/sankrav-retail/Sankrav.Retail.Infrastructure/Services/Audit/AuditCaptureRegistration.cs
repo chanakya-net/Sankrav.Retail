@@ -1,8 +1,8 @@
 using System.Reflection;
-using Intelibill.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Audit;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Infrastructure.Services.Audit;
+namespace Sankrav.Retail.Infrastructure.Services.Audit;
 
 /// <summary>
 /// Registers audit capture core services, runtime redactor classifier, actor scope, and all

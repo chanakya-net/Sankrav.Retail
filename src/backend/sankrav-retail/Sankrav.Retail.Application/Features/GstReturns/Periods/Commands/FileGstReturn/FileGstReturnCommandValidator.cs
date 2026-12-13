@@ -1,7 +1,7 @@
 using FluentValidation;
-using Intelibill.Application.Features.GstReturns.Periods.Services;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.Services;
 
-namespace Intelibill.Application.Features.GstReturns.Periods.Commands.FileGstReturn;
+namespace Sankrav.Retail.Application.Features.GstReturns.Periods.Commands.FileGstReturn;
 
 internal sealed class FileGstReturnCommandValidator : AbstractValidator<FileGstReturnCommand>
 {

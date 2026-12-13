@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Billing;
+namespace Sankrav.Retail.Application.Features.Billing;
 
 /// <summary>
 /// Observe-only licensing status. The shop read needs the caller's live membership of the active shop it names;

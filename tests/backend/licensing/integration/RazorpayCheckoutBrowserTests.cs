@@ -2,14 +2,14 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.DependencyInjection;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Shipping merchant web build in Chromium against real merchant and licensing APIs and PostgreSQL. The Razorpay
@@ -142,7 +142,7 @@ public sealed partial class RazorpayCheckoutBrowserTests(LicensingPostgreSqlFixt
             var session = new Session { Fixture = fixture, Fake = fake };
             var (payer, quote) = await PrepareAsync(fixture);
             var other = withOtherAccount ? await OtherAccountQuoteAsync(fixture, payer) : null;
-            session.Run = new Run(Path.Combine(ProjectPaths.Root, "src/frontend/intelibill"), evidence, payer.Email, quote, other);
+            session.Run = new Run(Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail"), evidence, payer.Email, quote, other);
             session.staged = new MerchantWebBuild(session.Run.Frontend);
 #pragma warning disable CA2000 // Keep the transport alive for its consuming client or fixture.
             var started = await StartMerchantWebAsync(session.staged.Root, payer.Client.BaseAddress!, session.Timeout);

@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>
 /// A page of shops after <paramref name="After"/>: the shops of <paramref name="Order"/>, or the account's shops a new

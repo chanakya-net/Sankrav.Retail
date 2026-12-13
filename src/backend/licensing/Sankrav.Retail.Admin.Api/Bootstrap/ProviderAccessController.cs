@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Intelibill.Licensing.Api.Bootstrap;
+namespace Sankrav.Retail.Admin.Api.Bootstrap;
 
 /// <summary>
 /// The console's probe of provider business access: the business policy alone decides, and an allowed caller gets an

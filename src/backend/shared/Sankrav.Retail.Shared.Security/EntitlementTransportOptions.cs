@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Shared.Security;
+namespace Sankrav.Retail.Shared.Security;
 
 public sealed class EntitlementTransportOptions
 {

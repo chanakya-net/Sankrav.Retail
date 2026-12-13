@@ -1,13 +1,13 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using ErrorOr;
-using Intelibill.Application.Features.Billing;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Features.Billing;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 internal sealed partial class ShopAffiliationConsentStore(ApplicationDbContext db, IMembershipAuthorityRepository membership,
     IAuthSessionRepository sessions, TimeProvider clock, Licensing.ShopLicenceFence fence)
@@ -177,9 +177,9 @@ internal sealed partial class ShopAffiliationConsentStore(ApplicationDbContext d
 
     private IQueryable<ConsentEvent> Events(Guid shop) =>
         (
-        from e in db.Set<Intelibill.Infrastructure.Data.Records.ShopAffiliationConsentEventRecord>()
+        from e in db.Set<Sankrav.Retail.Infrastructure.Data.Records.ShopAffiliationConsentEventRecord>()
         .AsNoTracking()
-        from r in db.Set<Intelibill.Infrastructure.Data.Records.ShopAffiliationDeliveryReceiptRecord>()
+        from r in db.Set<Sankrav.Retail.Infrastructure.Data.Records.ShopAffiliationDeliveryReceiptRecord>()
         .AsNoTracking()
         .Where(r => (r.EventId == e.Id)).DefaultIfEmpty()
         where (e.ShopId == shop)

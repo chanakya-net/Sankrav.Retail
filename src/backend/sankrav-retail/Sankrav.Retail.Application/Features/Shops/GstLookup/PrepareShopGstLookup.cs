@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Shops.Setup;
-using Gstin = Intelibill.Domain.Common.Gstin;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Shops.Setup;
+using Gstin = Sankrav.Retail.Domain.Common.Gstin;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Shops.GstLookup;
+namespace Sankrav.Retail.Application.Features.Shops.GstLookup;
 
 public sealed record PrepareShopGstLookup(string? Gstin, SessionClaims? Session)
 {

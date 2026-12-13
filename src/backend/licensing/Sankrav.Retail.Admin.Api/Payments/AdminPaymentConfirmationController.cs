@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.AdminIdentities;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
-using static Intelibill.Licensing.Api.AdminIdentities.ProviderConsoleRequests;
+using static Sankrav.Retail.Admin.Api.AdminIdentities.ProviderConsoleRequests;
 
-namespace Intelibill.Licensing.Api.Payments;
+namespace Sankrav.Retail.Admin.Api.Payments;
 
 /// <summary>
 /// The payment confirmations issued for one order and their downloadable documents, through a real provider session; a

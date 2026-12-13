@@ -1,18 +1,18 @@
 using System.Data;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Storage;
-using Intelibill.Application.Features.Exports.Jobs;
-using Intelibill.Application.Features.Exports.Sales.Queries.ExportSales;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Application.Features.Exports.Tally;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Storage;
+using Sankrav.Retail.Application.Features.Exports.Jobs;
+using Sankrav.Retail.Application.Features.Exports.Sales.Queries.ExportSales;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Application.Features.Exports.Tally;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
-namespace Intelibill.Infrastructure.Services.Exports.Streaming;
+namespace Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
 internal sealed class TallyBatchExportStreamingProducer(
     ApplicationDbContext db,

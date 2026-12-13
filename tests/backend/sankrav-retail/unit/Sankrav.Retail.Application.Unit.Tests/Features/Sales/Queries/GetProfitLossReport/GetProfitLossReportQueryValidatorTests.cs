@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Sales.Queries.GetProfitLossReport;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Queries.GetProfitLossReport;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Queries.GetProfitLossReport;
 
 public class GetProfitLossReportQueryValidatorTests
 {

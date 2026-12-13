@@ -1,10 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
-/// Golden answers of the provider console boundary, which answers before any route: a request that fails the console
+/// Golden answers of Sankrav Retail Admin boundary, which answers before any route: a request that fails the console
 /// authority check, and a route whose storage is unavailable. Recorded in
 /// <c>wire-contracts/scenarios/ProviderBoundary.json</c>.
 /// </summary>

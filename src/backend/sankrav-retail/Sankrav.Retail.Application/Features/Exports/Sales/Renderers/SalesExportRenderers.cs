@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.Exports.Sales.DTOs;
-using Intelibill.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
 
-namespace Intelibill.Application.Features.Exports.Sales.Renderers;
+namespace Sankrav.Retail.Application.Features.Exports.Sales.Renderers;
 
 public sealed class SalesExcelExportRenderer : ISalesExcelExportRenderer
 {

@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
+namespace Sankrav.Retail.Application.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
 
 public static class ProfitLossExportRange
 {

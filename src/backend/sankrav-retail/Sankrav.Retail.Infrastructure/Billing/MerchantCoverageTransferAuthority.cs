@@ -1,16 +1,16 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Data;
 using ErrorOr;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Licensing;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Licensing;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 public interface ICoverageTransferAuthorityReceiver
 {

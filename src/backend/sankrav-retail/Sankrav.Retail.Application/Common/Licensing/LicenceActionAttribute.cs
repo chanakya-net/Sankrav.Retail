@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Common.Licensing;
+namespace Sankrav.Retail.Application.Common.Licensing;
 
 /// <summary>Inventory metadata for a merchant entry point.</summary>
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, Inherited = false)]

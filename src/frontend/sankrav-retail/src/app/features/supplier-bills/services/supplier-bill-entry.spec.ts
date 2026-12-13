@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addReceiptLots, billPreviewRequest, newBillEntry } from './supplier-bill-entry';
-import type { UnbilledReceiptLot } from '@intelibill/api';
+import type { UnbilledReceiptLot } from '@sankrav.retail/api';
 
 const lot: UnbilledReceiptLot = {
   receiptValueId: 'receipt-1',

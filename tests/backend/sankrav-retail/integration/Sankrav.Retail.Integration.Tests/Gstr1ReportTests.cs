@@ -2,9 +2,9 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using ClosedXML.Excel;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// End-to-end GSTR-1 report, JSON/Excel export, real <c>Gstr1FiguresSource</c> prepare/file hash binding,

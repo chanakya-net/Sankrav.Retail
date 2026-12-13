@@ -1,11 +1,11 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Billing;
+namespace Sankrav.Retail.Admin.Api.Billing;
 
 /// <summary>
 /// Early coverage replacement exceptions, delegated by the merchant API. The verified delegation must bind each

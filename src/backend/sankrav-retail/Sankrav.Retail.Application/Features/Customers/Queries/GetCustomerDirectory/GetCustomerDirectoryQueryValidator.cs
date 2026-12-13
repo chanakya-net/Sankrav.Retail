@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Application.Features.Customers.Queries.GetCustomerDirectory;
+namespace Sankrav.Retail.Application.Features.Customers.Queries.GetCustomerDirectory;
 
 internal sealed class GetCustomerDirectoryQueryValidator : AbstractValidator<GetCustomerDirectoryQuery>
 {

@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Inventory.Queries.GetAvailableBatches;
+namespace Sankrav.Retail.Application.Features.Inventory.Queries.GetAvailableBatches;
 
 public sealed record GetAvailableBatchesQuery(
     Guid UserId,

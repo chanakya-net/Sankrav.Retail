@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.Sales.Services.Pricing;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Sales.Services.Pricing;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Sales.Services;
+namespace Sankrav.Retail.Application.Features.Sales.Services;
 
 public enum SalesGstMode
 {

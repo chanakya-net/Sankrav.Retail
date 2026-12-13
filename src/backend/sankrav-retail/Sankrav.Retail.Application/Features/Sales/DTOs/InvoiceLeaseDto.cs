@@ -1,6 +1,6 @@
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.DTOs;
+namespace Sankrav.Retail.Application.Features.Sales.DTOs;
 
 public sealed record InvoiceLeaseLicenceEvidenceDto(
     int Version,

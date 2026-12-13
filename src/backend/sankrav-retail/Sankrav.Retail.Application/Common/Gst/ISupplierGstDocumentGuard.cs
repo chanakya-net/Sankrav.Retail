@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Common.Gst;
+namespace Sankrav.Retail.Application.Common.Gst;
 
 public interface ISupplierGstDocumentGuard
 {

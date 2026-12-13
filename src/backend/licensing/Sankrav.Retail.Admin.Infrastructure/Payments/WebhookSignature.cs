@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 internal static class WebhookSignature
 {

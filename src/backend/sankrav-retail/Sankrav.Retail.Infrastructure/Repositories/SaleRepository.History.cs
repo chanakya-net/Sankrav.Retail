@@ -1,15 +1,15 @@
-using Intelibill.Infrastructure.Data.Records;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data.Records;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using SaleHistoryFilter = Intelibill.Domain.Interfaces.Repositories.SaleHistoryFilter;
-using SaleHistoryReadModel = Intelibill.Domain.Interfaces.Repositories.SaleHistoryReadModel;
-using SalesHistorySummaryReadModel = Intelibill.Domain.Interfaces.Repositories.SalesHistorySummaryReadModel;
+using SaleHistoryFilter = Sankrav.Retail.Domain.Interfaces.Repositories.SaleHistoryFilter;
+using SaleHistoryReadModel = Sankrav.Retail.Domain.Interfaces.Repositories.SaleHistoryReadModel;
+using SalesHistorySummaryReadModel = Sankrav.Retail.Domain.Interfaces.Repositories.SalesHistorySummaryReadModel;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed partial class SaleRepository
 {

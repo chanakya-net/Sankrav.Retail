@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Audit;
+namespace Sankrav.Retail.Admin.Application.Audit;
 
 /// <summary>
 /// An administrator's page of the provider identity audit. <paramref name="Scope"/> holds every <c>scope</c> value the

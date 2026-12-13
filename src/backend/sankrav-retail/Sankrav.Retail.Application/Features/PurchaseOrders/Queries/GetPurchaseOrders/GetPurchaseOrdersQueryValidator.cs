@@ -1,7 +1,7 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.PurchaseOrders.Queries.GetPurchaseOrders;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Queries.GetPurchaseOrders;
 
 internal sealed class GetPurchaseOrdersQueryValidator : AbstractValidator<GetPurchaseOrdersQuery>
 {

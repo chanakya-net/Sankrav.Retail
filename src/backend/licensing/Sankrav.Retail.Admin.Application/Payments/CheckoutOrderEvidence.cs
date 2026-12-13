@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>
 /// Decides whether a checkout order agrees with the source it is written from, before any row is stored. The header

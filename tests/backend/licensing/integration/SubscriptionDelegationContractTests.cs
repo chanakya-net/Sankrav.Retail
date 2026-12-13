@@ -1,12 +1,12 @@
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
-using static Intelibill.Licensing.Integration.Tests.CapacityIncreaseQuoteTests;
-using static Intelibill.Licensing.Integration.Tests.CapacityReductionTests;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.CapacityIncreaseQuoteTests;
+using static Sankrav.Retail.Admin.Integration.Tests.CapacityReductionTests;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Golden answers for the merchant-delegated subscription change routes, as licensing answers them on the real merchant

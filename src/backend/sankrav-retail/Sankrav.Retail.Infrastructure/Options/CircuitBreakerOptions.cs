@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Intelibill.Infrastructure.Options;
+namespace Sankrav.Retail.Infrastructure.Options;
 
 public sealed class CircuitBreakerOptions
 {

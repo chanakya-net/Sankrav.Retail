@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Status;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Status;
 
-namespace Intelibill.Licensing.Application.Restrictions;
+namespace Sankrav.Retail.Admin.Application.Restrictions;
 
 /// <summary>What releasing a suspension would restore for each shop, for a Security Administrator, under the account lock.</summary>
 public sealed class PreviewSuspensionReleaseCommandHandler(ISuspensionStore store, ISubscriptionAccessFactsReader terms,

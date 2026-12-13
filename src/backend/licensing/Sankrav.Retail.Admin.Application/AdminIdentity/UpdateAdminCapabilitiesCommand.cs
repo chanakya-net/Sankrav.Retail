@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>
 /// A Platform Owner's change to <paramref name="TargetId"/>'s capabilities; <paramref name="Request"/> is null when the

@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.Exports.Jobs;
+using Sankrav.Retail.Application.Features.Exports.Jobs;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Infrastructure.Services.Exports.Streaming;
+namespace Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
 internal static class ExportStreamingRegistration
 {

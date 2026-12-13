@@ -1,15 +1,15 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Domain.ValueObjects;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.ValueObjects;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Infrastructure.Status;
+namespace Sankrav.Retail.Admin.Infrastructure.Status;
 
 /// <summary>
 /// Reads coverage rows, ended ones included, with their optional supplement in one statement under the
@@ -227,12 +227,12 @@ internal sealed partial class SubscriptionAccessFactsReader(LicensingDbContext d
         var byId = rows
             .Select(row => row.ToTerm()).ToDictionary(row => row.TermId);
         var links = await (
-            from f in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentFulfilmentRecord>()
+            from f in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentFulfilmentRecord>()
             .AsNoTracking()
             where (((f.AccountId == tail.AccountId)
                 && (f.PredecessorTermId != null))
                 && !((
-                from x in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaidFreshStartRecord>()
+                from x in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaidFreshStartRecord>()
             .AsNoTracking()
                 where (((x.AccountId == f.AccountId)
                 && (x.OrderId == f.OrderId))

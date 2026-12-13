@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Grants;
+namespace Sankrav.Retail.Admin.Application.Grants;
 
 /// <summary>
 /// Live authority for complimentary grants, re-read under lock: an active, MFA-enrolled administrator holding the

@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Intelibill.Application.Common.Audit;
+namespace Sankrav.Retail.Application.Common.Audit;
 
 /// <summary>
 /// Builds bounded, redacted version-1 NDJSON audit events. Never throws into a business save.

@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Status;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Status;
 
-namespace Intelibill.Licensing.Application.Reporting;
+namespace Sankrav.Retail.Admin.Application.Reporting;
 
 /// <summary>
 /// The finance revision the finance updates hub pushes to Billing administrators. The live grant is re-read under lock

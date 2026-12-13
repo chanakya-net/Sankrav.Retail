@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Customers.DTOs;
+namespace Sankrav.Retail.Application.Features.Customers.DTOs;
 
 /// <param name="DueAmount">The due printed when the invoice was issued; it never changes.</param>
 /// <param name="CurrentOutstandingAmount">What is still owed on the invoice after allocated payments, returns and cancellation.</param>

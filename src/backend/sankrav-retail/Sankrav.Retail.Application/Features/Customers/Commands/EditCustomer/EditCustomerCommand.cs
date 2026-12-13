@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Customers.Commands.EditCustomer;
+namespace Sankrav.Retail.Application.Features.Customers.Commands.EditCustomer;
 
 /// <summary>Replaces a customer's details: every field is saved as sent.</summary>
 /// <param name="CreditPolicyMode">Required: how new due is judged against <paramref name="CreditLimit"/>.</param>

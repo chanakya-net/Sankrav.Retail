@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Application.Features.Users.Commands.UpdateMyProfile;
+namespace Sankrav.Retail.Application.Features.Users.Commands.UpdateMyProfile;
 
 internal sealed class UpdateMyProfileCommandValidator : AbstractValidator<UpdateMyProfileCommand>
 {

@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
 /// <summary>
 /// Read-only projection of the existing reviewed-posting gates. It reserves no drawer and authorizes

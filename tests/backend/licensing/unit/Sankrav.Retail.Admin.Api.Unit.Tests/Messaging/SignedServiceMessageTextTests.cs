@@ -1,12 +1,12 @@
 using System.Text;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Licensing.Application.Entitlements;
-using Intelibill.Licensing.Application.Registrations;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Admin.Application.Entitlements;
+using Sankrav.Retail.Admin.Application.Registrations;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Messaging;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Messaging;
 
 /// <summary>
 /// Messages for the merchant's signed calls carry the verified service assertion (its key, digest and the assertion

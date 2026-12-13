@@ -1,14 +1,14 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using System.Net;
 using System.Text.Json;
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 [LicenceAction(LicenceAction.InternalService)]
 internal sealed class MerchantEntitlementDelivery(

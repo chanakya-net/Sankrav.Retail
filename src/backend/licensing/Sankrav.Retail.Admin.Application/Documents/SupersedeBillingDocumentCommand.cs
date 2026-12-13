@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Documents;
+namespace Sankrav.Retail.Admin.Application.Documents;
 
 /// <summary>
 /// Replaces an order's latest billing document with a corrected version: the correction's metadata, part file name and

@@ -1,8 +1,8 @@
 using System.Reflection;
-using Intelibill.Licensing.Application;
-using Intelibill.Shared.Web.Messaging;
+using Sankrav.Retail.Admin.Application;
+using Sankrav.Retail.Shared.Web.Messaging;
 
-namespace Intelibill.Licensing.Api.Messaging;
+namespace Sankrav.Retail.Admin.Api.Messaging;
 
 /// <summary>
 /// Licensing's in-process Wolverine dispatch: controllers call <c>IMessageBus.InvokeAsync</c> and a handler in
@@ -25,7 +25,7 @@ internal static class LicensingMessaging
         this IServiceCollection services,
         Assembly hostAssembly,
         Assembly handlerAssembly) =>
-        services.AddInteliBillWolverine(hostAssembly, opts =>
+        services.AddSankravRetailWolverine(hostAssembly, opts =>
         {
             opts.Discovery.IncludeAssembly(handlerAssembly);
         });

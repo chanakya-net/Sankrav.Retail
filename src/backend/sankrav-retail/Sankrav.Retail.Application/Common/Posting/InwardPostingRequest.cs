@@ -1,8 +1,8 @@
 using ErrorOr;
-using GstReturnErrors = Intelibill.Application.Common.Errors.Errors.GstReturn;
-using Intelibill.Domain.ValueObjects;
+using GstReturnErrors = Sankrav.Retail.Application.Common.Errors.Errors.GstReturn;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Common.Posting;
+namespace Sankrav.Retail.Application.Common.Posting;
 
 /// <summary>
 /// The business dates and recipient registrations affected by an inward write. A null

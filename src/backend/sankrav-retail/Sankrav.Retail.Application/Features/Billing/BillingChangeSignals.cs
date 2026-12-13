@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Billing;
+namespace Sankrav.Retail.Application.Features.Billing;
 
 public sealed class BillingChangeHintOptions
 {

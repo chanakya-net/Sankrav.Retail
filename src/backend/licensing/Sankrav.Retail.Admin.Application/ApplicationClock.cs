@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application;
+namespace Sankrav.Retail.Admin.Application;
 
 /// <summary>
 /// The application clock (unkeyed <see cref="TimeProvider"/>) as a dispatched handler takes it. Wolverine builds a

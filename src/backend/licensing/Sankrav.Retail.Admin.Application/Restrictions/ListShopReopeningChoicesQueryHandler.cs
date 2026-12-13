@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Restrictions;
+namespace Sankrav.Retail.Admin.Application.Restrictions;
 
 /// <summary>The open closures of a shop that its owner, under the named affiliation, may ask to reopen.</summary>
 public sealed class ListShopReopeningChoicesQueryHandler(IBillingDelegationAccess access, IClosureStore store)

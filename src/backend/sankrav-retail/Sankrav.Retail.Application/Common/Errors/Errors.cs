@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Application.Common.Errors;
+namespace Sankrav.Retail.Application.Common.Errors;
 
 /// <summary>
 /// Centralised domain error definitions. Add static inner classes per aggregate.

@@ -1,9 +1,9 @@
-using Intelibill.Infrastructure.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Infrastructure.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.Hosting;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Billing;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Billing;
 
 /// <summary>
 /// The merchant relay is the browser's only source of launcher instructions. A simulator launch from upstream is

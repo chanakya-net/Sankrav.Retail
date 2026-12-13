@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Items.Barcodes;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Items.Barcodes;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Items.Barcodes.PrintBarcodeLabels;
+namespace Sankrav.Retail.Application.Features.Items.Barcodes.PrintBarcodeLabels;
 
 public sealed class PrintBarcodeLabelsCommandHandler(
     IUserRepository userRepository,

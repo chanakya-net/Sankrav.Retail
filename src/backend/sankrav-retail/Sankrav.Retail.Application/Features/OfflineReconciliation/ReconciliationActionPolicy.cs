@@ -1,10 +1,10 @@
 using System.Text.Json;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.OfflineReconciliation;
+namespace Sankrav.Retail.Application.Features.OfflineReconciliation;
 
 /// <summary>
 /// The allowlist of resolution actions: what a person in a given role may do to a given case. The

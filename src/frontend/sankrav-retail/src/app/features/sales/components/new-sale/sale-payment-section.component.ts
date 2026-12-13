@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
-import { IbButtonDirective, IbKbdComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbKbdComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   LucideBanknote,

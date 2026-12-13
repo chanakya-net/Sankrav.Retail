@@ -1,10 +1,10 @@
 using System.Globalization;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 
-namespace Intelibill.Licensing.Application.Reporting;
+namespace Sankrav.Retail.Admin.Application.Reporting;
 
 /// <summary>
 /// Integrity-protected continuation bound to caller, session, live capability mask, normalized filters and a digest

@@ -9,7 +9,7 @@ import {
   IbShortcutsDialogComponent,
   IbThemeToggleComponent,
   IbToastHostComponent,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   LucideAlertTriangle,

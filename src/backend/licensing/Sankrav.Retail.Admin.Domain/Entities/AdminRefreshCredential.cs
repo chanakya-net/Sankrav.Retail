@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Domain.Entities;
+namespace Sankrav.Retail.Admin.Domain.Entities;
 
 /// <summary>
 /// One link of a session's single-use refresh chain. Only the SHA-256 digest of the presented

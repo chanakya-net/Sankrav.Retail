@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Application.Features.Shops.GstLookup;
+namespace Sankrav.Retail.Application.Features.Shops.GstLookup;
 
 public abstract record ShopGstLookupResult;
 

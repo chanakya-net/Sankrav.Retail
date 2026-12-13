@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Grants;
+namespace Sankrav.Retail.Admin.Application.Grants;
 
 /// <summary>
 /// A preview of complimentary access for an account; <paramref name="Draft"/> is null when the body was not readable JSON.

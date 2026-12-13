@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>Where a receipt's authoritative value came from.</summary>
 public enum PurchaseReceiptSource

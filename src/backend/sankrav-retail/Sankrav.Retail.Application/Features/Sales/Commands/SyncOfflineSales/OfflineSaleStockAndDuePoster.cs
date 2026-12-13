@@ -1,9 +1,9 @@
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
 /// <summary>Stages an offline sale's stock deductions, the sale itself, its review cases and its due entry, in that order.</summary>
 public sealed class OfflineSaleStockAndDuePoster(

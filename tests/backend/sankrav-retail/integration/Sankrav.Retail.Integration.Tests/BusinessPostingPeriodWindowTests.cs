@@ -1,10 +1,10 @@
 using System.Net;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class BusinessPostingPeriodWindowTests(PostgreSqlTestFixture fixture) : BusinessPostingPeriodTestBase(fixture)

@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>A request that a replacement shop start before <paramref name="Term"/>'s renewal, for provider review.</summary>
 public sealed record RequestCoverageReplacementExceptionCommand(VerifiedBillingDelegation Proof, Guid Account, Guid Term,

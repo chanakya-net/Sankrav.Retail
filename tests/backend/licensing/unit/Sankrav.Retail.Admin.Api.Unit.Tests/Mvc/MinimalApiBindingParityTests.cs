@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Text;
-using Intelibill.Licensing.Api.Mvc;
+using Sankrav.Retail.Admin.Api.Mvc;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Mvc;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Mvc;
 
 /// <summary>
 /// Conversion rule 5: a licensing controller answers bad input exactly as the Minimal API endpoint it replaces. Each

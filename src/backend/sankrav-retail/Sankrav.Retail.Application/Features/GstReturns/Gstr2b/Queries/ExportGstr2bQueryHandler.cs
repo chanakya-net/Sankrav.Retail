@@ -1,10 +1,10 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.GstReturns.Gstr1.Services;
-using Intelibill.Application.Features.GstReturns.Gstr2b.DTOs;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.DTOs;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Queries;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Queries;
 
 public interface IGstr2bWorkbookRenderer
 {

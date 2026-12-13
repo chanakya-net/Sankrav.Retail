@@ -1,16 +1,16 @@
 using ClosedXML.Excel;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Validation;
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Application.Features.Exports.Sales;
-using Intelibill.Application.Features.Exports.Sales.DTOs;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Services.Exports;
-using Intelibill.Infrastructure.Services.Exports.Streaming;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Exports.Sales;
+using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Services.Exports;
+using Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Exports;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Exports;
 
 public sealed class SalesExcelStreamingTests
 {

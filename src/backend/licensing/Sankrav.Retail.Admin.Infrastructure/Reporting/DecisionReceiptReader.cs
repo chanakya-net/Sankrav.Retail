@@ -1,8 +1,8 @@
-using Intelibill.Licensing.Application.Reporting;
-using Intelibill.Licensing.Infrastructure.Restrictions;
+using Sankrav.Retail.Admin.Application.Reporting;
+using Sankrav.Retail.Admin.Infrastructure.Restrictions;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Reporting;
+namespace Sankrav.Retail.Admin.Infrastructure.Reporting;
 
 internal sealed partial class AccessReportingReader
 {

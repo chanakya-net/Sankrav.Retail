@@ -1,9 +1,9 @@
-using Intelibill.Api.Options;
+using Sankrav.Retail.Api.Options;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Api.Middleware.RateLimiting;
+namespace Sankrav.Retail.Api.Middleware.RateLimiting;
 
 public sealed class RateLimitPolicyResolver(IOptions<RateLimitingOptions> options) : IRateLimitPolicyResolver
 {

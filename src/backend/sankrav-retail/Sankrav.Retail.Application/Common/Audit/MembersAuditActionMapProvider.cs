@@ -1,9 +1,9 @@
 using System.Globalization;
-using Intelibill.Application.Features.Users;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Events;
+using Sankrav.Retail.Application.Features.Users;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Events;
 
-namespace Intelibill.Application.Common.Audit;
+namespace Sankrav.Retail.Application.Common.Audit;
 
 /// <summary>
 /// Maps shop member and invitation domain events into <see cref="AuditCategory.Access"/> audit

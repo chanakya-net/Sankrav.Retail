@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class ReviewedShopReopeningTests(LicensingPostgreSqlFixture database) : IClassFixture<LicensingPostgreSqlFixture>
 {
@@ -38,7 +38,7 @@ public sealed partial class ReviewedShopReopeningTests(LicensingPostgreSqlFixtur
                 AND owner_consent_evidence = '{command.OwnerConsentEvidence}' AND reason = '{command.Reason}'
                 AND reopened_by IS NOT NULL AND session_id IS NOT NULL AND mfa_verified_at <= reopened_at
             """));
-        var trial = await owner.Client.GetFromJsonAsync<Intelibill.Shared.Contracts.V1.ShopTrialPreviewV1>(
+        var trial = await owner.Client.GetFromJsonAsync<Sankrav.Retail.Shared.Contracts.V1.ShopTrialPreviewV1>(
             ShopTrialTests.Path(owner.ShopId));
         Assert.False(trial!.Eligible);
         Assert.Equal(1L, await fixture.Trial.CountAsync("subscription_coverage_terms"));
@@ -89,7 +89,7 @@ public sealed partial class ReviewedShopReopeningTests(LicensingPostgreSqlFixtur
         ReopeningRoute(owner, account, await SaveClosureAsync(owner, await CloseCommandAsync(owner, ClosurePath(owner))));
 
     private static async Task<JsonElement> SaveClosureAsync(Merchant owner,
-        Intelibill.Shared.Contracts.V1.ShopClosureConfirmationV1 command)
+        Sankrav.Retail.Shared.Contracts.V1.ShopClosureConfirmationV1 command)
     {
         using var closed = await owner.Client.PostAsJsonAsync(ClosurePath(owner), command);
         Assert.True(closed.IsSuccessStatusCode, await closed.Content.ReadAsStringAsync());
@@ -99,7 +99,7 @@ public sealed partial class ReviewedShopReopeningTests(LicensingPostgreSqlFixtur
     private static string ReopeningRoute(Merchant owner, Guid account, JsonElement closure) =>
         $"/api/admin/accounts/{account:D}/closures/{closure.GetProperty("id").GetGuid():D}/shops/{owner.ShopId:D}/reopening";
 
-    private static async Task<Intelibill.Shared.Contracts.V1.ShopClosureConfirmationV1> CloseCommandAsync(Merchant owner, string path)
+    private static async Task<Sankrav.Retail.Shared.Contracts.V1.ShopClosureConfirmationV1> CloseCommandAsync(Merchant owner, string path)
     {
         var review = await owner.Client.GetFromJsonAsync<JsonElement>(path + "-preview");
         return new(Guid.NewGuid(), review.GetProperty("closureVersion").GetInt64(), review.GetProperty("ownerVersion").GetInt64(),
@@ -132,7 +132,7 @@ public sealed partial class ReviewedShopReopeningTests(LicensingPostgreSqlFixtur
 
     private static void AlignProviderClock(EntitlementDeliveryFixture fixture)
     {
-        // Closure and provider console share wall time in production. Their fixture hosts use separate clocks.
+        // Closure and Sankrav Retail Admin share wall time in production. Their fixture hosts use separate clocks.
         var clock = fixture.Trial.Catalogue.Clock;
         var offset = fixture.AuthClock.GetUtcNow() - clock.GetUtcNow();
         if (offset > TimeSpan.Zero)

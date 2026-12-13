@@ -1,7 +1,7 @@
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// A runtime secret pointing at a privileged role switches the whole boundary

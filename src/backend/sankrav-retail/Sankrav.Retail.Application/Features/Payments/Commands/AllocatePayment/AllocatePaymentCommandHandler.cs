@@ -1,14 +1,14 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Features.Payments.DTOs;
-using Intelibill.Application.Features.Payments.Services;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Features.Payments.DTOs;
+using Sankrav.Retail.Application.Features.Payments.Services;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Payments.Commands.AllocatePayment;
+namespace Sankrav.Retail.Application.Features.Payments.Commands.AllocatePayment;
 
 /// <summary>
 /// Applies more of a recorded receipt to the party's invoices or purchase receipts. Never moves an

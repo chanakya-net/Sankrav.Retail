@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Reporting;
+namespace Sankrav.Retail.Admin.Application.Reporting;
 
 /// <summary>
 /// Provider finance attention queue, version 1. Lists current unresolved P03/P06 finance facts and typed links to the

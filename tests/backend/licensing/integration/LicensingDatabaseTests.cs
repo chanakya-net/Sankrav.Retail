@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 // The design-time test temporarily configures the environment and working directory.
 [CollectionDefinition(Name, DisableParallelization = true)]

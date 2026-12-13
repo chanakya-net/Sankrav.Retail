@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class ProviderSwitchTests
 {
@@ -70,7 +70,7 @@ public sealed partial class ProviderSwitchTests
         using var scope = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.CreateScope(
             fixture.Hosts.Licensing.Services);
         var resolver = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<
-            Intelibill.Licensing.Application.Payments.IPaymentGatewayResolver>(scope.ServiceProvider);
+            Sankrav.Retail.Admin.Application.Payments.IPaymentGatewayResolver>(scope.ServiceProvider);
         Assert.Null(resolver.ForPin(A));
     }
 }

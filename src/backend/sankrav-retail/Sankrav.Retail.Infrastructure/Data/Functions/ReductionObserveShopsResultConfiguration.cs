@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Intelibill.Infrastructure.Data.Functions;
+namespace Sankrav.Retail.Infrastructure.Data.Functions;
 
 internal sealed class ReductionObserveShopsResultConfiguration
     : IEntityTypeConfiguration<ReductionObserveShopsResult>

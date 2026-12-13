@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { SESSION_PORT } from '@intelibill/api';
+import { SESSION_PORT } from '@sankrav.retail/api';
 import type { Subscription } from 'rxjs';
 import { formatIstExact } from './account-status-api.service';
 import { type AccountDevicePermits, DevicePermitApi, devicePermitReaders, remaining } from './device-permit-api.service';

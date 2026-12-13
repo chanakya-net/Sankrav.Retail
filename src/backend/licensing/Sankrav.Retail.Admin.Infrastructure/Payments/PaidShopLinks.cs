@@ -1,9 +1,9 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 /// <summary>
 /// Writes the shop links of a paid term with the coverage each one carries. The caller holds the billing-account
@@ -54,7 +54,7 @@ internal static class PaidShopLinks
         CancellationToken ct)
     {
         var term = await (
-            from t in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.SubscriptionCoverageTermRecord>()
+            from t in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.SubscriptionCoverageTermRecord>()
             .AsNoTracking()
             where ((t.AccountId == scope.AccountId)
                 && (t.TermId == scope.TermId))

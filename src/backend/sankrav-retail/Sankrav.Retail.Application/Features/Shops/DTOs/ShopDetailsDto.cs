@@ -1,9 +1,9 @@
-using Intelibill.Application.Features.GstReturns;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.GstReturns;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Shops.DTOs;
+namespace Sankrav.Retail.Application.Features.Shops.DTOs;
 
 public sealed record ShopDetailsDto(
     Guid ShopId,

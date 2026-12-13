@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Services.Cancellations;
+namespace Sankrav.Retail.Application.Features.Sales.Services.Cancellations;
 
 public sealed class SaleCancellationCompletionPolicy(
     SaleCancellationPolicy receipts, IShopLicenceFence fence, IBusinessClock clock)

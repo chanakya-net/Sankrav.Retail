@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Payments.Queries.GetPartyBalances;
+namespace Sankrav.Retail.Application.Features.Payments.Queries.GetPartyBalances;
 
 public sealed record GetPartyBalancesQuery(
     Guid ActorUserId,

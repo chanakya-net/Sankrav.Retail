@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Exports.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
 
-namespace Intelibill.Application.Features.Exports.Sales;
+namespace Sankrav.Retail.Application.Features.Exports.Sales;
 
 public interface ISalesPdfExportRenderer
 {

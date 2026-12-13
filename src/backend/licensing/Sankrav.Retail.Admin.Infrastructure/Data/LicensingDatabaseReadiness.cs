@@ -1,6 +1,6 @@
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure.Data;
+namespace Sankrav.Retail.Admin.Infrastructure.Data;
 
 public sealed class LicensingDatabaseReadiness(NpgsqlDataSource dataSource)
 {

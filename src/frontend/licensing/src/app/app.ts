@@ -26,7 +26,7 @@ import {
   IbThemeService,
   IbThemeToggleComponent,
   IbToastHostComponent,
-} from '@intelibill/ui/shell';
+} from '@sankrav.retail/ui/shell';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   LucideDynamicIcon,

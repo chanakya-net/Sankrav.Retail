@@ -1,5 +1,5 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
-import type { SupplierBillPreviewRequest, SupplierBillWriteResult } from '@intelibill/api';
+import type { SupplierBillPreviewRequest, SupplierBillWriteResult } from '@sankrav.retail/api';
 import { firstValueFrom } from 'rxjs';
 
 import { ShopContextService } from '../../../core/context/shop-context.service';

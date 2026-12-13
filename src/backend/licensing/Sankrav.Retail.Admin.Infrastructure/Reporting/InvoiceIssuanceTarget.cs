@@ -1,8 +1,8 @@
 using System.Globalization;
-using Intelibill.Licensing.Application.Reporting;
+using Sankrav.Retail.Admin.Application.Reporting;
 using Microsoft.Extensions.Configuration;
 
-namespace Intelibill.Licensing.Infrastructure.Reporting;
+namespace Sankrav.Retail.Admin.Infrastructure.Reporting;
 
 /// <summary>
 /// Parses <c>Reporting:InvoiceIssuanceTarget</c> as an explicit, representable, nonnegative invariant elapsed duration

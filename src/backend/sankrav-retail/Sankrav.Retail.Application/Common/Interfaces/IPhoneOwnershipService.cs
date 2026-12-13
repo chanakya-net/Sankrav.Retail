@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
 
-namespace Intelibill.Application.Common.Interfaces;
+namespace Sankrav.Retail.Application.Common.Interfaces;
 
 /// <summary>
 /// Verified phone authentication. Every path issues a short-lived, purpose-bound code and spends

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { IbButtonDirective, IbErrorBannerComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbErrorBannerComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucidePrinter, LucideX } from '@lucide/angular';
 import { catchError, combineLatest, map, of, startWith, switchMap } from 'rxjs';

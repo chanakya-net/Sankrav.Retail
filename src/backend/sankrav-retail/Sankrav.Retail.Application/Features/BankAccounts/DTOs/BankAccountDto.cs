@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.BankAccounts.DTOs;
+namespace Sankrav.Retail.Application.Features.BankAccounts.DTOs;
 
 public sealed record BankAccountDto(
     Guid Id,

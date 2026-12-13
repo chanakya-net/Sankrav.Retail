@@ -1,14 +1,14 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using Intelibill.Infrastructure.Licensing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Infrastructure.Licensing;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.DependencyInjection;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
-using static Intelibill.Licensing.Integration.Tests.CapacityIncreaseQuoteTests;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.CapacityIncreaseQuoteTests;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Licensing's success answers to every signed call the merchant makes to it, byte for byte, as the merchant's real

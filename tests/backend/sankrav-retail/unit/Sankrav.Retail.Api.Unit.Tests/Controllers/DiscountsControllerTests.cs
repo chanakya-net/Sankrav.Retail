@@ -2,17 +2,17 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Reflection;
 using System.Security.Claims;
 using ErrorOr;
-using Intelibill.Api.Controllers;
-using Intelibill.Application.Features.Discounts.DTOs;
-using Intelibill.Application.Features.Discounts.Queries.PreviewDiscountRule;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Application.Features.Discounts.DTOs;
+using Sankrav.Retail.Application.Features.Discounts.Queries.PreviewDiscountRule;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using Wolverine;
 
-namespace Intelibill.Api.Unit.Tests.Controllers;
+namespace Sankrav.Retail.Api.Unit.Tests.Controllers;
 
 public class DiscountsControllerTests
 {

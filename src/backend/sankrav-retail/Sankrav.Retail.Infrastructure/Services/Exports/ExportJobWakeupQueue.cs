@@ -1,9 +1,9 @@
 using System.Threading.Channels;
-using Intelibill.Application.Features.Exports.Jobs;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Features.Exports.Jobs;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 internal sealed class ExportJobWakeupQueue : IExportJobWakeupSignal
 {

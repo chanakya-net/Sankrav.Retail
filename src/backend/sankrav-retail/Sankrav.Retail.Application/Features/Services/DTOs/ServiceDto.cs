@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Gst;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Services.DTOs;
+namespace Sankrav.Retail.Application.Features.Services.DTOs;
 
 public sealed record ServiceDto(
     Guid ServiceId,

@@ -1,26 +1,26 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Api.Filters.Audit;
-using Intelibill.Application.Common.Gst;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Items.Commands.AddItem;
-using Intelibill.Application.Features.Items.Commands.UpdateItem;
-using Intelibill.Application.Features.Items.Barcodes;
-using Intelibill.Application.Features.Items.Barcodes.GenerateItemBarcode;
-using Intelibill.Application.Features.Items.Barcodes.PrintBarcodeLabels;
-using Intelibill.Application.Features.Items.DTOs;
-using Intelibill.Application.Features.Items.Queries.GetItems;
-using Intelibill.Application.Features.Items.Queries.GetProductDetails;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Api.Filters.Audit;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Items.Commands.AddItem;
+using Sankrav.Retail.Application.Features.Items.Commands.UpdateItem;
+using Sankrav.Retail.Application.Features.Items.Barcodes;
+using Sankrav.Retail.Application.Features.Items.Barcodes.GenerateItemBarcode;
+using Sankrav.Retail.Application.Features.Items.Barcodes.PrintBarcodeLabels;
+using Sankrav.Retail.Application.Features.Items.DTOs;
+using Sankrav.Retail.Application.Features.Items.Queries.GetItems;
+using Sankrav.Retail.Application.Features.Items.Queries.GetProductDetails;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/items")]

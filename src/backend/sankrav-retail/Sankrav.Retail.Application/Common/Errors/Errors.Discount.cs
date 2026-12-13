@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Application.Features.Discounts.DTOs;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Discounts.DTOs;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Common.Errors;
+namespace Sankrav.Retail.Application.Common.Errors;
 
 public static partial class Errors
 {

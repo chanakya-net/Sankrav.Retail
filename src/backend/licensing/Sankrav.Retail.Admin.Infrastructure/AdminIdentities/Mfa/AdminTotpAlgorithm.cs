@@ -2,12 +2,12 @@ using System.Buffers.Binary;
 using System.Buffers.Text;
 using System.Security.Cryptography;
 
-namespace Intelibill.Licensing.Infrastructure.AdminIdentities.Mfa;
+namespace Sankrav.Retail.Admin.Infrastructure.AdminIdentities.Mfa;
 
 internal static class AdminTotpAlgorithm
 {
     internal const int SecretBytes = 20;
-    internal const string Issuer = "InteliBill Provider Console";
+    internal const string Issuer = "Sankrav Retail Admin";
     private const string Base32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
     internal static string BuildOtpauthUri(string accountEmail, string encodedSecret)

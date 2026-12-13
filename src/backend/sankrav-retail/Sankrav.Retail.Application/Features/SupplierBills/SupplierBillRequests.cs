@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.SupplierBills;
+namespace Sankrav.Retail.Application.Features.SupplierBills;
 
 public sealed record SupplierBillRequest(
     Guid SupplierId,

@@ -1,31 +1,31 @@
-using Intelibill.Application.Unit.Tests.Infrastructure;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Unit.Tests.Infrastructure;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Features.Tills;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Features.Tills;
 using System.Text.Json;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Customers.Services;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Application.Features.Sales.Commands.RecordSale;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Application.Features.Sales.Services.Pricing;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Customers.Services;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Sales.Services.Pricing;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Update;
-using Intelibill.Application.Unit.Tests.Common.Time;
-using Intelibill.Infrastructure.Services.Time;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Infrastructure.Services.Time;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Commands.RecordSale;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Commands.RecordSale;
 
 public partial class RecordSaleCommandHandlerTests
 {
@@ -70,7 +70,7 @@ public partial class RecordSaleCommandHandlerTests
             command.PaidAmount,
             command.DueAmount,
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow)).Value;
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow)).Value;
 
         _saleRepository.GetByIdempotencyKeyAsync(shopId, actorId, idempotencyKey, Arg.Any<CancellationToken>())
             .Returns(sale);
@@ -136,7 +136,7 @@ public partial class RecordSaleCommandHandlerTests
             command.PaidAmount,
             command.DueAmount,
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow)).Value;
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow)).Value;
 
         _saleRepository.GetByIdempotencyKeyAsync(shopId, actorId, idempotencyKey, Arg.Any<CancellationToken>())
             .Returns(sale);
@@ -223,7 +223,7 @@ public partial class RecordSaleCommandHandlerTests
             command.PaidAmount,
             command.DueAmount,
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow)).Value;
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow)).Value;
 
         _saleRepository.GetByIdempotencyKeyAsync(shopId, actorId, idempotencyKey, Arg.Any<CancellationToken>())
             .Returns(sale);
@@ -291,7 +291,7 @@ public partial class RecordSaleCommandHandlerTests
             command.PaidAmount,
             command.DueAmount,
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow)).Value;
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow)).Value;
 
         _saleRepository.GetByIdempotencyKeyAsync(shopId, actorId, idempotencyKey, Arg.Any<CancellationToken>())
             .Returns((Sale?)null, (Sale?)null, concurrentSale);
@@ -364,7 +364,7 @@ public partial class RecordSaleCommandHandlerTests
             command.PaidAmount,
             command.DueAmount,
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow)).Value;
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow)).Value;
 
         _saleRepository.GetByIdempotencyKeyAsync(shopId, actorId, idempotencyKey, Arg.Any<CancellationToken>())
             .Returns((Sale?)null, (Sale?)null, concurrentSale);

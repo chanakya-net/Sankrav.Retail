@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Licensing;
-using LicenceErrors = Intelibill.Application.Common.Errors.Errors.Licence;
+using Sankrav.Retail.Application.Common.Licensing;
+using LicenceErrors = Sankrav.Retail.Application.Common.Errors.Errors.Licence;
 
-namespace Intelibill.Application.Unit.Tests.Common.Licensing;
+namespace Sankrav.Retail.Application.Unit.Tests.Common.Licensing;
 
 public sealed class LicenceGateTests
 {

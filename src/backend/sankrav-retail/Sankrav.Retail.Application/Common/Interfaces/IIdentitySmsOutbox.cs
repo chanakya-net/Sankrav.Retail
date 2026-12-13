@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Common.Interfaces;
+namespace Sankrav.Retail.Application.Common.Interfaces;
 
 /// <summary>
 /// Where a verification code goes. It is written encrypted into the caller's own transaction, so a

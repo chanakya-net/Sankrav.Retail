@@ -2,15 +2,15 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// Three operations legitimately write or read a tenant table for a shop that

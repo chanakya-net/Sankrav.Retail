@@ -10,7 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { IbKbdComponent } from '@intelibill/ui';
+import { IbKbdComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideSearch, LucideX } from '@lucide/angular';
 

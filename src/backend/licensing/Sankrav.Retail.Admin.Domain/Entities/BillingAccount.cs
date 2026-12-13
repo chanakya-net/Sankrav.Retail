@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Domain.Entities;
+namespace Sankrav.Retail.Admin.Domain.Entities;
 
 /// <summary>
 /// A commercial billing account. It belongs to the merchant users who are its members, never to a shop,

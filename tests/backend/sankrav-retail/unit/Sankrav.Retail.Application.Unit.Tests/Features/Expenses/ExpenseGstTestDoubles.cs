@@ -1,8 +1,8 @@
-using Intelibill.Application.Features.Expenses;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.Expenses;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Expenses;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Expenses;
 
 internal static class ExpenseGstTestDoubles
 {

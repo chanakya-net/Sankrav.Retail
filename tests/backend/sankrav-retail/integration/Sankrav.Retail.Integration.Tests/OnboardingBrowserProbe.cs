@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>Read-only inspection of the isolated onboarding fixture's captured mail and posting facts.</summary>
 public static class OnboardingBrowserProbe

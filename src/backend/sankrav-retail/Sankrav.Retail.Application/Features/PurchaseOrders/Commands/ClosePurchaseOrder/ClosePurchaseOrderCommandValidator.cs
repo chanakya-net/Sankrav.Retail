@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Application.Features.PurchaseOrders.Commands.ClosePurchaseOrder;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Commands.ClosePurchaseOrder;
 
 internal sealed class ClosePurchaseOrderCommandValidator : AbstractValidator<ClosePurchaseOrderCommand>
 {

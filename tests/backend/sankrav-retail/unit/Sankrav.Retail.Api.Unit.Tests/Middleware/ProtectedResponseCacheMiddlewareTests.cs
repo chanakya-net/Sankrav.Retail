@@ -1,12 +1,12 @@
-using Intelibill.Shared.Web.Logging;
-using Intelibill.Api.Middleware;
-using Intelibill.Shared.Web.Middleware;
-using Intelibill.Shared.Web.PublicErrors;
-using Intelibill.Api.Unit.Tests.Logging;
+using Sankrav.Retail.Shared.Web.Logging;
+using Sankrav.Retail.Api.Middleware;
+using Sankrav.Retail.Shared.Web.Middleware;
+using Sankrav.Retail.Shared.Web.PublicErrors;
+using Sankrav.Retail.Api.Unit.Tests.Logging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 
-namespace Intelibill.Api.Unit.Tests.Middleware;
+namespace Sankrav.Retail.Api.Unit.Tests.Middleware;
 
 public class ProtectedResponseCacheMiddlewareTests
 {

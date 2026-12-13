@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Operations;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Services;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Services;
 
 internal static class Gstr2bEvidence
 {

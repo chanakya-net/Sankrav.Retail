@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IbButtonDirective } from '@intelibill/ui';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { outcomes, type CaseStatus, type Match, type MatchCase, type Outcome, type Page, type Query } from './gstr2b.models';

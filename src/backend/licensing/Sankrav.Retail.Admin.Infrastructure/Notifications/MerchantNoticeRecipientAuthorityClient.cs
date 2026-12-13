@@ -4,12 +4,12 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Azure;
 using Azure.Identity;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Infrastructure.Entitlements;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Infrastructure.Entitlements;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Delivery;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 /// <summary>
 /// Signed request/reply boundary asking the merchant service for live verified recipient identities,

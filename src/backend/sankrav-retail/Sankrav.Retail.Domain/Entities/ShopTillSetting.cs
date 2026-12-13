@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>Till tracking is off until the shop owner opts in.</summary>
 public sealed class ShopTillSetting

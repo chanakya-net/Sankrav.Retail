@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 /// <summary>A half-open range of instants, <c>[StartInclusive, EndExclusive)</c>, in UTC.</summary>
 public readonly record struct UtcDateWindow(DateTimeOffset StartInclusive, DateTimeOffset EndExclusive)

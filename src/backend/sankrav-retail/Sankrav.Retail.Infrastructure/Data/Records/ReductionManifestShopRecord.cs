@@ -1,4 +1,4 @@
-namespace Intelibill.Infrastructure.Data.Records;
+namespace Sankrav.Retail.Infrastructure.Data.Records;
 
 internal sealed class ReductionManifestShopRecord
 {

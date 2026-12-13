@@ -1,9 +1,9 @@
-using Intelibill.Application.Features.PurchaseOrders.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Infrastructure.Services.PurchaseOrders;
+namespace Sankrav.Retail.Infrastructure.Services.PurchaseOrders;
 
 internal sealed class PurchaseOrderNumberGenerator(
     IPurchaseOrderSequenceRepository sequenceRepository,

@@ -1,13 +1,13 @@
 using ErrorOr;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Features.Sales.Services.CreditNotes;
-using Intelibill.Application.Features.Sales.Services.Returns;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Features.Sales.Services.CreditNotes;
+using Sankrav.Retail.Application.Features.Sales.Services.Returns;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Commands.RecordSaleReturn;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.RecordSaleReturn;
 
 /// <summary>
 /// Stages customer return credits, store credit vouchers, the return accounting snapshot, optional

@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Application.Features.Items.DTOs;
+using Sankrav.Retail.Application.Features.Items.DTOs;
 
-namespace Intelibill.Application.Common.Interfaces;
+namespace Sankrav.Retail.Application.Common.Interfaces;
 
 public interface IItemCatalogStreamingService
 {

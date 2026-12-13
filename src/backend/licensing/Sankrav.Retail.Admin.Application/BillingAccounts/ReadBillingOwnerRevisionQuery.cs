@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.BillingAccounts;
+namespace Sankrav.Retail.Admin.Application.BillingAccounts;
 
 /// <summary>The owner revision of the account the verified delegation names.</summary>
 public sealed record ReadBillingOwnerRevisionQuery(VerifiedBillingDelegation Proof)

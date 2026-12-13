@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Api.Extensions;
+namespace Sankrav.Retail.Api.Extensions;
 
 internal sealed class HttpDeviceMetadataProvider(IHttpContextAccessor httpContextAccessor)
     : IDeviceMetadataProvider

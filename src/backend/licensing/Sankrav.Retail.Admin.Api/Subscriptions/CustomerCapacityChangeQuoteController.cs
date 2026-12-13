@@ -1,13 +1,13 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.Billing;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Api.Billing;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Subscriptions;
+namespace Sankrav.Retail.Admin.Api.Subscriptions;
 
 /// <summary>
 /// Owner capacity-increase quotes (CapacityIncreaseQuote), delegated by the merchant API: the quote, its order and the

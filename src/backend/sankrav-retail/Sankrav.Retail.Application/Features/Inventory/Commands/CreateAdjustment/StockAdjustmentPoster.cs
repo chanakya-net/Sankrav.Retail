@@ -1,11 +1,11 @@
 using ErrorOr;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Inventory.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Inventory.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Inventory.Commands.CreateAdjustment;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.CreateAdjustment;
 
 /// <summary>Applies a manual adjustment to its batch and inventory, numbers it, and stages it with its stock movement.</summary>
 public sealed class StockAdjustmentPoster(
@@ -20,7 +20,7 @@ public sealed class StockAdjustmentPoster(
         CreateAdjustmentCommand command,
         Shop shop,
         InventoryBatch batch,
-        Intelibill.Domain.Entities.Inventory inventory,
+        Sankrav.Retail.Domain.Entities.Inventory inventory,
         DateTimeOffset performedAt)
     {
         var batchQuantityBefore = batch.Quantity;
@@ -64,7 +64,7 @@ public sealed class StockAdjustmentPoster(
 
     internal async Task StageAdjustmentAsync(
         InventoryBatch batch,
-        Intelibill.Domain.Entities.Inventory inventory,
+        Sankrav.Retail.Domain.Entities.Inventory inventory,
         StockTransaction stockTransaction,
         InventoryAdjustment adjustment,
         CancellationToken cancellationToken)
@@ -101,7 +101,7 @@ public sealed class StockAdjustmentPoster(
     private static ErrorOr<InventoryAdjustment> BuildAdjustment(
         CreateAdjustmentCommand command,
         InventoryBatch batch,
-        Intelibill.Domain.Entities.Inventory inventory,
+        Sankrav.Retail.Domain.Entities.Inventory inventory,
         string adjustmentNumber,
         (decimal BatchQuantityBefore, decimal InventoryQuantityBefore) quantitiesBefore,
         DateTimeOffset performedAt)
@@ -138,7 +138,7 @@ public sealed class StockAdjustmentPoster(
     }
 
     private static ErrorOr<Success> ApplyInventoryAdjustment(
-        Intelibill.Domain.Entities.Inventory inventory,
+        Sankrav.Retail.Domain.Entities.Inventory inventory,
         CreateAdjustmentCommand command)
     {
         return command.Direction == InventoryAdjustmentDirection.Increase

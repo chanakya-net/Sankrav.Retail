@@ -18,7 +18,7 @@ import {
   IbTagComponent,
   type IbKpiItem,
   type IbTagTone,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideFileSpreadsheet, LucideRefreshCw, LucideUndo2 } from '@lucide/angular';
 

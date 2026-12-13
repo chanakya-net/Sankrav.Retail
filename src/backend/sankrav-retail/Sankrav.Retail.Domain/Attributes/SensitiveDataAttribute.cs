@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Attributes;
+namespace Sankrav.Retail.Domain.Attributes;
 
 /// <summary>
 /// Marks a property as containing sensitive/PII data.

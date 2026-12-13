@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Features.GstReturns.Gstr2b.Matching;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Matching;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Services;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Services;
 
 public sealed class Gstr2bCaseSync(IGstr2bRepository repository)
 {

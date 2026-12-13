@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Commands.SyncOfflineSales;
 
 public class OfflineIssueTimingPolicyTests
 {

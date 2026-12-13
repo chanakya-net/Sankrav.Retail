@@ -1,9 +1,9 @@
 using FluentValidation;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Gst;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Gst;
 
-namespace Intelibill.Application.Features.Suppliers.Commands.AddSupplier;
+namespace Sankrav.Retail.Application.Features.Suppliers.Commands.AddSupplier;
 
 internal sealed class AddSupplierCommandValidator : AbstractValidator<AddSupplierCommand>
 {

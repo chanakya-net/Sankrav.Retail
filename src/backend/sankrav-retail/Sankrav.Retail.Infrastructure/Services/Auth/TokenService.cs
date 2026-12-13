@@ -2,16 +2,16 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Intelibill.Infrastructure.Services.Auth;
+namespace Sankrav.Retail.Infrastructure.Services.Auth;
 
 internal sealed class TokenService(
     IOptions<JwtOptions> options,

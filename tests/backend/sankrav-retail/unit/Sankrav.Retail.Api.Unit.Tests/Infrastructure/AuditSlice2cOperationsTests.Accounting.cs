@@ -1,19 +1,19 @@
 using System.Text.Json;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Events;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Data.Interceptors;
-using Intelibill.Infrastructure.Services.Audit;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Events;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data.Interceptors;
+using Sankrav.Retail.Infrastructure.Services.Audit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Wolverine;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class AuditSlice2cOperationsTests
@@ -346,10 +346,11 @@ public sealed partial class AuditSlice2cOperationsTests
         return new CaptureHarness(context, bus);
     }
 
-    private static async Task<List<Intelibill.Infrastructure.Data.Audit.AuditOutboxEntry>> ReadOutboxAsync(ApplicationDbContext context) =>
+    private static async Task<List<Sankrav.Retail.Infrastructure.Data.Audit.AuditOutboxEntry>> ReadOutboxAsync(
+        ApplicationDbContext context) =>
         await context.AuditOutboxEntries.AsNoTracking().OrderBy(e => e.Id).ToListAsync();
 
-    private static string? ReadAction(Intelibill.Infrastructure.Data.Audit.AuditOutboxEntry entry)
+    private static string? ReadAction(Sankrav.Retail.Infrastructure.Data.Audit.AuditOutboxEntry entry)
     {
         using var doc = JsonDocument.Parse(entry.Payload);
         return doc.RootElement.GetProperty("action").GetString();

@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
-namespace Intelibill.Application.Features.OfflineReconciliation.DTOs;
+namespace Sankrav.Retail.Application.Features.OfflineReconciliation.DTOs;
 
 /// <summary>The outcome of one recovery submission: one result per bundle invoice, in bundle order.</summary>
 public sealed record RecoverySubmissionResultDto(

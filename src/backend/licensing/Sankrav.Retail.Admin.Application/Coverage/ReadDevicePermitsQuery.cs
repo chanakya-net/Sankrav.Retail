@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>A provider's read of an account's device permits, optionally for one shop, from the <paramref name="After"/> cursor.</summary>
 public sealed record ReadDevicePermitsQuery(AdminSessionCaller Caller, Guid Account, Guid? Shop, string? After)

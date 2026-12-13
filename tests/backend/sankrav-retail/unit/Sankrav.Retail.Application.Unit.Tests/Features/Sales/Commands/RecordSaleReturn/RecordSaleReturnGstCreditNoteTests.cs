@@ -1,24 +1,24 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Features.CreditNotes.Services;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Features.Inventory.Services;
-using Intelibill.Application.Features.Sales.Commands.RecordSaleReturn;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Application.Features.Sales.Services.Returns;
-using Intelibill.Application.Unit.Tests.Common;
-using Intelibill.Application.Unit.Tests.Common.Time;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Services.Time;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Features.CreditNotes.Services;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Features.Inventory.Services;
+using Sankrav.Retail.Application.Features.Sales.Commands.RecordSaleReturn;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Sales.Services.Returns;
+using Sankrav.Retail.Application.Unit.Tests.Common;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Services.Time;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Commands.RecordSaleReturn;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Commands.RecordSaleReturn;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed class RecordSaleReturnGstCreditNoteTests
@@ -233,7 +233,7 @@ public sealed class RecordSaleReturnGstCreditNoteTests
         var itemId = Guid.NewGuid();
         var batch = InventoryBatch.Create(
             shop.Id, itemId, "B-1", 10m, 60m, 120m, 100m, 18m, false, null, null, null, user.Id).Value;
-        var inventory = Intelibill.Domain.Entities.Inventory.Create(shop.Id, itemId, 10m, 0m, 100m, user.Id).Value;
+        var inventory = Sankrav.Retail.Domain.Entities.Inventory.Create(shop.Id, itemId, 10m, 0m, 100m, user.Id).Value;
         var saleItem = SaleItem.CreateGoods(
             shop.Id, itemId, batch.Id, "Steel Bottle", "BOTTLE", 1m, 60m, 100m, 120m, 18m, false, false, hsnCode: "7323");
         var sale = TestSales.Create(

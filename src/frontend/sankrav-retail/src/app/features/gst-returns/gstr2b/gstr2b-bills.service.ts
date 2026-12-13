@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { SupplierBillPage } from '@intelibill/api';
+import type { SupplierBillPage } from '@sankrav.retail/api';
 import { switchMap } from 'rxjs';
 
 import { API_BASE_URL, SUPPLIER_ENDPOINTS } from '../../../core/auth/auth.constants';

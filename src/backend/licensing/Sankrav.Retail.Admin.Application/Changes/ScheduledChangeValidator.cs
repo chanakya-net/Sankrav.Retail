@@ -1,11 +1,11 @@
 using System.Globalization;
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Changes;
+namespace Sankrav.Retail.Admin.Application.Changes;
 
 public sealed record ReductionTargetTerms(
     PublishedPlanTermsV1 Offer, string Period, int TargetCapacity, string TargetMode, long AmountPaise,

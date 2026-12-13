@@ -1,10 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Intelibill.Domain.Enums;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Golden success answers for the licence notice routes, as licensing answers them: the merchant's delegated shop and

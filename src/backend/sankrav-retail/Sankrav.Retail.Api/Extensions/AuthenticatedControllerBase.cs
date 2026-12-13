@@ -1,11 +1,11 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Extensions;
+namespace Sankrav.Retail.Api.Extensions;
 
 public abstract class AuthenticatedControllerBase : ControllerBase
 {

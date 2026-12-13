@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 public sealed record ExpenseGstInput(
     Guid? SupplierId,

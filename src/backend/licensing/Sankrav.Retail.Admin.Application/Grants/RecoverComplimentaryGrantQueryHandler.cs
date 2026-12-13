@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Status;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Status;
 
-namespace Intelibill.Licensing.Application.Grants;
+namespace Sankrav.Retail.Admin.Application.Grants;
 
 /// <summary>The caller's own complimentary grant recorded under an operation key, for a Licensing Manager with recent MFA.</summary>
 public sealed class RecoverComplimentaryGrantQueryHandler(IComplimentaryGrantStore store, SubscriptionStatusClocks clocks)

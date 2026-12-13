@@ -3,13 +3,13 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Infrastructure.Licensing;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Infrastructure.Licensing;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class RegisteredShopDirectoryTests(LicensingPostgreSqlFixture database, ITestOutputHelper output)
     : IClassFixture<LicensingPostgreSqlFixture>
@@ -113,7 +113,7 @@ public sealed class RegisteredShopDirectoryTests(LicensingPostgreSqlFixture data
         await using var f = await EntitlementDeliveryFixture.StartAsync(database, liveDelivery: true,
             merchantExtras: new Dictionary<string, string?> { ["MerchantDeliveryPolling:Interval"] = "00:00:03" },
             merchantServices: services => services.AddKeyedSingleton(
-                Intelibill.Shared.Web.Delivery.LeasedHttpDeliveryPump.LeaseClockKey, TimeProvider.System));
+                Sankrav.Retail.Shared.Web.Delivery.LeasedHttpDeliveryPump.LeaseClockKey, TimeProvider.System));
         var person = await AccessStatusFixture.SignInAsync(f.Hosts);
         using var merchant = person.Client;
         var catalogue = f.Trial.Catalogue;

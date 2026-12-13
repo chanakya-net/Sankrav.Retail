@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 /// <summary>
 /// The account state a session may be started or continued under, read while the account row is

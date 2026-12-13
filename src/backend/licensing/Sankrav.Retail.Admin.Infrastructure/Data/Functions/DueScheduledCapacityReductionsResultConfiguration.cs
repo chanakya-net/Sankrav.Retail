@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Intelibill.Licensing.Infrastructure.Data.Functions;
+namespace Sankrav.Retail.Admin.Infrastructure.Data.Functions;
 
 internal sealed class DueScheduledCapacityReductionsResultConfiguration
     : IEntityTypeConfiguration<DueScheduledCapacityReductionsResult>

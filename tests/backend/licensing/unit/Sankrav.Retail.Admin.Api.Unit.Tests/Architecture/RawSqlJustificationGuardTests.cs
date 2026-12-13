@@ -1,10 +1,10 @@
-using Intelibill.Testing.Persistence;
+using Sankrav.Retail.Testing.Persistence;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Architecture;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Architecture;
 
 public sealed class RawSqlJustificationGuardTests
 {
     [Fact]
     public void EverySqlSite_IsJustifiedAndMatchesExactRatchet() => RawSqlGovernance.Verify(
-        "licensing", "tests/backend/licensing/unit/Intelibill.Licensing.Api.Unit.Tests/Architecture/raw-sql-sites.txt");
+        "licensing", "tests/backend/licensing/unit/Sankrav.Retail.Admin.Api.Unit.Tests/Architecture/raw-sql-sites.txt");
 }

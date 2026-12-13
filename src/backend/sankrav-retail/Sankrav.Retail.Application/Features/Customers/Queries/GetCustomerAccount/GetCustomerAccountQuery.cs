@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Customers.Queries.GetCustomerAccount;
+namespace Sankrav.Retail.Application.Features.Customers.Queries.GetCustomerAccount;
 
 /// <param name="From">First business date of the statement window; entries before it make up the opening balance.</param>
 /// <param name="To">Last business date of the statement window; entries after it are left out.</param>

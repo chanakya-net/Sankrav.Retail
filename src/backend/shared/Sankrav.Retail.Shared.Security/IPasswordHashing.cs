@@ -1,4 +1,4 @@
-namespace Intelibill.Shared.Security;
+namespace Sankrav.Retail.Shared.Security;
 
 public interface IPasswordHashing
 {

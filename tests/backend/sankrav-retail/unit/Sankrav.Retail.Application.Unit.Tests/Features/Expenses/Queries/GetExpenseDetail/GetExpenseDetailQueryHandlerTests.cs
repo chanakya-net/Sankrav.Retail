@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Expenses.Queries.GetExpenseDetail;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Expenses.Queries.GetExpenseDetail;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Expenses.Queries.GetExpenseDetail;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Expenses.Queries.GetExpenseDetail;
 
 public class GetExpenseDetailQueryHandlerTests
 {

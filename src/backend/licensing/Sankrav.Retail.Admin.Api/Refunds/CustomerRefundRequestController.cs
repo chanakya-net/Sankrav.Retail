@@ -1,13 +1,13 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.Billing;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Refunds;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Api.Billing;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Refunds;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Refunds;
+namespace Sankrav.Retail.Admin.Api.Refunds;
 
 /// <summary>Signed merchant delegation routes for billing-member refund requests (RefundRequest).</summary>
 [Route(MerchantBillingDelegationV1.AccountsPath + "/{account:guid}/refund-requests")]

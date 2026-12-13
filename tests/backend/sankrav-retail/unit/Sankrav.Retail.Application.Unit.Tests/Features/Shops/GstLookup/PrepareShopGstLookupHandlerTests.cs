@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Shops.GstLookup;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Shops.GstLookup;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Shops.GstLookup;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Shops.GstLookup;
 
 public class PrepareShopGstLookupHandlerTests
 {
@@ -22,7 +22,7 @@ public class PrepareShopGstLookupHandlerTests
     {
         var access = customFence is null
             ? _setup.Access
-            : new Intelibill.Application.Features.Shops.Setup.ShopSetupAccess(
+            : new Sankrav.Retail.Application.Features.Shops.Setup.ShopSetupAccess(
                 _setup.UnitOfWork,
                 _setup.Shops,
                 _setup.Authority,

@@ -1,15 +1,15 @@
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.SupplierBills;
-using Intelibill.Application.Features.SupplierBills.Commands;
-using Intelibill.Application.Features.SupplierBills.Queries;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.SupplierBills;
+using Sankrav.Retail.Application.Features.SupplierBills.Commands;
+using Sankrav.Retail.Application.Features.SupplierBills.Queries;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/supplier-bills")]

@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
 
-namespace Intelibill.Application.Features.Exports.ProfitLoss.DTOs;
+namespace Sankrav.Retail.Application.Features.Exports.ProfitLoss.DTOs;
 
 public sealed record ProfitLossExportRowDto(
     string ReferenceNumber,

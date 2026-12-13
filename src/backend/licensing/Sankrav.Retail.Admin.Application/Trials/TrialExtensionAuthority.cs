@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Trials;
+namespace Sankrav.Retail.Admin.Application.Trials;
 
 /// <summary>
 /// Live authority for trial extensions, re-read under lock: an active, MFA-enrolled administrator holding the persisted

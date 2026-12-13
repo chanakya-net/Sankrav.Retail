@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class GstReturnCarryForwardTests(PostgreSqlTestFixture fixture) : GstReturnTestBase(fixture)

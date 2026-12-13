@@ -1,9 +1,9 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.AdminIdentities;
+namespace Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
 
 internal sealed class PostgresAdminSignInBudget(LicensingDbContext context) : IAdminSignInBudget
 {
@@ -18,7 +18,7 @@ internal sealed class PostgresAdminSignInBudget(LicensingDbContext context) : IA
         var reset = await TakeBucketAsync("global", 60, now, now.AddMinutes(5), cancellationToken);
         if (reset is null)
         {
-            await context.Set<Intelibill.Licensing.Infrastructure.AdminIdentities.AdminSignInBucket>()
+            await context.Set<Sankrav.Retail.Admin.Infrastructure.AdminIdentities.AdminSignInBucket>()
                 .Where(row => row.WindowEndsAt <= now
                     && row.Subject != "global")
                 .ExecuteDeleteAsync(cancellationToken);

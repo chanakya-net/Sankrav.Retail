@@ -1,20 +1,20 @@
 using ErrorOr;
-using Intelibill.Application.Common.Gst;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.GstReturns.Periods.Commands.PrepareGstReturn;
-using Intelibill.Application.Features.GstReturns.Periods.DTOs;
-using Intelibill.Application.Features.GstReturns.Periods.Services;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.Commands.PrepareGstReturn;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.DTOs;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.Services;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.GstReturns;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.GstReturns;
 
 public sealed class PrepareGstReturnCommandHandlerTests
 {

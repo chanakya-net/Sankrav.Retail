@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Changes;
+namespace Sankrav.Retail.Admin.Application.Changes;
 
 public interface ICapacityIncreaseStore
 {

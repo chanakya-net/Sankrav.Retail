@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 
-namespace Intelibill.Licensing.Application.Restrictions;
+namespace Sankrav.Retail.Admin.Application.Restrictions;
 
 /// <summary>What suspending an account or a shop would affect, read for the preview and again under the account lock.</summary>
 internal static class SuspensionImpacts

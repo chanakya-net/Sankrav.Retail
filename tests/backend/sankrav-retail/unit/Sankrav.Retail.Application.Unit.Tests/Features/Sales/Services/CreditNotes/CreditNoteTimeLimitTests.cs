@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Sales.Services.CreditNotes;
+using Sankrav.Retail.Application.Features.Sales.Services.CreditNotes;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Services.CreditNotes;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Services.CreditNotes;
 
 public sealed class CreditNoteTimeLimitTests
 {

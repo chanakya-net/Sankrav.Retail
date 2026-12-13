@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace Intelibill.Domain.Common;
+namespace Sankrav.Retail.Domain.Common;
 
 /// <summary>The IANA zones a shop can keep its business dates in.</summary>
 public static class BusinessTimeZones

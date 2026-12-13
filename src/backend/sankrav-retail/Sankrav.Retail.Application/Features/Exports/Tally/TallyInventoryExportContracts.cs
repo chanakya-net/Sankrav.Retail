@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Exports.Tally;
+namespace Sankrav.Retail.Application.Features.Exports.Tally;
 
 public interface ITallyInventoryExport
 {

@@ -1,11 +1,11 @@
 using System.Collections.Concurrent;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Entitlements;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Entitlements;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
 using Microsoft.AspNetCore.SignalR;
 
-namespace Intelibill.Licensing.Api.Realtime;
+namespace Sankrav.Retail.Admin.Api.Realtime;
 
 /// <summary>
 /// One connection per merchant replica, admitted by a signed service assertion on the connect request. It only

@@ -13,7 +13,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IbButtonDirective, IbDialogComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbDialogComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideBan } from '@lucide/angular';
 

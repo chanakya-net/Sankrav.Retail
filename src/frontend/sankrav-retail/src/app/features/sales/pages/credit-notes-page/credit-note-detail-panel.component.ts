@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { IbButtonDirective, IbTagComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideBan, LucideX } from '@lucide/angular';
 

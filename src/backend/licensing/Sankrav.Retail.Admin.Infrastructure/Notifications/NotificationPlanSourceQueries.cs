@@ -1,13 +1,13 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Status;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Status;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using NpgsqlTypes;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 /// <summary>
 /// Shared SQL queries for reading effective notice-planning terms, shop bindings, trial conversion
@@ -23,7 +23,7 @@ internal static class NotificationPlanSourceQueries
         CancellationToken ct) =>
         db.SelectScalar(
             () => ((
-        from persistedRow189 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.ActiveOperationalRestrictionsView>()
+        from persistedRow189 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.ActiveOperationalRestrictionsView>()
         .AsNoTracking()
         where (((persistedRow189.AccountId != null
             && persistedRow189.AccountId == accountId)

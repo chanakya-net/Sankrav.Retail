@@ -1,7 +1,7 @@
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Expiry;
+namespace Sankrav.Retail.Application.Features.Expiry;
 
 public sealed record ExpiryPolicySettings(
     ExpiryMode Mode,

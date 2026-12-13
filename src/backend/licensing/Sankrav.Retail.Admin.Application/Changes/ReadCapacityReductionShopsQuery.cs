@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Changes;
+namespace Sankrav.Retail.Admin.Application.Changes;
 
 /// <summary>One page of the shops scheduled reduction <paramref name="Schedule"/> froze, after <paramref name="After"/>.</summary>
 public sealed record ReadCapacityReductionShopsQuery(VerifiedBillingDelegation Proof, Guid Account, Guid Term, Guid Schedule,

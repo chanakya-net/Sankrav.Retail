@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { IbButtonDirective, IbPageHeaderComponent, IbRecordPickerComponent, type IbRecordChoice } from '@intelibill/ui';
+import { IbButtonDirective, IbPageHeaderComponent, IbRecordPickerComponent, type IbRecordChoice } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { EMPTY, map, tap } from 'rxjs';
 

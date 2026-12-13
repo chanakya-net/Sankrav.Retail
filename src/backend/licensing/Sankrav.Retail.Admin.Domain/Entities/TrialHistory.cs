@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Domain.Entities;
+namespace Sankrav.Retail.Admin.Domain.Entities;
 
 /// <summary>The one standard trial for a stable merchant shop, retained after expiry.</summary>
 public sealed record TrialHistory(Guid ShopId, Guid AccountId, Guid TermId, Guid EventId, Guid OperationKey,

@@ -6,7 +6,7 @@ import {
   IbDataTableComponent,
   IbErrorBannerComponent,
   IbSegmentedControlComponent,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { catchError, of, switchMap } from 'rxjs';
 

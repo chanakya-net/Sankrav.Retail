@@ -1,20 +1,20 @@
-using Intelibill.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
 using ErrorOr;
 using System.Text.Json;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Features.Licensing;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Policies;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Features.Licensing;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 public sealed partial class EntitlementProjectionStore
 {

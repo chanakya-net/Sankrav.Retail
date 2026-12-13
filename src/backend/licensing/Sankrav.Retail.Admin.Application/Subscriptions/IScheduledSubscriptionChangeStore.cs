@@ -1,8 +1,8 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Subscriptions;
+namespace Sankrav.Retail.Admin.Application.Subscriptions;
 
 public sealed record CancellationShop(
     Guid ShopId,

@@ -52,7 +52,7 @@ async function enrollByApi(page: Page) {
   return { seed: setupSecret as string, step, codes: (await verified.json()).recoveryCodes as string[] };
 }
 
-/** Completes authenticator setup through the Provider Console page the recovery led to. */
+/** Completes authenticator setup through Sankrav Retail Admin page the recovery led to. */
 export async function enrollInBrowser(page: Page, account: Enrolled): Promise<Enrolled> {
   await expect(page).toHaveURL(origin + '/auth/mfa-enrollment');
   const seed = requiredValue((await page.getByTestId('setup-key').textContent())).trim();

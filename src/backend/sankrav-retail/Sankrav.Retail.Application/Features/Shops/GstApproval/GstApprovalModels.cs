@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Shops.GstApproval;
+namespace Sankrav.Retail.Application.Features.Shops.GstApproval;
 
 public sealed record ApproveLotGstOverride(
     Guid BatchId,

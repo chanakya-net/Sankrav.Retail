@@ -5,20 +5,20 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Services.Expiry;
-using Intelibill.Infrastructure.Services.Time;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Services.Expiry;
+using Sankrav.Retail.Infrastructure.Services.Time;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed partial class ExpiryOnlineSalesTests : IAsyncLifetime, IDisposable

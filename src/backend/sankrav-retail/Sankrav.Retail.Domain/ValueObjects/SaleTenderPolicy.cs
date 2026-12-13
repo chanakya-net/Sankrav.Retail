@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 /// <summary>Conserves the legacy external paid amount without treating due or credit as drawer cash.</summary>
 public static class SaleTenderPolicy

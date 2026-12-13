@@ -3,15 +3,15 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Auth.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 internal static partial class IdentityTestPhone
 {

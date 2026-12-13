@@ -1,12 +1,12 @@
-using Intelibill.Api.HealthChecks;
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Api.HealthChecks;
+using Sankrav.Retail.Application.Common.Interfaces;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Npgsql;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.HealthChecks;
+namespace Sankrav.Retail.Api.Unit.Tests.HealthChecks;
 
 public class IdentityMailReadinessCheckTests
 {
@@ -45,7 +45,7 @@ public class IdentityMailReadinessCheckTests
     private sealed class StubEnvironment(string name) : IHostEnvironment
     {
         public string EnvironmentName { get; set; } = name;
-        public string ApplicationName { get; set; } = "Intelibill.Api";
+        public string ApplicationName { get; set; } = "Sankrav.Retail.Api";
         public string ContentRootPath { get; set; } = AppContext.BaseDirectory;
         public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
     }

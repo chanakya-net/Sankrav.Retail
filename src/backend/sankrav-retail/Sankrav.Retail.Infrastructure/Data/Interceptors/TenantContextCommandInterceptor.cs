@@ -1,8 +1,8 @@
 using System.Data.Common;
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Interfaces;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace Intelibill.Infrastructure.Data.Interceptors;
+namespace Sankrav.Retail.Infrastructure.Data.Interceptors;
 
 /// <summary>
 /// Sends the tenant context in the same round trip as every statement that runs outside a transaction. PostgreSQL

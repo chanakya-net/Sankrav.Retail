@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Services.Commands.AddService;
+namespace Sankrav.Retail.Application.Features.Services.Commands.AddService;
 
 public sealed record AddServiceCommand(
     SessionClaims Session,

@@ -1,9 +1,9 @@
 using System.Reflection;
-using Intelibill.Domain.Attributes;
+using Sankrav.Retail.Domain.Attributes;
 using Serilog.Core;
 using Serilog.Events;
 
-namespace Intelibill.Api.Logging;
+namespace Sankrav.Retail.Api.Logging;
 
 /// <summary>
 /// Replaces any property decorated with <see cref="SensitiveDataAttribute"/> with "***MASKED***"

@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 internal enum TestRsaKeyPurpose
 {

@@ -1,4 +1,4 @@
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 internal sealed partial class MerchantReductionReservationStore
 {

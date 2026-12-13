@@ -1,18 +1,18 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Common.Time;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Common.Time;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Sales.Commands.RecordSale;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Application.Features.Sales.Services.Pricing;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Sales.Services.Pricing;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Sales.Queries.PreviewSale;
+namespace Sankrav.Retail.Application.Features.Sales.Queries.PreviewSale;
 
 public sealed class PreviewSaleQueryHandler(
     IUserRepository userRepository,

@@ -1,10 +1,10 @@
 using System.Security.Cryptography;
 using Azure.Security.KeyVault.Keys;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Intelibill.Infrastructure.Services.Auth;
+namespace Sankrav.Retail.Infrastructure.Services.Auth;
 
 /// <summary>Reuses immutable public keys while periodically checking which versions Key Vault still enables.</summary>
 public sealed class KeyVaultJwtValidationKeyProvider

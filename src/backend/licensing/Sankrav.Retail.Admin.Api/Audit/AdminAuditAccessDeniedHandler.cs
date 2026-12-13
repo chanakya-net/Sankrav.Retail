@@ -1,10 +1,10 @@
-using Intelibill.Licensing.Api.AdminIdentities;
-using Intelibill.Licensing.Application.Audit;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Audit;
+using Sankrav.Retail.Admin.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
 
-namespace Intelibill.Licensing.Api.Audit;
+namespace Sankrav.Retail.Admin.Api.Audit;
 
 internal sealed class AdminAuditAccessDeniedHandler : IAuthorizationMiddlewareResultHandler
 {

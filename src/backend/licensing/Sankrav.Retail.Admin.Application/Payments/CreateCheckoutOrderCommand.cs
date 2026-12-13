@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>A checkout quote for the named shops of <paramref name="Account"/>, or the replay of an earlier one.</summary>
 public sealed record CreateCheckoutOrderCommand(VerifiedBillingDelegation Proof, Guid Account, CreateCheckoutQuoteV1 Request)

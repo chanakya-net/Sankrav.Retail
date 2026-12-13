@@ -1,8 +1,8 @@
 import { HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { ExportJobDto } from '@intelibill/api';
-import { IbToastService } from '@intelibill/ui';
+import type { ExportJobDto } from '@sankrav.retail/api';
+import { IbToastService } from '@sankrav.retail/ui';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject, firstValueFrom, of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';

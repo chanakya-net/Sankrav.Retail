@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.AdminIdentities;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Reporting;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Reporting;
 
-namespace Intelibill.Licensing.Api.Realtime;
+namespace Sankrav.Retail.Admin.Api.Realtime;
 
 internal sealed class FinanceUpdatesHub(AdminSignInHttp http, IServiceScopeFactory scopes) : AdminLiveHub(http, scopes)
 {

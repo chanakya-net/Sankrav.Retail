@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Intelibill.Domain.Common;
+namespace Sankrav.Retail.Domain.Common;
 
 public static partial class Uin
 {

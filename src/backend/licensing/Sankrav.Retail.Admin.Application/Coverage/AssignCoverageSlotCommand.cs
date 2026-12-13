@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>A request that an unused paid slot of <paramref name="Term"/> cover a shop, awaiting its owner's consent.</summary>
 public sealed record AssignCoverageSlotCommand(VerifiedBillingDelegation Proof, Guid Account, Guid Term,

@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Api.Mvc;
+namespace Sankrav.Retail.Admin.Api.Mvc;
 
 /// <summary>
 /// Marks a controller action that exists only in the Development and Testing environments, as a Minimal API route mapped

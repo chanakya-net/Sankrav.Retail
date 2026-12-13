@@ -1,7 +1,7 @@
-using Intelibill.Domain.Common;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Domain.Unit.Tests.ValueObjects;
+namespace Sankrav.Retail.Domain.Unit.Tests.ValueObjects;
 
 public class FiscalYearTests
 {

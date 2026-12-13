@@ -1,9 +1,9 @@
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Domain.Enums;
-using Intelibill.Application.Features.Sales.Services.Pricing;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Application.Features.Sales.Services.Pricing;
 
-namespace Intelibill.Application.Features.Sales.DTOs;
+namespace Sankrav.Retail.Application.Features.Sales.DTOs;
 
 public sealed record SalePreviewDto(
     decimal TotalAmount,

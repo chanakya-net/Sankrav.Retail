@@ -1,24 +1,24 @@
-using Intelibill.Application.Features.SupplierLedger.Commands.MakeSupplierPayment;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Auth.Services;
-using Intelibill.Application.Features.CreditNotes.Services;
-using Intelibill.Application.Features.Discounts.Services;
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Application.Features.Sales.Queries.GetProfitLossReport;
-using Intelibill.Application.Features.Inventory.Services;
-using Intelibill.Application.Features.Items.Services;
-using Intelibill.Application.Features.OfflineReconciliation;
-using Intelibill.Application.Features.OfflineSalesSnapshot.Services;
-using Intelibill.Application.Features.Payments.Services;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Application.Features.Sales.Commands.RecordSale;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Application.Features.Sales.Services.Pricing;
-using Intelibill.Application.Features.Sales.Services.Returns;
+using Sankrav.Retail.Application.Features.SupplierLedger.Commands.MakeSupplierPayment;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Auth.Services;
+using Sankrav.Retail.Application.Features.CreditNotes.Services;
+using Sankrav.Retail.Application.Features.Discounts.Services;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport;
+using Sankrav.Retail.Application.Features.Inventory.Services;
+using Sankrav.Retail.Application.Features.Items.Services;
+using Sankrav.Retail.Application.Features.OfflineReconciliation;
+using Sankrav.Retail.Application.Features.OfflineSalesSnapshot.Services;
+using Sankrav.Retail.Application.Features.Payments.Services;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Sales.Services.Pricing;
+using Sankrav.Retail.Application.Features.Sales.Services.Returns;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-namespace Intelibill.Application;
+namespace Sankrav.Retail.Application;
 
 public static class DependencyInjection
 {
@@ -71,9 +71,9 @@ public static class DependencyInjection
     {
         services.AddScoped<IAuthSessionService, AuthSessionService>();
         services.AddScoped<SaleReturnStockPoster>();
-        services.AddScoped<Intelibill.Application.Features.Sales.Commands.RecordSaleReturn.SaleReturnPreparation>();
-        services.AddScoped<Intelibill.Application.Features.Sales.Commands.RecordSaleReturn.SaleReturnCreditIssuer>();
-        services.AddScoped<Intelibill.Application.Features.Sales.Commands.RecordSaleReturn.SaleReturnCreditStaging>();
+        services.AddScoped<Sankrav.Retail.Application.Features.Sales.Commands.RecordSaleReturn.SaleReturnPreparation>();
+        services.AddScoped<Sankrav.Retail.Application.Features.Sales.Commands.RecordSaleReturn.SaleReturnCreditIssuer>();
+        services.AddScoped<Sankrav.Retail.Application.Features.Sales.Commands.RecordSaleReturn.SaleReturnCreditStaging>();
         services.AddScoped<Features.Tills.ITillPostingService, Features.Tills.Services.TillPostingService>();
         services.AddScoped<Features.Tills.Services.TillDtoBuilder>();
         services.AddScoped<Features.Shops.TillSettings.ShopTillSettingsService>();
@@ -143,17 +143,17 @@ public static class DependencyInjection
     {
         services.AddScoped<Features.SupplierBills.Services.SupplierBillDraftLoader>();
         services.AddScoped<Features.SupplierBills.Services.SupplierBillPoster>();
-        services.AddScoped<Intelibill.Application.Features.SupplierReturns.Services.SupplierReturnService>();
-        services.AddScoped<Intelibill.Application.Features.SupplierReturns.Services.SupplierReturnHistoryReader>();
-        services.AddScoped<Intelibill.Application.Features.SupplierReturns.Services.SupplierReturnAccess>();
-        services.AddScoped<Intelibill.Application.Features.SupplierReturns.Services.PurchaseReceiptReversalPolicy>();
-        services.AddScoped<Intelibill.Application.Features.SupplierReturns.Services.PurchaseReceiptReversalService>();
-        services.AddScoped<Intelibill.Application.Features.SupplierReturns.Services.SupplierReturnCreditPoster>();
+        services.AddScoped<Sankrav.Retail.Application.Features.SupplierReturns.Services.SupplierReturnService>();
+        services.AddScoped<Sankrav.Retail.Application.Features.SupplierReturns.Services.SupplierReturnHistoryReader>();
+        services.AddScoped<Sankrav.Retail.Application.Features.SupplierReturns.Services.SupplierReturnAccess>();
+        services.AddScoped<Sankrav.Retail.Application.Features.SupplierReturns.Services.PurchaseReceiptReversalPolicy>();
+        services.AddScoped<Sankrav.Retail.Application.Features.SupplierReturns.Services.PurchaseReceiptReversalService>();
+        services.AddScoped<Sankrav.Retail.Application.Features.SupplierReturns.Services.SupplierReturnCreditPoster>();
         services.AddScoped<Features.SupplierReturns.Services.SupplierReturnDebitNotes>();
         services.AddScoped<Features.SupplierReturns.Services.SupplierReturnCreditNotes>();
-        services.AddScoped<Intelibill.Application.Features.SupplierReturns.Services.SupplierReturnShipper>();
-        services.AddScoped<Intelibill.Application.Features.SupplierReturns.Services.PurchaseReceiptDetailReader>();
-        services.AddScoped<Intelibill.Application.Features.SupplierReturns.Services.PurchaseReceiptLotReverser>();
+        services.AddScoped<Sankrav.Retail.Application.Features.SupplierReturns.Services.SupplierReturnShipper>();
+        services.AddScoped<Sankrav.Retail.Application.Features.SupplierReturns.Services.PurchaseReceiptDetailReader>();
+        services.AddScoped<Sankrav.Retail.Application.Features.SupplierReturns.Services.PurchaseReceiptLotReverser>();
 
         services.AddScoped<IItemResolver, ItemResolver>();
         services.AddScoped<ISupplierResolver, SupplierResolver>();

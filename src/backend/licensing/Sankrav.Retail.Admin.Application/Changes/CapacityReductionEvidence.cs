@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Changes;
+namespace Sankrav.Retail.Admin.Application.Changes;
 
 /// <summary>
 /// Decides whether a reduction preview or a scheduled reduction agrees with what it is written from, before any row is

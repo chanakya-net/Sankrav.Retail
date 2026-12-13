@@ -3,19 +3,19 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text.Json;
-using Intelibill.Domain.Entities;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Intelibill.Application.Common.Time;
+using Sankrav.Retail.Application.Common.Time;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class SaleCancellationTests
 {
@@ -377,7 +377,8 @@ public sealed partial class SaleCancellationTests
         await AssertUntouchedAsync(s);
     }
 
-    private async Task<(Seed Seed, TillTestContext App, Intelibill.Application.Features.Tills.TillSessionDto Session)> TillReturnSetupAsync(
+    private async Task<(Seed Seed, TillTestContext App,
+        Sankrav.Retail.Application.Features.Tills.TillSessionDto Session)> TillReturnSetupAsync(
         decimal paid = 200m)
     {
         var s = await SeedAsync(paid);

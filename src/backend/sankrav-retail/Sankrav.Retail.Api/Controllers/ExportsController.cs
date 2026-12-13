@@ -1,18 +1,18 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Api.Filters.Audit;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Exports.ProfitLoss;
-using Intelibill.Application.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
-using Intelibill.Application.Features.Exports.Sales;
-using Intelibill.Application.Features.Exports.Sales.Queries.ExportSales;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Api.Filters.Audit;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Exports.ProfitLoss;
+using Sankrav.Retail.Application.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
+using Sankrav.Retail.Application.Features.Exports.Sales;
+using Sankrav.Retail.Application.Features.Exports.Sales.Queries.ExportSales;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/exports")]

@@ -1,4 +1,4 @@
-using Intelibill.Infrastructure.Extensions;
+using Sankrav.Retail.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,12 +7,12 @@ using OpenTelemetry.Instrumentation.AspNetCore;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Extensions;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Extensions;
 
 public sealed class OpenTelemetryServiceCollectionExtensionsTests
 {
     [Fact]
-    public void AddInteliBillOpenTelemetry_RegistersTracerProvider()
+    public void AddSankravRetailOpenTelemetry_RegistersTracerProvider()
     {
         using var serviceProvider = BuildServiceProvider();
 
@@ -20,7 +20,7 @@ public sealed class OpenTelemetryServiceCollectionExtensionsTests
     }
 
     [Fact]
-    public void AddInteliBillOpenTelemetry_RegistersMeterProvider()
+    public void AddSankravRetailOpenTelemetry_RegistersMeterProvider()
     {
         using var serviceProvider = BuildServiceProvider();
 
@@ -51,7 +51,7 @@ public sealed class OpenTelemetryServiceCollectionExtensionsTests
             {
                 ["Observability:NewRelic:OtlpEndpoint"] = "http://localhost:4318",
                 ["Observability:NewRelic:ApiKey"] = "test-api-key",
-                ["Observability:NewRelic:ServiceName"] = "Intelibill.Api.Tests",
+                ["Observability:NewRelic:ServiceName"] = "Sankrav.Retail.Api.Tests",
                 ["Observability:NewRelic:ServiceVersion"] = "1.0.0",
                 ["Observability:NewRelic:Environment"] = "test",
             })
@@ -59,7 +59,7 @@ public sealed class OpenTelemetryServiceCollectionExtensionsTests
 
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddInteliBillOpenTelemetry(configuration);
+        services.AddSankravRetailOpenTelemetry(configuration);
         return services.BuildServiceProvider();
     }
 }

@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Users.Queries.GetInvitationOnboardingContext;
+namespace Sankrav.Retail.Application.Features.Users.Queries.GetInvitationOnboardingContext;
 
 public sealed record GetInvitationOnboardingContextQuery(Guid InvitationId, string Token);
 

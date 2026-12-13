@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Bootstrap;
+namespace Sankrav.Retail.Admin.Application.Bootstrap;
 
 public interface IBootstrapStore
 {

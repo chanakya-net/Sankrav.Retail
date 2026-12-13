@@ -1,10 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
-namespace Intelibill.Infrastructure.Data.Json;
+namespace Sankrav.Retail.Infrastructure.Data.Json;
 
 /// <summary>
 /// The stored form of issued documents and frozen seller profiles: camel-case JSON with enum names,

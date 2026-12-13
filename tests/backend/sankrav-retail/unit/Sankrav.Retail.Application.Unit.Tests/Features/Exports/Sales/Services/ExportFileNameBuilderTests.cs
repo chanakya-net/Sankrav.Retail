@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Infrastructure.Services.Exports;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Infrastructure.Services.Exports;
 
-namespace Intelibill.Application.Unit.Tests.Features.Exports.Sales.Services;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Exports.Sales.Services;
 
 public class ExportFileNameBuilderTests
 {

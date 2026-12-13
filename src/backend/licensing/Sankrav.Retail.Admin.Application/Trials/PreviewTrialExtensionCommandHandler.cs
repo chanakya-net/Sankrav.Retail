@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Status;
-using static Intelibill.Licensing.Application.Trials.TrialExtensionFacts;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Status;
+using static Sankrav.Retail.Admin.Application.Trials.TrialExtensionFacts;
 
-namespace Intelibill.Licensing.Application.Trials;
+namespace Sankrav.Retail.Admin.Application.Trials;
 
 /// <summary>
 /// Previews extending a shop's own unpaid trial, for a Licensing Manager (recent MFA is not needed to preview).

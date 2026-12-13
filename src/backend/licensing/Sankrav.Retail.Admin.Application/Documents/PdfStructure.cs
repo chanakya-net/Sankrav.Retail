@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Documents;
+namespace Sankrav.Retail.Admin.Application.Documents;
 
 // A structural envelope check only. The application never interprets or renders document objects.
 internal static class PdfStructure

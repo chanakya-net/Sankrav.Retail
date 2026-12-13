@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Parsing;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Parsing;
 
 public static class Gstr2bPortalAmendments
 {

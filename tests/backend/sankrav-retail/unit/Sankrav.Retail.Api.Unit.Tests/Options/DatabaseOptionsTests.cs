@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 using Npgsql;
 
-namespace Intelibill.Api.Unit.Tests.Options;
+namespace Sankrav.Retail.Api.Unit.Tests.Options;
 
 public class DatabaseOptionsTests
 {

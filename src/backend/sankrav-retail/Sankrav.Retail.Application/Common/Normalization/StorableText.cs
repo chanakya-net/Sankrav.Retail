@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Common.Normalization;
+namespace Sankrav.Retail.Application.Common.Normalization;
 
 /// <summary>
 /// Whether client text can be stored in PostgreSQL as given. <c>text</c> and <c>jsonb</c> cannot hold

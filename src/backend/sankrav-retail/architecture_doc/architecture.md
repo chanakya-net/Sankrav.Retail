@@ -1,6 +1,6 @@
 # Merchant Backend Architecture
 
-Scope: `src/backend/intelibill/`. Commands and local traps: [README](../README.md). Peers: [licensing](../../licensing/architecture_doc/architecture.md), [shared](../../shared/architecture_doc/architecture.md), [merchant web](../../../frontend/intelibill/architecture_doc/architecture.md).
+Scope: `src/backend/sankrav-retail/`. Commands and local traps: [README](../README.md). Peers: [licensing](../../licensing/architecture_doc/architecture.md), [shared](../../shared/architecture_doc/architecture.md), [merchant web](../../../frontend/sankrav-retail/architecture_doc/architecture.md).
 
 ## Boundaries and request gates
 
@@ -8,7 +8,7 @@ Scope: `src/backend/intelibill/`. Commands and local traps: [README](../README.m
 - **Pipeline traps**:
   - The PostgreSQL rate-limit filter runs immediately after authentication and *before* model validation so malformed bodies still spend budget; credential verification and message sends fail closed when the rate-limit store is unavailable.
   - Every endpoint and handler must declare a `LicenceAction` (`LicenceActionClassificationTests`), and no Wolverine HTTP or non-MVC business routes may be mapped (`MerchantBusinessRouteDeclarationTests`). Once `shop_license_states.enforcement_activated_at` is latched on a shop, an immutability trigger keeps enforcement active even if `Licensing:EnforcementEnabled` is turned off.
-- **Signed receivers (`Intelibill.Api/Internal/`)**: bypass Wolverine and MVC model binding. Actions carry `[AllowAnonymous]`, `[DisableRateLimit]`, and `[LicenceAction(LicenceAction.InternalService)]`, never `[ApiController]` or `[AuditedRead]`, never return `FileResult`, inject only the receivers they call (split controllers otherwise), and bind **zero MVC action parameters** — any bound parameter causes MVC to read a form body before `PrivateIntegrationRequest.ReadAsync` and `MerchantEntitlementTransport.Verify` verify the raw body signature.
+- **Signed receivers (`Sankrav.Retail.Api/Internal/`)**: bypass Wolverine and MVC model binding. Actions carry `[AllowAnonymous]`, `[DisableRateLimit]`, and `[LicenceAction(LicenceAction.InternalService)]`, never `[ApiController]` or `[AuditedRead]`, never return `FileResult`, inject only the receivers they call (split controllers otherwise), and bind **zero MVC action parameters** — any bound parameter causes MVC to read a form body before `PrivateIntegrationRequest.ReadAsync` and `MerchantEntitlementTransport.Verify` verify the raw body signature.
 
 ## Lock orders and concurrency
 

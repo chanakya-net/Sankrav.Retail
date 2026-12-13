@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
-using Intelibill.Api.Options;
+using Sankrav.Retail.Api.Options;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Api.Middleware.RateLimiting;
+namespace Sankrav.Retail.Api.Middleware.RateLimiting;
 
 /// <summary>
 /// Turns bucket material — an address, an account, a destination — into the opaque key the store

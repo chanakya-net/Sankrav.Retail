@@ -1,12 +1,12 @@
-using Intelibill.Application.Features.Suppliers.Commands.AddSupplier;
-using Intelibill.Application.Features.Suppliers.Commands.EditSupplier;
+using Sankrav.Retail.Application.Features.Suppliers.Commands.AddSupplier;
+using Sankrav.Retail.Application.Features.Suppliers.Commands.EditSupplier;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class SupplierCreationGateLicensingTests
 {

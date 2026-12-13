@@ -10,9 +10,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../../../../src/backend/intelibill/Intelibill.Application/Intelibill.Application.csproj" />
-    <ProjectReference Include="../../../../../src/backend/intelibill/Intelibill.Domain/Intelibill.Domain.csproj" />
-    <ProjectReference Include="../../../../../src/backend/intelibill/Intelibill.Infrastructure/Intelibill.Infrastructure.csproj" />
+    <ProjectReference Include="../../../../../src/backend/sankrav-retail/Sankrav.Retail.Application/Sankrav.Retail.Application.csproj" />
+    <ProjectReference Include="../../../../../src/backend/sankrav-retail/Sankrav.Retail.Domain/Sankrav.Retail.Domain.csproj" />
+    <ProjectReference Include="../../../../../src/backend/sankrav-retail/Sankrav.Retail.Infrastructure/Sankrav.Retail.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -35,7 +35,7 @@
   <ItemGroup>
     <Compile Include="../../../shared/TestSales.cs" Link="TestSales.cs" />
     <Compile Include="../../fixtures/TestSupplierProfiles.cs" Link="TestSupplierProfiles.cs" />
-    <Using Include="Intelibill.Tests.Fixtures" />
+    <Using Include="Sankrav.Retail.Tests.Fixtures" />
   </ItemGroup>
 
 </Project>

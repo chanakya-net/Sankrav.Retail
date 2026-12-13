@@ -6,7 +6,7 @@ import stylelint from 'stylelint';
 import { isGenerated } from './scope.mjs';
 
 const eslint = new ESLint();
-const root = 'src/frontend/intelibill';
+const root = 'src/frontend/sankrav-retail';
 
 test('generated files and downloads are excluded without hiding the billing coverage feature', async () => {
   for (const path of ['node_modules/a/index.ts', '.angular/cache/data.ts', 'generated/api.ts', 'src/client.generated.ts']) {

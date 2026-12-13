@@ -1,24 +1,24 @@
-using Intelibill.Application.Unit.Tests.Infrastructure;
+using Sankrav.Retail.Application.Unit.Tests.Infrastructure;
 using System.Linq.Expressions;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Features.PurchaseReceipts.Commands.CorrectReceiptCost;
-using Intelibill.Application.Features.SupplierReturns.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Features.PurchaseReceipts.Commands.CorrectReceiptCost;
+using Sankrav.Retail.Application.Features.SupplierReturns.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Update;
-using Intelibill.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 
-namespace Intelibill.Application.Unit.Tests.Features.PurchaseReceipts.Commands.CorrectReceiptCost;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.PurchaseReceipts.Commands.CorrectReceiptCost;
 
 public sealed class CorrectReceiptCostCommandHandlerTests
 {

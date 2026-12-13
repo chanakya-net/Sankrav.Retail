@@ -1,9 +1,9 @@
 using System.Globalization;
-using Intelibill.Application.Features.GstReturns.Gstr3b;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 internal sealed record Gstr3bExportColumn(string Label, float Width, string? Group = null);
 internal sealed record Gstr3bExportRow(IReadOnlyList<Gstr3bExportCell> Cells, bool PortalOnly = false);

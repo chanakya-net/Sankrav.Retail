@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Restrictions;
+namespace Sankrav.Retail.Admin.Application.Restrictions;
 
 /// <summary>The closure state of account <paramref name="Account"/>.</summary>
 public sealed record ReadAccountClosureQuery(VerifiedBillingDelegation Proof, Guid Account)

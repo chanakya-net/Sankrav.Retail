@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class ReceiptCorrectionGateLicensingTests
 {

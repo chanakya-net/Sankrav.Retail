@@ -1,7 +1,7 @@
 using System.Net;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class MemberSeatCapacityLicensingTests
 {

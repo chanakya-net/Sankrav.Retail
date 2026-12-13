@@ -1,13 +1,13 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Services.Auth;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Services.Auth;
 using MailKit.Security;
 using Microsoft.Extensions.Options;
 using MimeKit;
 using MimeKit.Text;
 
-namespace Intelibill.Api.Unit.Tests.Services.Auth;
+namespace Sankrav.Retail.Api.Unit.Tests.Services.Auth;
 
 public class SmtpEmailServiceTests
 {
@@ -20,7 +20,7 @@ public class SmtpEmailServiceTests
         Username = "noreply@example.com",
         Password = "secret",
         FromEmail = "noreply@example.com",
-        FromName = "Intelibill"
+        FromName = "Sankrav Retail"
     };
 
     [Fact]
@@ -31,7 +31,7 @@ public class SmtpEmailServiceTests
             Microsoft.Extensions.Options.Options.Create(Options()),
             new RecordingSmtpClientFactory(smtpClient));
 
-        await service.SendIdentityAsync("user@test.com", "Reset your Intelibill password", "body text", CancellationToken.None);
+        await service.SendIdentityAsync("user@test.com", "Reset your Sankrav Retail password", "body text", CancellationToken.None);
 
         Assert.Equal("smtp.office365.com", smtpClient.Host);
         Assert.Equal(587, smtpClient.Port);
@@ -41,10 +41,10 @@ public class SmtpEmailServiceTests
         Assert.True(smtpClient.Disconnected);
 
         var message = Assert.IsType<MimeMessage>(smtpClient.SentMessage);
-        Assert.Equal("Reset your Intelibill password", message.Subject);
+        Assert.Equal("Reset your Sankrav Retail password", message.Subject);
         var from = Assert.IsType<MailboxAddress>(Assert.Single(message.From));
         var to = Assert.IsType<MailboxAddress>(Assert.Single(message.To));
-        Assert.Equal("Intelibill", from.Name);
+        Assert.Equal("Sankrav Retail", from.Name);
         Assert.Equal("noreply@example.com", from.Address);
         Assert.Equal("user@test.com", to.Address);
         Assert.Equal("body text", Assert.IsType<TextPart>(message.Body).Text);

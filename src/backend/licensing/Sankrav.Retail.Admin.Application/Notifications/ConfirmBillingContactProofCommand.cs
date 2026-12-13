@@ -1,6 +1,6 @@
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Notifications;
+namespace Sankrav.Retail.Admin.Application.Notifications;
 
 /// <summary>
 /// A billing contact's verification and opt-in from the standalone proof page, where the emailed proof token is the

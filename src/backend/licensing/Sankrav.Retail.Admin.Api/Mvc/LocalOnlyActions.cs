@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Api.Mvc;
+namespace Sankrav.Retail.Admin.Api.Mvc;
 
 /// <summary>
 /// Removes every <see cref="LocalOnlyAttribute"/> action outside the Development and Testing environments.

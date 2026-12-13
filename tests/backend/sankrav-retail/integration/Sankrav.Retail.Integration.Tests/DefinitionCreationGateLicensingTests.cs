@@ -1,10 +1,10 @@
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Interfaces;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class DefinitionCreationGateLicensingTests
 {

@@ -1,15 +1,15 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using Intelibill.Licensing.Application.Documents;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Application.Refunds;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Admin.Application.Documents;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Application.Refunds;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.DependencyInjection;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// A caller that disconnects once a durable write has started. A merchant-delegated write passes the request's own

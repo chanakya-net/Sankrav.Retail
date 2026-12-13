@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>Only capture notifications trigger independent verification. Other notifications are retained as evidence.</summary>
 public sealed class ProcessGatewayInboxOperation(IGatewayInboxStore inbox, ReconcilePaymentOperation reconcile, TimeProvider clock)

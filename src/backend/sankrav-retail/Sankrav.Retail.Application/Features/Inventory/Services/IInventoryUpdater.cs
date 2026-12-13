@@ -1,7 +1,7 @@
 using ErrorOr;
-using DomainInventory = Intelibill.Domain.Entities.Inventory;
+using DomainInventory = Sankrav.Retail.Domain.Entities.Inventory;
 
-namespace Intelibill.Application.Features.Inventory.Services;
+namespace Sankrav.Retail.Application.Features.Inventory.Services;
 
 public sealed class InventoryUpdateContext
 {

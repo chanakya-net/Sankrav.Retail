@@ -2,12 +2,12 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Grants;
+namespace Sankrav.Retail.Admin.Application.Grants;
 
 /// <summary>
 /// The facts a grant is judged against, read under the account fence at one evaluation instant: the account's grant

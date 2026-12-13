@@ -1,8 +1,8 @@
 using System.Text.Json;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
 /// <summary>
 /// The frozen invoice stored on an <see cref="OfflineSubmission"/>: the sync command

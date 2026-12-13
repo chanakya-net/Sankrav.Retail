@@ -1,11 +1,11 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Normalization;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Normalization;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase;
+namespace Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase;
 
 internal sealed class ResolveReconciliationCaseCommandValidator : AbstractValidator<ResolveReconciliationCaseCommand>
 {

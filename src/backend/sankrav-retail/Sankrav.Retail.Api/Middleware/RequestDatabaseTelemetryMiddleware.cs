@@ -1,7 +1,7 @@
-using Intelibill.Infrastructure.Observability;
+using Sankrav.Retail.Infrastructure.Observability;
 using Microsoft.AspNetCore.Routing;
 
-namespace Intelibill.Api.Middleware;
+namespace Sankrav.Retail.Api.Middleware;
 
 internal sealed class RequestDatabaseTelemetryMiddleware(
     RequestDelegate next,

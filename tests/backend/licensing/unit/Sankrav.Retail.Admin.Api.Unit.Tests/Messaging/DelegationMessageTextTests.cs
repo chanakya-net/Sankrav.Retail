@@ -1,13 +1,13 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.BillingAccounts;
-using Intelibill.Licensing.Application.Changes;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Licensing.Application.Restrictions;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Licensing.Application.Trials;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Sankrav.Retail.Admin.Application.Changes;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Admin.Application.Restrictions;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Admin.Application.Trials;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Messaging;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Messaging;
 
 /// <summary>
 /// Merchant-delegated messages carry the verified delegation (its key, path and body digest) and request bodies that

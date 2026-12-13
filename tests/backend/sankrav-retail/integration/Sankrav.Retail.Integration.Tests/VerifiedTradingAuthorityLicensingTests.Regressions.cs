@@ -2,13 +2,13 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Entities;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
-using static Intelibill.Application.Common.Licensing.LicenceOutcome;
+using static Sankrav.Retail.Application.Common.Licensing.LicenceOutcome;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class VerifiedTradingAuthorityLicensingTests
 {

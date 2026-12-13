@@ -1,16 +1,16 @@
 using ErrorOr;
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Normalization;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Shops.Setup;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.Policies;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Normalization;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Shops.Setup;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.Policies;
 
-namespace Intelibill.Application.Features.Shops.GstFilingProfile;
+namespace Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
 
 public sealed class DeclareGstFilingProfileCommandValidator : AbstractValidator<DeclareGstFilingProfileCommand>
 {

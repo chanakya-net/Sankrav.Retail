@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>The coverage transfers an account is the source of, for a live Licensing Manager.</summary>
 public sealed class ListCoverageTransfersQueryHandler(ICoverageTransferApprovalStore store, ICoverageReplacementExceptionStore transactions,

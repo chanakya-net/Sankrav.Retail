@@ -1,9 +1,9 @@
 using System.Text;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
-using static Intelibill.Licensing.Integration.Tests.RazorpayCheckoutTests;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.RazorpayCheckoutTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Late provider transitions: a timed-out failure that may still authorize, an unsigned success report and a paid

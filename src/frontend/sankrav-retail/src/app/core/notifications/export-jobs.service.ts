@@ -5,7 +5,7 @@ import type {
   ExportJobDto,
   ExportJobListQuery,
   ExportJobListResponse,
-} from '@intelibill/api';
+} from '@sankrav.retail/api';
 import type { Observable } from 'rxjs';
 
 import { EXPORT_ENDPOINTS } from '../auth/auth.constants';

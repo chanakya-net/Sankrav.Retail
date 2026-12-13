@@ -1,10 +1,10 @@
 using System.Text.Json;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Services;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Services;
 
 public partial class InvoiceDocumentBuilderTests
 {
@@ -19,7 +19,7 @@ public partial class InvoiceDocumentBuilderTests
 
     private static Shop Shop(TaxRegime regime, string stateCode, string? gstin, EInvoiceStatus eInvoice = EInvoiceStatus.BelowThreshold)
     {
-        var shop = global::Intelibill.Domain.Entities.Shop.Create(
+        var shop = global::Sankrav.Retail.Domain.Entities.Shop.Create(
             "Main Shop",
             "42 MG Road",
             "Bengaluru",
@@ -96,7 +96,7 @@ public partial class InvoiceDocumentBuilderTests
             total,
             0m,
             IssuedAt,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(IssuedAt));
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(IssuedAt));
         Assert.False(sale.IsError, sale.IsError ? sale.FirstError.Code : null);
 
         var profile = InvoiceSellerProfileCapture.Capture(shop, turnoverBand);

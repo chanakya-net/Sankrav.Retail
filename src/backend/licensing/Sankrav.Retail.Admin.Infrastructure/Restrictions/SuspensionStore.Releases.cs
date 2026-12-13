@@ -1,8 +1,8 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Restrictions;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Restrictions;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Restrictions;
+namespace Sankrav.Retail.Admin.Infrastructure.Restrictions;
 
 internal sealed partial class SuspensionStore
 {
@@ -21,13 +21,13 @@ internal sealed partial class SuspensionStore
         }
         // Older account restrictions have no reasoned application to preview or release.
         return await (
-            from h in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.EntitlementAccountHeadRecord>()
+            from h in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.EntitlementAccountHeadRecord>()
             .AsNoTracking()
             where (((h.AccountId == account)
                 && (h.Restriction == "Trading"
                 || h.Restriction == "Security"))
                 && !((
-                from r in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.ActiveOperationalRestrictionsView>()
+                from r in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.ActiveOperationalRestrictionsView>()
             .AsNoTracking()
                 where ((r.AccountId != null
                 && r.AccountId == account)
@@ -43,7 +43,7 @@ internal sealed partial class SuspensionStore
 
     public Task<SavedRelease?> ReadReleaseAsync(Guid account, Guid restriction, CancellationToken ct) =>
         (
-        from persistedRow126 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.OperationalRestrictionReleaseRecord>()
+        from persistedRow126 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.OperationalRestrictionReleaseRecord>()
         .AsNoTracking()
         where ((persistedRow126.AccountId == account)
             && (persistedRow126.RestrictionId == restriction))
@@ -63,7 +63,7 @@ internal sealed partial class SuspensionStore
 
     public Task<SavedRelease?> ReadReleaseOperationAsync(Guid account, Guid key, CancellationToken ct) =>
         (
-        from persistedRow127 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.OperationalRestrictionReleaseRecord>()
+        from persistedRow127 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.OperationalRestrictionReleaseRecord>()
         .AsNoTracking()
         where ((persistedRow127.AccountId == account)
             && (persistedRow127.OperationKey == key))
@@ -104,7 +104,7 @@ internal sealed partial class SuspensionStore
                 ct);
         if (saved.ShopId is null)
         {
-            await db.Set<Intelibill.Licensing.Infrastructure.Data.Records.EntitlementAccountHeadRecord>()
+            await db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.EntitlementAccountHeadRecord>()
                 .Where(row => row.AccountId == saved.AccountId)
                 .ExecuteUpdateAsync(
                     setters => setters

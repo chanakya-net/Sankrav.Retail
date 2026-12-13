@@ -1,18 +1,18 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Licensing.Offline;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Licensing;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Delivery;
-using Intelibill.Application.Features.Billing;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing.Offline;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Licensing;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Delivery;
+using Sankrav.Retail.Application.Features.Billing;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 internal static class MerchantBillingRegistration
 {

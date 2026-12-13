@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Application.Features.Billing;
+namespace Sankrav.Retail.Application.Features.Billing;
 
 public sealed record MerchantBillingDocument(byte[] Bytes, string FileName);
 public interface IMerchantPaymentConfirmations

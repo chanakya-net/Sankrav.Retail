@@ -2,12 +2,12 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Security.Claims;
 using System.Text;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Shared.Security;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Npgsql;
 
-namespace Intelibill.SharedSecurityConsumerRegressionTests;
+namespace Sankrav.Retail.SharedSecurityConsumerRegressionTests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class ConsumerTests

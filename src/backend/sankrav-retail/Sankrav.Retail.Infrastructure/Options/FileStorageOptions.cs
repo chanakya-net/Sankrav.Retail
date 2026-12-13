@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Options;
+namespace Sankrav.Retail.Infrastructure.Options;
 
 public sealed class FileStorageOptions
 {

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import type { EntitlementSynchronization } from '@intelibill/api';
-import { IbTagComponent } from '@intelibill/ui';
+import type { EntitlementSynchronization } from '@sankrav.retail/api';
+import { IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LocalizationService } from '../../../core/i18n/localization.service';
 import { formatBillingInstant } from './subscription-status.models';

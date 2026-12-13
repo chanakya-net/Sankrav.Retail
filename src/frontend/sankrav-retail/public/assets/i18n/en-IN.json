@@ -227,7 +227,7 @@
   "register": {
     "newHere": "New Here",
     "createAccount": "Create Account",
-    "subtitle": "Start your Intelibill workspace.",
+    "subtitle": "Start your Sankrav Retail workspace.",
     "confirmPassword": "Confirm Password",
     "backToLogin": "Back to login",
     "creatingAccount": "Creating account...",
@@ -241,7 +241,7 @@
   },
   "shell": {
     "enterpriseSuite": "Enterprise Suite",
-    "appName": "Intelibill",
+    "appName": "Sankrav Retail",
     "switchActiveShop": "Switch active shop",
     "availableShops": "Available shops",
     "active": "Active",
@@ -286,15 +286,15 @@
     "scopeTransition": "Switching to the selected store…",
     "signedOut": "You have been signed out. Taking you to sign in…",
     "cacheSafety": {
-      "reloadRequired": "Intelibill could not finish updating on this device. Reload this page to try again.",
+      "reloadRequired": "Sankrav Retail could not finish updating on this device. Reload this page to try again.",
       "blocked": "Cached data from an earlier version could not be cleared. Reload this page to try again; your sales and drafts are not affected.",
       "reload": "Reload"
     },
     "appUpdate": {
-      "ready": "A new version of Intelibill is ready. It is used the next time the app opens.",
+      "ready": "A new version of Sankrav Retail is ready. It is used the next time the app opens.",
       "apply": "Update now",
       "busy": "Save or finish the current work first, then update.",
-      "unrecoverable": "This version of Intelibill can no longer load its files. Reload the page while online.",
+      "unrecoverable": "This version of Sankrav Retail can no longer load its files. Reload the page while online.",
       "reload": "Reload",
       "offlineNeedsUpdate": "Offline billing is on, but this tab still runs an earlier version. Select “Update now” before you go offline."
     },
@@ -1389,7 +1389,7 @@
       "creditNoteSeriesCodeHint": "1 to 4 letters or digits, different from the invoice series. Leave it as CN unless you need another series.",
       "gstRegistrationDateOptional": "Statutory GST registration date (optional)",
       "gstRegistrationDateHint": "Optional effective registration date from your GST certificate. Earlier receipts stay historical and are never backdated.",
-      "activatedOn": "GST activated in Intelibill on:"
+      "activatedOn": "GST activated in Sankrav Retail on:"
     },
     "createGst": {
       "step": "GST registration",
@@ -1611,7 +1611,7 @@
   },
   "notFound": {
     "title": "Page Not Found",
-    "description": "The route does not exist in the Intelibill workspace.",
+    "description": "The route does not exist in the Sankrav Retail workspace.",
     "goBack": "Go Back"
   },
   "errors": {
@@ -4644,7 +4644,7 @@
     },
     "eyebrow": "Billing",
     "title": "Billing accounts",
-    "description": "Billing accounts hold your plans and invoices from InteliBill. They are separate from your shops, customers and other sign-ins, and are never created automatically.",
+    "description": "Billing accounts hold your plans and invoices from Sankrav Retail. They are separate from your shops, customers and other sign-ins, and are never created automatically.",
     "listHeading": "Your billing accounts",
     "loading": "Loading billing accounts…",
     "loadFailed": "Billing accounts could not be loaded.",
@@ -5466,7 +5466,7 @@
       "referenceNumber": "Self-invoice number missing",
       "referenceDate": "Self-invoice date missing",
       "offsetEvidence": "Enter the GST portal offset reference and the underlying bill references.",
-      "filingNotice": "Record the ARN from your GST portal filing. This locks the filed figures and closes the posting months in Intelibill.",
+      "filingNotice": "Record the ARN from your GST portal filing. This locks the filed figures and closes the posting months in Sankrav Retail.",
       "reclaimHint": "Verify the earlier reversal and eligibility before reclaiming. Enter the credit once in 4A(5). It also appears in 4D(1).",
       "rcmDocument": "Reverse-charge source document",
       "chooseRcmDocument": "Choose a source document",

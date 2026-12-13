@@ -5,7 +5,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 /**
- * Publishes Intelibill's worker at the URL every build has registered.
+ * Publishes Sankrav Retail's worker at the URL every build has registered.
  *
  * `ng build` writes Angular's worker as `ngsw-worker.js`. This moves it to `ngsw-angular-worker.js`
  * and writes `service-worker/protected-api-worker.js` (which imports it) as `ngsw-worker.js`. Keeping
@@ -60,7 +60,7 @@ export function finalizeServiceWorker(browserDir = DEFAULT_BROWSER_DIR, wrapperP
 }
 
 /**
- * Writes the two manifests the wrapper worker chooses between (src/frontend/intelibill/architecture_doc/architecture.md
+ * Writes the two manifests the wrapper worker chooses between (src/frontend/sankrav-retail/architecture_doc/architecture.md
  * § Offline Pack).
  *
  * - `ngsw.json`, Angular's own manifest, is the full offline pack: every prefetch group is

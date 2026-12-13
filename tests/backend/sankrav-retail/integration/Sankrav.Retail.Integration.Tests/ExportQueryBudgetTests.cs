@@ -1,18 +1,18 @@
 using System.Data.Common;
-using Intelibill.Application.Features.Exports.Sales;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Application.Features.GstReturns.Gstr1.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Services.Exports;
-using Intelibill.Infrastructure.Services.GstLedger;
-using Intelibill.Infrastructure.Services.GstReturns;
+using Sankrav.Retail.Application.Features.Exports.Sales;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Services.Exports;
+using Sankrav.Retail.Infrastructure.Services.GstLedger;
+using Sankrav.Retail.Infrastructure.Services.GstReturns;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed partial class ExportQueryBudgetTests(PostgreSqlTestFixture fixture, ITestOutputHelper output) : IAsyncLifetime

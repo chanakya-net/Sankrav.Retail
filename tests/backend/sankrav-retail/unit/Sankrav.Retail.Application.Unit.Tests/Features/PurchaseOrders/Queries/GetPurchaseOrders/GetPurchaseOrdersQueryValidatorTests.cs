@@ -1,8 +1,8 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.PurchaseOrders.Queries.GetPurchaseOrders;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Queries.GetPurchaseOrders;
 
-namespace Intelibill.Application.Unit.Tests.Features.PurchaseOrders.Queries.GetPurchaseOrders;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.PurchaseOrders.Queries.GetPurchaseOrders;
 
 public class GetPurchaseOrdersQueryValidatorTests
 {

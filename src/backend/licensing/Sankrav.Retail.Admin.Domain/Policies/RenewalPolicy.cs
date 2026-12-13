@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Domain.ValueObjects;
+using Sankrav.Retail.Admin.Domain.ValueObjects;
 
-namespace Intelibill.Licensing.Domain.Policies;
+namespace Sankrav.Retail.Admin.Domain.Policies;
 
 public enum RenewalStart { Fulfilment, PriorPaidThrough, RestoredAccess, Unresolved }
 

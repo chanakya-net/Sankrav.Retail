@@ -1,5 +1,5 @@
-using Intelibill.Application.Common.Security;
-namespace Intelibill.Application.Features.Inventory.Commands.VoidBatch;
+using Sankrav.Retail.Application.Common.Security;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.VoidBatch;
 
 public sealed record VoidBatchCommand(
     Guid BatchId,

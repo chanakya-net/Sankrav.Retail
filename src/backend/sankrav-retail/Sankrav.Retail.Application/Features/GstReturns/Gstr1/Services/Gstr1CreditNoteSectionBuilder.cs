@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.GstReturns.Gstr1.Model;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr1.Services;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
 
 /// <summary>
 /// Builds Table 9B credit notes: CDNR (registered buyers) and CDNUR (unregistered B2CL credit notes).

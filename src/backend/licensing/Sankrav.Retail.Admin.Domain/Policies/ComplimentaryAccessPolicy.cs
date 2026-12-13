@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Domain.ValueObjects;
+using Sankrav.Retail.Admin.Domain.ValueObjects;
 
-namespace Intelibill.Licensing.Domain.Policies;
+namespace Sankrav.Retail.Admin.Domain.Policies;
 
 /// <summary>
 /// Pure rules for dated complimentary (courtesy) access. A grant names its own start, end-exclusive end, shop

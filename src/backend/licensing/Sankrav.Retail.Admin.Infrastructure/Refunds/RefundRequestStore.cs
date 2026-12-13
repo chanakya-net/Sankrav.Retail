@@ -1,10 +1,10 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Refunds;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Refunds;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Refunds;
+namespace Sankrav.Retail.Admin.Infrastructure.Refunds;
 
 /// <summary>
 /// SQL-owned refund request evidence. Runs inside the delegation or admin scope transaction under forced RLS.
@@ -27,9 +27,9 @@ internal sealed partial class RefundRequestStore(LicensingDbContext db) : IRefun
     public async Task<StoredRefundRequest?> FindAsync(Guid account, Guid operationKey, CancellationToken ct)
     {
         var row = await (
-            from r in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.RefundRequestRecord>()
+            from r in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.RefundRequestRecord>()
             .AsNoTracking()
-            from c in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentConfirmationRecord>()
+            from c in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentConfirmationRecord>()
             .AsNoTracking()
             .Where(
                 c => (r.AccountId == c.AccountId)

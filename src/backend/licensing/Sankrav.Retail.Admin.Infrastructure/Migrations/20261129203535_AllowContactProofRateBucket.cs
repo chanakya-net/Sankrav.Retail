@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace Intelibill.Licensing.Infrastructure.Migrations
+namespace Sankrav.Retail.Admin.Infrastructure.Migrations
 {
     /// <inheritdoc />
     public partial class AllowContactProofRateBucket : Migration

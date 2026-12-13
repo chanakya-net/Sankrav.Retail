@@ -1,7 +1,7 @@
 using System.Net;
-using static Intelibill.Licensing.Integration.Tests.ReviewedShopReopeningTests;
+using static Sankrav.Retail.Admin.Integration.Tests.ReviewedShopReopeningTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 // Independent databases so the database-wide closure target count sees only this case.
 public sealed class ReviewedShopReopeningTestsMigrations(LicensingPostgreSqlFixture database) : IClassFixture<LicensingPostgreSqlFixture>

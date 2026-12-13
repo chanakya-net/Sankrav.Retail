@@ -1,9 +1,9 @@
 using FluentValidation;
-using Intelibill.Domain.Enums;
-using Errors = Intelibill.Application.Common.Errors.Errors;
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
+using Errors = Sankrav.Retail.Application.Common.Errors.Errors;
+using Sankrav.Retail.Domain.Common;
 
-namespace Intelibill.Application.Features.Services.Commands.UpdateService;
+namespace Sankrav.Retail.Application.Features.Services.Commands.UpdateService;
 
 internal sealed class UpdateServiceCommandValidator : AbstractValidator<UpdateServiceCommand>
 {

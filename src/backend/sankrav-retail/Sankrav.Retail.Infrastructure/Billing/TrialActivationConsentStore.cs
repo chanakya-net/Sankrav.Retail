@@ -1,16 +1,16 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Features.Billing;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Features.Billing;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 internal sealed partial class TrialActivationConsentStore(ApplicationDbContext db, ShopAffiliationConsentStore authority,
     [FromKeyedServices(ShopTrialsV1.DeliverySection)] TimeProvider clock)
@@ -108,11 +108,11 @@ internal sealed partial class TrialActivationConsentStore(ApplicationDbContext d
     private Task<bool> HasPendingAsync(Guid shop, CancellationToken ct) =>
         db.SelectScalar(
             () => ((
-        from c in db.Set<Intelibill.Infrastructure.Data.Records.ShopTrialConsentRecord>()
+        from c in db.Set<Sankrav.Retail.Infrastructure.Data.Records.ShopTrialConsentRecord>()
         .AsNoTracking()
         where ((c.ShopId == shop)
             && !((
-            from r in db.Set<Intelibill.Infrastructure.Data.Records.ShopTrialReceiptRecord>()
+            from r in db.Set<Sankrav.Retail.Infrastructure.Data.Records.ShopTrialReceiptRecord>()
         .AsNoTracking()
             where (r.EventId == c.EventId)
             select 1)).Any())
@@ -124,9 +124,9 @@ internal sealed partial class TrialActivationConsentStore(ApplicationDbContext d
 
     private Task<ConsentRow?> FindAsync(Guid shop, Guid actor, Guid operation, CancellationToken ct) =>
         (
-        from c in db.Set<Intelibill.Infrastructure.Data.Records.ShopTrialConsentRecord>()
+        from c in db.Set<Sankrav.Retail.Infrastructure.Data.Records.ShopTrialConsentRecord>()
         .AsNoTracking()
-        from r in db.Set<Intelibill.Infrastructure.Data.Records.ShopTrialReceiptRecord>()
+        from r in db.Set<Sankrav.Retail.Infrastructure.Data.Records.ShopTrialReceiptRecord>()
         .AsNoTracking()
         .Where(r => (r.EventId == c.EventId)).DefaultIfEmpty()
         where (((c.ShopId == shop)

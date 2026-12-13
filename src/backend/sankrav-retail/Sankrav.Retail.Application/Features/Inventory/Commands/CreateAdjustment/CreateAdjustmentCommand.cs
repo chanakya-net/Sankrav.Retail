@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Inventory.Commands.CreateAdjustment;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.CreateAdjustment;
 
 public sealed record CreateAdjustmentCommand(
     Guid BatchId,

@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Common;
+namespace Sankrav.Retail.Domain.Common;
 
 /// <summary>Validation and normalisation for GST HSN (goods) and SAC (services) codes.</summary>
 public static class HsnCode

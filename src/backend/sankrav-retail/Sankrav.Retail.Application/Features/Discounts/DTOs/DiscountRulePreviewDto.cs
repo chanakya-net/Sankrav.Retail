@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Discounts.DTOs;
+namespace Sankrav.Retail.Application.Features.Discounts.DTOs;
 
 public sealed record DiscountRulePreviewDto(
     int AffectedCount,

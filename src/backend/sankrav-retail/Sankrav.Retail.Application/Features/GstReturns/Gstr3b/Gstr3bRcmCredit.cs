@@ -1,7 +1,7 @@
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr3b;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
 
 internal sealed record Gstr3bRcmCredit(Gstr3bAmounts Claimed, bool HasUnverified, bool OffsetsAboveCurrentEvidence)
 {

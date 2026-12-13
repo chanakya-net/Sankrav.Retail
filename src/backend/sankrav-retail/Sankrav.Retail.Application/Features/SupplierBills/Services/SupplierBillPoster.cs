@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.Policies;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.SupplierBills.Services;
+namespace Sankrav.Retail.Application.Features.SupplierBills.Services;
 
 public sealed class SupplierBillPoster(
     SupplierBillCostUpdater costUpdater,

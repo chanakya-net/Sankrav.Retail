@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>
 /// The owner's attestation of whether e-invoicing (IRN) applies to the registration. Stored as its number.

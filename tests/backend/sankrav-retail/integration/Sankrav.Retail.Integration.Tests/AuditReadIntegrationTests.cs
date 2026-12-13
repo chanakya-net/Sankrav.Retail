@@ -6,21 +6,21 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using DotNet.Testcontainers.Builders;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Exports.Jobs;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Services.Audit;
-using Intelibill.Infrastructure.Services.Exports.Streaming;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Exports.Jobs;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Services.Audit;
+using Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class AuditReadIntegrationTests(PostgreSqlTestFixture fixture)

@@ -1,6 +1,6 @@
 using System.IO.Compression;
 
-namespace Intelibill.Licensing.Application.Documents;
+namespace Sankrav.Retail.Admin.Application.Documents;
 
 // Structural streams share the same bounded decoding pipeline. Supported filters are Flate,
 // ASCIIHex and ASCII85, in the order declared by the PDF.

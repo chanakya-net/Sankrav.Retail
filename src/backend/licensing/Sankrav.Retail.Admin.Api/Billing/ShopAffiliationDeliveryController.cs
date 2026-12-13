@@ -1,15 +1,15 @@
 using System.Net.Http.Headers;
 using ErrorOr;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Billing;
+namespace Sankrav.Retail.Admin.Api.Billing;
 
 /// <summary>
 /// The merchant's signed delivery of a shop owner's affiliation decision. It is service-signed, not delegated, so it

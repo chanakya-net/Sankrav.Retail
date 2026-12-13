@@ -1,17 +1,17 @@
 using System.Data.Common;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Data.Interceptors;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Repositories;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data.Interceptors;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Repositories;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class PurchaseOrderSplitQueryAndPreparedStatementTests(PostgreSqlTestFixture fixture)

@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Bootstrap;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Bootstrap;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Messaging;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Messaging;
 
 /// <summary>
 /// Provider identity messages carry passwords, authenticator and recovery codes, proofs, tokens and credential digests.

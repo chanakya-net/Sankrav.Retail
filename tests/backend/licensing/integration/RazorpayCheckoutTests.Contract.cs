@@ -1,11 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
-using static Intelibill.Licensing.Integration.Tests.RazorpayCheckoutTests;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.RazorpayCheckoutTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>The same neutral adapter expectations, run against the simulator and the Razorpay fixture transport.</summary>
 public sealed partial class RazorpayCheckoutTestsProviderContract(LicensingPostgreSqlFixture database)
@@ -96,14 +96,14 @@ public sealed partial class RazorpayCheckoutTestsProviderContract(LicensingPostg
             Rig? razorpay,
             SimulatorPurchaseFixture? simulator,
             Merchant payer,
-            Intelibill.Shared.Contracts.V1.CheckoutQuoteV1 quote)
+            Sankrav.Retail.Shared.Contracts.V1.CheckoutQuoteV1 quote)
             => (this.razorpay, this.simulator, Payer, Quote) = (razorpay, simulator, payer, quote);
 
         internal Merchant Payer { get; }
         internal Guid Attempt { get; private set; }
         internal FakeRazorpay? Fake => razorpay?.Fake;
         internal string? CapturedPayment { get; private set; }
-        internal Intelibill.Shared.Contracts.V1.CheckoutQuoteV1 Quote { get; }
+        internal Sankrav.Retail.Shared.Contracts.V1.CheckoutQuoteV1 Quote { get; }
         internal SimulatorPurchaseFixture Fixture => razorpay?.Fixture ?? simulator!;
 
         internal static async Task<ContractRun> StartAsync(LicensingPostgreSqlFixture database, string provider)

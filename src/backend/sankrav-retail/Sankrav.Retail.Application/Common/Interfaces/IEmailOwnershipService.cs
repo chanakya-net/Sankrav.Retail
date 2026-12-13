@@ -1,6 +1,6 @@
 using ErrorOr;
-using Intelibill.Application.Features.Auth.DTOs;
-namespace Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+namespace Sankrav.Retail.Application.Common.Interfaces;
 
 public interface IEmailOwnershipService
 {

@@ -1,16 +1,16 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Exports.Jobs;
-using Intelibill.Application.Features.Exports.Sales;
-using Intelibill.Application.Features.Exports.Sales.DTOs;
-using Intelibill.Application.Features.Exports.Sales.Queries.ExportSales;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Exports.Jobs;
+using Sankrav.Retail.Application.Features.Exports.Sales;
+using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Exports.Sales.Queries.ExportSales;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Infrastructure.Services.Exports.Streaming;
+namespace Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
 internal sealed class SalesExportStreamingProducer(
     IUserRepository userRepository,

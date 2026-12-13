@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Domain.Policies;
+namespace Sankrav.Retail.Admin.Domain.Policies;
 
 /// <summary>Frozen inputs of one prorated difference: two gross prices and one end-exclusive paid interval.</summary>
 public sealed record ProrationInput(long PurchasedGrossPaise, long TargetGrossPaise, DateTimeOffset StartsAt,

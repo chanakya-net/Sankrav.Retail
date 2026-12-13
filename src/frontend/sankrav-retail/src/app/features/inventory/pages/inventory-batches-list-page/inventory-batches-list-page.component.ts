@@ -17,7 +17,7 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { type ValidatorFn, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 import {
   IbButtonDirective,
   IbCardComponent,
@@ -27,7 +27,7 @@ import {
   IbPageHeaderComponent,
   IbShortcutRegistryService,
   IbToastService,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { LucideCheck, LucidePrinter, LucideRefreshCw } from '@lucide/angular';
 import { finalize } from 'rxjs';
 

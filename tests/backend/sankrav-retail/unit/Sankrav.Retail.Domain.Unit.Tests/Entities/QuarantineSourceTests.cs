@@ -1,8 +1,8 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Domain.Unit.Tests.Entities;
+namespace Sankrav.Retail.Domain.Unit.Tests.Entities;
 
 /// <summary>Held goods on a return or cancellation line name exactly their own original quarantine root.</summary>
 public class QuarantineSourceTests

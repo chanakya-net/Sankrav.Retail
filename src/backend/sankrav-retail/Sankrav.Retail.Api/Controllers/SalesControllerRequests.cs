@@ -1,10 +1,10 @@
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Domain.Enums;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 public sealed partial record RecordSaleRequest(
     Guid? CustomerId,

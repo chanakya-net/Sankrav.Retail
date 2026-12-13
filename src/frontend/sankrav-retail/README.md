@@ -2,8 +2,8 @@
 
 The merchant web app: point of sale, stock, purchasing, customer and supplier accounts, tills, subscription and
 offline selling for shop owners and staff. It is a client-rendered Angular PWA (project name `INVENTORY`) that talks
-only to the [merchant API](../../backend/intelibill/README.md). Shared UI and API types come from
-[`@intelibill/ui` and `@intelibill/api`](../shared/README.md).
+only to the [merchant API](../../backend/sankrav-retail/README.md). Shared UI and API types come from
+[`@sankrav.retail/ui` and `@sankrav.retail/api`](../shared/README.md).
 
 Architecture, storage, service-worker, and offline invariants: [architecture_doc/architecture.md](architecture_doc/architecture.md).
 
@@ -11,7 +11,7 @@ Run `bun run lint` from the repository root after `bun install --frozen-lockfile
 
 ## Commands
 
-Run from `src/frontend/intelibill`. Use Bun only (never `npm` or `yarn`); toolchain and library versions are pinned in
+Run from `src/frontend/sankrav-retail`. Use Bun only (never `npm` or `yarn`); toolchain and library versions are pinned in
 the root and app `package.json` (`packageManager`, `engines`, `dependencies`) with the single root `bun.lock`.
 
 ```bash

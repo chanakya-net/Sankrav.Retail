@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { IbButtonDirective, IbErrorBannerComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbErrorBannerComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { finalize, type Subscription } from 'rxjs';
 

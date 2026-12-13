@@ -2,11 +2,11 @@ using System.Globalization;
 using System.Text;
 using Azure;
 using Azure.Data.Tables;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Audit;
+namespace Sankrav.Retail.Infrastructure.Services.Audit;
 
 public static class AuditTableQueryFilter
 {

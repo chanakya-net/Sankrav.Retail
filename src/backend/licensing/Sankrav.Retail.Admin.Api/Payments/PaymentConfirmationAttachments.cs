@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Api.Payments;
+namespace Sankrav.Retail.Admin.Api.Payments;
 
 /// <summary>
 /// The payment confirmation download answer, shared by the provider and the merchant-delegated document routes.

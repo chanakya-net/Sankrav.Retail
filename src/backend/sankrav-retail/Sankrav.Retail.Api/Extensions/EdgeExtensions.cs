@@ -1,13 +1,13 @@
 using System.Net;
-using Intelibill.Api.HealthChecks;
-using Intelibill.Api.Options;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Api.HealthChecks;
+using Sankrav.Retail.Api.Options;
+using Sankrav.Retail.Application.Common.Licensing;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Api.Extensions;
+namespace Sankrav.Retail.Api.Extensions;
 
 /// <summary>
 /// The edge of the application: what it believes about the proxy in front of it,

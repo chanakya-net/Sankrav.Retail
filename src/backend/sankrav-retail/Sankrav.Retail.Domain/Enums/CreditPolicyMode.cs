@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>How a customer may add new due (credit) to their account.</summary>
 public enum CreditPolicyMode

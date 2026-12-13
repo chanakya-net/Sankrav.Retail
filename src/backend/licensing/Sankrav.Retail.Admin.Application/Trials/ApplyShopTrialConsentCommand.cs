@@ -1,6 +1,6 @@
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Trials;
+namespace Sankrav.Retail.Admin.Application.Trials;
 
 /// <summary>A shop owner's trial consent, delivered by the merchant under the verified signed <paramref name="Proof"/>.</summary>
 public sealed record ApplyShopTrialConsentCommand(ShopTrialConsentV1 Consent, TrialDeliveryProof Proof)

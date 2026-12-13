@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Infrastructure.Data;
 
-namespace Intelibill.Api.Startup;
+namespace Sankrav.Retail.Api.Startup;
 
 [LicenceAction(LicenceAction.InternalService)]
 internal sealed class ApplicationModelWarmupService(

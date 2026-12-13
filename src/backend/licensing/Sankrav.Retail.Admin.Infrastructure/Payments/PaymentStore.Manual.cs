@@ -1,18 +1,18 @@
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Security.Cryptography;
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Domain.ValueObjects;
-using Intelibill.Licensing.Infrastructure.AdminIdentities;
-using Intelibill.Licensing.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.ValueObjects;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
 using Microsoft.EntityFrameworkCore;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 internal sealed partial class PaymentStore
 {
@@ -121,7 +121,7 @@ internal sealed partial class PaymentStore
     public Task<DateTimeOffset?> ManualVerifiedAtAsync(Guid account, Guid order, CancellationToken ct) =>
         db.SelectScalar(
             () => (
-        from persistedRow72 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.ManualPaymentReceiptRecord>()
+        from persistedRow72 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.ManualPaymentReceiptRecord>()
         .AsNoTracking()
         where ((persistedRow72.AccountId == account)
             && (persistedRow72.OrderId == order))
@@ -131,15 +131,15 @@ internal sealed partial class PaymentStore
     public Task<bool> OnlineFundsNeedReviewAsync(Guid account, Guid order, CancellationToken ct) =>
         db.SelectScalar(
             () => ((
-        from e in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentEventRecord>()
+        from e in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentEventRecord>()
         .AsNoTracking()
         where ((((e.AccountId == account)
             && (e.OrderId == order))
             && (e.Kind == PaymentEventKinds.PaidNeedsReview))
             && !((
-            from h in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentRestorationHoldRecord>()
+            from h in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentRestorationHoldRecord>()
         .AsNoTracking()
-            from f in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentFulfilmentRecord>()
+            from f in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentFulfilmentRecord>()
         .AsNoTracking()
         .Where(f => (h.AccountId == f.AccountId)
             && (h.OrderId == f.OrderId))
@@ -170,16 +170,16 @@ internal sealed partial class PaymentStore
 
     private IQueryable<ManualReceiptRow> ManualReceiptRows(Guid account, bool includeEvidence) =>
         (
-        from r in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.ManualPaymentReceiptRecord>()
+        from r in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.ManualPaymentReceiptRecord>()
         .AsNoTracking()
-        from i in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CapacityIncreaseRecord>()
+        from i in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CapacityIncreaseRecord>()
         .AsNoTracking()
         .Where(
             i => (((i.AccountId == r.AccountId)
             && (i.OrderId == r.OrderId))
             && (i.ReceiptId != null
             && i.ReceiptId == r.ReceiptId))).DefaultIfEmpty()
-        from sr in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.ScheduledCapacityReductionRecord>()
+        from sr in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.ScheduledCapacityReductionRecord>()
         .AsNoTracking()
         .Where(
             sr => (((sr.AccountId == r.AccountId)

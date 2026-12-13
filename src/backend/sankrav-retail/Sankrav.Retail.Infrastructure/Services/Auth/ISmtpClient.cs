@@ -1,7 +1,7 @@
 using MailKit.Security;
 using MimeKit;
 
-namespace Intelibill.Infrastructure.Services.Auth;
+namespace Sankrav.Retail.Infrastructure.Services.Auth;
 
 internal interface ISmtpClient : IAsyncDisposable
 {

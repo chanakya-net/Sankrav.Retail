@@ -1,8 +1,8 @@
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 
-namespace Intelibill.Licensing.Api.Billing;
+namespace Sankrav.Retail.Admin.Api.Billing;
 
 /// <summary>
 /// The merchant billing delegation every customer billing route requires, and the no-store answers under its prefix.

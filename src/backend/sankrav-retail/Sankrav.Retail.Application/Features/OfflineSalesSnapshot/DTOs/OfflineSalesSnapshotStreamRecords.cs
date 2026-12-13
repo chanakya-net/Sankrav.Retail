@@ -1,9 +1,9 @@
 using System.Text.Json.Serialization;
-using Intelibill.Application.Common.Licensing.Offline;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Licensing.Offline;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.OfflineSalesSnapshot.DTOs;
+namespace Sankrav.Retail.Application.Features.OfflineSalesSnapshot.DTOs;
 
 public interface IOfflineSalesSnapshotStreamRecord
 {

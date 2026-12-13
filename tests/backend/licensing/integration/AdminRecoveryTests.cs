@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// AdminRecovery: recovery never bypasses MFA. Recovery proof is one-use, every recovery ends the

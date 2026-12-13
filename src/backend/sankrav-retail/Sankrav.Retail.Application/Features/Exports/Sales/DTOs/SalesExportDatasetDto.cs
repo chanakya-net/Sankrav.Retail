@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
 
-namespace Intelibill.Application.Features.Exports.Sales.DTOs;
+namespace Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
 
 /// <summary>
 /// Sales in the period plus every return adjustment posted in it. Return figures in every format

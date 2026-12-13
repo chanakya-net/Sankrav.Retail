@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-namespace Intelibill.Application.Features.Expiry;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+namespace Sankrav.Retail.Application.Features.Expiry;
 
 /// <summary>Online-only decisions. Posting callers hold the shared expiry fence until commit.</summary>
 public sealed class SaleExpiryGuard(IExpiryPolicyRepository policies, IShopRepository shops, IBusinessClock clock)

@@ -1,11 +1,11 @@
 using System.Globalization;
 using System.Text.Json;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Services;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Services;
 
 /// <summary>
 /// The device prints an offline sale from a document it builds itself; the server issues its own on
@@ -70,7 +70,7 @@ public class OfflineInvoiceDocumentContractTests
             lines.Sum(l => l.TotalAmount!.Value),
             0m,
             issuedAt,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(issuedAt));
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(issuedAt));
         Assert.False(sale.IsError, sale.IsError ? sale.FirstError.Code : null);
 
         var result = InvoiceDocumentBuilder.Build(

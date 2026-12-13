@@ -1,15 +1,15 @@
 using System.Data;
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Billing;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Billing;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using LicenceErrors = Intelibill.Application.Common.Errors.Errors.Licence;
+using LicenceErrors = Sankrav.Retail.Application.Common.Errors.Errors.Licence;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 internal sealed class ShopTradingAuthorityReader(ApplicationDbContext db, ILiveSessionAuthority authority, IShopLicenceFence fence)
     : IShopTradingAuthorityReader

@@ -7,7 +7,7 @@ import {
   inject,
 } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { IbButtonDirective, IbEmptyStateComponent, IbTagComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbEmptyStateComponent, IbTagComponent } from '@sankrav.retail/ui';
 import {
   LucideAlertTriangle,
   LucideCheck,

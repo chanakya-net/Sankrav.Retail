@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>
 /// A live session plus the one refresh credential the browser now holds for it. The raw credential

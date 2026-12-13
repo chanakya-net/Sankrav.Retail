@@ -1,10 +1,10 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Payments;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 internal sealed partial class PaymentStore
 {
@@ -62,9 +62,9 @@ internal sealed partial class PaymentStore
 
     private IQueryable<UnmatchedPayment> ReviewCases(Guid account, Guid? order = null, Guid? after = null) =>
         (
-        from c in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.UnmatchedPaymentRecord>()
+        from c in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.UnmatchedPaymentRecord>()
         .AsNoTracking()
-        from d in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentReviewDecisionRecord>()
+        from d in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentReviewDecisionRecord>()
         .AsNoTracking()
         .Where(d => (c.AccountId == d.AccountId)
             && (c.CaseId == d.CaseId)).DefaultIfEmpty()

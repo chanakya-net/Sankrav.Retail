@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Intelibill.Shared.Contracts.V1;
+namespace Sankrav.Retail.Shared.Contracts.V1;
 
 /// <summary>
 /// Signed internal service-to-service contracts for live merchant seat observations and renewal-boundary

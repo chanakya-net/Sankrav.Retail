@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Matching;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Matching;
 
 public static class Gstr2bCaseActionPolicy
 {

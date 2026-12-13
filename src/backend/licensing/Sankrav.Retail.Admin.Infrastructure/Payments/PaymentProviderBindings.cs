@@ -1,9 +1,9 @@
 using System.Text.Json;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 /// <summary>Immutable, safe reference bindings; credential values never enter this table or its cache.</summary>
 internal sealed class PaymentProviderBindings(LicensingDbContext db, TimeProvider clock)
@@ -23,7 +23,7 @@ internal sealed class PaymentProviderBindings(LicensingDbContext db, TimeProvide
         }
 
         var pin = JsonSerializer.Serialize(identity);
-        prior = db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentProviderBindingRecord>()
+        prior = db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentProviderBindingRecord>()
             .AsNoTracking()
             .Where(row => row.Pin == pin)
             .Select(
@@ -46,7 +46,7 @@ internal sealed class PaymentProviderBindings(LicensingDbContext db, TimeProvide
                 ON CONFLICT (pin) DO NOTHING
                 """,
                 ct);
-        var row = await db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentProviderBindingRecord>()
+        var row = await db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentProviderBindingRecord>()
             .AsNoTracking()
             .Where(row => row.Pin == pin)
             .Select(

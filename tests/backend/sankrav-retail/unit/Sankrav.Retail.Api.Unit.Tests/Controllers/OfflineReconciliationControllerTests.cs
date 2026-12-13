@@ -3,12 +3,12 @@ using System.Reflection;
 using System.Security.Claims;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Api.Controllers;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase;
-using Intelibill.Application.Features.OfflineReconciliation.Commands.SubmitRecoveryBundle;
-using Intelibill.Application.Features.OfflineReconciliation.DTOs;
-using Intelibill.Application.Features.OfflineReconciliation.Queries.GetReconciliationCases;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.SubmitRecoveryBundle;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.DTOs;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.Queries.GetReconciliationCases;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Metadata;
@@ -16,7 +16,7 @@ using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using Wolverine;
 
-namespace Intelibill.Api.Unit.Tests.Controllers;
+namespace Sankrav.Retail.Api.Unit.Tests.Controllers;
 
 public sealed class OfflineReconciliationControllerTests
 {

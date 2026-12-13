@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Registrations;
+namespace Sankrav.Retail.Admin.Application.Registrations;
 
 public sealed record RegisteredShopRequest(string? Query = null, string? After = null);
 public sealed record RegisteredShop(Guid ShopId, string Name, string City, string ShopReference);

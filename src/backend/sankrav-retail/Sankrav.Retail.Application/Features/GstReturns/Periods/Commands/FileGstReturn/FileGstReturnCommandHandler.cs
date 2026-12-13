@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.GstReturns.Periods.DTOs;
-using Intelibill.Application.Features.GstReturns.Periods.Services;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.DTOs;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.Services;
 
-namespace Intelibill.Application.Features.GstReturns.Periods.Commands.FileGstReturn;
+namespace Sankrav.Retail.Application.Features.GstReturns.Periods.Commands.FileGstReturn;
 
 /// <summary>
 /// Marks a prepared GST return period as filed with its portal ARN, freezing its canonical figures

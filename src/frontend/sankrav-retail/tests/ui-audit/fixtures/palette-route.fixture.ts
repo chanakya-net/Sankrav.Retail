@@ -1,4 +1,4 @@
-import type { SupplierBillDetail } from '@intelibill/api';
+import type { SupplierBillDetail } from '@sankrav.retail/api';
 import type { PaymentReceiptDetail } from '../../../src/app/features/customers/services/customer.service';
 import type { ShopSetupSample, ShopSetupStatus } from '../../../src/app/features/shops/services/shop-setup.models';
 import { CANCELLATION_SALE } from './sale-invoices.fixture';

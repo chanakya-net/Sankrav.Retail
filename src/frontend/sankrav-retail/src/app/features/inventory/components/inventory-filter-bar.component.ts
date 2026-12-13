@@ -8,7 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { IbKbdComponent } from '@intelibill/ui';
+import { IbKbdComponent } from '@sankrav.retail/ui';
 import { LucideSearch, LucideX } from '@lucide/angular';
 
 import type { ItemCatalogStatusFilter } from '../services/inventory.models';

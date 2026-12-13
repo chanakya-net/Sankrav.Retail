@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Intelibill.Domain.Common;
+namespace Sankrav.Retail.Domain.Common;
 
 /// <summary>
 /// GSTIN shape and check-character validation. A valid GSTIN says which state a registration is

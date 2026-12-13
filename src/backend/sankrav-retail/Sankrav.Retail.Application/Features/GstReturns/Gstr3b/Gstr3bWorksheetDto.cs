@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr3b;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
 
 public sealed record Gstr3bWorksheetDto(
     string Gstin, string Period, DateOnly PeriodStart, DateOnly PeriodEnd, string Status,

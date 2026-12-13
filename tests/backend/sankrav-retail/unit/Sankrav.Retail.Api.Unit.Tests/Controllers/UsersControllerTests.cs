@@ -1,19 +1,19 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using ErrorOr;
-using Intelibill.Api.Controllers;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Auth.DTOs;
-using Intelibill.Application.Features.Users.Commands.ChangeMyPassword;
-using Intelibill.Application.Features.Users.Commands.UpdateMyProfile;
-using Intelibill.Application.Features.Users.DTOs;
-using Intelibill.Application.Features.Users.Queries.GetShopUsers;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Features.Users.Commands.ChangeMyPassword;
+using Sankrav.Retail.Application.Features.Users.Commands.UpdateMyProfile;
+using Sankrav.Retail.Application.Features.Users.DTOs;
+using Sankrav.Retail.Application.Features.Users.Queries.GetShopUsers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using Wolverine;
 
-namespace Intelibill.Api.Unit.Tests.Controllers;
+namespace Sankrav.Retail.Api.Unit.Tests.Controllers;
 
 public class UsersControllerTests
 {

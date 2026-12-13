@@ -1,13 +1,13 @@
 using System.Globalization;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 public sealed class ShopEnforcementActivationSweep(
     ApplicationDbContext db,
@@ -84,7 +84,7 @@ public sealed class ShopEnforcementActivationSweep(
                         ["trigger"] = "ActivationSweep",
                     }));
             await db.SaveChangesAsync(ct);
-            await db.Set<Intelibill.Infrastructure.Data.Records.EntitlementReconciliationRequestRecord>()
+            await db.Set<Sankrav.Retail.Infrastructure.Data.Records.EntitlementReconciliationRequestRecord>()
                 .Where(row => row.ShopId == item.ShopId)
                 .ExecuteUpdateAsync(
                     setters => setters

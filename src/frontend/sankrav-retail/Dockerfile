@@ -14,7 +14,7 @@ RUN apt-get update \
 
 # Copy the package.json and bun.lock files
 COPY package.json bun.lock ./
-COPY src/frontend/intelibill/package.json src/frontend/intelibill/
+COPY src/frontend/sankrav-retail/package.json src/frontend/sankrav-retail/
 COPY src/frontend/licensing/package.json src/frontend/licensing/
 COPY src/frontend/shared/api/package.json src/frontend/shared/api/
 COPY src/frontend/shared/ui/package.json src/frontend/shared/ui/
@@ -24,8 +24,8 @@ RUN bun install --frozen-lockfile
 
 # Copy the rest of the frontend source code
 COPY src/frontend/shared/ src/frontend/shared/
-COPY src/frontend/intelibill/ src/frontend/intelibill/
-WORKDIR /app/src/frontend/intelibill
+COPY src/frontend/sankrav-retail/ src/frontend/sankrav-retail/
+WORKDIR /app/src/frontend/sankrav-retail
 
 # Build the Angular application for production
 RUN bun run build
@@ -54,7 +54,7 @@ RUN apt-get update \
 # The build bundles express and the proxy into server.mjs, leaving only Node
 # built-ins external, so the runtime image needs neither package.json nor
 # node_modules.
-COPY --from=build /app/src/frontend/intelibill/dist /app/dist
+COPY --from=build /app/src/frontend/sankrav-retail/dist /app/dist
 
 ENV NODE_ENV=production \
     PORT=4000

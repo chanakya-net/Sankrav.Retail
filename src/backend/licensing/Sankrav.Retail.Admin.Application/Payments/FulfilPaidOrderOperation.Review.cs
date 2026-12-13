@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.BillingAccounts;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 public sealed partial class FulfilPaidOrderOperation
 {

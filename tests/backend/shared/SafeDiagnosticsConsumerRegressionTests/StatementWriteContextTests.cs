@@ -1,10 +1,10 @@
 using System.Data;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Npgsql;
 
-namespace Intelibill.SafeDiagnosticsConsumerRegressionTests;
+namespace Sankrav.Retail.SafeDiagnosticsConsumerRegressionTests;
 
 public sealed class StatementWriteContextTests(PostgresPersistenceFixture database) : IClassFixture<PostgresPersistenceFixture>
 {

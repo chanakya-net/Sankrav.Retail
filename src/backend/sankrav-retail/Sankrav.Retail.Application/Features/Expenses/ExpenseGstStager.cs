@@ -1,17 +1,17 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Gst;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Features.Expenses.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.Policies;
-using Intelibill.Domain.ValueObjects;
-using BillErrors = Intelibill.Domain.Common.Errors.SupplierBill;
-using GstErrors = Intelibill.Domain.Common.Errors.Expense;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Features.Expenses.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Domain.ValueObjects;
+using BillErrors = Sankrav.Retail.Domain.Common.Errors.SupplierBill;
+using GstErrors = Sankrav.Retail.Domain.Common.Errors.Expense;
 
-namespace Intelibill.Application.Features.Expenses;
+namespace Sankrav.Retail.Application.Features.Expenses;
 
 public sealed class ExpenseGstStager(
     IShopRepository shops,

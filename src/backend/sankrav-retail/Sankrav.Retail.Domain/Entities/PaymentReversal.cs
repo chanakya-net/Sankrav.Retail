@@ -1,9 +1,9 @@
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.ValueObjects;
 using ErrorOr;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Events;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Events;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>
 /// The one reversal of a <see cref="PaymentReceipt"/>: the whole amount is owed again, every

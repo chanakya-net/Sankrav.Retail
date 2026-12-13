@@ -1,11 +1,11 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed class CreditNoteRepository(ApplicationDbContext context)
     : RepositoryBase<CreditNote>(context), ICreditNoteRepository
@@ -124,7 +124,7 @@ internal sealed class CreditNoteRepository(ApplicationDbContext context)
             // the locked row as the holder left it, but anything it joined would be read as of the
             // moment it began — before the holder's redemptions were committed.
             _ = await _context
-                .Set<Intelibill.Domain.Entities.CreditNote>()
+                .Set<Sankrav.Retail.Domain.Entities.CreditNote>()
                 .Where(row => row.ShopId == shopId
                 && row.SaleReturnId == saleReturnId)
                 .OrderBy(row => row.Id)

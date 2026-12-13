@@ -1,15 +1,15 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Web.PublicErrors;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Web.PublicErrors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Http;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Http;
 
 /// <summary>
 /// Catalogue errors reach the caller as the status their kind maps to, with the catalogue's code and message. The
-/// provider console and the merchant-facing answers differ only where <see cref="LicensingProblems"/> says they do.
+/// Sankrav Retail Admin and the merchant-facing answers differ only where <see cref="LicensingProblems"/> says they do.
 /// </summary>
 public sealed class LicensingProblemMappingTests
 {

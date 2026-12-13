@@ -1,9 +1,9 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 internal sealed partial class CheckoutOrderStore
 {
@@ -28,7 +28,7 @@ internal sealed partial class CheckoutOrderStore
         var exceptions = ActiveExceptions(account, term, at);
         return db.SelectScalar(
             () => (((((!((
-        from persistedRow60 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CoverageReplacementRecord>()
+        from persistedRow60 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CoverageReplacementRecord>()
         .AsNoTracking()
         where ((((persistedRow60.AccountId == account)
             && (persistedRow60.TermId == term))
@@ -38,7 +38,7 @@ internal sealed partial class CheckoutOrderStore
         select 1)).Any()
             && !exceptions.Any())
             && !((
-        from persistedRow62 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CoverageSlotAssignmentRecord>()
+        from persistedRow62 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CoverageSlotAssignmentRecord>()
         .AsNoTracking()
         where ((((persistedRow62.AccountId == account)
             && (persistedRow62.TermId == term))
@@ -46,27 +46,27 @@ internal sealed partial class CheckoutOrderStore
             && (persistedRow62.ExpiresAt > at))
         select 1)).Any())
             && !((
-        from b in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CoverageTransferBindingRecord>()
+        from b in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CoverageTransferBindingRecord>()
         .AsNoTracking()
         where (((b.SourceAccountId == account)
             && (b.SourceTermId == term))
             && (b.PaidThroughAt > at))
         select 1)).Any())
             && !((
-        from p in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CoverageTransferProposalRecord>()
+        from p in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CoverageTransferProposalRecord>()
         .AsNoTracking()
         where ((((p.SourceAccountId == account)
             && (p.SourceTermId == term))
             && (p.State == "Open"))
             && (((p.ExpiresAt > at)
             || ((
-            from a in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CoverageTransferApprovalRecord>()
+            from a in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CoverageTransferApprovalRecord>()
         .AsNoTracking()
             where (a.TransferId == p.TransferId)
             select 1)).Any())))
         select 1)).Any())
             && !((
-        from persistedRow66 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CapacityIncreaseRecord>()
+        from persistedRow66 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CapacityIncreaseRecord>()
         .AsNoTracking()
         where (((persistedRow66.AccountId == account)
             && (persistedRow66.TermId == term))
@@ -77,7 +77,7 @@ internal sealed partial class CheckoutOrderStore
     }
 
     private IQueryable<int> ActiveExceptions(Guid account, Guid term, DateTimeOffset at) =>
-        from exception in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CoverageReplacementExceptionRecord>()
+        from exception in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CoverageReplacementExceptionRecord>()
         .AsNoTracking()
         where (((exception.AccountId == account)
             && (exception.TermId == term))
@@ -94,13 +94,13 @@ internal sealed partial class CheckoutOrderStore
     private Task<bool> IncreaseFixturesMatchAsync(CheckoutQuoteV1 quote, CancellationToken ct) =>
         db.SelectScalar(
             () => !((
-        from i in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CapacityIncreaseRecord>()
+        from i in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CapacityIncreaseRecord>()
         .AsNoTracking()
         where ((((i.AccountId == quote.AccountId)
             && (i.TermId == quote.TermId))
             && (i.State == "Applied"))
             && !((
-            from q in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CheckoutOrderRecord>()
+            from q in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CheckoutOrderRecord>()
         .AsNoTracking()
             where (((q.AccountId == i.AccountId)
             && (q.OrderId == i.OrderId))

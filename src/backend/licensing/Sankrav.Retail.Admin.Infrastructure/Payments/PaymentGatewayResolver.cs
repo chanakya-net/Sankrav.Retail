@@ -1,12 +1,12 @@
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Infrastructure.Payments.Development;
-using Intelibill.Licensing.Infrastructure.Payments.Razorpay;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Infrastructure.Payments.Development;
+using Sankrav.Retail.Admin.Infrastructure.Payments.Razorpay;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 internal sealed class PaymentOptions
 {

@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json.Serialization;
 
-namespace Intelibill.Shared.Contracts.V1;
+namespace Sankrav.Retail.Shared.Contracts.V1;
 
 /// <summary>
 /// Versioned contracts for role-appropriate licence notice planning, merchant in-app reads,

@@ -1,12 +1,12 @@
 using ErrorOr;
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstLedger;
+namespace Sankrav.Retail.Application.Features.GstLedger;
 
 public sealed record GetGstOutwardLedgerGapsQuery(
     Guid ShopId,

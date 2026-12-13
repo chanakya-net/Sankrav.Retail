@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace Intelibill.Application.Common.Security;
+namespace Sankrav.Retail.Application.Common.Security;
 
 /// <summary>
 /// The claims a request must carry to be considered at all. A token that names no session, or whose

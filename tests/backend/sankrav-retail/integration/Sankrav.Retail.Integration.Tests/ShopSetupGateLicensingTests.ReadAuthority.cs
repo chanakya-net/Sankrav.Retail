@@ -1,11 +1,11 @@
 using System.Net;
 using System.Text.Json;
-using Intelibill.Application.Features.Shops.Setup;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Shops.Setup;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class ShopSetupGateLicensingTests
 {
@@ -221,7 +221,7 @@ public sealed partial class ShopSetupGateLicensingTests
     private static T Handler<T>(IServiceProvider services) => ActivatorUtilities.CreateInstance<T>(services);
 
     private static async Task<Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction> HoldTableAsync(
-        Intelibill.Infrastructure.Data.ApplicationDbContext db, string table)
+        Sankrav.Retail.Infrastructure.Data.ApplicationDbContext db, string table)
     {
         var transaction = await db.Database.BeginTransactionAsync(Ct);
         // The table name comes from the test's own theory data.

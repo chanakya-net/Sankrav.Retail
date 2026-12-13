@@ -1,21 +1,21 @@
-using Intelibill.Application.Features.Expiry;
+using Sankrav.Retail.Application.Features.Expiry;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Features.OfflineReconciliation.Commands.SubmitRecoveryBundle;
-using Intelibill.Application.Features.OfflineReconciliation.DTOs;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.SubmitRecoveryBundle;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.OfflineReconciliation;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.OfflineReconciliation;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class SubmitRecoveryBundleCommandHandlerTests
@@ -366,7 +366,7 @@ public sealed partial class SubmitRecoveryBundleCommandHandlerTests
                 s.ShopId == _shop.Id
                 && s.OperationType == FinancialOperationType.OfflineRecoverySubmission
                 && s.Key == OperationId
-                && s.SuspensionAction == Intelibill.Application.Common.Licensing.LicenceAction.Recovery
+                && s.SuspensionAction == Sankrav.Retail.Application.Common.Licensing.LicenceAction.Recovery
                 && s.RecheckReplayAuthority != null
                 && s.RecheckBeforeCommit != null),
             _owner.Id,

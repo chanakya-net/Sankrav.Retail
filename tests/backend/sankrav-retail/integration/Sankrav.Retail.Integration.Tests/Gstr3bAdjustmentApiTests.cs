@@ -2,7 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection(IntegrationTestGroup.Name)]
 public sealed partial class Gstr3bAdjustmentApiTests(PostgreSqlTestFixture fixture)

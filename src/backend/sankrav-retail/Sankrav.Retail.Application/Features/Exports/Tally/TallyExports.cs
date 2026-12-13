@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Exports.Sales.Queries.ExportSales;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Exports.Sales.Queries.ExportSales;
 
-namespace Intelibill.Application.Features.Exports.Tally;
+namespace Sankrav.Retail.Application.Features.Exports.Tally;
 
 public interface ITallyExports
 {

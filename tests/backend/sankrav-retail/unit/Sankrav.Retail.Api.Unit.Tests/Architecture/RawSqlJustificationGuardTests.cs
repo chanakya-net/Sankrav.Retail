@@ -1,12 +1,12 @@
-using Intelibill.Testing.Persistence;
+using Sankrav.Retail.Testing.Persistence;
 
-namespace Intelibill.Api.Unit.Tests.Architecture;
+namespace Sankrav.Retail.Api.Unit.Tests.Architecture;
 
 public sealed class RawSqlJustificationGuardTests
 {
     [Fact]
     public void EverySqlSite_IsJustifiedAndMatchesExactRatchet() => RawSqlGovernance.Verify(
-        "intelibill", "tests/backend/intelibill/unit/Intelibill.Api.Unit.Tests/Architecture/raw-sql-sites.txt");
+        "sankrav-retail", "tests/backend/sankrav-retail/unit/Sankrav.Retail.Api.Unit.Tests/Architecture/raw-sql-sites.txt");
 
     [Fact]
     public void SharedSqlSites_AreJustifiedAndMatchExactRatchet() => RawSqlGovernance.Verify(

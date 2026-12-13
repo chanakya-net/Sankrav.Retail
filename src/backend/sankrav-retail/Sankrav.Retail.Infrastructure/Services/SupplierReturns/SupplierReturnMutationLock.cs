@@ -1,11 +1,11 @@
-using Intelibill.Application.Features.SupplierReturns.Services;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Application.Features.SupplierReturns.Services;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Services.SupplierReturns;
+namespace Sankrav.Retail.Infrastructure.Services.SupplierReturns;
 
 internal sealed class SupplierReturnMutationLock(ApplicationDbContext context) : ISupplierReturnMutationLock
 {
@@ -20,7 +20,7 @@ internal sealed class SupplierReturnMutationLock(ApplicationDbContext context) :
         WithTimeoutAsync(async () =>
         {
             var rows = await context
-                .Set<Intelibill.Domain.Entities.SupplierReturn>()
+                .Set<Sankrav.Retail.Domain.Entities.SupplierReturn>()
                 .Where(row => row.Id == id
                 && row.ShopId == shopId)
                 .ForNoKeyUpdate()
@@ -32,7 +32,7 @@ internal sealed class SupplierReturnMutationLock(ApplicationDbContext context) :
     private async Task<RowLockOutcome> LockSourceAsync(Guid shopId, Guid supplierId, IReadOnlyCollection<Guid> ids, CancellationToken ct)
     {
         var supplier = await context
-            .Set<Intelibill.Domain.Entities.Supplier>()
+            .Set<Sankrav.Retail.Domain.Entities.Supplier>()
             .Where(row => row.Id == supplierId
             && row.ShopId == shopId)
             .ForNoKeyUpdate()
@@ -60,7 +60,7 @@ internal sealed class SupplierReturnMutationLock(ApplicationDbContext context) :
             ORDER BY bill.id FOR NO KEY UPDATE
             """).ToListAsync(ct);
         _ = await context
-            .Set<Intelibill.Domain.Entities.PurchaseReceiptValue>()
+            .Set<Sankrav.Retail.Domain.Entities.PurchaseReceiptValue>()
             .Where(row => row.ShopId == shopId
             && row.SupplierId == supplierId
             && selected

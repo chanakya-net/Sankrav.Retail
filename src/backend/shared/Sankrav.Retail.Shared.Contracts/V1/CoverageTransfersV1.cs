@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Intelibill.Shared.Contracts.V1;
+namespace Sankrav.Retail.Shared.Contracts.V1;
 
 /// <summary>
 /// CoverageTransferConsent: a proposed move of one named shop between two billing accounts and the three purpose-bound owner

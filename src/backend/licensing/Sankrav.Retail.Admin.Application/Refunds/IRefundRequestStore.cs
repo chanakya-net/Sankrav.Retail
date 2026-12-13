@@ -1,6 +1,6 @@
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Refunds;
+namespace Sankrav.Retail.Admin.Application.Refunds;
 
 public sealed record StoredRefundRequest(RefundRequestV1 Request, Guid ActorId, string RequestHash);
 

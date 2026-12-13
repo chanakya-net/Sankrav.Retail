@@ -1,13 +1,13 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.PurchaseOrders.DTOs;
-using Intelibill.Application.Features.PurchaseOrders.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.PurchaseOrders.DTOs;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using ErrorOr;
 
-namespace Intelibill.Application.Features.PurchaseOrders.Commands.UpdatePurchaseOrderDraft;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Commands.UpdatePurchaseOrderDraft;
 
 public sealed class UpdatePurchaseOrderDraftCommandHandler(
     IItemRepository itemRepository,

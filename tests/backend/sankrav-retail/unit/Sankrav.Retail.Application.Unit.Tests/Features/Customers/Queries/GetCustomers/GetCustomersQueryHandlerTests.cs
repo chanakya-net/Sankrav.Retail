@@ -1,11 +1,11 @@
-using Intelibill.Application.Unit.Tests.Common.Time;
-using Intelibill.Application.Features.Customers.Queries.GetCustomers;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Application.Features.Customers.Queries.GetCustomers;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Customers.Queries.GetCustomers;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Customers.Queries.GetCustomers;
 
 public class GetCustomersQueryHandlerTests
 {

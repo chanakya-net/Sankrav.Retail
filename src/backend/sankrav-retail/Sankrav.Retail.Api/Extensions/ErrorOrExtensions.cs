@@ -1,11 +1,11 @@
 using ErrorOr;
 using Microsoft.AspNetCore.Mvc;
 using Serilog;
-using Intelibill.Application.Common.Errors;
-using Errors = Intelibill.Application.Common.Errors.Errors;
-using LicenceErrors = Intelibill.Application.Common.Errors.Errors.Licence;
+using Sankrav.Retail.Application.Common.Errors;
+using Errors = Sankrav.Retail.Application.Common.Errors.Errors;
+using LicenceErrors = Sankrav.Retail.Application.Common.Errors.Errors.Licence;
 
-namespace Intelibill.Api.Extensions;
+namespace Sankrav.Retail.Api.Extensions;
 
 public static class ErrorOrExtensions
 {

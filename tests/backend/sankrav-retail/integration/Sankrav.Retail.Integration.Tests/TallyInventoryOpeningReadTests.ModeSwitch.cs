@@ -1,9 +1,9 @@
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Services.Exports;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Services.Exports;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class TallyInventoryOpeningReadTests
 {

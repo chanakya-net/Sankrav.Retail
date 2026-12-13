@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class SignedServicePolicyManifestTests(PostgreSqlTestFixture fixture)

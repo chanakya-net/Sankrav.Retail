@@ -1,10 +1,10 @@
-using Intelibill.Application.Features.GstReturns.Gstr3b;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Services.GstReturns;
+namespace Sankrav.Retail.Infrastructure.Services.GstReturns;
 
 #pragma warning disable CA1506 // Keep the existing scoped dependencies and transaction boundary.
 internal sealed partial class Gstr3bSourceReader

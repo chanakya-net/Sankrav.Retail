@@ -1,9 +1,9 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Features.BankAccounts.DTOs;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.BankAccounts.DTOs;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.BankAccounts.Queries.GetBankAccounts;
+namespace Sankrav.Retail.Application.Features.BankAccounts.Queries.GetBankAccounts;
 
 public sealed class GetBankAccountsQueryHandler(
     IBankAccountRepository bankAccountRepository)

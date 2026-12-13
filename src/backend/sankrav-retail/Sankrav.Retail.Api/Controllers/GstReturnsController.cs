@@ -1,25 +1,25 @@
 using System.Globalization;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Api.Filters.Audit;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.GstReturns.Gstr1.Model;
-using Intelibill.Application.Features.GstReturns.Gstr1.Queries.ExportGstr1;
-using Intelibill.Application.Features.GstReturns.Gstr1.Queries.GetGstr1Summary;
-using Intelibill.Application.Features.GstReturns.Periods.Commands.FileGstReturn;
-using Intelibill.Application.Features.GstReturns.Periods.Commands.PrepareGstReturn;
-using Intelibill.Application.Features.GstReturns.Periods.DTOs;
-using Intelibill.Application.Features.GstReturns.Periods.Queries.GetGstReturnPeriod;
-using Intelibill.Application.Features.GstReturns.Periods.Queries.GetGstReturnPeriods;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Api.Filters.Audit;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Queries.ExportGstr1;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Queries.GetGstr1Summary;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.Commands.FileGstReturn;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.Commands.PrepareGstReturn;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.DTOs;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.Queries.GetGstReturnPeriod;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.Queries.GetGstReturnPeriods;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 /// <summary>
 /// GST return periods (<c>GSTR-1</c>, <c>IFF</c>, <c>GSTR-3B</c>): fiscal-year overview, period detail

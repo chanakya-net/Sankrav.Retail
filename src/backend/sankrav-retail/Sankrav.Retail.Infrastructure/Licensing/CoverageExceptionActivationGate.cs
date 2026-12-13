@@ -1,10 +1,10 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Infrastructure.Data.Records;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Infrastructure.Data.Records;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 internal static class CoverageExceptionActivationGate
 {
@@ -34,7 +34,7 @@ internal static class CoverageExceptionActivationGate
     {
         return db.SelectScalar(
                 () => ((
-            from c in db.Set<Intelibill.Infrastructure.Data.Records.MerchantCoverageExceptionCutoffRecord>()
+            from c in db.Set<Sankrav.Retail.Infrastructure.Data.Records.MerchantCoverageExceptionCutoffRecord>()
             .AsNoTracking()
             where ((((((c.ExceptionId == exceptionId)
                 && (c.Generation == generation))

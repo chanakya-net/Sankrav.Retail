@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.GstReturns.Gstr1.Model;
-using Intelibill.Application.Features.GstReturns.Gstr1.Services;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using AppErrors = Intelibill.Application.Common.Errors.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using AppErrors = Sankrav.Retail.Application.Common.Errors.Errors;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr1.Queries.GetGstr1Summary;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr1.Queries.GetGstr1Summary;
 
 public sealed record GetGstr1SummaryQuery(
     Guid ShopId,

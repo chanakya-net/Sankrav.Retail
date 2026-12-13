@@ -1,8 +1,8 @@
 using System.Text.Json.Nodes;
-using Intelibill.Licensing.Application.Bootstrap;
+using Sankrav.Retail.Admin.Application.Bootstrap;
 using Npgsql;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Pins the <c>bootstrap-admin</c> command: usage errors, refused input, success, a repeated prepare and an

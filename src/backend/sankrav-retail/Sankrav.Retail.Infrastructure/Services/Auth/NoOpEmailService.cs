@@ -1,5 +1,5 @@
-using Intelibill.Application.Common.Interfaces;
-namespace Intelibill.Infrastructure.Services.Auth;
+using Sankrav.Retail.Application.Common.Interfaces;
+namespace Sankrav.Retail.Infrastructure.Services.Auth;
 
 internal sealed class NoOpEmailService : IEmailService
 {

@@ -1,7 +1,7 @@
 using FluentValidation;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Documents;
+namespace Sankrav.Retail.Admin.Application.Documents;
 
 public sealed partial class BillingDocumentMetadataValidator : AbstractValidator<BillingDocumentMetadata>
 {

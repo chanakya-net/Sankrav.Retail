@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Infrastructure.Data.Configurations;
+namespace Sankrav.Retail.Infrastructure.Data.Configurations;
 
 internal static class SupplierBillEnumText
 {

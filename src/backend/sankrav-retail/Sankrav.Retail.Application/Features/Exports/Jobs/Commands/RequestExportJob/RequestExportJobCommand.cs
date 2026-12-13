@@ -2,15 +2,15 @@ using System.Text.Json;
 using ErrorOr;
 using FluentValidation;
 using FluentValidation.Results;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Exports.Jobs.Commands.RequestExportJob;
+namespace Sankrav.Retail.Application.Features.Exports.Jobs.Commands.RequestExportJob;
 
 public sealed record RequestExportJobCommand(
     Guid ShopId,

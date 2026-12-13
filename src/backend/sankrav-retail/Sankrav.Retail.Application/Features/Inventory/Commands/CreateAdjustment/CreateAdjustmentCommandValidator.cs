@@ -1,9 +1,9 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Inventory.Commands.CreateAdjustment;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.CreateAdjustment;
 
 internal sealed class CreateAdjustmentCommandValidator : AbstractValidator<CreateAdjustmentCommand>
 {

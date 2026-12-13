@@ -1,10 +1,10 @@
-using Intelibill.Licensing.Application.Audit;
+using Sankrav.Retail.Admin.Application.Audit;
 using ErrorOr;
-using Intelibill.Licensing.Application.Bootstrap;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Application.Bootstrap;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>
 /// Turns one open invitation into a verified, MFA-pending administrator. The result is the same

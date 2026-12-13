@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
 
-namespace Intelibill.Application.Features.Dashboard.DTOs;
+namespace Sankrav.Retail.Application.Features.Dashboard.DTOs;
 
 public sealed record DashboardDto(
     DateTimeOffset GeneratedAt,

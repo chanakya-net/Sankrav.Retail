@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Grants;
+namespace Sankrav.Retail.Admin.Application.Grants;
 
 /// <summary>A named shop's current affiliation with the account (the identity a grant link freezes).</summary>
 public sealed record GrantShopSource(Guid ShopId, string ShopName, Guid AffiliationRequestId);

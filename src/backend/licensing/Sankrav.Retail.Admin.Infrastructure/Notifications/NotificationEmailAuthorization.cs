@@ -1,13 +1,13 @@
 using System.Security.Cryptography;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal sealed record ReminderEmail(
     Guid AccountId, Guid JobId, Guid ScopeId, Guid? RecipientUserId, string RecipientKey, Guid? AffiliationRequestId,
@@ -174,13 +174,13 @@ internal sealed class NotificationEmailAuthorization(
 
         await db.SetLocalConfigAsync(LicensingSessionSetting.BillingActorId, user.ToString("D"), ct);
         var rows = await (
-            from persistedRow193 in db.Set<Intelibill.Licensing.Domain.Entities.BillingAccountMember>()
+            from persistedRow193 in db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccountMember>()
             .AsNoTracking()
             where ((((persistedRow193.AccountId == job.AccountId)
                 && (persistedRow193.MerchantUserId == user))
-                && (persistedRow193.Role == (Intelibill.Licensing.Domain.Entities.BillingAccountRole)(1)
-                || persistedRow193.Role == (Intelibill.Licensing.Domain.Entities.BillingAccountRole)(2)))
-                && (persistedRow193.Status == (Intelibill.Licensing.Domain.Entities.BillingAccountMemberStatus)(1)))
+                && (persistedRow193.Role == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountRole)(1)
+                || persistedRow193.Role == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountRole)(2)))
+                && (persistedRow193.Status == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountMemberStatus)(1)))
             select persistedRow193.MerchantUserId)
             .ForShare()
             .ToListAsync(ct);
@@ -191,7 +191,7 @@ internal sealed class NotificationEmailAuthorization(
     private async Task<bool> LockContactAsync(ReminderEmail job, RecipientObservation observation, CancellationToken ct)
     {
         var rows = await db
-            .Set<Intelibill.Licensing.Domain.Entities.BillingNoticeContact>()
+            .Set<Sankrav.Retail.Admin.Domain.Entities.BillingNoticeContact>()
             .Where(row => row.AccountId == job.AccountId
             && row.DestinationHash == job.DestinationHash
             && row.VerifiedAt != null
@@ -209,7 +209,7 @@ internal sealed class NotificationEmailAuthorization(
     private Task<bool> HasAffiliationAsync(ReminderEmail job, CancellationToken ct) =>
         db.SelectScalar(
             () => ((
-        from persistedRow194 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+        from persistedRow194 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
         .AsNoTracking()
         where (((persistedRow194.AccountId != null
             && persistedRow194.AccountId == job.AccountId)

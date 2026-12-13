@@ -1,6 +1,6 @@
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Status;
+namespace Sankrav.Retail.Admin.Application.Status;
 
 public interface IEntitlementSynchronizationReader
 {

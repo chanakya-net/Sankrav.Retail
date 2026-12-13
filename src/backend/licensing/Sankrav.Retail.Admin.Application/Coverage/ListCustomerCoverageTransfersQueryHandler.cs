@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>Lists the account's coverage transfers under the verified delegation.</summary>
 public sealed class ListCustomerCoverageTransfersQueryHandler(IBillingDelegationAccess access, ICoverageTransferStore store)

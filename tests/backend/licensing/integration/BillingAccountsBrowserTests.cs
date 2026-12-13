@@ -1,15 +1,15 @@
 using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Local fixture verification: real Chromium against the built merchant web, both APIs on loopback with
@@ -49,7 +49,7 @@ public sealed class BillingAccountsBrowserTests(LicensingPostgreSqlFixture datab
         var memberships = await CountMerchantAsync(fixture, "SELECT count(*) FROM shop_memberships");
 
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3));
-        using var staging = new MerchantWebBuild(Path.Combine(ProjectPaths.Root, "src/frontend/intelibill"));
+        using var staging = new MerchantWebBuild(Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail"));
         await using var merchantWeb = await StartMerchantWebAsync(staging.Root, merchantClient.BaseAddress!, deadline.Token);
         var evidence = Directory.CreateTempSubdirectory("intelibill-billing-accounts-").FullName;
         var observations = await RunPlaywrightAsync(merchantWeb.Origin, licensingOrigin, emailA, emailB, emailC, shopB,

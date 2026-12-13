@@ -10,7 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IbButtonDirective, IbErrorBannerComponent, IbTagComponent, type IbTagTone } from '@intelibill/ui';
+import { IbButtonDirective, IbErrorBannerComponent, IbTagComponent, type IbTagTone } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { ShopContextService } from '../../../../core/context/shop-context.service';

@@ -1,6 +1,6 @@
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 public interface IPublishedCatalogueReader
 {

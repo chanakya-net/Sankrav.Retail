@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Shops.DTOs;
-using Intelibill.Application.Features.Shops.Setup;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Shops.DTOs;
+using Sankrav.Retail.Application.Features.Shops.Setup;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Shops.Commands.UpdateShop;
+namespace Sankrav.Retail.Application.Features.Shops.Commands.UpdateShop;
 
 public sealed class UpdateShopCommandHandler(ShopSetupAccess access, IBankAccountRepository banks)
 {

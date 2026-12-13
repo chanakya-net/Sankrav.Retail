@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Tills.Commands.ReviewTillClose;
+namespace Sankrav.Retail.Application.Features.Tills.Commands.ReviewTillClose;
 
 public sealed record ReviewTillCloseCommand(
     Guid ShopId,

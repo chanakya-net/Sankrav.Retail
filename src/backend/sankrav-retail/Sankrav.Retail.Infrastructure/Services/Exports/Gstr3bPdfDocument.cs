@@ -1,10 +1,10 @@
 using System.Globalization;
-using Intelibill.Application.Features.GstReturns.Gstr3b;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 internal sealed class Gstr3bPdfDocument(Gstr3bExportData data, CancellationToken ct) : IDocument
 {
@@ -38,7 +38,7 @@ internal sealed class Gstr3bPdfDocument(Gstr3bExportData data, CancellationToken
             });
             page.Footer().AlignRight().Text(text =>
             {
-                text.Span("Intelibill   |   Page ");
+                text.Span("Sankrav Retail   |   Page ");
                 text.CurrentPageNumber();
                 text.Span(" / ");
                 text.TotalPages();

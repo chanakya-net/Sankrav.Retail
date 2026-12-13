@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Net;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Tests.Integration;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Tests.Integration;
 using JasperFx;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -19,7 +19,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Testcontainers.PostgreSql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class ApiWebApplicationFactory

@@ -1,4 +1,4 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Azure;
@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 [LicenceAction(LicenceAction.InternalService)]
 internal sealed partial class ShopAffiliationDeliveryWorker(IServiceScopeFactory scopes,

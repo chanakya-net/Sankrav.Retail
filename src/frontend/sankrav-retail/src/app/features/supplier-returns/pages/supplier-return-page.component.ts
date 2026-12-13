@@ -11,7 +11,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 import {
   IbButtonDirective,
   IbErrorBannerComponent,
@@ -19,7 +19,7 @@ import {
   IbPaginationComponent,
   IbShortcutRegistryService,
   IbTagComponent,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';

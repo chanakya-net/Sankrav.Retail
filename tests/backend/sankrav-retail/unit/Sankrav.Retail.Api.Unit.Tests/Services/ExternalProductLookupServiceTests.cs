@@ -2,12 +2,12 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Services.ProductLookup;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Services.ProductLookup;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Api.Unit.Tests.Services;
+namespace Sankrav.Retail.Api.Unit.Tests.Services;
 
 public sealed class ExternalProductLookupServiceTests
 {

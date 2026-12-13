@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Interfaces;
+namespace Sankrav.Retail.Domain.Interfaces;
 
 public interface IUnitOfWork
 {

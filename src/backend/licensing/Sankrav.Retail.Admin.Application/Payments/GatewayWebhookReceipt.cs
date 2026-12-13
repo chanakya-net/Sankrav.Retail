@@ -1,3 +1,3 @@
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 public enum GatewayWebhookReceipt { Disabled, Rejected, Stored, Duplicate }

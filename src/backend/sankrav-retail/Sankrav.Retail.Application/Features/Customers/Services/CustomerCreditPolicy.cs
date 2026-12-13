@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Customers.Services;
+namespace Sankrav.Retail.Application.Features.Customers.Services;
 
 /// <summary>The customer facts a credit decision is made on, read inside the decision's lock.</summary>
 public sealed record CustomerCreditState(bool IsActive, CreditPolicyMode Mode, decimal CreditLimit)

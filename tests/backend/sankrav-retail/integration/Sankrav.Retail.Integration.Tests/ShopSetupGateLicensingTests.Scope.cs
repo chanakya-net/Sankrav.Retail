@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class ShopSetupGateLicensingTests
 {

@@ -1,4 +1,4 @@
-namespace Intelibill.Infrastructure.Data;
+namespace Sankrav.Retail.Infrastructure.Data;
 
 /// <summary>Existing signed-channel policy contracts, including exact predicates, roles and operation kinds.</summary>
 public sealed record SignedServicePolicyDefinition(

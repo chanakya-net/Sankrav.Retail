@@ -1,13 +1,13 @@
 using System.Diagnostics;
-using Intelibill.Application.Features.Exports.Sales.DTOs;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Services.Exports;
+using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Services.Exports;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class ExportQueryBudgetTests
@@ -431,7 +431,7 @@ public sealed partial class ExportQueryBudgetTests
         return sales;
     }
 
-    private static async Task CancelGoodsAsync(Intelibill.Infrastructure.Data.ApplicationDbContext owner, Seed seed, Sale sale)
+    private static async Task CancelGoodsAsync(Sankrav.Retail.Infrastructure.Data.ApplicationDbContext owner, Seed seed, Sale sale)
     {
         var line = sale.Items[0];
         var movement = StockTransaction.Create(

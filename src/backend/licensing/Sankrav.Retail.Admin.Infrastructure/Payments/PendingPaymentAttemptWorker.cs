@@ -1,10 +1,10 @@
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Application.Payments;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 internal sealed partial class PendingPaymentAttemptWorker(IServiceScopeFactory scopes,
     IOptions<PaymentOptions> options, ILogger<PendingPaymentAttemptWorker> logger) : BackgroundService

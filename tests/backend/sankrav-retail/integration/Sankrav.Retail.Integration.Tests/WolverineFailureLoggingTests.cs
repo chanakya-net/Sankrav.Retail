@@ -1,10 +1,10 @@
-using Intelibill.Tests.Integration;
+using Sankrav.Retail.Tests.Integration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Wolverine.Runtime;
 using Wolverine.Runtime.Handlers;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// The merchant host suppresses detailed handler failure logs and exception span events that can quote request data.

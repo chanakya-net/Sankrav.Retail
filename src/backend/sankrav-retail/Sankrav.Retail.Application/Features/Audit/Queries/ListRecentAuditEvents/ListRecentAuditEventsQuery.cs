@@ -1,8 +1,8 @@
 using FluentValidation;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Audit.Queries.ListRecentAuditEvents;
+namespace Sankrav.Retail.Application.Features.Audit.Queries.ListRecentAuditEvents;
 
 public sealed record ListRecentAuditEventsQuery(
     Guid ShopId,

@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>The consent decision the caller recorded under <paramref name="Key"/>.</summary>
 public sealed record RecoverCoverageTransferConsentQuery(VerifiedBillingDelegation Proof, Guid Account, Guid Transfer,

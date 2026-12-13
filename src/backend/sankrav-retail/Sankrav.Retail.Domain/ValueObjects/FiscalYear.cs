@@ -1,7 +1,7 @@
 using System.Globalization;
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Domain.Common;
 
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 /// <summary>
 /// An Indian fiscal year (1 April to 31 March), read on the business calendar: a sale at 00:30 IST

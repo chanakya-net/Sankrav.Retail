@@ -1,7 +1,7 @@
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Payments.DTOs;
+namespace Sankrav.Retail.Application.Features.Payments.DTOs;
 
 /// <summary>One requested allocation: settle <paramref name="Amount"/> of the document <paramref name="TargetId"/>.</summary>
 public sealed record PaymentAllocationRequest(

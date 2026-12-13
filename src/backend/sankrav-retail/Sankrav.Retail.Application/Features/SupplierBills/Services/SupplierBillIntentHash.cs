@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Operations;
-using static Intelibill.Application.Common.Operations.FinancialOperationHasher;
+using Sankrav.Retail.Application.Common.Operations;
+using static Sankrav.Retail.Application.Common.Operations.FinancialOperationHasher;
 
-namespace Intelibill.Application.Features.SupplierBills.Services;
+namespace Sankrav.Retail.Application.Features.SupplierBills.Services;
 
 internal static class SupplierBillIntentHash
 {

@@ -1,17 +1,17 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Parties;
-using Intelibill.Application.Features.Suppliers.DTOs;
-using PartyGstLookupConstraints = Intelibill.Domain.Common.PartyGstLookupConstraints;
-using SupplierConstraints = Intelibill.Domain.Common.SupplierConstraints;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Parties;
+using Sankrav.Retail.Application.Features.Suppliers.DTOs;
+using PartyGstLookupConstraints = Sankrav.Retail.Domain.Common.PartyGstLookupConstraints;
+using SupplierConstraints = Sankrav.Retail.Domain.Common.SupplierConstraints;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Suppliers.Commands.AddSupplier;
+namespace Sankrav.Retail.Application.Features.Suppliers.Commands.AddSupplier;
 
 public sealed class AddSupplierCommandHandler(
     IUserRepository userRepository,

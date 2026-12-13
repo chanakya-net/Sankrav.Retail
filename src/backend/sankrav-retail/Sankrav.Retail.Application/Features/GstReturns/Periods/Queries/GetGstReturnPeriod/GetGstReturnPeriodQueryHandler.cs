@@ -1,16 +1,16 @@
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.GstReturns.Periods.DTOs;
-using Intelibill.Application.Features.GstReturns.Periods.Services;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.Policies;
-using AppErrors = Intelibill.Application.Common.Errors.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.DTOs;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.Services;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.Policies;
+using AppErrors = Sankrav.Retail.Application.Common.Errors.Errors;
 
-namespace Intelibill.Application.Features.GstReturns.Periods.Queries.GetGstReturnPeriod;
+namespace Sankrav.Retail.Application.Features.GstReturns.Periods.Queries.GetGstReturnPeriod;
 
 /// <summary>Reads one GST return period with its immutable audit events. Owner or manager.</summary>
 public sealed class GetGstReturnPeriodQueryHandler(

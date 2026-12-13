@@ -4,7 +4,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace Intelibill.Infrastructure.Migrations;
+namespace Sankrav.Retail.Infrastructure.Migrations;
 
 /// <inheritdoc />
 public partial class IdentityAuditOutbox : Migration

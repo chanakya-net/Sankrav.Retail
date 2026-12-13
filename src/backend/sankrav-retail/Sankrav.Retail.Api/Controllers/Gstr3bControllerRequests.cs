@@ -1,4 +1,4 @@
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 public sealed record RecordGstr3bAdjustmentRequest(
     string? OperationId, string? Row, string? Basis, decimal? TaxableValue,

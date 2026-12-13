@@ -1,12 +1,12 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Text.Json;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed partial class ShopRepository
 {
@@ -15,7 +15,7 @@ internal sealed partial class ShopRepository
     public async Task PublishRegistrationAsync(Shop shop, CancellationToken ct)
     {
         var db = _context.Database;
-        var previous = await _context.Set<Intelibill.Infrastructure.Data.Records.ShopRegistrationRecord>()
+        var previous = await _context.Set<Sankrav.Retail.Infrastructure.Data.Records.ShopRegistrationRecord>()
             .AsNoTracking()
             .Where(row => row.ShopId == shop.Id)
             .Select(row => new Registration(row.ShopReference, row.Revision))
@@ -24,7 +24,7 @@ internal sealed partial class ShopRepository
         var revision = (previous?.Revision ?? 0) + 1;
         if (previous is not null)
         {
-            await _context.Set<Intelibill.Infrastructure.Data.Records.ShopRegistrationRecord>()
+            await _context.Set<Sankrav.Retail.Infrastructure.Data.Records.ShopRegistrationRecord>()
                 .Where(row => row.ShopId == shop.Id)
                 .ExecuteUpdateAsync(setters => setters
                 .SetProperty(row => row.Revision, revision), ct);
@@ -61,17 +61,17 @@ internal sealed partial class ShopRepository
 
     public async Task<IReadOnlyList<ShopRegistrationStatus>> ReadRegistrationsAsync(Guid userId, CancellationToken ct) =>
         await (
-        from r in _context.Set<Intelibill.Infrastructure.Data.Records.ShopRegistrationRecord>()
+        from r in _context.Set<Sankrav.Retail.Infrastructure.Data.Records.ShopRegistrationRecord>()
         .AsNoTracking()
-        from m in _context.Set<Intelibill.Domain.Entities.ShopMembership>()
+        from m in _context.Set<Sankrav.Retail.Domain.Entities.ShopMembership>()
         .AsNoTracking()
         .Where(m => (m.ShopId == r.ShopId))
         where ((m.UserId == userId)
-            && (m.Status == Intelibill.Domain.Enums.MembershipStatus.Active))
+            && (m.Status == Sankrav.Retail.Domain.Enums.MembershipStatus.Active))
         select new ShopRegistrationStatus(
             r.ShopId,
             r.ShopReference,
-            ((m.Role == Intelibill.Domain.Enums.ShopRole.Owner) ? ((r.AckRevision == r.Revision) ? "Acknowledged" : "Pending") : null)))
+            ((m.Role == Sankrav.Retail.Domain.Enums.ShopRole.Owner) ? ((r.AckRevision == r.Revision) ? "Acknowledged" : "Pending") : null)))
         .ToListAsync(ct);
 
     private sealed record Registration(string ShopReference, long Revision);

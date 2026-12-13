@@ -1,15 +1,15 @@
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Repositories;
-using Intelibill.Infrastructure.Services.Expiry;
-using Intelibill.Infrastructure.Services.Time;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Repositories;
+using Sankrav.Retail.Infrastructure.Services.Expiry;
+using Sankrav.Retail.Infrastructure.Services.Time;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class ExpiryPolicyPersistenceTests(PostgreSqlTestFixture fixture) : IAsyncLifetime

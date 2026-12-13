@@ -1,10 +1,10 @@
-using Intelibill.Api.Middleware.RateLimiting;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// The merchant host owns shop suspension at the request, the per-tenant rate limits and audit storage. Licensing
@@ -14,10 +14,10 @@ public sealed class LicensingHostRegistrationTests
 {
     private static readonly string[] MerchantAssemblies =
     [
-        "Intelibill.Api",
-        "Intelibill.Application",
-        "Intelibill.Domain",
-        "Intelibill.Infrastructure",
+        "Sankrav.Retail.Api",
+        "Sankrav.Retail.Application",
+        "Sankrav.Retail.Domain",
+        "Sankrav.Retail.Infrastructure",
     ];
 
     private static readonly Type[] MerchantConcerns =

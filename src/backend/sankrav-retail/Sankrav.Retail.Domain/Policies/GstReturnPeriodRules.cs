@@ -1,7 +1,7 @@
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Domain.Policies;
+namespace Sankrav.Retail.Domain.Policies;
 
 /// <summary>
 /// Pure GST return-period calendar, applicability, covering-return and carry-forward rules

@@ -1,15 +1,15 @@
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Api.Filters.Audit;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.GstLedger;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Api.Filters.Audit;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.GstLedger;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/gst/outward-ledger")]

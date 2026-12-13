@@ -1,10 +1,10 @@
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Api.Unit.Tests.Options;
+namespace Sankrav.Retail.Api.Unit.Tests.Options;
 
 public class EmailOptionsTests
 {
@@ -46,7 +46,7 @@ public class EmailOptionsTests
             Username = "user",
             Password = "pass",
             FromEmail = "from@example.com",
-            FromName = "Intelibill"
+            FromName = "Sankrav Retail"
         };
         var validator = new EmailOptionsValidator();
 
@@ -66,7 +66,7 @@ public class EmailOptionsTests
         Username = "user",
         Password = "smtp-secret-value",
         FromEmail = "from@example.com",
-        FromName = "Intelibill",
+        FromName = "Sankrav Retail",
     };
 
     private static EmailOptionsValidator Validator(string environment, string? baseUrl = "https://app.example.com", string? outboxKey = OutboxKey) =>
@@ -150,7 +150,7 @@ public class EmailOptionsTests
             LocalCapture = true,
             Host = "localhost",
             FromEmail = "from@example.com",
-            FromName = "Intelibill"
+            FromName = "Sankrav Retail"
         };
 
         var result = Validator(Environments.Production).Validate(Microsoft.Extensions.Options.Options.DefaultName, options);
@@ -162,7 +162,7 @@ public class EmailOptionsTests
     private sealed class StubEnvironment(string name) : IHostEnvironment
     {
         public string EnvironmentName { get; set; } = name;
-        public string ApplicationName { get; set; } = "Intelibill.Api";
+        public string ApplicationName { get; set; } = "Sankrav.Retail.Api";
         public string ContentRootPath { get; set; } = AppContext.BaseDirectory;
         public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
     }

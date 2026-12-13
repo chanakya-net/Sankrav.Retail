@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Changes;
+namespace Sankrav.Retail.Admin.Application.Changes;
 
 /// <summary>The capacity reduction the caller scheduled under <paramref name="OperationKey"/>.</summary>
 public sealed record RecoverCapacityReductionQuery(VerifiedBillingDelegation Proof, Guid Account, Guid Term, Guid OperationKey)

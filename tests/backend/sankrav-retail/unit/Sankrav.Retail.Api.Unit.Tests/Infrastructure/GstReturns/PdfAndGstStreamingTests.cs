@@ -2,17 +2,17 @@ using System.Text;
 using ClosedXML.Excel;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Validation;
-using Intelibill.Application.Features.Exports.Sales;
-using Intelibill.Application.Features.Exports.Sales.DTOs;
-using Intelibill.Application.Features.GstReturns.Gstr2b.DTOs;
-using Intelibill.Application.Features.GstReturns.Gstr2b.Queries;
-using Intelibill.Application.Features.GstReturns.Gstr3b;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Services.Exports;
-using Intelibill.Infrastructure.Services.GstReturns;
+using Sankrav.Retail.Application.Features.Exports.Sales;
+using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.DTOs;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Queries;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Services.Exports;
+using Sankrav.Retail.Infrastructure.Services.GstReturns;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.GstReturns;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.GstReturns;
 
 public sealed class PdfAndGstStreamingTests
 {

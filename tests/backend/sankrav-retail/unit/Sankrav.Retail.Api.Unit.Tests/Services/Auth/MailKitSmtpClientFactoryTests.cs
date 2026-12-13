@@ -1,8 +1,8 @@
-using Intelibill.Infrastructure.Services.Auth;
+using Sankrav.Retail.Infrastructure.Services.Auth;
 using Microsoft.Extensions.Hosting;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.Services.Auth;
+namespace Sankrav.Retail.Api.Unit.Tests.Services.Auth;
 
 public class MailKitSmtpClientFactoryTests
 {

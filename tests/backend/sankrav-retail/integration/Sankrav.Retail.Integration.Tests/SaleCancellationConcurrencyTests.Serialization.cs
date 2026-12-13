@@ -5,22 +5,22 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text.Json;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Intelibill.Application.Common.Time;
+using Sankrav.Retail.Application.Common.Time;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Options;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class SaleCancellationConcurrencyTests
 {
@@ -198,7 +198,7 @@ public sealed partial class SaleCancellationConcurrencyTests
         try
         {
             var handler = ActivatorUtilities
-                .CreateInstance<Intelibill.Application.Features.Sales.Commands.RecordSaleReturn.RecordSaleReturnCommandHandler>(
+                .CreateInstance<Sankrav.Retail.Application.Features.Sales.Commands.RecordSaleReturn.RecordSaleReturnCommandHandler>(
                 scope.ServiceProvider);
             var response = await handler.HandleAsync(
                 new(s.ActorId, s.ShopId, s.Sale.Id, ReturnPayoutDestination.Refund, null, null, null, null, null,

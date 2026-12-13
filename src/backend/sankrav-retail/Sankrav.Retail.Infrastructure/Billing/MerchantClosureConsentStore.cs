@@ -1,19 +1,19 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Billing;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Billing;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 internal sealed partial class MerchantClosureConsentStore(ApplicationDbContext db, ShopAffiliationConsentStore authority,
-    Intelibill.Infrastructure.Licensing.ShopLicenceFence fence, TimeProvider clock, IMembershipAuthorityRepository memberships)
+    Sankrav.Retail.Infrastructure.Licensing.ShopLicenceFence fence, TimeProvider clock, IMembershipAuthorityRepository memberships)
     : IMerchantClosureValidationReceiver
 {
     internal async Task<ErrorOr<ShopClosureReviewV1>> PreviewAsync(MerchantBillingCaller caller, Guid shop, CancellationToken ct)

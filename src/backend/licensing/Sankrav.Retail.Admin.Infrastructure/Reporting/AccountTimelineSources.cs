@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Infrastructure.Reporting;
+namespace Sankrav.Retail.Admin.Infrastructure.Reporting;
 
 /// <summary>
 /// The immutable decision sources, one row per decision. Shop membership comes from each fact's own retained

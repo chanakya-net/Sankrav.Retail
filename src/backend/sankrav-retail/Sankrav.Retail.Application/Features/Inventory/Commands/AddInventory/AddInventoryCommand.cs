@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Features.Inventory.Commands.AddInventory;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.AddInventory;
 
 public sealed record AddInventoryCommand(
     Guid ActorUserId,

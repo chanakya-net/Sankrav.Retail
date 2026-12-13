@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Tills.Queries.GetTillSessions;
+namespace Sankrav.Retail.Application.Features.Tills.Queries.GetTillSessions;
 
 public sealed record GetTillSessionsQuery(
     Guid ShopId,

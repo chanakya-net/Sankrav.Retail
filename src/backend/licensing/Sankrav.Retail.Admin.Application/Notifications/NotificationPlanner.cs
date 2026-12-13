@@ -1,12 +1,12 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Data.Common;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Licensing.Domain.ValueObjects;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Admin.Domain.ValueObjects;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Notifications;
+namespace Sankrav.Retail.Admin.Application.Notifications;
 
 /// <summary>
 /// Plans durable, role-appropriate licence notification intents across accounts and shops.

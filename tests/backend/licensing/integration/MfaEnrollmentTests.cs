@@ -1,11 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Bootstrap;
+using Sankrav.Retail.Admin.Application.Bootstrap;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class MfaEnrollmentTests(LicensingPostgreSqlFixture database) : IClassFixture<LicensingPostgreSqlFixture>
 {
@@ -34,8 +34,8 @@ public sealed partial class MfaEnrollmentTests(LicensingPostgreSqlFixture databa
         var otpauthUri = context.RootElement.GetProperty("otpauthUri").GetString();
         Assert.True(setupSecret is { Length: 32 });
         Assert.Equal(
-            $"otpauth://totp/InteliBill%20Provider%20Console:{Uri.EscapeDataString(Email)}"
-            + $"?secret={setupSecret}&issuer=InteliBill%20Provider%20Console&algorithm=SHA1&digits=6&period=30",
+            $"otpauth://totp/Sankrav%20Retail%20Admin:{Uri.EscapeDataString(Email)}"
+            + $"?secret={setupSecret}&issuer=Sankrav%20Retail%20Admin&algorithm=SHA1&digits=6&period=30",
             otpauthUri);
     }
 

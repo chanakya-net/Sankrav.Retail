@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.Payments.DTOs;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Payments.DTOs;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Customers.DTOs;
+namespace Sankrav.Retail.Application.Features.Customers.DTOs;
 
 /// <param name="OutstandingDue">The signed account balance today, across every entry (negative = in credit).</param>
 /// <param name="UnallocatedCredit">Payment money received but not applied to any invoice.</param>

@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>The authority check that both the invitation page and the invite itself run first.</summary>
 internal static class InvitationAuthority

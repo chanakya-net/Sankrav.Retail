@@ -4,18 +4,18 @@ using System.Text.Json;
 using Azure;
 using Azure.Identity;
 using ErrorOr;
-using Intelibill.Application.Features.Billing;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Features.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Npgsql;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 internal sealed partial class MerchantBillingClient(
     HttpClient client, MerchantBillingDelegationIssuer issuer,

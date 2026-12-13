@@ -1,8 +1,8 @@
-using Intelibill.Api.Hubs;
-using Intelibill.Api.Services.Realtime;
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Api.Hubs;
+using Sankrav.Retail.Api.Services.Realtime;
+using Sankrav.Retail.Application.Common.Interfaces;
 
-namespace Intelibill.Api.Services;
+namespace Sankrav.Retail.Api.Services;
 
 internal sealed class SignalRProductHubNotifier(IAuthorizedRealtimeDispatcher<ProductHub> dispatcher)
     : IProductHubNotifier

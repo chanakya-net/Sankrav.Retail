@@ -1,9 +1,9 @@
-using Intelibill.Application.Features.Exports.Tally;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Services.Exports;
+using Sankrav.Retail.Application.Features.Exports.Tally;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Services.Exports;
 using Xunit;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Exports;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Exports;
 
 public sealed class TallyOpeningBalanceXmlWriterTests
 {

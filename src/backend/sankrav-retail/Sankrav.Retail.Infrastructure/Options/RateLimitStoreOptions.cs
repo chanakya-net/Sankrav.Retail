@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Intelibill.Infrastructure.Options;
+namespace Sankrav.Retail.Infrastructure.Options;
 
 /// <summary>
 /// How long the shared rate-limit store may take, and how it keeps its table small.

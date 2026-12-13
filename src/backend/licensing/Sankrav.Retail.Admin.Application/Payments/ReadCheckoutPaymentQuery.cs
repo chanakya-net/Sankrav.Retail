@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>The payment state of <paramref name="Order"/>.</summary>
 public sealed record ReadCheckoutPaymentQuery(VerifiedBillingDelegation Proof, Guid Account, Guid Order)

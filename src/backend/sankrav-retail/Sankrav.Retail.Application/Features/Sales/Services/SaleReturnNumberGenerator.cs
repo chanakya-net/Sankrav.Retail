@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Intelibill.Application.Features.Sales.Services;
+namespace Sankrav.Retail.Application.Features.Sales.Services;
 
 public sealed class SaleReturnNumberGenerator : ISaleReturnNumberGenerator
 {

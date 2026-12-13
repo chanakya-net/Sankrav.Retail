@@ -1,6 +1,6 @@
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Common.Audit;
+namespace Sankrav.Retail.Application.Common.Audit;
 
 public sealed class MasterDataAuditManifestProvider : IAuditManifestProvider
 {

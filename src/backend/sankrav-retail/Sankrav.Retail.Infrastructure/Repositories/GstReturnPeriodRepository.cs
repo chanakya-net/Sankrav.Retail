@@ -1,14 +1,14 @@
-using Intelibill.Infrastructure.Data.Records;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Infrastructure.Data.Records;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed class GstReturnPeriodRepository(ApplicationDbContext context) : IGstReturnPeriodRepository
 {
@@ -228,11 +228,11 @@ internal sealed class GstReturnPeriodRepository(ApplicationDbContext context) : 
             await context.SetLockTimeoutAsync(LockWait.Standard, cancellationToken);
         }
 
-        var rows = await context.Set<Intelibill.Domain.Entities.GstReturnPeriod>()
+        var rows = await context.Set<Sankrav.Retail.Domain.Entities.GstReturnPeriod>()
             .AsNoTracking()
             .Where(
                 persistedRow => ((persistedRow.ShopId == shopId
-                && persistedRow.ReturnType == (Intelibill.Domain.Enums.GstReturnType)((int)returnType))
+                && persistedRow.ReturnType == (Sankrav.Retail.Domain.Enums.GstReturnType)((int)returnType))
                 && persistedRow.PeriodStart == periodStart))
             .OrderByDescending(persistedRow => persistedRow.Status)
             .Take(1)

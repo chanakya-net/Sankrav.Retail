@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Billing;
+namespace Sankrav.Retail.Admin.Application.Billing;
 
 /// <summary>The actor's live access to the account the verified delegation <paramref name="Proof"/> names.</summary>
 public sealed record ReadBillingAccountAccessQuery(VerifiedBillingDelegation Proof)

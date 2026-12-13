@@ -1,4 +1,4 @@
-namespace Intelibill.Infrastructure.Options;
+namespace Sankrav.Retail.Infrastructure.Options;
 
 public sealed class AuthSessionOptions
 {

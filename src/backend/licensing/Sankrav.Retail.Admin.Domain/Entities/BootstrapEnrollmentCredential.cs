@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Domain.Entities;
+namespace Sankrav.Retail.Admin.Domain.Entities;
 
 public sealed class BootstrapEnrollmentCredential(
     Guid id, Guid ownerId, string digest, DateTimeOffset issuedAt, DateTimeOffset expiresAt)

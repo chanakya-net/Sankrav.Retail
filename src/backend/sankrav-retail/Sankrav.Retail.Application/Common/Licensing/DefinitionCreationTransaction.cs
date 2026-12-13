@@ -1,10 +1,10 @@
 using ErrorOr;
-using AuthErrors = Intelibill.Application.Common.Errors.Errors.Auth;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Interfaces;
+using AuthErrors = Sankrav.Retail.Application.Common.Errors.Errors.Auth;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Interfaces;
 
-namespace Intelibill.Application.Common.Licensing;
+namespace Sankrav.Retail.Application.Common.Licensing;
 
 public sealed class DefinitionCreationTransaction(
     IUnitOfWork unitOfWork, ILiveSessionAuthority authority, IShopLicenceFence fence)

@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>Where a paid shop link starts covering and which slot or replacement it carries.</summary>
 public sealed record CarriedShopCoverage(DateTimeOffset? CoverageFrom, Guid? SlotAssignmentId, Guid? ReplacementId)

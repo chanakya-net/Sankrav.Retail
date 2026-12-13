@@ -1,5 +1,5 @@
 using ErrorOr;
-namespace Intelibill.Application.Common.Errors;
+namespace Sankrav.Retail.Application.Common.Errors;
 
 public static partial class Errors
 {

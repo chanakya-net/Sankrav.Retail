@@ -3,12 +3,12 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using Azure;
 using Azure.Identity;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Licensing.Infrastructure.Entitlements;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Admin.Infrastructure.Entitlements;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Delivery;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 /// <summary>
 /// Asks the merchant service, in one signed request and signed reply, whether the named shop's accepted owner

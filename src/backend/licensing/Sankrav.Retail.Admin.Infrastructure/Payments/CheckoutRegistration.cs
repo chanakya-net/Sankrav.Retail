@@ -1,16 +1,16 @@
-using Intelibill.Licensing.Application.Documents;
-using Intelibill.Licensing.Infrastructure.Documents;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Infrastructure.Payments.Development;
-using Intelibill.Licensing.Infrastructure.Payments.Razorpay;
-using Intelibill.Licensing.Infrastructure.Status;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Documents;
+using Sankrav.Retail.Admin.Infrastructure.Documents;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Infrastructure.Payments.Development;
+using Sankrav.Retail.Admin.Infrastructure.Payments.Razorpay;
+using Sankrav.Retail.Admin.Infrastructure.Status;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Infrastructure.Payments;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
 
 internal static class CheckoutRegistration
 {

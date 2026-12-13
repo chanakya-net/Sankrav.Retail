@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text.Json;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Parsing;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Parsing;
 
 internal static class Gstr2bJsonFields
 {

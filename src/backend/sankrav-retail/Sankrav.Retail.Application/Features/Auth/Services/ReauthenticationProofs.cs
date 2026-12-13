@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Auth.Services;
+namespace Sankrav.Retail.Application.Features.Auth.Services;
 
 /// <summary>
 /// Spends a reauthentication proof — the short-lived single-use value a successful password check

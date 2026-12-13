@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>
 /// Whether an outward GST document is for a registered buyer (B2B/CDNR, eligible for QRMP IFF)

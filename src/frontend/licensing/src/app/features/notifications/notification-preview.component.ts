@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { SESSION_PORT } from '@intelibill/api';
-import { IbButtonDirective } from '@intelibill/ui';
+import { SESSION_PORT } from '@sankrav.retail/api';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideRefreshCw } from '@lucide/angular';
 import { firstValueFrom } from 'rxjs';

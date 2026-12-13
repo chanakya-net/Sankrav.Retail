@@ -1,10 +1,10 @@
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Time;
-using Intelibill.Domain.Entities;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.SupplierReturns.Services;
+namespace Sankrav.Retail.Application.Features.SupplierReturns.Services;
 
 public static class SupplierReturnPolicy
 {

@@ -1,15 +1,15 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Web.Persistence;
 using ErrorOr;
-using Intelibill.Licensing.Application.Entitlements;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Admin.Application.Entitlements;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Entitlements;
+namespace Sankrav.Retail.Admin.Infrastructure.Entitlements;
 
 public sealed class EntitlementMerchantEvents : IEntitlementMerchantEvents
 {
@@ -333,7 +333,7 @@ public sealed class EntitlementMerchantEvents : IEntitlementMerchantEvents
     {
         var matches = await db.SelectScalar(
                 () => ((
-            from persistedRow159 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+            from persistedRow159 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
             .AsNoTracking()
             where (((persistedRow159.AccountId != null
                 && persistedRow159.AccountId == request.AccountId)

@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Dashboard.Queries.GetDashboard;
+namespace Sankrav.Retail.Application.Features.Dashboard.Queries.GetDashboard;
 
 public sealed record GetDashboardQuery(
     Guid UserId,

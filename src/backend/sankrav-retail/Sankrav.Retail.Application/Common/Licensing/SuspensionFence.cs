@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Application.Common.Licensing;
+namespace Sankrav.Retail.Application.Common.Licensing;
 
 /// <summary>Applies enrolled suspension rules under the same lock used by projection delivery.</summary>
 public static class SuspensionFence

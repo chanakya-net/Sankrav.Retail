@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Exports.Sales.DTOs;
+namespace Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
 
 public sealed record SalesExportLineItemRowDto(
     string InvoiceNumber,

@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Errors = Intelibill.Application.Common.Errors.Errors;
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Application.Common.Errors;
+using Errors = Sankrav.Retail.Application.Common.Errors.Errors;
+using Sankrav.Retail.Domain.Common;
 
-namespace Intelibill.Application.Features.Sales.Services;
+namespace Sankrav.Retail.Application.Features.Sales.Services;
 
 /// <summary>Resolves master HSN/SAC codes for sale lines and checks client/device consistency.</summary>
 public static class SaleLineHsn

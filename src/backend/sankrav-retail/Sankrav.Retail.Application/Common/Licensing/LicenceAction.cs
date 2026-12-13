@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Common.Licensing;
+namespace Sankrav.Retail.Application.Common.Licensing;
 
 /// <summary>Classifies the requested work. A source-linked action still needs proof from its owning transaction.</summary>
 public enum LicenceAction

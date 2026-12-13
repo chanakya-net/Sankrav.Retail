@@ -1,9 +1,9 @@
-using Intelibill.Application.Common.Gst;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Exports.Accounting;
+namespace Sankrav.Retail.Application.Features.Exports.Accounting;
 
 /// <summary>
 /// Turns returns into their dated accounting postings for a range of business dates: the return on

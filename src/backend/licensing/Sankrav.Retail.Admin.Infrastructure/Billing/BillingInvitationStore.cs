@@ -1,13 +1,13 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
 using System.Security.Cryptography;
 using ErrorOr;
-using Intelibill.Licensing.Application.BillingAccounts;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 internal sealed partial class BillingInvitationStore(LicensingDbContext db, BillingInvitationSecrets secrets,
     IBillingAccountStore accounts, TimeProvider clock)
@@ -19,13 +19,13 @@ internal sealed partial class BillingInvitationStore(LicensingDbContext db, Bill
         Guid accountId,
         Guid actorId,
         CancellationToken ct) =>
-        await db.Set<Intelibill.Licensing.Domain.Entities.BillingAccountMember>()
+        await db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccountMember>()
         .AsNoTracking()
         .Where(
             persistedRow => (((persistedRow.AccountId == accountId
             && persistedRow.MerchantUserId == actorId)
-            && persistedRow.Role == (Intelibill.Licensing.Domain.Entities.BillingAccountRole)(1))
-            && persistedRow.Status == (Intelibill.Licensing.Domain.Entities.BillingAccountMemberStatus)(1)))
+            && persistedRow.Role == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountRole)(1))
+            && persistedRow.Status == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountMemberStatus)(1)))
         .Select(persistedRow => (int)persistedRow.Revision)
         .SingleOrDefaultAsync(ct);
 
@@ -156,7 +156,7 @@ internal sealed partial class BillingInvitationStore(LicensingDbContext db, Bill
             .Take(BillingInvitationsV1.PageSize)
             .Select(row => row.ToContract()).ToArray();
         var revision = await OwnerRevisionAsync(accountId, actorId, ct);
-        var name = await db.Set<Intelibill.Licensing.Domain.Entities.BillingAccount>()
+        var name = await db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccount>()
             .AsNoTracking()
             .Where(persistedRow => persistedRow.Id == accountId)
             .Select(persistedRow => persistedRow.Name)

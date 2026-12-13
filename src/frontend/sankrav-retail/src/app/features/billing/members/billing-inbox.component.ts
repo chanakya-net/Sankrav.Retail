@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { IbButtonDirective, IbPageHeaderComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbPageHeaderComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideArrowLeft, LucideArrowRightLeft, LucideCheck, LucideRefreshCw } from '@lucide/angular';
 

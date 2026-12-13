@@ -1,6 +1,6 @@
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Shared.Security;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure;
 
 public sealed class EntitlementReconciliationScheduleTests
 {

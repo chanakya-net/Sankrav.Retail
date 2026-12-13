@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Application.Features.Sales.Commands.RecordSaleReturn;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.RecordSaleReturn;
 
 public sealed class RecordSaleReturnCommandValidator : AbstractValidator<RecordSaleReturnCommand>
 {

@@ -1,16 +1,16 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Inventory.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Inventory.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Inventory.Commands.VoidAdjustment;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.VoidAdjustment;
 
 public sealed class VoidAdjustmentCommandHandler(
     IUserRepository userRepository,
@@ -254,7 +254,7 @@ public sealed class VoidAdjustmentCommandHandler(
     private static ErrorOr<Success> ApplyStockReversal(
         InventoryAdjustment adjustment,
         InventoryBatch batch,
-        Intelibill.Domain.Entities.Inventory inventory,
+        Sankrav.Retail.Domain.Entities.Inventory inventory,
         Guid actorUserId)
     {
         if (adjustment.Direction == InventoryAdjustmentDirection.Decrease)
@@ -282,7 +282,7 @@ public sealed class VoidAdjustmentCommandHandler(
     private static ErrorOr<Success> EnsureReversalWillNotMakeStockNegative(
         InventoryAdjustment adjustment,
         InventoryBatch batch,
-        Intelibill.Domain.Entities.Inventory inventory)
+        Sankrav.Retail.Domain.Entities.Inventory inventory)
     {
         if (adjustment.Direction == InventoryAdjustmentDirection.Decrease)
         {

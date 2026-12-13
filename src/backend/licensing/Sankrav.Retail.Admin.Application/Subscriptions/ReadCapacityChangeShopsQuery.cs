@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Subscriptions;
+namespace Sankrav.Retail.Admin.Application.Subscriptions;
 
 /// <summary>One page of the shops capacity-increase quote <paramref name="Quote"/> froze, after <paramref name="After"/>.</summary>
 public sealed record ReadCapacityChangeShopsQuery(VerifiedBillingDelegation Proof, Guid Account, Guid Term, Guid Quote,

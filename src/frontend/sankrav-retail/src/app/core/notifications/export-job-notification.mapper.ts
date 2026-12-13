@@ -1,5 +1,5 @@
-import type { ExportJobDto, ExportJobKind, ExportJobState } from '@intelibill/api';
-import type { IbTagTone } from '@intelibill/ui';
+import type { ExportJobDto, ExportJobKind, ExportJobState } from '@sankrav.retail/api';
+import type { IbTagTone } from '@sankrav.retail/ui';
 
 import { buildRetryRequest } from './export-job-retry.util';
 import type { ExportNotificationItem, ExportNotificationKind } from './notification.models';

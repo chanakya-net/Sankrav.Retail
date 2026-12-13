@@ -1,8 +1,8 @@
 import type { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { problemCode } from '@intelibill/api';
-import { IbButtonDirective } from '@intelibill/ui';
+import { problemCode } from '@sankrav.retail/api';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { finalize } from 'rxjs';
 import { CatalogueApi, draftTarget, factLabels, type TrialDraft } from './catalogue-api.service';
 import { invalid, parseCount, parseText } from './catalogue-money';

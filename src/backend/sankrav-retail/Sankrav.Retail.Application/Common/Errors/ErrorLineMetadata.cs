@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Application.Common.Errors;
+namespace Sankrav.Retail.Application.Common.Errors;
 
 /// <summary>Identifies a specific sale line (1-based position, name, and barcode/code) that caused a checkout refusal.</summary>
 public sealed record AffectedSaleLine(int LineNumber, string ItemName, string Barcode);

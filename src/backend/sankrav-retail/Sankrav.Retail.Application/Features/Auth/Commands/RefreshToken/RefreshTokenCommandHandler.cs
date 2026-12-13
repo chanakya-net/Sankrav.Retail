@@ -1,9 +1,9 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
 
-namespace Intelibill.Application.Features.Auth.Commands.RefreshToken;
+namespace Sankrav.Retail.Application.Features.Auth.Commands.RefreshToken;
 
 public sealed class RefreshTokenCommandHandler(IAuthSessionService sessions)
 {

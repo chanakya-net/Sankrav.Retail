@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Api.Mvc;
+namespace Sankrav.Retail.Admin.Api.Mvc;
 
 /// <summary>
 /// Answers a request whose parameters failed to bind the way a Minimal API endpoint did, after authentication and

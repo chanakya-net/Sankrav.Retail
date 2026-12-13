@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Notifications;
+namespace Sankrav.Retail.Admin.Application.Notifications;
 
 /// <summary>A null commit means the merchant or the store was unavailable and the account must be planned again.</summary>
 public sealed record ScheduledPlanResult(NotificationPlanCommitResult? Commit, DateTimeOffset? NextPlanAt);

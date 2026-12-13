@@ -1,10 +1,10 @@
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Entities;
 using ErrorOr;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Application.Features.Sales.Services.Pricing;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Sales.Services.Pricing;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
 internal static partial class OfflineSaleSyncHelpers
 {

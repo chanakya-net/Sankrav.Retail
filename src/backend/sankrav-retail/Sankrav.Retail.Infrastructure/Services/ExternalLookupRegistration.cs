@@ -1,13 +1,13 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Services.GstLookup;
-using Intelibill.Infrastructure.Services.Hsn;
-using Intelibill.Infrastructure.Services.ProductLookup;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Services.GstLookup;
+using Sankrav.Retail.Infrastructure.Services.Hsn;
+using Sankrav.Retail.Infrastructure.Services.ProductLookup;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services;
+namespace Sankrav.Retail.Infrastructure.Services;
 
 internal static class ExternalLookupRegistration
 {

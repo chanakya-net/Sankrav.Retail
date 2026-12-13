@@ -1,20 +1,20 @@
 using ErrorOr;
 using FluentValidation;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Tills.Commands.CreateTill;
-using Intelibill.Application.Features.Tills.Commands.OpenTill;
-using Intelibill.Application.Features.Tills.Commands.RecordTillCashMovement;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using TillErrors = Intelibill.Application.Common.Errors.Errors.Till;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Tills.Commands.CreateTill;
+using Sankrav.Retail.Application.Features.Tills.Commands.OpenTill;
+using Sankrav.Retail.Application.Features.Tills.Commands.RecordTillCashMovement;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using TillErrors = Sankrav.Retail.Application.Common.Errors.Errors.Till;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Tills.Services;
+namespace Sankrav.Retail.Application.Features.Tills.Services;
 
 public sealed partial class TillLifecycleService(
     ITillRepository tills,

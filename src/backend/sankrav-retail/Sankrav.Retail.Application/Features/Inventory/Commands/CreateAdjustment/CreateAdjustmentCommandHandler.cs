@@ -1,17 +1,17 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Features.Inventory.DTOs;
-using Intelibill.Application.Features.Inventory.Services;
-using Intelibill.Application.Common.Time;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Features.Inventory.DTOs;
+using Sankrav.Retail.Application.Features.Inventory.Services;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Inventory.Commands.CreateAdjustment;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.CreateAdjustment;
 
 public sealed class CreateAdjustmentCommandHandler(
     IUserRepository userRepository,
@@ -196,7 +196,7 @@ public sealed class CreateAdjustmentCommandHandler(
         CreateAdjustmentCommand command,
         ShopLicenceLease licence,
         InventoryBatch batch,
-        Intelibill.Domain.Entities.Inventory inventory,
+        Sankrav.Retail.Domain.Entities.Inventory inventory,
         (StockTransaction StockTransaction, InventoryAdjustment Adjustment) posting,
         CancellationToken cancellationToken)
     {

@@ -1,10 +1,10 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Sales.Queries.GetSaleReturnCreditNote;
+namespace Sankrav.Retail.Application.Features.Sales.Queries.GetSaleReturnCreditNote;
 
 public sealed record GetSaleReturnCreditNoteQuery(
     Guid ShopId,

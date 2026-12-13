@@ -1,11 +1,11 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.Documents;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Application.Refunds;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.Documents;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Application.Refunds;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Messaging;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Messaging;
 
 /// <summary>
 /// Customer payment messages carry the verified delegation (its key, path and body digest), request bodies that hold

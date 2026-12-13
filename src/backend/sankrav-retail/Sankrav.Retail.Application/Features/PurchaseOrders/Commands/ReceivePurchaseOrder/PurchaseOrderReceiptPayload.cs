@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Operations;
 
-namespace Intelibill.Application.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
 
 /// <summary>Canonical business content only; absent timestamps and client IDs stay absent.</summary>
 public sealed record PurchaseOrderReceiptPayload(

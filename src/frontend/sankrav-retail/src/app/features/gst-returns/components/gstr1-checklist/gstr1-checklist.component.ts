@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IbButtonDirective, IbTagComponent, type IbTagTone } from '@intelibill/ui';
+import { IbButtonDirective, IbTagComponent, type IbTagTone } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   LucideAlertOctagon,

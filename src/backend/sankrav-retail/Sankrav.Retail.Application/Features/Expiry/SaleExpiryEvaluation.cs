@@ -1,8 +1,8 @@
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Expiry;
+namespace Sankrav.Retail.Application.Features.Expiry;
 
 /// <summary>Current policy facts for one fenced operation only. Never retained by the guard/service.</summary>
 public sealed class SaleExpiryEvaluation(Guid shopId, DateOnly businessDate, IReadOnlyDictionary<Guid, EffectiveExpiryPolicy> policies)

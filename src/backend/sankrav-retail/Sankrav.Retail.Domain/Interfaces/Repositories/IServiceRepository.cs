@@ -1,6 +1,6 @@
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Domain.Interfaces.Repositories;
+namespace Sankrav.Retail.Domain.Interfaces.Repositories;
 
 public interface IServiceRepository : IRepository<Service>
 {

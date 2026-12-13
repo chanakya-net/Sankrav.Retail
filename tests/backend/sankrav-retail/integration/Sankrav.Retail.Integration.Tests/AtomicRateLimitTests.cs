@@ -1,9 +1,9 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Services.RateLimiting;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Services.RateLimiting;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// The budget store against real PostgreSQL, as the restricted runtime role. Each store gets its

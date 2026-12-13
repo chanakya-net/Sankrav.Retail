@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Discounts.Queries.GetDiscountRules;
+namespace Sankrav.Retail.Application.Features.Discounts.Queries.GetDiscountRules;
 
 public sealed record GetDiscountRulesQuery(
     Guid UserId,

@@ -5,7 +5,7 @@ import {
   IbThemeService,
   type IbCommandItem,
   type IbShortcutEntry,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { LucideKeyboard, LucideMoon, LucidePlus } from '@lucide/angular';
 
 import { LocalizationService } from '../i18n/localization.service';

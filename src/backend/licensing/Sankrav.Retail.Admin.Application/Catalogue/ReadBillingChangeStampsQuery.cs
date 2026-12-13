@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 /// <summary>The change stamps the verified delegation <paramref name="Proof"/> may observe.</summary>
 public sealed record ReadBillingChangeStampsQuery(VerifiedBillingDelegation Proof)

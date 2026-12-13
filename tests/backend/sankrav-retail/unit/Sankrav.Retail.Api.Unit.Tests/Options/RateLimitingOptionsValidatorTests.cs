@@ -1,7 +1,7 @@
-using Intelibill.Api.Options;
+using Sankrav.Retail.Api.Options;
 using Microsoft.Extensions.Hosting;
 
-namespace Intelibill.Api.Unit.Tests.Options;
+namespace Sankrav.Retail.Api.Unit.Tests.Options;
 
 /// <summary>
 /// Relaxing the per-endpoint rate limits is a development affordance. Mirrors

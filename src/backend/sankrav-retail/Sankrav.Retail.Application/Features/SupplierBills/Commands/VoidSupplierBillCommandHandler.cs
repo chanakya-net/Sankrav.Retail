@@ -1,19 +1,19 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Payments.Services;
-using Intelibill.Application.Features.SupplierBills.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using BillErrors = Intelibill.Domain.Common.Errors.SupplierBill;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Payments.Services;
+using Sankrav.Retail.Application.Features.SupplierBills.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using BillErrors = Sankrav.Retail.Domain.Common.Errors.SupplierBill;
 
-namespace Intelibill.Application.Features.SupplierBills.Commands;
+namespace Sankrav.Retail.Application.Features.SupplierBills.Commands;
 
 public sealed class VoidSupplierBillCommandHandler(
     IShopRepository shops,

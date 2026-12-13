@@ -1,11 +1,11 @@
 using System.Net.Http.Json;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class LicenceNoticePlanningTests
 {

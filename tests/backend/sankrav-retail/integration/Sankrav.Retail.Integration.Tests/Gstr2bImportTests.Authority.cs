@@ -1,9 +1,9 @@
-using Intelibill.Application.Features.GstReturns.Gstr2b.Services;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Services;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class Gstr2bImportTests
 {

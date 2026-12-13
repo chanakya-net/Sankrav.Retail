@@ -1,13 +1,13 @@
 using System.Data.Common;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure.Data;
+namespace Sankrav.Retail.Admin.Infrastructure.Data;
 
 /// <summary>
 /// Coalesces notifications by account in the owning transaction. Flushes after business locks and before commit.

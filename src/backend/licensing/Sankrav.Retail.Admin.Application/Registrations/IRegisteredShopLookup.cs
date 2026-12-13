@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Registrations;
+namespace Sankrav.Retail.Admin.Application.Registrations;
 
 /// <summary>Searches registered shops for a provider session whose live grant includes registration read.</summary>
 public interface IRegisteredShopLookup

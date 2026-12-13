@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Intelibill.Infrastructure.Migrations;
+namespace Sankrav.Retail.Infrastructure.Migrations;
 
 /// <inheritdoc />
 public partial class PendingInvitationUsers : Migration

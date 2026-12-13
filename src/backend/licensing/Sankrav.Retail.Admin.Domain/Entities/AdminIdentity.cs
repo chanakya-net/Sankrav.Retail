@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Domain.Entities;
+namespace Sankrav.Retail.Admin.Domain.Entities;
 
 public sealed class AdminIdentity(
     Guid id, string email, string passwordHash, string verificationReference, DateTimeOffset verifiedAt,

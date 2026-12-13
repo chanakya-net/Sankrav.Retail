@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase;
+namespace Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase;
 
 /// <param name="OperationId">The idempotency key: a resend with the same key replays the committed answer.</param>
 /// <param name="ExpectedVersion">The case version the reviewer was shown; anything newer is a conflict.</param>
@@ -16,5 +16,5 @@ public sealed record ResolveReconciliationCaseCommand(
     string Action,
     string Reason,
     Guid? LinkedOperationId,
-    Intelibill.Application.Features.Sales.Commands.SyncOfflineSales.TillReconciliationEvidence? TillReconciliationEvidence = null,
+    Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales.TillReconciliationEvidence? TillReconciliationEvidence = null,
     SessionClaims? Session = null);

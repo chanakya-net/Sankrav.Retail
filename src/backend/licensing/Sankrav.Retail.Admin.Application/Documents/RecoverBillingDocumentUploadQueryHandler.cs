@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Payments;
 
-namespace Intelibill.Licensing.Application.Documents;
+namespace Sankrav.Retail.Admin.Application.Documents;
 
 /// <summary>Recovers the caller's own billing document version of an order under live payment authority.</summary>
 public sealed class RecoverBillingDocumentUploadQueryHandler(IManualPaymentStore authority, IBillingDocumentStore documents)

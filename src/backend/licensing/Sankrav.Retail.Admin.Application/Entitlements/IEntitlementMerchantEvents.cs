@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
 
-namespace Intelibill.Licensing.Application.Entitlements;
+namespace Sankrav.Retail.Admin.Application.Entitlements;
 
 /// <summary>
 /// Records the merchant's signed entitlement events. Each takes the decoded event, the exact signed body and the service

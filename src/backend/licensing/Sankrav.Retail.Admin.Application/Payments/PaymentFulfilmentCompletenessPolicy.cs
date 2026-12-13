@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>
 /// A written payment fulfilment is complete when its paid term, shop links and money source all agree with the

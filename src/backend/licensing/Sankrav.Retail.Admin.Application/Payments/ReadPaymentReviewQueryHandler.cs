@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>
 /// Reads one payment review case under live payment authority and recent MFA, with the recovery preview while the case

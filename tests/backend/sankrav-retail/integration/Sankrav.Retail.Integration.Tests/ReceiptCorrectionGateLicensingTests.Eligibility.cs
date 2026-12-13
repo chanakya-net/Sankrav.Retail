@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class ReceiptCorrectionGateLicensingTests
 {

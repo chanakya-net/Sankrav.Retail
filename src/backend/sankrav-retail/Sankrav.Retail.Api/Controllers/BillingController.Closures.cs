@@ -1,11 +1,11 @@
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 public sealed partial class BillingController
 {

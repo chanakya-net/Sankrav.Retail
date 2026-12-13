@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Domain.Policies;
+namespace Sankrav.Retail.Admin.Domain.Policies;
 
 public static class TrialExtensionPolicy
 {

@@ -11,7 +11,7 @@ using Serilog.Core;
 using Serilog.Events;
 using Serilog.Formatting.Compact;
 
-namespace Intelibill.Api.Unit.Tests.Wolverine;
+namespace Sankrav.Retail.Api.Unit.Tests.Wolverine;
 
 /// <summary>
 /// A dispatched message can carry signed proofs and caller data, and a record prints every member. Whether its

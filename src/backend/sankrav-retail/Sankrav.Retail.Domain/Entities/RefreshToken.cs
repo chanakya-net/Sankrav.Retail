@@ -1,6 +1,6 @@
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Domain.Common;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>
 /// One link in a device session's chain of refresh credentials. Only a hash of the secret is

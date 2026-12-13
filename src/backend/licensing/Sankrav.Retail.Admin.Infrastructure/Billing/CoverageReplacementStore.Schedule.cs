@@ -1,13 +1,13 @@
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
 using ErrorOr;
-using Intelibill.Licensing.Application.Changes;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Changes;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 internal sealed partial class CoverageReplacementStore
 {
@@ -104,7 +104,7 @@ internal sealed partial class CoverageReplacementStore
 
     private IQueryable<CoverageReplacementV1> Rows(Guid account, DateTimeOffset now) =>
         (
-        from persistedRow76 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CoverageReplacementRecord>()
+        from persistedRow76 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CoverageReplacementRecord>()
         .AsNoTracking()
         where (persistedRow76.AccountId == account)
         select new CoverageReplacementV1(

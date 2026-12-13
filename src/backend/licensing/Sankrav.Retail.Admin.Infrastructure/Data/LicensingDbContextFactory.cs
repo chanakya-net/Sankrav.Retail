@@ -1,9 +1,9 @@
-using Intelibill.Licensing.Infrastructure.Options;
+using Sankrav.Retail.Admin.Infrastructure.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
 
-namespace Intelibill.Licensing.Infrastructure.Data;
+namespace Sankrav.Retail.Admin.Infrastructure.Data;
 
 public sealed class LicensingDbContextFactory : IDesignTimeDbContextFactory<LicensingDbContext>
 {

@@ -1,15 +1,15 @@
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.OfflineReconciliation;
-using Intelibill.Application.Features.OfflineReconciliation.DTOs;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.OfflineReconciliation;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.OfflineReconciliation;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.OfflineReconciliation;
 
 public sealed class ReconciliationCaseMapperTests
 {
@@ -312,7 +312,7 @@ public sealed class ReconciliationCaseMapperTests
             null,
             PaymentMethod.Cash,
             Now.AddHours(1),
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(Now.AddHours(1)),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(Now.AddHours(1)),
             118m,
             0m,
             118m,
@@ -323,9 +323,9 @@ public sealed class ReconciliationCaseMapperTests
             deviceId: DeviceId,
             syncedAt: Now);
     private static OfflineTillReconciliationEligibility TillEligibility() => new(
-        Substitute.For<Intelibill.Application.Features.Tills.ITillSessionPolicy>(),
+        Substitute.For<Sankrav.Retail.Application.Features.Tills.ITillSessionPolicy>(),
         Substitute.For<ITillRepository>(),
         Substitute.For<IShopRepository>(),
-        Substitute.For<Intelibill.Application.Common.Time.IBusinessClock>());
+        Substitute.For<Sankrav.Retail.Application.Common.Time.IBusinessClock>());
 
 }

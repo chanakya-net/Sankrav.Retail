@@ -1,9 +1,9 @@
-using Intelibill.Licensing.Api.Payments;
-using Intelibill.Licensing.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Api.Payments;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace Intelibill.Licensing.Api.Unit.Tests;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests;
 
 /// <summary>
 /// The invitation and recovery events keep the categories they were always written under, so a level override or a log
@@ -23,10 +23,10 @@ public sealed class AdminIdentityLogCategoryTests
 
         Assert.Equal(
             [
-                "Intelibill.Licensing.Application.AdminIdentities.InviteAdminHandler",
-                "Intelibill.Licensing.Application.AdminIdentities.AcceptAdminInvitationHandler",
-                "Intelibill.Licensing.Application.AdminIdentities.AdminRecoveryHandler",
-                "Intelibill.Licensing.Application.Payments.ReceiveGatewayWebhookHandler",
+                "Sankrav.Retail.Admin.Application.AdminIdentities.InviteAdminHandler",
+                "Sankrav.Retail.Admin.Application.AdminIdentities.AcceptAdminInvitationHandler",
+                "Sankrav.Retail.Admin.Application.AdminIdentities.AdminRecoveryHandler",
+                "Sankrav.Retail.Admin.Application.Payments.ReceiveGatewayWebhookHandler",
             ],
             loggers.Categories);
     }

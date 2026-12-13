@@ -1,9 +1,9 @@
-using Intelibill.Application.Common.Audit;
-using Intelibill.Infrastructure.Data.Audit;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Infrastructure.Data.Audit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Intelibill.Infrastructure.Data.Configurations;
+namespace Sankrav.Retail.Infrastructure.Data.Configurations;
 
 internal sealed class IdentityAuditOutboxConfiguration : IEntityTypeConfiguration<IdentityAuditOutboxEntry>
 {

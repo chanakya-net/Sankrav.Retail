@@ -2,21 +2,21 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Reflection;
 using System.Security.Claims;
 using ErrorOr;
-using Intelibill.Api.Controllers;
-using Intelibill.Application.Features.CreditNotes.DTOs;
-using Intelibill.Application.Features.CreditNotes.Commands.VoidCreditNote;
-using Intelibill.Application.Features.CreditNotes.Queries.GetCreditNoteByCode;
-using Intelibill.Application.Features.CreditNotes.Queries.GetCreditNotePrintByCode;
-using Intelibill.Application.Features.CreditNotes.Queries.GetCreditNotes;
-using Intelibill.Application.Features.Expenses.DTOs;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Application.Features.CreditNotes.DTOs;
+using Sankrav.Retail.Application.Features.CreditNotes.Commands.VoidCreditNote;
+using Sankrav.Retail.Application.Features.CreditNotes.Queries.GetCreditNoteByCode;
+using Sankrav.Retail.Application.Features.CreditNotes.Queries.GetCreditNotePrintByCode;
+using Sankrav.Retail.Application.Features.CreditNotes.Queries.GetCreditNotes;
+using Sankrav.Retail.Application.Features.Expenses.DTOs;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using Wolverine;
 
-namespace Intelibill.Api.Unit.Tests.Controllers;
+namespace Sankrav.Retail.Api.Unit.Tests.Controllers;
 
 public class CreditNotesControllerTests
 {

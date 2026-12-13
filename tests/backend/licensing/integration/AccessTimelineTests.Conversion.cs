@@ -1,8 +1,8 @@
 using System.Net;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Boundaries where coverage switches source: a trial converted by a later paid start, and a P06 courtesy bridge

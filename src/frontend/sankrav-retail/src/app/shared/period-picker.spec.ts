@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { IbPeriodPickerComponent, type IbPeriodPickerMode } from '@intelibill/ui';
+import { IbPeriodPickerComponent, type IbPeriodPickerMode } from '@sankrav.retail/ui';
 import { describe, expect, it, vi } from 'vitest';
 
 const FISCAL_MONTH_LABELS = [

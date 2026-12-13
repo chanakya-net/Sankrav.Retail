@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>Lifecycle status of a statutory GST credit note attached to a sale return.</summary>
 public enum GstCreditNoteStatus

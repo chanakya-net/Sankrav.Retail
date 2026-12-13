@@ -1,9 +1,9 @@
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using static Intelibill.Application.Features.GstReturns.Gstr2b.Parsing.Gstr2bJsonFields;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using static Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Parsing.Gstr2bJsonFields;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Parsing;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Parsing;
 
 internal static class Gstr2bJsonAmounts
 {

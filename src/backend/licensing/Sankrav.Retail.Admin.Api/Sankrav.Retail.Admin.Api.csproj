@@ -4,9 +4,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Intelibill.Licensing.Application/Intelibill.Licensing.Application.csproj" />
-    <ProjectReference Include="../Intelibill.Licensing.Infrastructure/Intelibill.Licensing.Infrastructure.csproj" />
-    <ProjectReference Include="../../shared/Intelibill.Shared.Web/Intelibill.Shared.Web.csproj" />
+    <ProjectReference Include="../Sankrav.Retail.Admin.Application/Sankrav.Retail.Admin.Application.csproj" />
+    <ProjectReference Include="../Sankrav.Retail.Admin.Infrastructure/Sankrav.Retail.Admin.Infrastructure.csproj" />
+    <ProjectReference Include="../../shared/Sankrav.Retail.Shared.Web/Sankrav.Retail.Shared.Web.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -29,7 +29,7 @@
 
   <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Intelibill.Licensing.Api.Unit.Tests</_Parameter1>
+      <_Parameter1>Sankrav.Retail.Admin.Api.Unit.Tests</_Parameter1>
     </AssemblyAttribute>
   </ItemGroup>
 </Project>

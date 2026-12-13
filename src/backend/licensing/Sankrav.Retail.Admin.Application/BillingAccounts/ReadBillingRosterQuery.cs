@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.BillingAccounts;
+namespace Sankrav.Retail.Admin.Application.BillingAccounts;
 
 /// <summary>One page of the account roster, after <paramref name="After"/> when given.</summary>
 public sealed record ReadBillingRosterQuery(VerifiedBillingDelegation Proof, Guid? After)

@@ -3,21 +3,21 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text.Json;
-using Intelibill.Domain.Entities;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Intelibill.Application.Common.Time;
+using Sankrav.Retail.Application.Common.Time;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Options;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 [Collection("Integration Tests")]
@@ -29,7 +29,7 @@ public sealed class SaleCancellationReportingTests(PostgreSqlTestFixture fixture
         services.RemoveAll<IBusinessClock>();
         services.AddSingleton<SettableClock>();
         services.AddSingleton<IBusinessClock>(
-            sp => new Intelibill.Infrastructure.Services.Time.BusinessClock(sp.GetRequiredService<SettableClock>()));
+            sp => new Sankrav.Retail.Infrastructure.Services.Time.BusinessClock(sp.GetRequiredService<SettableClock>()));
     });
     private sealed class SettableClock : TimeProvider
     {
@@ -252,21 +252,21 @@ public sealed class SaleCancellationReportingTests(PostgreSqlTestFixture fixture
         Assert.Equal(0m, metrics[seed.CustomerId].LifetimeRevenue);
         Assert.Equal(net, metrics[seed.CustomerId].CurrentMonthRevenue);
         var report = await scope.ServiceProvider
-            .GetRequiredService<Intelibill.Application.Features.Sales.Queries.GetProfitLossReport.ProfitLossReportBuilder>()
+            .GetRequiredService<Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport.ProfitLossReportBuilder>()
             .BuildAsync((seed.ShopId, "Asia/Kolkata"), (start, end), null, null, CancellationToken.None);
         Assert.Equal(net, report.Summary.Economics!.NetSalesExcludingTax);
         Assert.Equal(cancellations, report.Items.Count(x => x.RowType == "saleCancellation"));
         Assert.Equal(net * .6m, report.Summary.Economics.Cogs);
         Assert.Equal(0m, report.Summary.Economics.StockLoss);
         await using var exportSnapshot = await scope.ServiceProvider
-            .GetRequiredService<Intelibill.Application.Features.Exports.Sales.Services.IExportReadStore>().OpenSnapshotAsync(
+            .GetRequiredService<Sankrav.Retail.Application.Features.Exports.Sales.Services.IExportReadStore>().OpenSnapshotAsync(
             CancellationToken.None);
         var pdfCount = await exportSnapshot.CountAsync(seed.ShopId, new(start, end), "lineItems", "pdf", CancellationToken.None);
         Assert.Equal(invoices + 2L * cancellations, pdfCount.OutputRows);
         var xlsxCount = await exportSnapshot.CountAsync(seed.ShopId, new(start, end), "summary", "xlsx", CancellationToken.None);
         Assert.Equal(invoices + 3L * cancellations, xlsxCount.OutputRows);
         var dataset = await scope.ServiceProvider
-            .GetRequiredService<Intelibill.Application.Features.Exports.Sales.Services.ISalesExportDatasetBuilder>()
+            .GetRequiredService<Sankrav.Retail.Application.Features.Exports.Sales.Services.ISalesExportDatasetBuilder>()
             .BuildAsync(
                 exportSnapshot,
                 (await db.Shops.FindAsync(seed.ShopId))!,
@@ -325,7 +325,7 @@ public sealed class SaleCancellationReportingTests(PostgreSqlTestFixture fixture
         (await seed.Client.PostAsJsonAsync($"/api/sales/{seed.Sale.Id}/cancellations", Request(seed))).EnsureSuccessStatusCode();
         await using var scope = factory.Services.CreateAsyncScope();
         var builder = scope.ServiceProvider
-            .GetRequiredService<Intelibill.Application.Features.Sales.Queries.GetProfitLossReport.ProfitLossReportBuilder>();
+            .GetRequiredService<Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport.ProfitLossReportBuilder>();
         var cancelled = await builder.BuildAsync(
             (seed.ShopId, "Asia/Kolkata"),
             (new(2026, 11, 9), new(2026, 11, 9)),

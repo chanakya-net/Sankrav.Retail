@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class SaleCancellationGateLicensingTests
@@ -83,7 +83,7 @@ public sealed partial class SaleCancellationGateLicensingTests
         return null;
     }
 
-    private static Task<int> PidAsync(Intelibill.Infrastructure.Data.ApplicationDbContext db) =>
+    private static Task<int> PidAsync(Sankrav.Retail.Infrastructure.Data.ApplicationDbContext db) =>
         db.Database.SqlQuery<int>($"""SELECT pg_backend_pid() AS "Value" """).SingleAsync(Ct);
 
     private async Task AssertUnchangedAsync(Receipt receipt)

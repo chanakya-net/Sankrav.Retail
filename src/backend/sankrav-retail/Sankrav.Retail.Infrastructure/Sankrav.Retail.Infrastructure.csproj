@@ -5,10 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Intelibill.Domain\Intelibill.Domain.csproj" />
-    <ProjectReference Include="..\Intelibill.Application\Intelibill.Application.csproj" />
-    <ProjectReference Include="..\..\shared\Intelibill.Shared.Security\Intelibill.Shared.Security.csproj" />
-    <ProjectReference Include="..\..\shared\Intelibill.Shared.Web\Intelibill.Shared.Web.csproj" />
+    <ProjectReference Include="..\Sankrav.Retail.Domain\Sankrav.Retail.Domain.csproj" />
+    <ProjectReference Include="..\Sankrav.Retail.Application\Sankrav.Retail.Application.csproj" />
+    <ProjectReference Include="..\..\shared\Sankrav.Retail.Shared.Security\Sankrav.Retail.Shared.Security.csproj" />
+    <ProjectReference Include="..\..\shared\Sankrav.Retail.Shared.Web\Sankrav.Retail.Shared.Web.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -17,19 +17,19 @@
 
   <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Intelibill.Api</_Parameter1>
+      <_Parameter1>Sankrav.Retail.Api</_Parameter1>
     </AssemblyAttribute>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Intelibill.Integration.Tests</_Parameter1>
+      <_Parameter1>Sankrav.Retail.Integration.Tests</_Parameter1>
     </AssemblyAttribute>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Intelibill.Api.Unit.Tests</_Parameter1>
+      <_Parameter1>Sankrav.Retail.Api.Unit.Tests</_Parameter1>
     </AssemblyAttribute>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Intelibill.Application.Unit.Tests</_Parameter1>
+      <_Parameter1>Sankrav.Retail.Application.Unit.Tests</_Parameter1>
     </AssemblyAttribute>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Intelibill.Licensing.Integration.Tests</_Parameter1>
+      <_Parameter1>Sankrav.Retail.Admin.Integration.Tests</_Parameter1>
     </AssemblyAttribute>
   </ItemGroup>
 

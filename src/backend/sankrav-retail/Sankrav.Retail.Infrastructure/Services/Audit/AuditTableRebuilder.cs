@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Audit;
 using Microsoft.Extensions.Logging;
 
-namespace Intelibill.Infrastructure.Services.Audit;
+namespace Sankrav.Retail.Infrastructure.Services.Audit;
 
 /// <summary>
 /// Rebuilds daily Azure Table search copies from the immutable append-blob archive.

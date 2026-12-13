@@ -1,12 +1,12 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Npgsql;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 public sealed class ExpenseRepository(ApplicationDbContext context) : IExpenseRepository
 {
@@ -27,7 +27,7 @@ public sealed class ExpenseRepository(ApplicationDbContext context) : IExpenseRe
         await context.SetLockTimeoutAsync(LockWait.Standard, ct);
         try
         {
-            var ids = await context.Set<Intelibill.Domain.Entities.Expense>()
+            var ids = await context.Set<Sankrav.Retail.Domain.Entities.Expense>()
                 .Where(row => row.ShopId == shopId
                     && row.Id == expenseId)
                 .ForNoKeyUpdate()

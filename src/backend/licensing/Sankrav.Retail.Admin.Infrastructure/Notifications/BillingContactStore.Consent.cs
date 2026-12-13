@@ -1,18 +1,18 @@
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
 using System.Data;
 using System.Security.Cryptography;
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal sealed partial class BillingContactStore
 {
@@ -369,7 +369,7 @@ internal sealed partial class BillingContactStore
 
     private async Task<Guid?> ResolveHolderAccountAsync(Guid actorId, Guid contactId, CancellationToken ct)
     {
-        var found = await db.Set<Intelibill.Licensing.Domain.Entities.BillingNoticeContact>()
+        var found = await db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingNoticeContact>()
             .AsNoTracking()
             .Where(
                 persistedRow => (persistedRow.Id == contactId

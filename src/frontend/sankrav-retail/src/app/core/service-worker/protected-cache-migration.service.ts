@@ -46,12 +46,12 @@ type WorkerCheck = 'none' | 'protected' | 'replaced' | 'stale';
  * Earlier builds let Angular's worker store `/api` answers by URL and replay them. Only replacing that
  * worker stops the replay: after a page deletes a cache, a running earlier worker can still store and
  * replay new answers through the handle it holds, which no page can reach any more. So this asks the
- * active worker whether it is Intelibill's (which keeps protected traffic out of every cache), and if
+ * active worker whether it is Sankrav Retail's (which keeps protected traffic out of every cache), and if
  * not asks the browser to fetch the current script now rather than at its next update check. It also
  * removes the answers earlier workers stored, so none stays on disk.
  * Only the caches named by `isLegacyProtectedCacheName` are touched: app assets, other caches and
  * every IndexedDB database stay as they are. Each step is safe to repeat.
- * See src/frontend/intelibill/architecture_doc/architecture.md § Protected API Cache Isolation.
+ * See src/frontend/sankrav-retail/architecture_doc/architecture.md § Protected API Cache Isolation.
  */
 @Injectable({ providedIn: 'root' })
 export class ProtectedCacheMigrationService {

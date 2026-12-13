@@ -1,16 +1,16 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Suppliers.DTOs;
-using Intelibill.Domain.Enums;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.SupplierReturns.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Suppliers.DTOs;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.SupplierReturns.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Suppliers.Commands.EditSupplier;
+namespace Sankrav.Retail.Application.Features.Suppliers.Commands.EditSupplier;
 
 public sealed class EditSupplierCommandHandler(
     IUserRepository userRepository,
@@ -46,7 +46,7 @@ public sealed class EditSupplierCommandHandler(
             return await transaction.RunAsync<SupplierDto>(command.Session,
                 (lease, ct) => EditAsync(command, lease, ct), cancellationToken);
         }
-        catch (Exception ex) when (unitOfWork.IsUniqueViolation(ex, Intelibill.Domain.Common.SupplierConstraints.GstinUnique))
+        catch (Exception ex) when (unitOfWork.IsUniqueViolation(ex, Sankrav.Retail.Domain.Common.SupplierConstraints.GstinUnique))
         {
             return Errors.Supplier.GstinAlreadyUsed;
         }

@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Domain.Common;
 
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 public static class QuantityPolicy
 {

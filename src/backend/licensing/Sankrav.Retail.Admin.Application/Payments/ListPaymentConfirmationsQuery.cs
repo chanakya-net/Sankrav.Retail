@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>The payment confirmations issued for one order, after a cursor.</summary>
 public sealed record ListPaymentConfirmationsQuery(AdminSessionCaller Caller, Guid Account, Guid Order, Guid? After)

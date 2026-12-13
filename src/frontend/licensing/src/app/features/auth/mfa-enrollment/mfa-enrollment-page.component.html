@@ -30,7 +30,7 @@
               </svg>
             </div>
             <div class="adm-qr-meta">
-              <span class="adm-qr-meta__issuer">InteliBill Provider Console</span>
+              <span class="adm-qr-meta__issuer">{{ 'console.shell.eyebrow' | transloco }}</span>
               <span class="adm-qr-meta__account">
                 @if (accountLabel()) {
                   {{ accountLabel() }} · 6-digit · 30s TOTP
@@ -88,7 +88,7 @@
           </div>
         } @else {
           <div class="adm-actions">
-            <a routerLink="/auth/sign-in">Sign in to the Provider Console</a>
+            <a routerLink="/auth/sign-in">{{ 'console.shell.signIn' | transloco }}</a>
           </div>
         }
       }
@@ -96,7 +96,7 @@
         <p class="adm-callout">There is no active enrollment. Recovery codes are available only when enrollment completes.</p>
         <div class="adm-footer-links">
           <a routerLink="/auth/bootstrap/enrollment">Resume first owner setup</a>
-          <a routerLink="/">Return to the Provider Console</a>
+          <a routerLink="/">{{ 'governance.invitations.returnToConsole' | transloco }}</a>
         </div>
       }
     }

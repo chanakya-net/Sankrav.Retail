@@ -1,17 +1,17 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Licensing.Domain.ValueObjects;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Restrictions;
-using Intelibill.Licensing.Infrastructure.Status;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Admin.Domain.ValueObjects;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Restrictions;
+using Sankrav.Retail.Admin.Infrastructure.Status;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Subscriptions;
+namespace Sankrav.Retail.Admin.Infrastructure.Subscriptions;
 
 /// <summary>
 /// SQL-owned capacity-change quote evidence. Every read runs inside the delegation transaction, so row-level security
@@ -87,20 +87,20 @@ internal sealed partial class CapacityChangeQuoteStore(
     private Task<bool> SupersededAsync(Guid account, Guid term, CancellationToken ct) =>
         db.SelectScalar(
             () => ((((
-        from f in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentFulfilmentRecord>()
+        from f in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentFulfilmentRecord>()
         .AsNoTracking()
         where ((f.AccountId == account)
             && (f.PredecessorTermId != null
             && f.PredecessorTermId == term))
         select 1)).Any()
             || ((
-        from c in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentTrialConversionRecord>()
+        from c in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentTrialConversionRecord>()
         .AsNoTracking()
         where ((c.AccountId == account)
             && (c.TrialTermId == term))
         select 1)).Any())
             || ((
-        from rd in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.AppliedRefundDecisionsView>()
+        from rd in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.AppliedRefundDecisionsView>()
         .AsNoTracking()
         where (((rd.AccountId != null
             && rd.AccountId == account)
@@ -134,7 +134,7 @@ internal sealed partial class CapacityChangeQuoteStore(
         CancellationToken ct) =>
         db.SelectScalar(
             () => ((
-        from r in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.ActiveOperationalRestrictionsView>()
+        from r in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.ActiveOperationalRestrictionsView>()
         .AsNoTracking()
         where (((r.AccountId != null
             && r.AccountId == account)
@@ -152,7 +152,7 @@ internal sealed partial class CapacityChangeQuoteStore(
         await ClosureStore.AccountClosedAsync(db, account, ct)
             || await db.SelectScalar(
             () => ((
-        from c in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.ActiveOperationalClosureTargetsView>()
+        from c in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.ActiveOperationalClosureTargetsView>()
         .AsNoTracking()
         where ((c.AccountId != null
             && c.AccountId == account)

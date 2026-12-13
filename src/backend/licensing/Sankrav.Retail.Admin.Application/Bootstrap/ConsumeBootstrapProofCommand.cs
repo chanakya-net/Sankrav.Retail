@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Bootstrap;
+namespace Sankrav.Retail.Admin.Application.Bootstrap;
 
 /// <summary>The setup proof and the first owner's password as submitted, from the request's origin.</summary>
 public sealed record ConsumeBootstrapProofCommand(string? ProofToken, string? Password, string Origin)

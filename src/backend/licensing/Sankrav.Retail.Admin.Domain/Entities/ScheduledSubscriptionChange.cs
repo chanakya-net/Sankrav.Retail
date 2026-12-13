@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Domain.Entities;
+namespace Sankrav.Retail.Admin.Domain.Entities;
 
 /// <summary>
 /// Operational evidence of the accepted paid-term boundary and frozen shop scope. <see cref="WithdrawnAt"/> is set

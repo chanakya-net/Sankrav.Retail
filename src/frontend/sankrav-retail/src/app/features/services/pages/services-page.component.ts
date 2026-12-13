@@ -20,7 +20,7 @@ import {
   IbKpiStripComponent,
   IbPageHeaderComponent,
   IbShortcutRegistryService,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { LucidePlus, LucideRefreshCw, LucideSearch } from '@lucide/angular';
 import { merge, startWith } from 'rxjs';
 

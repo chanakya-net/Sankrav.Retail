@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { IbKpiStripComponent, type IbKpiItem } from '@intelibill/ui';
+import { IbKpiStripComponent, type IbKpiItem } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import type { Gstr1TotalsDto } from '../../services/gst-returns.models';

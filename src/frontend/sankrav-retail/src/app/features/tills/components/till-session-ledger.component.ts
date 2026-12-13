@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IbPaginationComponent } from '@intelibill/ui';
+import { IbPaginationComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { tillPurposeLabel } from '../services/till-labels';
 import { TillSessionLedger } from '../services/till-session-ledger';

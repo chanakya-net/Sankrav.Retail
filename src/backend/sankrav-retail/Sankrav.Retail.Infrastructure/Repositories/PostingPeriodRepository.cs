@@ -1,12 +1,12 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed class PostingPeriodRepository(ApplicationDbContext context) : IPostingPeriodRepository
 {
@@ -115,7 +115,7 @@ internal sealed class PostingPeriodRepository(ApplicationDbContext context) : IP
         try
         {
             await InsertIfMissingAsync(shopId, startDate, PostingPeriod.MonthOf(startDate).End, cancellationToken);
-            ids = await context.Set<Intelibill.Domain.Entities.PostingPeriod>()
+            ids = await context.Set<Sankrav.Retail.Domain.Entities.PostingPeriod>()
                 .Where(row => row.ShopId == shopId
                     && row.StartDate == startDate)
                 .ForShare()

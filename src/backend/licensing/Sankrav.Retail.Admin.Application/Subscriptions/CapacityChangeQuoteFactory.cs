@@ -1,9 +1,9 @@
 using System.Globalization;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Subscriptions;
+namespace Sankrav.Retail.Admin.Application.Subscriptions;
 
 internal sealed record CapacityChangeDraft(Guid Account, CapacityChangeSource Source, PublishedPlanTermsV1 Offer,
     string Period, int TargetCapacity, long TargetGrossPaise, DateTimeOffset Now);

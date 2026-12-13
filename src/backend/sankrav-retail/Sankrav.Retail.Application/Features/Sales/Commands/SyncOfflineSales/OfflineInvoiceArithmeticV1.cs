@@ -1,7 +1,7 @@
 using System.Numerics;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
 internal sealed record OfflineExpectedLine(
     decimal PreTaxAmount,

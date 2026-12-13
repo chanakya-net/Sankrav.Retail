@@ -1,11 +1,11 @@
 using ErrorOr;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Events;
-using Intelibill.Domain.ValueObjects;
-using GstState = Intelibill.Domain.Common.GstStateCodes.GstState;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Events;
+using Sankrav.Retail.Domain.ValueObjects;
+using GstState = Sankrav.Retail.Domain.Common.GstStateCodes.GstState;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>The supplier's document and the GST facts frozen at booking.</summary>
 public sealed class SupplierBill : BaseEntity

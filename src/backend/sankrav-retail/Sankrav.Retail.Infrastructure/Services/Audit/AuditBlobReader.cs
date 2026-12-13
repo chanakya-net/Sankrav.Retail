@@ -4,11 +4,11 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using Azure;
 using Azure.Storage.Blobs;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Audit;
+namespace Sankrav.Retail.Infrastructure.Services.Audit;
 
 internal sealed class AuditBlobReader : IAuditBlobReader
 {

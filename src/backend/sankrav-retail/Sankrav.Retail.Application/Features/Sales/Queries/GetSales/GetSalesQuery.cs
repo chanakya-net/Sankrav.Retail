@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Sales.Queries.GetSales;
+namespace Sankrav.Retail.Application.Features.Sales.Queries.GetSales;
 
 public sealed record GetSalesQuery(
     Guid UserId,

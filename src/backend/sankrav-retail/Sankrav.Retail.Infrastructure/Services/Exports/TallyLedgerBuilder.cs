@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 internal static class TallyLedgerBuilder
 {

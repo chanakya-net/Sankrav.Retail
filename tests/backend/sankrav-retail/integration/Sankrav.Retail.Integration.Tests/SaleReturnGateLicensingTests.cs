@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Application.Features.FinancialOperations.Queries.GetFinancialOperation;
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Application.Features.FinancialOperations.Queries.GetFinancialOperation;
+using Sankrav.Retail.Domain.Common;
 using System.Net;
 using System.Net.Http.Json;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class SaleReturnGateLicensingTests
 {

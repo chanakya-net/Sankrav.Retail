@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using System.Text.Json.Serialization;
-using Intelibill.Api.Middleware.RateLimiting;
-using Intelibill.Application.Features.Billing;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Application.Features.Billing;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 public sealed partial class BillingController
 {

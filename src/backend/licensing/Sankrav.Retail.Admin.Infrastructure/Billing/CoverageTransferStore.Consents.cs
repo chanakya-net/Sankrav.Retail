@@ -1,13 +1,13 @@
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
-using static Intelibill.Shared.Contracts.V1.CoverageTransfersV1;
+using static Sankrav.Retail.Shared.Contracts.V1.CoverageTransfersV1;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 internal sealed partial class CoverageTransferStore
 {
@@ -58,7 +58,7 @@ internal sealed partial class CoverageTransferStore
             return generation.Errors;
         }
 
-        var name = await db.Set<Intelibill.Licensing.Domain.Entities.BillingAccount>()
+        var name = await db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccount>()
             .AsNoTracking()
             .Where(persistedRow => persistedRow.Id == account)
             .Select(persistedRow => persistedRow.Name)

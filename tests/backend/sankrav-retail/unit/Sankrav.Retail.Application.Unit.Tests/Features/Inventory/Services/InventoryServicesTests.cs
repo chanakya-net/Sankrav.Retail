@@ -1,14 +1,14 @@
-using Intelibill.Tests.Fixtures;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Inventory.Commands.AddInventoryBatch;
-using Intelibill.Application.Features.Inventory.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Tests.Fixtures;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Inventory.Commands.AddInventoryBatch;
+using Sankrav.Retail.Application.Features.Inventory.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Inventory.Services;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Inventory.Services;
 
 public class InventoryServicesTests
 {

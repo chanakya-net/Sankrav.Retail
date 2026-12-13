@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.GstReturns.Gstr1.Services;
-using Intelibill.Application.Features.GstReturns.Gstr2b.DTOs;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Interfaces.Repositories;
-using Gstr2bErrors = Intelibill.Application.Common.Errors.Errors.Gstr2b;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.DTOs;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Gstr2bErrors = Sankrav.Retail.Application.Common.Errors.Errors.Gstr2b;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Queries;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Queries;
 
 public sealed class GetGstr2bImportsQueryHandler(Gstr2bReadService reader, IGstr2bRepository repository)
 {

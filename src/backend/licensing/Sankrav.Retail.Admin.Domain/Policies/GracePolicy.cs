@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Domain.ValueObjects;
+using Sankrav.Retail.Admin.Domain.ValueObjects;
 
-namespace Intelibill.Licensing.Domain.Policies;
+namespace Sankrav.Retail.Admin.Domain.Policies;
 
 /// <summary>
 /// Seven elapsed days of grace after an eligible paid term, <c>[paidThrough, paidThrough + 7 days)</c>, fixed by

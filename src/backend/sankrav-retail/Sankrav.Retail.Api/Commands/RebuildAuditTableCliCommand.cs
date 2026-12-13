@@ -1,8 +1,8 @@
 using System.Globalization;
-using Intelibill.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Audit;
 using JasperFx.CommandLine;
 
-namespace Intelibill.Api.Commands;
+namespace Sankrav.Retail.Api.Commands;
 
 public sealed class RebuildAuditTableCliInput : NetCoreInput
 {

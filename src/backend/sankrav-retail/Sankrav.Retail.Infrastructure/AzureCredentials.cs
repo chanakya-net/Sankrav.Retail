@@ -1,6 +1,6 @@
 using Azure.Identity;
 
-namespace Intelibill.Infrastructure;
+namespace Sankrav.Retail.Infrastructure;
 
 /// <summary>
 /// One place that builds the credential used to reach Azure services, so

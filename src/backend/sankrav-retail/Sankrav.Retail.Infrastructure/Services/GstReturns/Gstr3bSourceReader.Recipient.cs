@@ -1,9 +1,9 @@
-using Intelibill.Application.Features.GstReturns.Gstr1.Model;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Services.GstReturns;
+namespace Sankrav.Retail.Infrastructure.Services.GstReturns;
 
 internal sealed partial class Gstr3bSourceReader
 {

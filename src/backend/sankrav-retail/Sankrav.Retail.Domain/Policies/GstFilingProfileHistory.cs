@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.Policies;
+namespace Sankrav.Retail.Domain.Policies;
 
 public sealed record GstFilingDeclaration(
     DateOnly EffectiveFrom,

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, Injector, signal } from '@angular/core';
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 import { firstValueFrom } from 'rxjs';
 import type { TradingAuthorityFailure } from './subscription-status.models';
 

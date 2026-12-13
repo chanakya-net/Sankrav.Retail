@@ -1,9 +1,9 @@
 using ClosedXML.Excel;
-using Intelibill.Application.Features.GstReturns.Gstr1.Model;
-using Intelibill.Application.Features.GstReturns.Gstr1.Services;
-using Intelibill.Infrastructure.Services.Exports.Streaming;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
+using Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
-namespace Intelibill.Infrastructure.Services.GstReturns;
+namespace Sankrav.Retail.Infrastructure.Services.GstReturns;
 
 /// <summary>
 /// Renders a <see cref="Gstr1Report"/> to a multi-sheet workbook following the GSTN GSTR-1

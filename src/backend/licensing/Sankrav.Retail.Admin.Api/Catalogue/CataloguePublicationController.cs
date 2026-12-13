@@ -1,15 +1,15 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.AdminIdentities;
-using Intelibill.Licensing.Api.Bootstrap;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Catalogue;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Api.Bootstrap;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Catalogue;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Catalogue;
+namespace Sankrav.Retail.Admin.Api.Catalogue;
 
 /// <summary>
 /// Publishes trial policy and plan drafts (a preview, then a confirmation with a one-time code), lists the published

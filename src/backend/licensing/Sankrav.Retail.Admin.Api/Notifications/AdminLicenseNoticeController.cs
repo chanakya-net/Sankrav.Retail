@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.AdminIdentities;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Notifications;
+namespace Sankrav.Retail.Admin.Api.Notifications;
 
 /// <summary>
 /// The provider preview of an account's licence notices, through a real provider session only. The answer is no-store

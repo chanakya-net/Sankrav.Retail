@@ -1,7 +1,7 @@
 using FluentValidation;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Tills.Commands.OpenTill;
+namespace Sankrav.Retail.Application.Features.Tills.Commands.OpenTill;
 
 public sealed class OpenTillCommandValidator : AbstractValidator<OpenTillCommand>
 {

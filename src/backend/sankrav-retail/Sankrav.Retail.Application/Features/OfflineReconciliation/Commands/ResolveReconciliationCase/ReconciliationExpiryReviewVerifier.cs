@@ -1,12 +1,12 @@
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using static Intelibill.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using static Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase
     .ResolveReconciliationCaseCommandHandler;
 
-namespace Intelibill.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase;
+namespace Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase;
 
 /// <summary>
 /// Decides whether an expiry-review case's frozen envelope and its posted sale pass the expiry

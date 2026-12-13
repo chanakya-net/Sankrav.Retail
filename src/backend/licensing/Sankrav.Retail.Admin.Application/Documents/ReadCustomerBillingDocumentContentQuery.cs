@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Documents;
+namespace Sankrav.Retail.Admin.Application.Documents;
 
 /// <summary>The bytes of the invoice version <paramref name="Version"/> of <paramref name="Order"/>.</summary>
 public sealed record ReadCustomerBillingDocumentContentQuery(VerifiedBillingDelegation Proof, Guid Account, Guid Order,

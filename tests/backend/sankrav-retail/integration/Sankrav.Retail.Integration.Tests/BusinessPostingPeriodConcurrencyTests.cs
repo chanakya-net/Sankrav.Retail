@@ -1,12 +1,12 @@
 using System.Net;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Domain.Entities;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class BusinessPostingPeriodConcurrencyTests(PostgreSqlTestFixture fixture) : BusinessPostingPeriodTestBase(fixture)

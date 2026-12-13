@@ -1,14 +1,14 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Licensing.Infrastructure.Status;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Infrastructure.Status;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Subscriptions;
+namespace Sankrav.Retail.Admin.Infrastructure.Subscriptions;
 
 internal sealed partial class ScheduledSubscriptionChangeStore
 {

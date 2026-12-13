@@ -1,7 +1,7 @@
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Tests.Fixtures;
+namespace Sankrav.Retail.Tests.Fixtures;
 
 internal static class TestSupplierProfiles
 {

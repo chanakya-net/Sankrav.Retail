@@ -1,13 +1,13 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.AdminIdentities;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Payments;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
-using static Intelibill.Licensing.Api.AdminIdentities.ProviderConsoleRequests;
+using static Sankrav.Retail.Admin.Api.AdminIdentities.ProviderConsoleRequests;
 
-namespace Intelibill.Licensing.Api.Payments;
+namespace Sankrav.Retail.Admin.Api.Payments;
 
 /// <summary>
 /// Provider confirmation of an offline payment for one accepted order: the order view, the preview, the confirmation, its

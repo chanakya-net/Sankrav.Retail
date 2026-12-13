@@ -1,8 +1,8 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Normalization;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Normalization;
 
-namespace Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
 public sealed class SyncOfflineSalesCommandValidator : AbstractValidator<SyncOfflineSalesCommand>
 {

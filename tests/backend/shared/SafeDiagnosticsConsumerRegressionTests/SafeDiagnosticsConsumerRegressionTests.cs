@@ -1,12 +1,12 @@
 using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
-using Intelibill.Shared.Web.Logging;
+using Sankrav.Retail.Shared.Web.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog.Events;
 
-namespace Intelibill.SafeDiagnosticsConsumerRegressionTests;
+namespace Sankrav.Retail.SafeDiagnosticsConsumerRegressionTests;
 
 /// <summary>
 /// Hosts the real merchant and licensing APIs against real PostgreSQL, plants credentials, a
@@ -86,10 +86,10 @@ public sealed partial class SafeDiagnosticsConsumerRegressionTests(SharedPostgre
                 Assert.Null(worker.Exception);
                 Assert.True(worker.Properties.ContainsKey("ExceptionFrames"));
 
-                var audit = loggers.CreateLogger("Intelibill.SafeDiagnostics.Audit");
+                var audit = loggers.CreateLogger("Sankrav.Retail.SafeDiagnostics.Audit");
                 LogAuditFailure(audit, Sentinels.SecretBearingException(), Sentinels.Email, Sentinels.NestedRefresh);
                 var auditEvent = await host.Sink.WaitForAsync(
-                    e => CapturingSink.Scalar(e, "SourceContext") == "Intelibill.SafeDiagnostics.Audit", $"{host.Name} audit failure");
+                    e => CapturingSink.Scalar(e, "SourceContext") == "Sankrav.Retail.SafeDiagnostics.Audit", $"{host.Name} audit failure");
                 Assert.Null(auditEvent.Exception);
 
                 var rendered = host.Sink.Rendered();
@@ -108,7 +108,7 @@ public sealed partial class SafeDiagnosticsConsumerRegressionTests(SharedPostgre
         {
             using (host)
             {
-                var logger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Intelibill.SafeDiagnostics.Pii");
+                var logger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Sankrav.Retail.SafeDiagnostics.Pii");
                 LogContact(logger, Sentinels.Email, Sentinels.Email, Sentinels.NestedToken);
                 var contact = await host.Sink.WaitForAsync(e => e.Properties.ContainsKey("CustomerEmail"), $"{host.Name} contact");
 
@@ -146,7 +146,7 @@ public sealed partial class SafeDiagnosticsConsumerRegressionTests(SharedPostgre
         {
             using (host)
             {
-                var logger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Intelibill.SafeDiagnostics.Mfa");
+                var logger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Sankrav.Retail.SafeDiagnostics.Mfa");
                 LogPayload(logger, payload, null);
                 var log = await host.Sink.WaitForAsync(e => e.Properties.ContainsKey("Payload"), $"{host.Name} MFA payload");
                 AssertMaskedMfa(log.Properties["Payload"]);
@@ -190,8 +190,8 @@ public sealed partial class SafeDiagnosticsConsumerRegressionTests(SharedPostgre
     [Fact]
     public void LicensingHosts_KeepLogsInTheirOwnSinks()
     {
-        const string firstCategory = "Intelibill.SafeDiagnostics.FirstLicensingHost";
-        const string secondCategory = "Intelibill.SafeDiagnostics.SecondLicensingHost";
+        const string firstCategory = "Sankrav.Retail.SafeDiagnostics.FirstLicensingHost";
+        const string secondCategory = "Sankrav.Retail.SafeDiagnostics.SecondLicensingHost";
         using var first = new LicensingHost(database.LicensingRuntime, maskPii: true);
         using var second = new LicensingHost(database.LicensingRuntime, maskPii: true);
         var firstFactory = first.Services.GetRequiredService<ILoggerFactory>();
@@ -256,7 +256,7 @@ public sealed partial class SafeDiagnosticsConsumerRegressionTests(SharedPostgre
 
     private static void LogNestedPayload(IHostUnderTest host)
     {
-        var logger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Intelibill.SafeDiagnostics.Inbound");
+        var logger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Sankrav.Retail.SafeDiagnostics.Inbound");
         var payload = new
         {
             Request = new

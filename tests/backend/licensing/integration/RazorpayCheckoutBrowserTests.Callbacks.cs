@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// R010/R014 Chromium phases. A Playwright phase and this test hand control to each other through flag files in the

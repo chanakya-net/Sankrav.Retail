@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>
 /// A provider's webhook delivery: the exact bounded body its signature covers and the request's single-valued headers.

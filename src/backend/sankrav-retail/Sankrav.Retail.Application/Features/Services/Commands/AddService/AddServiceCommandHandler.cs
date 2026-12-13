@@ -1,16 +1,16 @@
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Application.Features.Shops.GstApproval;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Shops.GstApproval;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Services.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Services.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Services.Commands.AddService;
+namespace Sankrav.Retail.Application.Features.Services.Commands.AddService;
 
 public sealed class AddServiceCommandHandler(
     IUserRepository userRepository,

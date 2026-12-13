@@ -2,11 +2,11 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using ClosedXML.Excel;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed partial class Gstr2bImportTests(PostgreSqlTestFixture fixture)

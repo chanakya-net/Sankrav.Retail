@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
-using Intelibill.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Audit;
 
-namespace Intelibill.Infrastructure.Services.Audit;
+namespace Sankrav.Retail.Infrastructure.Services.Audit;
 
 public sealed class AuditMetrics : IAuditFieldDropReporter
 {

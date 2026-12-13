@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Shops.Setup;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Policies;
-using LicenceErrors = Intelibill.Application.Common.Errors.Errors.Licence;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Shops.Setup;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Policies;
+using LicenceErrors = Sankrav.Retail.Application.Common.Errors.Errors.Licence;
 
-namespace Intelibill.Application.Unit.Tests.Common.Licensing;
+namespace Sankrav.Retail.Application.Unit.Tests.Common.Licensing;
 
 public sealed class LicenceActionPolicyTests
 {

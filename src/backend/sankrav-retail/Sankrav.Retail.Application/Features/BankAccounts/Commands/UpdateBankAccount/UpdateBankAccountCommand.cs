@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Features.BankAccounts.Commands.UpdateBankAccount;
+namespace Sankrav.Retail.Application.Features.BankAccounts.Commands.UpdateBankAccount;
 
 public sealed record UpdateBankAccountCommand(
     Guid Id,

@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Domain.Interfaces.Repositories;
-using DomainInventory = Intelibill.Domain.Entities.Inventory;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using DomainInventory = Sankrav.Retail.Domain.Entities.Inventory;
 
-namespace Intelibill.Application.Features.Inventory.Services;
+namespace Sankrav.Retail.Application.Features.Inventory.Services;
 
 internal sealed class InventoryUpdater(
     IInventoryRepository inventoryRepository) : IInventoryUpdater

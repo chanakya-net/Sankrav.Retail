@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.OfflineReconciliation.DTOs;
+namespace Sankrav.Retail.Application.Features.OfflineReconciliation.DTOs;
 
 // Every enum in these DTOs is carried as its name, so the console never depends on stored numbers.
 
@@ -57,7 +57,7 @@ public sealed record ReconciliationCaseDto(
     IReadOnlyList<string> AvailableActions,
     IReadOnlyList<ReconciliationCaseEventDto> Events,
     IReadOnlyList<ReconciliationLinkCandidateDto> LinkCandidates,
-    Intelibill.Application.Features.Tills.TillLatePostingDto? TillLatePosting = null,
+    Sankrav.Retail.Application.Features.Tills.TillLatePostingDto? TillLatePosting = null,
     LicenceHistoryReviewDto? LicenceHistory = null);
 
 /// <summary>
@@ -160,8 +160,8 @@ public sealed record OfflineInvoiceSnapshotDto(
     decimal PaidAmount,
     decimal DueAmount,
     IReadOnlyList<OfflineInvoiceSnapshotLineDto> Lines,
-    Intelibill.Application.Features.Tills.TillPostingContext? Till = null,
-    IReadOnlyList<Intelibill.Domain.ValueObjects.TenderLine>? TenderLines = null,
+    Sankrav.Retail.Application.Features.Tills.TillPostingContext? Till = null,
+    IReadOnlyList<Sankrav.Retail.Domain.ValueObjects.TenderLine>? TenderLines = null,
     DateOnly? TillBusinessDate = null, Guid? TillCashierId = null);
 
 public sealed record OfflineInvoiceSnapshotLineDto(
@@ -173,7 +173,7 @@ public sealed record OfflineInvoiceSnapshotLineDto(
     decimal TaxRatePercent,
     decimal TaxAmount,
     decimal TotalAmount,
-    Intelibill.Application.Features.Sales.Commands.SyncOfflineSales.OfflineExpiryLineEvidence? ExpiryEvidence = null);
+    Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales.OfflineExpiryLineEvidence? ExpiryEvidence = null);
 
 public sealed record ReconciliationCaseEventDto(
     string Action,

@@ -1,14 +1,14 @@
 using ErrorOr;
 using FluentValidation;
 using FluentValidation.Results;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using AppErrors = Intelibill.Application.Common.Errors.Errors;
-using DomainErrors = Intelibill.Domain.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using AppErrors = Sankrav.Retail.Application.Common.Errors.Errors;
+using DomainErrors = Sankrav.Retail.Domain.Common.Errors;
 
-namespace Intelibill.Application.Features.GstReturns.Periods.Services;
+namespace Sankrav.Retail.Application.Features.GstReturns.Periods.Services;
 
 internal static class GstReturnValidation
 {

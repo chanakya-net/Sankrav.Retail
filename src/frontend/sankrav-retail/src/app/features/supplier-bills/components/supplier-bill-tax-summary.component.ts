@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { SupplierBillDetail } from '@intelibill/api';
+import type { SupplierBillDetail } from '@sankrav.retail/api';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { isUnionTerritoryWithoutLegislature } from '../../../shared/gst/gst-state-codes';
 import { LocaleMoneyPipe } from '../../../shared/pipes/locale-money.pipe';

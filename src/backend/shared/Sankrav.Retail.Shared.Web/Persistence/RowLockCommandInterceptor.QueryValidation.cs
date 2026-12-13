@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Query;
 
-namespace Intelibill.Shared.Web.Persistence;
+namespace Sankrav.Retail.Shared.Web.Persistence;
 
 public sealed partial class RowLockCommandInterceptor
 {

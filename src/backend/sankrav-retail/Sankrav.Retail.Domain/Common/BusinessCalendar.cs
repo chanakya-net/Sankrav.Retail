@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Common;
+namespace Sankrav.Retail.Domain.Common;
 
 /// <summary>
 /// The calendar business dates and fiscal years are read in: India Standard Time, a fixed

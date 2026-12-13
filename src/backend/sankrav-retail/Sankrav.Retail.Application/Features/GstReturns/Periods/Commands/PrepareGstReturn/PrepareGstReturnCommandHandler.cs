@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.GstReturns.Periods.DTOs;
-using Intelibill.Application.Features.GstReturns.Periods.Services;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.DTOs;
+using Sankrav.Retail.Application.Features.GstReturns.Periods.Services;
 
-namespace Intelibill.Application.Features.GstReturns.Periods.Commands.PrepareGstReturn;
+namespace Sankrav.Retail.Application.Features.GstReturns.Periods.Commands.PrepareGstReturn;
 
 /// <summary>Prepares a finished GST return period by locking its figures hash. Owner only, idempotent.</summary>
 public sealed class PrepareGstReturnCommandHandler(GstReturnTransitionRunner runner)

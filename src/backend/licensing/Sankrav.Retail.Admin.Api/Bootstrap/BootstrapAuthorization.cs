@@ -1,12 +1,12 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
-using Intelibill.Licensing.Api.AdminIdentities;
-using Intelibill.Licensing.Application.Bootstrap;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Bootstrap;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Api.Bootstrap;
+namespace Sankrav.Retail.Admin.Api.Bootstrap;
 
 internal static class BootstrapAuthorization
 {

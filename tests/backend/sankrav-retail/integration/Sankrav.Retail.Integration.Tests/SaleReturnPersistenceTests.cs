@@ -1,14 +1,14 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using Intelibill.Infrastructure.Repositories;
+using Sankrav.Retail.Infrastructure.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class SaleReturnPersistenceTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
@@ -246,7 +246,7 @@ public sealed class SaleReturnPersistenceTests(PostgreSqlTestFixture fixture) : 
             sale.Id,
             "RET-20260504-ABC123EF",
             new DateTimeOffset(2026, 5, 4, 10, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 4, 10, 0, 0, TimeSpan.Zero)),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 4, 10, 0, 0, TimeSpan.Zero)),
             actorId,
             notes: null,
             totalRefundAmount: 118m,
@@ -349,7 +349,7 @@ public sealed class SaleReturnPersistenceTests(PostgreSqlTestFixture fixture) : 
             sale.Id,
             "RET-20260504-SERVICE",
             new DateTimeOffset(2026, 5, 4, 10, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 4, 10, 0, 0, TimeSpan.Zero)),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 5, 4, 10, 0, 0, TimeSpan.Zero)),
             actorId,
             notes: null,
             totalRefundAmount: 150m,

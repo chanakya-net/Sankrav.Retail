@@ -1,16 +1,16 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Licensing.Domain.ValueObjects;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Licensing.Infrastructure.Status;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Admin.Domain.ValueObjects;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Infrastructure.Status;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal sealed partial class NotificationJobReader(
     LicensingDbContext db,
@@ -80,7 +80,7 @@ internal sealed partial class NotificationJobReader(
             .ToListAsync(ct);
         var nextDue = await db.SelectScalar(
                 () => (
-            from persistedRow181 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.EffectiveNotificationJobsView>()
+            from persistedRow181 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.EffectiveNotificationJobsView>()
             .AsNoTracking()
             where ((((((((persistedRow181.AccountId != null
                 && persistedRow181.AccountId == accountId)
@@ -193,7 +193,7 @@ internal sealed partial class NotificationJobReader(
         if (after is { } cursorId)
         {
             var found = await (
-                from persistedRow183 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.EffectiveNotificationJobsView>()
+                from persistedRow183 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.EffectiveNotificationJobsView>()
                 .AsNoTracking()
                 where ((persistedRow183.AccountId != null
                     && persistedRow183.AccountId == accountId)

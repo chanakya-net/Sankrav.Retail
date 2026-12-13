@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Domain.Policies;
+namespace Sankrav.Retail.Admin.Domain.Policies;
 
 public enum CatalogueRuleViolation
 {

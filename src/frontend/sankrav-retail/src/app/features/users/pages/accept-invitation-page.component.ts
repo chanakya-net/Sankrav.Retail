@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { type OnInit, ChangeDetectionStrategy, Component, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IbButtonDirective, IbThemeToggleComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbThemeToggleComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideArrowRight, LucideCircleCheck, LucideMail, LucideShieldCheck } from '@lucide/angular';
 import { Subject, catchError, finalize, map, of, switchMap } from 'rxjs';

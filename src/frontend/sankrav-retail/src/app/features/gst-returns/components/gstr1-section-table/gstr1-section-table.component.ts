@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { IbDataTableComponent, IbEmptyStateComponent, type IbTableColumn } from '@intelibill/ui';
+import { IbDataTableComponent, IbEmptyStateComponent, type IbTableColumn } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideFileSpreadsheet } from '@lucide/angular';
 

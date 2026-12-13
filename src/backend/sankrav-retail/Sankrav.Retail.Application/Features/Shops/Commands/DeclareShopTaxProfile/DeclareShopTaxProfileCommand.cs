@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Shops.Commands.DeclareShopTaxProfile;
+namespace Sankrav.Retail.Application.Features.Shops.Commands.DeclareShopTaxProfile;
 
 /// <summary>The GST registration a shop issues documents under, as its owner declares it.</summary>
 public sealed record ShopTaxProfileInput(

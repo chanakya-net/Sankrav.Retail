@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 import { identityError } from './identity-errors';
 
 describe('identity errors', () => {

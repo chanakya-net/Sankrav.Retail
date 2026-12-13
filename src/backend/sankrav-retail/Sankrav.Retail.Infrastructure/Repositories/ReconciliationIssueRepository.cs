@@ -1,12 +1,12 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed class ReconciliationIssueRepository(ApplicationDbContext context)
     : RepositoryBase<ReconciliationIssue>(context), IReconciliationIssueRepository
@@ -131,7 +131,7 @@ internal sealed class ReconciliationIssueRepository(ApplicationDbContext context
             // NO KEY UPDATE: resolutions of the case exclude one another, while audit events that merely
             // reference the case (a key-share check) are not made to queue behind it.
             locked = await Context
-                .Set<Intelibill.Domain.Entities.ReconciliationIssue>()
+                .Set<Sankrav.Retail.Domain.Entities.ReconciliationIssue>()
                 .Where(row => row.Id == caseId
                 && row.ShopId == shopId)
                 .ForNoKeyUpdate()

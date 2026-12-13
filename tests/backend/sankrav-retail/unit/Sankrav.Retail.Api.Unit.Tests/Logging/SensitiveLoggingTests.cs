@@ -1,13 +1,13 @@
 using System.Text;
-using Intelibill.Api.Extensions;
-using Intelibill.Shared.Web.Logging;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Shared.Web.Logging;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using Serilog;
 using Serilog.Events;
 using Serilog.Sinks.OpenTelemetry;
 
-namespace Intelibill.Api.Unit.Tests.Logging;
+namespace Sankrav.Retail.Api.Unit.Tests.Logging;
 
 public sealed class SensitiveLoggingTests
 {

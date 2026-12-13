@@ -1,7 +1,7 @@
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace Intelibill.Shared.Web.Persistence;
+namespace Sankrav.Retail.Shared.Web.Persistence;
 
 /// <summary>
 /// Applies the PostgreSQL lock clause to the final SELECT, after EF has composed limits and projections (including xmin).

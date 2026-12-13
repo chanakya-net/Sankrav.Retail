@@ -2,7 +2,7 @@ import {
   type IbSegmentedOption,
   type IbTableColumn,
   formatZonedInstant,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import type { TranslocoService } from '@jsverse/transloco';
 import type {
   AggregateTurnoverBand,

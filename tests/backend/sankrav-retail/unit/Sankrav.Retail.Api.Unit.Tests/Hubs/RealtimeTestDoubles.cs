@@ -1,11 +1,11 @@
 using System.Security.Claims;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Realtime;
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Realtime;
+using Sankrav.Retail.Application.Common.Security;
 using Microsoft.AspNetCore.SignalR;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.Hubs;
+namespace Sankrav.Retail.Api.Unit.Tests.Hubs;
 
 /// <summary>
 /// Stands in for <c>LiveSessionValidator</c> by holding the two facts it reads separately, so a

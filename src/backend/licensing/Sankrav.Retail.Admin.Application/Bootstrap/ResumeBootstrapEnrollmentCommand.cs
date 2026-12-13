@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Bootstrap;
+namespace Sankrav.Retail.Admin.Application.Bootstrap;
 
 /// <summary>The pending first owner's email and password as submitted, from the request's origin.</summary>
 public sealed record ResumeBootstrapEnrollmentCommand(string? Email, string? Password, string Origin)

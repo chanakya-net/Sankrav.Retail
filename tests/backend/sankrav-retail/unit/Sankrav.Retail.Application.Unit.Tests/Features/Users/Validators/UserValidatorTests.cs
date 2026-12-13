@@ -1,8 +1,8 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.Users.Commands.ChangeMyPassword;
-using Intelibill.Application.Features.Users.Commands.UpdateMyProfile;
+using Sankrav.Retail.Application.Features.Users.Commands.ChangeMyPassword;
+using Sankrav.Retail.Application.Features.Users.Commands.UpdateMyProfile;
 
-namespace Intelibill.Application.Unit.Tests.Features.Users.Validators;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Users.Validators;
 
 public class ChangeMyPasswordCommandValidatorTests
 {

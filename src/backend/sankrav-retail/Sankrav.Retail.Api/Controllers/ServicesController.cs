@@ -1,21 +1,21 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Gst;
-using Intelibill.Application.Features.Services.Commands.ActivateService;
-using Intelibill.Application.Features.Services.Commands.AddService;
-using Intelibill.Application.Features.Services.Commands.DeactivateService;
-using Intelibill.Application.Features.Services.Commands.UpdateService;
-using Intelibill.Application.Features.Services.DTOs;
-using Intelibill.Application.Features.Services.Queries.GetServices;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Application.Features.Services.Commands.ActivateService;
+using Sankrav.Retail.Application.Features.Services.Commands.AddService;
+using Sankrav.Retail.Application.Features.Services.Commands.DeactivateService;
+using Sankrav.Retail.Application.Features.Services.Commands.UpdateService;
+using Sankrav.Retail.Application.Features.Services.DTOs;
+using Sankrav.Retail.Application.Features.Services.Queries.GetServices;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/services")]

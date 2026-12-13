@@ -1,18 +1,18 @@
-using Intelibill.Tests.Fixtures;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Tests.Fixtures;
+using Sankrav.Retail.Domain.Entities;
 using Npgsql;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Linq;
-using Intelibill.Domain.Enums;
-using Intelibill.Api.Controllers;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class SupplierReturnWorkflowTests
 {

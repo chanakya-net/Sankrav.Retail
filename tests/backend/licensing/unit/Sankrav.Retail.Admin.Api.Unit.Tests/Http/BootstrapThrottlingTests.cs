@@ -1,13 +1,13 @@
 using System.Net;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Licensing.Api.Bootstrap;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Api.Bootstrap;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Http;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Http;
 
 public sealed class BootstrapThrottlingTests
 {

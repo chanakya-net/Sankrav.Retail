@@ -1,9 +1,9 @@
 using Azure.Core;
 using Azure.Identity;
-using Intelibill.Licensing.Infrastructure.Options;
+using Sankrav.Retail.Admin.Infrastructure.Options;
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure.Data;
+namespace Sankrav.Retail.Admin.Infrastructure.Data;
 
 internal static class LicensingDataSourceFactory
 {

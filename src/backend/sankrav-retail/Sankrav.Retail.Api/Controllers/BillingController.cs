@@ -1,15 +1,15 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
-using Intelibill.Api.Middleware.RateLimiting;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Billing;
-using Intelibill.Shared.Web.PublicErrors;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Billing;
+using Sankrav.Retail.Shared.Web.PublicErrors;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 /// <summary>
 /// Commercial billing accounts, delegated to licensing for the live verified session. Billing membership

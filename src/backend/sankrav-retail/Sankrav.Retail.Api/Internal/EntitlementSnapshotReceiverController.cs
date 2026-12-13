@@ -1,17 +1,17 @@
 using ErrorOr;
 using System.Text.Json;
-using Intelibill.Api.Middleware.RateLimiting;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Infrastructure.Licensing;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web.Http;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Infrastructure.Licensing;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Http;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using LicenceErrors = Intelibill.Application.Common.Errors.Errors.Licence;
+using LicenceErrors = Sankrav.Retail.Application.Common.Errors.Errors.Licence;
 
-namespace Intelibill.Api.Internal;
+namespace Sankrav.Retail.Api.Internal;
 
 /// <summary>
 /// Licensing's signed entitlement snapshots, applied to the shop's licence projection and acknowledged with the bytes

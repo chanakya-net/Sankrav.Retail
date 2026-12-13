@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Trials;
+namespace Sankrav.Retail.Admin.Application.Trials;
 
 /// <summary>Whether <paramref name="Shop"/> may start a trial now, under the verified actor-scoped delegation.</summary>
 public sealed record PreviewShopTrialQuery(VerifiedBillingDelegation Proof, Guid Shop)

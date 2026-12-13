@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
-using Intelibill.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Audit;
 using Microsoft.Extensions.Logging;
 
-namespace Intelibill.Infrastructure.Services.Audit;
+namespace Sankrav.Retail.Infrastructure.Services.Audit;
 
 /// <summary>
 /// Thread-safe in-process throttle ensuring <see cref="AuditActions.AuditLogViewed"/> is recorded

@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Exports.Jobs;
+namespace Sankrav.Retail.Application.Features.Exports.Jobs;
 
 public static partial class ExportJobParameterValidator
 {

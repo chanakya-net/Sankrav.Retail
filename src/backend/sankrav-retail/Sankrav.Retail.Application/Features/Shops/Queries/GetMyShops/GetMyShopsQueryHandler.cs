@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Auth.DTOs;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Shops.Queries.GetMyShops;
+namespace Sankrav.Retail.Application.Features.Shops.Queries.GetMyShops;
 
 public sealed class GetMyShopsQueryHandler(IUserRepository userRepository, IShopRepository directory)
 {

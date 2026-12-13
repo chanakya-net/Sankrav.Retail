@@ -4,10 +4,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Intelibill.Licensing.Domain/Intelibill.Licensing.Domain.csproj" />
-    <ProjectReference Include="../Intelibill.Licensing.Application/Intelibill.Licensing.Application.csproj" />
-    <ProjectReference Include="../../shared/Intelibill.Shared.Web/Intelibill.Shared.Web.csproj" />
-    <ProjectReference Include="../../shared/Intelibill.Shared.Security/Intelibill.Shared.Security.csproj" />
+    <ProjectReference Include="../Sankrav.Retail.Admin.Domain/Sankrav.Retail.Admin.Domain.csproj" />
+    <ProjectReference Include="../Sankrav.Retail.Admin.Application/Sankrav.Retail.Admin.Application.csproj" />
+    <ProjectReference Include="../../shared/Sankrav.Retail.Shared.Web/Sankrav.Retail.Shared.Web.csproj" />
+    <ProjectReference Include="../../shared/Sankrav.Retail.Shared.Security/Sankrav.Retail.Shared.Security.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="Intelibill.Licensing.Integration.Tests" />
+    <InternalsVisibleTo Include="Sankrav.Retail.Admin.Integration.Tests" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Azure.Identity" />
     <PackageReference Include="Azure.Security.KeyVault.Keys" />

@@ -1,9 +1,9 @@
 using System.Xml.Linq;
-using Intelibill.Shared.Web.Logging;
-using Intelibill.Shared.Web.PublicErrors;
+using Sankrav.Retail.Shared.Web.Logging;
+using Sankrav.Retail.Shared.Web.PublicErrors;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.SafeDiagnosticsConsumerRegressionTests;
+namespace Sankrav.Retail.SafeDiagnosticsConsumerRegressionTests;
 
 public sealed partial class SafeDiagnosticsConsumerRegressionTests
 {
@@ -30,10 +30,10 @@ public sealed partial class SafeDiagnosticsConsumerRegressionTests
         var shared = typeof(SafeErrorFactory).Assembly;
         var references = shared.GetReferencedAssemblies().Select(name => name.Name!).ToArray();
         output.WriteLine($"{shared.GetName().Name} references: {string.Join(", ", references.Order(StringComparer.Ordinal))}");
-        Assert.DoesNotContain(references, name => name.StartsWith("Intelibill.", StringComparison.Ordinal));
+        Assert.DoesNotContain(references, name => name.StartsWith("Sankrav Retail.", StringComparison.Ordinal));
 
         var project = XDocument.Load(Path.Combine(
-            HostProbes.Root, "src/backend/shared/Intelibill.Shared.Web/Intelibill.Shared.Web.csproj"));
+            HostProbes.Root, "src/backend/shared/Sankrav.Retail.Shared.Web/Sankrav.Retail.Shared.Web.csproj"));
         Assert.Empty(project.Descendants("ProjectReference"));
     }
 }

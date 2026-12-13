@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Sales.DTOs;
+namespace Sankrav.Retail.Application.Features.Sales.DTOs;
 
 public sealed record ProfitLossRowEconomicsDto(
     int Version, decimal NetSalesExcludingTax, decimal Cogs, decimal StockLoss,

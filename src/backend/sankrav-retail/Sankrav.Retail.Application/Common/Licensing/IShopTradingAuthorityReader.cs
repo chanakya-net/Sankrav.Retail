@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Common.Licensing;
+namespace Sankrav.Retail.Application.Common.Licensing;
 
 public interface IShopTradingAuthorityReader
 {

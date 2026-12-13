@@ -1,8 +1,8 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.Services.Commands.AddService;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Services.Commands.AddService;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Unit.Tests.Features.Services.Commands.AddService;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Services.Commands.AddService;
 
 public class AddServiceCommandValidatorTests
 {

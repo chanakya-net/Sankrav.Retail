@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 internal static class IdentityTestMailbox
 {
@@ -28,12 +28,12 @@ internal static class IdentityTestMailbox
         var email = values.GetProperty("email").GetString()!;
         var user = User.CreateWithEmail(
             email,
-            scope.ServiceProvider.GetRequiredService<Intelibill.Application.Common.Interfaces.IPasswordHasher>().Hash(
+            scope.ServiceProvider.GetRequiredService<Sankrav.Retail.Application.Common.Interfaces.IPasswordHasher>().Hash(
                 values.GetProperty("password").GetString()!),
             values.GetProperty(
                 "firstName").GetString()!, values.GetProperty("lastName").GetString()!, values.GetProperty("phoneNumber").GetString());
         user.VerifyEmail(email);
-        var role = Enum.Parse<Intelibill.Domain.Enums.ShopRole>(values.GetProperty("role").GetString()!);
+        var role = Enum.Parse<Sankrav.Retail.Domain.Enums.ShopRole>(values.GetProperty("role").GetString()!);
         foreach (var shop in values.GetProperty("shopIds").EnumerateArray())
         {
             user.AddShopMembership(ShopMembership.Create(shop.GetGuid(), user.Id, role, false));

@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Features.Expenses.DTOs;
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Features.Expenses.DTOs;
+using Sankrav.Retail.Domain.Common;
 
-namespace Intelibill.Application.Features.Expenses;
+namespace Sankrav.Retail.Application.Features.Expenses;
 
 internal static class ExpenseIntentHash
 {

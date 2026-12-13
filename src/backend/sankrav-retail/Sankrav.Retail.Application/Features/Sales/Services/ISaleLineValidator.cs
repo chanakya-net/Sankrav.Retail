@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Application.Features.Sales.Commands.RecordSale;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Sales.Services;
+namespace Sankrav.Retail.Application.Features.Sales.Services;
 
 public sealed record ValidatedSaleLine(
     RecordSaleItemCommand Command,

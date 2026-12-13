@@ -2,10 +2,10 @@ using System.Security.Cryptography;
 using Azure;
 using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Services.Auth;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Services.Auth;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure;
 
 public sealed class KeyVaultJwtSignerTests
 {

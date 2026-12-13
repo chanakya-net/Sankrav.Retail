@@ -1,16 +1,16 @@
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Domain.Interfaces;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Domain.Interfaces;
 using ErrorOr;
-using Intelibill.Application.Features.OfflineSalesSnapshot.DTOs;
-using Intelibill.Application.Features.OfflineSalesSnapshot.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.OfflineSalesSnapshot.DTOs;
+using Sankrav.Retail.Application.Features.OfflineSalesSnapshot.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.OfflineSalesSnapshot;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.OfflineSalesSnapshot;
 
 public class OfflineSalesSnapshotStreamingServiceTests
 {

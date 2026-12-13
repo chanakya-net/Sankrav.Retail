@@ -1,5 +1,5 @@
 using System.Net;
-using Intelibill.Api.Extensions;
+using Sankrav.Retail.Api.Extensions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Configuration;
@@ -8,7 +8,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.Extensions;
+namespace Sankrav.Retail.Api.Unit.Tests.Extensions;
 
 public class EdgeExtensionsTests
 {

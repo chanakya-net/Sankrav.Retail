@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>One payment confirmation of an order, rendered as its downloadable document.</summary>
 public sealed record ReadPaymentConfirmationDocumentQuery(AdminSessionCaller Caller, Guid Account, Guid Order, Guid Id)

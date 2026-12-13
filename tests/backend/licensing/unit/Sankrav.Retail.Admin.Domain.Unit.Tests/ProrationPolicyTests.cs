@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Domain.Policies;
+using Sankrav.Retail.Admin.Domain.Policies;
 
-namespace Intelibill.Licensing.Domain.Unit.Tests;
+namespace Sankrav.Retail.Admin.Domain.Unit.Tests;
 
 public sealed class ProrationPolicyTests
 {

@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.GstReturns.Gstr1.Model;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr1.Services;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
 
 /// <summary>Builds Table 4A (B2B regular outward taxable invoices to registered buyers).</summary>
 public static class Gstr1B2bSectionBuilder

@@ -1,12 +1,12 @@
-using Intelibill.Application.Features.CreditNotes.DTOs;
-using Intelibill.Application.Features.CreditNotes.Queries.GetCreditNotes;
-using Intelibill.Application.Features.Expenses.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.CreditNotes.DTOs;
+using Sankrav.Retail.Application.Features.CreditNotes.Queries.GetCreditNotes;
+using Sankrav.Retail.Application.Features.Expenses.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.CreditNotes.Queries.GetCreditNotes;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.CreditNotes.Queries.GetCreditNotes;
 
 public sealed class GetCreditNotesQueryHandlerTests
 {

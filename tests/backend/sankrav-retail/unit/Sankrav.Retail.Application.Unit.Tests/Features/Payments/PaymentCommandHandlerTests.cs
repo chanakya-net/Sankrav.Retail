@@ -1,20 +1,20 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Posting;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Posting;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Features.Payments.Commands.AllocatePayment;
-using Intelibill.Application.Features.Payments.Commands.ReversePayment;
-using Intelibill.Application.Features.Payments.DTOs;
-using Intelibill.Application.Features.Payments.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Features.Payments.Commands.AllocatePayment;
+using Sankrav.Retail.Application.Features.Payments.Commands.ReversePayment;
+using Sankrav.Retail.Application.Features.Payments.DTOs;
+using Sankrav.Retail.Application.Features.Payments.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Payments;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Payments;
 
 public class PaymentCommandHandlerTests
 {

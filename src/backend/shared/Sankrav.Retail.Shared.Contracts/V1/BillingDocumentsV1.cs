@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Intelibill.Shared.Contracts.V1;
+namespace Sankrav.Retail.Shared.Contracts.V1;
 
 /// <summary>
 /// Customer-facing private billing-document metadata and download contract. Exposes only accounting document identity,

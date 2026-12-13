@@ -1,9 +1,9 @@
 using System.Text;
 using System.Text.Json;
-using Intelibill.Infrastructure.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Infrastructure.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Billing;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Billing;
 
 public sealed class MerchantRefundRequestRelayTests
 {

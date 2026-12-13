@@ -1,4 +1,4 @@
-namespace Intelibill.Tests.Observability;
+namespace Sankrav.Retail.Tests.Observability;
 
 [CollectionDefinition(Name, DisableParallelization = true)]
 public sealed class ActivityCaptureTests

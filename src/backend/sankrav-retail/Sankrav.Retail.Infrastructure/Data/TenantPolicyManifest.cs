@@ -1,4 +1,4 @@
-namespace Intelibill.Infrastructure.Data;
+namespace Sankrav.Retail.Infrastructure.Data;
 
 /// <summary>
 /// How one table is treated by the tenant boundary.

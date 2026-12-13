@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>Who a payment receipt was exchanged with. Stored as text; never renumber.</summary>
 public enum PaymentPartyType

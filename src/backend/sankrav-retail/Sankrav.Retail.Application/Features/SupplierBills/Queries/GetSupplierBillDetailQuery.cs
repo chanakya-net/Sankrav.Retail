@@ -1,10 +1,10 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.SupplierBills.Services;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.SupplierBills.Services;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.SupplierBills.Queries;
+namespace Sankrav.Retail.Application.Features.SupplierBills.Queries;
 
 public sealed record GetSupplierBillDetailQuery(Guid Actor, Guid Shop, Guid Id);
 

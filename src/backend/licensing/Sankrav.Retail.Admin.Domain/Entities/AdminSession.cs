@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Domain.Entities;
+namespace Sankrav.Retail.Admin.Domain.Entities;
 
 public sealed class AdminSession(Guid id, Guid adminId, DateTimeOffset mfaVerifiedAt)
 {

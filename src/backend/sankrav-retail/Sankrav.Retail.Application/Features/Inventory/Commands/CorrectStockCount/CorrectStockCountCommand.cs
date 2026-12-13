@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Features.Inventory.Commands.CorrectStockCount;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.CorrectStockCount;
 
 /// <summary>
 /// Records a physical count of one batch taken against the batch version the counter was shown.

@@ -1,6 +1,6 @@
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
 /// <summary>Where an asserted issuer stands for one device of one shop.</summary>
 internal enum OfflineIssuerStanding

@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Customers.Services;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Customers.Services;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Unit.Tests.Features.Customers.Services;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Customers.Services;
 
 public class CustomerCreditPolicyTests
 {

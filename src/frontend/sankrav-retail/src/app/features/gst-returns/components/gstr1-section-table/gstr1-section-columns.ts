@@ -1,4 +1,4 @@
-import type { IbTableColumn } from '@intelibill/ui';
+import type { IbTableColumn } from '@sankrav.retail/ui';
 
 import type {
   Gstr1B2bRowDto,

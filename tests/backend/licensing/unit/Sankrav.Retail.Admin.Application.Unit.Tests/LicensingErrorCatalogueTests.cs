@@ -1,9 +1,9 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 
-namespace Intelibill.Licensing.Application.Unit.Tests;
+namespace Sankrav.Retail.Admin.Application.Unit.Tests;
 
 /// <summary>
 /// One code, one kind, one message, and code <c>Group.Name</c> lives at <c>Errors.Group.Name</c>. The codes below
@@ -113,7 +113,7 @@ public sealed partial class LicensingErrorCatalogueTests
     public void No_error_is_defined_outside_the_catalogue()
     {
         var sources = Path.Combine(RepositoryRoot(), "src/backend/licensing");
-        var catalogue = Path.Combine(sources, "Intelibill.Licensing.Application", "Common", "Errors") + Path.DirectorySeparatorChar;
+        var catalogue = Path.Combine(sources, "Sankrav.Retail.Admin.Application", "Common", "Errors") + Path.DirectorySeparatorChar;
 
         var literals = Directory.EnumerateFiles(sources, "*.cs", SearchOption.AllDirectories)
             .Where(file => !file.StartsWith(catalogue, StringComparison.Ordinal) && !IsBuildOutput(file))

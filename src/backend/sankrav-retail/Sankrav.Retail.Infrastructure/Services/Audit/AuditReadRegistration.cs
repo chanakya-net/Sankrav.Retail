@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Audit;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Audit;
+namespace Sankrav.Retail.Infrastructure.Services.Audit;
 
 internal sealed class AuditReadConfiguration(IOptions<AuditOptions> options) : IAuditReadConfiguration
 {

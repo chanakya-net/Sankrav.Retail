@@ -1,12 +1,12 @@
-using Intelibill.Tests.Fixtures;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Repositories;
+using Sankrav.Retail.Tests.Fixtures;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 [Collection("Integration Tests")]
@@ -236,7 +236,7 @@ public sealed class LedgerAggregateTests(PostgreSqlTestFixture fixture) : IAsync
             sql => sql.Contains("sum(", StringComparison.OrdinalIgnoreCase) && sql.Contains("CASE", StringComparison.OrdinalIgnoreCase));
         Assert.Contains(observed.Reads.Select(r => r.Sql), sql => sql.Contains("GROUP BY", StringComparison.OrdinalIgnoreCase));
         var customerSummary = await new CustomerRepository(db).GetDirectorySummaryAsync(shop.Id,
-            new Intelibill.Domain.ValueObjects.UtcDateWindow(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1)));
+            new Sankrav.Retail.Domain.ValueObjects.UtcDateWindow(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1)));
         Assert.Equal(60m, customerSummary.OutstandingBalance);
         Assert.Equal(1, customerSummary.OutstandingCount);
         var supplierSummary = await new SupplierRepository(db).GetDirectorySummaryAsync(shop.Id, false);
@@ -286,7 +286,7 @@ public sealed class LedgerAggregateTests(PostgreSqlTestFixture fixture) : IAsync
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => repository.GetCustomerCreditDueAsync(shop.Id));
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => repository.GetCustomerBalancesAsync(shop.Id, [customer.Id]));
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => new CustomerRepository(owner).GetDirectorySummaryAsync(shop.Id,
-            new Intelibill.Domain.ValueObjects.UtcDateWindow(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1))));
+            new Sankrav.Retail.Domain.ValueObjects.UtcDateWindow(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1))));
         await transaction.RollbackAsync();
     }
 

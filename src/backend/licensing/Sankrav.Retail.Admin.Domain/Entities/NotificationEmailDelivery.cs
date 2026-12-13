@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Domain.Entities;
+namespace Sankrav.Retail.Admin.Domain.Entities;
 
 /// <summary>A single SMTP submission intent. The planned notice remains immutable.</summary>
 public sealed class NotificationEmailDelivery

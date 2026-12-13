@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.BillingAccounts;
+namespace Sankrav.Retail.Admin.Application.BillingAccounts;
 
 /// <summary>One page of the delegated actor's billing accounts, after <paramref name="After"/> when given.</summary>
 public sealed record ListBillingAccountsQuery(VerifiedBillingDelegation Proof, Guid? After)

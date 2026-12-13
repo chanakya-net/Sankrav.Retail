@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Expiry;
+namespace Sankrav.Retail.Application.Features.Expiry;
 
 public sealed record RestorationDisposition(decimal PhysicalQuantity, decimal QuarantinedQuantity, string? ReasonCode);
 public sealed record BatchDispositionRequest(

@@ -1,9 +1,9 @@
-using Intelibill.Licensing.Application.Catalogue;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Application.Catalogue;
+using Sankrav.Retail.Admin.Domain.Entities;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Infrastructure.Catalogue;
+namespace Sankrav.Retail.Admin.Infrastructure.Catalogue;
 
 internal sealed class CataloguePublicationOptions
 {

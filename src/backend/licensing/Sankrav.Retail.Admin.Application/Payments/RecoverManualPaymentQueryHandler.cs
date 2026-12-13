@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>Recovers the caller's own manual payment receipt for an order under live payment authority.</summary>
 public sealed class RecoverManualPaymentQueryHandler(IManualPaymentStore store)

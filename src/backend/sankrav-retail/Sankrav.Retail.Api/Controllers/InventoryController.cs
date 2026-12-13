@@ -1,20 +1,20 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Expenses.DTOs;
-using Intelibill.Application.Features.Inventory.Commands.AddInventory;
-using Intelibill.Application.Features.Inventory.Commands.AddInventoryBatch;
-using Intelibill.Application.Features.Inventory.DTOs;
-using Intelibill.Application.Features.Inventory.Queries.GetInventoryBatches;
-using Intelibill.Application.Features.Inventory.Queries.GetAdjustmentHistory;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Expenses.DTOs;
+using Sankrav.Retail.Application.Features.Inventory.Commands.AddInventory;
+using Sankrav.Retail.Application.Features.Inventory.Commands.AddInventoryBatch;
+using Sankrav.Retail.Application.Features.Inventory.DTOs;
+using Sankrav.Retail.Application.Features.Inventory.Queries.GetInventoryBatches;
+using Sankrav.Retail.Application.Features.Inventory.Queries.GetAdjustmentHistory;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/inventory")]

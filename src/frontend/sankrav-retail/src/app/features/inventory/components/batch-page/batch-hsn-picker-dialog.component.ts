@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { IbAutocompleteComponent, IbButtonDirective } from '@intelibill/ui';
+import { IbAutocompleteComponent, IbButtonDirective } from '@sankrav.retail/ui';
 
 import { BatchRowFormStateService } from '../../services/batch-row-form-state.service';
 

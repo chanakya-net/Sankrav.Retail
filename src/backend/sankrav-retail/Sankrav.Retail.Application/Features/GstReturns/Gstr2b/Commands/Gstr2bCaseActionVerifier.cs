@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.GstReturns.Gstr2b.Matching;
-using Intelibill.Application.Features.GstReturns.Gstr2b.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using CaseErrors = Intelibill.Domain.Common.Errors.Gstr2bCase;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Matching;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using CaseErrors = Sankrav.Retail.Domain.Common.Errors.Gstr2bCase;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Commands;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Commands;
 
 public sealed class Gstr2bCaseActionVerifier(IGstr2bRepository repository)
 {

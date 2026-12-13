@@ -2,10 +2,10 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Mvc.Testing;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class CustomersControllerTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable

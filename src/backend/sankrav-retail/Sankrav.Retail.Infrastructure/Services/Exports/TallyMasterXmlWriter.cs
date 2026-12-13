@@ -1,8 +1,8 @@
 using System.Xml.Linq;
-using Intelibill.Application.Features.Exports.Tally;
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Application.Features.Exports.Tally;
+using Sankrav.Retail.Domain.Common;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 internal static class TallyMasterXmlWriter
 {

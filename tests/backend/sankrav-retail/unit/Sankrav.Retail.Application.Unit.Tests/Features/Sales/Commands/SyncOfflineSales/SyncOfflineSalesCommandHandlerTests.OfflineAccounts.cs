@@ -1,24 +1,24 @@
-using Intelibill.Application.Unit.Tests.Infrastructure;
-using Intelibill.Application.Unit.Tests.Common.Time;
-using Intelibill.Application.Features.Expiry;
+using Sankrav.Retail.Application.Unit.Tests.Infrastructure;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Application.Features.Expiry;
 using System.Globalization;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Application.Features.Sales.Commands.RecordSale;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
-using Intelibill.Infrastructure.Services.Time;
+using Sankrav.Retail.Infrastructure.Services.Time;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Commands.SyncOfflineSales;
 
 public partial class SyncOfflineSalesCommandHandlerTests
 {
@@ -96,7 +96,7 @@ public partial class SyncOfflineSalesCommandHandlerTests
                 && issue.Code == "offline_sync.credit_policy_violation"),
             Arg.Any<CancellationToken>());
         await _saleRepository.Received(1).AddAsync(
-            Arg.Is<Sale>(s => s.DueDate == Intelibill.Domain.Common.BusinessCalendar.DateOf(s.SoldAt).AddDays(7)),
+            Arg.Is<Sale>(s => s.DueDate == Sankrav.Retail.Domain.Common.BusinessCalendar.DateOf(s.SoldAt).AddDays(7)),
             Arg.Any<CancellationToken>());
     }
 
@@ -165,7 +165,7 @@ public partial class SyncOfflineSalesCommandHandlerTests
             sale.CustomerPhone,
             sale.PaymentMethod,
             sale.SoldAt,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(sale.SoldAt),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(sale.SoldAt),
             sale.PaidAmount,
             sale.DueAmount,
             sale.TotalAmount,
@@ -232,7 +232,7 @@ public partial class SyncOfflineSalesCommandHandlerTests
             sale.CustomerPhone,
             sale.PaymentMethod,
             sale.SoldAt,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(sale.SoldAt),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(sale.SoldAt),
             sale.PaidAmount,
             sale.DueAmount,
             sale.TotalAmount,
@@ -304,7 +304,7 @@ public partial class SyncOfflineSalesCommandHandlerTests
             firstSale.CustomerPhone,
             firstSale.PaymentMethod,
             firstSale.SoldAt,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(firstSale.SoldAt),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(firstSale.SoldAt),
             firstSale.PaidAmount,
             firstSale.DueAmount,
             firstSale.TotalAmount,

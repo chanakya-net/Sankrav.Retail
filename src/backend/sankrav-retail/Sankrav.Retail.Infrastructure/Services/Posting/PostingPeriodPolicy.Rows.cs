@@ -1,4 +1,4 @@
-namespace Intelibill.Infrastructure.Services.Posting;
+namespace Sankrav.Retail.Infrastructure.Services.Posting;
 
 internal sealed partial class PostingPeriodPolicy
 {

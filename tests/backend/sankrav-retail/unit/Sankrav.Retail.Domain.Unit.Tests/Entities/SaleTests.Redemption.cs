@@ -1,10 +1,10 @@
 using System.Reflection;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Domain.Unit.Tests.Entities;
+namespace Sankrav.Retail.Domain.Unit.Tests.Entities;
 
 public partial class SaleTests
 {
@@ -28,7 +28,7 @@ public partial class SaleTests
             136m,
             0m,
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow),
             creditNoteAppliedAmount: 100m);
 
         Assert.False(result.IsError);
@@ -55,7 +55,7 @@ public partial class SaleTests
             136m,
             0m,
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow),
             creditNoteAppliedAmount: 50m);
 
         Assert.True(result.IsError);
@@ -96,7 +96,7 @@ public partial class SaleTests
             256m,
             0m,
             DateTimeOffset.UtcNow,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(DateTimeOffset.UtcNow),
             creditNoteAppliedAmount: -20m);
 
         Assert.True(result.IsError);
@@ -184,7 +184,7 @@ public partial class SaleTests
             paidAmount: 909m,
             dueAmount: 0m,
             soldAt,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(soldAt));
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(soldAt));
 
         Assert.False(result.IsError);
         var sale = result.Value;
@@ -239,7 +239,7 @@ public partial class SaleTests
             paidAmount: 90m,
             dueAmount: 0m,
             soldAt,
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(soldAt));
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(soldAt));
 
         Assert.False(result.IsError);
         var sale = result.Value;

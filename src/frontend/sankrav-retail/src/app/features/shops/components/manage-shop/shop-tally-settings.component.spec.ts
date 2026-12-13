@@ -76,7 +76,7 @@ describe('ShopTallySettingsComponent', () => {
     ) as HTMLInputElement;
     expect(input.value).toBe('Green Mart Retail');
 
-    input.value = '  Intelibill QA  ';
+    input.value = '  Sankrav Retail QA  ';
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
@@ -87,7 +87,7 @@ describe('ShopTallySettingsComponent', () => {
     fixture.detectChanges();
 
     expect(api.update).toHaveBeenCalledWith('shop-1', {
-      companyName: 'Intelibill QA',
+      companyName: 'Sankrav Retail QA',
       expectedVersion: 1,
     });
     expect(fixture.nativeElement.querySelector('[data-testid="tally-settings-saved"]')).toBeTruthy();

@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Sales.Services.Returns;
+namespace Sankrav.Retail.Application.Features.Sales.Services.Returns;
 
 public sealed record SaleReturnCalculationRequest(
     IReadOnlyList<SaleReturnLineCalculationRequest> Lines,

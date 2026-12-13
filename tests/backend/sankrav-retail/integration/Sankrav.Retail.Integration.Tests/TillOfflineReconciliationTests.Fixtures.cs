@@ -4,16 +4,16 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using static Intelibill.Integration.Tests.TillTestContext;
+using static Sankrav.Retail.Integration.Tests.TillTestContext;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class TillOfflineReconciliationTests
 {
@@ -66,7 +66,8 @@ public sealed partial class TillOfflineReconciliationTests
             }
         });
 
-    private async Task<(OwnerContext Owner, JsonObject Payload, Intelibill.Application.Features.Tills.TillSessionDto Session)> ArrangeAsync(
+    private async Task<(OwnerContext Owner, JsonObject Payload,
+        Sankrav.Retail.Application.Features.Tills.TillSessionDto Session)> ArrangeAsync(
         HttpClient client)
     {
         var owner = await CreateOwnerAsync(client);
@@ -87,7 +88,7 @@ public sealed partial class TillOfflineReconciliationTests
         return (owner, payload, session);
     }
 
-    private async Task CloseAsync(OwnerContext owner, Intelibill.Application.Features.Tills.TillSessionDto session)
+    private async Task CloseAsync(OwnerContext owner, Sankrav.Retail.Application.Features.Tills.TillSessionDto session)
     {
         await using var app = new TillTestContext(_factory.MigratorConnectionString, new() { Now = DateTimeOffset.UtcNow });
         var current = await app.Db.TillSessions.AsNoTracking().SingleAsync(x => x.Id == session.Id);

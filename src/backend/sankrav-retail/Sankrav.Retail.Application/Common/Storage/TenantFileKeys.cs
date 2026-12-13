@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Intelibill.Application.Common.Storage;
+namespace Sankrav.Retail.Application.Common.Storage;
 
 /// <summary>
 /// Category-first storage keys shared by local filesystem and Azure Blob storage.

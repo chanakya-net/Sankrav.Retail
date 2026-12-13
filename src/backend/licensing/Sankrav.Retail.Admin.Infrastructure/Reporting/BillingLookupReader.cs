@@ -1,10 +1,10 @@
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Reporting;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Reporting;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Reporting;
+namespace Sankrav.Retail.Admin.Infrastructure.Reporting;
 
 internal sealed class BillingLookupReader(LicensingDbContext db) : IBillingLookupReader
 {

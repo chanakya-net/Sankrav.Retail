@@ -1,8 +1,8 @@
-using Intelibill.Application.Features.Items.Barcodes;
+using Sankrav.Retail.Application.Features.Items.Barcodes;
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
 
-namespace Intelibill.Infrastructure.Services.Barcodes;
+namespace Sankrav.Retail.Infrastructure.Services.Barcodes;
 
 public sealed class BarcodeLabelPdfRenderer : IBarcodeLabelPdfRenderer
 {

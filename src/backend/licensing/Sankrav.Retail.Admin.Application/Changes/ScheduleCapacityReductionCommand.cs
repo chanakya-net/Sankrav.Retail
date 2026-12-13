@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Changes;
+namespace Sankrav.Retail.Admin.Application.Changes;
 
 /// <summary>The owner's confirmed capacity reduction of <paramref name="Term"/> at renewal.</summary>
 public sealed record ScheduleCapacityReductionCommand(VerifiedBillingDelegation Proof, Guid Account, Guid Term,

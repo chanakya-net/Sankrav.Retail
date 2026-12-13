@@ -1,20 +1,20 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Expiry;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Expiry;
 using ErrorOr;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Inventory.DTOs;
-using Intelibill.Application.Features.Inventory.Services;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Inventory.DTOs;
+using Sankrav.Retail.Application.Features.Inventory.Services;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace Intelibill.Infrastructure.Services.StockIntake;
+namespace Sankrav.Retail.Infrastructure.Services.StockIntake;
 
 /// <summary>
 /// Runs each intake row in its own DI scope, so a row's tracked entities, caches and any

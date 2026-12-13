@@ -1,15 +1,15 @@
 using System.Diagnostics;
 using Azure;
 using Azure.Identity;
-using Intelibill.Application.Common.Licensing.Offline;
-using Intelibill.Infrastructure.Billing;
-using Intelibill.Infrastructure.Licensing;
+using Sankrav.Retail.Application.Common.Licensing.Offline;
+using Sankrav.Retail.Infrastructure.Billing;
+using Sankrav.Retail.Infrastructure.Licensing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class OfflinePermitIssuanceLicensingTests
 {

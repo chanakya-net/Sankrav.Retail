@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Status;
+namespace Sankrav.Retail.Admin.Application.Status;
 
 /// <summary>
 /// The clocks a provider status read uses: <see cref="Status"/> evaluates status (the keyed status clock) and

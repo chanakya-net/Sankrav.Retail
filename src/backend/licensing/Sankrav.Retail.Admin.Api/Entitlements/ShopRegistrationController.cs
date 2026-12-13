@@ -1,15 +1,15 @@
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Licensing.Application.Registrations;
-using Intelibill.Licensing.Infrastructure.Entitlements;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web.Http;
+using Sankrav.Retail.Admin.Application.Registrations;
+using Sankrav.Retail.Admin.Infrastructure.Entitlements;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Http;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Entitlements;
+namespace Sankrav.Retail.Admin.Api.Entitlements;
 
 /// <summary>
 /// The merchant's signed shop registration delivery. Anonymous to the authorization pipeline: the bounded raw body is read

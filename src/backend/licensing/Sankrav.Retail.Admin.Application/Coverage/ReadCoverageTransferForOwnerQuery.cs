@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>A coverage transfer from <paramref name="Source"/>, as the transferred shop's owner reviews it.</summary>
 public sealed record ReadCoverageTransferForOwnerQuery(VerifiedBillingDelegation Proof, Guid Source, Guid Shop, Guid Transfer)

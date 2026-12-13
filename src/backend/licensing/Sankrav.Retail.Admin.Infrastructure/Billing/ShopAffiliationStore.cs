@@ -1,16 +1,16 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Entitlements;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Entitlements;
 using ErrorOr;
-using Intelibill.Licensing.Infrastructure.Restrictions;
-using Intelibill.Licensing.Application.BillingAccounts;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Infrastructure.Restrictions;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 internal sealed partial class ShopAffiliationStore(
     LicensingDbContext db,
@@ -73,7 +73,7 @@ internal sealed partial class ShopAffiliationStore(
 
     public async Task<ErrorOr<AccountAffiliationsV1>> ListAsync(Guid account, CancellationToken ct)
     {
-        var name = await db.Set<Intelibill.Licensing.Domain.Entities.BillingAccount>()
+        var name = await db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccount>()
             .AsNoTracking()
             .Where(persistedRow => persistedRow.Id == account)
             .Select(persistedRow => persistedRow.Name)

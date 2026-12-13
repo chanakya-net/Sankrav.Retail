@@ -20,7 +20,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { IbButtonDirective, IbDialogComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbDialogComponent } from '@sankrav.retail/ui';
 import { LucideCheck, LucideSearch, LucideX } from '@lucide/angular';
 
 import type {

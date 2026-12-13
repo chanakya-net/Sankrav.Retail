@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>Distinguishes document series natures on the numbering authority.</summary>
 public enum DocumentNature

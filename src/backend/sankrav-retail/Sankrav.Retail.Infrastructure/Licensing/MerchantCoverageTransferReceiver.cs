@@ -1,19 +1,19 @@
-using Intelibill.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using static Intelibill.Shared.Contracts.V1.CoverageTransferApprovalsV1;
+using static Sankrav.Retail.Shared.Contracts.V1.CoverageTransferApprovalsV1;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 internal sealed class MerchantCoverageTransferReceiver(
     ApplicationDbContext db,
@@ -70,7 +70,7 @@ internal sealed class MerchantCoverageTransferReceiver(
             }
 
             var statementAt = transportClock.GetUtcNow();
-            await db.Set<Intelibill.Infrastructure.Data.Records.EntitlementOutboxRecord>()
+            await db.Set<Sankrav.Retail.Infrastructure.Data.Records.EntitlementOutboxRecord>()
                 .Where(row => row.EventId == c.EventId
                     && row.Status == "DeadLetter")
                 .ExecuteUpdateAsync(
@@ -137,7 +137,7 @@ internal sealed class MerchantCoverageTransferReceiver(
 
             if (c.Phase == Abort)
             {
-                return await db.Set<Intelibill.Domain.Entities.ShopLicenseState>()
+                return await db.Set<Sankrav.Retail.Domain.Entities.ShopLicenseState>()
                     .AsNoTracking()
                     .Where(
                         persistedRow => (persistedRow.ShopId == c.ShopId

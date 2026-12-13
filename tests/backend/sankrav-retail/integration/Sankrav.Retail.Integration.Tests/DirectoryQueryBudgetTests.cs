@@ -1,18 +1,18 @@
-using Intelibill.Tests.Fixtures;
+using Sankrav.Retail.Tests.Fixtures;
 using System.Data.Common;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 [Collection("Integration Tests")]
@@ -38,8 +38,8 @@ public sealed partial class DirectoryQueryBudgetTests(PostgreSqlTestFixture fixt
                     ReadQueryProbe.Header].ToString();
                     return _probe;
                 });
-            services.AddSingleton<Intelibill.Application.Common.Time.IBusinessClock>(
-                new Intelibill.Infrastructure.Services.Time.BusinessClock(new DirectoryTime()));
+            services.AddSingleton<Sankrav.Retail.Application.Common.Time.IBusinessClock>(
+                new Sankrav.Retail.Infrastructure.Services.Time.BusinessClock(new DirectoryTime()));
         });
         await _factory.InitializeAsync();
         _client = _factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });

@@ -1,19 +1,19 @@
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Common.Posting;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Common.Posting;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Inventory.DTOs;
-using Intelibill.Application.Features.Inventory.Services;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Events;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Inventory.DTOs;
+using Sankrav.Retail.Application.Features.Inventory.Services;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Events;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using Wolverine;
 
-namespace Intelibill.Application.Features.Inventory.Commands.UpdateBatchPrices;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.UpdateBatchPrices;
 
 /// <summary>
 /// Revises a batch's retail prices and lot details in place.

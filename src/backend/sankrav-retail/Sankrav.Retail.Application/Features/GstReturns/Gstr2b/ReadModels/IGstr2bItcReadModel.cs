@@ -1,7 +1,7 @@
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.ReadModels;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.ReadModels;
 
 /// <summary>Reconciled book candidates and portal totals for a registration and monthly statement.</summary>
 public interface IGstr2bItcReadModel

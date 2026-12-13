@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { LocalizationService } from '../../../core/i18n/localization.service';
 import { formatBillingInstant } from '../status/subscription-status.models';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { IbButtonDirective } from '@intelibill/ui';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ClosureApi, type ReopeningCandidate } from './closure-api.service';
 

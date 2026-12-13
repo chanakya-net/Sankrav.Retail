@@ -1,10 +1,10 @@
 using System.Diagnostics.Metrics;
-using Intelibill.Application;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Infrastructure;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Data.Interceptors;
+using Sankrav.Retail.Application;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Infrastructure;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data.Interceptors;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.Architecture;
+namespace Sankrav.Retail.Api.Unit.Tests.Architecture;
 
 public sealed class SaveInterceptorRegistrationTests
 {

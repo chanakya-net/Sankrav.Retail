@@ -1,8 +1,8 @@
-using Intelibill.Application.Features.PostingPeriods.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.PostingPeriods.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.PostingPeriods.Services;
+namespace Sankrav.Retail.Application.Features.PostingPeriods.Services;
 
 internal static class PostingPeriodDtoMapper
 {

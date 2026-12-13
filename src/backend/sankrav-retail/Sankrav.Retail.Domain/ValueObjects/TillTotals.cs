@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 public sealed record TillTotals(IReadOnlyDictionary<ReceiptTenderMethod, decimal> RecordedTenderTotals,
     IReadOnlyDictionary<string, decimal> PurposeTotals, decimal StoreCreditIssued, decimal StoreCreditRedeemed,

@@ -1,8 +1,8 @@
 using System.Globalization;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
 
-namespace Intelibill.Application.Features.Auth.Services;
+namespace Sankrav.Retail.Application.Features.Auth.Services;
 
 internal sealed partial class AuthSessionService
 {

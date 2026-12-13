@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Items.DTOs;
+namespace Sankrav.Retail.Application.Features.Items.DTOs;
 
 /// <param name="PurchaseTaxIncluded">Whether <c>CostPrice</c> includes tax; null when there is no previous batch.</param>
 public sealed record ProductDetailsDto(

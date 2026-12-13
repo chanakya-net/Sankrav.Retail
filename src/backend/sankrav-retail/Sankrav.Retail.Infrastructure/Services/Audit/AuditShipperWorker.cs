@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Services.Audit;
+namespace Sankrav.Retail.Infrastructure.Services.Audit;
 
 [LicenceAction(LicenceAction.InternalService)]
 internal sealed partial class AuditShipperWorker(

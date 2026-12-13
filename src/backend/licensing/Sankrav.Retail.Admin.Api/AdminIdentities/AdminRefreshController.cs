@@ -1,13 +1,13 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.AdminIdentities;
+namespace Sankrav.Retail.Admin.Api.AdminIdentities;
 
 /// <summary>
 /// Refresh credential rotation (anonymous). Origin and CSRF are checked before the credential is read, so a refused

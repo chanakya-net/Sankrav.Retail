@@ -1,4 +1,4 @@
-namespace Intelibill.Infrastructure.Options;
+namespace Sankrav.Retail.Infrastructure.Options;
 
 /// <summary>
 /// Phone authentication configuration. <see cref="Enabled"/> is false unless a deployment sets it,

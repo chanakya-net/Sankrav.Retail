@@ -1,4 +1,4 @@
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// Names the test a class instance was built for. xUnit builds one instance per test, so a host

@@ -1,7 +1,7 @@
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Tills;
+namespace Sankrav.Retail.Application.Features.Tills;
 
 public sealed record TillDto(Guid Id, string Name);
 public sealed record TillSessionDto(Guid Id, Guid TillId, Guid CashierId, string TillName, string CashierName,

@@ -1,13 +1,13 @@
 using ErrorOr;
-using Intelibill.Application.Common.Time;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using TillErrors = Intelibill.Application.Common.Errors.Errors.Till;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using TillErrors = Sankrav.Retail.Application.Common.Errors.Errors.Till;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Tills.Services;
+namespace Sankrav.Retail.Application.Features.Tills.Services;
 
 /// <summary>
 /// Uses the caller's transaction and previously acquired period fences; stages only. A source or movement is

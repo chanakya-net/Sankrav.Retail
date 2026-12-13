@@ -1,8 +1,8 @@
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.Interfaces.Repositories;
+namespace Sankrav.Retail.Domain.Interfaces.Repositories;
 
 public interface IInventoryAdjustmentRepository : IRepository<InventoryAdjustment>
 {

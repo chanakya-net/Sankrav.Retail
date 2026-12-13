@@ -1,11 +1,11 @@
 using Azure.Security.KeyVault.Keys.Cryptography;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Infrastructure.Entitlements;
+namespace Sankrav.Retail.Admin.Infrastructure.Entitlements;
 
 public sealed class LicensingEntitlementTransport(IOptionsMonitor<EntitlementTransportOptions> options,
     IConfiguration configuration, IHostEnvironment environment, TimeProvider clock, LicensingVaultSigningKeys vaultKeys)

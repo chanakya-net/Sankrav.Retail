@@ -4,7 +4,7 @@ import {
   signal, untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IbButtonDirective } from '@intelibill/ui';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoDirective, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { type Observable, firstValueFrom } from 'rxjs';
 import { injectAdminLanguage } from '../../core/i18n/admin-languages';

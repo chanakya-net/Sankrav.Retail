@@ -1,10 +1,10 @@
 using System.Net;
-using Intelibill.Licensing.Api.Mvc;
+using Sankrav.Retail.Admin.Api.Mvc;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.TestHost;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Mvc;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Mvc;
 
 /// <summary>Two actions on one controller, one of them only for Development and Testing.</summary>
 // MVC actions are instance methods.

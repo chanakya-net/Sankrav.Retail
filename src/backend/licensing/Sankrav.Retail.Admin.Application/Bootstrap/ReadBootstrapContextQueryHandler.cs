@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Bootstrap;
+namespace Sankrav.Retail.Admin.Application.Bootstrap;
 
 /// <summary>
 /// What the setup page may offer: nothing unless the request arrived on the prepared origin's authority; otherwise

@@ -1,7 +1,7 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 using System.Text.Json.Serialization;
 
-namespace Intelibill.Application.Features.PurchaseOrders.DTOs;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.DTOs;
 
 public sealed record PurchaseOrderLineDto(
     Guid LineId,

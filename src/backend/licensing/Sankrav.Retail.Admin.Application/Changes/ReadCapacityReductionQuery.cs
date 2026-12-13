@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Changes;
+namespace Sankrav.Retail.Admin.Application.Changes;
 
 /// <summary>The active scheduled capacity reduction of <paramref name="Term"/>.</summary>
 public sealed record ReadCapacityReductionQuery(VerifiedBillingDelegation Proof, Guid Account, Guid Term)

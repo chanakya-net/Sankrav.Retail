@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Exports.ProfitLoss.DTOs;
+using Sankrav.Retail.Application.Features.Exports.ProfitLoss.DTOs;
 
-namespace Intelibill.Infrastructure.Services.Exports.Streaming;
+namespace Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
 internal static class ProfitLossExcelSaxWriter
 {

@@ -1,13 +1,13 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.PurchaseOrders.DTOs;
-using Intelibill.Application.Features.PurchaseOrders.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.PurchaseOrders.DTOs;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using ErrorOr;
 
-namespace Intelibill.Application.Features.PurchaseOrders.Commands.CreatePurchaseOrderDraft;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Commands.CreatePurchaseOrderDraft;
 
 public sealed record CreatePurchaseOrderLineInput(
     Guid ItemId,

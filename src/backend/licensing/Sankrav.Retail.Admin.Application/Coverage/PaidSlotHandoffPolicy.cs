@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>
 /// The paid slot an early replacement hands over, read under the billing-account lock and both shops' coverage locks

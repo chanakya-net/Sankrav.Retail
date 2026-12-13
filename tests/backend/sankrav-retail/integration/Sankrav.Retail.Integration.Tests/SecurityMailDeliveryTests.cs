@@ -2,17 +2,17 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Services.Auth;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Services.Auth;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// Recovery mail travels through the same encrypted outbox as every other identity message: the
@@ -153,7 +153,7 @@ public sealed class SecurityMailDeliveryTests(PostgreSqlTestFixture fixture) : I
 
         var sent = Assert.Single(Transport.Sent);
         Assert.Equal(email, sent.To);
-        Assert.Equal("Reset your Intelibill password", sent.Subject);
+        Assert.Equal("Reset your Sankrav Retail password", sent.Subject);
         Assert.Contains(link!, sent.Body, StringComparison.Ordinal);
         Assert.Equal(1, await QueryAsync(db => db.PasswordResetTokens.CountAsync()));
         var delivered = await QueryAsync(db => db.Set<IdentityMail>().SingleAsync(x => x.PasswordResetTokenId != null));
@@ -193,7 +193,7 @@ public sealed class SecurityMailDeliveryTests(PostgreSqlTestFixture fixture) : I
         }
 
         var sent = Assert.Single(Transport.Sent);
-        Assert.Equal("Your Intelibill password was changed", sent.Subject);
+        Assert.Equal("Your Sankrav Retail password was changed", sent.Subject);
         Assert.DoesNotContain("reset-password", sent.Body, StringComparison.Ordinal);
     }
 
@@ -218,7 +218,7 @@ public sealed class SecurityMailDeliveryTests(PostgreSqlTestFixture fixture) : I
             await worker.DeliverOneAsync(CancellationToken.None);
         }
         var sent = Assert.Single(Transport.Sent);
-        Assert.Equal("Your Intelibill password was changed", sent.Subject);
+        Assert.Equal("Your Sankrav Retail password was changed", sent.Subject);
         Assert.DoesNotContain("http", sent.Body, StringComparison.OrdinalIgnoreCase);
     }
 

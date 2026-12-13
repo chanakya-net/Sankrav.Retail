@@ -2,12 +2,12 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Gst;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr3b;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
 
 public sealed record GetGstr3bWorksheetQuery(Guid ShopId, Guid ActorUserId, Gstr3bPeriod Period);
 

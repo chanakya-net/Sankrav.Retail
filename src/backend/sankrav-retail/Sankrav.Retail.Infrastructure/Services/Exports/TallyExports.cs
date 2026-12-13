@@ -1,19 +1,19 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Data;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Storage;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Application.Features.Exports.Tally;
-using Intelibill.Infrastructure.Services.Exports.Streaming;
-using BusinessTimeZones = Intelibill.Domain.Common.BusinessTimeZones;
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Storage;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Application.Features.Exports.Tally;
+using Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
+using BusinessTimeZones = Sankrav.Retail.Domain.Common.BusinessTimeZones;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 public sealed class TallyExports(
     ApplicationDbContext db,

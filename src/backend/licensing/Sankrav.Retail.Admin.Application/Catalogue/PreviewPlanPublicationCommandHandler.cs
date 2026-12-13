@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 /// <summary>
 /// Prepares the publication of a plan draft: its approved snapshot, bound to the published trial policy, under the

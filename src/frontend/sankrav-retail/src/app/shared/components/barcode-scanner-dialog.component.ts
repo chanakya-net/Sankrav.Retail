@@ -13,7 +13,7 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { IbDialogComponent } from '@intelibill/ui';
+import { IbDialogComponent } from '@sankrav.retail/ui';
 
 import { type BarcodeDetection, BarcodeDetectorService } from '../../core/services/barcode-detector.service';
 import { CameraStreamService } from '../../core/services/camera-stream.service';

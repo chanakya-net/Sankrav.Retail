@@ -1,9 +1,9 @@
 using System.Text.Json.Serialization;
-using Intelibill.Api.Middleware.RateLimiting;
-using Intelibill.Application.Features.Shops.Commands.DeclareShopTaxProfile;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Application.Features.Shops.Commands.DeclareShopTaxProfile;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 public sealed record UpdateShopSetupPreferencesRequest(
     [property: JsonRequired] int ExpectedVersion,

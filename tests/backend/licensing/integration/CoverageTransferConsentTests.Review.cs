@@ -1,14 +1,14 @@
 using System.Net.Http.Json;
 using System.Security.Cryptography;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
-using Outcome = Intelibill.Licensing.Application.Coverage.CoverageTransferReviewOutcome;
+using Outcome = Sankrav.Retail.Admin.Application.Coverage.CoverageTransferReviewOutcome;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class CoverageTransferConsentTests
 {

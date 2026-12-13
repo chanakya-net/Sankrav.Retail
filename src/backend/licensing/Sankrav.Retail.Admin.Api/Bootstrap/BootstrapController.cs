@@ -1,16 +1,16 @@
 using System.Globalization;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Bootstrap;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Bootstrap;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Bootstrap;
+namespace Sankrav.Retail.Admin.Api.Bootstrap;
 
 /// <summary>
 /// First-owner setup (anonymous): the setup page context, proof consumption and enrollment resumption, each behind the

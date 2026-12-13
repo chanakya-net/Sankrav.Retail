@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.BillingAccounts;
+namespace Sankrav.Retail.Admin.Application.BillingAccounts;
 
 /// <summary>The explicit creation of a billing account owned by the delegated actor.</summary>
 public sealed record CreateBillingAccountCommand(VerifiedBillingDelegation Proof, CreateBillingAccountRequestV1 Request)

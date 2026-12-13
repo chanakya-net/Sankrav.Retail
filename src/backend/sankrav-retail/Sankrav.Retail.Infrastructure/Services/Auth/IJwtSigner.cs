@@ -1,4 +1,4 @@
-namespace Intelibill.Infrastructure.Services.Auth;
+namespace Sankrav.Retail.Infrastructure.Services.Auth;
 
 /// <summary>
 /// Produces the signature over a JWT's <c>header.payload</c>.

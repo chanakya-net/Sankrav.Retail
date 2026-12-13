@@ -1,16 +1,16 @@
 using System.Text.Json;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Users.Commands.InviteShopMember;
-using Intelibill.Application.Features.Users.Commands.RevokeShopInvitation;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Events;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Users.Commands.InviteShopMember;
+using Sankrav.Retail.Application.Features.Users.Commands.RevokeShopInvitation;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Events;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Common.Audit;
+namespace Sankrav.Retail.Application.Unit.Tests.Common.Audit;
 
 public sealed class AuditSlice2dMembersTests
 {

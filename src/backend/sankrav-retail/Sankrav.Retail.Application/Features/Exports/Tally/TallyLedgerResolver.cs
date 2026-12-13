@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Application.Features.Exports.Tally;
+namespace Sankrav.Retail.Application.Features.Exports.Tally;
 
 public sealed record TallyPartyName(string Kind, Guid PartyId, string LedgerName);
 
@@ -69,7 +69,7 @@ public sealed class TallyLedgerResolver
     public ErrorOr<string> UnresolvedTender(string record, string number) =>
         IsDiscoveringMasters
             ? string.Empty
-            : global::Intelibill.Application.Common.Errors.Errors.TallyExport.TenderLedgerUnknown(record, number);
+            : global::Sankrav.Retail.Application.Common.Errors.Errors.TallyExport.TenderLedgerUnknown(record, number);
 
     public bool HasMaster(string name) => _masters.ContainsKey(name);
 
@@ -217,7 +217,7 @@ public sealed class TallyLedgerResolver
         {
             if (_errors.Count < 20)
             {
-                _errors.Add(global::Intelibill.Application.Common.Errors.Errors.TallyExport.LedgerNameDuplicate(master.Name));
+                _errors.Add(global::Sankrav.Retail.Application.Common.Errors.Errors.TallyExport.LedgerNameDuplicate(master.Name));
             }
             return;
         }

@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// CoverageTransferConsent: the shipping merchant web build in Chromium against the real merchant API, real licensing API and real
@@ -38,7 +38,7 @@ public sealed class CoverageTransferConsentBrowserTests(LicensingPostgreSqlFixtu
 
         using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(10));
         var ct = limit.Token;
-        var root = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill");
+        var root = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail");
         using var staged = new MerchantWebBuild(root);
         await using var api = await ProviderSwitchApiRelay.StartAsync(s.Source.Payer.Client.BaseAddress!, ct);
         await using var web = await StartMerchantWebAsync(staged.Root, api.Origin, ct);

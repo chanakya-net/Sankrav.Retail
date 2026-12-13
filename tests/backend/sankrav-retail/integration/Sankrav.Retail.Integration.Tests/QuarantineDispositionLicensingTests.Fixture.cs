@@ -1,15 +1,15 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Text.Json;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Billing;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Licensing;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Billing;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Licensing;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class QuarantineDispositionLicensingTests
 {

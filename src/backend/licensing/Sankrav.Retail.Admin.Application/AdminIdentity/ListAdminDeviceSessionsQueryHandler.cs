@@ -1,8 +1,8 @@
 using System.Globalization;
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>A page of the caller's own device sessions, after the page size and cursor are checked.</summary>
 public sealed class ListAdminDeviceSessionsQueryHandler(IAdminSessionStore sessions)

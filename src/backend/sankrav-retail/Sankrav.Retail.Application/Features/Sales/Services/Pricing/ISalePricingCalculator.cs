@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Services.Pricing;
+namespace Sankrav.Retail.Application.Features.Sales.Services.Pricing;
 
 public sealed record SalePricingCalculationRequest(
     Guid ShopId,

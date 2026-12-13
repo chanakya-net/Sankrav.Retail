@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Customers.Commands.AddCustomer;
+namespace Sankrav.Retail.Application.Features.Customers.Commands.AddCustomer;
 
 /// <param name="CreditPolicyMode">Required: how new due is judged against <paramref name="CreditLimit"/>.</param>
 /// <param name="CreditTermsDays">Days to pay a due sale; null when no terms were agreed.</param>

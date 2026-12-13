@@ -1,8 +1,8 @@
-using Intelibill.Application.Features.Tills;
-using Intelibill.Application.Features.Payments.DTOs;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Application.Features.Payments.DTOs;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.SupplierLedger.Commands.MakeSupplierPayment;
+namespace Sankrav.Retail.Application.Features.SupplierLedger.Commands.MakeSupplierPayment;
 
 /// <param name="OperationKey">Durable identity of this payment; a retry with the same key replays it.</param>
 /// <param name="Method">How the money moved; absent means it was not recorded (never assumed cash).</param>

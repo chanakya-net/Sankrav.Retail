@@ -2,11 +2,11 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Shops.GstLookup;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Shops.GstLookup;
 using OpenTelemetry;
 
-namespace Intelibill.Infrastructure.Services.GstLookup;
+namespace Sankrav.Retail.Infrastructure.Services.GstLookup;
 
 internal sealed class ExternalShopGstLookupService(IHttpClientFactory httpClients, TimeProvider timeProvider) : IExternalShopGstLookup
 {

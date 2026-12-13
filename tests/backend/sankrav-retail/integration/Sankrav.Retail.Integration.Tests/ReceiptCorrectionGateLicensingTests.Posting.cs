@@ -1,14 +1,14 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Json;
-using Intelibill.Application.Features.Inventory.Commands.CorrectStockCount;
-using Intelibill.Application.Features.Inventory.Commands.CreateAdjustment;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Inventory.Commands.CorrectStockCount;
+using Sankrav.Retail.Application.Features.Inventory.Commands.CreateAdjustment;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class ReceiptCorrectionGateLicensingTests
 {

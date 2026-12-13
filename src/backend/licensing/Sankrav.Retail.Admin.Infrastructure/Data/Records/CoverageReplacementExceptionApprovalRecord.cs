@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Infrastructure.Data.Records;
+namespace Sankrav.Retail.Admin.Infrastructure.Data.Records;
 
 internal sealed class CoverageReplacementExceptionApprovalRecord
 {

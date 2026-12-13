@@ -1,8 +1,8 @@
 using FluentValidation;
-using Intelibill.Application.Features.SupplierReturns.DTOs;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Application.Features.SupplierReturns.DTOs;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.SupplierReturns.Services;
+namespace Sankrav.Retail.Application.Features.SupplierReturns.Services;
 
 public sealed class SupplierReturnRequestValidator : AbstractValidator<SupplierReturnRequest>
 {

@@ -1,12 +1,12 @@
 using System.Data;
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Repositories;
-using Intelibill.Shared.Web.PublicErrors;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Repositories;
+using Sankrav.Retail.Shared.Web.PublicErrors;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class PostgresWriteConflictTests(PostgreSqlTestFixture fixture) : IAsyncLifetime

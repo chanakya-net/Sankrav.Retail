@@ -1,8 +1,8 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
-using Intelibill.Licensing.Api.Mvc;
-using Intelibill.Shared.Web;
-using Intelibill.Shared.Web.Middleware;
+using Sankrav.Retail.Admin.Api.Mvc;
+using Sankrav.Retail.Shared.Web;
+using Sankrav.Retail.Shared.Web.Middleware;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Api.Unit.Tests;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests;
 
 /// <summary>
 /// In-memory hosts with the licensing MVC setup, the shared safe error middleware and the probe controllers of this

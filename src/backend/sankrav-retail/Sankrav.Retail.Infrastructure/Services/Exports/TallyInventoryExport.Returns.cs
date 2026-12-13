@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 internal sealed partial class TallyInventoryExport
 {

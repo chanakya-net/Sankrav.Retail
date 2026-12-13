@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { type FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { IbAutocompleteComponent, IbButtonDirective } from '@intelibill/ui';
+import { IbAutocompleteComponent, IbButtonDirective } from '@sankrav.retail/ui';
 import { LucideCamera, LucideRefreshCw } from '@lucide/angular';
 
 export interface BarcodeFilterEvent {

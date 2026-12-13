@@ -1,9 +1,9 @@
-using Intelibill.Domain.Common;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Application.Unit.Tests.Infrastructure;
+namespace Sankrav.Retail.Application.Unit.Tests.Infrastructure;
 
 public sealed class UnitOfWorkUniqueViolationTests
 {

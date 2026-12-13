@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text.Json;
-using Intelibill.Integration.Tests;
+using Sankrav.Retail.Integration.Tests;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;

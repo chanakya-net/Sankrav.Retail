@@ -1,6 +1,6 @@
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Data;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Data;
 
 public class ApplicationDbContextFactoryTests
 {

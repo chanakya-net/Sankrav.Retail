@@ -1,4 +1,4 @@
-import type { IbTagTone } from '@intelibill/ui';
+import type { IbTagTone } from '@sankrav.retail/ui';
 
 import type { AuthSession } from '../../../core/auth/auth.models';
 import type { BillingAccount } from '../services/billing-account.models';

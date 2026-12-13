@@ -1,23 +1,23 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Expiry;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Expiry;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Application.Features.Sales.Services.Pricing;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Application.Features.Tills;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Sales.Services.Pricing;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Tills;
 
-using CustomerCreditCheck = Intelibill.Application.Features.Sales.Commands.RecordSale.SaleCreditDecider.CustomerCreditCheck;
-using SalePostingContext = Intelibill.Application.Features.Sales.Commands.RecordSale.SalePostingContextReader.SalePostingContext;
-using ValidatedSaleItems = Intelibill.Application.Features.Sales.Commands.RecordSale.SaleLinePricer.ValidatedSaleItems;
+using CustomerCreditCheck = Sankrav.Retail.Application.Features.Sales.Commands.RecordSale.SaleCreditDecider.CustomerCreditCheck;
+using SalePostingContext = Sankrav.Retail.Application.Features.Sales.Commands.RecordSale.SalePostingContextReader.SalePostingContext;
+using ValidatedSaleItems = Sankrav.Retail.Application.Features.Sales.Commands.RecordSale.SaleLinePricer.ValidatedSaleItems;
 
-namespace Intelibill.Application.Features.Sales.Commands.RecordSale;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
 
 public sealed partial class RecordSaleCommandHandler
 {

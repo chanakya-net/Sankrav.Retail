@@ -1,15 +1,15 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.AdminIdentities;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Status;
+namespace Sankrav.Retail.Admin.Api.Status;
 
 /// <summary>
 /// Provider status reads through a real provider session only (never the local fixture scheme). The persisted

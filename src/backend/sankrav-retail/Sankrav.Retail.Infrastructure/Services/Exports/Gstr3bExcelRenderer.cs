@@ -1,7 +1,7 @@
 using ClosedXML.Excel;
-using Intelibill.Application.Features.GstReturns.Gstr3b;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 public sealed class Gstr3bExcelRenderer : IGstr3bExcelRenderer
 {

@@ -1,5 +1,5 @@
-using Intelibill.Domain.ValueObjects;
-namespace Intelibill.Application.Features.Inventory.DTOs;
+using Sankrav.Retail.Domain.ValueObjects;
+namespace Sankrav.Retail.Application.Features.Inventory.DTOs;
 
 public sealed record AvailableBatchDto(
     string Barcode,

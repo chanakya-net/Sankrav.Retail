@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.DTOs;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.DTOs;
 
 public sealed record Gstr2bCaseDto(
     Guid Id,

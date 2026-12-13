@@ -1,9 +1,9 @@
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.OfflineReconciliation;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.OfflineReconciliation;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Unit.Tests.Features.OfflineReconciliation;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.OfflineReconciliation;
 
 public sealed class ReconciliationActionPolicyTests
 {

@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 
-namespace Intelibill.Licensing.Api.AdminIdentities;
+namespace Sankrav.Retail.Admin.Api.AdminIdentities;
 
 /// <summary>
-/// The provider console routes' shared request steps: the caller with its pinned console session, the ended-session
+/// Sankrav Retail Admin routes' shared request steps: the caller with its pinned console session, the ended-session
 /// answer and the no-store result.
 /// </summary>
 internal static class ProviderConsoleRequests

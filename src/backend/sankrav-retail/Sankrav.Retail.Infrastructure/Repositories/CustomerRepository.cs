@@ -1,13 +1,13 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.ReadModels;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.ReadModels;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal sealed class CustomerRepository(ApplicationDbContext context)
     : RepositoryBase<Customer>(context), ICustomerRepository
@@ -120,7 +120,7 @@ internal sealed class CustomerRepository(ApplicationDbContext context)
             // NO KEY UPDATE, as payments and returns take it: credit decisions, payments and returns
             // on one account exclude one another, and a customer edit (an UPDATE) waits for them.
             locked = await Context
-                .Set<Intelibill.Domain.Entities.Customer>()
+                .Set<Sankrav.Retail.Domain.Entities.Customer>()
                 .Where(row => row.Id == customerId
                 && row.ShopId == shopId)
                 .ForNoKeyUpdate()

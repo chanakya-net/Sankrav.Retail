@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { IbToastService } from '@intelibill/ui';
+import { IbToastService } from '@sankrav.retail/ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthService } from '../../../../core/auth/auth.service';

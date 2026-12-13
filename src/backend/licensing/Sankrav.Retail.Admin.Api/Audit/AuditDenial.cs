@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Api.Audit;
+namespace Sankrav.Retail.Admin.Api.Audit;
 
 /// <summary>
 /// Route metadata: a request that authorization forbids on the route writes an access-denied audit row with

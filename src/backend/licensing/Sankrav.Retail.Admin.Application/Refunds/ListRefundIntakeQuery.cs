@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Refunds;
+namespace Sankrav.Retail.Admin.Application.Refunds;
 
 /// <summary>The account's refund request intake after a cursor, or one request when <paramref name="Request"/> is set.</summary>
 public sealed record ListRefundIntakeQuery(AdminSessionCaller Caller, Guid Account, Guid? After, Guid? Request)

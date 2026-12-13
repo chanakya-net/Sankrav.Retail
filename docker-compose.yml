@@ -87,13 +87,13 @@ services:
     restart: "no"
 
   # The merchant schema, applied by the migration bundle (src/backend/
-  # intelibill/Dockerfile.migrate) as the schema owner `intelibill` -- the same identity
+  # sankrav-retail/Dockerfile.migrate) as the schema owner `intelibill` -- the same identity
   # `dotnet ef database update` uses locally. The API never migrates.
   merchant-migrate:
     profiles: [full]
     build:
       context: .
-      dockerfile: src/backend/intelibill/Dockerfile.migrate
+      dockerfile: src/backend/sankrav-retail/Dockerfile.migrate
     container_name: ${INTELIBILL_CONTAINER_PREFIX:-intelibill}_merchant_migrate
     environment:
       - Database__Host=postgres
@@ -151,7 +151,7 @@ services:
     profiles: [full]
     build:
       context: .
-      dockerfile: src/backend/intelibill/Dockerfile
+      dockerfile: src/backend/sankrav-retail/Dockerfile
     container_name: ${INTELIBILL_CONTAINER_PREFIX:-intelibill}_backend
     # The container listens on 8080, the same port it uses when deployed. The
     # host mapping stays 5277 (loopback only) so local tooling and the Angular
@@ -212,7 +212,7 @@ services:
       - Email__Host=mailpit
       - Email__Port=1025
       - Email__FromEmail=no-reply@intelibill.local
-      - Email__FromName=Intelibill (local)
+      - Email__FromName=Sankrav Retail (local)
       # Local placeholder, base64 of 32 ASCII bytes. Deployed environments take
       # this from a secret store; it is no more secret than Jwt__Secret above.
       - Identity__OutboxKey=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
@@ -258,7 +258,7 @@ services:
     profiles: [full]
     build:
       context: .
-      dockerfile: src/frontend/intelibill/Dockerfile
+      dockerfile: src/frontend/sankrav-retail/Dockerfile
     container_name: ${INTELIBILL_CONTAINER_PREFIX:-intelibill}_frontend
     ports:
       - "127.0.0.1:${INTELIBILL_WEB_PORT:-4000}:4000"
@@ -395,7 +395,7 @@ services:
         condition: service_healthy
     restart: on-failure
 
-  # ---- intelliBill GST Info Finder (HSN and GST registration lookups) ------
+  # ---- Sankrav Retail GST Info Finder (HSN and GST registration lookups) ------
   #
   # Independent of both branches above: it needs no database and nothing waits
   # on it, so its failure never holds the merchant or licensing services back.

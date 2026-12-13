@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "intelibill-web",
+      "name": "sankrav.retail.web",
       "devDependencies": {
         "@eslint/js": "^10.0.1",
         "@playwright/test": "1.62.0",
@@ -16,8 +16,8 @@
         "typescript-eslint": "^8.75.0",
       },
     },
-    "src/frontend/intelibill": {
-      "name": "inventory",
+    "src/frontend/sankrav-retail": {
+      "name": "sankrav.retail",
       "version": "0.0.0",
       "dependencies": {
         "@angular/animations": "^22.3.0",
@@ -30,8 +30,8 @@
         "@angular/router": "^22.3.0",
         "@angular/service-worker": "^22.3.0",
         "@hono/node-server": "^1.19.13",
-        "@intelibill/api": "workspace:*",
-        "@intelibill/ui": "workspace:*",
+        "@sankrav.retail/api": "workspace:*",
+        "@sankrav.retail/ui": "workspace:*",
         "@jsverse/transloco": "^8.4.0",
         "@lucide/angular": "^1.84.0",
         "@microsoft/signalr": "^10.0.0",
@@ -74,7 +74,7 @@
       },
     },
     "src/frontend/licensing": {
-      "name": "intelibill-admin",
+      "name": "sankrav.retail.admin",
       "version": "0.0.0",
       "dependencies": {
         "@angular/animations": "^22.3.0",
@@ -85,8 +85,8 @@
         "@angular/forms": "^22.3.0",
         "@angular/platform-browser": "^22.3.0",
         "@angular/router": "^22.3.0",
-        "@intelibill/api": "workspace:*",
-        "@intelibill/ui": "workspace:*",
+        "@sankrav.retail/api": "workspace:*",
+        "@sankrav.retail/ui": "workspace:*",
         "@jsverse/transloco": "^8.4.0",
         "@lucide/angular": "^1.84.0",
         "@lucide/icons": "1.84.0",
@@ -110,14 +110,14 @@
       },
     },
     "src/frontend/shared/api": {
-      "name": "@intelibill/api",
+      "name": "@sankrav.retail/api",
       "version": "0.0.0",
       "peerDependencies": {
         "@angular/core": "^22.3.0",
       },
     },
     "src/frontend/shared/ui": {
-      "name": "@intelibill/ui",
+      "name": "@sankrav.retail/ui",
       "version": "0.0.0",
       "peerDependencies": {
         "@angular/cdk": "^22.3.0",
@@ -367,9 +367,9 @@
 
     "@inquirer/type": ["@inquirer/type@4.3.0", "", { "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-/IA8q2nyjgyl0NGSjqiRXB8gh3We7Pzx9C0c+6Zoolu905jFc79anerrUG7+n65+qs310DRK43yi2WDI8nY59A=="],
 
-    "@intelibill/api": ["@intelibill/api@workspace:src/frontend/shared/api"],
+    "@sankrav.retail/api": ["@sankrav.retail/api@workspace:src/frontend/shared/api"],
 
-    "@intelibill/ui": ["@intelibill/ui@workspace:src/frontend/shared/ui"],
+    "@sankrav.retail/ui": ["@sankrav.retail/ui@workspace:src/frontend/shared/ui"],
 
     "@isaacs/nonrecursive-glob-match": ["@isaacs/nonrecursive-glob-match@1.1.0", "", {}, "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw=="],
 
@@ -1021,9 +1021,9 @@
 
     "inherits": ["inherits@2.0.4", "", {}, "sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ=="],
 
-    "intelibill-admin": ["intelibill-admin@workspace:src/frontend/licensing"],
+    "sankrav.retail.admin": ["sankrav.retail.admin@workspace:src/frontend/licensing"],
 
-    "inventory": ["inventory@workspace:src/frontend/intelibill"],
+    "sankrav.retail": ["sankrav.retail@workspace:src/frontend/sankrav-retail"],
 
     "ipaddr.js": ["ipaddr.js@1.9.1", "", {}, "sha512-0KI/607xoxSToH7GjN1FfSbLoU0+btTicjsQSWQlh/hZykN8KpmMf7uYwPW3R+akZ6R/w18ZlXSHBYXiYUPO3g=="],
 

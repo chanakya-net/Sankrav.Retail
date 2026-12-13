@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Infrastructure.AdminIdentities.Mfa;
+namespace Sankrav.Retail.Admin.Infrastructure.AdminIdentities.Mfa;
 
 internal sealed class AdminTotp(Guid adminId, string keyId, byte[] encryptedSecret)
 {

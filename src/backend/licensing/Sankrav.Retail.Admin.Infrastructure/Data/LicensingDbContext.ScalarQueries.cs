@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 
-namespace Intelibill.Licensing.Infrastructure.Data;
+namespace Sankrav.Retail.Admin.Infrastructure.Data;
 
 public sealed partial class LicensingDbContext
 {

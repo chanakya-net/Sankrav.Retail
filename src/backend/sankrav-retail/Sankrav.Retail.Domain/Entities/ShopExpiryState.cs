@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 /// <summary>One transaction fence and monotonic invalidation version per shop.</summary>
 public sealed class ShopExpiryState

@@ -1,5 +1,5 @@
-using Intelibill.Application.Common.Security;
-namespace Intelibill.Application.Features.Discounts.Commands.DisableDiscountRule;
+using Sankrav.Retail.Application.Common.Security;
+namespace Sankrav.Retail.Application.Features.Discounts.Commands.DisableDiscountRule;
 
 public sealed record DisableDiscountRuleCommand(
     Guid UserId,

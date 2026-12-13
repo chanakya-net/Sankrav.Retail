@@ -1,19 +1,19 @@
-using Intelibill.Application.Features.OfflineSalesSnapshot.Services;
-using Intelibill.Application.Features.OfflineSalesSnapshot.DTOs;
-using Intelibill.Infrastructure.Services.Expiry;
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Features.Sales.Commands.RecordSale;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Repositories;
-using Intelibill.Infrastructure.Services.Time;
+using Sankrav.Retail.Application.Features.OfflineSalesSnapshot.Services;
+using Sankrav.Retail.Application.Features.OfflineSalesSnapshot.DTOs;
+using Sankrav.Retail.Infrastructure.Services.Expiry;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Repositories;
+using Sankrav.Retail.Infrastructure.Services.Time;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class ExpiryOfflineTests
 {

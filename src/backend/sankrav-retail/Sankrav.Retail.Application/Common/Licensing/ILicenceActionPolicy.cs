@@ -1,7 +1,7 @@
-using Intelibill.Domain.Policies;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Policies;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Common.Licensing;
+namespace Sankrav.Retail.Application.Common.Licensing;
 
 public interface ILicenceActionPolicy
 {

@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>An invitation acceptance as submitted: invitation token, email and password, each possibly absent.</summary>
 public sealed record AcceptAdminInvitationCommand(string? InvitationToken, string? Email, string? Password)

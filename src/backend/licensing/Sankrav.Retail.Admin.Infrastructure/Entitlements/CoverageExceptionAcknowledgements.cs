@@ -1,16 +1,16 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Grants;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Grants;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Infrastructure.Entitlements;
+namespace Sankrav.Retail.Admin.Infrastructure.Entitlements;
 
 /// <summary>
 /// Owns the exception and approval workflows. Every update names the state it leaves, so an exception moves only
@@ -146,9 +146,9 @@ internal sealed partial class CoverageExceptionAcknowledgements(
         CancellationToken ct)
     {
         var prep = await (
-            from a in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CoverageReplacementExceptionApprovalRecord>()
+            from a in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CoverageReplacementExceptionApprovalRecord>()
             .AsNoTracking()
-            from m in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.EntitlementMessageRecord>()
+            from m in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.EntitlementMessageRecord>()
             .AsNoTracking()
             .Where(m => ((m.AccountId == a.AccountId)
                 && (m.EventId == a.PrepareEvent)))

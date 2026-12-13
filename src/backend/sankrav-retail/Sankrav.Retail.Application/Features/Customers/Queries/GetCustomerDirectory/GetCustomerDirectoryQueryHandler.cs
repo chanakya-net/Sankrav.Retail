@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Customers.Queries.GetCustomers;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Customers.Queries.GetCustomers;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Customers.Queries.GetCustomerDirectory;
+namespace Sankrav.Retail.Application.Features.Customers.Queries.GetCustomerDirectory;
 
 public sealed class GetCustomerDirectoryQueryHandler(ICustomerRepository customers, ICustomerLedgerEntryRepository ledger,
     ISaleRepository sales, IShopRepository shops, IBusinessClock clock)

@@ -1,10 +1,10 @@
-using Intelibill.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Sales.Services;
 using ErrorOr;
-using Intelibill.Application.Features.Inventory.Commands.AddInventoryBatch;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Inventory.Commands.AddInventoryBatch;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Inventory.Services;
+namespace Sankrav.Retail.Application.Features.Inventory.Services;
 
 /// <param name="LedgerEntry">The goods-received payable; null exactly when the receipt value rounds to zero.</param>
 /// <param name="ReceiptValue">The receipt's authoritative total, recorded for every receipt.</param>

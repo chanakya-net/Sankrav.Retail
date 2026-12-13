@@ -134,7 +134,7 @@ async function assertAudit(owner: Page) {
   expect(items[0].before.capabilities).toEqual(['billing', 'platform-owner']);
   expect(items[0].after.version).not.toBe(items[0].before.version);
   expect(items[0].reasonCode).toBe('AdminResponsibilitiesChanged');
-  await owner.getByRole('link', { name: 'Provider Console' }).click();
+  await owner.getByRole('link', { name: 'Sankrav Retail Admin' }).click();
   await owner.getByRole('link', { name: 'Audit history' }).click();
   await expect(owner.getByText('Administrator capabilities changed', { exact: true }).last()).toBeVisible();
 }

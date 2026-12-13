@@ -1,11 +1,11 @@
-using Intelibill.Application.Features.Tills.Commands.CloseTill;
-using Intelibill.Application.Features.Tills.Commands.OpenTill;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Tills.Commands.CloseTill;
+using Sankrav.Retail.Application.Features.Tills.Commands.OpenTill;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
-using static Intelibill.Integration.Tests.TillTestContext;
+using static Sankrav.Retail.Integration.Tests.TillTestContext;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed class TillSessionConcurrencyTests(PostgreSqlTestFixture fixture) : IAsyncLifetime
@@ -22,7 +22,7 @@ public sealed class TillSessionConcurrencyTests(PostgreSqlTestFixture fixture) :
         await using var setup = new TillTestContext(_database!.MigratorConnectionString);
         var till = await setup.CreateAsync(shop, owner);
         await using var barrier = await TillPostgresBarrier.CreateAsync(_database!.MigratorConnectionString, "till_sessions", shop);
-        async Task<ErrorOr.ErrorOr<Intelibill.Application.Features.Tills.TillSessionDto>> OpenAsync()
+        async Task<ErrorOr.ErrorOr<Sankrav.Retail.Application.Features.Tills.TillSessionDto>> OpenAsync()
         {
             await using var worker = new TillTestContext(_database!.MigratorConnectionString);
             return await worker.Lifecycle.OpenAsync(
@@ -49,7 +49,7 @@ public sealed class TillSessionConcurrencyTests(PostgreSqlTestFixture fixture) :
         await using var setup = new TillTestContext(_database!.MigratorConnectionString);
         var session = await setup.OpenAsync(shop, cashier, (await setup.CreateAsync(shop, owner)).Id);
         await using var barrier = await TillPostgresBarrier.CreateAsync(_database!.MigratorConnectionString, "till_closes", shop);
-        async Task<ErrorOr.ErrorOr<Intelibill.Application.Features.Tills.TillSessionDto>> CloseAsync()
+        async Task<ErrorOr.ErrorOr<Sankrav.Retail.Application.Features.Tills.TillSessionDto>> CloseAsync()
         {
             await using var worker = new TillTestContext(_database!.MigratorConnectionString);
             return await worker.Lifecycle.CloseAsync(

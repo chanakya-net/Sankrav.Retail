@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Gst;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using BillErrors = Intelibill.Domain.Common.Errors.SupplierBill;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using BillErrors = Sankrav.Retail.Domain.Common.Errors.SupplierBill;
 
-namespace Intelibill.Application.Features.SupplierBills.Services;
+namespace Sankrav.Retail.Application.Features.SupplierBills.Services;
 
 internal static class SupplierBillAssembler
 {

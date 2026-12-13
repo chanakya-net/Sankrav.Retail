@@ -1,15 +1,15 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using DomainErrors = Intelibill.Domain.Common.Errors;
-using Errors = Intelibill.Application.Common.Errors.Errors;
+using DomainErrors = Sankrav.Retail.Domain.Common.Errors;
+using Errors = Sankrav.Retail.Application.Common.Errors.Errors;
 
-namespace Intelibill.Infrastructure.Services.Invoicing;
+namespace Sankrav.Retail.Infrastructure.Services.Invoicing;
 
 /// <summary>
 /// Opens the series row on first use and locks it (<c>FOR UPDATE</c>) for the rest of the caller's

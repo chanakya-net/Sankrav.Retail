@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Infrastructure.Restrictions;
+namespace Sankrav.Retail.Admin.Infrastructure.Restrictions;
 
 /// <summary>Signed shop receipts within each retained close/reopen cycle, shared by both provider reads.</summary>
 internal static class ClosureReceiptSql

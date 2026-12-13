@@ -1,14 +1,14 @@
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Services.Commands.UpdateService;
+namespace Sankrav.Retail.Application.Features.Services.Commands.UpdateService;
 
 public sealed class UpdateServiceCommandHandler(
     IUserRepository userRepository,

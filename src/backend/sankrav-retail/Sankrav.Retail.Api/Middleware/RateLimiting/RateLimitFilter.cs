@@ -1,14 +1,14 @@
 using System.Globalization;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Api.Options;
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Api.Options;
+using Sankrav.Retail.Application.Common.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Options;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Api.Middleware.RateLimiting;
+namespace Sankrav.Retail.Api.Middleware.RateLimiting;
 
 /// <summary>
 /// Admits or refuses each limited request against the shared budgets in

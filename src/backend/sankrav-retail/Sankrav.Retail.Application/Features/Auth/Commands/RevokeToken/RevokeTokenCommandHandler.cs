@@ -1,8 +1,8 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Interfaces;
 
-namespace Intelibill.Application.Features.Auth.Commands.RevokeToken;
+namespace Sankrav.Retail.Application.Features.Auth.Commands.RevokeToken;
 
 /// <summary>
 /// Ordinary sign-out. It ends the device's session, not just the credential that renews it:

@@ -1,11 +1,11 @@
-using Intelibill.Application.Features.Exports.Accounting;
-using Intelibill.Application.Features.Sales.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using static Intelibill.Application.Unit.Tests.Features.Exports.Accounting.ReturnAccountingFixtures;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using static Sankrav.Retail.Application.Unit.Tests.Features.Exports.Accounting.ReturnAccountingFixtures;
 
-namespace Intelibill.Application.Unit.Tests.Features.Exports.Accounting;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Exports.Accounting;
 
 public class ReturnAdjustmentProjectorTests
 {
@@ -47,7 +47,7 @@ public class ReturnAdjustmentProjectorTests
         var saleReturn = Return(sale, approved: 118m, taxable: 100m, tax: 18m);
         saleReturn.Void(
             new DateTimeOffset(2026, 7, 3, 9, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.Common.BusinessCalendar.DateOf(new DateTimeOffset(2026, 7, 3, 9, 0, 0, TimeSpan.Zero)),
+            global::Sankrav.Retail.Domain.Common.BusinessCalendar.DateOf(new DateTimeOffset(2026, 7, 3, 9, 0, 0, TimeSpan.Zero)),
             Guid.NewGuid(),
             "Entered twice");
 
@@ -206,7 +206,7 @@ public class ReturnAdjustmentProjectorTests
             sale.Id,
             "RET-MULTI",
             new DateTimeOffset(2026, 6, 12, 9, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 6, 12, 9, 0, 0, TimeSpan.Zero)),
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(new DateTimeOffset(2026, 6, 12, 9, 0, 0, TimeSpan.Zero)),
             Guid.NewGuid(),
             null,
             223m, 0m, 223m, ReturnPayoutDestination.Refund, 200m, 23m, null, null,
@@ -254,7 +254,7 @@ public class ReturnAdjustmentProjectorTests
         Assert.False(saleReturn.PostAccounting(snapshot).IsError);
         saleReturn.Void(
             new DateTimeOffset(2026, 7, 2, 9, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.Common.BusinessCalendar.DateOf(new DateTimeOffset(2026, 7, 2, 9, 0, 0, TimeSpan.Zero)),
+            global::Sankrav.Retail.Domain.Common.BusinessCalendar.DateOf(new DateTimeOffset(2026, 7, 2, 9, 0, 0, TimeSpan.Zero)),
             Guid.NewGuid(),
             "Entered twice");
     }
@@ -297,8 +297,8 @@ public class ReturnAdjustmentProjectorTests
         var sale = Sale(ShopId);
         AttachDocument(sale, placeOfSupply: null);
         var saleReturn = Return(sale, approved: 50m, taxable: 42.37m, tax: 7.63m);
-        var built = Intelibill.Application.Features.Sales.Services.CreditNotes.CreditNoteDocumentBuilder.Build(
-            new Intelibill.Application.Features.Sales.Services.CreditNotes.CreditNoteIssueContext(
+        var built = Sankrav.Retail.Application.Features.Sales.Services.CreditNotes.CreditNoteDocumentBuilder.Build(
+            new Sankrav.Retail.Application.Features.Sales.Services.CreditNotes.CreditNoteIssueContext(
                 "CN", "CN/2627/000001", saleReturn.ProcessedAt, saleReturn.BusinessDate, FiscalYear.ForDate(saleReturn.ProcessedAt)),
             sale,
             saleReturn);

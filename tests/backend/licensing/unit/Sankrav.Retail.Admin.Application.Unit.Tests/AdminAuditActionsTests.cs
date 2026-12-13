@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Audit;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Application.Audit;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Unit.Tests;
+namespace Sankrav.Retail.Admin.Application.Unit.Tests;
 
 /// <summary>
 /// Every provider audit action licensing writes can be read back: it has one entry with its own wire name and an

@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Status;
+namespace Sankrav.Retail.Admin.Application.Status;
 
 /// <summary>
 /// The provider read of a term's saved cancellation. Authority is <see cref="ProviderStatusAuthority"/>'s, re-read under

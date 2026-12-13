@@ -1,14 +1,14 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.PostingPeriods.DTOs;
-using Intelibill.Application.Features.PostingPeriods.Services;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.PostingPeriods.DTOs;
+using Sankrav.Retail.Application.Features.PostingPeriods.Services;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.PostingPeriods.Queries.GetPostingPeriods;
+namespace Sankrav.Retail.Application.Features.PostingPeriods.Queries.GetPostingPeriods;
 
 /// <summary>The twelve months of a fiscal year, April to March, with their audit trail. Owner or manager.</summary>
 public sealed class GetPostingPeriodsQueryHandler(

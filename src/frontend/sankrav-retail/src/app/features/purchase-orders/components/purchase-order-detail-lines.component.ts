@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { IbDataTableComponent, type IbTableColumn } from '@intelibill/ui';
+import { IbDataTableComponent, type IbTableColumn } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { LocaleFormattingService } from '../../../core/i18n/locale-formatting.service';

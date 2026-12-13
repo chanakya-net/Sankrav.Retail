@@ -1,23 +1,23 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Inventory.Commands.CorrectStockCount;
-using Intelibill.Application.Features.Inventory.Commands.CreateAdjustment;
-using Intelibill.Application.Features.Inventory.Commands.ReassignBatchSupplier;
-using Intelibill.Application.Features.Inventory.Commands.UpdateBatchPrices;
-using Intelibill.Application.Features.Inventory.Commands.VoidAdjustment;
-using Intelibill.Application.Features.Inventory.Commands.VoidBatch;
-using Intelibill.Application.Features.Inventory.DTOs;
-using Intelibill.Application.Features.Inventory.Queries.GetAvailableBatches;
-using Intelibill.Application.Features.PurchaseReceipts.Commands.CorrectReceiptCost;
-using Intelibill.Application.Features.PurchaseReceipts.DTOs;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Inventory.Commands.CorrectStockCount;
+using Sankrav.Retail.Application.Features.Inventory.Commands.CreateAdjustment;
+using Sankrav.Retail.Application.Features.Inventory.Commands.ReassignBatchSupplier;
+using Sankrav.Retail.Application.Features.Inventory.Commands.UpdateBatchPrices;
+using Sankrav.Retail.Application.Features.Inventory.Commands.VoidAdjustment;
+using Sankrav.Retail.Application.Features.Inventory.Commands.VoidBatch;
+using Sankrav.Retail.Application.Features.Inventory.DTOs;
+using Sankrav.Retail.Application.Features.Inventory.Queries.GetAvailableBatches;
+using Sankrav.Retail.Application.Features.PurchaseReceipts.Commands.CorrectReceiptCost;
+using Sankrav.Retail.Application.Features.PurchaseReceipts.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 public sealed partial class InventoryController
 {

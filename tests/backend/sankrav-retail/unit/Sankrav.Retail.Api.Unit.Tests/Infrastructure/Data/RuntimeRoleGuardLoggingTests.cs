@@ -1,11 +1,11 @@
-using Intelibill.Infrastructure.Data;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Hosting.Internal;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Data;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Data;
 
 public sealed class RuntimeRoleGuardLoggingTests
 {

@@ -15,7 +15,7 @@ import {
   IbShortcutRegistryService,
   IbTagComponent,
   IbToastService,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import {
   LucideBan,
   LucideFunnelX,

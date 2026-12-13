@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Sales.Services.CreditNotes;
+namespace Sankrav.Retail.Application.Features.Sales.Services.CreditNotes;
 
 /// <summary>
 /// Statutory GST credit-note time limit under CGST Section 34(2): 30 November following the end of

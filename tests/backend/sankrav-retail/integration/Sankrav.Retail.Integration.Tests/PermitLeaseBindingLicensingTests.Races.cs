@@ -1,11 +1,11 @@
 using System.Runtime.CompilerServices;
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing.Offline;
-using Intelibill.Application.Features.OfflineSalesSnapshot.DTOs;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing.Offline;
+using Sankrav.Retail.Application.Features.OfflineSalesSnapshot.DTOs;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class PermitLeaseBindingLicensingTests
 {

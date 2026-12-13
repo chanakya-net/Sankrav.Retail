@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 internal sealed class MerchantBillingVerificationOptions
 {

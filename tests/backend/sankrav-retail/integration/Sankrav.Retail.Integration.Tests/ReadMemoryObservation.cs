@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>Local diagnostic samples, not a memory/capacity contract. Excludes fixture construction.</summary>
 internal sealed class ReadMemoryObservation : IDisposable

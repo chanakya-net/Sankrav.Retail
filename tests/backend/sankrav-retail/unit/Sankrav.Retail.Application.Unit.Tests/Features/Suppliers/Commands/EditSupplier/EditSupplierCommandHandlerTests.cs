@@ -1,17 +1,17 @@
-using Intelibill.Tests.Fixtures;
-using Intelibill.Application.Features.SupplierReturns.Services;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Suppliers.Commands.EditSupplier;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Tests.Fixtures;
+using Sankrav.Retail.Application.Features.SupplierReturns.Services;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Suppliers.Commands.EditSupplier;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Suppliers.Commands.EditSupplier;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Suppliers.Commands.EditSupplier;
 
 public class EditSupplierCommandHandlerTests
 {

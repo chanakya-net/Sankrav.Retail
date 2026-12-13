@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Xml.Linq;
-using Intelibill.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 internal static class TallyVoucherXmlWriter
 {

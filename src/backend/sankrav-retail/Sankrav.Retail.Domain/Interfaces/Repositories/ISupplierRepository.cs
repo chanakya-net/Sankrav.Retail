@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.ReadModels;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.ReadModels;
 
-namespace Intelibill.Domain.Interfaces.Repositories;
+namespace Sankrav.Retail.Domain.Interfaces.Repositories;
 
 public interface ISupplierRepository : IRepository<Supplier>
 {

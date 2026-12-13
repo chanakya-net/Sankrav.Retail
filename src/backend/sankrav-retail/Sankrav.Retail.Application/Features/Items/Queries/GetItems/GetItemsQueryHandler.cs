@@ -1,13 +1,13 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Gst;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Items.DTOs;
-using Intelibill.Application.Features.Shops.GstFilingProfile;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Gst;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Items.DTOs;
+using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Items.Queries.GetItems;
+namespace Sankrav.Retail.Application.Features.Items.Queries.GetItems;
 
 public sealed class GetItemsQueryHandler(
     IUserRepository userRepository,

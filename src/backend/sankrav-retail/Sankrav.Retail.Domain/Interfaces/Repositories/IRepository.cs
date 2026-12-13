@@ -1,7 +1,7 @@
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Domain.Common;
 using System.Linq.Expressions;
 
-namespace Intelibill.Domain.Interfaces.Repositories;
+namespace Sankrav.Retail.Domain.Interfaces.Repositories;
 
 public interface IRepository<TEntity> where TEntity : BaseEntity
 {

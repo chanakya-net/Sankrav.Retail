@@ -1,7 +1,7 @@
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.Events;
+namespace Sankrav.Retail.Domain.Events;
 
 public sealed record Gstr3bAdjustmentReversedDomainEvent(
     Guid ShopId,

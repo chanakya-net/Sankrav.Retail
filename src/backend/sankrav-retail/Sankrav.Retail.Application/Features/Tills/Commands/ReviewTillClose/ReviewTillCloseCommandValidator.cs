@@ -1,7 +1,7 @@
 using FluentValidation;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Tills.Commands.ReviewTillClose;
+namespace Sankrav.Retail.Application.Features.Tills.Commands.ReviewTillClose;
 
 public sealed class ReviewTillCloseCommandValidator : AbstractValidator<ReviewTillCloseCommand>
 {

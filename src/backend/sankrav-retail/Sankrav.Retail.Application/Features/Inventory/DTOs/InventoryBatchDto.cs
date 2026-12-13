@@ -1,7 +1,7 @@
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Inventory.DTOs;
+namespace Sankrav.Retail.Application.Features.Inventory.DTOs;
 
 public sealed record InventoryBatchDto(
     Guid Id,

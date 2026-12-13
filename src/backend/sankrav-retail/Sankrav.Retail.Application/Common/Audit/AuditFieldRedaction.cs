@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Common.Audit;
+namespace Sankrav.Retail.Application.Common.Audit;
 
 /// <summary>
 /// Field-name classification for permanent audit payloads. Mirrors <c>LogEventRedactor</c>

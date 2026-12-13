@@ -1,12 +1,12 @@
-using Intelibill.Infrastructure.Billing;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Infrastructure.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 public sealed class MerchantEntitlementTransport(IOptionsMonitor<EntitlementTransportOptions> options,
     IConfiguration configuration, IHostEnvironment environment, TimeProvider clock, IServiceProvider services)

@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Application.Features.Billing;
+namespace Sankrav.Retail.Application.Features.Billing;
 
 /// <summary>Account-scoped refund requests relayed to licensing under a signed merchant billing delegation.</summary>
 public interface IMerchantRefundRequests

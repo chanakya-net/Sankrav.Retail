@@ -1,15 +1,15 @@
-using Intelibill.Application.Unit.Tests.Common.Licensing;
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Unit.Tests.Common.Licensing;
+using Sankrav.Retail.Application.Common.Interfaces;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Customers.Commands.EditCustomer;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Customers.Commands.EditCustomer;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Customers.Commands.EditCustomer;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Customers.Commands.EditCustomer;
 
 public class EditCustomerCommandHandlerTests
 {

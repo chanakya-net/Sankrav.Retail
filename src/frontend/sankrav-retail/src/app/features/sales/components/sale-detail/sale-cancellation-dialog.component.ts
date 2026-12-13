@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 import {
   ViewChild,
   type OnChanges,
@@ -16,7 +16,7 @@ import { operatingAccessErrorKey } from '../../../billing/status/operating-acces
 import { TillPostingFieldsComponent } from '../../../tills/components/till-posting-fields.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IbButtonDirective, IbDialogComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbDialogComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';

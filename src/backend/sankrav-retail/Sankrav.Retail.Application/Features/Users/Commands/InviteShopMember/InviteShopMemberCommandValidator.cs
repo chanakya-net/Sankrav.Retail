@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Application.Features.Users.Commands.InviteShopMember;
+namespace Sankrav.Retail.Application.Features.Users.Commands.InviteShopMember;
 
 internal sealed class InviteShopMemberCommandValidator : AbstractValidator<InviteShopMemberCommand>
 {

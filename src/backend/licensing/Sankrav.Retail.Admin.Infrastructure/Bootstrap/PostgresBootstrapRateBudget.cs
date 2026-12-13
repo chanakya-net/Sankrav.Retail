@@ -1,8 +1,8 @@
-using Intelibill.Licensing.Application.Bootstrap;
+using Sankrav.Retail.Admin.Application.Bootstrap;
 using Npgsql;
 using NpgsqlTypes;
 
-namespace Intelibill.Licensing.Infrastructure.Bootstrap;
+namespace Sankrav.Retail.Admin.Infrastructure.Bootstrap;
 
 internal sealed class PostgresBootstrapRateBudget(NpgsqlDataSource dataSource) : IBootstrapRateBudget
 {

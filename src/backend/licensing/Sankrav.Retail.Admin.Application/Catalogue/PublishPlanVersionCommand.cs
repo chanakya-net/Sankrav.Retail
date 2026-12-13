@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 /// <summary>The confirmed publication of a previewed plan draft, with its one-time code.</summary>
 public sealed record PublishPlanVersionCommand(AdminSessionCaller Caller, Guid PlanId, Guid VersionId, ConfirmCataloguePublication? Request)

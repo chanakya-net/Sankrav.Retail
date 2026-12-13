@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Wolverine;
 
-namespace Intelibill.Application.Common.Behaviours;
+namespace Sankrav.Retail.Application.Common.Behaviours;
 
 /// <summary>
 /// Outgoing side. Registered via opts.OutgoingRules.Add(new W3COutboundEnvelopeModifier()).
@@ -39,7 +39,7 @@ public sealed class W3COutboundEnvelopeModifier : IEnvelopeRule
 /// </summary>
 public sealed class W3CInboundEnvelopeMiddleware
 {
-    private static readonly ActivitySource Source = new("InteliBill.Wolverine", "1.0.0");
+    private static readonly ActivitySource Source = new("Sankrav.Retail.Wolverine", "1.0.0");
 
 #pragma warning disable CA1062 // An explicit null guard on envelope would change exception behavior.
     /// <summary>

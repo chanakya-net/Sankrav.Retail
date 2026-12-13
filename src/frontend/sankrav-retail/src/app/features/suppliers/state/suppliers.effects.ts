@@ -1,6 +1,6 @@
 import { SETTLEMENT_ERROR_KEYS } from '../../../core/services/payment-settlement-preview.service';
 import { OperatingAccessHintService } from '../../billing/status/operating-access-hint.service';
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 import { Store } from '@ngrx/store';
 import { ShopContextActions } from '../../../core/context/shop-context.actions';
 import { selectDirectoryQuery } from './suppliers.selectors';

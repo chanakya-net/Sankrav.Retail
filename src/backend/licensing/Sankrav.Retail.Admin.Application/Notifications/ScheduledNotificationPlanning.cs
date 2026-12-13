@@ -1,7 +1,7 @@
 using System.Data.Common;
-using Intelibill.Licensing.Application.Status;
+using Sankrav.Retail.Admin.Application.Status;
 
-namespace Intelibill.Licensing.Application.Notifications;
+namespace Sankrav.Retail.Admin.Application.Notifications;
 
 public sealed record ScheduledPlanningSettings(int MaxAccounts, int TermPageSize, int MemberPageSize, TimeSpan PreDue);
 

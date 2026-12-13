@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Application.Features.Sales.Services.Cancellations;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Services.Cancellations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 #pragma warning disable CA1506 // Preserve controller discovery, route metadata and response mapping.
 public sealed partial class SalesController

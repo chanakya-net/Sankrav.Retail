@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Application.Features.Exports.Accounting;
+using Sankrav.Retail.Application.Features.Exports.Accounting;
 
-namespace Intelibill.Application.Features.Exports.Tally;
+namespace Sankrav.Retail.Application.Features.Exports.Tally;
 
 public enum TallyExportScope { Masters, Vouchers, All, OpeningBalances }
 public enum TallyExportMode { OnlyNew, Full }

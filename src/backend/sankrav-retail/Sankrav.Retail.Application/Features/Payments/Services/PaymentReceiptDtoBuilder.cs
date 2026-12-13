@@ -1,9 +1,9 @@
-using Intelibill.Application.Features.Payments.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.Payments.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Payments.Services;
+namespace Sankrav.Retail.Application.Features.Payments.Services;
 
 /// <summary>Builds the full <see cref="PaymentReceiptDto"/> from committed (or just saved) rows.</summary>
 public sealed class PaymentReceiptDtoBuilder(

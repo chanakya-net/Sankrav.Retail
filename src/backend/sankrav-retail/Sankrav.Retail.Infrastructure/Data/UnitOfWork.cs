@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Audit;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Infrastructure.Data;
+namespace Sankrav.Retail.Infrastructure.Data;
 
 public class UnitOfWork(
     ApplicationDbContext context,

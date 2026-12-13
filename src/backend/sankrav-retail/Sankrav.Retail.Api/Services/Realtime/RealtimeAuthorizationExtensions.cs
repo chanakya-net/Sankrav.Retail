@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Interfaces;
 
-namespace Intelibill.Api.Services.Realtime;
+namespace Sankrav.Retail.Api.Services.Realtime;
 
 internal static class RealtimeAuthorizationExtensions
 {

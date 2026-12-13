@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.Customers.Commands.AddCustomer;
-using Intelibill.Application.Features.Customers.Commands.EditCustomer;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Customers.Commands.AddCustomer;
+using Sankrav.Retail.Application.Features.Customers.Commands.EditCustomer;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Unit.Tests.Features.Customers.Validators;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Customers.Validators;
 
 public class AddCustomerCommandValidatorTests
 {

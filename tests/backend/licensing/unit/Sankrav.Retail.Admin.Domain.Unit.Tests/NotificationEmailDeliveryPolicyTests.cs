@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Licensing.Domain.ValueObjects;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Admin.Domain.ValueObjects;
 
-namespace Intelibill.Licensing.Domain.Unit.Tests;
+namespace Sankrav.Retail.Admin.Domain.Unit.Tests;
 
 /// <summary>
 /// The claim, transition, retry and history reason rules of a notice email delivery, without a database. The

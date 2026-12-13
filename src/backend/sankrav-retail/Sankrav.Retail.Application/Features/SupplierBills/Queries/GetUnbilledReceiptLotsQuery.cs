@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.SupplierBills.Services;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.SupplierBills.Services;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.SupplierBills.Queries;
+namespace Sankrav.Retail.Application.Features.SupplierBills.Queries;
 
 public sealed record GetUnbilledReceiptLotsQuery(
     Guid Actor, Guid Shop, Guid SupplierId, Guid? PurchaseOrderId, Guid? PurchaseOrderReceiptId,

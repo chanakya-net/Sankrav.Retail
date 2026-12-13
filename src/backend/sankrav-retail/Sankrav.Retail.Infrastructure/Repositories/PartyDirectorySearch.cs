@@ -1,4 +1,4 @@
-namespace Intelibill.Infrastructure.Repositories;
+namespace Sankrav.Retail.Infrastructure.Repositories;
 
 internal static class PartyDirectorySearch
 {

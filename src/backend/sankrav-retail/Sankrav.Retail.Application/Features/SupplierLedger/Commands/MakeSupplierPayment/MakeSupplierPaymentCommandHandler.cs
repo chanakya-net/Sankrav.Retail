@@ -1,18 +1,18 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Tills;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Tills;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Features.Payments.DTOs;
-using Intelibill.Application.Features.Payments.Services;
-using Intelibill.Application.Features.SupplierLedger.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Features.Payments.DTOs;
+using Sankrav.Retail.Application.Features.Payments.Services;
+using Sankrav.Retail.Application.Features.SupplierLedger.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.SupplierLedger.Commands.MakeSupplierPayment;
+namespace Sankrav.Retail.Application.Features.SupplierLedger.Commands.MakeSupplierPayment;
 
 /// <summary>
 /// Records money paid to a supplier: one <c>PAYMENT_MADE</c> ledger entry, its linked expense, the

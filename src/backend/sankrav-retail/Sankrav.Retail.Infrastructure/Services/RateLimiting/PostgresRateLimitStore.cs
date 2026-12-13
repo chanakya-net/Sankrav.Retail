@@ -1,12 +1,12 @@
 using System.Data;
 using System.Data.Common;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 using Npgsql;
 using NpgsqlTypes;
 
-namespace Intelibill.Infrastructure.Services.RateLimiting;
+namespace Sankrav.Retail.Infrastructure.Services.RateLimiting;
 
 /// <summary>
 /// Rate-limit budgets held in <c>rate_limit_buckets</c>, shared by every replica.

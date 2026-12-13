@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Gst;
+using Sankrav.Retail.Application.Common.Gst;
 
-namespace Intelibill.Application.Features.Items.Queries.GetItems;
+namespace Sankrav.Retail.Application.Features.Items.Queries.GetItems;
 
 public sealed record GetItemsQuery(
     Guid UserId,

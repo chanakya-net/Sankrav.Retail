@@ -1,12 +1,12 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Features.SupplierReturns.DTOs;
-using Intelibill.Application.Features.SupplierReturns.Services;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Features.SupplierReturns.DTOs;
+using Sankrav.Retail.Application.Features.SupplierReturns.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController, Authorize, Route("api/supplier-returns")]
 public sealed class SupplierReturnsController(

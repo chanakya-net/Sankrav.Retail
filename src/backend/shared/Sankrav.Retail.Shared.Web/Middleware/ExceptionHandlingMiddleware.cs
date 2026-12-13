@@ -1,9 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Intelibill.Shared.Web.PublicErrors;
-using Intelibill.Shared.Web.Logging;
+using Sankrav.Retail.Shared.Web.PublicErrors;
+using Sankrav.Retail.Shared.Web.Logging;
 
-namespace Intelibill.Shared.Web.Middleware;
+namespace Sankrav.Retail.Shared.Web.Middleware;
 
 public sealed class ExceptionHandlingMiddleware(
     RequestDelegate next,

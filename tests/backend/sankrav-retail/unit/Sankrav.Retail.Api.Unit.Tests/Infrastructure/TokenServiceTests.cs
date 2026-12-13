@@ -1,13 +1,13 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Services.Auth;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Services.Auth;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure;
 
 public class TokenServiceTests
 {
@@ -154,7 +154,7 @@ public class TokenServiceTests
 
         Assert.Equal(86, secret.Token.Length);
         Assert.Matches("^[A-Za-z0-9_-]+$", secret.Token);
-        Assert.Equal(Intelibill.Application.Common.Security.RefreshTokenSecrets.Hash(secret.Token), secret.TokenHash);
+        Assert.Equal(Sankrav.Retail.Application.Common.Security.RefreshTokenSecrets.Hash(secret.Token), secret.TokenHash);
         Assert.Matches("^[0-9A-F]{64}$", secret.TokenHash);
         Assert.DoesNotContain(secret.Token, secret.ToString(), StringComparison.Ordinal);
     }

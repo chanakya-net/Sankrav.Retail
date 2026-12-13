@@ -22,7 +22,7 @@ import {
 } from './offline-appearance.helpers';
 
 /**
- * The on-demand offline pack (src/frontend/intelibill/architecture_doc/architecture.md § Offline Pack), proved against the
+ * The on-demand offline pack (src/frontend/sankrav-retail/architecture_doc/architecture.md § Offline Pack), proved against the
  * production build and its real worker: a device without offline billing downloads nothing in the
  * background, enabling downloads and verifies the full pack, the pack serves `/sales/new` with the
  * network cut, a later deployment is offered and applied through the shell's control, and a device
@@ -60,7 +60,7 @@ test.describe.configure({ timeout: 240_000 });
 test.beforeAll(() => {
   for (const file of ['ngsw-worker.js', 'ngsw-angular-worker.js', 'ngsw.json', 'ngsw-lite.json']) {
     if (!existsSync(join(BUILD, file))) {
-      throw new Error(`No ${file} in ${BUILD}. Run \`bun run build\` in src/frontend/intelibill first.`);
+      throw new Error(`No ${file} in ${BUILD}. Run \`bun run build\` in src/frontend/sankrav-retail first.`);
     }
   }
 });

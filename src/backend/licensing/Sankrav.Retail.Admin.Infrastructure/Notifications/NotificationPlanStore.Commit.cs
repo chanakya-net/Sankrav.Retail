@@ -1,13 +1,13 @@
 using System.Data;
-using Intelibill.Licensing.Application.Status;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Status;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal sealed partial class NotificationPlanStore
 {

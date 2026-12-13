@@ -1,7 +1,7 @@
-using Intelibill.Application.Features.Items.Barcodes;
-using Intelibill.Infrastructure.Services.Barcodes;
+using Sankrav.Retail.Application.Features.Items.Barcodes;
+using Sankrav.Retail.Infrastructure.Services.Barcodes;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Barcodes;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Barcodes;
 
 public sealed class BarcodeLabelPdfRendererTests
 {

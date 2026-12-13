@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Exports.ProfitLoss.DTOs;
+namespace Sankrav.Retail.Application.Features.Exports.ProfitLoss.DTOs;
 
 public sealed record ProfitLossExportDatasetDto(
     ProfitLossExportMetadataDto Metadata,

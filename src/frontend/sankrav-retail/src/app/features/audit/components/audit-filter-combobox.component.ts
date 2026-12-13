@@ -12,7 +12,7 @@ import {
   BrnComboboxPopoverTrigger,
 } from '@spartan-ng/brain/combobox';
 import { BrnPopover, BrnPopoverContent } from '@spartan-ng/brain/popover';
-import type { IbRecordChoice } from '@intelibill/ui';
+import type { IbRecordChoice } from '@sankrav.retail/ui';
 
 @Component({
   selector: 'app-audit-filter-combobox',

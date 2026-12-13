@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 public sealed record AdminSessionCaller(Guid AdminId, Guid SessionId, DateTimeOffset AccessExpiresAt);
 public sealed record AdminDeviceSession(Guid Id, bool IsCurrent, DateTimeOffset CreatedAt,

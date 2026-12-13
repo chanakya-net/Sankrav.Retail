@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Intelibill.Application.Features.Users;
+namespace Sankrav.Retail.Application.Features.Users;
 
 /// <summary>
 /// Invitation secrets follow the same shape as the email-ownership challenges: 32 random bytes

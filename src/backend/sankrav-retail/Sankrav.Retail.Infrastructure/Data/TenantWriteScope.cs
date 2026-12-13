@@ -1,8 +1,8 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Application.Common.Interfaces;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Application.Common.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Data;
+namespace Sankrav.Retail.Infrastructure.Data;
 
 /// <inheritdoc cref="ITenantWriteScope"/>
 internal sealed class TenantWriteScope(ApplicationDbContext context) : ITenantWriteScope

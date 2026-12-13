@@ -1,17 +1,17 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Customers.DTOs;
-using Intelibill.Application.Features.Customers.Services;
-using Intelibill.Application.Features.Parties;
-using PartyGstLookupConstraints = Intelibill.Domain.Common.PartyGstLookupConstraints;
-using SupplierConstraints = Intelibill.Domain.Common.SupplierConstraints;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Customers.DTOs;
+using Sankrav.Retail.Application.Features.Customers.Services;
+using Sankrav.Retail.Application.Features.Parties;
+using PartyGstLookupConstraints = Sankrav.Retail.Domain.Common.PartyGstLookupConstraints;
+using SupplierConstraints = Sankrav.Retail.Domain.Common.SupplierConstraints;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Customers.Commands.AddCustomer;
+namespace Sankrav.Retail.Application.Features.Customers.Commands.AddCustomer;
 
 public sealed class AddCustomerCommandHandler(
     ICustomerRepository customerRepository,

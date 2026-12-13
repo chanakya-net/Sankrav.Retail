@@ -1,9 +1,9 @@
 using System.Globalization;
-using Intelibill.Licensing.Domain.Policies;
+using Sankrav.Retail.Admin.Domain.Policies;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Golden answers for every provider status route (account status, closures, device permits, cancellation and

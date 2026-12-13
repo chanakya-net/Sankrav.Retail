@@ -1,12 +1,12 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.AdminIdentities;
-using Intelibill.Licensing.Infrastructure.Bootstrap;
-using Intelibill.Licensing.Infrastructure.AdminIdentities.Mfa;
-using Intelibill.Licensing.Infrastructure.Data.Configurations;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
+using Sankrav.Retail.Admin.Infrastructure.Bootstrap;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities.Mfa;
+using Sankrav.Retail.Admin.Infrastructure.Data.Configurations;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure.Data;
+namespace Sankrav.Retail.Admin.Infrastructure.Data;
 
 public sealed partial class LicensingDbContext(DbContextOptions<LicensingDbContext> options) : DbContext(options)
 {
@@ -47,7 +47,7 @@ public sealed partial class LicensingDbContext(DbContextOptions<LicensingDbConte
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) =>
         optionsBuilder.AddInterceptors(
             BillingChangeVersions.Instance,
-            Intelibill.Shared.Web.Persistence.RowLockCommandInterceptor.Instance);
+            Sankrav.Retail.Shared.Web.Persistence.RowLockCommandInterceptor.Instance);
 #pragma warning restore CA1062
 
     private static void ConfigureAdmin(ModelBuilder modelBuilder)
@@ -90,9 +90,9 @@ public sealed partial class LicensingDbContext(DbContextOptions<LicensingDbConte
         modelBuilder.ApplyConfigurationsFromAssembly(
                 typeof(LicensingDbContext).Assembly,
                 type =>
-                    type.Namespace is "Intelibill.Licensing.Infrastructure.Data.Records"
-                        or "Intelibill.Licensing.Infrastructure.Data.Functions"
-                        or "Intelibill.Licensing.Infrastructure.Data.Views");
+                    type.Namespace is "Sankrav.Retail.Admin.Infrastructure.Data.Records"
+                        or "Sankrav.Retail.Admin.Infrastructure.Data.Functions"
+                        or "Sankrav.Retail.Admin.Infrastructure.Data.Views");
         ConfigureAdmin(modelBuilder);
         ConfigureBillingAndCatalogue(modelBuilder);
         modelBuilder.ApplyConfiguration(new NotificationJobConfiguration());

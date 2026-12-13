@@ -1,6 +1,6 @@
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Domain.Common;
 
-namespace Intelibill.Domain.Unit.Tests.Common;
+namespace Sankrav.Retail.Domain.Unit.Tests.Common;
 
 public class BusinessTimeZonesTests
 {

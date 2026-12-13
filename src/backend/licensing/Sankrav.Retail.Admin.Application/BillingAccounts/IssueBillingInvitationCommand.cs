@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.BillingAccounts;
+namespace Sankrav.Retail.Admin.Application.BillingAccounts;
 
 /// <summary>The issue of a billing invitation in the account the verified delegation names.</summary>
 public sealed record IssueBillingInvitationCommand(VerifiedBillingDelegation Proof, IssueBillingInvitationV1 Request)

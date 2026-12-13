@@ -1,11 +1,11 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Data;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 /// <summary>One request owns one read-only database snapshot, including preflight and every dependency read.</summary>
 public sealed class ExportReadStore(ApplicationDbContext context) : IExportReadStore

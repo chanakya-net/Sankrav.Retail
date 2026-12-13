@@ -1,6 +1,6 @@
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// Business logic belongs in C#, not in SQL (<c>.agents/rules/maintainability.md</c> §4). These tests compare

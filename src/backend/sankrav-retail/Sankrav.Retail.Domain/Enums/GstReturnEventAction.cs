@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Enums;
+namespace Sankrav.Retail.Domain.Enums;
 
 /// <summary>An auditable lifecycle or acknowledgement event recorded on a GST return period.</summary>
 public enum GstReturnEventAction

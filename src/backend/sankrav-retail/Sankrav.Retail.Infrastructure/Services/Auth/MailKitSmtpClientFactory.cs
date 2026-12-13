@@ -2,7 +2,7 @@ using MailKit;
 using MailKit.Net.Smtp;
 using Microsoft.Extensions.Hosting;
 
-namespace Intelibill.Infrastructure.Services.Auth;
+namespace Sankrav.Retail.Infrastructure.Services.Auth;
 
 internal sealed class MailKitSmtpClientFactory(IHostEnvironment environment) : ISmtpClientFactory
 {

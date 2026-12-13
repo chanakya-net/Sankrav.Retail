@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Domain.ValueObjects;
-using static Intelibill.Licensing.Domain.ValueObjects.NotificationEmailStates;
+using Sankrav.Retail.Admin.Domain.ValueObjects;
+using static Sankrav.Retail.Admin.Domain.ValueObjects.NotificationEmailStates;
 
-namespace Intelibill.Licensing.Domain.Policies;
+namespace Sankrav.Retail.Admin.Domain.Policies;
 
 /// <summary>
 /// Lease, retry and history policy for one notice email delivery. A worker claims a due delivery for

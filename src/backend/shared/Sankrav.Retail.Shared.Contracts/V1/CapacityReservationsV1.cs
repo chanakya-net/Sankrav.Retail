@@ -1,4 +1,4 @@
-namespace Intelibill.Shared.Contracts.V1;
+namespace Sankrav.Retail.Shared.Contracts.V1;
 
 public sealed record CapacityReservationV1(int SchemaVersion, Guid EventId, string Phase, Guid OrderId, Guid AccountId,
     Guid TermId, Guid RoutingShopId, string BindingHash, int ShopCount, string SourceHash, int PriorCapacity,

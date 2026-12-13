@@ -1,15 +1,15 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 /// <summary>
 /// SQL-owned transfer proposals. A request freezes the named shop, both accounts, the treatment and digests of each
@@ -263,7 +263,7 @@ internal sealed partial class CoverageTransferStore(
     private Task<long> NextRevisionAsync(Guid source, Guid shop, CancellationToken ct) =>
         db.SelectScalar(
             () => (((
-        from persistedRow202 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CoverageTransferProposalRecord>()
+        from persistedRow202 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CoverageTransferProposalRecord>()
         .AsNoTracking()
         where ((persistedRow202.SourceAccountId == source)
             && (persistedRow202.ShopId == shop))
@@ -294,13 +294,13 @@ internal sealed partial class CoverageTransferStore(
         Guid account,
         Guid actor,
         CancellationToken ct) =>
-        db.Set<Intelibill.Licensing.Domain.Entities.BillingAccountMember>()
+        db.Set<Sankrav.Retail.Admin.Domain.Entities.BillingAccountMember>()
         .AsNoTracking()
         .Where(
             persistedRow => (((persistedRow.AccountId == account
             && persistedRow.MerchantUserId == actor)
-            && persistedRow.Role == (Intelibill.Licensing.Domain.Entities.BillingAccountRole)(1))
-            && persistedRow.Status == (Intelibill.Licensing.Domain.Entities.BillingAccountMemberStatus)(1)))
+            && persistedRow.Role == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountRole)(1))
+            && persistedRow.Status == (Sankrav.Retail.Admin.Domain.Entities.BillingAccountMemberStatus)(1)))
         .Select(persistedRow => new LiveOwner(persistedRow.Id, (long)persistedRow.Revision))
         .SingleOrDefaultAsync(ct);
 

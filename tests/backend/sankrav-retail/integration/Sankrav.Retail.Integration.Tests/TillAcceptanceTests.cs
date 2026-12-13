@@ -2,13 +2,13 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class SaleCancellationTests
 {
@@ -51,7 +51,10 @@ public sealed partial class SaleCancellationTests
         var s = await SeedAsync();
         await TillTestContext.OptInAsync(factory.MigratorConnectionString, s.ShopId);
         await using var app = new TillTestContext(factory.MigratorConnectionString,
-            new TillTestClock { Now = factory.Services.GetRequiredService<Intelibill.Application.Common.Time.IBusinessClock>().UtcNow });
+            new TillTestClock
+            {
+                Now = factory.Services.GetRequiredService<Sankrav.Retail.Application.Common.Time.IBusinessClock>().UtcNow
+            });
         await ConfigureDrawerTaxAsync(s, app);
         await app.Db.SaveChangesAsync();
         using var tillResponse = await s.Client.PostAsJsonAsync("/api/tills", new { name = "Acceptance", operationKey = "accept-create" });
@@ -236,7 +239,7 @@ public sealed partial class SaleCancellationTests
     private static Domain.Entities.InventoryBatch CreateDrawerBatch(Seed s, Domain.Entities.Item item)
     {
         // Use seven units from another lot: this is a real second sale, not a staged till source.
-        var batch = Intelibill.Domain.Entities.InventoryBatch.Create(
+        var batch = Sankrav.Retail.Domain.Entities.InventoryBatch.Create(
             s.ShopId,
             item.Id,
             "UPI-LOT",

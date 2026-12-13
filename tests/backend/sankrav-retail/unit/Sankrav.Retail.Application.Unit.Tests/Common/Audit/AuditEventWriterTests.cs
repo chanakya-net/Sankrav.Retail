@@ -1,9 +1,9 @@
 using System.Text;
 using System.Text.Json;
-using Intelibill.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Audit;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Common.Audit;
+namespace Sankrav.Retail.Application.Unit.Tests.Common.Audit;
 
 public sealed class AuditEventWriterTests
 {

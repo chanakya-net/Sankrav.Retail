@@ -1,13 +1,13 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Features.Dashboard.DTOs;
-using Intelibill.Application.Features.Dashboard.Queries.GetDashboard;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Features.Dashboard.DTOs;
+using Sankrav.Retail.Application.Features.Dashboard.Queries.GetDashboard;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/dashboard")]

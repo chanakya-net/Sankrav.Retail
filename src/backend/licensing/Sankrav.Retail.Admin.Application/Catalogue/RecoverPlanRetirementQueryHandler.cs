@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 public sealed class RecoverPlanRetirementQueryHandler(ICatalogueDraftStore drafts, ICataloguePublicationStore store,
     ApplicationClock clock)

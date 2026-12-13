@@ -1,14 +1,14 @@
 using System.Text.Json;
-using Intelibill.Api.Middleware.RateLimiting;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Infrastructure.Licensing;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web.Http;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Infrastructure.Licensing;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Http;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 
-namespace Intelibill.Api.Internal;
+namespace Sankrav.Retail.Api.Internal;
 
 /// <summary>
 /// Licensing's signed coverage replacement exception commands. Licensing calls them with a service proof, never a

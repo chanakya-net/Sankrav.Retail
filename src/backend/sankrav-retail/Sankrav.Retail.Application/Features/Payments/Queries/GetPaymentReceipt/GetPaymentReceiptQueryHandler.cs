@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Payments.DTOs;
-using Intelibill.Application.Features.Payments.Services;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Payments.DTOs;
+using Sankrav.Retail.Application.Features.Payments.Services;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Payments.Queries.GetPaymentReceipt;
+namespace Sankrav.Retail.Application.Features.Payments.Queries.GetPaymentReceipt;
 
 public sealed class GetPaymentReceiptQueryHandler(
     IUserRepository userRepository,

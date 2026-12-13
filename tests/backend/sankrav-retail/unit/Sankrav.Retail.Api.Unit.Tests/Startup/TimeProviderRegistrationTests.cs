@@ -1,11 +1,11 @@
-using Intelibill.Application;
-using Intelibill.Infrastructure;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Application;
+using Sankrav.Retail.Infrastructure;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Api.Unit.Tests.Startup;
+namespace Sankrav.Retail.Api.Unit.Tests.Startup;
 
 public sealed class TimeProviderRegistrationTests
 {

@@ -1,4 +1,4 @@
-namespace Intelibill.Api.Options;
+namespace Sankrav.Retail.Api.Options;
 
 public sealed class CorsOptions
 {

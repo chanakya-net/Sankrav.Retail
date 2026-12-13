@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.Tills;
+namespace Sankrav.Retail.Application.Features.Tills;
 
 public interface ITillSessionPolicy
 {

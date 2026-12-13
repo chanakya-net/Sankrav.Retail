@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Sales.Services;
+namespace Sankrav.Retail.Application.Features.Sales.Services;
 
 public interface ISaleReturnNumberGenerator
 {

@@ -1,8 +1,8 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Unit.Tests.Features.Exports.Accounting;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Exports.Accounting;
 
 /// <summary>A ₹118 (₹100 + 18%) one-unit sale and returns of it, posted the way the return handler posts them.</summary>
 internal static class ReturnAccountingFixtures
@@ -68,7 +68,7 @@ internal static class ReturnAccountingFixtures
             sale.Id,
             returnNumber,
             processedAt ?? new DateTimeOffset(2026, 6, 12, 9, 0, 0, TimeSpan.Zero),
-            global::Intelibill.Domain.ValueObjects.BusinessDay.InDefaultZone(
+            global::Sankrav.Retail.Domain.ValueObjects.BusinessDay.InDefaultZone(
                 processedAt ?? new DateTimeOffset(2026, 6, 12, 9, 0, 0, TimeSpan.Zero)),
             Guid.NewGuid(),
             notes: null,

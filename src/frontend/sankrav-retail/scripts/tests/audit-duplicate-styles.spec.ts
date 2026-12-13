@@ -92,7 +92,7 @@ describe('audit-duplicate-styles', () => {
   it('resolves design tokens from the shared stylesheet', async () => {
     const project = await fixtureProject(
       {
-        'web/src/styles.css': "@import '@intelibill/ui/styles/tokens.css';",
+        'web/src/styles.css': "@import '@sankrav.retail/ui/styles/tokens.css';",
         'shared/ui/styles/tokens.css': ':root { --app-sand-300: #ead7c1; }',
         'web/src/app/a.scss': CARD,
         'web/src/app/b.scss': CARD,

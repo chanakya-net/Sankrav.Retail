@@ -1,9 +1,9 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.BankAccounts.Commands.AddBankAccount;
-using Intelibill.Application.Features.Shops.Commands.CreateShop;
-using Intelibill.Application.Features.Shops.Commands.UpdateShop;
+using Sankrav.Retail.Application.Features.BankAccounts.Commands.AddBankAccount;
+using Sankrav.Retail.Application.Features.Shops.Commands.CreateShop;
+using Sankrav.Retail.Application.Features.Shops.Commands.UpdateShop;
 
-namespace Intelibill.Application.Unit.Tests.Features.Shops.Validators;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Shops.Validators;
 
 public class CreateShopCommandValidatorTests
 {

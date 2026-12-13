@@ -1,10 +1,10 @@
-using Intelibill.Application.Features.BankAccounts.Queries.GetBankAccounts;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.BankAccounts.Queries.GetBankAccounts;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.BankAccounts.Queries.GetBankAccounts;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.BankAccounts.Queries.GetBankAccounts;
 
 public class GetBankAccountsQueryHandlerTests
 {

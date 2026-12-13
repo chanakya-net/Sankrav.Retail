@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Common.Audit;
+namespace Sankrav.Retail.Application.Common.Audit;
 
 public interface IAuditContext
 {

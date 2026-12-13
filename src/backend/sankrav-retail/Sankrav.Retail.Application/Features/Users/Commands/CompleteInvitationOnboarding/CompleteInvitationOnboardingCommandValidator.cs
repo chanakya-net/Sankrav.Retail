@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Application.Features.Users.Commands.CompleteInvitationOnboarding;
+namespace Sankrav.Retail.Application.Features.Users.Commands.CompleteInvitationOnboarding;
 
 internal sealed class CompleteInvitationOnboardingCommandValidator
     : AbstractValidator<CompleteInvitationOnboardingCommand>

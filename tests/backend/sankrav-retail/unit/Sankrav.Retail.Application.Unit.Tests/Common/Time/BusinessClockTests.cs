@@ -1,8 +1,8 @@
 using System.Globalization;
-using Intelibill.Domain.Common;
-using Intelibill.Infrastructure.Services.Time;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Infrastructure.Services.Time;
 
-namespace Intelibill.Application.Unit.Tests.Common.Time;
+namespace Sankrav.Retail.Application.Unit.Tests.Common.Time;
 
 public class BusinessClockTests
 {

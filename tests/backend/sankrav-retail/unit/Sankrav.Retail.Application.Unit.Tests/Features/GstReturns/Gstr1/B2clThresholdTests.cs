@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.GstReturns.Gstr1;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1;
 
-namespace Intelibill.Application.Unit.Tests.Features.GstReturns.Gstr1;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.GstReturns.Gstr1;
 
 public sealed class B2clThresholdTests
 {

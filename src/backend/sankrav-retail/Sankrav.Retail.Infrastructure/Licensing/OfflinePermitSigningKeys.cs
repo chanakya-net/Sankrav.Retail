@@ -2,12 +2,12 @@ using System.Security.Cryptography;
 using System.Text;
 using Azure;
 using Azure.Identity;
-using Intelibill.Application.Common.Licensing.Offline;
-using Intelibill.Infrastructure.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Common.Licensing.Offline;
+using Sankrav.Retail.Infrastructure.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 /// <summary>Public half pinned for a vault-held permit key: the exact key version and its SPKI in PEM.</summary>
 internal sealed class OfflinePermitKeyOptions

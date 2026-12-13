@@ -1,15 +1,15 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Api.Hubs;
-using Intelibill.Api.Services.Realtime;
-using Intelibill.Api.Unit.Tests.Hubs;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Realtime;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Api.Hubs;
+using Sankrav.Retail.Api.Services.Realtime;
+using Sankrav.Retail.Api.Unit.Tests.Hubs;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Realtime;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 
-namespace Intelibill.Api.Unit.Tests.Services;
+namespace Sankrav.Retail.Api.Unit.Tests.Services;
 
 /// <summary>
 /// What replaced the group broadcast. A shop event is addressed to connection ids that were
@@ -26,7 +26,7 @@ public class AuthorizedRealtimeDispatcherTests
     private static ISuspensionAccessReader PermittedSuspensions()
     {
         var reader = Substitute.For<ISuspensionAccessReader>();
-        reader.DeliverAsync(Arg.Any<Guid>(), Arg.Any<Intelibill.Application.Common.Security.SessionClaims?>(),
+        reader.DeliverAsync(Arg.Any<Guid>(), Arg.Any<Sankrav.Retail.Application.Common.Security.SessionClaims?>(),
                 Arg.Any<Func<CancellationToken, Task>>(), Arg.Any<CancellationToken>(),
                 Arg.Any<LicenceAction>(), Arg.Any<Func<CancellationToken, Task>?>())
             .Returns(async call =>

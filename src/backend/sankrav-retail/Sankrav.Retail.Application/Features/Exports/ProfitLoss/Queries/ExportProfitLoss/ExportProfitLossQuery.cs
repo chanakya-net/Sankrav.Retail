@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
+namespace Sankrav.Retail.Application.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
 
 public sealed record ExportProfitLossQuery(
     Guid UserId,

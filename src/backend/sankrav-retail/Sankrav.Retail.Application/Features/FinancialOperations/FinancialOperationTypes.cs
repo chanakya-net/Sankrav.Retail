@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.FinancialOperations;
+namespace Sankrav.Retail.Application.Features.FinancialOperations;
 
 /// <summary>Route slugs for <see cref="FinancialOperationType"/>; the web client uses the same ones.</summary>
 public static class FinancialOperationTypes

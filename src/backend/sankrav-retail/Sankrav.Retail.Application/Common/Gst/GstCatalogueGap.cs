@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Common.Gst;
+namespace Sankrav.Retail.Application.Common.Gst;
 
 /// <summary>Catalogue readiness gaps that would block GST invoice issue for a Regular shop.</summary>
 public enum GstCatalogueGap

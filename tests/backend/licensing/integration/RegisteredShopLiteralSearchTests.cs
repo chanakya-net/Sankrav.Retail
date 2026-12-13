@@ -2,10 +2,10 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Infrastructure.Licensing;
+using Sankrav.Retail.Infrastructure.Licensing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class RegisteredShopLiteralSearchTests(LicensingPostgreSqlFixture database)
     : IClassFixture<LicensingPostgreSqlFixture>

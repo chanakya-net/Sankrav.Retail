@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Features.Users.Commands.AcceptShopInvitation;
+namespace Sankrav.Retail.Application.Features.Users.Commands.AcceptShopInvitation;
 
 /// <summary>
 /// Redeems an invitation from the invited person's own authenticated account.

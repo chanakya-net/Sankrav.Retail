@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.AdminIdentities;
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Payments;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
-using static Intelibill.Licensing.Api.AdminIdentities.ProviderConsoleRequests;
+using static Sankrav.Retail.Admin.Api.AdminIdentities.ProviderConsoleRequests;
 
-namespace Intelibill.Licensing.Api.Payments;
+namespace Sankrav.Retail.Admin.Api.Payments;
 
 /// <summary>
 /// The provider selection for new payment attempts, its recovery, and the routing of one order's attempt, through a

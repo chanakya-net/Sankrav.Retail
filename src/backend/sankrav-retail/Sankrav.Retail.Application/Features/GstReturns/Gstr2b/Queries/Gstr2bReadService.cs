@@ -1,14 +1,14 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.GstReturns.Gstr2b.DTOs;
-using Intelibill.Application.Features.GstReturns.Gstr2b.Matching;
-using Intelibill.Application.Features.GstReturns.Gstr2b.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.DTOs;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Matching;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Queries;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Queries;
 
 public sealed class Gstr2bReadService(Gstr2bAccess access, IGstReturnPeriodRepository returns, IGstr2bRepository repository)
 {

@@ -1,6 +1,6 @@
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// Reconciles the quarantine ledger of a whole test database. The application owns these rules (they were once deferred

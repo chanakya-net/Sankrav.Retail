@@ -2,8 +2,8 @@
 import { ChangeDetectionStrategy, Component, type ValueProvider, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, ROUTES, provideRouter } from '@angular/router';
-import { IB_THEME_APP_ID, IB_THEME_STORAGE_KEY, ibPaletteStorageKey } from '@intelibill/ui/theme';
-import { IbShortcutRegistryService } from '@intelibill/ui';
+import { IB_THEME_APP_ID, IB_THEME_STORAGE_KEY, ibPaletteStorageKey } from '@sankrav.retail/ui/theme';
+import { IbShortcutRegistryService } from '@sankrav.retail/ui';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import bn from '../assets/i18n/bn-IN.json';
@@ -259,7 +259,7 @@ afterEach(() => {
 });
 
 // eslint-disable-next-line max-lines-per-function -- Keep Vitest registration order and the shared suite scope intact.
-describe('provider console navigation', () => {
+describe('Sankrav Retail Admin navigation', () => {
   it('opens a Spartan BrnSheet drawer, restores focus on Escape, and focuses destination on navigation', async () => {
     const { fixture, el } = await render();
     expect(sidebar()).toBeNull();

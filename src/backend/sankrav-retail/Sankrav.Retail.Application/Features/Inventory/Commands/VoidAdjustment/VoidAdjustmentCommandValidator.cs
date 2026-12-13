@@ -1,7 +1,7 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Inventory.Commands.VoidAdjustment;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.VoidAdjustment;
 
 internal sealed class VoidAdjustmentCommandValidator : AbstractValidator<VoidAdjustmentCommand>
 {

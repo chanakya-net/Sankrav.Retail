@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Common.Errors;
+namespace Sankrav.Retail.Admin.Application.Common.Errors;
 
 public static partial class Errors
 {

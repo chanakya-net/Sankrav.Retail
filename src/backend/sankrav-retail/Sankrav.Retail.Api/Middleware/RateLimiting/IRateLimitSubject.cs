@@ -1,4 +1,4 @@
-namespace Intelibill.Api.Middleware.RateLimiting;
+namespace Sankrav.Retail.Api.Middleware.RateLimiting;
 
 /// <summary>
 /// Who, besides the caller, a limited endpoint's requests are counted against.

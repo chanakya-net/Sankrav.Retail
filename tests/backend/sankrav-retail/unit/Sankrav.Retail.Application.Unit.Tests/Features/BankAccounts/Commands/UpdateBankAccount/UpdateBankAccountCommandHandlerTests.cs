@@ -1,14 +1,14 @@
-using Intelibill.Application.Unit.Tests.Features.Shops;
+using Sankrav.Retail.Application.Unit.Tests.Features.Shops;
 using ErrorOr;
-using Intelibill.Application.Features.BankAccounts.Commands.UpdateBankAccount;
-using Intelibill.Application.Features.BankAccounts.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Features.BankAccounts.Commands.UpdateBankAccount;
+using Sankrav.Retail.Application.Features.BankAccounts.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.BankAccounts.Commands.UpdateBankAccount;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.BankAccounts.Commands.UpdateBankAccount;
 
 public class UpdateBankAccountCommandHandlerTests
 {

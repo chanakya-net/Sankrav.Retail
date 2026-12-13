@@ -1,4 +1,4 @@
-namespace Intelibill.Infrastructure.Data.Views;
+namespace Sankrav.Retail.Infrastructure.Data.Views;
 
 internal sealed class MerchantEntitlementBindingsView
 {

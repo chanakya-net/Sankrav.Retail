@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Changes;
+namespace Sankrav.Retail.Admin.Application.Changes;
 
 /// <summary>The renewal checkout order of scheduled reduction <paramref name="ScheduleId"/>.</summary>
 public sealed record CreateCapacityReductionOrderCommand(VerifiedBillingDelegation Proof, Guid Account, Guid Term, Guid ScheduleId,

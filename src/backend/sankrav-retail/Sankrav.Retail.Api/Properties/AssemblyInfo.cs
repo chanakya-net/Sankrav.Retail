@@ -1,4 +1,4 @@
 using System.Runtime.CompilerServices;
 
-[assembly: InternalsVisibleTo("Intelibill.Api.Unit.Tests")]
-[assembly: InternalsVisibleTo("Intelibill.Integration.Tests")]
+[assembly: InternalsVisibleTo("Sankrav.Retail.Api.Unit.Tests")]
+[assembly: InternalsVisibleTo("Sankrav.Retail.Integration.Tests")]

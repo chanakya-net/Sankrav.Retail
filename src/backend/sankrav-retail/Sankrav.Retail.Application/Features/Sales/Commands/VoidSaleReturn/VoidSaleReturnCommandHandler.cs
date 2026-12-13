@@ -1,18 +1,18 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Application.Features.Tills.Services;
-using Intelibill.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Application.Features.Tills.Services;
+using Sankrav.Retail.Application.Common.Operations;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Sales.Services.Returns;
-using Intelibill.Application.Common.Time;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Sales.Services.Returns;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Sales.Commands.VoidSaleReturn;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.VoidSaleReturn;
 
 public sealed class VoidSaleReturnCommandHandler(
     IUserRepository userRepository,
@@ -27,7 +27,7 @@ public sealed class VoidSaleReturnCommandHandler(
     IBusinessClock businessClock,
     TillSourceSettlementService settlement,
     IFinancialOperationExecutor executor,
-    Intelibill.Application.Features.Expiry.BatchDispositionService dispositions)
+    Sankrav.Retail.Application.Features.Expiry.BatchDispositionService dispositions)
 {
 #pragma warning disable CA1062 // An early guard on command would change handler failure order.
     [LicenceAction(LicenceAction.SourceCorrection)]

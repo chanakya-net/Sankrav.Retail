@@ -1,15 +1,15 @@
 using System.Security.Cryptography;
 using System.Text;
-using Intelibill.Licensing.Api.Bootstrap;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Api.Bootstrap;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Domain.Entities;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.WebUtilities;
 
-namespace Intelibill.Licensing.Api.AdminIdentities;
+namespace Sankrav.Retail.Admin.Api.AdminIdentities;
 
 /// <summary>
-/// The provider console's origin, CSRF and cookie rules. Public only so a controller can take it in its constructor;
+/// Sankrav Retail Admin's origin, CSRF and cookie rules. Public only so a controller can take it in its constructor;
 /// every member stays internal.
 /// </summary>
 public sealed class AdminSignInHttp(IAdminInvitationStore provider, IHostEnvironment environment,

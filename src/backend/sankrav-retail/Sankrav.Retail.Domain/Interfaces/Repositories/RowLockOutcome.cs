@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.Interfaces.Repositories;
+namespace Sankrav.Retail.Domain.Interfaces.Repositories;
 
 /// <summary>What a request for a row lock inside the current transaction came to.</summary>
 public enum RowLockOutcome

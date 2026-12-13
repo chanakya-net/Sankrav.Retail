@@ -1,7 +1,7 @@
 using FluentValidation;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Expenses.Queries.GetExpenses;
+namespace Sankrav.Retail.Application.Features.Expenses.Queries.GetExpenses;
 
 public sealed class GetExpensesQueryValidator : AbstractValidator<GetExpensesQuery>
 {

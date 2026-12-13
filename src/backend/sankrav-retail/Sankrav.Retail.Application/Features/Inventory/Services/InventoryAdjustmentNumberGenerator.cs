@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Intelibill.Application.Features.Inventory.Services;
+namespace Sankrav.Retail.Application.Features.Inventory.Services;
 
 public sealed class InventoryAdjustmentNumberGenerator : IInventoryAdjustmentNumberGenerator
 {

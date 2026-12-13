@@ -1,10 +1,10 @@
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 /// <summary>Publishes a previewed plan draft, and the public offer of a public plan, once its one-time code is consumed.</summary>
 public sealed class PublishPlanVersionCommandHandler(ICatalogueDraftStore drafts, ICataloguePublicationStore store,

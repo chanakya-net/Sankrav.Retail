@@ -1,24 +1,24 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using ErrorOr;
-using Intelibill.Api.Controllers;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.PurchaseOrders.Commands.CancelPurchaseOrder;
-using Intelibill.Application.Features.PurchaseOrders.Commands.CreatePurchaseOrderDraft;
-using Intelibill.Application.Features.PurchaseOrders.Commands.DeletePurchaseOrderDraft;
-using Intelibill.Application.Features.PurchaseOrders.Commands.PlacePurchaseOrder;
-using Intelibill.Application.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
-using Intelibill.Application.Features.PurchaseOrders.Commands.UpdatePurchaseOrderDraft;
-using Intelibill.Application.Features.PurchaseOrders.DTOs;
-using Intelibill.Application.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
-using Intelibill.Application.Features.PurchaseOrders.Queries.GetPurchaseOrders;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.CancelPurchaseOrder;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.CreatePurchaseOrderDraft;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.DeletePurchaseOrderDraft;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.PlacePurchaseOrder;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.ReceivePurchaseOrder;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.UpdatePurchaseOrderDraft;
+using Sankrav.Retail.Application.Features.PurchaseOrders.DTOs;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Queries.GetPurchaseOrderDetail;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Queries.GetPurchaseOrders;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using Wolverine;
 
-namespace Intelibill.Api.Unit.Tests.Controllers;
+namespace Sankrav.Retail.Api.Unit.Tests.Controllers;
 
 public class PurchaseOrdersControllerTests
 {

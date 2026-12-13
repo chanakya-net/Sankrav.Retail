@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { IbButtonDirective, IbKbdComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbKbdComponent } from '@sankrav.retail/ui';
 import { LucideFunnelX, LucideSearch } from '@lucide/angular';
 
 import type { BatchFilters } from '../../services/inventory.models';

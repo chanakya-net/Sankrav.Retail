@@ -1,6 +1,6 @@
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 /// <summary>Upstream status answers are relayed only when they are internally coherent and bound to the request.</summary>
 internal static class SubscriptionStatusContract

@@ -1,9 +1,9 @@
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Shared.Security;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using BC = BCrypt.Net.BCrypt;
 
-namespace Intelibill.Tests.Integration;
+namespace Sankrav.Retail.Tests.Integration;
 
 /// <summary>
 /// BCrypt at the minimum work factor for test hosts. Same <c>$2a$</c> format and 60-character hashes as

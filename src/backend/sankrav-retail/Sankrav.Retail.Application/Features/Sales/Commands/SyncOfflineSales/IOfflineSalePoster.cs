@@ -1,9 +1,9 @@
 using ErrorOr;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
+namespace Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
 
 /// <summary>
 /// Turns one frozen offline invoice into a sale with its stock movements, ledger entry and variance
@@ -70,7 +70,7 @@ public sealed class ReviewedTillContext
 
 /// <summary>Manager evidence is stored separately; it never edits the device's immutable envelope.</summary>
 public sealed record TillReconciliationEvidence(string EvidenceStatus,
-    IReadOnlyList<Intelibill.Domain.ValueObjects.TenderLine> TenderLines, string Reason);
+    IReadOnlyList<Sankrav.Retail.Domain.ValueObjects.TenderLine> TenderLines, string Reason);
 
 public abstract record OfflineSalePostingOutcome
 {

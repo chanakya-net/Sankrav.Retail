@@ -1,8 +1,8 @@
 using System.Threading.Channels;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
 
-namespace Intelibill.Api.Internal;
+namespace Sankrav.Retail.Api.Internal;
 
 /// <summary>Advisory refresh notices run separately from signed projection acknowledgements.</summary>
 [LicenceAction(LicenceAction.InternalService)]

@@ -1,11 +1,11 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Customers.DTOs;
-using Intelibill.Application.Features.Customers.Services;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Customers.DTOs;
+using Sankrav.Retail.Application.Features.Customers.Services;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.Customers.Queries.GetCustomerCredit;
+namespace Sankrav.Retail.Application.Features.Customers.Queries.GetCustomerCredit;
 
 /// <summary>
 /// The checkout's advisory credit preview. The posting decides again under the customer's lock,

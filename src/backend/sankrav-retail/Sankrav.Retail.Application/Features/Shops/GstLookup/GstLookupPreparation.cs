@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Features.Shops.GstLookup;
+namespace Sankrav.Retail.Application.Features.Shops.GstLookup;
 
 public sealed class GstLookupPreparation(IExternalShopGstLookup provider, IShopGstLookupDrafts drafts, TimeProvider timeProvider)
 {

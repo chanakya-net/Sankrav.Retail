@@ -1,8 +1,8 @@
-using Intelibill.Licensing.Api.Observability;
+using Sankrav.Retail.Admin.Api.Observability;
 using Microsoft.Extensions.DependencyInjection;
 using OpenTelemetry.Trace;
 
-namespace Intelibill.Licensing.Api.Unit.Tests;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests;
 
 public sealed class LicensingLoggingOptionsTests
 {

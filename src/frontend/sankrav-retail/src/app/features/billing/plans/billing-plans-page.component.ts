@@ -9,7 +9,7 @@ import {
   IbPageHeaderComponent,
   IbShortcutRegistryService,
   IbTagComponent,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideArrowLeft, LucideArrowRight, LucideRefreshCw } from '@lucide/angular';
 import { catchError, distinctUntilChanged, finalize, firstValueFrom, from, map, of, startWith, Subject, switchMap } from 'rxjs';

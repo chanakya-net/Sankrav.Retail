@@ -1,9 +1,9 @@
-using Intelibill.Application.Features.Expenses.DTOs;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Expenses.DTOs;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Expenses.Commands.RecordExpense;
+namespace Sankrav.Retail.Application.Features.Expenses.Commands.RecordExpense;
 
 public sealed record RecordExpenseCommand(
     Guid UserId,

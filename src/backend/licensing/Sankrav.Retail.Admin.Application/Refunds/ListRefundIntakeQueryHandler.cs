@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Application.Payments;
 
-namespace Intelibill.Licensing.Application.Refunds;
+namespace Sankrav.Retail.Admin.Application.Refunds;
 
 /// <summary>Reads an account's refund request intake under live payment authority.</summary>
 public sealed class ListRefundIntakeQueryHandler(IManualPaymentStore admins, IRefundRequestStore store)

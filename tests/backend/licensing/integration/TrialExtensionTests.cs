@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class TrialExtensionTests(LicensingPostgreSqlFixture database) : IClassFixture<LicensingPostgreSqlFixture>
 {
@@ -52,7 +52,7 @@ public sealed partial class TrialExtensionTests(LicensingPostgreSqlFixture datab
 
     internal static async Task<(Merchant Owner, Guid Account)> StartTrialAsync(ShopTrialFixture fixture)
     {
-        var owner = await SignInAsync(fixture.Hosts, Intelibill.Domain.Enums.ShopRole.Owner);
+        var owner = await SignInAsync(fixture.Hosts, Sankrav.Retail.Domain.Enums.ShopRole.Owner);
         var account = await CreateAccountAsync(owner.Client);
         await fixture.LinkAsync(account, owner.UserId, owner);
         Assert.Equal("Applied", (await ShopTrialTests.StartAndWaitAsync(owner, fixture.Accept())).Status);

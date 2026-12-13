@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.BillingAccounts;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>
 /// Previews fulfilment under live payment authority and the account lock, without requiring recent MFA or writing.

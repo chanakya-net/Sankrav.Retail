@@ -1,12 +1,12 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Audit;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Audit;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 using ErrorOr;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.AdminIdentities.Mfa;
+namespace Sankrav.Retail.Admin.Infrastructure.AdminIdentities.Mfa;
 
 internal sealed class AdminMfaStore(LicensingDbContext context, AuditEvidenceFactory audit)
 {

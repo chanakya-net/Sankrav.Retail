@@ -1,10 +1,10 @@
 using System.Data.Common;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Domain.Interfaces;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Domain.Interfaces;
 
-namespace Intelibill.Application.Features.Payments.Services;
+namespace Sankrav.Retail.Application.Features.Payments.Services;
 
 /// <summary>
 /// Runs a payment action in one transaction: through <see cref="IFinancialOperationExecutor"/>

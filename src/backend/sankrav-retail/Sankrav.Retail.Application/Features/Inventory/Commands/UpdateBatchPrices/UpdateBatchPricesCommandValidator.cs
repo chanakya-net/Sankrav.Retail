@@ -1,7 +1,7 @@
 using FluentValidation;
-using Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Entities;
 
-namespace Intelibill.Application.Features.Inventory.Commands.UpdateBatchPrices;
+namespace Sankrav.Retail.Application.Features.Inventory.Commands.UpdateBatchPrices;
 
 internal sealed class UpdateBatchPricesCommandValidator : AbstractValidator<UpdateBatchPricesCommand>
 {

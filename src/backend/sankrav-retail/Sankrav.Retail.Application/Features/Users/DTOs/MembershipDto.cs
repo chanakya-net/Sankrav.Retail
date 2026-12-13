@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Intelibill.Application.Features.Users.DTOs;
+namespace Sankrav.Retail.Application.Features.Users.DTOs;
 
 /// <summary>
 /// One shop-scoped membership. Deliberately carries no global account fields (sign-in email,

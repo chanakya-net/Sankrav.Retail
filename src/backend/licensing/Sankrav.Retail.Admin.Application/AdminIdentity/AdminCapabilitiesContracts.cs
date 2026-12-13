@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 public sealed record AdminCapabilityUpdate(string?[]? Capabilities, uint ExpectedVersion, string? Reason,
     bool Confirmed, bool Disable = false);

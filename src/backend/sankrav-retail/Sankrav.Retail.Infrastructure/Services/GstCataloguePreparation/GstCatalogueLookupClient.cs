@@ -1,8 +1,8 @@
 using System.Globalization;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Infrastructure.Services.GstCataloguePreparation;
+namespace Sankrav.Retail.Infrastructure.Services.GstCataloguePreparation;
 
 /// <summary>
 /// Bounded external lookup collaborator for GST catalogue scan enrichment.

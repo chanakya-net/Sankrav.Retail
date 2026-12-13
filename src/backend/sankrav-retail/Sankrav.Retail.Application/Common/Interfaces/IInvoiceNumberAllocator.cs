@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Common.Interfaces;
+namespace Sankrav.Retail.Application.Common.Interfaces;
 
 /// <param name="ShopId">The shop that owns the series.</param>
 /// <param name="SellerRegistrationKey">The registration the series is unique for (GSTIN, or the shop when unregistered).</param>

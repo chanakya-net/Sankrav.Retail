@@ -17,7 +17,7 @@ import { TillPostingFieldsComponent } from '../../../tills/components/till-posti
 import { CommonModule } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { IbButtonDirective, IbDialogComponent } from '@intelibill/ui';
+import { IbButtonDirective, IbDialogComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideCheck, LucidePrinter, LucideRefreshCw } from '@lucide/angular';
 import { merge, scan } from 'rxjs';

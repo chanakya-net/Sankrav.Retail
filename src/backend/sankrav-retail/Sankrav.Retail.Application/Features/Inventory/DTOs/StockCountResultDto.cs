@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Inventory.DTOs;
+namespace Sankrav.Retail.Application.Features.Inventory.DTOs;
 
 /// <summary>
 /// The outcome of one stock count. <c>AdjustmentId</c>, <c>AdjustmentNumber</c> and

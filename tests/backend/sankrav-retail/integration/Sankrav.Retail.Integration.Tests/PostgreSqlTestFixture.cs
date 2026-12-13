@@ -1,11 +1,11 @@
 using System.Diagnostics.CodeAnalysis;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Tests.Integration;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Tests.Integration;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Testcontainers.PostgreSql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
 /// Shared entry point for the test run's PostgreSQL container (<see cref="SharedPostgres"/>).

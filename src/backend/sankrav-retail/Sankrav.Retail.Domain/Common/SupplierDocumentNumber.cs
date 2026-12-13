@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Intelibill.Domain.Common;
+namespace Sankrav.Retail.Domain.Common;
 
 /// <summary>Comparison key shared by recorded supplier documents and GSTR-2B reconciliation.</summary>
 public static partial class SupplierDocumentNumber

@@ -1,20 +1,20 @@
 using System.Security.Cryptography;
 using System.Text;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.GstReturns.Gstr2b.DTOs;
-using Intelibill.Application.Features.GstReturns.Gstr2b.Parsing;
-using Intelibill.Application.Features.GstReturns.Gstr2b.Services;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.DTOs;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Parsing;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.GstReturns.Gstr2b.Commands;
+namespace Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Commands;
 
 public sealed class ImportGstr2bCommandHandler(
     Gstr2bAccess access,

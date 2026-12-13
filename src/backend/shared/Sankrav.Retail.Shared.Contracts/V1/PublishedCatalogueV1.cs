@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Intelibill.Shared.Contracts.V1;
+namespace Sankrav.Retail.Shared.Contracts.V1;
 
 public sealed record PublishedTrialPolicyV1(Guid VersionId, int VersionNumber, int DurationDays, int ActiveMemberCap,
     int MaxConcurrentTrialShops, string TrialTermsVersion, [property: JsonRequired] bool DevelopmentFixture);

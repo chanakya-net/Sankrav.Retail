@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../../../../', import.meta.url));
 const members = [
-  'src/frontend/intelibill',
+  'src/frontend/sankrav-retail',
   'src/frontend/licensing',
   'src/frontend/shared/ui',
   'src/frontend/shared/api',
@@ -17,7 +17,7 @@ const manifest = (directory: string) => join(root, directory, 'package.json');
 test('both web apps and their shared packages resolve one installed Angular core', () => {
   expect(existsSync(manifest(''))).toBe(true);
   expect(existsSync(join(root, 'bun.lock'))).toBe(true);
-  expect(existsSync(join(root, 'src/frontend/intelibill/bun.lock'))).toBe(false);
+  expect(existsSync(join(root, 'src/frontend/sankrav-retail/bun.lock'))).toBe(false);
 
   const packages = members.map((member) =>
     realpathSync(createRequire(manifest(member)).resolve('@angular/core/package.json')),
@@ -27,8 +27,8 @@ test('both web apps and their shared packages resolve one installed Angular core
 });
 
 test('admin and shared code have no dependencies on merchant applications or POS libraries', async () => {
-  const merchantApp = join(root, 'src/frontend/intelibill') + sep;
-  const merchantOnly = /^(?:inventory(?:\/|$)|@angular\/service-worker(?:\/|$)|@ngrx\/|@zxing\/)/;
+  const merchantApp = join(root, 'src/frontend/sankrav-retail') + sep;
+  const merchantOnly = /^(?:sankrav\.retail(?:\/|$)|@angular\/service-worker(?:\/|$)|@ngrx\/|@zxing\/)/;
   const signalR = /^@microsoft\/signalr(?:\/|$)/;
   const compilerOptions: ts.CompilerOptions = { moduleResolution: ts.ModuleResolutionKind.Bundler };
 

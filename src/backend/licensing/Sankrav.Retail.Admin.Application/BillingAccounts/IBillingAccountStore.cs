@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Admin.Domain.Entities;
 
-namespace Intelibill.Licensing.Application.BillingAccounts;
+namespace Sankrav.Retail.Admin.Application.BillingAccounts;
 
 public sealed record StoredBillingAccount(
     Guid Id, string Name, Guid CreatedByMerchantUserId, byte[] CreationRequestHash, DateTimeOffset CreatedAt,

@@ -1,16 +1,16 @@
 using System.Net.Http.Headers;
 using ErrorOr;
-using Intelibill.Licensing.Api.Billing;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Application.Trials;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Api.Billing;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Trials;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Trials;
+namespace Sankrav.Retail.Admin.Api.Trials;
 
 /// <summary>
 /// The merchant's signed delivery of a shop trial consent. It is service-signed, not delegated, so it carries no

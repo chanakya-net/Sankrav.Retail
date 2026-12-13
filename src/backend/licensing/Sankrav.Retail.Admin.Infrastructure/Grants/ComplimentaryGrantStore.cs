@@ -1,20 +1,20 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Entitlements;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Entitlements;
 using System.Data;
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Grants;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.AdminIdentities;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Grants;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure.Grants;
+namespace Sankrav.Retail.Admin.Infrastructure.Grants;
 
 /// <summary>
 /// SQL-owned complimentary grant persistence under forced row-level security. Context settings are
@@ -121,7 +121,7 @@ internal sealed partial class ComplimentaryGrantStore(
 
     public async Task<IReadOnlyList<GrantShopSource>> ReadShopsAsync(Guid account, Guid[] shops, CancellationToken ct) =>
         await (
-        from persistedRow93 in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+        from persistedRow93 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
         .AsNoTracking()
         where ((persistedRow93.AccountId != null
             && persistedRow93.AccountId == account)
@@ -166,9 +166,9 @@ internal sealed partial class ComplimentaryGrantStore(
     public async Task<StoredComplimentaryGrant?> ReadAsync(Guid account, Guid operationKey, CancellationToken ct)
     {
         var rows = await (
-            from r in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.ComplimentaryGrantReceiptRecord>()
+            from r in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.ComplimentaryGrantReceiptRecord>()
             .AsNoTracking()
-            from g in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.ComplimentaryGrantRecord>()
+            from g in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.ComplimentaryGrantRecord>()
             .AsNoTracking()
             .Where(g => ((g.GrantId == r.GrantId)
                 && (g.AccountId == r.AccountId)))
@@ -197,9 +197,9 @@ internal sealed partial class ComplimentaryGrantStore(
         }
 
         var shops = await (
-            from l in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.ComplimentaryGrantShopRecord>()
+            from l in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.ComplimentaryGrantShopRecord>()
             .AsNoTracking()
-            from a in db.Set<Intelibill.Licensing.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
+            from a in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Views.CurrentShopAffiliationsView>()
             .AsNoTracking()
             .Where(a => (a.RequestId != null
                 && a.RequestId == l.AffiliationRequestId))

@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using Intelibill.Api.Options;
+using Sankrav.Retail.Api.Options;
 
-namespace Intelibill.Api.Unit.Tests.Options;
+namespace Sankrav.Retail.Api.Unit.Tests.Options;
 
 public class AppOptionsTests
 {

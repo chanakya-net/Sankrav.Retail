@@ -1,4 +1,4 @@
-namespace Intelibill.Api.Filters.Audit;
+namespace Sankrav.Retail.Api.Filters.Audit;
 
 public enum AuditReadScope
 {

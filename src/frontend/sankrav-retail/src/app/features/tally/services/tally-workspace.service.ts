@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, computed, inject, linkedSignal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import type { CreateExportJobRequest } from '@intelibill/api';
+import type { CreateExportJobRequest } from '@sankrav.retail/api';
 import { firstValueFrom, type Observable } from 'rxjs';
 
 import { ShopContextService } from '../../../core/context/shop-context.service';

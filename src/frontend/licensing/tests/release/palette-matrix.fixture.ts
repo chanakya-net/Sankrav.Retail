@@ -4,7 +4,7 @@ import {
   hexToCssRgb,
   PALETTE_MODE_MATRIX,
   type ApprovedPaletteSpec,
-} from '../../../intelibill/tests/ui-audit/fixtures/palette-audit.helper';
+} from '../../../sankrav-retail/tests/ui-audit/fixtures/palette-audit.helper';
 
 export { PALETTE_MODE_MATRIX };
 

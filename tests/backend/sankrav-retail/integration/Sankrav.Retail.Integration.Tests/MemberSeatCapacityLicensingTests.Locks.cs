@@ -1,7 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class MemberSeatCapacityLicensingTests
 {

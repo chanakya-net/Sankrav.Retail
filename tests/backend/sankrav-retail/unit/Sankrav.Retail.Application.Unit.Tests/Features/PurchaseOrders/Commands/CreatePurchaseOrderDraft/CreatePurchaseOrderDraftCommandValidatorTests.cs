@@ -1,8 +1,8 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.PurchaseOrders.Commands.CreatePurchaseOrderDraft;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.PurchaseOrders.Commands.CreatePurchaseOrderDraft;
 
-namespace Intelibill.Application.Unit.Tests.Features.PurchaseOrders.Commands.CreatePurchaseOrderDraft;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.PurchaseOrders.Commands.CreatePurchaseOrderDraft;
 
 public class CreatePurchaseOrderDraftCommandValidatorTests
 {

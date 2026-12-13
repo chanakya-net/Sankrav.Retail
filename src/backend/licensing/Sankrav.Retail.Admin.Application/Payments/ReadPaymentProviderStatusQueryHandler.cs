@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>Reads the provider configuration for a live Owner, Billing or Support administrator.</summary>
 public sealed class ReadPaymentProviderStatusQueryHandler(IPaymentProviderRoutingStore store, IPaymentProviderRegistry registry,

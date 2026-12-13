@@ -1,4 +1,4 @@
-import { validRefundOutcome, type RefundOutcome } from '@intelibill/api';
+import { validRefundOutcome, type RefundOutcome } from '@sankrav.retail/api';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';

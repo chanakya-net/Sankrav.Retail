@@ -1,13 +1,13 @@
-using Intelibill.Application.Unit.Tests.Common.Time;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Inventory.DTOs;
-using Intelibill.Application.Features.Inventory.Queries.GetAvailableBatches;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Inventory.DTOs;
+using Sankrav.Retail.Application.Features.Inventory.Queries.GetAvailableBatches;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Features.Inventory.Queries.GetAvailableBatches;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Inventory.Queries.GetAvailableBatches;
 
 public class GetAvailableBatchesQueryHandlerTests
 {

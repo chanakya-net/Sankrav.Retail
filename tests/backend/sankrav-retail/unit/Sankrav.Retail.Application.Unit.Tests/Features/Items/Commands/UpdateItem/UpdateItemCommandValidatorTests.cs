@@ -1,8 +1,8 @@
 using FluentValidation.TestHelper;
-using Intelibill.Application.Features.Items.Commands.UpdateItem;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Features.Items.Commands.UpdateItem;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Unit.Tests.Features.Items.Commands.UpdateItem;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Items.Commands.UpdateItem;
 
 public class UpdateItemCommandValidatorTests
 {

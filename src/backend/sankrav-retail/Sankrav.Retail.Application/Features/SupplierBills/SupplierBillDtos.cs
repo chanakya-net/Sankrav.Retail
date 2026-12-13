@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.SupplierBills;
+namespace Sankrav.Retail.Application.Features.SupplierBills;
 
 public sealed record SupplierBillPageDto(IReadOnlyList<SupplierBillSummaryDto> Items, string? NextCursor);
 

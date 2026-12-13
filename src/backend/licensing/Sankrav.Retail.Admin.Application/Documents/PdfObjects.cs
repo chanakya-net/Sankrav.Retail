@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Documents;
+namespace Sankrav.Retail.Admin.Application.Documents;
 
 // Where a resolved object's value lives: the uploaded file (Buffer null) or a decoded object stream.
 internal readonly record struct PdfValue(byte[]? Buffer, PdfRange Range)

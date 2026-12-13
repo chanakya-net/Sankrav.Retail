@@ -1,6 +1,6 @@
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Registrations;
+namespace Sankrav.Retail.Admin.Application.Registrations;
 
 /// <summary>
 /// A shop registration delivered by the merchant, with the body <paramref name="Digest"/> its verified registration

@@ -1,7 +1,7 @@
 using ClosedXML.Excel;
-using Intelibill.Application.Features.GstReturns.Gstr1.Model;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
 
-namespace Intelibill.Infrastructure.Services.GstReturns;
+namespace Sankrav.Retail.Infrastructure.Services.GstReturns;
 
 internal static class Gstr1ExcelB2Renderer
 {

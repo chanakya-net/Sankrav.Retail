@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Messaging;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Messaging;
 
 public sealed class CanaryBodiesTests
 {

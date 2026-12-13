@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>The shop affiliation requests and terms of <paramref name="Account"/>.</summary>
 public sealed record ListShopAffiliationsQuery(VerifiedBillingDelegation Proof, Guid Account)

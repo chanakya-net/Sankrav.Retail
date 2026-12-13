@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Intelibill.Licensing.Api.Mvc;
+namespace Sankrav.Retail.Admin.Api.Mvc;
 
 /// <summary>
 /// Parses a route, query or header value with the same <c>TryParse</c> method, styles and invariant culture that a

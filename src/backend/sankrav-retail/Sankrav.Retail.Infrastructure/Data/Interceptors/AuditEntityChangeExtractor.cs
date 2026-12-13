@@ -1,9 +1,9 @@
 using System.Globalization;
-using Intelibill.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Audit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 
-namespace Intelibill.Infrastructure.Data.Interceptors;
+namespace Sankrav.Retail.Infrastructure.Data.Interceptors;
 
 /// <summary>
 /// Extracts original-versus-current property diffs for tracked entities classified under

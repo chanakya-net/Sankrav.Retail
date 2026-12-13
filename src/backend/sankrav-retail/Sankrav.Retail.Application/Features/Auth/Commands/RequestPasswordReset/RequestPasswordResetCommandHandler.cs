@@ -1,14 +1,14 @@
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Licensing;
 using System.Security.Cryptography;
 using System.Text;
 using ErrorOr;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Auth.Commands.RequestPasswordReset;
+namespace Sankrav.Retail.Application.Features.Auth.Commands.RequestPasswordReset;
 
 /// <summary>
 /// Issues a reset proof and queues its link in one transaction. Delivery happens in the identity

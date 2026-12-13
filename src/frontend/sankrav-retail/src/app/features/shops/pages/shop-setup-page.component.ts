@@ -10,7 +10,7 @@ import {
   IbShortcutRegistryService,
   IbTagComponent,
   type IbTagTone,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideArrowRight, LucideCheck, LucideRefreshCw } from '@lucide/angular';
 import { finalize, type Subscription } from 'rxjs';

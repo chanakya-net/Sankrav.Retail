@@ -1,15 +1,15 @@
 using System.Text;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Audit.Commands.RebuildAuditTable;
-using Intelibill.Application.Features.Audit.Queries.ListRecentAuditEvents;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Audit.Commands.RebuildAuditTable;
+using Sankrav.Retail.Application.Features.Audit.Queries.ListRecentAuditEvents;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 
-namespace Intelibill.Application.Unit.Tests.Common.Audit;
+namespace Sankrav.Retail.Application.Unit.Tests.Common.Audit;
 
 public sealed class AuditReadPathTests
 {

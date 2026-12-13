@@ -1,24 +1,24 @@
-using Intelibill.Tests.Fixtures;
-using Intelibill.Application.Unit.Tests.Infrastructure;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Inventory.Services;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Inventory.Commands.AddInventory;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Tests.Fixtures;
+using Sankrav.Retail.Application.Unit.Tests.Infrastructure;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Inventory.Services;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Inventory.Commands.AddInventory;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Update;
-using Intelibill.Application.Unit.Tests.Common.Time;
+using Sankrav.Retail.Application.Unit.Tests.Common.Time;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
-using DomainInventory = Intelibill.Domain.Entities.Inventory;
+using DomainInventory = Sankrav.Retail.Domain.Entities.Inventory;
 
-namespace Intelibill.Application.Unit.Tests.Features.Inventory.Commands.AddInventory;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Inventory.Commands.AddInventory;
 
 public partial class AddInventoryCommandHandlerTests
 {

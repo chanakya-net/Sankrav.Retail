@@ -1,30 +1,30 @@
-using Intelibill.Api.Internal;
+using Sankrav.Retail.Api.Internal;
 using System.Text;
-using Intelibill.Api.Controllers;
-using Intelibill.Api.Extensions;
-using Intelibill.Api.Filters.Audit;
-using Intelibill.Api.Hubs;
-using Intelibill.Api.Middleware;
-using Intelibill.Api.Middleware.RateLimiting;
-using Intelibill.Api.Options;
-using Intelibill.Api.Services;
-using Intelibill.Api.Services.Audit;
-using Intelibill.Api.Services.Realtime;
-using Intelibill.Api.Startup;
-using Intelibill.Application;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Behaviours;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Security;
-using Intelibill.Infrastructure;
-using Intelibill.Infrastructure.Extensions;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Api.Filters.Audit;
+using Sankrav.Retail.Api.Hubs;
+using Sankrav.Retail.Api.Middleware;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Api.Options;
+using Sankrav.Retail.Api.Services;
+using Sankrav.Retail.Api.Services.Audit;
+using Sankrav.Retail.Api.Services.Realtime;
+using Sankrav.Retail.Api.Startup;
+using Sankrav.Retail.Application;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Behaviours;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Infrastructure;
+using Sankrav.Retail.Infrastructure.Extensions;
 using Scalar.AspNetCore;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Services.Auth;
-using Intelibill.Shared.Web;
-using Intelibill.Shared.Web.Messaging;
-using Intelibill.Shared.Web.Middleware;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Services.Auth;
+using Sankrav.Retail.Shared.Web;
+using Sankrav.Retail.Shared.Web.Messaging;
+using Sankrav.Retail.Shared.Web.Middleware;
 using JasperFx;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
@@ -35,11 +35,11 @@ using Wolverine;
 var builder = WebApplication.CreateBuilder(args);
 var configuration = builder.Configuration;
 
-// ── Observability — must precede AddInteliBillSerilog so IOptions<ObservabilityOptions>
+// ── Observability — must precede AddSankravRetailSerilog so IOptions<ObservabilityOptions>
 //    is resolvable when Serilog's UseSerilog callback fires at host build time.
 builder.Services.AddObservabilityOptions(configuration);
-builder.AddInteliBillSerilog();
-builder.Services.AddInteliBillOpenTelemetry(configuration);
+builder.AddSankravRetailSerilog();
+builder.Services.AddSankravRetailOpenTelemetry(configuration);
 
 MerchantStartup.AddCoreServices(builder);
 builder.Services.AddEdge(configuration, builder.Environment);
@@ -58,9 +58,9 @@ MerchantAccess.AddAuthentication(builder);
 MerchantAccess.AddAuthorization(builder);
 
 // ── Wolverine ─────────────────────────────────────────────────────────────────
-builder.Services.AddInteliBillWolverine(typeof(Program).Assembly, opts =>
+builder.Services.AddSankravRetailWolverine(typeof(Program).Assembly, opts =>
 {
-    opts.Discovery.IncludeAssembly(typeof(Intelibill.Application.DependencyInjection).Assembly);
+    opts.Discovery.IncludeAssembly(typeof(Sankrav.Retail.Application.DependencyInjection).Assembly);
     // ErrorOrResultMiddleware: IErrorOr-typed After() params are not resolvable in
     // WolverineFx 5.24.0 without a custom variable source — omitted until redesigned.
     opts.Policies.AddMiddleware<W3CInboundEnvelopeMiddleware>();

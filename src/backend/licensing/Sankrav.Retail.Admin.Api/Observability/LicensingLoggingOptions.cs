@@ -1,6 +1,6 @@
 using Serilog.Events;
 
-namespace Intelibill.Licensing.Api.Observability;
+namespace Sankrav.Retail.Admin.Api.Observability;
 
 /// <summary>The licensing API's logging policy; the redaction itself is shared with the merchant API.</summary>
 public sealed class LicensingLoggingOptions

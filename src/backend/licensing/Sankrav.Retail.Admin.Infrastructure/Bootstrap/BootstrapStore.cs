@@ -1,11 +1,11 @@
-using Intelibill.Shared.Web.Persistence;
-using Intelibill.Licensing.Application.Bootstrap;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.AdminIdentities.Mfa;
+using Sankrav.Retail.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Application.Bootstrap;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities.Mfa;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Bootstrap;
+namespace Sankrav.Retail.Admin.Infrastructure.Bootstrap;
 
 internal sealed class BootstrapStore(LicensingDbContext context) : IBootstrapStore
 {

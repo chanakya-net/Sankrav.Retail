@@ -1,24 +1,24 @@
 using System.Text.RegularExpressions;
-using Intelibill.Licensing.Api.AdminIdentities;
-using Intelibill.Licensing.Api.Bootstrap;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Bootstrap;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Licensing.Infrastructure.Entitlements;
-using Intelibill.Licensing.Infrastructure.Notifications;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Api.Bootstrap;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Bootstrap;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Infrastructure.Entitlements;
+using Sankrav.Retail.Admin.Infrastructure.Notifications;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Wolverine;
 using System.Reflection;
-using Intelibill.Licensing.Api.Mvc;
+using Sankrav.Retail.Admin.Api.Mvc;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Routing;
 
-namespace Intelibill.Licensing.Api.Unit.Tests.Mvc;
+namespace Sankrav.Retail.Admin.Api.Unit.Tests.Mvc;
 
 /// <summary>
 /// Every licensing controller keeps the shape that makes it answer like the Minimal API endpoint it replaced

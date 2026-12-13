@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.PurchaseOrders.Services;
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Services;
 
 public interface IPurchaseOrderNumberGenerator
 {

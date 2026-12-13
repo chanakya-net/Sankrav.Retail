@@ -1,5 +1,5 @@
-using Intelibill.Domain.ValueObjects;
-namespace Intelibill.Application.Features.Expiry;
+using Sankrav.Retail.Domain.ValueObjects;
+namespace Sankrav.Retail.Application.Features.Expiry;
 
 public sealed record ExpiryApprovalRequest(
     Guid InventoryBatchId,

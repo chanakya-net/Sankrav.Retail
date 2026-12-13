@@ -1,7 +1,7 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Shops.Setup;
+namespace Sankrav.Retail.Application.Features.Shops.Setup;
 
 public sealed record ShopSetupMember(Shop Shop, ShopRole Role);
 public sealed record ShopSetupFacts(bool HasVerifiedOwner, bool HasActiveGoods, bool HasActiveServices, bool HasBankDetails);

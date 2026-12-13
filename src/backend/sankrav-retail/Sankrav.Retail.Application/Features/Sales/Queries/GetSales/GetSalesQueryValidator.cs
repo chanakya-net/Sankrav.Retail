@@ -1,7 +1,7 @@
 using FluentValidation;
-using Intelibill.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
 
-namespace Intelibill.Application.Features.Sales.Queries.GetSales;
+namespace Sankrav.Retail.Application.Features.Sales.Queries.GetSales;
 
 internal sealed class GetSalesQueryValidator : AbstractValidator<GetSalesQuery>
 {

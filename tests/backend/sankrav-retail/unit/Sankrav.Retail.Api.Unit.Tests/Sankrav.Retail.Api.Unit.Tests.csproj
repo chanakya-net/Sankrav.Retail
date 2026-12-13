@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../../../../src/backend/intelibill/Intelibill.Api/Intelibill.Api.csproj" />
+    <ProjectReference Include="../../../../../src/backend/sankrav-retail/Sankrav.Retail.Api/Sankrav.Retail.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -30,7 +30,7 @@
   <ItemGroup>
     <Compile Include="../../../shared/TestSales.cs" Link="TestSales.cs" />
     <Compile Include="../../fixtures/TallyImportXml.cs" Link="TallyImportXml.cs" />
-    <Using Include="Intelibill.Tests.Fixtures" />
+    <Using Include="Sankrav.Retail.Tests.Fixtures" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,5 +1,5 @@
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 [Collection("Integration Tests")]
 public sealed partial class PermitLeaseBindingLicensingTests(PostgreSqlTestFixture fixture, ITestOutputHelper output)

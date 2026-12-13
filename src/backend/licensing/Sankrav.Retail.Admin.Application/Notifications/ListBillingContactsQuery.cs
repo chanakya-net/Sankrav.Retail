@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Notifications;
+namespace Sankrav.Retail.Admin.Application.Notifications;
 
 /// <summary>A page of the account's billing contacts, under the verified delegation <paramref name="Proof"/>.</summary>
 public sealed record ListBillingContactsQuery(VerifiedBillingDelegation Proof, Guid Account, Guid? After)

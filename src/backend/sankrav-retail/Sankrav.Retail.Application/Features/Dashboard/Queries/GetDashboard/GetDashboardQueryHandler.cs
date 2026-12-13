@@ -1,14 +1,14 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Dashboard.DTOs;
-using Intelibill.Application.Features.Sales.Queries.GetProfitLossReport;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Dashboard.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using System.Globalization;
 
-namespace Intelibill.Application.Features.Dashboard.Queries.GetDashboard;
+namespace Sankrav.Retail.Application.Features.Dashboard.Queries.GetDashboard;
 
 public sealed class GetDashboardQueryHandler(
     ISaleRepository saleRepository,
@@ -77,7 +77,7 @@ public sealed class GetDashboardQueryHandler(
     /// </summary>
     private async Task<DashboardData> LoadDashboardDataAsync(
         GetDashboardQuery query,
-        Intelibill.Domain.Entities.Shop shop,
+        Sankrav.Retail.Domain.Entities.Shop shop,
         DateOnly today,
         ComparisonPeriods comparisonPeriods,
         CancellationToken cancellationToken)

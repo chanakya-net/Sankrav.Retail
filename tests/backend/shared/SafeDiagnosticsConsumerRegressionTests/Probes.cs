@@ -10,7 +10,7 @@ using Serilog.Core;
 using Serilog.Events;
 using Serilog.Formatting.Compact;
 
-namespace Intelibill.SafeDiagnosticsConsumerRegressionTests;
+namespace Sankrav.Retail.SafeDiagnosticsConsumerRegressionTests;
 
 /// <summary>Synthetic, non-production values that must never leave either host.</summary>
 internal static class Sentinels

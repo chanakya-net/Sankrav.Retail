@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Notifications;
+namespace Sankrav.Retail.Admin.Application.Notifications;
 
 public interface IBillingEmailDispatcher
 {

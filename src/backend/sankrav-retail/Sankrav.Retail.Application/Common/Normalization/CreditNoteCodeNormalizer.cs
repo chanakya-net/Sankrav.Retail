@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Common.Normalization;
+namespace Sankrav.Retail.Application.Common.Normalization;
 
 public static class CreditNoteCodeNormalizer
 {

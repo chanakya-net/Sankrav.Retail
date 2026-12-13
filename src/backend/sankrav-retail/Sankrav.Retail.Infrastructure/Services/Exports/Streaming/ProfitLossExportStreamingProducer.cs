@@ -1,17 +1,17 @@
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Features.Exports.Jobs;
-using Intelibill.Application.Features.Exports.ProfitLoss;
-using Intelibill.Application.Features.Exports.ProfitLoss.DTOs;
-using Intelibill.Application.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
-using Intelibill.Application.Features.Exports.Sales.Services;
-using Intelibill.Application.Features.Sales.Queries.GetProfitLossReport;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Exports.Jobs;
+using Sankrav.Retail.Application.Features.Exports.ProfitLoss;
+using Sankrav.Retail.Application.Features.Exports.ProfitLoss.DTOs;
+using Sankrav.Retail.Application.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Infrastructure.Services.Exports.Streaming;
+namespace Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
 internal sealed class ProfitLossExportStreamingProducer(
     IUserRepository userRepository,

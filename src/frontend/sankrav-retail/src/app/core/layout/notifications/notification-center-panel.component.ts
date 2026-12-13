@@ -4,7 +4,7 @@ import {
   IbEmptyStateComponent,
   IbErrorBannerComponent,
   IbTagComponent,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   LucideAlertCircle,

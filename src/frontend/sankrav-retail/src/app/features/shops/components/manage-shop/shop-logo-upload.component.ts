@@ -10,7 +10,7 @@ import {
   Output,
   signal,
 } from '@angular/core';
-import { IbButtonDirective } from '@intelibill/ui';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideImage, LucideTrash2 } from '@lucide/angular';
 

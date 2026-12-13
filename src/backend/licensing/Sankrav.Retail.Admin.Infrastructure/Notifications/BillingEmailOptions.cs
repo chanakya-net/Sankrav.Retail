@@ -1,10 +1,10 @@
 using System.Net;
-using Intelibill.Licensing.Application.Notifications;
-using Intelibill.Licensing.Infrastructure.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Notifications;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
 using Microsoft.Extensions.Hosting;
 using MimeKit;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 internal sealed class BillingEmailOptions
 {

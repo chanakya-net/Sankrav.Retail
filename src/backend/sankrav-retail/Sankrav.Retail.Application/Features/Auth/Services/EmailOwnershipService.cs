@@ -2,13 +2,13 @@ using System.Security.Cryptography;
 using System.Text;
 using ErrorOr;
 using FluentValidation;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Features.Auth.DTOs;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Application.Common.Errors;
-namespace Intelibill.Application.Features.Auth.Services;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Errors;
+namespace Sankrav.Retail.Application.Features.Auth.Services;
 
 public sealed class EmailOwnershipService(
     IEmailOwnershipRepository repository,

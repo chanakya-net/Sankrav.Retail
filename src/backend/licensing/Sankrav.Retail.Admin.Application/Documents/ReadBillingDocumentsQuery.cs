@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Documents;
+namespace Sankrav.Retail.Admin.Application.Documents;
 
 /// <summary>An accepted order's billing document versions, newest first, before <paramref name="BeforeVersion"/> when set.</summary>
 public sealed record ReadBillingDocumentsQuery(AdminSessionCaller Caller, Guid Account, Guid Order, int? BeforeVersion)

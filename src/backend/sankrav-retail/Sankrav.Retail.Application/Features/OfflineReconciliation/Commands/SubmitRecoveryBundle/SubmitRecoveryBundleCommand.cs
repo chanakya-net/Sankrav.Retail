@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Features.OfflineReconciliation.Commands.SubmitRecoveryBundle;
+namespace Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.SubmitRecoveryBundle;
 
 /// <param name="ActorUserId">The operator submitting the bundle: an active owner or manager of the shop.</param>
 /// <param name="ShopId">The operator's active shop; the bundle must belong to it.</param>

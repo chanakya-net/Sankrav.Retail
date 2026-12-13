@@ -1,9 +1,9 @@
 using ClosedXML.Excel;
-using Intelibill.Application.Features.GstReturns.Gstr2b.DTOs;
-using Intelibill.Application.Features.GstReturns.Gstr2b.Queries;
-using Intelibill.Infrastructure.Services.Exports.Streaming;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.DTOs;
+using Sankrav.Retail.Application.Features.GstReturns.Gstr2b.Queries;
+using Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 public sealed class Gstr2bWorkbookRenderer : IGstr2bWorkbookRenderer
 {

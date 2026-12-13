@@ -1,4 +1,4 @@
-import type { IbTagTone } from '@intelibill/ui';
+import type { IbTagTone } from '@sankrav.retail/ui';
 
 import type { CreditNoteListStatusFilter, CreditNoteStatus } from '../../services/sale.models';
 

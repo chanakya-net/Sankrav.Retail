@@ -1,12 +1,12 @@
 using System.Globalization;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Common.Audit;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Infrastructure.Services.Audit;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Common.Audit;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Infrastructure.Services.Audit;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
-namespace Intelibill.Api.Filters.Audit;
+namespace Sankrav.Retail.Api.Filters.Audit;
 
 /// <summary>
 /// Global fail-closed result filter for sensitive reads:

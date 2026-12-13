@@ -2,7 +2,7 @@ using Serilog;
 using Serilog.Configuration;
 using Serilog.Core;
 
-namespace Intelibill.Shared.Web.Logging;
+namespace Sankrav.Retail.Shared.Web.Logging;
 
 public static class RedactedSinkExtensions
 {

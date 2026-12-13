@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
 
-namespace Intelibill.Licensing.Application.Catalogue;
+namespace Sankrav.Retail.Admin.Application.Catalogue;
 
 /// <summary>The open trial policy draft, for a Licensing Manager.</summary>
 public sealed record ReadTrialPolicyDraftQuery(AdminSessionCaller Caller)

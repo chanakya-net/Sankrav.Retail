@@ -1,24 +1,24 @@
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Data;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Changes;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Licensing.Application.Subscriptions;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.AdminIdentities;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Changes;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Admin.Application.Subscriptions;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.AdminIdentities;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 #pragma warning disable CA1506 // Keep the existing scoped dependencies and transaction boundary.
 internal sealed partial class CoverageReplacementExceptionStore
@@ -80,9 +80,9 @@ internal sealed partial class CoverageReplacementExceptionStore
     public async Task<AdminCoverageExceptionListV1> ListAdminAsync(Guid account, DateTimeOffset now, CancellationToken ct)
     {
         var items = await (
-            from e in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CoverageReplacementExceptionRecord>()
+            from e in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CoverageReplacementExceptionRecord>()
             .AsNoTracking()
-            from h in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaidSlotHandoffRecord>()
+            from h in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaidSlotHandoffRecord>()
             .AsNoTracking()
             .Where(h => ((h.ExceptionId == e.ExceptionId)
                 && (h.AccountId == e.AccountId))).DefaultIfEmpty()
@@ -219,7 +219,7 @@ internal sealed partial class CoverageReplacementExceptionStore
         var (request, normalizedReason, payloadDigest) = submission;
         var generation = await db.SelectScalar(
                 () => (((
-            from persistedRow217 in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CoverageReplacementExceptionApprovalRecord>()
+            from persistedRow217 in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CoverageReplacementExceptionApprovalRecord>()
             .AsNoTracking()
             where ((persistedRow217.AccountId == account)
                 && (persistedRow217.ExceptionId == exceptionId))

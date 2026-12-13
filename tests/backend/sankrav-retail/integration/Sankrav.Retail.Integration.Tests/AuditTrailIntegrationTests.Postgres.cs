@@ -1,7 +1,7 @@
-using Intelibill.Infrastructure.Repositories;
+using Sankrav.Retail.Infrastructure.Repositories;
 using Npgsql;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class AuditTrailIntegrationTests
 {

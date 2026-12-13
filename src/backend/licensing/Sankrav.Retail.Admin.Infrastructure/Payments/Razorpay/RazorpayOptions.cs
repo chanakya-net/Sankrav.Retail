@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Application.Payments;
 
-namespace Intelibill.Licensing.Infrastructure.Payments.Razorpay;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments.Razorpay;
 
 /// <summary>Bound from <c>Payments:Razorpay</c>. Credentials come only from configuration or a secret store.</summary>
 internal sealed class RazorpayOptions

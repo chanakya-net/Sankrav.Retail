@@ -2,18 +2,18 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Application.Features.Tills.Commands.RecordTillCashMovement;
-using Intelibill.Application.Features.Tills.Commands.CloseTill;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Application.Features.Tills.Commands.RecordTillCashMovement;
+using Sankrav.Retail.Application.Features.Tills.Commands.CloseTill;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using static Intelibill.Integration.Tests.TillTestContext;
+using static Sankrav.Retail.Integration.Tests.TillTestContext;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 [Collection("Integration Tests")]
@@ -39,7 +39,7 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
             app.Time.Now = app.Time.Now.AddDays(1);
         }
 
-        var command = new Intelibill.Application.Features.Tills.Commands.CloseTill.CloseTillCommand(shop, owner, session.Id, 1000m,
+        var command = new Sankrav.Retail.Application.Features.Tills.Commands.CloseTill.CloseTillCommand(shop, owner, session.Id, 1000m,
             overdue ? "Forgotten drawer counted" : null, session.Version, "role-replay", FinalizeOverdue: overdue);
         Success(await app.Lifecycle.CloseAsync(command, default));
         await app.Db.Database.ExecuteSqlAsync($"UPDATE shop_memberships SET role=3 WHERE shop_id={shop} AND user_id={owner}");
@@ -467,7 +467,7 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
             new { enabled = true, expectedVersion = 0, reason = "Start daily counts", confirmed = true });
         settingsEnabled.EnsureSuccessStatusCode();
         using var dbScope = factory.Services.CreateScope();
-        var db = dbScope.ServiceProvider.GetRequiredService<Intelibill.Infrastructure.Data.ApplicationDbContext>();
+        var db = dbScope.ServiceProvider.GetRequiredService<Sankrav.Retail.Infrastructure.Data.ApplicationDbContext>();
         var ownerId = (await db.ShopMemberships.SingleAsync(x => x.ShopId == shopId)).UserId;
         var capability = await client.GetFromJsonAsync<JsonElement>("/api/tills/capabilities");
         Assert.True(capability.GetProperty("enabled").GetBoolean());

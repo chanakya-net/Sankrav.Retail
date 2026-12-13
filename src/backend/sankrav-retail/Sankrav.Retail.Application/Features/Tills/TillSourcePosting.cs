@@ -1,7 +1,7 @@
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Tills;
+namespace Sankrav.Retail.Application.Features.Tills;
 
 public sealed record TillSourcePosting(TillMovementSource SourceType, Guid SourceId, string Purpose,
     IReadOnlyList<TenderLine> Lines, decimal Direction, DateTimeOffset OccurredAt, string OperationKey, string? Reason,

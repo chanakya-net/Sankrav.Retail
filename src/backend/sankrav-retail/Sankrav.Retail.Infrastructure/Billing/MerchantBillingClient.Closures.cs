@@ -1,9 +1,9 @@
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Features.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Application.Features.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 internal sealed partial class MerchantBillingClient
 {
@@ -34,7 +34,7 @@ internal sealed partial class MerchantBillingClient
         var name = MerchantBillingDelegationV1.NormalizeAccountName(review.Value.OwnerName);
         if (name is null || name != MerchantBillingDelegationV1.NormalizeAccountName(input.DisplayName))
         {
-            return Intelibill.Application.Common.Errors.Errors.Closure.OwnerProfileChanged;
+            return Sankrav.Retail.Application.Common.Errors.Errors.Closure.OwnerProfileChanged;
         }
 
         var body = new ReopeningOwnerRequestV1(review.Value.AccountId, review.Value.AffiliationRequestId, input with { DisplayName = name },

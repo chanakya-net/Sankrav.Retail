@@ -1,15 +1,15 @@
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Sales.Commands.RecordSale;
-using Intelibill.Application.Features.Shops.GstApproval;
-using Intelibill.Application.Features.Shops.GstCataloguePreparation;
-using Intelibill.Application.Features.Shops.OfflineCutover;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
+using Sankrav.Retail.Application.Features.Shops.GstApproval;
+using Sankrav.Retail.Application.Features.Shops.GstCataloguePreparation;
+using Sankrav.Retail.Application.Features.Shops.OfflineCutover;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Unit.Tests.Features.Shops.GstCataloguePreparation;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Shops.GstCataloguePreparation;
 
 public sealed class GstActivationAndMigrationUnitTests
 {

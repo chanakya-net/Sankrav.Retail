@@ -2,7 +2,7 @@ using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 
-namespace Intelibill.Shared.Web.Delivery;
+namespace Sankrav.Retail.Shared.Web.Delivery;
 
 public interface ILeasedHttpDestination
 {

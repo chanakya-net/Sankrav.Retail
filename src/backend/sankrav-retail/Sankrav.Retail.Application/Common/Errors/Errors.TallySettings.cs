@@ -1,7 +1,7 @@
 using ErrorOr;
-using DomainErrors = Intelibill.Domain.Common.Errors;
+using DomainErrors = Sankrav.Retail.Domain.Common.Errors;
 
-namespace Intelibill.Application.Common.Errors;
+namespace Sankrav.Retail.Application.Common.Errors;
 
 public static partial class Errors
 {

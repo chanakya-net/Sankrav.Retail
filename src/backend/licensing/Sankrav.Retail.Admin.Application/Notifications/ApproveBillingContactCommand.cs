@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Notifications;
+namespace Sankrav.Retail.Admin.Application.Notifications;
 
 /// <summary>The approval of a billing contact for the account, under the verified delegation <paramref name="Proof"/>.</summary>
 public sealed record ApproveBillingContactCommand(VerifiedBillingDelegation Proof, Guid Account, ApproveBillingContactRequestV1 Request)

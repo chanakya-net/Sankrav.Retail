@@ -18,7 +18,7 @@ import {
   IbEmptyStateComponent,
   IbPaginationComponent,
   IbTagComponent,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import {
   LucideCalculator,
   LucideDynamicIcon,

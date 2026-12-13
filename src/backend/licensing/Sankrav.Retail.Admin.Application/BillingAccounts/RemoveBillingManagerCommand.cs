@@ -1,7 +1,7 @@
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.BillingAccounts;
+namespace Sankrav.Retail.Admin.Application.BillingAccounts;
 
 /// <summary>The removal of billing manager <paramref name="MemberId"/> under the verified delegation.</summary>
 public sealed record RemoveBillingManagerCommand(VerifiedBillingDelegation Proof, Guid MemberId, RemoveBillingManagerV1 Request)

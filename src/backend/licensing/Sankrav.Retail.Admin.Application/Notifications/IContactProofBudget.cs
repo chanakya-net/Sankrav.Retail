@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Notifications;
+namespace Sankrav.Retail.Admin.Application.Notifications;
 
 /// <summary>Durable budget for anonymous billing contact proof confirmations, shared by every replica.</summary>
 public interface IContactProofBudget

@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Billing;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.BillingAccounts;
+namespace Sankrav.Retail.Admin.Application.BillingAccounts;
 
 /// <summary>Issues the delegated actor a one-use proof for an invitation addressed to it.</summary>
 public sealed class IssueBillingInvitationProofCommandHandler(IBillingDelegationAccess access, IBillingInvitationStore store)

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Licensing.Infrastructure.Data;
+namespace Sankrav.Retail.Admin.Infrastructure.Data;
 
 /// <summary>Retry only a collision on this record's display code, preserving all outer transaction fences.</summary>
 internal static class ReferenceInsert

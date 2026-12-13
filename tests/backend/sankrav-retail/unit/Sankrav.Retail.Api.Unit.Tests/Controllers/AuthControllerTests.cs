@@ -1,15 +1,15 @@
 using ErrorOr;
-using Intelibill.Api.Controllers;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Auth.Commands.Login;
-using Intelibill.Application.Features.Auth.Commands.RequestPasswordReset;
-using Intelibill.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Auth.Commands.Login;
+using Sankrav.Retail.Application.Features.Auth.Commands.RequestPasswordReset;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using Wolverine;
 
-namespace Intelibill.Api.Unit.Tests.Controllers;
+namespace Sankrav.Retail.Api.Unit.Tests.Controllers;
 
 public class AuthControllerTests
 {

@@ -1,15 +1,15 @@
-using Intelibill.Licensing.Infrastructure.Data.Records;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
 using System.Security.Cryptography;
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Licensing.Application.BillingAccounts;
-using Intelibill.Licensing.Application.Common.Errors;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Sankrav.Retail.Admin.Application.Common.Errors;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Billing;
+namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 internal sealed class BillingMemberRemovalStore(LicensingDbContext db, TimeProvider clock) : IBillingMemberRemovalStore
 {

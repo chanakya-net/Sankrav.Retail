@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Auth.Commands.RequestPasswordReset;
+namespace Sankrav.Retail.Application.Features.Auth.Commands.RequestPasswordReset;
 
 /// <remarks>
 /// Carries no link origin: the outbox builds reset links from server configuration only, so no

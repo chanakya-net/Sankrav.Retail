@@ -1,6 +1,6 @@
-using Intelibill.Application.Features.Shops.GstLookup;
+using Sankrav.Retail.Application.Features.Shops.GstLookup;
 
-namespace Intelibill.Infrastructure.Services.GstLookup;
+namespace Sankrav.Retail.Infrastructure.Services.GstLookup;
 
 internal sealed class ShopGstLookupDraftCache(TimeProvider clock) : IShopGstLookupDrafts
 {

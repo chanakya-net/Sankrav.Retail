@@ -1,7 +1,7 @@
-using Intelibill.Testing.Persistence;
+using Sankrav.Retail.Testing.Persistence;
 using Xunit;
 
-namespace Intelibill.Testing.Persistence;
+namespace Sankrav.Retail.Testing.Persistence;
 
 public sealed class RawSqlGovernanceTests
 {

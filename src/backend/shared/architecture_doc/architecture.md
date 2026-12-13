@@ -1,15 +1,15 @@
 # Shared Backend Libraries — Architecture
 
-Scope: `src/backend/shared/`. Commands and Dockerfile rules: [README](../README.md). Consumers: [merchant backend](../../intelibill/architecture_doc/architecture.md) and [licensing service](../../licensing/architecture_doc/architecture.md).
+Scope: `src/backend/shared/`. Commands and Dockerfile rules: [README](../README.md). Consumers: [merchant backend](../../sankrav-retail/architecture_doc/architecture.md) and [licensing service](../../licensing/architecture_doc/architecture.md).
 
 ## Dependency boundaries
 
-- `Intelibill.Shared.Contracts` takes zero project or NuGet references; `Intelibill.Shared.Security` references only `Contracts` and `BCrypt.Net-Next` (neither references ASP.NET Core or EF Core).
-- `Intelibill.Shared.Web` references no `Intelibill.*` project at all (not even `Contracts` or `Security`).
+- `Sankrav.Retail.Shared.Contracts` takes zero project or NuGet references; `Sankrav.Retail.Shared.Security` references only `Contracts` and `BCrypt.Net-Next` (neither references ASP.NET Core or EF Core).
+- `Sankrav.Retail.Shared.Web` references no `Sankrav Retail.*` project at all (not even `Contracts` or `Security`).
 - Neither consumer's `Domain` layer references any shared library, and no shared project references a merchant or licensing assembly (`BuildBoundaryTests`).
 - `OpaqueTokenPrimitives` and `BcryptPasswordHashing` must remain format-compatible with existing stored hashes in both databases; records carrying credentials or PII override `ToString()`.
 
-## Web host and persistence traps (`Intelibill.Shared.Web`)
+## Web host and persistence traps (`Sankrav.Retail.Shared.Web`)
 
 ### PostgreSQL persistence
 
@@ -20,7 +20,7 @@ Scope: `src/backend/shared/`. Commands and Dockerfile rules: [README](../README.
 
 ### Wolverine registration
 
-`AddInteliBillWolverine(applicationAssembly, configureHost)` requires `applicationAssembly` explicitly because Wolverine otherwise infers and caches the first caller's assembly process-wide across in-process test hosts. Outside `Development`, it sets `TypeLoadMode.Static` (refusing startup without pre-generated handlers) and suppresses Wolverine's unredacted failure logs and exception span events.
+`AddSankravRetailWolverine(applicationAssembly, configureHost)` requires `applicationAssembly` explicitly because Wolverine otherwise infers and caches the first caller's assembly process-wide across in-process test hosts. Outside `Development`, it sets `TypeLoadMode.Static` (refusing startup without pre-generated handlers) and suppresses Wolverine's unredacted failure logs and exception span events.
 
 ## Required consumer host wiring
 

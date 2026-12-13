@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text.Json;
-using Intelibill.Application.Features.Shops.TillSettings;
+using Sankrav.Retail.Application.Features.Shops.TillSettings;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class TillOfflineReconciliationTests
 {

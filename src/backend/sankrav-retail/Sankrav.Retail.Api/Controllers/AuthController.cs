@@ -1,16 +1,16 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Api.Extensions;
-using Intelibill.Api.Middleware.RateLimiting;
-using Intelibill.Application.Features.Auth.Commands.Login;
-using Intelibill.Application.Features.Auth.Commands.RefreshToken;
-using Intelibill.Application.Features.Auth.Commands.RequestPasswordReset;
-using Intelibill.Application.Features.Auth.Commands.ResetPassword;
-using Intelibill.Application.Features.Auth.Commands.RevokeToken;
-using Intelibill.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Application.Features.Auth.Commands.Login;
+using Sankrav.Retail.Application.Features.Auth.Commands.RefreshToken;
+using Sankrav.Retail.Application.Features.Auth.Commands.RequestPasswordReset;
+using Sankrav.Retail.Application.Features.Auth.Commands.ResetPassword;
+using Sankrav.Retail.Application.Features.Auth.Commands.RevokeToken;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]

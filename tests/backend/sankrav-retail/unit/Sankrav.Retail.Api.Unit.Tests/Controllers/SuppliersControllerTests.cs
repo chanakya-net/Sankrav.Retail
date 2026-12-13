@@ -1,20 +1,20 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using ErrorOr;
-using Intelibill.Api.Controllers;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Suppliers.Commands.AddSupplier;
-using Intelibill.Application.Features.Suppliers.Commands.EditSupplier;
-using Intelibill.Application.Features.Suppliers.DTOs;
-using Intelibill.Application.Features.Suppliers.Queries.GetSuppliers;
-using Intelibill.Application.Features.SupplierLedger.Commands.MakeSupplierPayment;
-using Intelibill.Application.Features.SupplierLedger.DTOs;
+using Sankrav.Retail.Api.Controllers;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Suppliers.Commands.AddSupplier;
+using Sankrav.Retail.Application.Features.Suppliers.Commands.EditSupplier;
+using Sankrav.Retail.Application.Features.Suppliers.DTOs;
+using Sankrav.Retail.Application.Features.Suppliers.Queries.GetSuppliers;
+using Sankrav.Retail.Application.Features.SupplierLedger.Commands.MakeSupplierPayment;
+using Sankrav.Retail.Application.Features.SupplierLedger.DTOs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using Wolverine;
 
-namespace Intelibill.Api.Unit.Tests.Controllers;
+namespace Sankrav.Retail.Api.Unit.Tests.Controllers;
 
 public class SuppliersControllerTests
 {

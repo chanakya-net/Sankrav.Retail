@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Features.Expenses.Commands.CorrectExpense;
-using Intelibill.Application.Features.Expenses.Commands.RecordExpense;
-using Intelibill.Application.Features.Expenses.DTOs;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Features.Expenses.Commands.CorrectExpense;
+using Sankrav.Retail.Application.Features.Expenses.Commands.RecordExpense;
+using Sankrav.Retail.Application.Features.Expenses.DTOs;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Unit.Tests.Features.Expenses;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Expenses;
 
 public sealed class ExpenseIntentHashTests
 {

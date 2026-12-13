@@ -1,5 +1,5 @@
-using Intelibill.Application.Common.Security;
-namespace Intelibill.Application.Features.PostingPeriods.Commands.ReopenPostingPeriod;
+using Sankrav.Retail.Application.Common.Security;
+namespace Sankrav.Retail.Application.Features.PostingPeriods.Commands.ReopenPostingPeriod;
 
 public sealed record ReopenPostingPeriodCommand(
     Guid ShopId,

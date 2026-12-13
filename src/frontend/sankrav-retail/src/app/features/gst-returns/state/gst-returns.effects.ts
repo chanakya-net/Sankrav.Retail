@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { IbToastService } from '@intelibill/ui';
+import { IbToastService } from '@sankrav.retail/ui';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, exhaustMap, map, of, switchMap, tap } from 'rxjs';

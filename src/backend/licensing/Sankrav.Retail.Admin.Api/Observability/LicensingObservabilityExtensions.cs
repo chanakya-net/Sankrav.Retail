@@ -1,6 +1,6 @@
 using System.Diagnostics;
-using Intelibill.Shared.Web.Logging;
-using Intelibill.Shared.Web.Observability;
+using Sankrav.Retail.Shared.Web.Logging;
+using Sankrav.Retail.Shared.Web.Observability;
 using Microsoft.Extensions.Options;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
@@ -8,7 +8,7 @@ using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Compact;
 
-namespace Intelibill.Licensing.Api.Observability;
+namespace Sankrav.Retail.Admin.Api.Observability;
 
 public static class LicensingObservabilityExtensions
 {
@@ -36,7 +36,7 @@ public static class LicensingObservabilityExtensions
                 .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
                 .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
                 .Enrich.FromLogContext()
-                .Enrich.WithProperty("Application", "InteliBill.Licensing")
+                .Enrich.WithProperty("Application", "Sankrav.Retail.Admin")
                 .WriteToRedactedSinks(
                     services,
                     new LogEventRedactor(maskPersonalData: logging.EnablePiiMasking),

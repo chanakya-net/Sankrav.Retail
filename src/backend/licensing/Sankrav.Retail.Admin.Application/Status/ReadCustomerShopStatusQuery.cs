@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Status;
+namespace Sankrav.Retail.Admin.Application.Status;
 
 /// <summary>The merchant's status read of <paramref name="Shop"/>, under the verified actor-scoped delegation.</summary>
 public sealed record ReadCustomerShopStatusQuery(VerifiedBillingDelegation Proof, Guid Shop)

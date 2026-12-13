@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Common.Realtime;
+namespace Sankrav.Retail.Application.Common.Realtime;
 
 /// <summary>
 /// One live notification transport, described by the authority it was admitted under rather than by

@@ -1,7 +1,7 @@
 using FluentValidation;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Sales.Queries.SearchSellables;
+namespace Sankrav.Retail.Application.Features.Sales.Queries.SearchSellables;
 
 internal sealed class SearchSellablesQueryValidator : AbstractValidator<SearchSellablesQuery>
 {

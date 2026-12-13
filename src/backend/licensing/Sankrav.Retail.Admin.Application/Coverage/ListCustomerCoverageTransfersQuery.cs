@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Billing;
+using Sankrav.Retail.Admin.Application.Billing;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>The coverage transfers <paramref name="Account"/> is party to.</summary>
 public sealed record ListCustomerCoverageTransfersQuery(VerifiedBillingDelegation Proof, Guid Account)

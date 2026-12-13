@@ -1,19 +1,19 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Api.Extensions;
-using Intelibill.Application.Features.CreditNotes.Commands.VoidCreditNote;
-using Intelibill.Application.Features.CreditNotes.DTOs;
-using Intelibill.Application.Features.CreditNotes.Queries.GetCreditNoteByCode;
-using Intelibill.Application.Features.CreditNotes.Queries.GetCreditNotePrintByCode;
-using Intelibill.Application.Features.CreditNotes.Queries.GetCreditNotes;
-using Intelibill.Application.Features.Expenses.DTOs;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Features.CreditNotes.Commands.VoidCreditNote;
+using Sankrav.Retail.Application.Features.CreditNotes.DTOs;
+using Sankrav.Retail.Application.Features.CreditNotes.Queries.GetCreditNoteByCode;
+using Sankrav.Retail.Application.Features.CreditNotes.Queries.GetCreditNotePrintByCode;
+using Sankrav.Retail.Application.Features.CreditNotes.Queries.GetCreditNotes;
+using Sankrav.Retail.Application.Features.Expenses.DTOs;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Api.Controllers;
+namespace Sankrav.Retail.Api.Controllers;
 
 [ApiController]
 [Route("api/credit-notes")]

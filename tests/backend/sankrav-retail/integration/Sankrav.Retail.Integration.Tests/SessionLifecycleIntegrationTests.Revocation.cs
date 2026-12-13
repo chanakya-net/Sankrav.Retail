@@ -6,15 +6,15 @@ using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class SessionLifecycleIntegrationTests
 {
@@ -180,7 +180,7 @@ public sealed partial class SessionLifecycleIntegrationTests
         return await db.AuthSessions.CountAsync(x => x.UserId == userId && x.RevokedAt == null);
     }
 
-    private async Task WithUserAsync(Guid userId, Action<Intelibill.Domain.Entities.User> change)
+    private async Task WithUserAsync(Guid userId, Action<Sankrav.Retail.Domain.Entities.User> change)
     {
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();

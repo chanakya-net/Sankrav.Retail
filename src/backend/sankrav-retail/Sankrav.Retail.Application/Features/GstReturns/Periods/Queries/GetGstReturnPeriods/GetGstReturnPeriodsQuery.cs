@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.GstReturns.Periods.Queries.GetGstReturnPeriods;
+namespace Sankrav.Retail.Application.Features.GstReturns.Periods.Queries.GetGstReturnPeriods;
 
 public sealed record GetGstReturnPeriodsQuery(
     Guid ShopId,

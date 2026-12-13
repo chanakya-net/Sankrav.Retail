@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class ReviewedShopReopeningTests
 {
@@ -238,7 +238,7 @@ public sealed partial class ReviewedShopReopeningTests
     }
 
     private static async Task AssertSnapshotDispositionAsync(EntitlementDeliveryFixture delivery,
-        Intelibill.Shared.Contracts.V1.EntitlementSnapshotV1 snapshot, string disposition)
+        Sankrav.Retail.Shared.Contracts.V1.EntitlementSnapshotV1 snapshot, string disposition)
     {
         var (http, receipt) = await delivery.SendAsync(snapshot);
         using (http)

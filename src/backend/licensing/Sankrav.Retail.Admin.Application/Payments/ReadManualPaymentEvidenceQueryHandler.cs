@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Licensing.Application.Common.Errors;
+using Sankrav.Retail.Admin.Application.Common.Errors;
 
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>Reads the protected evidence of one of an order's manual payment receipts under live payment authority.</summary>
 public sealed class ReadManualPaymentEvidenceQueryHandler(IManualPaymentStore store, IManualPaymentEvidence evidence)

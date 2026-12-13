@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Inventory.DTOs;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Inventory.DTOs;
 
-namespace Intelibill.Application.Features.Inventory.Services;
+namespace Sankrav.Retail.Application.Features.Inventory.Services;
 
 /// <summary>The durable identity of one row of a bulk intake.</summary>
 /// <param name="Key">Unique per shop for this row of this operation; see <c>AddInventoryBatchCommandHandler</c>.</param>

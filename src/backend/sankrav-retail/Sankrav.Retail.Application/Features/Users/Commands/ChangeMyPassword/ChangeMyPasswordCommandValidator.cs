@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Intelibill.Application.Features.Users.Commands.ChangeMyPassword;
+namespace Sankrav.Retail.Application.Features.Users.Commands.ChangeMyPassword;
 
 internal sealed class ChangeMyPasswordCommandValidator : AbstractValidator<ChangeMyPasswordCommand>
 {

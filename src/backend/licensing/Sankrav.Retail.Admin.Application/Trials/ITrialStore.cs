@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Trials;
+namespace Sankrav.Retail.Admin.Application.Trials;
 
 public sealed record TrialDeliveryProof(Guid ReplayId, DateTimeOffset ExpiresAt, string Digest);
 public sealed record TrialAffiliation(Guid AccountId, Guid? TermId, DateTimeOffset AppliedAt);

@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Exports.Jobs;
+namespace Sankrav.Retail.Application.Features.Exports.Jobs;
 
 public sealed record ExportJobExecutionContext(
     Guid JobId,

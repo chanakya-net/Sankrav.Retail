@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.Payments;
+namespace Sankrav.Retail.Admin.Application.Payments;
 
 /// <summary>
 /// The clock checkout orders and capacity changes price and expire against: the keyed checkout clock, which only a test

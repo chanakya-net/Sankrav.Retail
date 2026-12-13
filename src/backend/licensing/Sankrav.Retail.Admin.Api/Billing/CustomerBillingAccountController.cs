@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Licensing.Api.Http;
-using Intelibill.Licensing.Application.BillingAccounts;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Api.Http;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wolverine;
 
-namespace Intelibill.Licensing.Api.Billing;
+namespace Sankrav.Retail.Admin.Api.Billing;
 
 /// <summary>
 /// Actor-scoped delegated routes: list the actor's billing accounts and create one explicitly. The verified delegation

@@ -1,9 +1,9 @@
-using Intelibill.Licensing.Application;
-using Intelibill.Licensing.Application.Bootstrap;
-using Intelibill.Licensing.Infrastructure;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Admin.Application;
+using Sankrav.Retail.Admin.Application.Bootstrap;
+using Sankrav.Retail.Admin.Infrastructure;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 
-namespace Intelibill.Licensing.Api.Bootstrap;
+namespace Sankrav.Retail.Admin.Api.Bootstrap;
 
 internal static class BootstrapAdminCommand
 {

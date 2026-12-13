@@ -1,12 +1,12 @@
 using System.Diagnostics;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
-using static Intelibill.Licensing.Integration.Tests.CheckoutQuoteTests;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.CheckoutQuoteTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class CheckoutQuoteBrowserTests(LicensingPostgreSqlFixture database, ITestOutputHelper output)
     : IClassFixture<LicensingPostgreSqlFixture>
@@ -53,7 +53,7 @@ public sealed class CheckoutQuoteBrowserTests(LicensingPostgreSqlFixture databas
         var version = await PublishPlanAsync(fixture);
         var expires = await CreateQuoteAsync(owner.Client, account, new(Guid.NewGuid(), version, "Month", [.. ids], 1, 1));
         return new(
-            Path.Combine(ProjectPaths.Root, "src/frontend/intelibill"),
+            Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail"),
             evidence,
             owner.Client.BaseAddress!,
             owner.Email,

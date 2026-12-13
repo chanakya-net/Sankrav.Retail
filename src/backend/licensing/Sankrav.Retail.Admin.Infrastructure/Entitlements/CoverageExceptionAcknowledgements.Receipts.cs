@@ -1,14 +1,14 @@
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Data.Records;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Data.Records;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Coverage;
-using Intelibill.Licensing.Application.Grants;
-using Intelibill.Licensing.Domain.Policies;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Coverage;
+using Sankrav.Retail.Admin.Application.Grants;
+using Sankrav.Retail.Admin.Domain.Policies;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Entitlements;
+namespace Sankrav.Retail.Admin.Infrastructure.Entitlements;
 
 internal sealed partial class CoverageExceptionAcknowledgements
 {
@@ -16,13 +16,13 @@ internal sealed partial class CoverageExceptionAcknowledgements
     private Task<ApprovalContext?> ReadApprovalAsync(CoverageExceptionReceiptV1 ack, CancellationToken ct)
     {
         return (
-            from a in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CoverageReplacementExceptionApprovalRecord>()
+            from a in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CoverageReplacementExceptionApprovalRecord>()
             .AsNoTracking()
-            from e in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.CoverageReplacementExceptionRecord>()
+            from e in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.CoverageReplacementExceptionRecord>()
             .AsNoTracking()
             .Where(e => (a.ExceptionId == e.ExceptionId)
                 && (a.AccountId == e.AccountId))
-            from m in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.EntitlementMessageRecord>()
+            from m in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.EntitlementMessageRecord>()
             .AsNoTracking()
             .Where(m => ((m.AccountId == a.AccountId)
                 && (m.EventId == ack.EventId)))

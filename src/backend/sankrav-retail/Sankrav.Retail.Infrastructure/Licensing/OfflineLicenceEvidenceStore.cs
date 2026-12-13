@@ -1,12 +1,12 @@
 using ErrorOr;
-using Intelibill.Application.Common.Licensing.Offline;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Licensing.Offline;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using PermitErrors = Intelibill.Application.Common.Errors.Errors.OfflinePermit;
+using PermitErrors = Sankrav.Retail.Application.Common.Errors.Errors.OfflinePermit;
 
-namespace Intelibill.Infrastructure.Licensing;
+namespace Sankrav.Retail.Infrastructure.Licensing;
 
 /// <summary>
 /// Tenant-scoped reads and inserts for offline licence evidence. Every query names the shop as

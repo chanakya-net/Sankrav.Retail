@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Dashboard.DTOs;
+namespace Sankrav.Retail.Application.Features.Dashboard.DTOs;
 
 public sealed record DashboardLatestSaleDto(
     Guid SaleId,

@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>A reviewed-reset redemption as submitted: email, password and reset grant, each possibly absent.</summary>
 public sealed record RedeemRecoveryResetCommand(string? Email, string? Password, string? ResetToken)

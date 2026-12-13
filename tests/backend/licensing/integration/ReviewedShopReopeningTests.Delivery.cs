@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class ReviewedShopReopeningTests
 {
@@ -70,7 +70,7 @@ public sealed partial class ReviewedShopReopeningTests
     }
 
     private static async Task AssertUnprovedReopeningRejectedAsync(EntitlementDeliveryFixture fixture,
-        Intelibill.Shared.Contracts.V1.EntitlementSnapshotV1 closed)
+        Sankrav.Retail.Shared.Contracts.V1.EntitlementSnapshotV1 closed)
     {
         foreach (var cutoff in new long?[] { null, closed.Shop!.Revision - 1 })
         {
@@ -92,7 +92,7 @@ public sealed partial class ReviewedShopReopeningTests
 
     private static async Task ActivateAsync(EntitlementDeliveryFixture fixture, Merchant owner)
     {
-        var activatedAt = Intelibill.Shared.Contracts.V1.EntitlementSnapshotsV1.Instant(fixture.AuthClock);
+        var activatedAt = Sankrav.Retail.Shared.Contracts.V1.EntitlementSnapshotsV1.Instant(fixture.AuthClock);
         await fixture.MerchantScalarAsync($"""
             UPDATE shop_license_states SET enforcement_activated_at = '{activatedAt:O}'::timestamptz
             WHERE shop_id = '{owner.ShopId:D}' RETURNING shop_id

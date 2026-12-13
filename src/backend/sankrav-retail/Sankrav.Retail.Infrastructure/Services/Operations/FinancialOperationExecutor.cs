@@ -1,13 +1,13 @@
 using System.Text.Json;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Infrastructure.Services.Operations;
+namespace Sankrav.Retail.Infrastructure.Services.Operations;
 
 /// <summary>
 /// Reserves, runs and completes a financial operation in one PostgreSQL transaction.
@@ -89,13 +89,13 @@ internal sealed class FinancialOperationExecutor(ApplicationDbContext context, I
 
                 var responseBody = JsonSerializer.Serialize(result.Value, ResponseSerializerOptions);
                 var statementAt = DateTimeOffset.UtcNow;
-                await context.Set<Intelibill.Domain.Entities.OperationReceipt>()
+                await context.Set<Sankrav.Retail.Domain.Entities.OperationReceipt>()
                     .Where(row => row.Id == receiptId)
                     .ExecuteUpdateAsync(
                         setters => setters
                     .SetProperty(
                         row => row.Status,
-                        (Intelibill.Domain.Enums.OperationReceiptStatus)((int)OperationReceiptStatus.Completed))
+                        (Sankrav.Retail.Domain.Enums.OperationReceiptStatus)((int)OperationReceiptStatus.Completed))
                     .SetProperty(row => row.ResponseBody, responseBody)
                     .SetProperty(row => row.CompletedAt, statementAt),
                         cancellationToken);

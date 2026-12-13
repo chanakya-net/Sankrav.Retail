@@ -20,7 +20,7 @@ import {
   IbErrorBannerComponent,
   IbPageHeaderComponent,
   IbTagComponent,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideEye, LucideEyeOff, LucideLogOut, LucideMonitor, LucideRefreshCw, LucideShieldCheck } from '@lucide/angular';
 import { Store } from '@ngrx/store';

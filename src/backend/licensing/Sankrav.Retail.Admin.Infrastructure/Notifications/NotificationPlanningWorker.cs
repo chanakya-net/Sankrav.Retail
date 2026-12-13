@@ -1,10 +1,10 @@
-using Intelibill.Licensing.Application.Notifications;
+using Sankrav.Retail.Admin.Application.Notifications;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Licensing.Infrastructure.Notifications;
+namespace Sankrav.Retail.Admin.Infrastructure.Notifications;
 
 public sealed class NotificationPlanningOptions
 {

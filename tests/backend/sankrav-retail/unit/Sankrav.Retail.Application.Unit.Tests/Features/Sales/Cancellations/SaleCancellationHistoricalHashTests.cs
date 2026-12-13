@@ -1,20 +1,20 @@
-using Intelibill.Application.Features.Expiry;
-using Intelibill.Application.Unit.Tests.Common;
+using Sankrav.Retail.Application.Features.Expiry;
+using Sankrav.Retail.Application.Unit.Tests.Common;
 using ErrorOr;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Common.Time;
-using Intelibill.Application.Common.Posting;
-using Intelibill.Application.Features.Sales.DTOs;
-using Intelibill.Application.Features.Sales.Services.Cancellations;
-using Intelibill.Application.Features.Tills;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Common.Posting;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Services.Cancellations;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using NSubstitute;
 using Wolverine;
 
-namespace Intelibill.Application.Unit.Tests.Features.Sales.Cancellations;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Cancellations;
 
 public sealed class SaleCancellationHistoricalHashTests
 {

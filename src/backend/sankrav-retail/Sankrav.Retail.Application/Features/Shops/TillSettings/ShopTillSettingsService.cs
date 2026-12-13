@@ -1,15 +1,15 @@
-using Intelibill.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
-using Intelibill.Application.Common.Normalization;
-using Intelibill.Application.Common.Security;
-using Intelibill.Application.Features.Shops.Setup;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using TillErrors = Intelibill.Application.Common.Errors.Errors.Till;
-using Intelibill.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Normalization;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Application.Features.Shops.Setup;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using TillErrors = Sankrav.Retail.Application.Common.Errors.Errors.Till;
+using Sankrav.Retail.Application.Common.Errors;
 
-namespace Intelibill.Application.Features.Shops.TillSettings;
+namespace Sankrav.Retail.Application.Features.Shops.TillSettings;
 
 // Existing web clients use Available to show the setup action. All shops now support owner opt-in.
 public sealed record ShopTillSettingsDto(Guid ShopId, bool Available, bool Enabled, int Version,

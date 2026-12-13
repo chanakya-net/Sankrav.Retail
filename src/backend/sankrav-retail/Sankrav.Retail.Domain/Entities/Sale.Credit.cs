@@ -1,7 +1,7 @@
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Events;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Events;
 
-namespace Intelibill.Domain.Entities;
+namespace Sankrav.Retail.Domain.Entities;
 
 public sealed partial class Sale
 {

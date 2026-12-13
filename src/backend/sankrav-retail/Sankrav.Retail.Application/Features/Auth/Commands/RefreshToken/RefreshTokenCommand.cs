@@ -1,4 +1,4 @@
-namespace Intelibill.Application.Features.Auth.Commands.RefreshToken;
+namespace Sankrav.Retail.Application.Features.Auth.Commands.RefreshToken;
 
 /// <summary>
 /// Rotates a refresh token. <paramref name="PreferredShopId"/> is the shop the expiring access

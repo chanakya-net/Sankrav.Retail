@@ -1,13 +1,13 @@
 using System.Reflection;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Enums;
-using Intelibill.Tests.Integration;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Tests.Integration;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Wolverine.Runtime.Handlers;
 
-namespace Intelibill.Integration.Tests;
+namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class LicenceActionClassificationTests
 {
@@ -40,7 +40,7 @@ public sealed partial class LicenceActionClassificationTests
         Assert.NotNull(root);
         var path = Path.Combine(
             root.FullName,
-            "tests/backend/intelibill/integration/Intelibill.Integration.Tests/" +
+            "tests/backend/sankrav-retail/integration/Sankrav.Retail.Integration.Tests/" +
             "licence-action-classification-inventory.tsv");
         if (RouteInventoryRows.Updating)
         {

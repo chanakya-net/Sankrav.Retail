@@ -1,5 +1,5 @@
-using Intelibill.Domain.Common;
-namespace Intelibill.Domain.Entities;
+using Sankrav.Retail.Domain.Common;
+namespace Sankrav.Retail.Domain.Entities;
 
 public sealed class EmailOwnershipChallenge : BaseEntity
 {

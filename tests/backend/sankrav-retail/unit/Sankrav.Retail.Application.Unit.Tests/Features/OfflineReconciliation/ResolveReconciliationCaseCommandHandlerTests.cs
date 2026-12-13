@@ -1,24 +1,24 @@
-using Intelibill.Application.Unit.Tests.Infrastructure;
-using Intelibill.Application.Features.Expiry;
+using Sankrav.Retail.Application.Unit.Tests.Infrastructure;
+using Sankrav.Retail.Application.Features.Expiry;
 using ErrorOr;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Common.Operations;
-using Intelibill.Application.Features.OfflineReconciliation;
-using Intelibill.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase;
-using Intelibill.Application.Features.OfflineReconciliation.DTOs;
-using Intelibill.Application.Features.Sales.Commands.SyncOfflineSales;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Features.OfflineReconciliation;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.Commands.ResolveReconciliationCase;
+using Sankrav.Retail.Application.Features.OfflineReconciliation.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Update;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
-using DomainInventory = Intelibill.Domain.Entities.Inventory;
+using DomainInventory = Sankrav.Retail.Domain.Entities.Inventory;
 
-namespace Intelibill.Application.Unit.Tests.Features.OfflineReconciliation;
+namespace Sankrav.Retail.Application.Unit.Tests.Features.OfflineReconciliation;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class ResolveReconciliationCaseCommandHandlerTests

@@ -1,12 +1,12 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.Interfaces.Repositories;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Infrastructure.Services.Tills;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Services.Tills;
 using Microsoft.Extensions.Options;
 using NSubstitute;
 
-namespace Intelibill.Api.Unit.Tests.Infrastructure.Services.Tills;
+namespace Sankrav.Retail.Api.Unit.Tests.Infrastructure.Services.Tills;
 
 public sealed class TillSessionPolicyTests
 {

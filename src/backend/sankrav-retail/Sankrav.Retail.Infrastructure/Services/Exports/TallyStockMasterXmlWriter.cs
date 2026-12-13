@@ -1,10 +1,10 @@
 using System.Globalization;
 using System.Xml.Linq;
-using Intelibill.Application.Features.Exports.Tally;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Application.Features.Exports.Tally;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Infrastructure.Services.Exports;
+namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 internal static class TallyStockNames
 {
@@ -17,7 +17,7 @@ internal static class TallyStockNames
 
 internal static class TallyStockMasterXmlWriter
 {
-    private const string StockGroup = "Intelibill Stock";
+    private const string StockGroup = "Sankrav Retail Stock";
 
     internal static IEnumerable<XElement> Messages(IEnumerable<TallyStockMaster> items)
     {

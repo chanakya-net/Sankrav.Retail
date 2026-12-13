@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Application.Payments;
 
-namespace Intelibill.Licensing.Infrastructure.Payments.Development;
+namespace Sankrav.Retail.Admin.Infrastructure.Payments.Development;
 
 internal sealed class DevelopmentWebhookOptions
 {

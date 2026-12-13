@@ -1,6 +1,6 @@
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Discounts.Queries.PreviewDiscountRule;
+namespace Sankrav.Retail.Application.Features.Discounts.Queries.PreviewDiscountRule;
 
 public sealed record PreviewDiscountRuleQuery(
     Guid ActorUserId,

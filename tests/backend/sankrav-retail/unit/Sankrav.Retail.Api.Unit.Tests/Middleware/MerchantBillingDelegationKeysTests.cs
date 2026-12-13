@@ -1,14 +1,14 @@
 using Azure;
 using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
-using Intelibill.Infrastructure.Billing;
-using Intelibill.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Billing;
+using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using NSubstitute;
 using OptionsFactory = Microsoft.Extensions.Options.Options;
 
-namespace Intelibill.Api.Unit.Tests.Middleware;
+namespace Sankrav.Retail.Api.Unit.Tests.Middleware;
 
 public sealed class MerchantBillingDelegationKeysTests
 {

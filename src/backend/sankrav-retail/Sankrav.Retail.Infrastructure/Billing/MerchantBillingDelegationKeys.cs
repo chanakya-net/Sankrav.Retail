@@ -1,12 +1,12 @@
 using System.Security.Cryptography;
 using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
-using Intelibill.Infrastructure.Options;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace Intelibill.Infrastructure.Billing;
+namespace Sankrav.Retail.Infrastructure.Billing;
 
 internal interface IMerchantBillingSigningKeys
 {

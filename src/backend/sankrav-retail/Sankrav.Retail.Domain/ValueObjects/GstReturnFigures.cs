@@ -1,4 +1,4 @@
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 /// <summary>
 /// Canonical JSON representation of a GST return's figures and its lowercase hex SHA-256 hash.

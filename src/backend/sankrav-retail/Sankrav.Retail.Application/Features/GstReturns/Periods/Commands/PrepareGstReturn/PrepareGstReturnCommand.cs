@@ -1,7 +1,7 @@
-using Intelibill.Application.Common.Security;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Application.Common.Security;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.GstReturns.Periods.Commands.PrepareGstReturn;
+namespace Sankrav.Retail.Application.Features.GstReturns.Periods.Commands.PrepareGstReturn;
 
 public sealed record PrepareGstReturnCommand(
     Guid ShopId,

@@ -1,6 +1,6 @@
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>A shop owner's affiliation decision, delivered by the merchant under the verified signed <paramref name="Proof"/>.</summary>
 public sealed record ApplyShopAffiliationDecisionCommand(ShopAffiliationDecisionV1 Decision, VerifiedAffiliationDelivery Proof)

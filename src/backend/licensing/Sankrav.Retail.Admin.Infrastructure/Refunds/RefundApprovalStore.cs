@@ -1,12 +1,12 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Refunds;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Status;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Application.Refunds;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Status;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Infrastructure.Refunds;
+namespace Sankrav.Retail.Admin.Infrastructure.Refunds;
 
 /// <summary>
 /// SQL-owned refund approval evidence. Runs inside the provider admin scope transaction under forced RLS: the amount
@@ -20,9 +20,9 @@ internal sealed partial class RefundApprovalStore(LicensingDbContext db, Subscri
 
     public Task<RefundApprovalSource?> SourceAsync(Guid account, Guid request, CancellationToken ct) =>
         (
-        from r in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.RefundRequestRecord>()
+        from r in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.RefundRequestRecord>()
         .AsNoTracking()
-        from c in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.PaymentConfirmationRecord>()
+        from c in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.PaymentConfirmationRecord>()
         .AsNoTracking()
         .Where(
             c => (((c.ConfirmationId == r.ConfirmationId)
@@ -46,7 +46,7 @@ internal sealed partial class RefundApprovalStore(LicensingDbContext db, Subscri
             r.ConfigurationVersion,
             (PostgresJsonFunctions.Text(c.Facts, "terms", "refundPolicyVersion") ?? RefundApprovalRules.UnrecordedPolicy),
             ((
-            from d in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.RefundAccessDecisionRecord>()
+            from d in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.RefundAccessDecisionRecord>()
         .AsNoTracking()
             where ((d.AccountId == r.AccountId)
             && (d.RefundRequestId == r.RefundRequestId))
@@ -114,9 +114,9 @@ internal sealed partial class RefundApprovalStore(LicensingDbContext db, Subscri
     public async Task<StoredRefundApproval?> FindAsync(Guid account, Guid operationKey, CancellationToken ct)
     {
         var row = await (
-            from a in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.RefundApprovalRecord>()
+            from a in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.RefundApprovalRecord>()
             .AsNoTracking()
-            from d in db.Set<Intelibill.Licensing.Infrastructure.Data.Records.RefundAccessDecisionRecord>()
+            from d in db.Set<Sankrav.Retail.Admin.Infrastructure.Data.Records.RefundAccessDecisionRecord>()
             .AsNoTracking()
             .Where(d => (a.AccountId == d.AccountId)
                 && (a.ApprovalId == d.ApprovalId))

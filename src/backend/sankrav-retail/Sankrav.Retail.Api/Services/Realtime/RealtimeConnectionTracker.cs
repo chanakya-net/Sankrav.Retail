@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
-using Intelibill.Application.Common.Realtime;
+using Sankrav.Retail.Application.Common.Realtime;
 using Microsoft.AspNetCore.SignalR;
 
-namespace Intelibill.Api.Services.Realtime;
+namespace Sankrav.Retail.Api.Services.Realtime;
 
 /// <summary>
 /// The handles this process needs to close its own sockets.

@@ -1,11 +1,11 @@
 using ErrorOr;
-using Errors = Intelibill.Application.Common.Errors.Errors;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Errors = Sankrav.Retail.Application.Common.Errors.Errors;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Application.Features.Sales.Services;
+namespace Sankrav.Retail.Application.Features.Sales.Services;
 
 /// <summary>Captures a shop's seller identity and invoicing capability at the moment of issue or lease reservation.</summary>
 public static class InvoiceSellerProfileCapture

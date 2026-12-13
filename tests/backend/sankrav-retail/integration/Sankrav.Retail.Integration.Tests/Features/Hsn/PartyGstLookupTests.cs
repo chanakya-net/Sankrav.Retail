@@ -4,9 +4,9 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
-using static Intelibill.Integration.Tests.Features.Hsn.HsnLookupTestApi;
+using static Sankrav.Retail.Integration.Tests.Features.Hsn.HsnLookupTestApi;
 
-namespace Intelibill.Integration.Tests.Features.Hsn;
+namespace Sankrav.Retail.Integration.Tests.Features.Hsn;
 
 [Collection("Integration Tests")]
 public sealed class PartyGstLookupTests : IAsyncLifetime, IDisposable

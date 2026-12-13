@@ -1,10 +1,10 @@
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Application.Common.Errors;
-using Intelibill.Application.Features.Shops.Setup;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Features.Shops.Setup;
 using ErrorOr;
-using Intelibill.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
-namespace Intelibill.Application.Features.BankAccounts.Commands.DeleteBankAccount;
+namespace Sankrav.Retail.Application.Features.BankAccounts.Commands.DeleteBankAccount;
 
 public sealed class DeleteBankAccountCommandHandler(
     IBankAccountRepository bankAccountRepository,

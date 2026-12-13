@@ -1,7 +1,7 @@
-using Intelibill.Domain.ValueObjects;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Application.Features.Sales.DTOs;
+namespace Sankrav.Retail.Application.Features.Sales.DTOs;
 
 public sealed record SaleReturnDto(
     Guid SaleReturnId,

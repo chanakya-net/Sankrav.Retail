@@ -1,6 +1,6 @@
-using Intelibill.Application.Common.Security;
+using Sankrav.Retail.Application.Common.Security;
 
-namespace Intelibill.Application.Features.BankAccounts.Commands.DeleteBankAccount;
+namespace Sankrav.Retail.Application.Features.BankAccounts.Commands.DeleteBankAccount;
 
 public sealed record DeleteBankAccountCommand(Guid Id, Guid ShopId)
 {

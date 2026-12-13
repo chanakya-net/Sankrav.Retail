@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.AdminIdentities;
+namespace Sankrav.Retail.Admin.Application.AdminIdentities;
 
 /// <summary>The invitation page's authority check: recent MFA and persisted platform ownership.</summary>
 public sealed class AuthorizeInvitationManagementQueryHandler(IAdminInvitationStore store, ApplicationClock clock)

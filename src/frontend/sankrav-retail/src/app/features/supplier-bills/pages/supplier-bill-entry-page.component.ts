@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, u
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import type { SupplierBillQuery, SupplierBillWriteResult, UnbilledReceiptLot, UnbilledReceiptLotQuery } from '@intelibill/api';
-import { IbButtonDirective, IbCardComponent, IbErrorBannerComponent, IbPageHeaderComponent } from '@intelibill/ui';
+import type { SupplierBillQuery, SupplierBillWriteResult, UnbilledReceiptLot, UnbilledReceiptLotQuery } from '@sankrav.retail/api';
+import { IbButtonDirective, IbCardComponent, IbErrorBannerComponent, IbPageHeaderComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideArrowLeft, LucidePlus } from '@lucide/angular';
 

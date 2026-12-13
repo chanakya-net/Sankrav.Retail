@@ -1,8 +1,8 @@
 using ErrorOr;
-using Intelibill.Domain.Common;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Domain.Enums;
 
-namespace Intelibill.Domain.ValueObjects;
+namespace Sankrav.Retail.Domain.ValueObjects;
 
 public sealed record TenderLine(ReceiptTenderMethod Method, decimal AppliedAmount, decimal? CashTendered,
     decimal? Change, string? ExternalReference, Guid? BankAccountId)

@@ -10,7 +10,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import type { SupplierBillQuery } from '@intelibill/api';
+import type { SupplierBillQuery } from '@sankrav.retail/api';
 import {
   IbButtonDirective,
   IbCardComponent,
@@ -20,7 +20,7 @@ import {
   IbPageHeaderComponent,
   IbTagComponent,
   type IbKpiItem,
-} from '@intelibill/ui';
+} from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   LucideChevronLeft,

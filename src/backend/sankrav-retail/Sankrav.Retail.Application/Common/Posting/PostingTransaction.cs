@@ -1,7 +1,7 @@
 using ErrorOr;
-using Intelibill.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces;
 
-namespace Intelibill.Application.Common.Posting;
+namespace Sankrav.Retail.Application.Common.Posting;
 
 /// <summary>
 /// Runs a posting that has no transaction of its own inside one, so the share lock the

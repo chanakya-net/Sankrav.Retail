@@ -1,6 +1,6 @@
 using ErrorOr;
 
-namespace Intelibill.Licensing.Application.Coverage;
+namespace Sankrav.Retail.Admin.Application.Coverage;
 
 /// <summary>The review of one coverage transfer before approval, for a live Licensing Manager.</summary>
 public sealed class PreviewCoverageTransferCommandHandler(ICoverageTransferApprovalStore store,
