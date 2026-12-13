@@ -79,7 +79,10 @@
       </header>
       <div class="ib-form-grid">
         <label class="ib-field">
-          <span class="ib-label">{{ 'tills.till' | transloco }}</span>
+          <span class="ib-label">
+            {{ 'tills.till' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
           <select class="ib-select" [(ngModel)]="tillId">
             <option value="">{{ 'tills.choose' | transloco }}</option>
             @for (t of tills(); track t.id) {
@@ -90,7 +93,10 @@
 
         @if (manager()) {
           <label class="ib-field">
-            <span class="ib-label">{{ 'tills.cashier' | transloco }}</span>
+            <span class="ib-label">
+              {{ 'tills.cashier' | transloco }}
+              <span class="ib-required" aria-hidden="true"></span>
+            </span>
             <select class="ib-select" [(ngModel)]="cashierId">
               <option value="">{{ 'tills.choose' | transloco }}</option>
               @for (member of members(); track member.userId) {
@@ -103,19 +109,29 @@
         }
 
         <label class="ib-field">
-          <span class="ib-label">{{ 'tills.openingFloat' | transloco }}</span>
+          <span class="ib-label">
+            {{ 'tills.openingFloat' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
           <input
             type="number"
             class="ib-input ib-num"
             min="0"
             step="0.01"
+            [placeholder]="'common.placeholders.amount' | transloco"
             [(ngModel)]="openingFloat"
           />
         </label>
 
         <label class="ib-field">
           <span class="ib-label">{{ 'tills.overrideReason' | transloco }}</span>
-          <input type="text" class="ib-input" maxlength="500" [(ngModel)]="overrideReason" />
+          <input
+            type="text"
+            class="ib-input"
+            maxlength="500"
+            [placeholder]="'common.placeholders.reason' | transloco"
+            [(ngModel)]="overrideReason"
+          />
         </label>
       </div>
 
@@ -144,8 +160,17 @@
       </header>
       <div class="tills-create-row">
         <label class="ib-field tills-create-row__input">
-          <span class="ib-label">{{ 'tills.name' | transloco }}</span>
-          <input type="text" class="ib-input" maxlength="100" [(ngModel)]="name" />
+          <span class="ib-label">
+            {{ 'tills.name' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
+          <input
+            type="text"
+            class="ib-input"
+            maxlength="100"
+            [placeholder]="'common.placeholders.godown' | transloco"
+            [(ngModel)]="name"
+          />
         </label>
         <div class="flex flex-wrap items-center justify-end gap-2">
           <button type="button" ibButton variant="ghost" (click)="setupPanel.set(null)">
@@ -290,12 +315,16 @@
                   <section class="tills-subcard">
                     <h3>{{ 'tills.cashTransfer' | transloco }}</h3>
                     <label class="ib-field">
-                      <span class="ib-label">{{ 'tills.amount' | transloco }}</span>
+                      <span class="ib-label">
+                        {{ 'tills.amount' | transloco }}
+                        <span class="ib-required" aria-hidden="true"></span>
+                      </span>
                       <input
                         type="number"
                         class="ib-input ib-num"
                         min="0.01"
                         step="0.01"
+                        [placeholder]="'common.placeholders.amount' | transloco"
                         [(ngModel)]="amount"
                       />
                     </label>
@@ -337,12 +366,16 @@
                     </span>
                   </p>
                   <label class="ib-field">
-                    <span class="ib-label">{{ 'tills.counted' | transloco }}</span>
+                    <span class="ib-label">
+                      {{ 'tills.counted' | transloco }}
+                      <span class="ib-required" aria-hidden="true"></span>
+                    </span>
                     <input
                       type="number"
                       class="ib-input ib-num"
                       min="0"
                       step="0.01"
+                      [placeholder]="'common.placeholders.amount' | transloco"
                       [(ngModel)]="countedCash"
                     />
                   </label>
@@ -380,7 +413,13 @@
 
               <label class="ib-field">
                 <span class="ib-label">{{ 'tills.reason' | transloco }}</span>
-                <textarea class="ib-textarea" maxlength="500" rows="2" [(ngModel)]="reason"></textarea>
+                <textarea
+                  class="ib-textarea"
+                  maxlength="500"
+                  rows="2"
+                  [placeholder]="'common.placeholders.counterNote' | transloco"
+                  [(ngModel)]="reason"
+                ></textarea>
               </label>
             }
 
@@ -402,8 +441,17 @@
               @if (s.awaitingReview && manager()) {
                 <section class="tills-review-box">
                   <label class="ib-field">
-                    <span class="ib-label">{{ 'tills.reviewReason' | transloco }}</span>
-                    <textarea class="ib-textarea" maxlength="500" rows="2" [(ngModel)]="reason"></textarea>
+                    <span class="ib-label">
+                      {{ 'tills.reviewReason' | transloco }}
+                      <span class="ib-required" aria-hidden="true"></span>
+                    </span>
+                    <textarea
+                      class="ib-textarea"
+                      maxlength="500"
+                      rows="2"
+                      [placeholder]="'common.placeholders.reason' | transloco"
+                      [(ngModel)]="reason"
+                    ></textarea>
                   </label>
                   <div class="flex flex-wrap items-center justify-end gap-2">
                     <button type="button" ibButton variant="primary" size="sm" [disabled]="busy()" (click)="review()">

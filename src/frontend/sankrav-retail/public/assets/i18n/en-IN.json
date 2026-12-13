@@ -173,6 +173,42 @@
         "tooPrecise": "Too many decimals for {{unit}}: up to {{decimals}} allowed, for example {{step}}.",
         "exceedsMax": "Only {{max}} {{unit}} in stock."
       }
+    },
+    "placeholders": {
+      "amount": "Ex: 250.00",
+      "quantity": "Ex: 10",
+      "percentage": "Ex: 10",
+      "taxRate": "Ex: 5",
+      "days": "Ex: 7",
+      "hsnSac": "Ex: 1006",
+      "batchNumber": "Ex: BN-20261213-01",
+      "reference": "Ex: INV-2026-001",
+      "series": "Ex: INV",
+      "creditNoteSeries": "Ex: CN",
+      "arn": "Ex: AA290426000001Z",
+      "dateTime": "Ex: 2026-04-01",
+      "verificationCode": "Ex: 123456",
+      "shopCount": "Ex: 2",
+      "firstName": "Ex: Chandra",
+      "lastName": "Ex: Kumar",
+      "fullName": "Ex: Chandra Kumar",
+      "email": "Ex: name@example.com",
+      "password": "Enter password",
+      "newPassword": "Enter new password",
+      "confirmPassword": "Re-enter password",
+      "productName": "Ex: Basmati Rice 5 kg",
+      "serviceName": "Ex: Haircut & Styling",
+      "uom": "Ex: kg",
+      "description": "Ex: Short details for billing and stock",
+      "notes": "Ex: Optional note",
+      "reason": "Ex: Enter reason",
+      "discountName": "Ex: Festive 10% Off",
+      "paidTo": "Ex: City Power Supply",
+      "companyName": "Ex: Sankrav Retail Pvt Ltd",
+      "godown": "Ex: Main Location",
+      "ledgerName": "Ex: Sales Account",
+      "accountName": "Ex: Primary Billing Account",
+      "counterNote": "Ex: Opening float or handover note"
     }
   },
   "languages": {
@@ -697,6 +733,11 @@
       "preferredCount": "{{ count }} preferred vendors",
       "preferredHint": "Priority procurement partners",
       "total": "Total suppliers"
+    },
+    "placeholders": {
+      "name": "Ex: Fresh Foods Wholesale",
+      "pan": "Ex: ABCDE1234F",
+      "legalName": "Ex: Fresh Foods Enterprises Pvt Ltd"
     }
   },
   "customers": {
@@ -1673,7 +1714,16 @@
       "onlyOwnerOrManagerCanMakePayment": "Only owner or manager can record payments for this shop.",
       "paymentAmountMustBePositive": "Payment amount must be greater than zero.",
       "unableToMakePayment": "Unable to record payment right now. Please try again.",
-      "unableToLoadLedger": "Unable to load supplier ledger right now. Please try again."
+      "unableToLoadLedger": "Unable to load supplier ledger right now. Please try again.",
+      "nameRequired": "Enter the supplier name.",
+      "nameTooLong": "Supplier name must be 180 characters or fewer.",
+      "contactPersonTooLong": "Contact person name must be 120 characters or fewer.",
+      "addressRequired": "Enter the supplier address.",
+      "addressTooLong": "Address must be 320 characters or fewer.",
+      "cityRequired": "Enter the city.",
+      "cityTooLong": "City must be 120 characters or fewer.",
+      "pinRequired": "Enter the PIN code.",
+      "pinTooLong": "PIN code must be 16 characters or fewer."
     },
     "items": {
       "activeShopNotSelected": "Please select an active shop before adding products.",
@@ -3727,7 +3777,37 @@
       "quantityOverRemaining": "Quantity cannot exceed remaining quantity.",
       "addLine": "Add line",
       "removeLine": "Remove",
-      "duplicateLine": "Each receipt row must use a different PO line"
+      "duplicateLine": "Each receipt row must use a different PO line",
+      "missingPricingTitle": "Missing MRP or selling price",
+      "missingPricingBannerOne": "MRP or selling price has not been entered for 1 lot. This will impact sales and the sale price will show as 0 at the time of sale.",
+      "missingPricingBannerMany": "MRP or selling price has not been entered for {{ count }} lots. This will impact sales and the sale price will show as 0 at the time of sale.",
+      "missingPricingMessageOne": "You have not entered the MRP or selling price for 1 lot. This will impact sales, and the sale price will show as 0 at the time of sale. Do you still want to proceed?",
+      "missingPricingMessageMany": "You have not entered the MRP or selling price for {{ count }} lots. This will impact sales, and the sale price will show as 0 at the time of sale. Do you still want to proceed?",
+      "missingPricingConfirm": "Proceed anyway",
+      "missingPricingCancel": "Edit prices",
+      "reviewPricingSummary": "MRP {{ mrp }} · Sale price {{ salesPrice }}",
+      "validation": {
+        "lineRequired": "Select a purchase order line.",
+        "barcodeRequired": "Enter or generate a barcode.",
+        "barcodeTooLong": "Barcode must be 120 characters or fewer.",
+        "batchRequired": "Enter or generate a batch number.",
+        "batchTooLong": "Batch number must be 80 characters or fewer.",
+        "totalCostInvalid": "Enter a valid total purchase cost (0 or more).",
+        "mrpInvalid": "Enter a valid MRP/unit (0 or more).",
+        "salesPriceInvalid": "Enter a valid sale price/unit (0 or more).",
+        "salesPriceExceedsMrp": "Sale price/unit cannot exceed MRP/unit.",
+        "taxRateInvalid": "Enter a tax rate between 0 and 100%.",
+        "atLeastOneUnit": "Enter a received quantity of at least 1 for at least one lot."
+      },
+      "placeholders": {
+        "reference": "Ex: INV-2026-001",
+        "notes": "Ex: Checked packaging and seal",
+        "quantity": "Ex: 10",
+        "barcode": "Ex: IB-000001",
+        "batchNumber": "Ex: BN-20261213-01",
+        "amount": "Ex: 0.00",
+        "taxRate": "Ex: 5"
+      }
     },
     "dialog": {
       "deleteDraftTitle": "Delete Draft",

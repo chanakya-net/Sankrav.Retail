@@ -16,10 +16,14 @@
       </div>
 
       <label class="ib-field">
-        <span>{{ 'sales.returns.void.reason' | transloco }}</span>
+        <span>
+          {{ 'sales.returns.void.reason' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </span>
         <textarea
           class="ib-textarea"
           rows="3"
+          [placeholder]="'common.placeholders.reason' | transloco"
           [ngModel]="voidReason()"
           (ngModelChange)="updateVoidReason($event)"
         ></textarea>

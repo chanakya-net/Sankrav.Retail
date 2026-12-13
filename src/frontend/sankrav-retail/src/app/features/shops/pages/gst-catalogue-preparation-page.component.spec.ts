@@ -198,4 +198,32 @@ describe('GstCataloguePreparationPageComponent', () => {
     component.onRetryUnresolved();
     expect(api.retryUnresolved).toHaveBeenCalledWith(shopId, 'scan-1');
   });
+
+  it('requires a numeric tax rate in single-sellable review while allowing 0%', () => {
+    const { fixture, component, api } = setup();
+    component.openReviewFromRow(scanDetails.rows[0]);
+    fixture.detectChanges();
+
+    const rateInput = fixture.nativeElement.querySelector('#gst-review-rate') as HTMLInputElement;
+    rateInput.value = '';
+    rateInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const approveButton = fixture.nativeElement.querySelector(
+      'app-gst-single-sellable-review button[variant="primary"]',
+    ) as HTMLButtonElement;
+    approveButton.click();
+    expect(api.approveItem).not.toHaveBeenCalled();
+
+    rateInput.value = '0';
+    rateInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    api.approveItem.mockReturnValue(of({}));
+    approveButton.click();
+    expect(api.approveItem).toHaveBeenCalledWith(
+      shopId,
+      'item-1',
+      expect.objectContaining({ defaultTaxRatePercent: 0 }),
+    );
+  });
 });

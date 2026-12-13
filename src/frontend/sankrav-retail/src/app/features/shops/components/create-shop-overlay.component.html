@@ -186,13 +186,17 @@
               }
 
               <div class="ib-field">
-                <label for="shop-name">{{ 'shops.shopName' | transloco }}</label>
+                <label for="shop-name">
+                  {{ 'shops.shopName' | transloco }}
+                  <span class="ib-required" aria-hidden="true"></span>
+                </label>
                 <input
                   id="shop-name"
                   type="text"
                   class="ib-input"
                   formControlName="name"
                   autocomplete="organization"
+                  aria-required="true"
                   [placeholder]="'shops.placeholders.shopName' | transloco"
                   [attr.aria-invalid]="shopForm.controls.name.invalid && shopForm.controls.name.touched"
                 />
@@ -205,13 +209,17 @@
               </div>
 
               <div class="ib-field">
-                <label for="shop-address">{{ 'shops.address' | transloco }}</label>
+                <label for="shop-address">
+                  {{ 'shops.address' | transloco }}
+                  <span class="ib-required" aria-hidden="true"></span>
+                </label>
                 <input
                   id="shop-address"
                   type="text"
                   class="ib-input"
                   formControlName="address"
                   autocomplete="street-address"
+                  aria-required="true"
                   [placeholder]="'shops.placeholders.address' | transloco"
                   [attr.aria-invalid]="shopForm.controls.address.invalid && shopForm.controls.address.touched"
                 />
@@ -225,13 +233,17 @@
 
               <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-12">
                 <div class="ib-field sm:col-span-5">
-                  <label for="shop-city">{{ 'shops.city' | transloco }}</label>
+                  <label for="shop-city">
+                    {{ 'shops.city' | transloco }}
+                    <span class="ib-required" aria-hidden="true"></span>
+                  </label>
                   <input
                     id="shop-city"
                     type="text"
                     class="ib-input"
                     formControlName="city"
                     autocomplete="address-level2"
+                    aria-required="true"
                     [placeholder]="'shops.placeholders.city' | transloco"
                     [attr.aria-invalid]="shopForm.controls.city.invalid && shopForm.controls.city.touched"
                   />
@@ -244,13 +256,17 @@
                 </div>
 
                 <div class="ib-field sm:col-span-4">
-                  <label for="shop-state">{{ 'shops.state' | transloco }}</label>
+                  <label for="shop-state">
+                    {{ 'shops.state' | transloco }}
+                    <span class="ib-required" aria-hidden="true"></span>
+                  </label>
                   <input
                     id="shop-state"
                     type="text"
                     class="ib-input"
                     formControlName="state"
                     autocomplete="address-level1"
+                    aria-required="true"
                     [placeholder]="'shops.placeholders.state' | transloco"
                     [attr.aria-invalid]="shopForm.controls.state.invalid && shopForm.controls.state.touched"
                   />
@@ -263,13 +279,17 @@
                 </div>
 
                 <div class="ib-field sm:col-span-3">
-                  <label for="shop-pincode">{{ 'shops.pincode' | transloco }}</label>
+                  <label for="shop-pincode">
+                    {{ 'shops.pincode' | transloco }}
+                    <span class="ib-required" aria-hidden="true"></span>
+                  </label>
                   <input
                     id="shop-pincode"
                     type="text"
                     class="ib-input ib-num"
                     formControlName="pincode"
                     autocomplete="postal-code"
+                    aria-required="true"
                     [placeholder]="'shops.placeholders.pincode' | transloco"
                     [attr.aria-invalid]="shopForm.controls.pincode.invalid && shopForm.controls.pincode.touched"
                   />

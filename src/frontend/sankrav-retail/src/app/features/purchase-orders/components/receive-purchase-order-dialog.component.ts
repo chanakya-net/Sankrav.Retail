@@ -20,8 +20,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { type FormArray, FormBuilder, ReactiveFormsModule, Validators, type AbstractControl } from '@angular/forms';
-import { IbButtonDirective, IbDialogComponent } from '@sankrav.retail/ui';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { IbButtonDirective, IbConfirmService, IbDialogComponent } from '@sankrav.retail/ui';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideChevronDown, LucidePlus, LucideRefreshCw, LucideSearch, LucideTrash } from '@lucide/angular';
 import { type Subscription, filter, firstValueFrom } from 'rxjs';
 import { ShopContextService } from '../../../core/context/shop-context.service';
@@ -45,7 +45,20 @@ import { InventoryService } from '../../inventory/services/inventory.service';
 import { InputValidators } from '../../../shared/forms/input-validation';
 
 import { LocaleMoneyPipe } from '../../../shared/pipes/locale-money.pipe';
-import { canSplitLot, lineCost, receivingGrid, splitCost, type ReceiptFilter } from './receiving-grid';
+import {
+  canSplitLot,
+  lineCost,
+  RECEIVING_BARCODE_MAX_LENGTH,
+  RECEIVING_BATCH_MAX_LENGTH,
+  receivingGrid,
+  splitCost,
+  type ReceiptFilter,
+} from './receiving-grid';
+
+interface RowDisplayError {
+  readonly field?: string;
+  readonly messageKey: string;
+}
 
 let receivingInstance = 0;
 
@@ -85,6 +98,8 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     takeUntilDestroyed(),
   );
   private readonly facade = inject(PurchaseOrdersFacade);
+  private readonly confirmService = inject(IbConfirmService);
+  private readonly transloco = inject(TranslocoService);
   private readonly document = inject(DOCUMENT);
   protected readonly access = inject(OperatingAccessHintService);
   protected readonly status = signal<'editing' | 'sending' | 'unknown' | 'confirmed'>('editing');
@@ -189,21 +204,61 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
   }
 
   private readonly lotChanges = toSignal(this.lines.valueChanges);
+  private readonly interactionTick = signal(0);
   private readonly orderLines = signal<readonly PurchaseOrderLine[]>([]);
   protected readonly expanded = signal('');
   protected readonly lineFilter = signal<ReceiptFilter>('all');
   protected readonly showNotes = signal(false);
   protected readonly reviewing = signal(false);
   protected readonly checking = signal(false);
+  protected readonly confirmingMissingPrice = signal(false);
   protected readonly grid = computed(() => {
     // Draft restoration updates the form silently while loading.
     if (!this.visibleSignal()) return receivingGrid([], []);
     this.loading();
     this.lotChanges();
+    const noGst = this.noGst();
     return receivingGrid(
       this.orderLines(),
-      this.lines.controls.map(row => ({ ...row.getRawValue(), invalid: row.invalid })),
+      this.lines.controls.map((row) => {
+        const value = row.getRawValue();
+        return {
+          ...value,
+          expiryDate: this.toIsoDateOrNull(value.expiryDate),
+          manufacturingDate: this.toIsoDateOrNull(value.manufacturingDate),
+          noGst,
+          invalid: row.invalid,
+        };
+      }),
     );
+  });
+  private readonly rowErrorsById = computed(() => {
+    this.interactionTick();
+    const byId = new Map<string, RowDisplayError[]>();
+    const add = (id: string, error: RowDisplayError) => {
+      const list = byId.get(id) ?? [];
+      const duplicate = list.some(
+        (existing) => existing.field === error.field && existing.messageKey === error.messageKey,
+      );
+      if (!duplicate) {
+        list.push(error);
+        byId.set(id, list);
+      }
+    };
+    for (const row of this.grid().rows) {
+      const group = this.lines.at(row.index);
+      for (const error of row.validationErrors) {
+        if (group && this.shouldShowValidationError(group, error.field)) {
+          add(row.id, { field: error.field, messageKey: error.messageKey });
+        }
+      }
+    }
+    for (const error of this.rowErrors()) {
+      if (error.clientLineId) {
+        add(error.clientLineId, { field: error.field, messageKey: error.messageKey });
+      }
+    }
+    return byId;
   });
   protected readonly filteredRows = computed(() => {
     const term = this.lineSearch().trim().toLocaleLowerCase();
@@ -231,6 +286,7 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
 
   ngOnDestroy(): void {
     this.document.removeEventListener('keydown', this.onDocumentEscape, true);
+    this.cancelMissingPriceConfirmation();
     void this.flush();
     this.generation++;
     this.valueChanges?.unsubscribe();
@@ -242,6 +298,7 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     return (
       !this.closing &&
       !this.checking() &&
+      !this.confirmingMissingPrice() &&
       !this.submitting &&
       this.status() !== 'sending' &&
       (!this.loading() || !!this.record?.pending)
@@ -282,8 +339,27 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     );
   }
 
-  protected errorsFor(id: string): readonly ReceivingRowError[] {
-    return this.rowErrors().filter((error) => error.clientLineId === id);
+  protected errorsFor(id: string): readonly RowDisplayError[] {
+    return this.rowErrorsById().get(id) ?? [];
+  }
+
+  protected onGridInteraction(): void {
+    this.interactionTick.update((count) => count + 1);
+  }
+
+  private shouldShowValidationError(
+    row: ReturnType<ReceivePurchaseOrderDialogComponent['createLineGroup']>,
+    field: string,
+  ): boolean {
+    const control = row.get(field);
+    if (control && (control.dirty || control.touched)) return true;
+    if (field === 'salesPrice') {
+      return row.controls.mrp.dirty || row.controls.mrp.touched;
+    }
+    if (field === 'expiryDate') {
+      return row.controls.manufacturingDate.dirty || row.controls.manufacturingDate.touched;
+    }
+    return false;
   }
 
   private resetGrid(): void {
@@ -297,7 +373,9 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     this.barcodeGenerateErrors.set({});
     this.barcodeSuggestions.set({});
     this.taxLookupLoading.set({});
+    this.interactionTick.set(0);
     this.checking.set(false);
+    this.cancelMissingPriceConfirmation();
   }
 
   // eslint-disable-next-line complexity -- Preserve initialization order for recovered and editable receipts.
@@ -334,6 +412,7 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
       return this.flush();
     });
     this.unregisterDetach = this.context.onDetach(() => {
+      this.cancelMissingPriceConfirmation();
       const saved = this.flush();
       this.generation++;
       this.visible = false;
@@ -755,8 +834,8 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
       {
         clientLineId: [crypto.randomUUID() as string],
         purchaseOrderLineId: [line?.lineId ?? '', InputValidators.requiredText()],
-        barcode: [line ? this.barcodeForLine(line) : '', InputValidators.requiredText(120)],
-        batchNumber: [this.batchDefaults.generateBatchNumber(), InputValidators.requiredText(80)],
+        barcode: [line ? this.barcodeForLine(line) : '', InputValidators.requiredText(RECEIVING_BARCODE_MAX_LENGTH)],
+        batchNumber: [this.batchDefaults.generateBatchNumber(), InputValidators.requiredText(RECEIVING_BATCH_MAX_LENGTH)],
         quantity: [remaining, InputValidators.positiveNumber()],
         totalPurchaseCost: [lineCost(line?.unitCost ?? 0, remaining), InputValidators.nonNegativeNumber()],
         mrp: [0, InputValidators.nonNegativeNumber()],
@@ -805,6 +884,15 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     }
 
     const line = this.findLine(row.controls.purchaseOrderLineId.value);
+    if (
+      respectDirty &&
+      typeof line?.defaultTaxRatePercent === 'number' &&
+      Number.isFinite(line.defaultTaxRatePercent)
+    ) {
+      row.controls.taxRatePercent.setValue(line.defaultTaxRatePercent);
+      return;
+    }
+
     const productName = line?.description.trim() ?? '';
     if (productName.length < 3) {
       return;
@@ -815,6 +903,7 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     this.setTaxLookupLoading(index, true);
     try {
       const result = await this.batchDefaults.lookupHsn(productName);
+      const taxRatePercent = this.batchDefaults.getAutoTaxRatePercent(result);
       if (
         profile !== this.gstContext.salesHsnLookupContext() ||
         this.status() !== 'editing' ||
@@ -826,7 +915,6 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
       )
         return;
       index = this.lines.controls.indexOf(row);
-      const taxRatePercent = this.batchDefaults.getAutoTaxRatePercent(result);
       if (taxRatePercent !== null) {
         row.controls.taxRatePercent.setValue(taxRatePercent);
         if (!respectDirty) {
@@ -898,6 +986,7 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     }
   }
   private close(): void {
+    this.cancelMissingPriceConfirmation();
     this.generation++;
     this.valueChanges?.unsubscribe();
     this.unregisterLeave?.();
@@ -914,10 +1003,24 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     this.closed.emit();
   }
 
+  private canSubmit(): boolean {
+    return (
+      !this.frozen() &&
+      !this.submitting &&
+      !this.confirmingMissingPrice() &&
+      !this.grid().blocked &&
+      this.grid().items > 0 &&
+      !this.generating() &&
+      !!this.owner &&
+      this.current()
+    );
+  }
+
   protected async submit(): Promise<void> {
-    if (this.frozen() || this.submitting || this.grid().blocked || !this.grid().items
-      || this.generating() || !this.owner || !this.current()) return;
+    if (!this.canSubmit()) return;
     const generation = this.generation;
+    if (this.grid().missingPriceCount > 0 && !(await this.confirmMissingPricing(generation))) return;
+    if (!this.isCurrentDialog(generation) || !this.canSubmit() || !this.owner) return;
     this.checking.set(true);
     try {
       await this.validateAndPrepare(this.owner, generation);
@@ -927,6 +1030,69 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
         this.checking.set(false);
       }
     }
+  }
+
+  private cancelMissingPriceConfirmation(): void {
+    if (!this.confirmingMissingPrice()) return;
+    this.confirmingMissingPrice.set(false);
+    this.confirmService.respond(false);
+  }
+
+  private async confirmMissingPricing(generation: number): Promise<boolean> {
+    const missingCount = this.grid().missingPriceCount;
+    if (missingCount === 0) return true;
+    this.confirmingMissingPrice.set(true);
+    try {
+      const messageKey = missingCount === 1
+        ? 'purchaseOrders.receiveDialog.missingPricingMessageOne'
+        : 'purchaseOrders.receiveDialog.missingPricingMessageMany';
+      const confirmed = await this.confirmService.confirm({
+        title: this.transloco.translate('purchaseOrders.receiveDialog.missingPricingTitle'),
+        message: this.transloco.translate(messageKey, { count: missingCount }),
+        confirmLabel: this.transloco.translate('purchaseOrders.receiveDialog.missingPricingConfirm'),
+        cancelLabel: this.transloco.translate('purchaseOrders.receiveDialog.missingPricingCancel'),
+        closeLabel: this.transloco.translate('common.close'),
+      });
+      if (!this.isCurrentDialog(generation)) return false;
+      if (!confirmed) {
+        this.focusFirstMissingPrice();
+        return false;
+      }
+      return true;
+    } finally {
+      if (generation === this.generation) {
+        this.confirmingMissingPrice.set(false);
+      }
+    }
+  }
+
+  private focusFirstMissingPrice(): void {
+    const target = this.grid().rows.find(row => row.missingPrice);
+    this.reviewing.set(false);
+    if (!target) return;
+    this.lineSearch.set('');
+    this.lineFilter.set('all');
+    const field = target.missingMrp ? 'mrp' : 'salesPrice';
+    this.expanded.set(target.id);
+    this.focusAfterAlertCloses(target.id, field);
+  }
+
+  private focusAfterAlertCloses(id: string, field: string, attemptsLeft = 10): void {
+    const win = this.document.defaultView;
+    if (!win) return;
+    win.requestAnimationFrame(() => {
+      if (!this.visible || this.reviewing() || this.expanded() !== id) return;
+      if (this.document.querySelector('[role="alertdialog"]') && attemptsLeft > 0) {
+        this.focusAfterAlertCloses(id, field, attemptsLeft - 1);
+        return;
+      }
+      win.setTimeout(() => {
+        if (!this.visible || this.reviewing() || this.expanded() !== id) return;
+        const input = this.document.getElementById(this.fieldId(id, field)) as HTMLInputElement | null;
+        input?.focus();
+        input?.select();
+      }, 0);
+    });
   }
 
   private stillValid(candidate: ReceivingEditableDraft, generation: number): boolean {

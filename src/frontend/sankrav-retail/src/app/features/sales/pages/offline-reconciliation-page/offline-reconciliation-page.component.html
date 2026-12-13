@@ -609,6 +609,7 @@
                         <div class="ib-field form-field">
                           <label class="field-label" for="resolve-action">
                             {{ 'sales.offlineReconciliation.resolve.action' | transloco }}
+                            <span class="ib-required" aria-hidden="true"></span>
                           </label>
                           <select
                             id="resolve-action"
@@ -641,6 +642,7 @@
                                   : 'sales.offlineReconciliation.resolve.linkedAdjustment'
                                 ) | transloco
                               }}
+                              <span class="ib-required" aria-hidden="true"></span>
                             </label>
                             @if (linkOptions().length > 0) {
                               <select
@@ -702,6 +704,7 @@
                         <div class="ib-field form-field">
                           <label class="field-label" for="resolve-reason">
                             {{ 'sales.offlineReconciliation.resolve.reason' | transloco }}
+                            <span class="ib-required" aria-hidden="true"></span>
                           </label>
                           <textarea
                             id="resolve-reason"
@@ -739,7 +742,10 @@
                             <legend>{{ 'tills.separateEvidence' | transloco }}</legend>
                             <p class="panel-hint">{{ 'tills.excluded' | transloco }}</p>
                             <label class="ib-field">
-                              <span>{{ 'tills.evidenceStatus' | transloco }}</span>
+                              <span>
+                                {{ 'tills.evidenceStatus' | transloco }}
+                                <span class="ib-required" aria-hidden="true"></span>
+                              </span>
                               <select
                                 class="ib-select"
                                 name="tillEvidenceStatus"
@@ -759,7 +765,12 @@
                               <pre class="mono">{{ detail.submission?.invoice?.tenderLines | json }}</pre>
                             } @else if (evidenceStatus === 'Recorded') {
                               <label class="ib-field">
-                                <span>{{ 'tills.tender' | transloco }}</span>
+                                <span>
+                                  {{ 'tills.tender' | transloco }}
+                                  @if ((detail.submission?.invoice?.paidAmount ?? 0) > 0) {
+                                    <span class="ib-required" aria-hidden="true"></span>
+                                  }
+                                </span>
                                 <select
                                   class="ib-select"
                                   name="evidenceMethod"
@@ -775,11 +786,15 @@
                               </label>
                             }
                             <label class="ib-field">
-                              <span>{{ 'tills.evidenceReason' | transloco }}</span>
+                              <span>
+                                {{ 'tills.evidenceReason' | transloco }}
+                                <span class="ib-required" aria-hidden="true"></span>
+                              </span>
                               <textarea
                                 class="ib-textarea"
                                 name="evidenceReason"
                                 maxlength="500"
+                                [placeholder]="'common.placeholders.reason' | transloco"
                                 [(ngModel)]="evidenceReason"
                               ></textarea>
                             </label>

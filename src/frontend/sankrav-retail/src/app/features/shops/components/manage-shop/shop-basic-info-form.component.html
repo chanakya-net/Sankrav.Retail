@@ -1,27 +1,72 @@
 <div class="grid gap-3.5" [formGroup]="form">
   <div class="ib-field">
-    <label for="shop-name">{{ 'shops.shopName' | transloco }}</label>
-    <input id="shop-name" type="text" class="ib-input" formControlName="name" />
+    <label for="shop-name">
+      {{ 'shops.shopName' | transloco }}
+      <span class="ib-required" aria-hidden="true"></span>
+    </label>
+    <input
+      id="shop-name"
+      type="text"
+      class="ib-input"
+      formControlName="name"
+      [placeholder]="'shops.placeholders.shopName' | transloco"
+    />
   </div>
 
   @if (isVisible('address')) {
     <div class="ib-field">
-      <label for="shop-address">{{ 'shops.address' | transloco }}</label>
-      <input id="shop-address" type="text" class="ib-input" formControlName="address" />
+      <label for="shop-address">
+        {{ 'shops.address' | transloco }}
+        <span class="ib-required" aria-hidden="true"></span>
+      </label>
+      <input
+        id="shop-address"
+        type="text"
+        class="ib-input"
+        formControlName="address"
+        [placeholder]="'shops.placeholders.address' | transloco"
+      />
     </div>
 
     <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-12">
       <div class="ib-field sm:col-span-5">
-        <label for="shop-city">{{ 'shops.city' | transloco }}</label>
-        <input id="shop-city" type="text" class="ib-input" formControlName="city" />
+        <label for="shop-city">
+          {{ 'shops.city' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </label>
+        <input
+          id="shop-city"
+          type="text"
+          class="ib-input"
+          formControlName="city"
+          [placeholder]="'shops.placeholders.city' | transloco"
+        />
       </div>
       <div class="ib-field sm:col-span-4">
-        <label for="shop-state">{{ 'shops.state' | transloco }}</label>
-        <input id="shop-state" type="text" class="ib-input" formControlName="state" />
+        <label for="shop-state">
+          {{ 'shops.state' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </label>
+        <input
+          id="shop-state"
+          type="text"
+          class="ib-input"
+          formControlName="state"
+          [placeholder]="'shops.placeholders.state' | transloco"
+        />
       </div>
       <div class="ib-field sm:col-span-3">
-        <label for="shop-pincode">{{ 'shops.pincode' | transloco }}</label>
-        <input id="shop-pincode" type="text" class="ib-input ib-num" formControlName="pincode" />
+        <label for="shop-pincode">
+          {{ 'shops.pincode' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </label>
+        <input
+          id="shop-pincode"
+          type="text"
+          class="ib-input ib-num"
+          formControlName="pincode"
+          [placeholder]="'shops.placeholders.pincode' | transloco"
+        />
       </div>
     </div>
   }
@@ -29,18 +74,36 @@
   <div class="ib-form-grid">
     <div class="ib-field">
       <label for="shop-contact-person">{{ 'shops.contactPersonOptional' | transloco }}</label>
-      <input id="shop-contact-person" type="text" class="ib-input" formControlName="contactPerson" />
+      <input
+        id="shop-contact-person"
+        type="text"
+        class="ib-input"
+        formControlName="contactPerson"
+        [placeholder]="'shops.placeholders.contactPerson' | transloco"
+      />
     </div>
     <div class="ib-field">
       <label for="shop-mobile">{{ 'shops.mobileNumberOptional' | transloco }}</label>
-      <input id="shop-mobile" type="text" class="ib-input" formControlName="mobileNumber" />
+      <input
+        id="shop-mobile"
+        type="text"
+        class="ib-input"
+        formControlName="mobileNumber"
+        [placeholder]="'shops.placeholders.mobileNumber' | transloco"
+      />
     </div>
   </div>
 
   @if (showGstNumber && isVisible('gstNumber')) {
     <div class="ib-field">
       <label for="shop-gst">{{ 'shops.gstNumberOptional' | transloco }}</label>
-      <input id="shop-gst" type="text" class="ib-input" formControlName="gstNumber" />
+      <input
+        id="shop-gst"
+        type="text"
+        class="ib-input"
+        formControlName="gstNumber"
+        [placeholder]="'shops.placeholders.gst' | transloco"
+      />
     </div>
   }
 </div>

@@ -18,6 +18,7 @@
             type="text"
             class="ib-input barcode-input"
             autocomplete="off"
+            [placeholder]="placeholder"
             [formControl]="control"
             (input)="onInput($event)"
             (focus)="onFocus()"

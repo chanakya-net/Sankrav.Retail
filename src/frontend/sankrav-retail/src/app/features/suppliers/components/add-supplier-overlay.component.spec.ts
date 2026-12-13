@@ -24,7 +24,7 @@ describe('AddSupplierOverlayComponent', () => {
     addSupplier: vi.fn(),
   };
 
-  function setup(): AddSupplierOverlayComponent {
+  function setupFixture() {
     TestBed.configureTestingModule({
       imports: [
         AddSupplierOverlayComponent,
@@ -41,7 +41,11 @@ describe('AddSupplierOverlayComponent', () => {
     fixture.detectChanges();
     fixture.componentInstance.startDetails({ kind: 'manual' });
     fixture.detectChanges();
-    return fixture.componentInstance;
+    return fixture;
+  }
+
+  function setup(): AddSupplierOverlayComponent {
+    return setupFixture().componentInstance;
   }
 
   beforeEach(() => {
@@ -247,5 +251,45 @@ describe('AddSupplierOverlayComponent', () => {
     component.onSubmit();
     expect(component.submitDisabled()).toBe(true);
     expect(suppliersFacade.addSupplier).not.toHaveBeenCalled();
+  });
+
+  it('displays inline validation errors under each offending field when submitting missing required fields', () => {
+    const fixture = setupFixture();
+    const component = fixture.componentInstance;
+
+    component.form.patchValue({
+      name: 'Supplier Test 1',
+      contactPersonName: 'Someone',
+      contactPersonPhone: '7777777777',
+      gst: { registrationType: 'Unregistered', stateCode: '' },
+    });
+    component.onSubmit();
+    fixture.detectChanges();
+
+    expect(suppliersFacade.addSupplier).not.toHaveBeenCalled();
+    const errorTexts = Array.from(document.querySelectorAll('.ib-field__error')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(errorTexts).toEqual(
+      expect.arrayContaining([
+        'en.errors.suppliers.addressRequired',
+        'en.errors.suppliers.cityRequired',
+        'en.errors.suppliers.pinRequired',
+        'en.errors.suppliers.stateRequired',
+      ]),
+    );
+    for (const control of ['address', 'city', 'pin']) {
+      expect(
+        document.querySelector(`input[formcontrolname="${control}"]`)?.getAttribute('aria-invalid'),
+      ).toBe('true');
+    }
+    const stateSelect = document.querySelector('select[formcontrolname="stateCode"]');
+    expect(stateSelect?.getAttribute('aria-invalid')).toBe('true');
+    expect(stateSelect?.closest('label')?.querySelector('.ib-field__error')?.textContent?.trim()).toBe(
+      'en.errors.suppliers.stateRequired',
+    );
+    expect(
+      document.querySelector('input[formcontrolname="name"]')?.getAttribute('aria-invalid'),
+    ).toBeNull();
   });
 });

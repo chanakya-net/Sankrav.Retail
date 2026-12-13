@@ -181,9 +181,22 @@
         <app-supplier-bill-recovery [busy]="writes.busy()" (recover)="recover($event)" />
       } @else {
         <label class="ib-field">
-          <span class="ib-label">{{ 'supplierBills.fields.voidReason' | transloco }}</span>
-          <textarea class="ib-input" rows="3" [disabled]="writes.busy()" required minlength="3" maxlength="255"
-            data-dialog-initial-focus [ngModel]="reason()" (ngModelChange)="reason.set($event)"></textarea>
+          <span class="ib-label">
+            {{ 'supplierBills.fields.voidReason' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
+          <textarea
+            class="ib-input"
+            rows="3"
+            [disabled]="writes.busy()"
+            required
+            minlength="3"
+            maxlength="255"
+            [placeholder]="'common.placeholders.reason' | transloco"
+            data-dialog-initial-focus
+            [ngModel]="reason()"
+            (ngModelChange)="reason.set($event)"
+          ></textarea>
         </label>
       }
       <div ibDialogFooter class="flex flex-wrap justify-end gap-2">

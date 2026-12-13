@@ -4,7 +4,10 @@
 
     <div class="ib-form-grid">
       <div class="ib-field">
-        <label for="discount-rule-type">{{ 'discounts.editor.fields.ruleType' | transloco }}</label>
+        <label for="discount-rule-type">
+          {{ 'discounts.editor.fields.ruleType' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </label>
         <select
           id="discount-rule-type"
           class="ib-select"
@@ -18,13 +21,17 @@
       </div>
 
       <div class="ib-field">
-        <label for="discount-rule-name">{{ 'discounts.editor.fields.name' | transloco }}</label>
+        <label for="discount-rule-name">
+          {{ 'discounts.editor.fields.name' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </label>
         <div class="conditions-input-wrap">
           <input
             id="discount-rule-name"
             type="text"
             class="ib-input conditions-input--icon"
             formControlName="name"
+            [placeholder]="'common.placeholders.discountName' | transloco"
             [attr.aria-invalid]="isControlInvalid('name')"
             [attr.aria-describedby]="isControlInvalid('name') ? 'discount-rule-name-error' : null"
           />
@@ -44,6 +51,7 @@
           class="ib-textarea"
           rows="3"
           formControlName="description"
+          [placeholder]="'common.placeholders.description' | transloco"
         ></textarea>
       </div>
     </div>
@@ -54,7 +62,10 @@
 
     <div class="ib-form-grid">
       <div class="ib-field">
-        <label for="discount-rule-percentage">{{ 'discounts.editor.fields.percentage' | transloco }}</label>
+        <label for="discount-rule-percentage">
+          {{ 'discounts.editor.fields.percentage' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </label>
         <input
           id="discount-rule-percentage"
           type="number"
@@ -63,6 +74,7 @@
           max="100"
           class="ib-input"
           formControlName="percentage"
+          [placeholder]="'common.placeholders.percentage' | transloco"
           [attr.aria-invalid]="isControlInvalid('percentage')"
           [attr.aria-describedby]="isControlInvalid('percentage') ? 'discount-rule-percentage-error' : null"
         />
@@ -75,7 +87,10 @@
 
       @if (isThresholdRule()) {
         <div class="ib-field">
-          <label for="discount-rule-threshold">{{ 'discounts.editor.fields.thresholdAmount' | transloco }}</label>
+          <label for="discount-rule-threshold">
+            {{ 'discounts.editor.fields.thresholdAmount' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <input
             id="discount-rule-threshold"
             type="number"
@@ -83,6 +98,7 @@
             min="0.01"
             class="ib-input"
             formControlName="thresholdAmount"
+            [placeholder]="'common.placeholders.amount' | transloco"
             [attr.aria-invalid]="isControlInvalid('thresholdAmount')"
             [attr.aria-describedby]="
               isControlInvalid('thresholdAmount') ? 'discount-rule-threshold-error' : null
@@ -145,6 +161,7 @@
             class="ib-textarea"
             rows="3"
             formControlName="belowCostConfirmationReason"
+            [placeholder]="'common.placeholders.reason' | transloco"
           ></textarea>
         </div>
       }
@@ -157,6 +174,7 @@
             class="ib-textarea"
             rows="2"
             formControlName="disabledReason"
+            [placeholder]="'common.placeholders.reason' | transloco"
           ></textarea>
         </div>
       }

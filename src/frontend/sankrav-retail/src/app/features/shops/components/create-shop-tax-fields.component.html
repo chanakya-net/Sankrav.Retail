@@ -5,7 +5,10 @@
   </div>
 
   <div class="ib-field">
-    <span class="ib-label" id="create-shop-regime-label">{{ 'shops.taxProfile.taxRegime' | transloco }}</span>
+    <span class="ib-label" id="create-shop-regime-label">
+      {{ 'shops.taxProfile.taxRegime' | transloco }}
+      <span class="ib-required" aria-hidden="true"></span>
+    </span>
     <div
       class="grid grid-cols-1 gap-2 sm:grid-cols-3"
       role="radiogroup"
@@ -33,7 +36,10 @@
 
   <div class="ib-form-grid">
     <div class="ib-field">
-      <label for="create-shop-state-code">{{ 'shops.taxProfile.stateCode' | transloco }}</label>
+      <label for="create-shop-state-code">
+        {{ 'shops.taxProfile.stateCode' | transloco }}
+        <span class="ib-required" aria-hidden="true"></span>
+      </label>
       <select id="create-shop-state-code" class="ib-select" formControlName="stateCode">
         <option value="">{{ 'shops.taxProfile.statePlaceholder' | transloco }}</option>
         @for (option of stateOptions; track option.value) {
@@ -63,7 +69,12 @@
   @if (showGstinField()) {
     <div class="create-registered-box grid gap-3.5" [class.ib-form-grid]="isRegularRegime()">
       <div class="ib-field">
-        <label for="shop-gst">{{ 'shops.taxProfile.gstin' | transloco }}</label>
+        <label for="shop-gst">
+          {{ 'shops.taxProfile.gstin' | transloco }}
+          @if (!isUnregisteredRegime()) {
+            <span class="ib-required" aria-hidden="true"></span>
+          }
+        </label>
         <input
           id="shop-gst"
           type="text"
@@ -88,7 +99,10 @@
 
       @if (isRegularRegime()) {
         <div id="create-shop-einvoice" class="ib-field">
-          <label for="create-shop-einvoice-input">{{ 'shops.taxProfile.eInvoiceStatus' | transloco }}</label>
+          <label for="create-shop-einvoice-input">
+            {{ 'shops.taxProfile.eInvoiceStatus' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <select
             id="create-shop-einvoice-input"
             class="ib-select"
@@ -131,6 +145,7 @@
           class="ib-input ib-num uppercase"
           formControlName="invoiceSeriesCode"
           maxlength="4"
+          [placeholder]="'common.placeholders.series' | transloco"
         />
         <p class="ib-field__hint">{{ 'shops.taxProfile.seriesCodeHint' | transloco }}</p>
         @if (seriesCodeError()) {
@@ -148,6 +163,7 @@
           class="ib-input ib-num uppercase"
           formControlName="creditNoteSeriesCode"
           maxlength="4"
+          [placeholder]="'common.placeholders.creditNoteSeries' | transloco"
         />
         <p class="ib-field__hint">{{ 'shops.taxProfile.creditNoteSeriesCodeHint' | transloco }}</p>
         @if (creditNoteSeriesCodeError()) {

@@ -72,7 +72,9 @@
             data-testid="early-request-form"
           >
             <div class="ib-field">
-              <label for="early-outgoing-select">{{ 'billing.replacement.outgoing' | transloco }}</label>
+              <label for="early-outgoing-select">
+                {{ 'billing.replacement.outgoing' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+              </label>
               <select
                 class="ib-select"
                 id="early-outgoing-select"
@@ -88,7 +90,9 @@
               </select>
             </div>
             <div class="ib-field">
-              <label for="early-incoming-select">{{ 'billing.replacement.incoming' | transloco }}</label>
+              <label for="early-incoming-select">
+                {{ 'billing.replacement.incoming' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+              </label>
               <select
                 class="ib-select"
                 id="early-incoming-select"
@@ -110,29 +114,37 @@
               </p>
             }
             <div class="ib-field">
-              <label for="early-start-input">{{ 'billing.earlyReplacement.earlyStart' | transloco }}</label>
+              <label for="early-start-input">
+                {{ 'billing.earlyReplacement.earlyStart' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+              </label>
               <input
                 class="ib-input ib-num"
                 id="early-start-input"
                 type="text"
                 data-testid="early-start"
+                [placeholder]="'common.placeholders.dateTime' | transloco"
                 [value]="earlyStart()"
                 (input)="onEarlyStartInput($event)"
               />
             </div>
             <div class="ib-field">
-              <label for="early-cutover-input">{{ 'billing.earlyReplacement.paidCutover' | transloco }}</label>
+              <label for="early-cutover-input">
+                {{ 'billing.earlyReplacement.paidCutover' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+              </label>
               <input
                 class="ib-input ib-num"
                 id="early-cutover-input"
                 type="text"
                 data-testid="early-cutover"
+                [placeholder]="'common.placeholders.dateTime' | transloco"
                 [value]="paidCutover()"
                 (input)="onPaidCutoverInput($event)"
               />
             </div>
             <div class="ib-field">
-              <label for="early-disposition-select">{{ 'billing.earlyReplacement.disposition' | transloco }}</label>
+              <label for="early-disposition-select">
+                {{ 'billing.earlyReplacement.disposition' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+              </label>
               <select
                 class="ib-select"
                 id="early-disposition-select"
@@ -146,13 +158,16 @@
               </select>
             </div>
             <div class="ib-field">
-              <label for="early-reason-input">{{ 'billing.earlyReplacement.reason' | transloco }}</label>
+              <label for="early-reason-input">
+                {{ 'billing.earlyReplacement.reason' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+              </label>
               <textarea
                 class="ib-textarea"
                 id="early-reason-input"
                 rows="2"
                 maxlength="500"
                 data-testid="early-reason"
+                [placeholder]="'common.placeholders.reason' | transloco"
                 [value]="reason()"
                 (input)="onReasonInput($event)"
               ></textarea>

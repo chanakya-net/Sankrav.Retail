@@ -25,7 +25,10 @@
 
       <div class="product-form__details-grid">
         <div class="ib-field name-autocomplete">
-          <label for="add-product-name">{{ 'inventory.name' | transloco }}</label>
+          <label for="add-product-name">
+            {{ 'inventory.name' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <ib-autocomplete
             listId="add-product-name-suggestions"
             [options]="nameSuggestions()"
@@ -41,6 +44,7 @@
               class="ib-input"
               autocomplete="off"
               formControlName="name"
+              [placeholder]="'common.placeholders.productName' | transloco"
               (input)="onNameInput($event)"
               (focus)="onNameFocus()"
               (blur)="onNameFieldBlur()"
@@ -79,6 +83,7 @@
             class="ib-textarea product-form__description"
             rows="2"
             formControlName="description"
+            [placeholder]="'common.placeholders.description' | transloco"
           ></textarea>
         </div>
       </div>
@@ -91,8 +96,17 @@
 
       <div class="ib-form-grid product-form__tax-grid">
         <div class="ib-field">
-          <label for="add-product-uom">{{ 'inventory.uom' | transloco }}</label>
-          <input id="add-product-uom" type="text" class="ib-input" formControlName="uom" />
+          <label for="add-product-uom">
+            {{ 'inventory.uom' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
+          <input
+            id="add-product-uom"
+            type="text"
+            class="ib-input"
+            formControlName="uom"
+            [placeholder]="'common.placeholders.uom' | transloco"
+          />
           @if (form.controls.uom.invalid && form.controls.uom.touched) {
             <small class="ib-field__error">{{ 'errors.items.uomRequired' | transloco }}</small>
           }

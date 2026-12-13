@@ -60,6 +60,15 @@
     line-height: 1.35;
   }
 
+  .ib-required {
+    color: var(--ib-danger-fg);
+    font-weight: 700;
+  }
+
+  .ib-required::after {
+    content: '*';
+  }
+
   .ib-field__hint {
     color: var(--ib-muted);
     font-size: 0.78rem;

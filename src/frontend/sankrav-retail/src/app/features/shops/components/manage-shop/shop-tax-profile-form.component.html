@@ -17,7 +17,10 @@
   }
 
   <div class="ib-field">
-    <span class="ib-label" id="tax-profile-regime-label">{{ 'shops.taxProfile.taxRegime' | transloco }}</span>
+    <span class="ib-label" id="tax-profile-regime-label">
+      {{ 'shops.taxProfile.taxRegime' | transloco }}
+      <span class="ib-required" aria-hidden="true"></span>
+    </span>
     <div
       class="grid grid-cols-1 gap-2 sm:grid-cols-3"
       role="radiogroup"
@@ -46,7 +49,10 @@
 
   <div class="ib-form-grid">
     <div class="ib-field">
-      <label for="tax-profile-state">{{ 'shops.taxProfile.stateCode' | transloco }}</label>
+      <label for="tax-profile-state">
+        {{ 'shops.taxProfile.stateCode' | transloco }}
+        <span class="ib-required" aria-hidden="true"></span>
+      </label>
       <select id="tax-profile-state" class="ib-select" formControlName="stateCode">
         <option value="">{{ 'shops.taxProfile.statePlaceholder' | transloco }}</option>
         @for (option of stateOptions; track option.value) {
@@ -76,7 +82,12 @@
   @if (showGstinField()) {
     <div class="tax-registered-box grid gap-3.5" [class.ib-form-grid]="isRegular()">
       <div class="ib-field">
-        <label for="tax-profile-gstin">{{ 'shops.taxProfile.gstin' | transloco }}</label>
+        <label for="tax-profile-gstin">
+          {{ 'shops.taxProfile.gstin' | transloco }}
+          @if (!isUnregistered()) {
+            <span class="ib-required" aria-hidden="true"></span>
+          }
+        </label>
         <input
           id="tax-profile-gstin"
           type="text"
@@ -102,7 +113,10 @@
 
       @if (isRegular()) {
         <div id="tax-profile-einvoice" class="ib-field">
-          <label for="tax-profile-einvoice-input">{{ 'shops.taxProfile.eInvoiceStatus' | transloco }}</label>
+          <label for="tax-profile-einvoice-input">
+            {{ 'shops.taxProfile.eInvoiceStatus' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <select id="tax-profile-einvoice-input" class="ib-select" formControlName="eInvoiceStatus">
             <option value="">{{ 'shops.taxProfile.eInvoicePlaceholder' | transloco }}</option>
             @for (option of eInvoiceOptions(); track option.value) {
@@ -154,6 +168,7 @@
           class="ib-input ib-num uppercase"
           formControlName="invoiceSeriesCode"
           maxlength="4"
+          [placeholder]="'common.placeholders.series' | transloco"
         />
         <p class="ib-field__hint">{{ 'shops.taxProfile.seriesCodeHint' | transloco }}</p>
         @if (form.controls.invoiceSeriesCode.invalid && form.controls.invoiceSeriesCode.touched) {
@@ -171,6 +186,7 @@
           class="ib-input ib-num uppercase"
           formControlName="creditNoteSeriesCode"
           maxlength="4"
+          [placeholder]="'common.placeholders.creditNoteSeries' | transloco"
         />
         <p class="ib-field__hint">{{ 'shops.taxProfile.creditNoteSeriesCodeHint' | transloco }}</p>
         @if (

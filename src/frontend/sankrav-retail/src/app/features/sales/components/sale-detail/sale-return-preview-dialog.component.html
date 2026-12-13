@@ -148,6 +148,7 @@
                             class="ib-num"
                             type="number"
                             min="0"
+                            [placeholder]="'common.placeholders.quantity' | transloco"
                             [attr.aria-label]="lineAriaLabels()[item.saleItemId]?.quantity"
                             [step]="returnStep(item)"
                             [attr.aria-invalid]="isReturnQuantityTooPrecise(item) ? 'true' : null"
@@ -175,6 +176,9 @@
                       <label class="return-preview-control rp-col">
                         <span class="rp-lbl">
                           {{ 'sales.returns.preview.col.condition' | transloco }}
+                          @if (!isServiceLine(item)) {
+                            <span class="ib-required" aria-hidden="true"></span>
+                          }
                         </span>
                         <select
                           class="ib-select return-preview-select"
@@ -195,11 +199,13 @@
                         <label class="return-preview-control rp-col rp-refund">
                           <span class="rp-lbl">
                             {{ 'sales.returns.preview.col.refund' | transloco }}
+                            <span class="ib-required" aria-hidden="true"></span>
                           </span>
                           <input
                             class="ib-num"
                             type="number"
                             min="0"
+                            [placeholder]="'common.placeholders.amount' | transloco"
                             [disabled]="!(getDraft(item.saleItemId)?.selected ?? false)"
                             [ngModel]="getDraft(item.saleItemId)?.approvedRefundAmount"
                             (ngModelChange)="updateRefundAmount(item, $event)"
@@ -377,6 +383,7 @@
               <label class="rp-card rp-side-card rp-col return-preview-payout">
                 <span class="rp-lbl">
                   {{ 'sales.returns.preview.payoutDestination' | transloco }}
+                  <span class="ib-required" aria-hidden="true"></span>
                 </span>
                 <select
                   class="ib-select return-preview-select"
@@ -412,6 +419,7 @@
                   <label class="rp-col">
                     <span class="rp-lbl">
                       {{ 'sales.returns.preview.creditNoteExpiryDate' | transloco }}
+                      <span class="ib-required" aria-hidden="true"></span>
                     </span>
                     <input
                       class="ib-input"

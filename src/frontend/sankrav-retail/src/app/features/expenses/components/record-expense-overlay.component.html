@@ -43,7 +43,10 @@
             form.controls.categoryName.touched && form.controls.categoryName.invalid
           "
         >
-          <span class="ib-label">{{ 'expenses.category' | transloco }}</span>
+          <span class="ib-label">
+            {{ 'expenses.category' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
           <ib-autocomplete
             listId="record-expense-category-options"
             [options]="selectableCategoryNames()"
@@ -75,11 +78,15 @@
           class="ib-field"
           [class.field-invalid]="form.controls.paidTo.touched && form.controls.paidTo.invalid"
         >
-          <span class="ib-label">{{ 'expenses.paidTo' | transloco }}</span>
+          <span class="ib-label">
+            {{ 'expenses.paidTo' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
           <input
             type="text"
             class="ib-input"
             formControlName="paidTo"
+            [placeholder]="'common.placeholders.paidTo' | transloco"
             [attr.aria-invalid]="controlInvalid('paidTo') ? 'true' : null"
             [attr.aria-describedby]="controlDescriptions('paidTo', 'record-paid-to-error')"
           />
@@ -92,7 +99,10 @@
           class="ib-field"
           [class.field-invalid]="form.controls.amount.touched && form.controls.amount.invalid"
         >
-          <span class="ib-label">{{ 'expenses.amount' | transloco }}</span>
+          <span class="ib-label">
+            {{ 'expenses.amount' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
           <div class="ib-currency-field relative flex items-center">
             <span
               class="ib-currency-prefix absolute left-3 font-semibold text-[var(--ib-muted)] pointer-events-none"
@@ -106,6 +116,7 @@
               min="0"
               class="ib-input ib-num pl-7"
               formControlName="amount"
+              [placeholder]="'common.placeholders.amount' | transloco"
               [attr.aria-invalid]="controlInvalid('amount') ? 'true' : null"
               [attr.aria-describedby]="controlDescriptions('amount', 'record-amount-error') ?? null"
             />
@@ -116,7 +127,10 @@
         </label>
 
         <label class="ib-field">
-          <span class="ib-label">{{ 'expenses.expenseDate' | transloco }}</span>
+          <span class="ib-label">
+            {{ 'expenses.expenseDate' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
           <input
             type="date"
             class="ib-input ib-num"
@@ -136,6 +150,7 @@
             class="ib-textarea"
             rows="3"
             formControlName="description"
+            [placeholder]="'common.placeholders.description' | transloco"
             [attr.aria-describedby]="
               fieldError('description') ? 'record-expense-overlay-description-error' : null
             "

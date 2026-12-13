@@ -71,13 +71,34 @@
           <div class="grid gap-3">
             <label class="ib-field">
               <span class="ib-label">{{ 'supplierBills.fields.roundOff' | transloco }}</span>
-              <input class="ib-input ib-num" type="number" min="-1" max="1" step="0.01" [ngModel]="entry().roundOff"
-                [disabled]="blocked()" (ngModelChange)="changeHeader({ roundOff: $event })" />
+              <input
+                class="ib-input ib-num"
+                type="number"
+                min="-1"
+                max="1"
+                step="0.01"
+                [placeholder]="'common.placeholders.amount' | transloco"
+                [ngModel]="entry().roundOff"
+                [disabled]="blocked()"
+                (ngModelChange)="changeHeader({ roundOff: $event })"
+              />
             </label>
             <label class="ib-field">
-              <span class="ib-label">{{ 'supplierBills.fields.enteredTotal' | transloco }}</span>
-              <input class="ib-input ib-num" type="number" required min="0" step="0.01" [ngModel]="entry().documentTotal"
-                [disabled]="blocked()" (ngModelChange)="changeHeader({ documentTotal: $event })" />
+              <span class="ib-label">
+                {{ 'supplierBills.fields.enteredTotal' | transloco }}
+                <span class="ib-required" aria-hidden="true"></span>
+              </span>
+              <input
+                class="ib-input ib-num"
+                type="number"
+                required
+                min="0"
+                step="0.01"
+                [placeholder]="'common.placeholders.amount' | transloco"
+                [ngModel]="entry().documentTotal"
+                [disabled]="blocked()"
+                (ngModelChange)="changeHeader({ documentTotal: $event })"
+              />
             </label>
             @if (preview()?.busy) {
               <app-page-skeleton variant="panel" [rows]="2" [label]="'supplierBills.entry.calculating' | transloco" />

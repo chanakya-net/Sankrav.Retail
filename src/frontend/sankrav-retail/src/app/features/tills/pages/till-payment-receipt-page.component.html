@@ -74,8 +74,16 @@
             [direction]="r.partyType === 'Customer' ? 'MoneyPaid' : 'MoneyReceived'"
           />
           <label class="ib-field">
-            <span class="ib-label">{{ 'tills.reason' | transloco }}</span>
-            <textarea class="ib-textarea" [(ngModel)]="reason" maxlength="255"></textarea>
+            <span class="ib-label">
+              {{ 'tills.reason' | transloco }}
+              <span class="ib-required" aria-hidden="true"></span>
+            </span>
+            <textarea
+              class="ib-textarea"
+              [(ngModel)]="reason"
+              maxlength="255"
+              [placeholder]="'common.placeholders.reason' | transloco"
+            ></textarea>
           </label>
           <div class="till-receipt-page__actions">
             <button

@@ -1,10 +1,30 @@
 using Sankrav.Retail.Application.Features.PurchaseOrders.DTOs;
 using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
 namespace Sankrav.Retail.Application.Features.PurchaseOrders.Services;
 
 public static class PurchaseOrderDtoMapper
 {
+    private static readonly IReadOnlyDictionary<Guid, Item> EmptyItems = new Dictionary<Guid, Item>();
+
+    internal static async Task<IReadOnlyDictionary<Guid, Item>> LoadLineItemsAsync(
+        IItemRepository itemRepository,
+        Guid shopId,
+        PurchaseOrder po,
+        CancellationToken cancellationToken)
+    {
+        if (po.Lines.Count == 0)
+        {
+            return EmptyItems;
+        }
+
+        var itemIds = po.Lines.Select(line => line.ItemId).Distinct().ToArray();
+        var items = await itemRepository.GetByIdsAsync(shopId, itemIds, cancellationToken);
+        return items is { Count: > 0 } ? items.ToDictionary(item => item.Id) : EmptyItems;
+    }
+
 #pragma warning disable CA1062 // An explicit null guard on po would change exception behavior.
     public static PurchaseOrderListItemDto ToListItem(PurchaseOrder po) =>
         new(
@@ -21,7 +41,9 @@ public static class PurchaseOrderDtoMapper
 #pragma warning restore CA1062
 
 #pragma warning disable CA1062 // An explicit null guard on po would change exception behavior.
-    public static PurchaseOrderDetailDto ToDetail(PurchaseOrder po) =>
+    public static PurchaseOrderDetailDto ToDetail(
+        PurchaseOrder po,
+        IReadOnlyDictionary<Guid, Item>? itemsById = null) =>
         new(
             po.Id,
             po.PurchaseOrderNumber,
@@ -31,7 +53,7 @@ public static class PurchaseOrderDtoMapper
             po.ExpectedDeliveryDate,
             po.SupplierReferenceNumber,
             po.Notes,
-            po.Lines.Select(ToLineDto).ToList(),
+            po.Lines.Select(line => ToLineDto(line, itemsById)).ToList(),
             po.ExpectedTotal,
             po.CreatedAt,
             po.CancellationReason,
@@ -44,7 +66,9 @@ public static class PurchaseOrderDtoMapper
             po.CloseReason);
 #pragma warning restore CA1062
 
-    private static PurchaseOrderLineDto ToLineDto(PurchaseOrderLine line) =>
+    private static PurchaseOrderLineDto ToLineDto(
+        PurchaseOrderLine line,
+        IReadOnlyDictionary<Guid, Item>? itemsById) =>
         new(
             line.Id,
             line.ItemId,
@@ -53,7 +77,18 @@ public static class PurchaseOrderDtoMapper
             line.ReceivedQuantity,
             line.RemainingQuantity,
             line.UnitCost,
-            line.LineTotal);
+            line.LineTotal,
+            DefaultTaxRatePercent: itemsById is not null && itemsById.TryGetValue(line.ItemId, out var item)
+                ? ResolveDefaultTaxRate(item)
+                : null);
+
+    private static decimal? ResolveDefaultTaxRate(Item item) =>
+        item.DefaultTaxRatePercent > 0m
+        || item.SupplyClass != GstSupplyClass.Taxable
+        || !string.IsNullOrWhiteSpace(item.HsnCode)
+        || item.SalesGstApprovedRevision.HasValue
+            ? item.DefaultTaxRatePercent
+            : null;
 
     private static PurchaseOrderReceiptDto ToReceiptDto(PurchaseOrderReceipt receipt) =>
         new(
