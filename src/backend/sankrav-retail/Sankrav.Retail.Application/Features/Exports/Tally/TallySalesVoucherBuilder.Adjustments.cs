@@ -1,18 +1,29 @@
+using ErrorOr;
+using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Features.Exports.Accounting;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.Enums;
 
 namespace Sankrav.Retail.Application.Features.Exports.Tally;
 
+public sealed record TallyReturnInvoice(Guid Id, Guid? CustomerId, string Number);
+
 public static partial class TallySalesVoucherBuilder
 {
 #pragma warning disable CA1062 // An explicit null guard on these inputs would change exception behavior.
-    public static AccountingVoucher Return(
+    public static ErrorOr<AccountingVoucher> Return(
         ReturnAdjustmentEntry entry,
         Sale original,
         TallyLedgerResolver ledgers,
+        IReadOnlyDictionary<Guid, TallyReturnInvoice> invoices,
         Func<Guid?, DateTimeOffset, string> returnReversalLedger)
     {
+        var bills = ReturnBills(entry, original, invoices);
+        if (bills.IsError)
+        {
+            return bills.Errors;
+        }
+
         var debit = !entry.IsReversal;
         var lines = new List<AccountingVoucherLine>();
         AddReturnRevenue(lines, entry, ledgers, debit);
@@ -23,7 +34,7 @@ public static partial class TallySalesVoucherBuilder
             Add(lines, ledger, Math.Abs(entry.NonTaxAdjustment), debit);
         }
 
-        var party = AddReturnSettlements(lines, entry, original, ledgers, debit, returnReversalLedger);
+        var party = AddReturnSettlements(lines, entry, original, ledgers, bills.Value, returnReversalLedger);
         var document = entry.CreditNoteDocument;
         var number = document?.Number ?? entry.ReturnNumber;
         var reference = entry.IsReversal ? number : document?.Original.Number ?? entry.InvoiceNumber;
@@ -123,12 +134,41 @@ public static partial class TallySalesVoucherBuilder
         }
     }
 
+    private static ErrorOr<List<AccountingBillAllocation>> ReturnBills(
+        ReturnAdjustmentEntry entry,
+        Sale original,
+        IReadOnlyDictionary<Guid, TallyReturnInvoice> invoices)
+    {
+        var bills = new List<AccountingBillAllocation>();
+        if (entry.DueAllocations is not { } split)
+        {
+            return bills;
+        }
+
+        if (split.Count == 0 || split.Values.Sum() != entry.SettledBy(ReturnSettlementKind.ReceivableReduction))
+        {
+            return Errors.Export.VoucherInvalid(entry.Label, "the credited invoice amounts do not match the return");
+        }
+
+        foreach (var (id, amount) in split.OrderBy(pair => pair.Key))
+        {
+            if (!invoices.TryGetValue(id, out var invoice) || invoice.CustomerId is null || invoice.CustomerId != original.CustomerId)
+            {
+                return Errors.Export.VoucherInvalid(entry.Label, "a credited invoice was not found for this customer");
+            }
+
+            bills.Add(new(invoice.Number, AccountingBillKind.AgainstReference) { Amount = Math.Abs(amount) });
+        }
+
+        return bills;
+    }
+
     private static string? AddReturnSettlements(
         List<AccountingVoucherLine> lines,
         ReturnAdjustmentEntry entry,
         Sale original,
         TallyLedgerResolver ledgers,
-        bool debit,
+        List<AccountingBillAllocation> bills,
         Func<Guid?, DateTimeOffset, string> returnReversalLedger)
     {
         string? party = null;
@@ -137,15 +177,21 @@ public static partial class TallySalesVoucherBuilder
             if (settlement.Kind == ReturnSettlementKind.ReceivableReduction)
             {
                 party = Customer(original, ledgers);
-                Add(lines, party, Math.Abs(settlement.Amount), !debit,
-                    new AccountingBillAllocation(entry.InvoiceNumber, AccountingBillKind.AgainstReference));
+                if (bills.Count == 0)
+                {
+                    Add(lines, party, Math.Abs(settlement.Amount), entry.IsReversal,
+                        new AccountingBillAllocation(entry.InvoiceNumber, AccountingBillKind.AgainstReference));
+                    continue;
+                }
+
+                lines.Add(new AccountingVoucherLine(party, Math.Abs(settlement.Amount), entry.IsReversal) { Bills = bills });
                 continue;
             }
 
             var ledger = settlement.Kind == ReturnSettlementKind.StoreCreditIssued
                 ? entry.IsReversal ? returnReversalLedger(settlement.CreditNoteId, entry.PostedAt) : StoreCredit(ledgers)
                 : ledgers.Ledger("RefundClearing", "", "Customer Refunds Clearing", "Current Liabilities");
-            Add(lines, ledger, Math.Abs(settlement.Amount), !debit);
+            Add(lines, ledger, Math.Abs(settlement.Amount), entry.IsReversal);
         }
 
         return party;

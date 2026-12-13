@@ -31,6 +31,7 @@ internal static class TallySalesSource
             return Errors.Export.RowLimitExceeded(ExportReadLimits.FileRows, counts.OutputRows, "tally", "xml");
         }
 
+        var invoiceBudget = new TallySourceBudget(remainingRows - (int)counts.SourceRows);
         ExportCursor? cursor = null;
         var vouchers = new List<AccountingVoucher>();
         var obsolete = new HashSet<string>(StringComparer.Ordinal);
@@ -38,6 +39,12 @@ internal static class TallySalesSource
         do
         {
             page = await snapshot.ReadPageAsync(shopId, window, SalesExportLevel.LineItems, cursor, ExportReadLimits.PageSize, ct);
+            var invoices = await snapshot.LoadCreditedInvoicesAsync(shopId, page, invoiceBudget, ct);
+            if (invoices.IsError)
+            {
+                return invoices.Errors;
+            }
+
             var result = AddVouchers(page, snapshot, ledgers, banks, vouchers, obsolete);
             if (result.IsError)
             {
@@ -47,7 +54,7 @@ internal static class TallySalesSource
         }
         while (!page.IsComplete);
 
-        return new TallySupplementalResult(vouchers, obsolete, (int)counts.SourceRows);
+        return new TallySupplementalResult(vouchers, obsolete, (int)counts.SourceRows + invoiceBudget.Used);
     }
 
     private static ErrorOr<Success> AddVouchers(
@@ -76,12 +83,19 @@ internal static class TallySalesSource
 
         foreach (var adjustment in page.ReturnAdjustments.Where(entry => entry.HasVoucher))
         {
-            vouchers.Add(TallySalesVoucherBuilder.Return(
+            var voucher = TallySalesVoucherBuilder.Return(
                 adjustment,
                 snapshot.LoadedSales[adjustment.SaleId],
                 ledgers,
+                snapshot.CreditedInvoices,
                 (creditId, date) => TallySupplementalVouchers.StoreCreditReturnReversalLedger(
-                    ledgers, creditId is { } id ? snapshot.LoadedTallyCreditNotes.GetValueOrDefault(id) : null, date)));
+                    ledgers, creditId is { } id ? snapshot.LoadedTallyCreditNotes.GetValueOrDefault(id) : null, date));
+            if (voucher.IsError)
+            {
+                return voucher.Errors;
+            }
+
+            vouchers.Add(voucher.Value);
         }
 
         foreach (var cancellation in page.CancellationAdjustments)

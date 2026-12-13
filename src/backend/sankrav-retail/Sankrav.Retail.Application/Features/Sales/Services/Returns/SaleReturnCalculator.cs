@@ -21,7 +21,8 @@ internal sealed class SaleReturnCalculator : ISaleReturnCalculator
         if (request.DueReductionOverrideAmount.HasValue)
         {
             var requestedDueReduction = RoundMoney(request.DueReductionOverrideAmount.Value);
-            var maxDueReduction = RoundMoney(Math.Min(totalRefundAmount, Math.Max(0m, request.OutstandingDueAmount)));
+            var customerDue = Math.Max(0m, request.CustomerBalanceBefore ?? request.OutstandingDueAmount);
+            var maxDueReduction = RoundMoney(Math.Min(totalRefundAmount, customerDue));
             dueReductionAmount = RoundMoney(Math.Clamp(requestedDueReduction, 0m, maxDueReduction));
 
             if (dueReductionAmount != dueFirstReduction)
@@ -41,8 +42,9 @@ internal sealed class SaleReturnCalculator : ISaleReturnCalculator
             }
 
             var payoutAmountAfterOverride = RoundMoney(totalRefundAmount - dueReductionAmount);
-            var outstandingDueAfterOverride = RoundMoney(Math.Max(0m, request.OutstandingDueAmount - dueReductionAmount));
-            if (payoutAmountAfterOverride > 0m
+            var outstandingDueAfterOverride = RoundMoney(Math.Max(0m, customerDue - dueReductionAmount));
+            if (dueReductionAmount != dueFirstReduction
+                && payoutAmountAfterOverride > 0m
                 && outstandingDueAfterOverride > 0m
                 && string.IsNullOrWhiteSpace(request.DueOverrideReason))
             {

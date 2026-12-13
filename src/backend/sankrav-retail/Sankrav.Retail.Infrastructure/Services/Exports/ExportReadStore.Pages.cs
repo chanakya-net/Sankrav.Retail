@@ -1,4 +1,6 @@
 using System.Linq.Expressions;
+using ErrorOr;
+using Sankrav.Retail.Application.Features.Exports.Tally;
 using Sankrav.Retail.Application.Features.Exports.Accounting;
 using Sankrav.Retail.Application.Features.Exports.Sales;
 using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
@@ -14,11 +16,54 @@ internal sealed partial class ExportReadSnapshot
     private readonly Dictionary<Guid, Sale> _sales = [];
 
     private readonly Dictionary<Guid, CreditNote> _tallyCreditNotes = [];
+    private readonly Dictionary<Guid, TallyReturnInvoice> _creditedInvoices = [];
 
     internal IReadOnlyDictionary<Guid, Sale> LoadedSales => _sales;
     internal IReadOnlyDictionary<Guid, CreditNote> LoadedTallyCreditNotes => _tallyCreditNotes;
+    internal IReadOnlyDictionary<Guid, TallyReturnInvoice> CreditedInvoices => _creditedInvoices;
     internal bool CaptureTallyEvidence { get; init; }
     internal bool RetainSalesCache { get; init; } = true;
+
+    internal async Task<ErrorOr<Success>> LoadCreditedInvoicesAsync(
+        Guid shopId, ExportPage page, TallySourceBudget budget, CancellationToken ct)
+    {
+        var targets = page.ReturnAdjustments.SelectMany(entry => entry.DueAllocations?.Keys ?? [])
+            .Where(id => !_creditedInvoices.ContainsKey(id)).Distinct().ToArray();
+        var missing = new List<Guid>();
+        foreach (var id in targets)
+        {
+            if (_sales.TryGetValue(id, out var sale))
+            {
+                _creditedInvoices.Add(id, new(id, sale.CustomerId, sale.InvoiceNumber));
+            }
+            else
+            {
+                missing.Add(id);
+            }
+        }
+
+        if (missing.Count == 0)
+        {
+            return Result.Success;
+        }
+
+        // The credited invoice can predate the export window. Read only its bill reference.
+        var rows = await budget.ReadAsync(db.Sales.AsNoTracking()
+            .Where(s => s.ShopId == shopId && missing.Contains(s.Id))
+            .OrderBy(s => s.Id)
+            .Select(s => new TallyReturnInvoice(s.Id, s.CustomerId, s.InvoiceNumber)), ct);
+        if (rows.IsError)
+        {
+            return rows.Errors;
+        }
+
+        foreach (var invoice in rows.Value)
+        {
+            _creditedInvoices.Add(invoice.Id, invoice);
+        }
+
+        return Result.Success;
+    }
 
     public async Task<ExportPage> ReadPageAsync(
         Guid shopId,

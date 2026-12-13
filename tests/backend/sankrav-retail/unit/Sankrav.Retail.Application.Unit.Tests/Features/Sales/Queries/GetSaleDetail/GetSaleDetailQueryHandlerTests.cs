@@ -1,6 +1,8 @@
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Features.Sales.DTOs;
 using Sankrav.Retail.Application.Features.Sales.Queries.GetSaleDetail;
+using Sankrav.Retail.Application.Features.Sales.Services.Returns;
+using Sankrav.Retail.Application.Features.Payments.Services;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
@@ -18,6 +20,8 @@ public partial class GetSaleDetailQueryHandlerTests
     private readonly IItemRepository _itemRepository = Substitute.For<IItemRepository>();
     private readonly ICreditNoteRepository _creditNoteRepository = Substitute.For<ICreditNoteRepository>();
 
+    private readonly ICustomerLedgerEntryRepository _ledger = Substitute.For<ICustomerLedgerEntryRepository>();
+
     private GetSaleDetailQueryHandler CreateHandler() =>
         new(
             _userRepository,
@@ -26,7 +30,41 @@ public partial class GetSaleDetailQueryHandlerTests
             _saleReturnRepository,
             _itemRepository,
             _creditNoteRepository,
-            Substitute.For<ISaleCancellationRepository>());
+            Substitute.For<ISaleCancellationRepository>(),
+            new SaleReturnBalance(_ledger, Substitute.For<IInvoiceBalanceReader>()));
+
+    [Theory]
+    [InlineData(ShopRole.Owner, 450, 0, 450)]
+    [InlineData(ShopRole.Manager, 80, 150, 80)]
+    [InlineData(ShopRole.Owner, 0, 0, 0)]
+    [InlineData(ShopRole.Owner, 450, 350, 450)]
+    [InlineData(ShopRole.Staff, 450, 150, null)]
+    public async Task SaleDetail_ReportsOnlyTheDueAvailableToReduceOnReturn(
+        ShopRole role, int balance, int invoiceDue, int? expected)
+    {
+        var user = MakeUser();
+        var shop = MakeShop();
+        var item = Item.Create(shop.Id, "Rice", null, "kg", "BC-001", true, user.Id);
+        var customerId = Guid.NewGuid();
+        var sale = TestSales.Create(
+            shop.Id, "INV-001", customerId, "Customer", null, PaymentMethod.Cash, DateTimeOffset.UtcNow,
+            paidAmount: 550m - invoiceDue,
+            dueAmount: invoiceDue,
+            totalAmount: 550m,
+            totalTaxAmount: 50m,
+            [MakeSaleItem(shop.Id, item.Id)]);
+        ArrangeAuthorizedSale(user, shop, sale, item);
+        _shopRepository.GetMembershipAsync(user.Id, shop.Id, Arg.Any<CancellationToken>())
+            .Returns(ShopMembership.Create(shop.Id, user.Id, role, true));
+        _saleReturnRepository.GetBySaleAsync(shop.Id, sale.Id, Arg.Any<CancellationToken>()).Returns([]);
+        _ledger.GetCustomerBalanceAsync(shop.Id, customerId, Arg.Any<CancellationToken>()).Returns((decimal)balance);
+
+        var result = await CreateHandler().Handle(new GetSaleDetailQuery(user.Id, shop.Id, sale.Id), CancellationToken.None);
+
+        Assert.False(result.IsError);
+        Assert.Equal((decimal)invoiceDue, result.Value.DueAmount);
+        Assert.Equal((decimal?)expected, result.Value.ReturnOutstandingDue);
+    }
 
     private static User MakeUser() =>
         User.CreateWithEmail("test@test.com", "hash", "Test", "User");

@@ -29,7 +29,8 @@ public sealed record SaleReturnValidationResult(
     Sale Sale,
     IReadOnlyList<SaleReturn> ActiveReturns,
     IReadOnlyList<ValidatedSaleReturnLine> Lines,
-    SaleReturnCalculationResult Calculation);
+    SaleReturnCalculationResult Calculation,
+    IReadOnlyDictionary<Guid, decimal>? DueAllocations = null);
 
 public sealed record ValidatedSaleReturnLine(
     SaleReturnValidationLineRequest Request,

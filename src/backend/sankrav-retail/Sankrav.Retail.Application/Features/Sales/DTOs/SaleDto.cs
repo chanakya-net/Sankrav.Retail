@@ -21,6 +21,8 @@ public sealed record SaleDto(
     IReadOnlyList<SaleItemDto> Items,
     IReadOnlyList<string> Warnings)
 {
+    /// <summary>Current customer due across all invoices, for financial sale detail only.</summary>
+    public decimal? ReturnOutstandingDue { get; init; }
     public decimal SubtotalBeforeDiscount { get; init; }
     public IReadOnlyList<SaleExpiryDecision>? ExpiryDecisions { get; init; }
     public Guid? TillSessionId { get; init; }

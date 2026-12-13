@@ -75,6 +75,71 @@ public sealed partial class PaymentAllocationTests
         await AssertBalancesReconcileAsync(shop, customerId);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(30)]
+    public async Task ReturnOverride_UsesCustomerDueAndCreditsTheSourceFirst(int sourceDue)
+    {
+        using var shop = await OpenShopAsync();
+        var customerId = await AddCustomerAsync(shop);
+        var older = await SellServiceOnCreditAsync(shop, customerId);
+        var source = await SellServiceAsync(shop, customerId, sourceDue);
+        var detail = await ReadAsync(await SendAsync(shop, HttpMethod.Get, $"/api/sales/{source}"));
+        Assert.Equal(InvoiceTotal + sourceDue, detail.GetProperty("returnOutstandingDue").GetDecimal());
+
+        var preview = await ReadAsync(await ReturnServiceAsync(shop, source, suffix: "/preview"));
+        Assert.Equal(sourceDue, preview.GetProperty("financial").GetProperty("dueReductionAmount").GetDecimal());
+        await AssertOkAsync(await ReturnServiceAsync(shop, source, 50m));
+
+        var account = await GetAccountAsync(shop, customerId);
+        Assert.Equal(68m + sourceDue, account.GetProperty("outstandingDue").GetDecimal());
+        Assert.Equal(0m, SaleOf(account, source).GetProperty("currentOutstandingAmount").GetDecimal());
+        Assert.Equal(68m + sourceDue, SaleOf(account, older).GetProperty("currentOutstandingAmount").GetDecimal());
+        await AssertBalancesReconcileAsync(shop, customerId);
+    }
+
+    [Fact]
+    public async Task ChosenReturnCreditOnSettledSale_ReducesOldestOpenInvoicesAndVoidsExactly()
+    {
+        using var shop = await OpenShopAsync();
+        var customerId = await AddCustomerAsync(shop);
+        var settled = await SellServiceOnCreditAsync(shop, customerId);
+        var older = await SellServiceOnCreditAsync(shop, customerId);
+        var newer = await SellServiceOnCreditAsync(shop, customerId);
+        await AssertOkAsync(await PayCustomerAsync(shop, customerId, InvoiceTotal, Allocate(settled, InvoiceTotal)));
+        await AssertOkAsync(await PayCustomerAsync(shop, customerId, 90m, Allocate(older, 90m)));
+
+        var detail = await ReadAsync(await SendAsync(shop, HttpMethod.Get, $"/api/sales/{settled}"));
+        Assert.Equal(146m, detail.GetProperty("returnOutstandingDue").GetDecimal());
+        var preview = await ReadAsync(await ReturnServiceAsync(shop, settled, 50m, "/preview"));
+        var financial = preview.GetProperty("financial");
+        Assert.Equal(146m, financial.GetProperty("customerBalanceBefore").GetDecimal());
+        Assert.Equal(96m, financial.GetProperty("customerBalanceAfter").GetDecimal());
+        Assert.Equal(50m, financial.GetProperty("dueReductionAmount").GetDecimal());
+        Assert.Equal(68m, financial.GetProperty("payoutAmount").GetDecimal());
+
+        var posted = await ReadAsync(await ReturnServiceAsync(shop, settled, 50m));
+        var returnId = posted.GetProperty("returns")[0].GetProperty("saleReturnId").GetGuid();
+        var account = await GetAccountAsync(shop, customerId);
+        Assert.Equal(96m, account.GetProperty("outstandingDue").GetDecimal());
+        Assert.Equal(0m, SaleOf(account, settled).GetProperty("currentOutstandingAmount").GetDecimal());
+        Assert.Equal(0m, SaleOf(account, older).GetProperty("currentOutstandingAmount").GetDecimal());
+        Assert.Equal(96m, SaleOf(account, newer).GetProperty("currentOutstandingAmount").GetDecimal());
+        await AssertBalancesReconcileAsync(shop, customerId);
+        await AssertRefusedAsync(
+            await PayCustomerAsync(shop, customerId, 100m, Allocate(newer, 100m)),
+            HttpStatusCode.Conflict,
+            "Payment.AllocationExceedsOutstanding");
+
+        using var voided = await SendAsync(shop, HttpMethod.Post, $"/api/sales/returns/{returnId}/void", new { reason = "Wrong return" });
+        Assert.Equal(HttpStatusCode.NoContent, voided.StatusCode);
+        var restored = await GetAccountAsync(shop, customerId);
+        Assert.Equal(146m, restored.GetProperty("outstandingDue").GetDecimal());
+        Assert.Equal(28m, SaleOf(restored, older).GetProperty("currentOutstandingAmount").GetDecimal());
+        Assert.Equal(InvoiceTotal, SaleOf(restored, newer).GetProperty("currentOutstandingAmount").GetDecimal());
+        await AssertBalancesReconcileAsync(shop, customerId);
+    }
+
     [Fact]
     public async Task PaymentWithoutAllocationOrTender_LeavesInvoiceDueButBalanceCorrect()
     {
@@ -243,7 +308,10 @@ public sealed partial class PaymentAllocationTests
         return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("serviceId").GetGuid();
     }
 
-    private static async Task<Guid> SellServiceOnCreditAsync(Shop shop, Guid customerId)
+    private static Task<Guid> SellServiceOnCreditAsync(Shop shop, Guid customerId) =>
+        SellServiceAsync(shop, customerId, InvoiceTotal);
+
+    private static async Task<Guid> SellServiceAsync(Shop shop, Guid customerId, decimal due)
     {
         var serviceId = await AddServiceAsync(shop);
         using var response = await SendAsync(shop, HttpMethod.Post, "/api/sales", new
@@ -252,9 +320,9 @@ public sealed partial class PaymentAllocationTests
             customerId,
             customerName = "Credit Customer",
             customerPhone = "+919812345678",
-            paymentMethod = (int)PaymentMethod.Credit,
-            paidAmount = 0m,
-            dueAmount = InvoiceTotal,
+            paymentMethod = (int)(due == InvoiceTotal ? PaymentMethod.Credit : PaymentMethod.Cash),
+            paidAmount = InvoiceTotal - due,
+            dueAmount = due,
             items = new[]
             {
                 new
@@ -279,14 +347,15 @@ public sealed partial class PaymentAllocationTests
         return JsonSerializer.Deserialize<JsonElement>(content).GetProperty("saleId").GetGuid();
     }
 
-    private async Task<HttpResponseMessage> ReturnServiceAsync(Shop shop, Guid saleId)
+    private async Task<HttpResponseMessage> ReturnServiceAsync(
+        Shop shop, Guid saleId, decimal? reduction = null, string suffix = "")
     {
         var lineId = await QueryAsync(db => db.SaleItems.Where(i => i.SaleId == saleId).Select(i => i.Id).SingleAsync());
-        return await SendAsync(shop, HttpMethod.Post, $"/api/sales/{saleId}/returns", new
+        return await SendAsync(shop, HttpMethod.Post, $"/api/sales/{saleId}/returns{suffix}", new
         {
             payoutDestination = (int)ReturnPayoutDestination.Refund,
-            dueReductionOverrideAmount = (decimal?)null,
-            dueOverrideReason = (string?)null,
+            dueReductionOverrideAmount = reduction,
+            dueOverrideReason = reduction.HasValue ? "Apply to customer due" : null,
             notes = "Payment race return",
             items = new[]
             {

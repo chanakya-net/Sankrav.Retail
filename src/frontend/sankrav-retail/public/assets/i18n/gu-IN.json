@@ -2675,7 +2675,9 @@
           "refund": "રિફંડ",
           "notes": "નોંધો"
         },
-        "dueReductionOverride": "બાકી ઘટાડો ઓવરરાઇડ",
+        "appliedToDue": "બાકીમાં સમાયોજિત",
+        "payoutAmount": "ચુકવણીની રકમ",
+        "dueReductionOverride": "બાકી ઘટાડો ઓવરરાઇડ ({{due}})",
         "overrideReason": "ઓવરરાઇડ કારણ",
         "payoutDestination": "રિફંડ પેઆઉટ લક્ષ્ય",
         "payoutDestinations": {
@@ -3268,6 +3270,7 @@
       "reason": "કારણ (3–255 અક્ષર)",
       "postingDate": "રદીકરણ નોંધવાની તારીખ",
       "disabled": "આ દુકાન માટે નવું વેચાણ રદ કરવાનું બંધ છે. હાલની કાર્યવાહી તપાસી શકાય છે અથવા ફરી મોકલી શકાય છે.",
+      "incomingReturnCredit": "આ ઇનવૉઇસમાં {{numbers}} માંથી ક્રેડિટ મળી છે. ઇનવૉઇસ રદ કરતાં પહેલાં આ રિટર્ન રદ કરો.",
       "existingWorkflows": "વેચાણ અને હાલની વળતર/ચુકવણી પ્રક્રિયાઓ ખોલો",
       "total": "મૂળ કુલ રકમ",
       "dueReduction": "ગ્રાહકની બાકી રકમમાં ઘટાડો",
