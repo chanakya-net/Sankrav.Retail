@@ -1,4 +1,4 @@
-# Admin web image. Same digest-pinned Node 24 base and Bun 1.3.11 as the
+# Admin web image. Same digest-pinned Node base and Bun version as the
 # merchant web image, built from the root Bun workspace so a shared package
 # resolves to the same lockfile entry in both.
 FROM node:24-slim@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c AS build
@@ -9,7 +9,7 @@ ENV PATH=$BUN_INSTALL/bin:$PATH
 RUN apt-get update \
 	&& apt-get install -y --no-install-recommends curl ca-certificates unzip \
 	&& rm -rf /var/lib/apt/lists/* \
-	&& curl -fsSL https://bun.sh/install | bash -s -- bun-v1.3.11
+	&& curl -fsSL https://bun.sh/install | bash -s -- bun-v1.4.5
 
 # Every workspace manifest and the root lockfile arrive before the frozen
 # install; the install is the same one the merchant image runs.
