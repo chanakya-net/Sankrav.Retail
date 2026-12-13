@@ -1,5 +1,12 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
+import {
+  APPROVED_PALETTES,
+  expectContrastAtLeast,
+  hexToCssRgb,
+  readRootTokenRgb,
+  switchPaletteViaSiblingTab,
+} from '../fixtures/palette-audit.helper';
 import {
   SELLABLES,
   assertNoHorizontalOverflow,
@@ -8,8 +15,8 @@ import {
   openPos,
 } from './new-sale-pos.fixture';
 
-test('shows the selected batch offer first and confirms only previewed savings in the cart', async ({ page }) => {
-  await installPosScenario(page);
+async function openDiscountPicker(page: Page, theme: 'light' | 'dark' = 'light'): Promise<void> {
+  await installPosScenario(page, { theme });
   const regular = { ...SELLABLES[1], salesPrice: 100, taxRatePercent: 0 };
   const offer = { ...SELLABLES[2], salesPrice: 100, taxRatePercent: 0, configuredBatchRulePercentage: 20 };
   await page.route('**/api/sales/sellables?**', route => route.fulfill({ json: [regular, offer] }));
@@ -39,8 +46,12 @@ test('shows the selected batch offer first and confirms only previewed savings i
   });
   await openPos(page);
   await openBatchPicker(page);
+  await expect(page.locator('.batch-offer')).toContainText(offer.batchNumber);
+}
+
+test('shows the selected batch offer first and confirms only previewed savings in the cart', async ({ page }) => {
+  await openDiscountPicker(page);
   const banner = page.locator('.batch-offer');
-  await expect(banner).toContainText(offer.batchNumber);
   await expect(banner).toContainText('Save ₹20.00 each');
   await page.keyboard.press('ArrowDown');
   await expect(banner).toBeHidden();
@@ -53,3 +64,47 @@ test('shows the selected batch offer first and confirms only previewed savings i
   await expect(page.locator('.cart-line-total s')).toHaveText('₹200.00');
   await assertNoHorizontalOverflow(page);
 });
+
+async function checkDiscountColors(page: Page, selectors: readonly string[], label: string): Promise<void> {
+  const ink = await readRootTokenRgb(page, '--ib-primary-ink');
+  for (const selector of selectors) {
+    const element = page.locator(selector);
+    await expect(element).toHaveCSS('color', ink);
+    await expectContrastAtLeast(element, 4.5, `${label} ${selector}`);
+  }
+}
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`discounts track live palette changes in the picker and cart @palette-matrix ${mode}`, async ({ page }) => {
+    await openDiscountPicker(page, mode);
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.cart-savings')).toHaveText('₹20.00 saved');
+    await openBatchPicker(page);
+    const selected = page.locator('.batch-option.selected');
+    const tag = selected.locator('.batch-id-row ib-tag');
+    await expect(tag).toHaveText('20% off');
+    for (const palette of APPROVED_PALETTES) {
+      const label = `${palette.id} ${mode}`;
+      await switchPaletteViaSiblingTab(page, palette.id);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
+      await expect(tag).toHaveCSS('background-color', hexToCssRgb(palette[mode].primary));
+      await expect(tag).toHaveCSS('color', hexToCssRgb(palette[mode].primaryFg));
+      await expectContrastAtLeast(tag, 4.5, `${label} selected offer`);
+      await expectContrastAtLeast(selected.locator('.batch-option-amount s'), 4.5, `${label} original batch price`);
+      await checkDiscountColors(page, [
+        '.batch-offer ib-tag',
+        '.batch-offer .ib-num',
+        '.batch-option.selected .batch-option-amount',
+        '.batch-picker-selected-summary .batch-option-amount',
+        '.cart-item-name ib-tag',
+        '.cart-savings',
+        '.cart-line-total',
+        '.summary-line--discount',
+      ], label);
+      await expectContrastAtLeast(page.locator('.cart-line-total s'), 4.5, `${label} original line total`);
+    }
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.cart-savings')).toHaveText('₹20.00 saved');
+    await assertNoHorizontalOverflow(page);
+  });
+}
