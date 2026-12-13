@@ -520,4 +520,129 @@ describe('CartTableComponent', () => {
     expect(row).toBeTruthy();
     expect(row.classList.contains('cart-row--error')).toBe(true);
   });
+
+  it('shows configured batch discount instead of no discount when batch rule is active', async () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: LocalizationService, useValue: { currentLanguage: () => 'en-IN' } }],
+      imports: [
+        CartTableComponent,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              sales: {
+                invoice: { discount: 'Discount' },
+                newSale: {
+                  discounts: {
+                    none: 'No discount',
+                    percent: 'Percent',
+                    flat: 'Flat',
+                    configuredPercent: 'Configured: {{percent}}%',
+                  },
+                },
+              },
+            },
+          },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+          preloadLangs: true,
+        }),
+      ],
+    });
+
+    const fixture = TestBed.createComponent(CartTableComponent);
+    fixture.componentInstance.cartItems = [item as never];
+    fixture.componentInstance.isLineDiscountEditorOpen = () => true;
+    fixture.componentInstance.instantDiscountTypeOptions = [
+      { value: 0, labelKey: 'sales.newSale.discounts.none' },
+      { value: 1, labelKey: 'sales.newSale.discounts.percent' },
+      { value: 2, labelKey: 'sales.newSale.discounts.flat' },
+    ];
+    fixture.componentInstance.getPreviewLine = () =>
+      ({
+        configuredBatchRulePercentage: 10,
+      }) as never;
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const select = fixture.nativeElement.querySelector('.discount-type-select') as HTMLSelectElement;
+    const input = fixture.nativeElement.querySelector('.discount-editor input') as HTMLInputElement;
+    const unit = fixture.nativeElement.querySelector('.discount-unit') as HTMLElement;
+
+    expect(select.options[0].textContent?.trim()).toBe('Configured: 10%');
+    expect(input.value).toBe('10');
+    expect(input.disabled).toBe(true);
+    expect(unit.textContent?.trim()).toBe('%');
+
+    fixture.componentRef.setInput('cartItems', [
+      { ...item, itemDiscountType: 1, itemDiscountValue: 5 } as never,
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(input.value).toBe('5');
+    expect(input.disabled).toBe(false);
+    expect(unit.textContent?.trim()).toBe('%');
+
+    fixture.componentRef.setInput('cartItems', [item as never]);
+    fixture.componentRef.setInput('getPreviewLine', () => null);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(select.options[0].textContent?.trim()).toBe('No discount');
+    expect(input.value).toBe('0');
+    expect(input.disabled).toBe(true);
+    expect(unit.textContent?.trim()).toBe('₹');
+  });
+
+  it('disables percent and flat options when line discount limits are zero', async () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: LocalizationService, useValue: { currentLanguage: () => 'en-IN' } }],
+      imports: [
+        CartTableComponent,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              sales: {
+                newSale: {
+                  discounts: { none: 'No discount', percent: 'Percent', flat: 'Flat' },
+                },
+              },
+            },
+          },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+          preloadLangs: true,
+        }),
+      ],
+    });
+
+    const fixture = TestBed.createComponent(CartTableComponent);
+    const typeSpy = vi.fn();
+    fixture.componentInstance.cartItems = [item as never];
+    fixture.componentInstance.isLineDiscountEditorOpen = () => true;
+    fixture.componentInstance.instantDiscountTypeOptions = [
+      { value: 0, labelKey: 'sales.newSale.discounts.none' },
+      { value: 1, labelKey: 'sales.newSale.discounts.percent' },
+      { value: 2, labelKey: 'sales.newSale.discounts.flat' },
+    ];
+    fixture.componentInstance.getLineDiscountLimits = () => ({ maxFlat: 0, maxPercent: 0 });
+    fixture.componentInstance.cartItemDiscountTypeChange.subscribe(typeSpy);
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const select = fixture.nativeElement.querySelector('.discount-type-select') as HTMLSelectElement;
+    expect(select.options[0].disabled).toBe(false);
+    expect(select.options[1].disabled).toBe(true);
+    expect(select.options[2].disabled).toBe(true);
+
+    const setValue = vi.fn();
+    fixture.componentInstance.emitDiscountType('line-1', 1, { control: { setValue } } as never, 0);
+
+    expect(typeSpy).not.toHaveBeenCalled();
+    expect(setValue).toHaveBeenCalledWith(0, { emitEvent: false });
+  });
 });

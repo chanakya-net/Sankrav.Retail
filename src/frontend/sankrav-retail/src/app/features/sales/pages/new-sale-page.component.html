@@ -272,6 +272,7 @@
           [getCartItemHsnError]="vm.getCartItemHsnErrorFn"
           [getCartItemTaxError]="vm.getCartItemTaxErrorFn"
           [getCartItemDiscountError]="vm.getCartItemDiscountErrorFn"
+          [getLineDiscountLimits]="vm.getLineDiscountLimitsFn"
           [instantDiscountTypeOptions]="vm.instantDiscountTypeOptions"
           [totalAmount]="displayedTotal"
           (quantityChanged)="onCartTableQuantityChanged($event)"
@@ -402,6 +403,7 @@
           </div>
         }
 
+        @let saleDiscountLimits = vm.getSaleDiscountLimits();
         <app-cart-checkout-summary
           [noGstOnline]="vm.noGstSale()"
           [preview]="displayed"
@@ -412,7 +414,8 @@
           [totalDiscountAmount]="displayed?.totalDiscountAmount ?? 0"
           [saleDiscountType]="vm.saleDiscountType()"
           [saleDiscountValue]="vm.saleDiscountValue()"
-          [isSaleDiscountEligible]="vm.isSaleDiscountEligible()"
+          [isSaleDiscountEligible]="saleDiscountLimits.isEligible"
+          [saleDiscountLimits]="saleDiscountLimits"
           [isDiscountEditorOpen]="vm.isSaleDiscountEditorOpen()"
           [instantDiscountTypeOptions]="vm.instantDiscountTypeOptions"
           [saleDiscountError]="vm.saleDiscountError()"

@@ -36,8 +36,14 @@ export class DiscountTargetItemsComponent implements OnDestroy {
   private readonly inventoryService = inject(InventoryService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly cdr = inject(ChangeDetectorRef);
+  private lastEmittedSelection: readonly string[] | null = null;
 
   @Input() set selectedItemIds(value: readonly string[]) {
+    if (value === this.lastEmittedSelection) {
+      this.lastEmittedSelection = null;
+      return;
+    }
+    this.lastEmittedSelection = null;
     const selectedId = value[0] ?? '';
     this.form.controls.inventoryBatchId.setValue(selectedId, { emitEvent: false });
     if (selectedId) {
@@ -114,7 +120,7 @@ export class DiscountTargetItemsComponent implements OnDestroy {
             this.batchSearchNoResults.set(true);
             this.form.controls.inventoryBatchId.setValue('');
             this.selectedBatchLabel.set('');
-            this.selectionChange.emit([]);
+            this.emitSelection([]);
             return;
           }
 
@@ -150,10 +156,13 @@ export class DiscountTargetItemsComponent implements OnDestroy {
     this.batchSearchTerm.set(searchTerm);
     const selectedLabel = this.selectedBatchLabel();
 
-    if (selectedLabel && searchTerm.trim() !== selectedLabel.trim()) {
+    if (selectedLabel) {
+      if (searchTerm.trim() === selectedLabel.trim()) {
+        return;
+      }
       this.form.controls.inventoryBatchId.setValue('');
       this.selectedBatchLabel.set('');
-      this.selectionChange.emit([]);
+      this.emitSelection([]);
     }
 
     this.batchSearch$.next(searchTerm);
@@ -165,7 +174,7 @@ export class DiscountTargetItemsComponent implements OnDestroy {
     this.selectedBatchLabel.set(`${batch.itemName} · ${batch.batchNumber}`);
     this.batchSearchResults.set([]);
     this.batchSearchNoResults.set(false);
-    this.selectionChange.emit([batch.inventoryBatchId]);
+    this.emitSelection([batch.inventoryBatchId]);
   }
 
   clearBatchSearch(): void {
@@ -178,5 +187,10 @@ export class DiscountTargetItemsComponent implements OnDestroy {
   isControlInvalid(): boolean {
     const control = this.form.controls.inventoryBatchId;
     return control.touched && control.invalid;
+  }
+
+  private emitSelection(ids: readonly string[]): void {
+    this.lastEmittedSelection = ids;
+    this.selectionChange.emit(ids);
   }
 }
