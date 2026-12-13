@@ -206,7 +206,7 @@ test.describe('new-sale-pos', () => {
       const summary = page.locator('.summary-box');
       await expect(summary).toContainText('Subtotal₹286.02');
       await expect(summary).toContainText('Tax₹51.48');
-      await expect(summary).toContainText('Discount-₹37.50');
+      await expect(summary).toContainText('Discount before tax -₹37.50');
       await expect(summary).toContainText('Total Due₹337.50');
       await expect(summary).toContainText('Balance Due₹237.50');
 
@@ -441,7 +441,7 @@ async function assertTaxedPosPaletteAndControls(
   const summary = page.locator('.summary-box');
   await expect(summary).toContainText('Subtotal₹286.02');
   await expect(summary).toContainText('Tax₹51.48');
-  await expect(summary).toContainText('Discount-₹37.50');
+  await expect(summary).toContainText('Discount before tax -₹37.50');
   await expect(summary).toContainText('Total Due₹337.50');
   await expect(summary).toContainText('Balance Due₹237.50');
   await expectContrastAtLeast(
@@ -494,7 +494,7 @@ async function populateTaxedPosCart(page: Page): Promise<void> {
   const summary = page.locator('.summary-box');
   await expect(summary).toContainText('Subtotal₹286.02');
   await expect(summary).toContainText('Tax₹51.48');
-  await expect(summary).toContainText('Discount-₹37.50');
+  await expect(summary).toContainText('Discount before tax -₹37.50');
   await expect(summary).toContainText('Total Due₹337.50');
   await expect(summary).toContainText('Balance Due₹237.50');
 }

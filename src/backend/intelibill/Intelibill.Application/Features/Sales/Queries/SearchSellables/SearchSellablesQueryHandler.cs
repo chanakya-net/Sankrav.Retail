@@ -5,6 +5,8 @@ using Intelibill.Application.Common.Posting;
 using Intelibill.Domain.Interfaces;
 using ErrorOr;
 using Intelibill.Application.Common.Errors;
+using Intelibill.Application.Features.Sales.Services;
+using Intelibill.Application.Features.Sales.Services.Pricing;
 using Intelibill.Application.Features.Sales.DTOs;
 using Intelibill.Domain.Entities;
 using Intelibill.Domain.Enums;
@@ -17,6 +19,7 @@ public sealed class SearchSellablesQueryHandler(
     IShopRepository shopRepository,
     IInventoryBatchRepository inventoryBatchRepository,
     IServiceRepository serviceRepository,
+    IDiscountRuleRepository discountRules,
     SaleExpiryGuard expiryGuard,
     IBusinessClock clock,
     IExpiryPolicyFence expiryFence,
@@ -64,7 +67,8 @@ public sealed class SearchSellablesQueryHandler(
             return locked.Errors;
         }
 
-        var date = clock.Today(shop.BusinessTimeZoneId);
+        var now = clock.UtcNow;
+        var date = clock.GetBusinessDate(now, shop.BusinessTimeZoneId);
         var searchTerm = query.SearchTerm.Trim();
 
         var goodsBatches = query.IsBarcodeLookup
@@ -78,6 +82,10 @@ public sealed class SearchSellablesQueryHandler(
             : await serviceRepository.SearchActiveAsync(query.ShopId, searchTerm, ct);
 
         var evaluation = await expiryGuard.BeginEvaluationAsync(query.ShopId, date, goodsBatches.Select(x => x.ItemId), ct);
+        var batchIds = goodsBatches.Select(batch => batch.Id).ToArray();
+        var offers = batchIds.Length == 0
+            ? null
+            : await discountRules.GetActiveBatchPercentagesAsync(query.ShopId, batchIds, now, ct);
         var sellables = new List<SellableDto>();
         var orderedBatches = goodsBatches
             .OrderBy(x => x.Item?.Name)
@@ -112,6 +120,7 @@ public sealed class SearchSellablesQueryHandler(
                 batch.Item?.SupplyClass ?? GstSupplyClass.Taxable) with
             {
                 ItemId = batch.ItemId,
+                ConfiguredBatchRulePercentage = decision.Allowed ? EligibleBatchOffer(batch, shop, offers) : null,
                 QuarantinedQuantity = batch.QuarantinedQuantity,
                 AvailableQuantity = decision.AvailableQuantity,
                 Version = batch.Version,
@@ -122,6 +131,23 @@ public sealed class SearchSellablesQueryHandler(
         sellables.AddRange(services.Select(service => MapService(service, shop)));
 
         return sellables;
+    }
+
+    private static decimal? EligibleBatchOffer(
+        InventoryBatch batch,
+        Shop shop,
+        IReadOnlyDictionary<Guid, decimal>? offers)
+    {
+        if (offers is null || !offers.TryGetValue(batch.Id, out var percent))
+        {
+            return null;
+        }
+
+        var taxIncluded = batch.TaxIncluded && SalesGstPolicy.From(shop.TaxRegime) != SalesGstMode.NoGst;
+        var unitNet = SalePricingMath.RoundMoney(
+            SalePricingMath.ExtractPreTaxAmount(1m, batch.SalesPrice, batch.TaxRatePercent, taxIncluded));
+        var discount = SalePricingMath.CalculatePercentDiscount(percent, unitNet);
+        return unitNet - discount >= SaleEconomicsCalculator.RecordedCost(1m, batch.CostPrice) ? percent : null;
     }
 
     private static SellableDto MapService(Service service, Shop shop) =>

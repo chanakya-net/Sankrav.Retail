@@ -1,5 +1,5 @@
 <div class="summary-box">
-  @if (recordedCost !== null && !loading) {
+  @if (recordedCost !== null) {
     <div class="checkout-economics" data-testid="checkout-economics">
       <dl class="checkout-economics__metrics">
         <div class="checkout-economics__row">
@@ -39,7 +39,7 @@
     <div class="sale-discount-header">
       <div class="sale-discount-tags">
         @if (configuredSaleDiscountPercent !== null) {
-          <ib-tag tone="info">
+          <ib-tag tone="primary">
             {{
               'sales.newSale.discounts.configuredSalePercent'
                 | transloco: { percent: configuredSaleDiscountPercent }
@@ -48,7 +48,7 @@
         }
 
         @if (saleDiscountType !== 0 && saleDiscountValue > 0) {
-          <ib-tag tone="neutral">
+          <ib-tag tone="primary">
             {{
               saleDiscountType === 1
                 ? ('sales.newSale.discounts.instantPercent'
@@ -136,11 +136,16 @@
 
   @if (totalDiscountAmount > 0) {
     <div class="summary-line summary-line--discount">
-      <span>{{ 'sales.invoice.discount' | transloco }}</span>
+      <span>
+        {{ (totalTaxAmount > 0 ? 'sales.newSale.discounts.beforeTax' : 'sales.invoice.discount') | transloco }}
+      </span>
       <span class="ib-num">-{{ totalDiscountAmount | localeMoney }}</span>
     </div>
   }
 
+  @if (loading) {
+    <p class="summary-hint">{{ 'sales.newSale.updatingPrices' | transloco }}</p>
+  }
   <div class="summary-total">
     <span>{{ 'sales.newSale.totalDue' | transloco }}</span>
     <span class="summary-total__amount ib-num">{{ totalAmount | localeMoney }}</span>
@@ -156,7 +161,7 @@
       size="lg"
       class="record-sale-btn"
       [loading]="isSubmitting"
-      [disabled]="cartLength === 0 || isSubmitting || tradingBlocked"
+      [disabled]="cartLength === 0 || isSubmitting || tradingBlocked || loading"
       (click)="onSubmit()"
     >
       @if (isSubmitting) {

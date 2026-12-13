@@ -52,7 +52,7 @@ export abstract class NewSalePageOfflineFlowService extends NewSalePagePaymentFl
       return;
     }
 
-    if (!this.checkoutPreview()?.offlineGstMode) this.salePreview.clearPreviewState();
+    if (!this.displayPreview()?.offlineGstMode) this.salePreview.clearPreviewState();
     const requestId = this.salePreview.beginPreviewRequest();
 
     try {

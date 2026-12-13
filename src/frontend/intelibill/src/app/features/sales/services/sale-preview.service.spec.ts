@@ -80,6 +80,29 @@ describe('SalePreviewService', () => {
     expect(service.checkoutPreview()).toBeNull();
   });
 
+  it('keeps confirmed prices only for display during repeated edits and drops them on failure or reset', () => {
+    const service = setup();
+    const previous = makePreview();
+    service.finishPreviewRequest(service.beginPreviewRequest(), previous);
+    service.triggerPreview();
+    service.triggerPreview();
+    expect(service.isPreviewLoading()).toBe(true);
+    expect(service.checkoutPreview()).toBeNull();
+    expect(service.displayPreview()).toBe(previous);
+    const pending = service.beginPreviewRequest();
+    expect(service.displayPreview()).toBe(previous);
+    service.finishPreviewRequest(pending, null, { failed: true });
+    expect(service.displayPreview()).toBeNull();
+    expect(service.checkoutPreview()).toBeNull();
+    expect(service.isPreviewLoading()).toBe(false);
+
+    service.finishPreviewRequest(service.beginPreviewRequest(), previous);
+    service.triggerPreview();
+    service.clearPreviewState();
+    expect(service.displayPreview()).toBeNull();
+    expect(service.isPreviewLoading()).toBe(false);
+  });
+
   it('rejects an old asynchronous response arriving inside the next cart debounce window', async () => {
     vi.useFakeTimers();
     const service = setup();

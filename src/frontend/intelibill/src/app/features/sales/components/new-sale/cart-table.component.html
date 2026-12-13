@@ -19,7 +19,7 @@
         tabindex="0"
         [attr.aria-label]="'sales.newSale.cart' | transloco"
       >
-        <table class="ib-table cart-table">
+        <table class="ib-table cart-table goods-cart">
           <thead>
             <tr>
               <th>{{ 'inventory.name' | transloco }}</th>
@@ -30,6 +30,7 @@
           </thead>
           <tbody>
             @for (item of cartItems; track item.clientLineKey) {
+              @let previewLine = getPreviewLine(item.clientLineKey);
               @let advancedLineEditOpen = isLineDiscountEditorOpen(item.clientLineKey);
               @let goodsContext =
                 'sales.newSale.lineContextGoods'
@@ -48,7 +49,34 @@
                 <td class="cart-item-cell">
                   <div class="cart-item-header">
                     <div class="cart-item-copy">
-                      <div class="cart-item-name">{{ item.itemName }}</div>
+                      <div class="cart-item-name">
+                        <span>{{ item.itemName }}</span>
+                        @if (previewLine && previewLine.itemDiscountAmount > 0) {
+                          <ib-tag tone="primary">
+                            <svg lucideTag [size]="14" aria-hidden="true" />
+                            @if (previewLine.configuredBatchRulePercentage && item.itemDiscountType === 0) {
+                              {{
+                                'sales.newSale.discounts.percentOff'
+                                  | transloco: { percent: previewLine.configuredBatchRulePercentage }
+                              }}
+                            } @else {
+                              {{
+                                'sales.newSale.discounts.amountOff'
+                                  | transloco: { amount: (previewLine.itemDiscountAmount | localeMoney) }
+                              }}
+                            }
+                          </ib-tag>
+                        }
+                        @if (!previewLine && item.itemDiscountType !== 0 && item.itemDiscountValue > 0) {
+                          <ib-tag tone="neutral">
+                            {{
+                              item.itemDiscountType === 1
+                                ? ('sales.newSale.discounts.instantPercent' | transloco: { value: item.itemDiscountValue })
+                                : ('sales.newSale.discounts.instantFlat' | transloco: { value: (item.itemDiscountValue | number: '1.0-2') })
+                            }}
+                          </ib-tag>
+                        }
+                      </div>
                       <div class="cart-item-meta">
                         <span class="cart-batch-badge">
                           {{ 'sales.newSale.batch' | transloco }}: {{ item.batchNumber }}
@@ -97,37 +125,6 @@
                       </button>
                     </span>
                   </div>
-
-                  @let hasBatchRule = getPreviewLine(item.clientLineKey)?.configuredBatchRulePercentage !== null;
-                  @if (
-                    hasBatchRule ||
-                    (item.itemDiscountType !== 0 && item.itemDiscountValue > 0)
-                  ) {
-                    <div class="discount-badges">
-                      @if (getPreviewLine(item.clientLineKey); as previewLine) {
-                        @if (previewLine.configuredBatchRulePercentage !== null) {
-                          <ib-tag tone="info">
-                            {{
-                              'sales.newSale.discounts.configuredPercent'
-                                | transloco: { percent: previewLine.configuredBatchRulePercentage }
-                            }}
-                          </ib-tag>
-                        }
-                      }
-
-                      @if (item.itemDiscountType !== 0 && item.itemDiscountValue > 0) {
-                        <ib-tag tone="neutral">
-                          {{
-                            item.itemDiscountType === 1
-                              ? ('sales.newSale.discounts.instantPercent'
-                                | transloco: { value: item.itemDiscountValue })
-                              : ('sales.newSale.discounts.instantFlat'
-                                | transloco: { value: (item.itemDiscountValue | number: '1.0-2') })
-                          }}
-                        </ib-tag>
-                      }
-                    </div>
-                  }
                 </td>
                 <td>
                   <div class="qty-controls">
@@ -169,7 +166,10 @@
                   </div>
                 </td>
                 <td class="cart-line-total ib-table__num ib-num">
-                  {{ getLineTotal(item) | localeMoney }}
+                  {{ (previewLine?.lineTotalAmount ?? getLineTotal(item)) | localeMoney }}
+                  @if (previewLine | originalLineTotal; as original) {
+                    <s>{{ original | localeMoney }}</s>
+                  }
                 </td>
                 <td>
                   <button
@@ -236,6 +236,11 @@
                       </div>
                     }
                     <div class="discount-editor">
+                      @if (previewLine?.configuredBatchRulePercentage; as percent) {
+                        <ib-tag tone="primary">
+                          {{ 'sales.newSale.discounts.configuredPercent' | transloco: { percent } }}
+                        </ib-tag>
+                      }
                       <select
                         [ngModel]="item.itemDiscountType"
                         [ngModelOptions]="{ standalone: true }"
@@ -386,7 +391,7 @@
                   }
                 </td>
                 <td class="cart-line-total ib-table__num ib-num">
-                  {{ getServiceLineTotal(item) | localeMoney }}
+                  {{ (getPreviewLine(item.clientLineKey)?.lineTotalAmount ?? getServiceLineTotal(item)) | localeMoney }}
                 </td>
                 <td>
                   <button

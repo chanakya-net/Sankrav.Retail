@@ -36,7 +36,8 @@ public sealed record SellableDto(
     SellabilityDecision? Sellability = null,
     GstSupplyClass SupplyClass = GstSupplyClass.Taxable,
     Guid? ItemId = null,
-    bool RequiresSalesGstReview = false)
+    bool RequiresSalesGstReview = false,
+    decimal? ConfiguredBatchRulePercentage = null)
 {
 #pragma warning disable IB1004 // Preserve the existing call contract and argument order.
     public static SellableDto FromInventoryBatch(

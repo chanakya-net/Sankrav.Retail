@@ -1,4 +1,4 @@
-import { type DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { type DestroyRef, Injectable, computed, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type Observable, Subject, catchError, debounceTime, map, of, switchMap } from 'rxjs';
 
@@ -35,29 +35,26 @@ export class SalePreviewService {
   private readonly networkStatus = inject(NetworkStatusService);
   private readonly cartState = inject(SaleCartStateService);
   private readonly apiErrors = inject(ApiErrorMessageService);
-  private readonly previewTrigger$ = new Subject<void>();
-  private readonly serverUpdateTrigger$ = new Subject<void>();
+  private readonly previewTrigger$ = new Subject<number>();
+  private readonly serverUpdateTrigger$ = new Subject<number>();
   private readonly previewRequestState = { latestRequestId: 0 };
   private readonly previewWireupRefs = new WeakSet<DestroyRef>();
   private readonly serverUpdateWireupRefs = new WeakSet<DestroyRef>();
 
   readonly checkoutPreview = signal<SalePreviewDto | null>(null);
+  // Only checkoutPreview may authorize a sale. The previous quote is for rendering during refresh.
+  private readonly previousQuote = signal<SalePreviewDto | null>(null);
+  readonly displayPreview = computed(() => this.checkoutPreview() ?? this.previousQuote());
   readonly isPreviewLoading = signal(false);
   readonly previewError = signal('');
   readonly expiryApprovalReason = signal('');
 
   triggerPreview(): void {
-    this.previewRequestState.latestRequestId += 1;
-    this.checkoutPreview.set(null);
-    this.expiryApprovalReason.set('');
-    this.previewTrigger$.next();
+    this.previewTrigger$.next(this.beginPreviewRequest());
   }
 
   triggerServerUpdateRefresh(): void {
-    this.previewRequestState.latestRequestId += 1;
-    this.checkoutPreview.set(null);
-    this.expiryApprovalReason.set('');
-    this.serverUpdateTrigger$.next();
+    this.serverUpdateTrigger$.next(this.beginPreviewRequest());
   }
 
   refreshOnlinePreview(options: PreviewSetupOptions): void {
@@ -69,7 +66,7 @@ export class SalePreviewService {
     this.previewTrigger$
       .pipe(
         debounceTime(300),
-        switchMap(() => this.buildPreviewRequestStream(options)),
+        switchMap(requestId => this.buildPreviewRequestStream(options, requestId)),
         takeUntilDestroyed(options.destroyRef),
       )
       .subscribe((result: PreviewRequestResult | null) => {
@@ -99,7 +96,7 @@ export class SalePreviewService {
 
     this.serverUpdateTrigger$
       .pipe(
-        switchMap(() => this.buildPreviewRequestStream(options)),
+        switchMap(requestId => this.buildPreviewRequestStream(options, requestId)),
         takeUntilDestroyed(options.destroyRef),
       )
       .subscribe((result: PreviewRequestResult | null) => {
@@ -122,6 +119,8 @@ export class SalePreviewService {
   }
 
   beginPreviewRequest(): number {
+    this.previousQuote.set(untracked(this.displayPreview));
+    this.checkoutPreview.set(null);
     const requestId = ++this.previewRequestState.latestRequestId;
     this.expiryApprovalReason.set('');
     this.isPreviewLoading.set(true);
@@ -138,7 +137,8 @@ export class SalePreviewService {
       return;
     }
 
-    const oldPreview = this.checkoutPreview();
+    const oldPreview = this.previousQuote();
+    this.previousQuote.set(null);
 
     if (preview === null) {
       this.isPreviewLoading.set(false);
@@ -150,8 +150,8 @@ export class SalePreviewService {
     }
 
     this.checkoutPreview.set(preview);
-    options.onPreviewApplied?.(preview, oldPreview);
     this.isPreviewLoading.set(false);
+    options.onPreviewApplied?.(preview, oldPreview);
   }
 
   extractPreviewErrorMessage(error: unknown): string {
@@ -246,6 +246,7 @@ export class SalePreviewService {
 
   clearPreviewState(): void {
     this.previewRequestState.latestRequestId += 1;
+    this.previousQuote.set(null);
     this.checkoutPreview.set(null);
     this.expiryApprovalReason.set('');
     this.isPreviewLoading.set(false);
@@ -257,14 +258,15 @@ export class SalePreviewService {
   }
 
   markPreviewInvalid(errorMessage: string): void {
-    this.previewRequestState.latestRequestId += 1;
-    this.checkoutPreview.set(null);
-    this.expiryApprovalReason.set('');
-    this.isPreviewLoading.set(false);
+    this.clearPreviewState();
     this.previewError.set(errorMessage);
   }
 
-  private buildPreviewRequestStream(options: PreviewSetupOptions): Observable<PreviewRequestResult | null> {
+  private buildPreviewRequestStream(
+    options: PreviewSetupOptions,
+    requestId: number,
+  ): Observable<PreviewRequestResult | null> {
+    if (requestId !== this.previewRequestState.latestRequestId) return of(null);
     const cart = options.getCart();
     const serviceCart = options.getServiceCart?.() ?? [];
     if (cart.length === 0 && serviceCart.length === 0) {
@@ -272,10 +274,9 @@ export class SalePreviewService {
       return of(null);
     }
     if (!this.networkStatus.canReachApi()) {
-      this.isPreviewLoading.set(false);
+      this.clearPreviewState();
       return of(null);
     }
-    const requestId = this.beginPreviewRequest();
     const discount = options.getSaleDiscount();
     const request = this.buildPreviewRequest(cart, discount.type, discount.value, serviceCart);
     return this.saleService.previewSale(request).pipe(
