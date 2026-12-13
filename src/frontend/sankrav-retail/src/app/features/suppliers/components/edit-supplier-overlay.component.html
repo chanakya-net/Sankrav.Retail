@@ -29,33 +29,115 @@
 
       <div class="ib-form-grid">
         <label class="ib-field ib-form-grid__wide">
-          <span class="ib-label">{{ 'suppliers.name' | transloco }}</span>
-          <input type="text" class="ib-input" formControlName="name" />
+          <span class="ib-label">
+            {{ 'suppliers.name' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
+          <input
+            type="text"
+            class="ib-input"
+            formControlName="name"
+            aria-required="true"
+            [placeholder]="'suppliers.placeholders.name' | transloco"
+            [attr.aria-invalid]="form.controls.name.invalid && form.controls.name.touched ? 'true' : null"
+          />
+          @if (form.controls.name.touched && form.controls.name.errors?.['required']) {
+            <small class="ib-field__error">{{ 'errors.suppliers.nameRequired' | transloco }}</small>
+          } @else if (form.controls.name.touched && form.controls.name.errors?.['maxlength']) {
+            <small class="ib-field__error">{{ 'errors.suppliers.nameTooLong' | transloco }}</small>
+          }
         </label>
 
         <label class="ib-field">
           <span class="ib-label">{{ 'suppliers.contactPerson' | transloco }}</span>
-          <input type="text" class="ib-input" formControlName="contactPersonName" />
+          <input
+            type="text"
+            class="ib-input"
+            formControlName="contactPersonName"
+            [placeholder]="'shops.placeholders.contactPerson' | transloco"
+            [attr.aria-invalid]="
+              form.controls.contactPersonName.invalid && form.controls.contactPersonName.touched ? 'true' : null
+            "
+          />
+          @if (form.controls.contactPersonName.touched && form.controls.contactPersonName.errors?.['maxlength']) {
+            <small class="ib-field__error">{{ 'errors.suppliers.contactPersonTooLong' | transloco }}</small>
+          }
         </label>
 
         <label class="ib-field">
           <span class="ib-label">{{ 'suppliers.contactPhone' | transloco }}</span>
-          <input type="text" class="ib-input ib-num" formControlName="contactPersonPhone" />
+          <input
+            type="tel"
+            class="ib-input ib-num"
+            formControlName="contactPersonPhone"
+            [placeholder]="'shops.placeholders.mobileNumber' | transloco"
+            [attr.aria-invalid]="
+              form.controls.contactPersonPhone.invalid && form.controls.contactPersonPhone.touched ? 'true' : null
+            "
+          />
+          @if (form.controls.contactPersonPhone.invalid && form.controls.contactPersonPhone.touched) {
+            <small class="ib-field__error">{{ 'errors.suppliers.invalidContactPhone' | transloco }}</small>
+          }
         </label>
 
         <label class="ib-field ib-form-grid__wide">
-          <span class="ib-label">{{ 'suppliers.address' | transloco }}</span>
-          <input type="text" class="ib-input" formControlName="address" />
+          <span class="ib-label">
+            {{ 'suppliers.address' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
+          <input
+            type="text"
+            class="ib-input"
+            formControlName="address"
+            aria-required="true"
+            [placeholder]="'shops.placeholders.address' | transloco"
+            [attr.aria-invalid]="form.controls.address.invalid && form.controls.address.touched ? 'true' : null"
+          />
+          @if (form.controls.address.touched && form.controls.address.errors?.['required']) {
+            <small class="ib-field__error">{{ 'errors.suppliers.addressRequired' | transloco }}</small>
+          } @else if (form.controls.address.touched && form.controls.address.errors?.['maxlength']) {
+            <small class="ib-field__error">{{ 'errors.suppliers.addressTooLong' | transloco }}</small>
+          }
         </label>
 
         <label class="ib-field">
-          <span class="ib-label">{{ 'suppliers.city' | transloco }}</span>
-          <input type="text" class="ib-input" formControlName="city" />
+          <span class="ib-label">
+            {{ 'suppliers.city' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
+          <input
+            type="text"
+            class="ib-input"
+            formControlName="city"
+            aria-required="true"
+            [placeholder]="'shops.placeholders.city' | transloco"
+            [attr.aria-invalid]="form.controls.city.invalid && form.controls.city.touched ? 'true' : null"
+          />
+          @if (form.controls.city.touched && form.controls.city.errors?.['required']) {
+            <small class="ib-field__error">{{ 'errors.suppliers.cityRequired' | transloco }}</small>
+          } @else if (form.controls.city.touched && form.controls.city.errors?.['maxlength']) {
+            <small class="ib-field__error">{{ 'errors.suppliers.cityTooLong' | transloco }}</small>
+          }
         </label>
 
         <label class="ib-field">
-          <span class="ib-label">{{ 'suppliers.pin' | transloco }}</span>
-          <input type="text" class="ib-input ib-num" formControlName="pin" />
+          <span class="ib-label">
+            {{ 'suppliers.pin' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
+          <input
+            type="text"
+            class="ib-input ib-num"
+            formControlName="pin"
+            aria-required="true"
+            [placeholder]="'shops.placeholders.pincode' | transloco"
+            [attr.aria-invalid]="form.controls.pin.invalid && form.controls.pin.touched ? 'true' : null"
+          />
+          @if (form.controls.pin.touched && form.controls.pin.errors?.['required']) {
+            <small class="ib-field__error">{{ 'errors.suppliers.pinRequired' | transloco }}</small>
+          } @else if (form.controls.pin.touched && form.controls.pin.errors?.['maxlength']) {
+            <small class="ib-field__error">{{ 'errors.suppliers.pinTooLong' | transloco }}</small>
+          }
         </label>
       </div>
     </div>

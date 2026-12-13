@@ -6,10 +6,14 @@ using Sankrav.Retail.Application.Features.Inventory.Services;
 using Sankrav.Retail.Application.Features.PurchaseOrders.DTOs;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.Interfaces;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 
 namespace Sankrav.Retail.Application.Features.PurchaseOrders.Services;
 
-public sealed class PurchaseOrderTrading(StockIntakeAccess access, IUnitOfWork unitOfWork)
+public sealed class PurchaseOrderTrading(
+    StockIntakeAccess access,
+    IUnitOfWork unitOfWork,
+    IItemRepository itemRepository)
 {
     public async Task<ErrorOr<PurchaseOrderDetailDto>> RunAsync(
         Guid actor, Guid shop, SessionClaims? session, Error roleRefusal,
@@ -45,7 +49,12 @@ public sealed class PurchaseOrderTrading(StockIntakeAccess access, IUnitOfWork u
                 return afterSave;
             }
 
-            return PurchaseOrderDtoMapper.ToDetail(order.Value);
+            var itemsById = await PurchaseOrderDtoMapper.LoadLineItemsAsync(
+                itemRepository,
+                shop,
+                order.Value,
+                token);
+            return PurchaseOrderDtoMapper.ToDetail(order.Value, itemsById);
         }, ct);
     }
 }

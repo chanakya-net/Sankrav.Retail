@@ -105,7 +105,9 @@
         </div>
 
         <div class="ib-field">
-          <label for="expiry-warning-days">{{ 'expiry.warningDays' | transloco }}</label>
+          <label for="expiry-warning-days">
+            {{ 'expiry.warningDays' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <input
             id="expiry-warning-days"
             type="number"
@@ -113,6 +115,7 @@
             min="0"
             max="365"
             step="1"
+            [placeholder]="'common.placeholders.days' | transloco"
             [(ngModel)]="policy.warningDays"
             [disabled]="!canEdit || busy() || service.role() !== 'owner'"
           />
@@ -154,12 +157,15 @@
 
       @if (canEdit && service.role() === 'owner') {
         <div class="ib-field ib-form-grid__wide">
-          <label for="expiry-reason">{{ 'expiry.auditReason' | transloco }}</label>
+          <label for="expiry-reason">
+            {{ 'expiry.auditReason' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <textarea
             id="expiry-reason"
             class="ib-textarea"
             maxlength="500"
             rows="3"
+            [placeholder]="'common.placeholders.reason' | transloco"
             [(ngModel)]="reason"
           ></textarea>
         </div>

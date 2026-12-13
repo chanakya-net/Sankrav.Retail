@@ -11,7 +11,10 @@
     <legend class="ib-section-label">{{ 'tills.posting' | transloco }}</legend>
 
     <label class="ib-field">
-      <span class="ib-label">{{ 'tills.session' | transloco }}</span>
+      <span class="ib-label">
+        {{ 'tills.session' | transloco }}
+        <span class="ib-required" aria-hidden="true"></span>
+      </span>
       <select
         class="ib-select"
         [disabled]="disabled"
@@ -30,12 +33,16 @@
 
     @if (context.selected()?.cashierId !== context.owner()?.userId) {
       <label class="ib-field">
-        <span class="ib-label">{{ 'tills.overrideReason' | transloco }}</span>
+        <span class="ib-label">
+          {{ 'tills.overrideReason' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </span>
         <input
           type="text"
           class="ib-input"
           [disabled]="disabled"
           maxlength="500"
+          [placeholder]="'common.placeholders.reason' | transloco"
           [ngModel]="context.overrideReason()"
           (ngModelChange)="context.overrideReason.set($event)"
           [ngModelOptions]="{ standalone: true }"
@@ -46,7 +53,10 @@
     @if (evidence) {
       <div class="ib-form-grid">
         <label class="ib-field">
-          <span class="ib-label">{{ 'tills.disposition' | transloco }}</span>
+          <span class="ib-label">
+            {{ 'tills.disposition' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
           <select
             class="ib-select"
             [disabled]="disabled"
@@ -60,13 +70,17 @@
         </label>
 
         <label class="ib-field">
-          <span class="ib-label">{{ 'tills.evidenceReason' | transloco }}</span>
+          <span class="ib-label">
+            {{ 'tills.evidenceReason' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
           <input
             type="text"
             class="ib-input"
             [disabled]="disabled"
             [(ngModel)]="reason"
             maxlength="500"
+            [placeholder]="'common.placeholders.reason' | transloco"
             [ngModelOptions]="{ standalone: true }"
           />
         </label>
@@ -77,7 +91,10 @@
       @if (!sale) {
         <div class="ib-form-grid">
           <label class="ib-field">
-            <span class="ib-label">{{ 'tills.tender' | transloco }}</span>
+            <span class="ib-label">
+              {{ 'tills.tender' | transloco }}
+              <span class="ib-required" aria-hidden="true"></span>
+            </span>
             <select
               class="ib-select"
               [disabled]="disabled"
@@ -99,6 +116,7 @@
               [disabled]="disabled"
               [(ngModel)]="reference"
               maxlength="200"
+              [placeholder]="'common.placeholders.reference' | transloco"
               [ngModelOptions]="{ standalone: true }"
             />
           </label>

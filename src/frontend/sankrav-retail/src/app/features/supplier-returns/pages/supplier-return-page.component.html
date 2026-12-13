@@ -140,11 +140,15 @@
               <div class="returns-rail-fields">
                 @for (line of doc.lines; track line.returnLineId) {
                   <label class="ib-field">
-                    <span class="ib-label">{{ line.itemName }}</span>
+                    <span class="ib-label">
+                      {{ line.itemName }}
+                      <span class="ib-required" aria-hidden="true"></span>
+                    </span>
                     <input
                       type="number"
                       class="ib-input ib-num"
                       [name]="line.returnLineId"
+                      [placeholder]="'common.placeholders.amount' | transloco"
                       min="0"
                       step="0.01"
                       [ngModel]="credits[line.returnLineId]"
@@ -162,19 +166,24 @@
                   class="ib-input"
                   name="creditReference"
                   maxlength="255"
+                  [placeholder]="'common.placeholders.reference' | transloco"
                   [(ngModel)]="reference"
                   (blur)="save()"
                 />
               </label>
 
               <label class="ib-field">
-                <span class="ib-label">{{ 'supplierReturns.reason' | transloco }}</span>
+                <span class="ib-label">
+                  {{ 'supplierReturns.reason' | transloco }}
+                  <span class="ib-required" aria-hidden="true"></span>
+                </span>
                 <textarea
                   class="ib-textarea"
                   rows="3"
                   name="creditReason"
                   minlength="3"
                   maxlength="255"
+                  [placeholder]="'common.placeholders.reason' | transloco"
                   [(ngModel)]="reason"
                   (blur)="save()"
                   required
@@ -450,6 +459,7 @@
                               type="number"
                               class="ib-input ib-num text-right font-semibold"
                               [name]="'q-' + lot.receiptValueId"
+                              [placeholder]="'common.placeholders.quantity' | transloco"
                               [attr.aria-label]="
                                 ('supplierReturns.quantity' | transloco) + ' ' + lot.itemName
                               "
@@ -472,6 +482,7 @@
                               type="number"
                               class="ib-input ib-num text-right font-semibold"
                               [name]="'c-' + lot.receiptValueId"
+                              [placeholder]="'common.placeholders.amount' | transloco"
                               [attr.aria-label]="
                                 ('supplierReturns.proposedCredit' | transloco) + ' ' + lot.itemName
                               "
@@ -517,6 +528,7 @@
                       class="ib-input"
                       name="reference"
                       maxlength="255"
+                      [placeholder]="'common.placeholders.reference' | transloco"
                       [(ngModel)]="reference"
                       (blur)="save()"
                     />
@@ -538,7 +550,10 @@
               }
 
               <label class="ib-field">
-                <span class="ib-label">{{ 'supplierReturns.reason' | transloco }}</span>
+                <span class="ib-label">
+                  {{ 'supplierReturns.reason' | transloco }}
+                  <span class="ib-required" aria-hidden="true"></span>
+                </span>
                 <textarea
                   class="ib-textarea"
                   rows="2"
@@ -546,6 +561,7 @@
                   required
                   minlength="3"
                   maxlength="255"
+                  [placeholder]="'common.placeholders.reason' | transloco"
                   [(ngModel)]="reason"
                   (blur)="save()"
                 ></textarea>

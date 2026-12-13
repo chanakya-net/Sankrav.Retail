@@ -10,19 +10,24 @@
 >
   <form id="add-shop-user-form" class="invite-form" [formGroup]="form" (ngSubmit)="onSubmit()">
     <div class="ib-field">
-      <label for="invite-email">{{ 'users.email' | transloco }}</label>
+      <label for="invite-email">
+        {{ 'users.email' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+      </label>
       <input
         id="invite-email"
         class="ib-input"
         type="email"
         formControlName="email"
         autocomplete="email"
+        [placeholder]="'common.placeholders.email' | transloco"
         [attr.aria-invalid]="form.controls.email.invalid && form.controls.email.touched"
       />
     </div>
 
     <div class="ib-field">
-      <label for="invite-role">{{ 'users.role' | transloco }}</label>
+      <label for="invite-role">
+        {{ 'users.role' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+      </label>
       <select id="invite-role" class="ib-select" formControlName="role">
         <option value="Manager">{{ 'users.manager' | transloco }}</option>
         <option value="Staff">{{ 'users.staff' | transloco }}</option>

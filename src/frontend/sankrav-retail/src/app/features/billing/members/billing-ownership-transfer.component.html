@@ -123,7 +123,9 @@
             </select>
           </div>
           <div class="ib-field">
-            <label for="transfer-recipient">{{ 'billing.invitations.' + kind() | transloco }}</label>
+            <label for="transfer-recipient">
+              {{ 'billing.invitations.' + kind() | transloco }} <span class="ib-required" aria-hidden="true"></span>
+            </label>
             <input
               class="ib-input"
               id="transfer-recipient"
@@ -132,17 +134,23 @@
               maxlength="254"
               required
               autocomplete="off"
+              [placeholder]="
+                (kind() === 'email' ? 'common.placeholders.email' : 'shops.placeholders.mobileNumber') | transloco
+              "
               data-testid="billing-transfer-recipient"
             />
           </div>
           <div class="ib-field">
-            <label for="transfer-reason">{{ 'billing.transfer.reason' | transloco }}</label>
+            <label for="transfer-reason">
+              {{ 'billing.transfer.reason' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+            </label>
             <textarea
               class="ib-textarea"
               id="transfer-reason"
               #reason
               maxlength="500"
               rows="3"
+              [placeholder]="'common.placeholders.reason' | transloco"
               required
               data-testid="billing-transfer-reason"
             ></textarea>

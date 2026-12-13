@@ -11,9 +11,10 @@ public class GetPurchaseOrderDetailQueryHandlerTests
 {
     private readonly IUserRepository _userRepository = Substitute.For<IUserRepository>();
     private readonly IPurchaseOrderRepository _poRepository = Substitute.For<IPurchaseOrderRepository>();
+    private readonly IItemRepository _itemRepository = Substitute.For<IItemRepository>();
 
     private GetPurchaseOrderDetailQueryHandler CreateHandler() =>
-        new(PurchaseOrderAccessTestDoubles.History(_userRepository), _poRepository);
+        new(PurchaseOrderAccessTestDoubles.History(_userRepository), _poRepository, _itemRepository);
 
     [Fact]
     public async Task HandleAsync_WhenPoNotFound_ReturnsNotFound()
@@ -138,5 +139,50 @@ public class GetPurchaseOrderDetailQueryHandlerTests
             activeShop.Id,
             po.Id,
             Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenItemsLoaded_PopulatesSavedTaxDefaultsIncludingZeroPercentExempt()
+    {
+        var actor = User.CreateWithEmail("owner@test.com", "hash", "O", "U");
+        var shop = Shop.Create("Main", "Addr", "City", "State", "560001", null, null, null);
+        actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
+
+        var taxedItem = Item.Create(shop.Id, "Basmati Rice", null, "Unit", "BC-TAX", true, actor.Id, "1006", 5m);
+        var exemptItem = Item.Create(
+            shop.Id,
+            "Fresh Milk",
+            null,
+            "Unit",
+            "BC-EXEMPT",
+            true,
+            actor.Id,
+            null,
+            0m,
+            false,
+            null,
+            GstSupplyClass.Exempt);
+        var unclassifiedItem = Item.Create(shop.Id, "New Item", null, "Unit", "BC-NEW", true, actor.Id);
+
+        var po = PurchaseOrder.CreateDraft(shop.Id, "PO-2026-000002", null, null, null, null, null);
+        po.AddLine(taxedItem.Id, "Rice PO Line", 10, 100m);
+        po.AddLine(exemptItem.Id, "Milk PO Line", 5, 40m);
+        po.AddLine(unclassifiedItem.Id, "New PO Line", 2, 25m);
+
+        _userRepository.GetByIdWithDetailsAsync(actor.Id, Arg.Any<CancellationToken>()).Returns(actor);
+        _poRepository.GetByShopAndIdAsync(shop.Id, po.Id, Arg.Any<CancellationToken>()).Returns(po);
+        _itemRepository
+            .GetByIdsAsync(shop.Id, Arg.Any<IReadOnlyList<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns([taxedItem, exemptItem, unclassifiedItem]);
+
+        var result = await CreateHandler().HandleAsync(
+            new GetPurchaseOrderDetailQuery(actor.Id, shop.Id, po.Id, Session: PurchaseOrderAccessTestDoubles.Session(actor.Id, shop.Id)),
+            CancellationToken.None);
+
+        Assert.False(result.IsError);
+        var linesByItem = result.Value.Lines.ToDictionary(line => line.ItemId);
+        Assert.Equal(5m, linesByItem[taxedItem.Id].DefaultTaxRatePercent);
+        Assert.Equal(0m, linesByItem[exemptItem.Id].DefaultTaxRatePercent);
+        Assert.Null(linesByItem[unclassifiedItem.Id].DefaultTaxRatePercent);
     }
 }

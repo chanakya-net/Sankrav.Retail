@@ -22,7 +22,7 @@
 
     <div class="gst-file-form__field">
       <label class="gst-file-form__label" for="gst-file-arn">
-        {{ 'gstReturns.file.arnLabel' | transloco }}
+        {{ 'gstReturns.file.arnLabel' | transloco }} <span class="ib-required" aria-hidden="true"></span>
       </label>
       <input
         id="gst-file-arn"
@@ -32,6 +32,7 @@
         maxlength="15"
         autocomplete="off"
         data-dialog-initial-focus
+        [placeholder]="'common.placeholders.arn' | transloco"
         [ngModel]="arn()"
         (ngModelChange)="onArnInput($event)"
         [disabled]="submitting()"
@@ -47,7 +48,7 @@
 
     <div class="gst-file-form__field">
       <label class="gst-file-form__label" for="gst-file-date">
-        {{ 'gstReturns.file.filedOnLabel' | transloco }}
+        {{ 'gstReturns.file.filedOnLabel' | transloco }} <span class="ib-required" aria-hidden="true"></span>
       </label>
       <input
         id="gst-file-date"

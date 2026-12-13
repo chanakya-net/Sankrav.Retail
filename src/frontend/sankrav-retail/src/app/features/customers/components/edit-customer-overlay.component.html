@@ -35,22 +35,30 @@
     <div class="ib-dialog-split__main">
       <div class="ib-form-grid">
         <label class="ib-field">
-          <span class="ib-label">{{ 'customers.name' | transloco }}</span>
+          <span class="ib-label">
+            {{ 'customers.name' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
           <input
             type="text"
             class="ib-input"
             formControlName="name"
+            [placeholder]="'common.placeholders.fullName' | transloco"
             [attr.aria-describedby]="fieldError('name') ? 'edit-customer-overlay-name-error' : null"
             [attr.aria-invalid]="fieldError('name') ? 'true' : null"
           />
         </label>
 
         <label class="ib-field">
-          <span class="ib-label">{{ 'customers.phoneNumber' | transloco }}</span>
+          <span class="ib-label">
+            {{ 'customers.phoneNumber' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </span>
           <input
             type="text"
             class="ib-input ib-num"
             formControlName="phoneNumber"
+            [placeholder]="'shops.placeholders.mobileNumber' | transloco"
             [attr.aria-describedby]="
               fieldError('phoneNumber') ? 'edit-customer-overlay-phoneNumber-error' : null
             "
@@ -64,6 +72,7 @@
             type="text"
             class="ib-input"
             formControlName="address"
+            [placeholder]="'shops.placeholders.address' | transloco"
             [attr.aria-describedby]="
               fieldError('address') ? 'edit-customer-overlay-address-error' : null
             "
@@ -137,7 +146,12 @@
     <div class="ib-dialog-split__rail">
       <div class="ib-form-grid">
         <label class="ib-field ib-form-grid__wide">
-          <span class="ib-label">{{ 'customers.creditLimit' | transloco }}</span>
+          <span class="ib-label">
+            {{ 'customers.creditLimit' | transloco }}
+            @if (canEditCredit()) {
+              <span class="ib-required" aria-hidden="true"></span>
+            }
+          </span>
           <div class="ib-currency-field">
             <span class="ib-currency-prefix" aria-hidden="true">
               {{ 'common.currencySymbol' | transloco }}
@@ -149,6 +163,7 @@
               min="0"
               max="99999999.99"
               step="0.01"
+              [placeholder]="'common.placeholders.amount' | transloco"
               [attr.aria-describedby]="
                 fieldError('creditLimit') ? 'edit-customer-overlay-creditLimit-error' : null
               "
@@ -160,6 +175,9 @@
         <div class="ib-field ib-form-grid__wide">
           <label for="edit-customer-credit-policy" class="ib-label">
             {{ 'customers.creditPolicy.label' | transloco }}
+            @if (canEditCredit()) {
+              <span class="ib-required" aria-hidden="true"></span>
+            }
           </label>
           <select
             id="edit-customer-credit-policy"

@@ -2,7 +2,10 @@
   <form class="row-form" [formGroup]="state.form" (ngSubmit)="submit()">
     <div class="ib-field item-name-field">
       <div class="item-name-label-row">
-        <label for="batch-item-name">{{ 'inventory.name' | transloco }}</label>
+        <label for="batch-item-name">
+          {{ 'inventory.name' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </label>
         @if (!state.noGst() && state.isLoadingHsn()) {
           <div class="hsn-loading">
             <span class="ib-spinner hsn-loading__spinner" aria-hidden="true"></span>
@@ -26,6 +29,7 @@
           class="ib-input"
           autocomplete="off"
           formControlName="itemName"
+          [placeholder]="'common.placeholders.productName' | transloco"
           (input)="onNameInput($event)"
           (focus)="onNameFocus()"
           (blur)="onNameBlur()"
@@ -52,7 +56,10 @@
     />
 
     <div class="ib-field">
-      <label for="batch-quantity">{{ 'inventory.quantity' | transloco }}</label>
+      <label for="batch-quantity">
+        {{ 'inventory.quantity' | transloco }}
+        <span class="ib-required" aria-hidden="true"></span>
+      </label>
       <input
         id="batch-quantity"
         type="number"
@@ -60,12 +67,22 @@
         min="0.0001"
         step="any"
         formControlName="quantity"
+        [placeholder]="'common.placeholders.quantity' | transloco"
       />
     </div>
 
     <div class="ib-field">
-      <label for="batch-uom">{{ 'inventory.uom' | transloco }}</label>
-      <input id="batch-uom" type="text" class="ib-input" formControlName="uom" />
+      <label for="batch-uom">
+        {{ 'inventory.uom' | transloco }}
+        <span class="ib-required" aria-hidden="true"></span>
+      </label>
+      <input
+        id="batch-uom"
+        type="text"
+        class="ib-input"
+        formControlName="uom"
+        [placeholder]="'common.placeholders.uom' | transloco"
+      />
     </div>
 
     <div
@@ -140,6 +157,7 @@
               maxlength="200"
               autocomplete="off"
               formControlName="supplierName"
+              [placeholder]="'suppliers.placeholders.name' | transloco"
               (input)="onSupplierInput($event)"
               (focus)="onSupplierFocus()"
             />
@@ -162,16 +180,29 @@
             type="text"
             class="ib-input"
             formControlName="itemDescription"
+            [placeholder]="'common.placeholders.description' | transloco"
           />
         </div>
 
         <div class="ib-field">
-          <label for="batch-number">{{ 'inventory.batchNumber' | transloco }}</label>
-          <input id="batch-number" type="text" class="ib-input" formControlName="batchNumber" />
+          <label for="batch-number">
+            {{ 'inventory.batchNumber' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
+          <input
+            id="batch-number"
+            type="text"
+            class="ib-input"
+            formControlName="batchNumber"
+            [placeholder]="'common.placeholders.batchNumber' | transloco"
+          />
         </div>
 
         <div class="ib-field">
-          <label for="batch-purchase-cost">{{ 'inventory.totalPurchaseCost' | transloco }}</label>
+          <label for="batch-purchase-cost">
+            {{ 'inventory.totalPurchaseCost' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <div class="currency-group">
             <span class="currency-prefix">{{ 'common.currencySymbol' | transloco }}</span>
             <input
@@ -181,12 +212,16 @@
               min="0"
               step="0.01"
               formControlName="totalPurchaseCost"
+              [placeholder]="'common.placeholders.amount' | transloco"
             />
           </div>
         </div>
 
         <div class="ib-field">
-          <label for="batch-mrp">{{ 'inventory.mrp' | transloco }}</label>
+          <label for="batch-mrp">
+            {{ 'inventory.mrp' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <div class="currency-group">
             <span class="currency-prefix">{{ 'common.currencySymbol' | transloco }}</span>
             <input
@@ -196,12 +231,16 @@
               min="0"
               step="0.01"
               formControlName="mrp"
+              [placeholder]="'common.placeholders.amount' | transloco"
             />
           </div>
         </div>
 
         <div class="ib-field sales-price-field">
-          <label for="batch-sales-price">{{ 'inventory.perUnitSalesPrice' | transloco }}</label>
+          <label for="batch-sales-price">
+            {{ 'inventory.perUnitSalesPrice' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <div class="sales-price-group">
             <div class="currency-group">
               <span class="currency-prefix">{{ 'common.currencySymbol' | transloco }}</span>
@@ -230,7 +269,10 @@
         </div>
 
         <div class="ib-field purchase-tax-field">
-          <label for="batch-purchase-tax-mode">{{ 'inventory.purchaseTaxMode' | transloco }}</label>
+          <label for="batch-purchase-tax-mode">
+            {{ 'inventory.purchaseTaxMode' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <select
             id="batch-purchase-tax-mode"
             class="ib-select"
@@ -259,7 +301,10 @@
 
         @if (!state.noGst()) {
           <div class="ib-field">
-            <label for="batch-tax-rate">{{ 'inventory.taxRatePercent' | transloco }}</label>
+            <label for="batch-tax-rate">
+              {{ 'inventory.taxRatePercent' | transloco }}
+              <span class="ib-required" aria-hidden="true"></span>
+            </label>
             <input
               id="batch-tax-rate"
               type="number"
@@ -268,6 +313,7 @@
               max="100"
               step="0.01"
               formControlName="taxRatePercent"
+              [placeholder]="'common.placeholders.taxRate' | transloco"
             />
           </div>
 
@@ -276,7 +322,7 @@
           <label for="batch-expiry-date">
             {{ 'inventory.expiryDate' | transloco }}
             @if (state.expiryPolicy()?.expiryRequired) {
-              *
+              <span class="ib-required" aria-hidden="true"></span>
             }
           </label>
           <input
@@ -301,7 +347,13 @@
 
         <div class="ib-field">
           <label for="batch-ref">{{ 'inventory.referenceNumber' | transloco }}</label>
-          <input id="batch-ref" type="text" class="ib-input" formControlName="referenceNumber" />
+          <input
+            id="batch-ref"
+            type="text"
+            class="ib-input"
+            formControlName="referenceNumber"
+            [placeholder]="'common.placeholders.reference' | transloco"
+          />
         </div>
 
         <div class="ib-field notes-field">
@@ -311,6 +363,7 @@
               class="ib-textarea"
               rows="2"
               formControlName="notes"
+              [placeholder]="'common.placeholders.notes' | transloco"
             ></textarea>
           </div>
           </div>

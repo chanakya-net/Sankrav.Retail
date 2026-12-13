@@ -14,6 +14,7 @@ import { BillingMembersService, type BillingMember } from './billing-members.ser
       <div class="ib-field">
         <label for="own-billing-name">{{ 'billing.labels.memberName' | transloco }}</label>
         <input class="ib-input" id="own-billing-name" #name maxlength="80" autocomplete="off"
+          [placeholder]="'common.placeholders.fullName' | transloco"
           [value]="member().displayName ?? ''" [disabled]="busy() || disabled()" />
       </div>
       <button ibButton variant="secondary" size="sm" type="submit" [disabled]="busy() || disabled()">

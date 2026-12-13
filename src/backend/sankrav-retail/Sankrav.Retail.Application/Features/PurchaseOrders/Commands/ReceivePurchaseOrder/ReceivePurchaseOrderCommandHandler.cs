@@ -170,7 +170,7 @@ public sealed class ReceivePurchaseOrderCommandHandler(
         return null;
     }
 
-    private async Task<ErrorOr<List<ResolvedLine>>> ResolveLinesAsync(
+    private async Task<ErrorOr<ResolvedReceipt>> ResolveLinesAsync(
         ReceivePurchaseOrderCommand command, PurchaseOrder po, CancellationToken cancellationToken)
     {
         var errors = new List<Error>();
@@ -194,11 +194,12 @@ public sealed class ReceivePurchaseOrderCommandHandler(
             }
         }
 
-        return await ValidateResolvedLinesAsync(command, errors, resolvedLines, cancellationToken);
+        return await ValidateResolvedLinesAsync(command, po, errors, resolvedLines, cancellationToken);
     }
 
-    private async Task<ErrorOr<List<ResolvedLine>>> ValidateResolvedLinesAsync(
+    private async Task<ErrorOr<ResolvedReceipt>> ValidateResolvedLinesAsync(
         ReceivePurchaseOrderCommand command,
+        PurchaseOrder po,
         List<Error> errors,
         List<ResolvedLine> resolvedLines,
         CancellationToken cancellationToken)
@@ -234,12 +235,14 @@ public sealed class ReceivePurchaseOrderCommandHandler(
 
         var items = await itemRepository.GetByIdsAsync(
             command.ActiveShopId,
-            resolvedLines.Select(l => l.Line.ItemId).Distinct().ToList(),
+            po.Lines.Select(l => l.ItemId).Distinct().ToList(),
             cancellationToken);
+        var itemsById = items
+            .Where(item => item.ShopId == command.ActiveShopId)
+            .ToDictionary(item => item.Id);
         foreach (var row in resolvedLines)
         {
-            var item = items.SingleOrDefault(i => i.Id == row.Line.ItemId && i.ShopId == command.ActiveShopId);
-            if (item is null)
+            if (!itemsById.TryGetValue(row.Line.ItemId, out var item))
             {
                 errors.Add(
                     PurchaseOrderReceiptErrors.ForLine(
@@ -260,12 +263,12 @@ public sealed class ReceivePurchaseOrderCommandHandler(
                         "quantity"));
             }
         }
-        return errors.Count > 0 ? errors : resolvedLines;
+        return errors.Count > 0 ? errors : new ResolvedReceipt(resolvedLines, itemsById);
     }
 
     private async Task<ErrorOr<PurchaseOrderDetailDto>> PostReceiptAsync(
         ReceivePurchaseOrderCommand command, DateTimeOffset receivedAt, PurchaseOrder po,
-        List<ResolvedLine> resolvedLines, Func<CancellationToken, Task<Error?>> checkWrite, CancellationToken cancellationToken)
+        ResolvedReceipt resolved, Func<CancellationToken, Task<Error?>> checkWrite, CancellationToken cancellationToken)
     {
         if (await checkWrite(cancellationToken) is { } beforeAllocation)
         {
@@ -290,7 +293,7 @@ public sealed class ReceivePurchaseOrderCommandHandler(
         var itemResolutionContext = new ItemResolutionContext();
         var inventoryUpdateContext = new InventoryUpdateContext();
 
-        foreach (var row in resolvedLines)
+        foreach (var row in resolved.Lines)
         {
             var posted = await StageLineAsync(command, (po, receipt), row,
                 receivedAt, (itemResolutionContext, inventoryUpdateContext), cancellationToken);
@@ -299,6 +302,7 @@ public sealed class ReceivePurchaseOrderCommandHandler(
                 return posted.Errors;
             }
 
+            resolved.ItemsById[row.Line.ItemId] = posted.Value;
             po.ApplyReceipt(row.Line.Id, row.Input.Quantity);
         }
         po.AddReceipt(receipt);
@@ -311,10 +315,10 @@ public sealed class ReceivePurchaseOrderCommandHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return PurchaseOrderDtoMapper.ToDetail(po);
+        return PurchaseOrderDtoMapper.ToDetail(po, resolved.ItemsById);
     }
 
-    private async Task<ErrorOr<Success>> StageLineAsync(
+    private async Task<ErrorOr<Item>> StageLineAsync(
         ReceivePurchaseOrderCommand command,
         (PurchaseOrder Po, PurchaseOrderReceipt Receipt) source,
         ResolvedLine row,
@@ -380,8 +384,9 @@ public sealed class ReceivePurchaseOrderCommandHandler(
 
         inboundResult.Value.ReceiptValue?.LinkPurchaseOrderReceiptLine(receiptLine.Id);
 
-        return Result.Success;
+        return inboundResult.Value.Item;
     }
 
     private sealed record ResolvedLine(ReceivePurchaseOrderLineInput Input, PurchaseOrderLine Line, int Index);
+    private sealed record ResolvedReceipt(List<ResolvedLine> Lines, Dictionary<Guid, Item> ItemsById);
 }

@@ -1,7 +1,10 @@
 <div class="ib-form-grid" [formGroup]="form()">
   <label class="ib-field">
-    <span class="ib-label">{{ 'suppliers.gst.registrationType' | transloco }}</span>
-    <select class="ib-select" formControlName="registrationType" (change)="onRegistrationChange()">
+    <span class="ib-label">
+      {{ 'suppliers.gst.registrationType' | transloco }}
+      <span class="ib-required" aria-hidden="true"></span>
+    </span>
+    <select class="ib-select" formControlName="registrationType" aria-required="true" (change)="onRegistrationChange()">
       @for (type of registrationTypes; track type) {
         <option [value]="type">{{ ('suppliers.gst.types.' + type) | transloco }}</option>
       }
@@ -10,7 +13,10 @@
 
   @if (needsGstin()) {
     <label class="ib-field">
-      <span class="ib-label">{{ 'shops.taxProfile.gstin' | transloco }}</span>
+      <span class="ib-label">
+        {{ 'shops.taxProfile.gstin' | transloco }}
+        <span class="ib-required" aria-hidden="true"></span>
+      </span>
       <input
         type="text"
         class="ib-input ib-num"
@@ -19,39 +25,79 @@
         autocapitalize="characters"
         spellcheck="false"
         aria-required="true"
+        [placeholder]="'shops.placeholders.gst' | transloco"
+        [attr.aria-invalid]="invalidField() === 'gstin' ? 'true' : null"
         (input)="onGstinInput($event)"
       />
+      @if (invalidField() === 'gstin' && errorKey(); as key) {
+        <small class="ib-field__error" role="status">{{ key | transloco }}</small>
+      }
     </label>
   }
 
   <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -- Both branches render a native form control inside this label. -->
   <label class="ib-field">
-    <span class="ib-label">{{ 'suppliers.state' | transloco }}</span>
+    <span class="ib-label">
+      {{ 'suppliers.state' | transloco }}
+      @if (stateRequired()) {
+        <span class="ib-required" aria-hidden="true"></span>
+      }
+    </span>
     @if (overseas()) {
       <input class="ib-input" [value]="'suppliers.gst.foreignCountry' | transloco" readonly />
     } @else {
-      <select class="ib-select" formControlName="stateCode">
+      <select
+        class="ib-select"
+        formControlName="stateCode"
+        [attr.aria-required]="stateRequired() ? 'true' : null"
+        [attr.aria-invalid]="invalidField() === 'stateCode' ? 'true' : null"
+      >
         <option value="">{{ 'suppliers.gst.chooseState' | transloco }}</option>
         @for (state of states; track state.value) {
           <option [value]="state.value">{{ state.name }}</option>
         }
       </select>
     }
+    @if (invalidField() === 'stateCode' && errorKey(); as key) {
+      <small class="ib-field__error" role="status">{{ key | transloco }}</small>
+    }
   </label>
 
   @if (!overseas()) {
     <label class="ib-field">
       <span class="ib-label">{{ 'suppliers.gst.pan' | transloco }}</span>
-      <input type="text" class="ib-input ib-num" formControlName="pan" maxlength="10" autocapitalize="characters" spellcheck="false" />
+      <input
+        type="text"
+        class="ib-input ib-num"
+        formControlName="pan"
+        maxlength="10"
+        autocapitalize="characters"
+        spellcheck="false"
+        [placeholder]="'suppliers.placeholders.pan' | transloco"
+        [attr.aria-invalid]="invalidField() === 'pan' ? 'true' : null"
+      />
+      @if (invalidField() === 'pan' && errorKey(); as key) {
+        <small class="ib-field__error" role="status">{{ key | transloco }}</small>
+      }
     </label>
   }
 
   <label class="ib-field ib-form-grid__wide">
     <span class="ib-label">{{ 'suppliers.gst.legalName' | transloco }}</span>
-    <input type="text" class="ib-input" formControlName="legalName" maxlength="180" />
+    <input
+      type="text"
+      class="ib-input"
+      formControlName="legalName"
+      maxlength="180"
+      [placeholder]="'suppliers.placeholders.legalName' | transloco"
+      [attr.aria-invalid]="invalidField() === 'legalName' ? 'true' : null"
+    />
+    @if (invalidField() === 'legalName' && errorKey(); as key) {
+      <small class="ib-field__error" role="status">{{ key | transloco }}</small>
+    }
   </label>
 
-  @if (errorKey(); as key) {
+  @if (!invalidField() && errorKey(); as key) {
     <small class="ib-field__error ib-form-grid__wide" role="status">{{ key | transloco }}</small>
   }
 </div>

@@ -74,6 +74,10 @@
     border-radius: 0;
   }
 
+  button + button {
+    border-inline-start: 0;
+  }
+
   button:first-child {
     border-radius: var(--ib-radius-md) 0 0 var(--ib-radius-md);
   }
@@ -88,12 +92,60 @@
   }
 }
 
-.receipt-notes,
-.lot-details {
+.receipt-notes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   gap: 0.85rem;
   background: var(--ib-surface-2);
+}
+
+.lot-details {
+  display: grid;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+  border-top: 1px solid var(--ib-border);
+  background: var(--ib-surface-2);
+
+  input[type='number'] {
+    appearance: textfield;
+  }
+
+  input::-webkit-inner-spin-button {
+    appearance: none;
+  }
+}
+
+.lot-details__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.85rem 1rem;
+  align-items: end;
+}
+
+.lot-details__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ib-border);
+}
+
+.lot-toggles {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.lot-toggle {
+  min-height: 2.35rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--ib-border);
+  border-radius: var(--ib-radius-md);
+  background: var(--ib-surface);
+  gap: 0.75rem;
 }
 
 .receipt-lines {
@@ -159,10 +211,28 @@
   border-top: 1px solid var(--ib-border);
 }
 
-.receipt-row:hover,
-.lot-details,
+.receipt-row.expanded {
+  box-shadow: inset 3px 0 0 var(--ib-primary);
+}
+
+.receipt-row:hover > .grid-line,
 .replace {
   background: var(--ib-primary-soft);
+}
+
+.replace {
+  border-top: 1px solid var(--ib-border);
+}
+
+.row-errors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0 1rem 0.55rem;
+
+  .ib-field__error {
+    margin: 0;
+  }
 }
 
 .product small {
@@ -176,19 +246,25 @@
   align-items: center;
 }
 
-.batch-group {
+.batch-group,
+.tax-rate-group {
   input {
     border-radius: var(--ib-radius-md) 0 0 var(--ib-radius-md);
+    min-width: 0;
+    flex: 1 1 auto;
   }
 
   button {
     border-radius: 0 var(--ib-radius-md) var(--ib-radius-md) 0;
-    width: 2rem;
-    min-width: 2rem;
     flex: none;
     border-inline-start: 0;
-    background: var(--ib-surface-2);
   }
+}
+
+.batch-group button {
+  width: 2rem;
+  min-width: 2rem;
+  background: var(--ib-surface-2);
 }
 
 .grid-line .expand {
@@ -214,13 +290,12 @@
   color: var(--ib-danger-fg);
 }
 
-.lot-details,
 .review {
   padding: 1rem;
 }
 
-.lot-actions {
-  grid-column: 1 / -1;
+.review-pricing-warning {
+  margin-top: 0.75rem;
 }
 
 .grid-hint {
@@ -240,11 +315,22 @@
 
 .review-lot {
   display: grid;
-  grid-template-columns: 2fr 2fr 1fr 1fr 1fr;
+  grid-template-columns: 2fr 1.6fr 0.9fr 1.8fr 0.9fr 1fr;
+  align-items: center;
   gap: 0.5rem;
   border-bottom: 1px solid var(--ib-border);
   padding-block: 0.6rem;
   overflow-wrap: anywhere;
+}
+
+.review-lot__pricing {
+  color: var(--ib-ink-2);
+  font-size: 0.8125rem;
+}
+
+.review-lot__pricing--warn {
+  color: var(--ib-warn-fg);
+  font-weight: 600;
 }
 
 @media (max-width: 1360px) {
@@ -365,6 +451,14 @@
 
   .totals {
     gap: 0.5rem;
+  }
+
+  .lot-toggles {
+    width: 100%;
+  }
+
+  .lot-toggle {
+    flex: 1 1 12rem;
   }
 }
 

@@ -308,6 +308,7 @@
               <div class="ib-field">
                 <label class="ib-label" for="account-payment-amount">
                   {{ 'customers.account.amount' | transloco }}
+                  <span class="ib-required" aria-hidden="true"></span>
                 </label>
                 <div class="ib-currency-field relative flex items-center">
                   <span
@@ -324,6 +325,7 @@
                     min="0"
                     formControlName="amount"
                     class="ib-input ib-num pl-7"
+                    [placeholder]="'common.placeholders.amount' | transloco"
                     [attr.aria-label]="
                       ('customers.account.amount' | transloco) +
                       ' ' +
@@ -366,7 +368,10 @@
               </div>
 
               <label class="ib-field">
-                <span class="ib-label">{{ 'customers.account.paymentDate' | transloco }}</span>
+                <span class="ib-label">
+                  {{ 'customers.account.paymentDate' | transloco }}
+                  <span class="ib-required" aria-hidden="true"></span>
+                </span>
                 <input
                   type="date"
                   class="ib-input ib-num"
@@ -379,7 +384,10 @@
               </label>
 
               <label class="ib-field">
-                <span class="ib-label">{{ 'customers.account.method' | transloco }}</span>
+                <span class="ib-label">
+                  {{ 'customers.account.method' | transloco }}
+                  <span class="ib-required" aria-hidden="true"></span>
+                </span>
                 <select
                   class="ib-select"
                   formControlName="method"
@@ -418,6 +426,7 @@
                   type="text"
                   class="ib-input"
                   formControlName="notes"
+                  [placeholder]="'common.placeholders.notes' | transloco"
                   [attr.aria-describedby]="
                     accountFieldError('notes') ? 'account-notes-error' : null
                   "
@@ -800,12 +809,14 @@
                               <label class="ib-field statement-reversal__reason">
                                 <span class="ib-label">
                                   {{ 'customers.account.reversalReason' | transloco }}
+                                  <span class="ib-required" aria-hidden="true"></span>
                                 </span>
                                 <input
                                   type="text"
                                   class="ib-input"
                                   maxlength="255"
                                   data-testid="reversal-reason"
+                                  [placeholder]="'common.placeholders.reason' | transloco"
                                   [ngModel]="reversalReason()"
                                   (ngModelChange)="reversalReason.set($event)"
                                   [ngModelOptions]="{ standalone: true }"

@@ -125,7 +125,10 @@
 
       <div class="ib-form-grid">
         <div class="ib-field">
-          <label for="editMrp">{{ 'inventory.mrp' | transloco }}</label>
+          <label for="editMrp">
+            {{ 'inventory.mrp' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <div class="currency-field">
             <span class="currency-field__prefix">{{ 'common.currencySymbol' | transloco }}</span>
             <input
@@ -135,6 +138,7 @@
               formControlName="mrp"
               min="0"
               step="0.01"
+              [placeholder]="'common.placeholders.amount' | transloco"
             />
           </div>
         </div>
@@ -142,6 +146,7 @@
         <div class="ib-field">
           <label id="editSalesPriceLabel" for="editSalesPrice">
             {{ 'inventory.salesPrice' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
           </label>
           <div class="currency-field">
             <span class="currency-field__prefix">{{ 'common.currencySymbol' | transloco }}</span>
@@ -152,13 +157,17 @@
               formControlName="salesPrice"
               min="0"
               step="0.01"
+              [placeholder]="'common.placeholders.amount' | transloco"
             />
           </div>
         </div>
 
         @if (!noGst()) {
           <div class="ib-field">
-            <label for="editTaxRate">{{ 'inventory.taxRatePercent' | transloco }}</label>
+            <label for="editTaxRate">
+              {{ 'inventory.taxRatePercent' | transloco }}
+              <span class="ib-required" aria-hidden="true"></span>
+            </label>
             <input
               id="editTaxRate"
               type="number"
@@ -167,6 +176,7 @@
               min="0"
               max="100"
               step="0.01"
+              [placeholder]="'common.placeholders.taxRate' | transloco"
             />
           </div>
 
@@ -205,8 +215,17 @@
       </div>
 
       <div class="ib-field">
-        <label for="editBatchNumber">{{ 'inventory.batchNumber' | transloco }}</label>
-        <input id="editBatchNumber" type="text" class="ib-input" formControlName="batchNumber" />
+        <label for="editBatchNumber">
+          {{ 'inventory.batchNumber' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </label>
+        <input
+          id="editBatchNumber"
+          type="text"
+          class="ib-input"
+          formControlName="batchNumber"
+          [placeholder]="'common.placeholders.batchNumber' | transloco"
+        />
       </div>
 
       <div class="ib-form-grid">
@@ -279,7 +298,10 @@
   >
     <div class="ib-form-grid adjustment-fields">
       <div class="ib-field">
-        <label for="batch-adj-direction">{{ 'inventory.adjustmentDirectionLabel' | transloco }}</label>
+        <label for="batch-adj-direction">
+          {{ 'inventory.adjustmentDirectionLabel' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </label>
         <select id="batch-adj-direction" class="ib-select" formControlName="direction">
           @for (option of directionOptions(); track option.value) {
             <option [value]="option.value">{{ option.label }}</option>
@@ -288,7 +310,10 @@
       </div>
 
       <div class="ib-field">
-        <label for="batch-adj-quantity">{{ 'inventory.quantity' | transloco }}</label>
+        <label for="batch-adj-quantity">
+          {{ 'inventory.quantity' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </label>
         <input
           id="batch-adj-quantity"
           type="number"
@@ -296,6 +321,7 @@
           formControlName="quantity"
           min="0.001"
           step="any"
+          [placeholder]="'common.placeholders.quantity' | transloco"
         />
         @if (adjustmentQuantityError(); as precision) {
           <small class="field-error" role="alert" data-testid="adjustment-quantity-precision">
@@ -305,7 +331,10 @@
       </div>
 
       <div class="ib-field adjustment-fields__detail">
-        <label for="batch-adj-reason">{{ 'inventory.adjustmentReasonLabel' | transloco }}</label>
+        <label for="batch-adj-reason">
+          {{ 'inventory.adjustmentReasonLabel' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </label>
         <select id="batch-adj-reason" class="ib-select" formControlName="reason">
           @for (option of adjustmentReasonOptions(); track option.value) {
             <option [value]="option.value">{{ option.label }}</option>
@@ -326,7 +355,15 @@
     </div>
 
     <div class="ib-field">
-      <label for="batch-adj-notes">{{ 'inventory.notes' | transloco }}</label>
+      <label for="batch-adj-notes">
+        {{ 'inventory.notes' | transloco }}
+        @if (
+          adjustmentForm.controls.reason.value === 'OtherLoss' ||
+          adjustmentForm.controls.reason.value === 'OtherGain'
+        ) {
+          <span class="ib-required" aria-hidden="true"></span>
+        }
+      </label>
       <textarea
         id="batch-adj-notes"
         class="ib-textarea adjustment-notes"
@@ -417,7 +454,10 @@
 
     <section class="ib-form-section">
       <div class="ib-field">
-        <label for="countedQuantity">{{ 'inventory.countedQuantity' | transloco }}</label>
+        <label for="countedQuantity">
+          {{ 'inventory.countedQuantity' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </label>
         <input
           id="countedQuantity"
           type="number"
@@ -425,6 +465,7 @@
           formControlName="countedQuantity"
           min="0"
           step="any"
+          [placeholder]="'common.placeholders.quantity' | transloco"
         />
         @if (countQuantityError(); as precision) {
           <small class="field-error" role="alert" data-testid="count-quantity-precision">
@@ -452,7 +493,10 @@
       }
 
       <div class="ib-field">
-        <label for="countReason">{{ 'inventory.countReason' | transloco }}</label>
+        <label for="countReason">
+          {{ 'inventory.countReason' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </label>
         <textarea
           id="countReason"
           class="ib-textarea"
@@ -545,7 +589,10 @@
         }
 
         <div class="ib-field">
-          <label for="revisedTotalCost">{{ 'inventory.receiptRevisedTotal' | transloco }}</label>
+          <label for="revisedTotalCost">
+            {{ 'inventory.receiptRevisedTotal' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <div class="currency-field">
             <span class="currency-field__prefix">{{ 'common.currencySymbol' | transloco }}</span>
             <input
@@ -556,6 +603,7 @@
               min="0"
               max="99999999.99"
               step="0.01"
+              [placeholder]="'common.placeholders.amount' | transloco"
             />
           </div>
         </div>
@@ -579,7 +627,10 @@
         }
 
         <div class="ib-field">
-          <label for="receiptCostReason">{{ 'inventory.receiptCostReason' | transloco }}</label>
+          <label for="receiptCostReason">
+            {{ 'inventory.receiptCostReason' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <textarea
             id="receiptCostReason"
             class="ib-textarea"

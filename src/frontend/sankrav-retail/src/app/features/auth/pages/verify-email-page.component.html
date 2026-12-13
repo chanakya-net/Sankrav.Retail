@@ -95,29 +95,37 @@
               <form [formGroup]="form" (ngSubmit)="onSubmit()" class="verify-form">
                 <div class="verify-names">
                   <div class="ib-auth-field">
-                    <label for="first-name">{{ 'common.firstName' | transloco }}</label>
+                    <label for="first-name">
+                      {{ 'common.firstName' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+                    </label>
                     <input
                       id="first-name"
                       type="text"
                       class="ib-input"
                       formControlName="firstName"
                       autocomplete="given-name"
+                      [placeholder]="'common.placeholders.firstName' | transloco"
                     />
                   </div>
                   <div class="ib-auth-field">
-                    <label for="last-name">{{ 'common.lastName' | transloco }}</label>
+                    <label for="last-name">
+                      {{ 'common.lastName' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+                    </label>
                     <input
                       id="last-name"
                       type="text"
                       class="ib-input"
                       formControlName="lastName"
                       autocomplete="family-name"
+                      [placeholder]="'common.placeholders.lastName' | transloco"
                     />
                   </div>
                 </div>
 
                 <div class="ib-auth-field">
-                  <label for="chosen-password">{{ 'auth.password' | transloco }}</label>
+                  <label for="chosen-password">
+                    {{ 'auth.password' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+                  </label>
                   <div class="ib-auth-password-wrap">
                     <input
                       id="chosen-password"
@@ -125,6 +133,7 @@
                       class="ib-input"
                       formControlName="password"
                       autocomplete="new-password"
+                      [placeholder]="'common.placeholders.password' | transloco"
                     />
                     <button
                       type="button"
@@ -143,7 +152,9 @@
                 </div>
 
                 <div class="ib-auth-field">
-                  <label for="confirm-password">{{ 'register.confirmPassword' | transloco }}</label>
+                  <label for="confirm-password">
+                    {{ 'register.confirmPassword' | transloco }} <span class="ib-required" aria-hidden="true"></span>
+                  </label>
                   <div class="ib-auth-password-wrap">
                     <input
                       id="confirm-password"
@@ -151,6 +162,7 @@
                       class="ib-input"
                       formControlName="confirmPassword"
                       autocomplete="new-password"
+                      [placeholder]="'common.placeholders.confirmPassword' | transloco"
                     />
                     <button
                       type="button"

@@ -231,6 +231,7 @@
                               : null
                           "
                           (ngModelChange)="emitTaxRate(item.clientLineKey, $event)"
+                          [placeholder]="'common.placeholders.taxRate' | transloco"
                           [min]="0"
                           [max]="100"
                           step="0.01"
@@ -430,6 +431,7 @@
                         'sales.newSale.servicePriceOf' | transloco: { item: serviceContext }
                       "
                       (ngModelChange)="emitServiceUnitPrice(item.clientLineKey, $event)"
+                      [placeholder]="'common.placeholders.amount' | transloco"
                       [min]="0"
                       step="0.01"
                     />

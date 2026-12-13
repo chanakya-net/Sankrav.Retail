@@ -18,7 +18,10 @@
   >
     <div class="ib-dialog-split__main">
       <div class="ib-field batch-autocomplete">
-        <label for="adjustment-batch">{{ 'inventory.selectBatch' | transloco }}</label>
+        <label for="adjustment-batch">
+          {{ 'inventory.selectBatch' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </label>
         <div class="batch-autocomplete__control">
           <svg lucideSearch [size]="16" class="batch-autocomplete__icon" aria-hidden="true" />
           <input #batchInput
@@ -84,7 +87,10 @@
 
       <div class="ib-form-grid">
         <div class="ib-field">
-          <label for="adjustment-direction">{{ 'inventory.adjustmentDirectionLabel' | transloco }}</label>
+          <label for="adjustment-direction">
+            {{ 'inventory.adjustmentDirectionLabel' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <select id="adjustment-direction" class="ib-select" formControlName="direction">
             @for (option of directionOptions(); track option.value) {
               <option [value]="option.value">{{ option.label }}</option>
@@ -93,7 +99,10 @@
         </div>
 
         <div class="ib-field">
-          <label for="adjustment-quantity">{{ 'inventory.quantity' | transloco }}</label>
+          <label for="adjustment-quantity">
+            {{ 'inventory.quantity' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <input
             id="adjustment-quantity"
             type="number"
@@ -101,6 +110,7 @@
             formControlName="quantity"
             min="0.001"
             step="any"
+            [placeholder]="'common.placeholders.quantity' | transloco"
           />
           @if (quantityPrecisionError(); as precision) {
             <small class="validation-message" role="alert" data-testid="adjustment-quantity-precision">
@@ -117,7 +127,15 @@
       }
 
       <div class="ib-field">
-        <label for="adjustment-notes">{{ 'inventory.notes' | transloco }}</label>
+        <label for="adjustment-notes">
+          {{ 'inventory.notes' | transloco }}
+          @if (
+            adjustmentForm.controls.reason.value === 'OtherLoss' ||
+            adjustmentForm.controls.reason.value === 'OtherGain'
+          ) {
+            <span class="ib-required" aria-hidden="true"></span>
+          }
+        </label>
         <textarea
           id="adjustment-notes"
           class="ib-textarea"
@@ -132,7 +150,10 @@
       <p class="ib-section-label">{{ 'inventory.adjustmentSummary' | transloco }}</p>
 
       <div class="ib-field">
-        <label for="adjustment-reason">{{ 'inventory.adjustmentReasonLabel' | transloco }}</label>
+        <label for="adjustment-reason">
+          {{ 'inventory.adjustmentReasonLabel' | transloco }}
+          <span class="ib-required" aria-hidden="true"></span>
+        </label>
         <select id="adjustment-reason" class="ib-select" formControlName="reason">
           @for (option of adjustmentReasonOptions(); track option.value) {
             <option [value]="option.value">{{ option.label }}</option>

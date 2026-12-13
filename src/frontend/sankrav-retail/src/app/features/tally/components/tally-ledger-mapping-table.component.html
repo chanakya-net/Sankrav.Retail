@@ -46,7 +46,7 @@
                 class="ib-input ib-num"
                 name="tallyRate"
                 inputmode="decimal"
-                placeholder="18"
+                [placeholder]="'common.placeholders.taxRate' | transloco"
                 [(ngModel)]="rate"
               />
             </label>
@@ -124,6 +124,7 @@
                             [name]="'tally-ledger-' + row.key"
                             [attr.aria-label]="'tally.mapping.ledgerName' | transloco"
                             [attr.aria-describedby]="'tally-mapping-role-' + row.key"
+                            [placeholder]="'common.placeholders.ledgerName' | transloco"
                             [disabled]="!canModify()"
                             [ngModel]="row.ledgerName"
                             (ngModelChange)="editCell(row.key, 'ledgerName', $event)"
@@ -142,6 +143,7 @@
                             [name]="'tally-group-' + row.key"
                             [attr.aria-label]="'tally.mapping.parentGroup' | transloco"
                             [attr.aria-describedby]="'tally-mapping-role-' + row.key"
+                            [placeholder]="'common.placeholders.ledgerName' | transloco"
                             [disabled]="!canModify()"
                             [ngModel]="row.parentGroup"
                             (ngModelChange)="editCell(row.key, 'parentGroup', $event)"

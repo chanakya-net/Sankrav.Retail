@@ -19,7 +19,14 @@
     </label>
     <form (ngSubmit)="gstin(gstinField.value)">
       <label for="gstr2b-case-gstin">{{ 'gstReturns.gstr2b.supplierGstin' | transloco }}</label>
-      <input class="ib-input" #gstinField id="gstr2b-case-gstin" [value]="query().supplierGstin ?? ''" maxlength="15" />
+      <input
+        class="ib-input"
+        #gstinField
+        id="gstr2b-case-gstin"
+        [value]="query().supplierGstin ?? ''"
+        [placeholder]="'shops.placeholders.gst' | transloco"
+        maxlength="15"
+      />
       <button ibButton type="submit" variant="outline">{{ 'gstReturns.gstr2b.filter' | transloco }}</button>
     </form>
   }

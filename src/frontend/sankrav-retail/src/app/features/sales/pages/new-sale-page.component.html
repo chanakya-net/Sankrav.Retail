@@ -374,11 +374,15 @@
             }
             @if (vm.canOverrideCredit()) {
               <label class="ib-field">
-                <span>{{ 'expiry.auditReason' | transloco }}</span>
+                <span>
+                  {{ 'expiry.auditReason' | transloco }}
+                  <span class="ib-required" aria-hidden="true"></span>
+                </span>
                 <textarea
                   class="ib-textarea"
                   rows="2"
                   maxlength="500"
+                  [placeholder]="'common.placeholders.reason' | transloco"
                   [ngModel]="vm.expiryApprovalReason()"
                   (ngModelChange)="vm.onExpiryApprovalReason($event)"
                 ></textarea>

@@ -51,7 +51,8 @@ export interface SingleReviewPreFill {
       <div class="ib-form-grid">
         <div class="ib-field">
           <label for="gst-review-hsn">{{ 'shops.gstPreparation.review.hsnSacLabel' | transloco }}</label>
-          <input id="gst-review-hsn" type="text" class="ib-input ib-num" formControlName="hsnCode" maxlength="8" />
+          <input id="gst-review-hsn" type="text" class="ib-input ib-num" formControlName="hsnCode" maxlength="8"
+            [placeholder]="'common.placeholders.hsnSac' | transloco" />
         </div>
 
         <div class="ib-field">
@@ -65,9 +66,15 @@ export interface SingleReviewPreFill {
         </div>
 
         <div class="ib-field">
-          <label for="gst-review-rate">{{ 'shops.gstPreparation.review.taxRateLabel' | transloco }}</label>
+          <label for="gst-review-rate">
+            {{ 'shops.gstPreparation.review.taxRateLabel' | transloco }}
+            <span class="ib-required" aria-hidden="true"></span>
+          </label>
           <input id="gst-review-rate" type="number" step="0.01" min="0" max="100"
-            class="ib-input ib-num" formControlName="taxRatePercent" />
+            class="ib-input ib-num" formControlName="taxRatePercent"
+            aria-required="true"
+            [attr.aria-invalid]="form.controls.taxRatePercent.invalid && form.controls.taxRatePercent.touched ? 'true' : null"
+            [placeholder]="'common.placeholders.taxRate' | transloco" />
         </div>
 
         <div class="ib-field">
@@ -129,7 +136,7 @@ export class GstSingleSellableReviewComponent {
   readonly form = this.fb.nonNullable.group({
     hsnCode: [''],
     supplyClass: ['Taxable' as GstSupplyClass, Validators.required],
-    taxRatePercent: [0, [Validators.min(0), Validators.max(100)]],
+    taxRatePercent: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
     pricePolicy: ['KeepSellingPrice' as GstCataloguePricePolicy, Validators.required],
   });
 

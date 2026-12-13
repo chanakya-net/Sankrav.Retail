@@ -33,9 +33,18 @@ export class SupplierGstFieldsComponent {
 
   readonly needsGstin = computed(() => supplierNeedsGstin(this.formSnapshot()?.type ?? 'Unregistered'));
   readonly overseas = computed(() => this.formSnapshot()?.type === 'Overseas');
+  readonly stateRequired = computed(() => (this.formSnapshot()?.type ?? 'Unregistered') === 'Unregistered');
   readonly errorKey = computed(() => {
     const error = this.formSnapshot()?.error;
     return typeof error === 'string' ? `errors.suppliers.${error}` : null;
+  });
+  readonly invalidField = computed<'gstin' | 'stateCode' | 'pan' | 'legalName' | null>(() => {
+    const error = this.formSnapshot()?.error;
+    if (error === 'gstinRequired' || error === 'gstinInvalid' || error === 'gstinStateMismatch') return 'gstin';
+    if (error === 'stateRequired') return 'stateCode';
+    if (error === 'panInvalid' || error === 'panGstinMismatch') return 'pan';
+    if (error === 'legalNameTooLong') return 'legalName';
+    return null;
   });
 
   onRegistrationChange(): void {

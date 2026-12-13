@@ -14,7 +14,8 @@ public sealed record PurchaseOrderLineDto(
     decimal LineTotal,
     decimal ReturnedQuantity = 0,
     decimal ReversedQuantity = 0,
-    decimal? NetRetainedQuantity = null);
+    decimal? NetRetainedQuantity = null,
+    decimal? DefaultTaxRatePercent = null);
 
 public sealed record PurchaseOrderReceiptLineDto(
     Guid ReceiptLineId,
