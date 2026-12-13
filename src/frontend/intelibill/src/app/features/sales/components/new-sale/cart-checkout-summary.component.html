@@ -136,7 +136,9 @@
 
   @if (totalDiscountAmount > 0) {
     <div class="summary-line summary-line--discount">
-      <span>{{ 'sales.invoice.discount' | transloco }}</span>
+      <span>
+        {{ (totalTaxAmount > 0 ? 'sales.newSale.discounts.beforeTax' : 'sales.invoice.discount') | transloco }}
+      </span>
       <span class="ib-num">-{{ totalDiscountAmount | localeMoney }}</span>
     </div>
   }

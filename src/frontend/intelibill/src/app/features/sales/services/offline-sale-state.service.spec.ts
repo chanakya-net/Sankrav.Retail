@@ -563,8 +563,20 @@ describe('OfflineSaleStateService', () => {
     ]);
     snapshotDb.getUsableServices.mockResolvedValue([]);
 
+    const rule = {
+      ruleType: 'BatchPercentage',
+      name: 'Rice offer',
+      inventoryBatchId: 'batch-new',
+      belowCostConfirmed: false,
+    };
+    snapshotDb.getUsableDiscountRules.mockResolvedValue([
+      { ...rule, ruleId: 'active', percentage: 10 },
+      { ...rule, ruleId: 'expired', percentage: 20, endsAt: new Date(Date.now() - 60_000).toISOString() },
+    ]);
     const service = setup();
     const results = await service.searchOfflineCatalog('rice');
+    expect(results.find(row => row.inventoryBatchId === 'batch-new')?.configuredBatchRulePercentage).toBe(10);
+    expect(results.find(row => row.inventoryBatchId === 'batch-old')?.configuredBatchRulePercentage).toBeUndefined();
 
     expect(results.find((row) => row.inventoryBatchId === 'batch-old')).toMatchObject({
       uom: 'kg',

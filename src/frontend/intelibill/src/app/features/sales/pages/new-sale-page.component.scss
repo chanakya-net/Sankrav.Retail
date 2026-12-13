@@ -34,6 +34,13 @@
 
 .new-sale-section-header { justify-content: space-between; }
 
+.cart-savings {
+  margin-inline-end: auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .new-sale-title {
   margin: 0;
   font-size: clamp(1.15rem, 1.8vw, 1.45rem);

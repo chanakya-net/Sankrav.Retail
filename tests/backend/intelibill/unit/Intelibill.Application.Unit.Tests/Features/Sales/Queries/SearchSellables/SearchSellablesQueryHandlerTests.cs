@@ -15,12 +15,15 @@ public sealed class SearchSellablesQueryHandlerTests
     private readonly IInventoryBatchRepository _inventoryBatchRepository = Substitute.For<IInventoryBatchRepository>();
     private readonly IServiceRepository _serviceRepository = Substitute.For<IServiceRepository>();
 
+    private readonly IDiscountRuleRepository _discountRules = Substitute.For<IDiscountRuleRepository>();
+
     private SearchSellablesQueryHandler CreateHandler() =>
         new(
             _userRepository,
             _shopRepository,
             _inventoryBatchRepository,
             _serviceRepository,
+            _discountRules,
             ExpiryTestDoubles.Guard(),
             BusinessTestDoubles.RealClock(),
             ExpiryTestDoubles.Fence(),
@@ -68,6 +71,35 @@ public sealed class SearchSellablesQueryHandlerTests
 
     private static string CreateQrLikeBarcode() =>
         $"QR|01|{Guid.NewGuid():N}|TRACE|{Guid.NewGuid():N}|PAYLOAD|{new string('B', 24)}";
+
+    [Fact]
+    public async Task Handle_WhenOneLotHasAnOffer_AnnotatesOnlyThatLotWithOneScopedLookup()
+    {
+        var user = MakeUser();
+        var shop = MakeShop();
+        var item = MakeItem(shop.Id, "BAR-01", "Coffee");
+        var regular = MakeBatchWithItem(shop.Id, item);
+        var discounted = MakeBatchWithItem(shop.Id, item, "B-02");
+        _userRepository.GetByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
+        _shopRepository.GetByIdAsync(shop.Id, Arg.Any<CancellationToken>()).Returns(shop);
+        _shopRepository.GetMembershipAsync(user.Id, shop.Id, Arg.Any<CancellationToken>()).Returns(MakeMembership(shop.Id, user.Id));
+        _inventoryBatchRepository.GetAvailableByBarcodeAsync(shop.Id, item.Barcode, Arg.Any<CancellationToken>())
+            .Returns([regular, discounted]);
+        _discountRules.GetActiveBatchPercentagesAsync(
+            shop.Id,
+            Arg.Is<Guid[]>(ids => ids.Length == 2 && ids.Contains(regular.Id) && ids.Contains(discounted.Id)),
+            Arg.Any<DateTimeOffset>(),
+            Arg.Any<CancellationToken>()).Returns(new Dictionary<Guid, decimal> { [discounted.Id] = 12.5m });
+
+        var result = await CreateHandler().HandleAsync(
+            new SearchSellablesQuery(user.Id, shop.Id, item.Barcode, true),
+            CancellationToken.None);
+
+        Assert.False(result.IsError);
+        Assert.Null(result.Value.Single(row => row.InventoryBatchId == regular.Id).ConfiguredBatchRulePercentage);
+        Assert.Equal(12.5m, result.Value.Single(row => row.InventoryBatchId == discounted.Id).ConfiguredBatchRulePercentage);
+        Assert.Single(_discountRules.ReceivedCalls());
+    }
 
     [Fact]
     public async Task Handle_WhenGoodsAndServicesMatch_ReturnsMixedSellables()

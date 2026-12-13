@@ -15,9 +15,11 @@ import {
   LucidePlus,
   LucideShoppingCart,
   LucideSlidersHorizontal,
+  LucideTag,
   LucideTrash,
 } from '@lucide/angular';
 
+import { OriginalLineTotalPipe } from './discount-display';
 import {
   type CartItem,
   type ServiceCartLine,
@@ -62,6 +64,8 @@ let cartTableSequence = 0;
     FormsModule,
     IbButtonDirective,
     IbTagComponent,
+    LucideTag,
+    OriginalLineTotalPipe,
     LocaleBusinessDatePipe,
     LocaleMoneyPipe,
     LucideMinus,

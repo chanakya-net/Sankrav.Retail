@@ -5,6 +5,7 @@ import type { SellableGoodsDto } from '../services/sale.models';
 export function goodsSellableToBatch(sellable: SellableGoodsDto): AvailableBatchDto {
   return {
     sellability: sellable.sellability,
+    configuredBatchRulePercentage: sellable.configuredBatchRulePercentage,
     quarantinedQuantity: sellable.quarantinedQuantity,
     availableQuantity: sellable.availableQuantity,
     version: sellable.version,
@@ -31,6 +32,7 @@ export function batchToGoodsSellable(batch: AvailableBatchDto): SellableGoodsDto
   return {
     kind: 'Goods',
     sellability: batch.sellability,
+    configuredBatchRulePercentage: batch.configuredBatchRulePercentage,
     quarantinedQuantity: batch.quarantinedQuantity,
     availableQuantity: batch.availableQuantity,
     version: batch.version,

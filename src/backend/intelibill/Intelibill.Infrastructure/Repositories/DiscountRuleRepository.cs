@@ -1,4 +1,5 @@
 using Intelibill.Domain.Entities;
+using Intelibill.Domain.Enums;
 using Intelibill.Domain.Interfaces.Repositories;
 using Intelibill.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -8,16 +9,32 @@ namespace Intelibill.Infrastructure.Repositories;
 internal sealed class DiscountRuleRepository(ApplicationDbContext context)
     : RepositoryBase<DiscountRule>(context), IDiscountRuleRepository
 {
-    public IAsyncEnumerable<DiscountRule> StreamActiveByShopAsync(
-        Guid shopId,
-        DateTimeOffset now,
-        CancellationToken cancellationToken = default) =>
+    private IQueryable<DiscountRule> ActiveRules(Guid shopId, DateTimeOffset now) =>
         DbSet
             .AsNoTracking()
             .Where(r => r.ShopId == shopId
                 && r.IsActive
                 && (r.StartsAt == null || r.StartsAt <= now)
-                && (r.EndsAt == null || r.EndsAt > now))
+                && (r.EndsAt == null || r.EndsAt > now));
+
+    public async Task<IReadOnlyDictionary<Guid, decimal>> GetActiveBatchPercentagesAsync(
+        Guid shopId,
+        Guid[] batchIds,
+        DateTimeOffset now,
+        CancellationToken cancellationToken = default) =>
+        await ActiveRules(shopId, now)
+            .Where(r => r.RuleType == DiscountRuleType.BatchPercentage
+                && r.InventoryBatchId.HasValue
+                && batchIds.Contains(r.InventoryBatchId.Value))
+            .GroupBy(r => r.InventoryBatchId!.Value)
+            .Select(group => new { BatchId = group.Key, Percentage = group.Max(r => r.Percentage) })
+            .ToDictionaryAsync(row => row.BatchId, row => row.Percentage, cancellationToken);
+
+    public IAsyncEnumerable<DiscountRule> StreamActiveByShopAsync(
+        Guid shopId,
+        DateTimeOffset now,
+        CancellationToken cancellationToken = default) =>
+        ActiveRules(shopId, now)
             .OrderBy(r => r.Name)
             .AsAsyncEnumerable();
 
@@ -33,12 +50,7 @@ internal sealed class DiscountRuleRepository(ApplicationDbContext context)
         Guid shopId,
         DateTimeOffset now,
         CancellationToken cancellationToken = default) =>
-        await DbSet
-            .AsNoTracking()
-            .Where(r => r.ShopId == shopId
-                && r.IsActive
-                && (r.StartsAt == null || r.StartsAt <= now)
-                && (r.EndsAt == null || r.EndsAt > now))
+        await ActiveRules(shopId, now)
             .OrderBy(r => r.Name)
             .ToListAsync(cancellationToken);
 
