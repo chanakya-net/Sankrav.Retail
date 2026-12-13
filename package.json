@@ -1,7 +1,7 @@
 {
   "name": "sankrav.retail.web",
   "private": true,
-  "packageManager": "bun@1.3.11",
+  "packageManager": "bun@1.4.5",
   "workspaces": [
     "src/frontend/sankrav-retail",
     "src/frontend/licensing",
@@ -14,7 +14,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.62.0",
-    "@types/bun": "1.3.11",
+    "@types/bun": "1.4.5",
     "angular-eslint": "^22.8.0",
     "eslint": "^10.17.0",
     "postcss-scss": "^4.0.9",
