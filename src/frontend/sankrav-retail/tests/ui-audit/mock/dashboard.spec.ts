@@ -344,6 +344,7 @@ async function openDashboard(page: Page, scenario: DashboardScenario): Promise<v
 }
 
 async function assertDashboardBounds(page: Page, viewportWidth: number): Promise<void> {
+  await expect(page.locator('.dashboard-page')).toBeVisible();
   const metrics = await page.evaluate(() => {
     const dashboard = document.querySelector<HTMLElement>('.dashboard-page');
     const outside = dashboard
