@@ -1,5 +1,5 @@
-<div class="ib-field barcode-field">
-  <label [for]="inputId">{{ 'inventory.barcode' | transloco }}</label>
+<div class="ib-field barcode-field" [class.barcode-field--compact]="compact">
+  <label [class.sr-only]="compact" [for]="inputId">{{ 'inventory.barcode' | transloco }}</label>
   <div class="barcode-field__wrapper">
     <div class="barcode-input-group">
       <div class="barcode-input-wrap barcode-autocomplete">
@@ -53,11 +53,16 @@
         variant="secondary"
         class="generate-barcode-button"
         [loading]="barcodeGenerating"
-        [disabled]="barcodeGenerating"
+        [disabled]="barcodeGenerating || control.disabled"
+        [attr.title]="'inventory.generateBarcode' | transloco"
         [attr.aria-label]="'inventory.generateBarcode' | transloco"
         (click)="generateRequested.emit()"
       >
-        {{ 'inventory.generateBarcode' | transloco }}
+        @if (compact) {
+          <svg lucideRefreshCw [size]="15" aria-hidden="true" />
+        } @else {
+          {{ 'inventory.generateBarcode' | transloco }}
+        }
       </button>
     </div>
   </div>

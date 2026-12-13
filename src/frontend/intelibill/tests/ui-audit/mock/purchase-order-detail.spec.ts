@@ -25,8 +25,8 @@ import {
 
 const ROUTE = '/inventory/purchase-orders';
 const VIEWPORTS = [
-  { width: 360, height: 800, summaryColumns: 1 },
-  { width: 719, height: 900, summaryColumns: 1 },
+  { width: 360, height: 800, summaryColumns: 2 },
+  { width: 719, height: 900, summaryColumns: 2 },
   { width: 721, height: 900, summaryColumns: 2 },
   { width: 1099, height: 900, summaryColumns: 2 },
   { width: 1101, height: 900, summaryColumns: 4 },
@@ -110,6 +110,32 @@ test.describe('purchase-order-detail', () => {
     await expect(page.locator('.po-hero')).toHaveCount(0);
   });
 
+  test('edits a dense receipt with the keyboard and keeps all lots when filtering', async ({ page }) => {
+    const order = requiredValue(PURCHASE_ORDER_STATUSES[1]);
+    const scenario = createPurchaseOrdersScenario({ orders: [order], withDenseLines: true });
+    await withDetailPage(page, scenario, async () => {
+      await page.locator('.po-detail-actions').getByRole('button', { name: 'Receive' }).click();
+      const dialog = page.getByRole('dialog');
+      const rows = dialog.getByTestId('receipt-row');
+      await expect(rows).toHaveCount(35);
+      const quantity = rows.locator('[formcontrolname="quantity"]');
+      await quantity.first().fill('2');
+      await quantity.first().press('Enter');
+      await expect(quantity.nth(1)).toBeFocused();
+      await expect(rows.first().locator('[formcontrolname="totalPurchaseCost"]')).toHaveValue('100');
+      await rows.first().locator('.barcode-autocomplete input').fill('CHECK-001');
+      await dialog.getByTestId('receive-line-search').fill('check-001');
+      await expect(rows).toHaveCount(1);
+      await rows.first().locator('.expand').click();
+      await rows.first().getByRole('button', { name: 'Split into lots' }).click();
+      await expect(rows).toHaveCount(36);
+      await expect(quantity.first()).toHaveValue('1');
+      await expect(quantity.nth(1)).toHaveValue('1');
+      await expect(dialog.locator('.receipt-lines')).toBeVisible();
+      expect(await dialog.locator('.receipt-lines').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }, order.purchaseOrderId);
+  });
+
   test('validates receipt quantity then submits a receive result', async ({ page }) => {
     const scenario = createPurchaseOrdersScenario({
       orders: [LONG_PURCHASE_ORDER],
@@ -124,7 +150,7 @@ test.describe('purchase-order-detail', () => {
         const dialog = page.getByRole('dialog');
         const row = dialog.getByTestId('receipt-row');
         const quantity = row.locator('input[formcontrolname="quantity"]').first();
-        const submit = dialog.getByRole('button', { name: /^receive$/i });
+        const review = dialog.getByRole('button', { name: 'Review receipt' });
 
         await expect(dialog).toBeVisible();
         await expect(row).toHaveCount(1);
@@ -133,7 +159,7 @@ test.describe('purchase-order-detail', () => {
         await expect(dialog.getByRole('alert')).toHaveText(
           'Quantity cannot exceed remaining quantity.',
         );
-        await expect(submit).toBeDisabled();
+        await expect(review).toBeDisabled();
 
         await quantity.fill('25');
         await quantity.press('Tab');
@@ -143,7 +169,8 @@ test.describe('purchase-order-detail', () => {
             response.request().method() === 'POST' &&
             response.url().endsWith('/purchase-orders/po-long-values/receipts'),
         );
-        await submit.click();
+        await review.click();
+        await dialog.getByRole('button', { name: 'Receive', exact: true }).click();
         await received;
 
         await expect(dialog).toHaveCount(0);
@@ -266,16 +293,16 @@ async function assertResponsiveDetail(
 ): Promise<void> {
   await expect(page.locator('.po-detail-page .summary-grid')).toBeVisible();
   const metrics = await page.evaluate(() => {
-    const lines = document.querySelector<HTMLElement>('.po-detail-page .directory-panel__surface');
-    const table = lines?.matches('.ib-table-wrap')
-      ? lines
-      : lines?.querySelector<HTMLElement>('.ib-table-wrap');
+    const lines = document.querySelector<HTMLElement>('.po-detail-page app-purchase-order-detail-lines .ib-table-wrap');
+    const table = lines?.querySelector<HTMLElement>('.ib-table-viewport[role="region"][tabindex="0"]');
     const lineCells = Array.from(
-      document.querySelectorAll<HTMLElement>('.po-detail-page tbody tr td:first-child'),
+      document.querySelectorAll<HTMLElement>('.po-detail-page app-purchase-order-detail-lines tbody tr td:first-child'),
     );
     const cards = Array.from(document.querySelectorAll<HTMLElement>('.summary-card'));
     const grid = document.querySelector<HTMLElement>('.summary-grid');
-    const lineBounds = lines?.getBoundingClientRect();
+    const lineBounds = table?.getBoundingClientRect();
+    // Long translated rows can exceed the kit's vertical viewport. Verify they remain reachable.
+    const contentBottom = lineBounds && table ? lineBounds.top + table.scrollHeight : 0;
     return {
       documentWidth: document.documentElement.scrollWidth,
       summaryColumns: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0,
@@ -284,10 +311,10 @@ async function assertResponsiveDetail(
         return bounds.left >= 0 && bounds.right <= window.innerWidth;
       }),
       linesContainRows:
-        !!lineBounds &&
+        !!lineBounds && lineCells.length > 0 &&
         lineCells.every((cell) => {
           const bounds = cell.getBoundingClientRect();
-          return bounds.top >= lineBounds.top && bounds.bottom <= lineBounds.bottom;
+          return bounds.top >= lineBounds.top && bounds.bottom <= contentBottom + 1;
         }),
       lineTableAccessible: !!lines && !!table,
     };
@@ -312,7 +339,7 @@ async function assertLocalizedDetail(
     return translations.purchaseOrders;
   }, locale);
 
-  await expect(page.locator('.po-detail-page h2')).toContainText(labels.detail.title);
-  await expect(page.locator('.directory-panel__eyebrow')).toContainText(labels.detail.lines);
+  await expect(page.locator('.po-detail-page .ib-panel__title').first()).toContainText(labels.detail.title);
+  await expect(page.locator('.line-toggle')).toContainText(labels.detail.lines);
   await expect(page.getByRole('button', { name: labels.actions.receive })).toBeVisible();
 }

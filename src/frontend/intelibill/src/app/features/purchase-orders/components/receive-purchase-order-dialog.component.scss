@@ -34,74 +34,343 @@
   margin-bottom: 0;
 }
 
-.receive-form[hidden] {
+.receive-form [hidden],
+.receive-form[hidden],
+.totals[hidden] {
   display: none;
 }
 
-.full-width {
-  grid-column: 1 / -1;
+.receive-tools,
+.receive-filters,
+.grid-hint,
+.replace,
+.lot-actions,
+.totals {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
 }
 
-.receipt-lines {
+.receive-tools,
+.grid-hint,
+.replace,
+.receipt-notes {
+  padding: 0.65rem 1rem;
+}
+
+.receive-tools {
+  justify-content: space-between;
+
+  input {
+    width: min(100%, 20rem);
+  }
+}
+
+.receive-filters {
+  gap: 0;
+
+  button {
+    border-radius: 0;
+  }
+
+  button:first-child {
+    border-radius: var(--ib-radius-md) 0 0 var(--ib-radius-md);
+  }
+
+  button:last-child {
+    border-radius: 0 var(--ib-radius-md) var(--ib-radius-md) 0;
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--ib-primary-soft);
+    color: var(--ib-primary-ink);
+  }
+}
+
+.receipt-notes,
+.lot-details {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   gap: 0.85rem;
-}
-
-.receipt-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  padding: 0.9rem;
-  border: 1px solid var(--ib-border);
-  border-radius: var(--ib-radius-lg);
   background: var(--ib-surface-2);
 }
 
-.receive-input-group {
+.receipt-lines {
+  max-height: calc(100dvh - 18rem);
+  min-height: min(12rem, 35dvh);
+  overflow: auto;
+  scroll-padding-block: 4rem;
+  border-block: 1px solid var(--ib-border);
+}
+
+.grid-line {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.35rem;
   align-items: center;
-}
+  gap: 0.55rem;
+  padding: 0.55rem 1rem;
+  grid-template-columns:
+    minmax(9rem, 2fr) 4.5rem 4.6rem minmax(10rem, 1.55fr) minmax(12rem, 1.75fr)
+    minmax(8.6rem, 1.28fr) 5.6rem 4.8rem 4.8rem 5.5rem 2.25rem;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
 
-.checkbox-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--ib-ink);
-  font-size: 0.85rem;
-}
-
-.receive-checkbox {
-  width: 1.1rem;
-  height: 1.1rem;
-  accent-color: var(--ib-primary);
-  cursor: pointer;
-}
-
-.receipt-row__remove {
-  display: flex;
-  align-items: flex-end;
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--ib-border);
-}
-
-@media (max-width: 640px) {
-  .receipt-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .receipt-row > * {
+  > * {
     min-width: 0;
   }
 
-  .receipt-row app-inventory-barcode-field {
+  .ib-label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .ib-input,
+  button {
+    min-height: 2.25rem;
+    height: 2.25rem;
+    padding-inline: 0.4rem;
+    font-size: inherit;
+  }
+
+  input[type='number'] {
+    appearance: textfield;
+    text-align: end;
+  }
+
+  input::-webkit-inner-spin-button {
+    appearance: none;
+  }
+}
+
+.column-names {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--ib-surface-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ib-muted);
+}
+
+.receipt-row {
+  border-top: 1px solid var(--ib-border);
+}
+
+.receipt-row:hover,
+.lot-details,
+.replace {
+  background: var(--ib-primary-soft);
+}
+
+.product small {
+  display: block;
+  color: var(--ib-muted);
+  font-size: 0.8125rem;
+}
+
+.receive-input-group {
+  display: flex;
+  align-items: center;
+}
+
+.batch-group {
+  input {
+    border-radius: var(--ib-radius-md) 0 0 var(--ib-radius-md);
+  }
+
+  button {
+    border-radius: 0 var(--ib-radius-md) var(--ib-radius-md) 0;
+    width: 2rem;
+    min-width: 2rem;
+    flex: none;
+    border-inline-start: 0;
+    background: var(--ib-surface-2);
+  }
+}
+
+.grid-line .expand {
+  width: 2.25rem;
+  min-width: 2.25rem;
+}
+
+.expand[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.row-state {
+  color: var(--ib-warn-fg);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ready {
+  color: var(--ib-success-fg);
+}
+
+.problem {
+  color: var(--ib-danger-fg);
+}
+
+.lot-details,
+.review {
+  padding: 1rem;
+}
+
+.lot-actions {
+  grid-column: 1 / -1;
+}
+
+.grid-hint {
+  color: var(--ib-muted);
+  font-size: 0.8125rem;
+}
+
+.totals {
+  gap: 1rem;
+
+  strong {
+    display: block;
+    color: var(--ib-ink);
+    font-size: 1rem;
+  }
+}
+
+.review-lot {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr 1fr 1fr;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--ib-border);
+  padding-block: 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1320px) {
+  .grid-line {
+    grid-template-columns: minmax(8rem, 1fr) 4.5rem 4rem 10rem 12rem 8.5rem 5rem 4rem 4.5rem 5.5rem 2.25rem;
+    padding-inline: 0.5rem;
+    column-gap: 0.35rem;
+  }
+}
+
+@media (max-width: 1200px) {
+  .column-names {
+    display: none;
+  }
+
+  .grid-line {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+    padding: 0.75rem;
+
+    .ib-label {
+      position: static;
+      clip-path: none;
+      width: auto;
+      height: auto;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .product {
+    grid-column: span 2;
+  }
+
+  .remaining,
+  .barcode {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .row-state,
+  .expand {
+    align-self: center;
+  }
+
+  .expand {
+    justify-self: end;
+  }
+}
+
+@media (max-width: 760px) {
+  .receive-tools,
+  .grid-hint {
+    padding: 0.5rem;
+  }
+
+  .receive-tools input {
     width: 100%;
+  }
+
+  .receive-filters button {
+    padding-inline: 0.45rem;
+    white-space: normal;
+  }
+
+  .grid-line,
+  .review-lot {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid-line {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr);
+    gap: 0.45rem;
+    padding: 0.65rem;
+
+    .product {
+      grid-column: 1;
+      align-self: center;
+    }
+
+    .remaining {
+      grid-area: 2 / 1;
+      display: flex;
+      align-items: baseline;
+    }
+
+    .quantity {
+      grid-area: 1 / 2 / 3;
+    }
+
+    .row-state {
+      grid-area: 4 / 1;
+    }
+
+    .expand {
+      grid-area: 4 / 2;
+    }
+  }
+
+  .receipt-row:not(.expanded) {
+    .totalPurchaseCost,
+    .mrp,
+    .salesPrice,
+    .expiryDate {
+      display: none;
+    }
+  }
+
+  .batch-group .ib-input {
+    font-size: 0.8125rem;
+    padding-inline: 0.25rem;
+  }
+
+  .receipt-lines {
+    max-height: calc(100dvh - 28rem);
+  }
+
+  .totals {
+    gap: 0.5rem;
+  }
+}
+
+@media (min-width: 1201px) {
+  .receipt-row:not(.expanded) .product strong {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 }

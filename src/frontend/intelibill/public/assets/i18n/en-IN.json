@@ -3676,6 +3676,24 @@
       "voided": "Voided",
       "count": "Receipt count"
     },
+    "grid": {
+      "search": "Search item, barcode or batch",
+      "exceptions": "Exceptions",
+      "blocked": "Fix first",
+      "hint": "Enter moves down · Set quantity to 0 to skip",
+      "skipped": "Skipped",
+      "missingBarcode": "Add barcode",
+      "missingBatch": "Add batch",
+      "invalid": "Check values",
+      "partial": "Partial",
+      "ready": "Ready",
+      "split": "Split into lots",
+      "both": "Generate both",
+      "replace": "Replace the existing value?",
+      "review": "Review receipt",
+      "billSelected": "Bill selected lots",
+      "returnReceipt": "Return or reverse"
+    },
     "receiveDialog": {
       "title": "Receive purchase order",
       "subtitle": "Record received quantities, batch details, and pricing into active shop stock.",
