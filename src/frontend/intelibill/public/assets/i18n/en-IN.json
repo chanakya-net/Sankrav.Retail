@@ -3443,9 +3443,9 @@
         "infosTitle": "Preview notes",
         "affectedSampleTitle": "Affected sample",
         "belowCostSampleTitle": "Below-cost sample",
-        "sampleSalesPrice": "Sales price",
+        "sampleSalesPrice": "Sales price (before tax)",
         "sampleCostPrice": "Cost price",
-        "sampleDiscountedPrice": "After discount"
+        "sampleDiscountedPrice": "After discount (before tax)"
       },
       "errors": {
         "fixValidation": "Fix form errors before previewing",

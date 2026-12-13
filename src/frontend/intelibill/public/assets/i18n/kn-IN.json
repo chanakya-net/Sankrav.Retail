@@ -3443,9 +3443,9 @@
         "infosTitle": "ಟಿಪ್ಪಣಿಗಳನ್ನು ಪೂರ್ವವೀಕ್ಷಣೆ ಮಾಡಿ",
         "affectedSampleTitle": "ಪೀಡಿತ ಮಾದರಿ",
         "belowCostSampleTitle": "ಕಡಿಮೆ ವೆಚ್ಚದ ಮಾದರಿ",
-        "sampleSalesPrice": "ಮಾರಾಟ ಬೆಲೆ",
+        "sampleSalesPrice": "ಮಾರಾಟ ಬೆಲೆ (ತೆರಿಗೆಗೆ ಮೊದಲು)",
         "sampleCostPrice": "ವೆಚ್ಚ ಬೆಲೆ",
-        "sampleDiscountedPrice": "ರಿಯಾಯಿತಿ ಬಳಿಕ"
+        "sampleDiscountedPrice": "ರಿಯಾಯಿತಿ ಬಳಿಕ (ತೆರಿಗೆಗೆ ಮೊದಲು)"
       },
       "errors": {
         "fixValidation": "ಪೂರ್ವವೀಕ್ಷಣೆ ಮಾಡುವ ಮೊದಲು ಫಾರ್ಮ್ ದೋಷಗಳನ್ನು ಸರಿಪಡಿಸಿ",

@@ -3443,9 +3443,9 @@
         "infosTitle": "प्रीव्यू नोट्स",
         "affectedSampleTitle": "प्रभावित नमूना",
         "belowCostSampleTitle": "लागत से कम नमूना",
-        "sampleSalesPrice": "विक्रय मूल्य",
+        "sampleSalesPrice": "विक्रय मूल्य (कर से पहले)",
         "sampleCostPrice": "लागत मूल्य",
-        "sampleDiscountedPrice": "छूट के बाद"
+        "sampleDiscountedPrice": "छूट के बाद (कर से पहले)"
       },
       "errors": {
         "fixValidation": "प्रीव्यू से पहले फॉर्म त्रुटियां ठीक करें",

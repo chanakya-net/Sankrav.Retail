@@ -3443,9 +3443,9 @@
         "infosTitle": "প্রিভিউ নোট",
         "affectedSampleTitle": "প্রভাবিত নমুনা",
         "belowCostSampleTitle": "খরচের নিচে নমুনা",
-        "sampleSalesPrice": "বিক্রয় মূল্য",
+        "sampleSalesPrice": "বিক্রয় মূল্য (করের আগে)",
         "sampleCostPrice": "ক্রয়মূল্য",
-        "sampleDiscountedPrice": "ছাড়ের পর"
+        "sampleDiscountedPrice": "ছাড়ের পর (করের আগে)"
       },
       "errors": {
         "fixValidation": "প্রিভিউর আগে ফর্ম ত্রুটি ঠিক করুন",
