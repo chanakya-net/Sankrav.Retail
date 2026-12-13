@@ -34,12 +34,7 @@ internal sealed class InvoiceBalanceReader(ApplicationDbContext context) : IInvo
         }
 
         var ids = sales.Select(s => s.Id).ToList();
-        var returned = await context.SaleReturns
-            .AsNoTracking()
-            .Where(r => r.ShopId == shopId && ids.Contains(r.SaleId) && !r.IsVoided)
-            .GroupBy(r => r.SaleId)
-            .Select(g => new { SaleId = g.Key, Amount = g.Sum(r => r.DueReductionAmount) })
-            .ToDictionaryAsync(r => r.SaleId, r => r.Amount, cancellationToken);
+        var (returned, incoming) = await ReturnCreditsAsync(shopId, customerId, ids, cancellationToken);
         var cancelled = await context.Set<SaleCancellation>()
             .AsNoTracking()
             .Where(c => c.ShopId == shopId && ids.Contains(c.SaleId))
@@ -61,9 +56,49 @@ internal sealed class InvoiceBalanceReader(ApplicationDbContext context) : IInvo
                     returnCredit,
                     s.Status == SaleStatus.Cancelled ? 0m : Math.Max(0m, s.DueAmount - returnCredit - cancellationCredit - paid),
                     s.DueDate,
-                    cancellationCredit);
+                    cancellationCredit)
+                {
+                    IncomingReturnNumbers = incoming.GetValueOrDefault(s.Id) ?? [],
+                };
             })
             .ToList();
+    }
+
+    private async Task<(Dictionary<Guid, decimal> Credits, Dictionary<Guid, List<string>> Incoming)> ReturnCreditsAsync(
+        Guid shopId,
+        Guid customerId,
+        List<Guid> ids,
+        CancellationToken cancellationToken)
+    {
+        var active = context.SaleReturns.AsNoTracking().Where(r => r.ShopId == shopId && !r.IsVoided);
+        var credits = await active
+            .Where(r => ids.Contains(r.SaleId) && r.DueAllocations == null)
+            .GroupBy(r => r.SaleId)
+            .Select(g => new { SaleId = g.Key, Amount = g.Sum(r => r.DueReductionAmount) })
+            .ToDictionaryAsync(r => r.SaleId, r => r.Amount, cancellationToken);
+
+        // A paid source invoice may have credited any open invoice of the same customer.
+        var splits = await (
+            from r in active
+            join sale in context.Sales on r.SaleId equals sale.Id
+            where sale.ShopId == shopId && sale.CustomerId == customerId && r.DueAllocations != null
+            orderby r.ReturnNumber
+            select new { r.SaleId, r.ReturnNumber, r.DueAllocations }).ToListAsync(cancellationToken);
+        var incoming = new Dictionary<Guid, List<string>>();
+        foreach (var split in splits)
+        {
+            foreach (var (saleId, amount) in split.DueAllocations!)
+            {
+                credits[saleId] = credits.GetValueOrDefault(saleId) + amount;
+                if (saleId != split.SaleId)
+                {
+                    incoming.TryAdd(saleId, []);
+                    incoming[saleId].Add(split.ReturnNumber);
+                }
+            }
+        }
+
+        return (credits, incoming);
     }
 
     public async Task<IReadOnlyList<SupplierReceiptBalanceDto>> GetForSupplierAsync(

@@ -1,3 +1,4 @@
+using Sankrav.Retail.Application.Features.Payments.Services;
 using Sankrav.Retail.Application.Common.Licensing;
 using Sankrav.Retail.Application.Features.Expiry;
 using Sankrav.Retail.Application.Unit.Tests.Common;
@@ -23,7 +24,7 @@ namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Commands.RecordSa
 
 public sealed partial class RecordSaleReturnCommandHandlerTests
 {
-    private readonly IPaymentReceiptRepository _paymentReceiptRepository = Substitute.For<IPaymentReceiptRepository>();
+    private readonly IInvoiceBalanceReader _invoiceBalances = Substitute.For<IInvoiceBalanceReader>();
     private readonly IUserRepository _userRepository = Substitute.For<IUserRepository>();
     private readonly IPostingPeriodPolicy _postingPeriods = Substitute.For<IPostingPeriodPolicy>();
     private readonly IShopRepository _shopRepository = Substitute.For<IShopRepository>();
@@ -52,25 +53,26 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
             .Returns("CN/2627/000001");
     }
 
-    private RecordSaleReturnCommandHandler CreateHandler()
-    {
-        var clock = new BusinessClock(_time);
-        var dispositions = ExpiryDispositionTestServices.Create(_inventoryBatchRepository, clock);
-        var validator = new SaleReturnValidator(
+    private SaleReturnValidator CreateValidator(BusinessClock clock) =>
+        new(
             _userRepository,
             _shopRepository,
             _saleRepository,
             _saleReturnRepository,
             _inventoryBatchRepository,
-            _customerLedgerEntryRepository,
-            _paymentReceiptRepository,
+            new SaleReturnBalance(_customerLedgerEntryRepository, _invoiceBalances),
             _calculator,
             _itemRepository,
             clock,
             ExpiryDispositionTestServices.Create(_inventoryBatchRepository, clock));
+
+    private RecordSaleReturnCommandHandler CreateHandler()
+    {
+        var clock = new BusinessClock(_time);
+        var dispositions = ExpiryDispositionTestServices.Create(_inventoryBatchRepository, clock);
         var preparation = new SaleReturnPreparation(
             _saleRepository,
-            validator,
+            CreateValidator(clock),
             _accountingPolicy,
             _returnNumberGenerator,
             clock);

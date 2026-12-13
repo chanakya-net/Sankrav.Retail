@@ -231,11 +231,14 @@
                 </div>
               </div>
 
-              @if (hasFinancialAccess()) {
+              @if (outstandingDue(); as due) {
                 <div class="rp-overrides">
                   <label class="rp-col">
                     <span class="rp-lbl">
-                      {{ 'sales.returns.preview.dueReductionOverride' | transloco }}
+                      {{
+                        'sales.returns.preview.dueReductionOverride'
+                          | transloco: { due: (due | currency: currency : 'symbol' : '1.2-2') }
+                      }}
                     </span>
                     <input
                       class="ib-input ib-num"
@@ -357,6 +360,17 @@
                     {{ displayedRefundTotal() | currency: currency : 'symbol' : '1.2-2' }}
                   </strong>
                 </div>
+                @let split = returnPreview()?.financial;
+                @if (split && split.dueReductionAmount > 0) {
+                  <div class="rp-between rp-impact-row">
+                    <span>{{ 'sales.returns.preview.appliedToDue' | transloco }}</span>
+                    <strong class="ib-num">{{ split.dueReductionAmount | currency: currency : 'symbol' : '1.2-2' }}</strong>
+                  </div>
+                  <div class="rp-between rp-impact-row">
+                    <span>{{ 'sales.returns.preview.payoutAmount' | transloco }}</span>
+                    <strong class="ib-num">{{ split.payoutAmount | currency: currency : 'symbol' : '1.2-2' }}</strong>
+                  </div>
+                }
               </section>
             }
 
@@ -432,7 +446,7 @@
               </div>
             }
 
-            @if (dueReductionOverrideAmount() !== null) {
+            @if (outstandingDue() && dueReductionOverrideAmount() !== null) {
               <div class="rp-confirm">
                 <input
                   id="due-override-confirm"

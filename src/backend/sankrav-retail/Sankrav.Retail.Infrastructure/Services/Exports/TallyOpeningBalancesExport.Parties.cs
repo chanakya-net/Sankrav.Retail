@@ -35,21 +35,45 @@ internal sealed partial class TallyOpeningBalancesExport
             return MissingParty();
         }
 
-        var saleIds = ledger.Value.Where(row => row.SaleId.HasValue).Select(row => row.SaleId!.Value).Distinct().ToArray();
-        var sales = await scope.Budget.ReadAsync(db.Sales.AsNoTracking()
-            .Where(row => row.ShopId == scope.ShopId && saleIds.Contains(row.Id))
-            .OrderBy(row => row.Id)
-            .Select(row => new OpeningDocument(row.Id, row.InvoiceNumber, row.BusinessDate)), ct);
+        var partyMap = customers.Value.ToDictionary(row => row.Id, row =>
+            new OpeningParty(row.Name, row.Gstin, row.StateCode, row.RegistrationType?.ToString()));
+        var movements = ledger.Value.Select(row => new OpeningMovement(
+            row.CustomerId, row.SaleId, row.EntryType.ToBalanceDelta(row.Amount))).ToList();
+        var sales = await ReadCustomerDocumentsAsync(scope, movements, ct);
         if (sales.IsError)
         {
             return sales.Errors;
         }
 
-        var partyMap = customers.Value.ToDictionary(row => row.Id, row =>
-            new OpeningParty(row.Name, row.Gstin, row.StateCode, row.RegistrationType?.ToString()));
-        var movements = ledger.Value.Select(row => new OpeningMovement(
-            row.CustomerId, row.SaleId, row.EntryType.ToBalanceDelta(row.Amount)));
         return Parties("Customer", partyMap, sales.Value, movements, allocations, (PaymentAllocationTargetType.CustomerInvoice, 1m));
+    }
+
+    private async Task<ErrorOr<List<OpeningDocument>>> ReadCustomerDocumentsAsync(
+        OpeningRead scope, List<OpeningMovement> movements, CancellationToken ct)
+    {
+        var splits = await scope.Budget.ReadAsync(db.SaleReturns.AsNoTracking()
+            .Where(r => r.ShopId == scope.ShopId && r.DueAllocations != null && r.BusinessDate <= scope.AsOf
+                && (r.VoidedBusinessDate == null || r.VoidedBusinessDate > scope.AsOf))
+            .OrderBy(r => r.Id)
+            .Select(r => new OpeningCredit(r.SaleId, r.DueReductionAmount, r.DueAllocations!)), ct);
+        if (splits.IsError)
+        {
+            return splits.Errors;
+        }
+
+        var saleIds = movements.Where(row => row.DocumentId.HasValue).Select(row => row.DocumentId!.Value)
+            .Concat(splits.Value.SelectMany(split => split.Targets.Keys)).Distinct().ToArray();
+        var sales = await scope.Budget.ReadAsync(db.Sales.AsNoTracking()
+            .Where(row => row.ShopId == scope.ShopId && saleIds.Contains(row.Id))
+            .OrderBy(row => row.Id)
+            .Select(row => new OpeningDocument(row.Id, row.InvoiceNumber, row.BusinessDate, row.CustomerId)), ct);
+        if (sales.IsError)
+        {
+            return sales.Errors;
+        }
+
+        var applied = ApplyReturnCredits(splits.Value, sales.Value, movements);
+        return applied.IsError ? applied.Errors : sales.Value;
     }
 
     private async Task<ErrorOr<List<TallyOpeningParty>>> ReadSuppliersAsync(
@@ -127,7 +151,7 @@ internal sealed partial class TallyOpeningBalancesExport
         var originalDocs = await scope.Budget.ReadAsync(db.SupplierBills.AsNoTracking()
             .Where(row => row.ShopId == scope.ShopId && originals.Contains(row.Id))
             .OrderBy(row => row.Id)
-            .Select(row => new OpeningDocument(row.Id, row.SupplierDocumentNumber, row.SupplierDocumentDate)), ct);
+            .Select(row => new OpeningDocument(row.Id, row.SupplierDocumentNumber, row.SupplierDocumentDate, null)), ct);
         if (originalDocs.IsError)
         {
             return originalDocs.Errors;
@@ -135,7 +159,7 @@ internal sealed partial class TallyOpeningBalancesExport
 
         var references = bills.Value.ToDictionary(
             row => row.Id, row => row.DocumentType != SupplierBillDocumentType.Invoice ? row.OriginalBillId ?? row.Id : row.Id);
-        var documents = bills.Value.Select(row => new OpeningDocument(row.Id, row.SupplierDocumentNumber, row.SupplierDocumentDate))
+        var documents = bills.Value.Select(row => new OpeningDocument(row.Id, row.SupplierDocumentNumber, row.SupplierDocumentDate, null))
             .Concat(originalDocs.Value).ToList();
         return new SupplierDocuments(documents, references);
     }
@@ -215,6 +239,39 @@ internal sealed partial class TallyOpeningBalancesExport
         return bills.OrderBy(row => row.Date).ThenBy(row => row.Number, StringComparer.Ordinal).ToList();
     }
 
+    private static ErrorOr<Success> ApplyReturnCredits(
+        List<OpeningCredit> credits, List<OpeningDocument> sales, List<OpeningMovement> movements)
+    {
+        if (credits.Count == 0)
+        {
+            return Result.Success;
+        }
+
+        var customers = sales.ToDictionary(sale => sale.Id, sale => sale.CustomerId);
+        foreach (var credit in credits)
+        {
+            if (customers.GetValueOrDefault(credit.SourceId) is not { } customer || credit.Targets.Values.Sum() != credit.Amount)
+            {
+                return MissingDocument();
+            }
+
+            // The ledger posts to the source. Move only the bill attribution, leaving the party net unchanged.
+            // At and after void the two ledger rows already cancel each other on the source.
+            movements.Add(new(customer, credit.SourceId, credit.Amount));
+            foreach (var (id, amount) in credit.Targets)
+            {
+                if (customers.GetValueOrDefault(id) != customer)
+                {
+                    return MissingDocument();
+                }
+
+                movements.Add(new(customer, id, -amount));
+            }
+        }
+
+        return Result.Success;
+    }
+
     private static Error MissingParty() =>
         Errors.Export.VoucherInvalid("Opening balances", "a party referenced by the ledger is unavailable");
 
@@ -222,7 +279,8 @@ internal sealed partial class TallyOpeningBalancesExport
         Errors.Export.VoucherInvalid("Opening balances", "a bill referenced by the ledger is unavailable");
 
     private sealed record OpeningParty(string Name, string? Gstin, string? StateCode, string? Registration);
-    private sealed record OpeningDocument(Guid Id, string Number, DateOnly Date);
+    private sealed record OpeningCredit(Guid SourceId, decimal Amount, IReadOnlyDictionary<Guid, decimal> Targets);
+    private sealed record OpeningDocument(Guid Id, string Number, DateOnly Date, Guid? CustomerId);
     private sealed record OpeningMovement(Guid PartyId, Guid? DocumentId, decimal Amount);
     private sealed record OpeningAllocation(Guid PartyId, PaymentAllocationTargetType Type, Guid DocumentId, decimal Amount);
     private sealed record SupplierDocuments(List<OpeningDocument> Documents, Dictionary<Guid, Guid> References);

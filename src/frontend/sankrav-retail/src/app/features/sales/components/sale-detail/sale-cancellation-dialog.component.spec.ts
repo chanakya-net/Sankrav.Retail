@@ -67,7 +67,9 @@ describe('SaleCancellationDialogComponent', () => {
       imports: [
         SaleCancellationDialogComponent,
         TranslocoTestingModule.forRoot({
-          langs: { 'en-IN': {} },
+          langs: {
+            'en-IN': { sales: { cancellation: { incomingReturnCredit: 'Void {{numbers}} before cancelling this invoice.' } } },
+          },
           translocoConfig: { defaultLang: 'en-IN', availableLangs: ['en-IN'] },
         }),
       ],
@@ -258,6 +260,22 @@ describe('SaleCancellationDialogComponent', () => {
       if (changeScope) expect(api.cancel).not.toHaveBeenCalled();
     },
   );
+  it('names all incoming returns that must be voided before cancellation', async () => {
+    api.preview.mockReturnValue(of({
+      ...preview,
+      eligible: false,
+      reasons: [{
+        code: 'SaleCancellation.IncomingReturnCredit',
+        message: 'Server fallback',
+        returnNumbers: 'RET-001, RET-002',
+      }],
+    }));
+    const fixture = await setup();
+    expect(fixture.componentInstance.valid()).toBe(false);
+    expect(document.querySelector('.cancel-dialog__reasons')?.textContent)
+      .toContain('Void RET-001, RET-002 before cancelling this invoice.');
+  });
+
   it('staff and disabled rollout cannot submit, while all refusal reasons remain visible', async () => {
     api.preview.mockReturnValue(
       of({

@@ -18,7 +18,7 @@ namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Queries.PreviewSa
 
 public partial class PreviewSaleReturnQueryHandlerTests
 {
-    private readonly IPaymentReceiptRepository _paymentReceiptRepository = Substitute.For<IPaymentReceiptRepository>();
+    private readonly IInvoiceBalanceReader _invoiceBalances = Substitute.For<IInvoiceBalanceReader>();
     private readonly IUserRepository _userRepository = Substitute.For<IUserRepository>();
     private readonly IShopRepository _shopRepository = Substitute.For<IShopRepository>();
     private readonly ISaleRepository _saleRepository = Substitute.For<ISaleRepository>();
@@ -36,8 +36,7 @@ public partial class PreviewSaleReturnQueryHandlerTests
             _saleRepository,
             _saleReturnRepository,
             _inventoryBatchRepository,
-            _customerLedgerEntryRepository,
-            _paymentReceiptRepository,
+            new SaleReturnBalance(_customerLedgerEntryRepository, _invoiceBalances),
             _calculator,
             _itemRepository,
             new Sankrav.Retail.Infrastructure.Services.Time.BusinessClock(
@@ -327,6 +326,7 @@ public partial class PreviewSaleReturnQueryHandlerTests
         _shopRepository.GetActiveRoleAsync(user.Id, shop.Id, Arg.Any<CancellationToken>()).Returns(ShopRole.Owner);
         _saleRepository.GetByIdAsync(sale.Id, shop.Id, Arg.Any<CancellationToken>()).Returns(sale);
         _saleReturnRepository.GetBySaleAsync(shop.Id, sale.Id, Arg.Any<CancellationToken>()).Returns([]);
+        _invoiceBalances.ArrangeOpenInvoice(sale);
         _customerLedgerEntryRepository.GetCustomerBalanceAsync(shop.Id, sale.CustomerId!.Value, Arg.Any<CancellationToken>())
             .Returns(400m);
 

@@ -1,3 +1,4 @@
+using Sankrav.Retail.Application.Features.Payments.Services;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Application.Common.Licensing;
 using Sankrav.Retail.Application.Common.Operations;
@@ -24,7 +25,7 @@ namespace Sankrav.Retail.Application.Unit.Tests.Features.Sales.Commands.RecordSa
 public sealed class RecordSaleReturnGstCreditNoteTests
 #pragma warning restore CA1506
 {
-    private readonly IPaymentReceiptRepository _paymentReceiptRepository = Substitute.For<IPaymentReceiptRepository>();
+    private readonly IInvoiceBalanceReader _invoiceBalances = Substitute.For<IInvoiceBalanceReader>();
     private readonly IUserRepository _userRepository = Substitute.For<IUserRepository>();
     private readonly IPostingPeriodPolicy _postingPeriods = Substitute.For<IPostingPeriodPolicy>();
     private readonly IShopRepository _shopRepository = Substitute.For<IShopRepository>();
@@ -157,8 +158,7 @@ public sealed class RecordSaleReturnGstCreditNoteTests
             _saleRepository,
             _saleReturnRepository,
             _inventoryBatchRepository,
-            _customerLedgerEntryRepository,
-            _paymentReceiptRepository,
+            new SaleReturnBalance(_customerLedgerEntryRepository, _invoiceBalances),
             new SaleReturnCalculator(),
             _itemRepository,
             clock,

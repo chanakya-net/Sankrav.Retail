@@ -27,7 +27,11 @@ public sealed class CancelSaleRequestValidator : AbstractValidator<CancelSaleReq
         RuleFor(x => x.GoodsRecoveredConfirmed).Equal(true).WithMessage("Confirm all goods were recovered in restockable condition.");
     }
 }
-public sealed record SaleCancellationReasonDto(string Code, string Message);
+public sealed record SaleCancellationReasonDto(string Code, string Message)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ReturnNumbers { get; init; }
+}
 public sealed record SaleCancellationPreviewLineDto(
     Guid SaleItemId,
     Guid? ItemId,

@@ -18,7 +18,7 @@ export interface SaleCancellationPreviewDto {
   postingEnabled: boolean;
   sourceCompletionOnly?: boolean;
   businessDate: string;
-  reasons: { code: string; message: string }[];
+  reasons: { code: string; message: string; returnNumbers?: string }[];
   lines: {
     saleItemId: string;
     itemId: string | null;

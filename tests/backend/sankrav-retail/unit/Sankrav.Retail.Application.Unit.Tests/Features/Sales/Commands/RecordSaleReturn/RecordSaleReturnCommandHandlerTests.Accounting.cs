@@ -268,6 +268,7 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
         _inventoryRepository.GetByItemAsync(shop.Id, itemId, Arg.Any<CancellationToken>()).Returns(inventory);
         if (sale.CustomerId.HasValue)
         {
+            _invoiceBalances.ArrangeOpenInvoice(sale);
             _customerLedgerEntryRepository.GetCustomerBalanceAsync(shop.Id, sale.CustomerId.Value, Arg.Any<CancellationToken>())
                 .Returns(dueAmount);
         }

@@ -11,6 +11,7 @@ import {
   computed,
   effect,
   inject,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { TillPostingFieldsComponent } from '../../../tills/components/till-posting-fields.component';
@@ -123,9 +124,15 @@ export class SaleReturnPreviewDialogComponent {
 
   readonly returnDrafts = signal<readonly ReturnLineDraft[]>([]);
   readonly validationMessages = signal<readonly string[]>([]);
-  readonly dueReductionOverrideAmount = signal<number | null>(null);
-  readonly dueOverrideReason = signal('');
-  readonly dueOverrideConfirmed = signal(false);
+  readonly outstandingDue = computed(() => {
+    const sale = this.saleInput();
+    const due = sale?.returnOutstandingDue ?? 0;
+    return this.hasFinancialAccess() && sale?.customerId && due > 0 ? due : null;
+  });
+  private readonly overrideSaleId = computed(() => this.outstandingDue() ? this.saleInput()?.saleId : null);
+  readonly dueReductionOverrideAmount = linkedSignal({ source: this.overrideSaleId, computation: (): number | null => null });
+  readonly dueOverrideReason = linkedSignal({ source: this.overrideSaleId, computation: () => '' });
+  readonly dueOverrideConfirmed = linkedSignal({ source: this.overrideSaleId, computation: () => false });
   readonly payoutDestination = signal<number | null>(null);
   readonly creditNoteExpiryMode = signal<'NoExpiry' | '30Days' | '60Days' | '90Days' | 'Custom'>('NoExpiry');
   readonly creditNoteExpiryDate = signal<string | null>(null);
@@ -287,6 +294,8 @@ export class SaleReturnPreviewDialogComponent {
     this.visibleChange.emit(false);
     this.tillIntentId = crypto.randomUUID();
     this.validationMessages.set([]);
+    this.dueReductionOverrideAmount.set(null);
+    this.dueOverrideReason.set('');
     this.dueOverrideConfirmed.set(false);
     this.payoutDestination.set(null);
     this.creditNoteExpiryMode.set('NoExpiry');
@@ -400,8 +409,8 @@ export class SaleReturnPreviewDialogComponent {
     }
 
     const payload: PreviewSaleReturnRequest = {
-      dueReductionOverrideAmount: this.hasFinancialAccess() ? this.dueReductionOverrideAmount() : null,
-      dueOverrideReason: this.hasFinancialAccess() ? this.normalizeOptional(this.dueOverrideReason()) : null,
+      dueReductionOverrideAmount: this.dueReductionOverrideAmount(),
+      dueOverrideReason: this.normalizeOptional(this.dueOverrideReason()),
       items: this.selectedDrafts().map((draft) => ({
         saleItemId: draft.saleItemId,
         quantity: draft.quantity,

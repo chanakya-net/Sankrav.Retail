@@ -19,6 +19,14 @@ public static partial class Errors
             "SaleCancellation.AlreadyCancelled",
             "This sale has already been cancelled.");
 
+        public static Error CollectionsRequireReview => Error.Conflict(
+            "SaleCancellation.CollectionsRequireReview",
+            "Review collections and the outstanding customer balance before cancelling this invoice.");
+
+        public static Error IncomingReturnCredit(string numbers) => Error.Conflict(
+            "SaleCancellation.IncomingReturnCredit",
+            $"This invoice received credit from {numbers}. Void the listed returns before cancelling this invoice.");
+
         public static Error OtherMonthBlocked =>
             Error.Conflict(
                 "SaleCancellation.OtherMonthBlocked",

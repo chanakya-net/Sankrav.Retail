@@ -45,6 +45,8 @@ public sealed record ReturnAdjustmentEntry(
     IReadOnlyList<InvoiceTaxComponent>? DocumentTaxComponents = null)
 {
     public IssuedCreditNoteSnapshot? CreditNoteDocument { get; init; }
+    /// <summary>Signed customer credit by target invoice. Null applies to the original sale.</summary>
+    public IReadOnlyDictionary<Guid, decimal>? DueAllocations { get; init; }
 
     public bool IsReversal => Kind == ReturnAdjustmentEntryKind.VoidReversal;
 

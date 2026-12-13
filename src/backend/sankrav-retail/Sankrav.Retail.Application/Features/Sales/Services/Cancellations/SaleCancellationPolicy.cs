@@ -1,3 +1,4 @@
+using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Features.Payments.Services;
 using Sankrav.Retail.Application.Features.Sales.DTOs;
 using Sankrav.Retail.Domain.Entities;
@@ -89,43 +90,15 @@ public sealed class SaleCancellationPolicy(
                 $"Applied credit of {credit:0.00} requires review. No credit balance is restored by cancellation.");
         }
 
-        await CheckSettlementAsync(shopId, sale, Block, ct);
+        await CheckSettlementAsync(shopId, sale, reasons, ct);
+        CheckTender(sale, Block);
         var lines = await CheckStockLinksAsync(shopId, sale, matched, Block, ct);
         return new(reasons, lines, credit);
     }
 #pragma warning restore CA1062
 
-    private async Task CheckSettlementAsync(
-        Guid shopId,
-        Sale sale,
-        Action<string, string> block,
-        CancellationToken ct)
+    private static void CheckTender(Sale sale, Action<string, string> block)
     {
-        if (await payments.HasActiveAllocationsAsync(shopId, PaymentAllocationTargetType.CustomerInvoice, sale.Id, ct))
-        {
-            block("CollectionsRequireReview", "Active collections allocated to this invoice require review.");
-        }
-
-        if (sale.DueAmount > 0)
-        {
-            var safe = false;
-            if (sale.CustomerId is { } customerId)
-            {
-                var invoice = (await balances.GetForCustomerAsync(shopId, customerId, [sale.Id], ct)).SingleOrDefault();
-                var receipts = await balances.GetReceiptsAsync(shopId, PaymentPartyType.Customer, customerId, ct);
-                safe = invoice?.OutstandingAmount == sale.DueAmount
-                    && await ledger.GetCustomerBalanceAsync(shopId, customerId, ct) >= sale.DueAmount
-                    && !receipts.Any(x => !x.IsReversed
-                    && x.UnallocatedAmount > 0);
-            }
-            if (!safe)
-            {
-                block(
-                    "CollectionsRequireReview",
-                    "Original due cannot be fully reduced: invoice outstanding, account balance or "
-                    + "unallocated collections require review.");
-            }
-        }
         if (sale.PaidAmount > 0 && sale.PaymentMethod != PaymentMethod.Cash)
         {
             block("ExternalRefundWorkflowRequired", "External refund is not recorded by this cancellation workflow.");
@@ -135,6 +108,51 @@ public sealed class SaleCancellationPolicy(
         {
             block("SettlementMismatch", "Original paid and due amounts must exactly settle the receipt total.");
         }
+    }
+
+    private async Task CheckSettlementAsync(
+        Guid shopId,
+        Sale sale,
+        List<SaleCancellationReasonDto> reasons,
+        CancellationToken ct)
+    {
+        var allocated = await payments.HasActiveAllocationsAsync(shopId, PaymentAllocationTargetType.CustomerInvoice, sale.Id, ct);
+        var dueRefusal = sale.DueAmount > 0m ? await CheckDueAsync(shopId, sale, ct) : null;
+        if (dueRefusal is not null)
+        {
+            reasons.Add(dueRefusal);
+        }
+
+        if (allocated && dueRefusal?.Code != Errors.SaleCancellation.CollectionsRequireReview.Code)
+        {
+            var review = Errors.SaleCancellation.CollectionsRequireReview;
+            reasons.Add(new(review.Code, review.Description));
+        }
+    }
+
+    private async Task<SaleCancellationReasonDto?> CheckDueAsync(Guid shopId, Sale sale, CancellationToken ct)
+    {
+        if (sale.CustomerId is { } customerId)
+        {
+            var invoice = (await balances.GetForCustomerAsync(shopId, customerId, [sale.Id], ct)).SingleOrDefault();
+            if (invoice?.IncomingReturnNumbers.Count > 0)
+            {
+                var numbers = string.Join(", ", invoice.IncomingReturnNumbers);
+                var error = Errors.SaleCancellation.IncomingReturnCredit(numbers);
+                return new(error.Code, error.Description) { ReturnNumbers = numbers };
+            }
+
+            var receipts = await balances.GetReceiptsAsync(shopId, PaymentPartyType.Customer, customerId, ct);
+            if (invoice?.OutstandingAmount == sale.DueAmount
+                && await ledger.GetCustomerBalanceAsync(shopId, customerId, ct) >= sale.DueAmount
+                && !receipts.Any(x => !x.IsReversed && x.UnallocatedAmount > 0))
+            {
+                return null;
+            }
+        }
+
+        var review = Errors.SaleCancellation.CollectionsRequireReview;
+        return new(review.Code, review.Description);
     }
 
     private async Task<List<SaleCancellationPreviewLineDto>> CheckStockLinksAsync(

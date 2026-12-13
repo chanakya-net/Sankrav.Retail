@@ -26,6 +26,8 @@ public sealed class SaleReturn : BaseEntity
     public string? Notes { get; private set; }
     public decimal TotalRefundAmount { get; private set; }
     public decimal DueReductionAmount { get; private set; }
+    /// <summary>Frozen invoice split for a customer-wide credit. Null credits the source invoice only.</summary>
+    public IReadOnlyDictionary<Guid, decimal>? DueAllocations { get; private set; }
     public decimal PayoutAmount { get; private set; }
     public ReturnPayoutDestination? PayoutDestination { get; private set; }
     public TenderLine? RefundTender { get; private set; }
@@ -332,7 +334,9 @@ public sealed class SaleReturn : BaseEntity
     /// refund, the receivable leg must equal the due reduction and the payout legs the payout, each
     /// through the destination the return recorded.
     /// </summary>
-    public ErrorOr<Success> PostAccounting(ReturnAccountingSnapshot snapshot)
+    public ErrorOr<Success> PostAccounting(
+        ReturnAccountingSnapshot snapshot,
+        IReadOnlyDictionary<Guid, decimal>? dueAllocations = null)
     {
         if (AccountingStatus.HasValue)
         {
@@ -351,6 +355,13 @@ public sealed class SaleReturn : BaseEntity
                 || line.Total != item.ApprovedRefundAmount))
         {
             return Errors.Sale.ReturnAccountingLineMismatch;
+        }
+
+        if (dueAllocations is not null
+            && (dueAllocations.Count == 0 || dueAllocations.Values.Sum() != DueReductionAmount
+                || dueAllocations.Any(pair => pair.Key == Guid.Empty || pair.Value <= 0m || decimal.Round(pair.Value, 2) != pair.Value)))
+        {
+            return Errors.Sale.ReturnAccountingSettlementMismatch;
         }
 
         var settlementValidation = ValidateSettlements(snapshot.Settlements);
@@ -376,6 +387,7 @@ public sealed class SaleReturn : BaseEntity
                 (settlement.CreditNoteId, settlement.CustomerLedgerEntryId)));
         }
 
+        DueAllocations = dueAllocations?.ToDictionary().AsReadOnly();
         AccountingStatus = ReturnAccountingStatus.Balanced;
         AccountingPolicyVersion = snapshot.PolicyVersion;
         AdjustmentTaxableAmount = snapshot.TaxableAmount;

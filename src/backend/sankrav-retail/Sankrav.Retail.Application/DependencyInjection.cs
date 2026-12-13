@@ -175,6 +175,7 @@ public static class DependencyInjection
         services.AddScoped<ICustomerResolver, CustomerResolver>();
         services.AddScoped<ISaleReturnNumberGenerator, SaleReturnNumberGenerator>();
         services.AddScoped<ISaleReturnCalculator, SaleReturnCalculator>();
+        services.AddScoped<SaleReturnBalance>();
         services.AddScoped<ISaleReturnValidator, SaleReturnValidator>();
         services.AddSingleton<IReturnAccountingPolicy, ProportionalLineTaxReturnAccountingPolicy>();
         services.AddSingleton<IAccountingVoucherValidator, AccountingVoucherValidator>();
