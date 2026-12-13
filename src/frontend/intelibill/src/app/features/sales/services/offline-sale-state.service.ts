@@ -1,5 +1,5 @@
 import { ShopContextService } from '../../../core/context/shop-context.service';
-import { matchingOfflineSellables, previewExpiry } from './offline-sellables';
+import { activeBatchOffers, matchingOfflineSellables, previewExpiry } from './offline-sellables';
 import {
   OfflineSalePreviewError,
   type OfflineSubmitRequest,
@@ -20,6 +20,7 @@ import {
 } from '../../../core/storage/offline-sales-device-settings.storage';
 import {
   type OfflineCustomerLiteSnapshot,
+  type OfflineDiscountRuleSnapshot,
   type OfflineSellableBatchSnapshot,
   type OfflineSellableServiceSnapshot,
   OfflineSalesSnapshotIndexedDbService,
@@ -75,17 +76,19 @@ export class OfflineSaleStateService {
    */
   readonly offlineLeaseNeedsRenewal = signal(false);
 
-  private readonly offlineCatalogCacheKey = signal<string | null>(null);
+  readonly offlineNoGst = signal(false);
+  private cachedOffers: { key: string; rules: readonly OfflineDiscountRuleSnapshot[] } | null = null;
 
   // eslint-disable-next-line complexity -- Guard each async snapshot read against a checkout change.
   async refreshSnapshot(): Promise<void> {
+    this.offlineNoGst.set(false);
     const shopId = this.activeShopId;
     if (!shopId) {
       this.offlineDeviceSettings.set(null);
       this.snapshotCompletedAt.set(null);
       this.offlineCatalog.set(null);
       this.offlineServices.set(null);
-      this.offlineCatalogCacheKey.set(null);
+      this.cachedOffers = null;
       this.offlineCustomers.set([]);
       this.offlinePendingCount.set(0);
       this.offlineNeedsReviewCount.set(0);
@@ -100,7 +103,7 @@ export class OfflineSaleStateService {
     this.offlineDeviceSettings.set(settings);
     this.offlineCatalog.set(null);
     this.offlineServices.set(null);
-    this.offlineCatalogCacheKey.set(null);
+    this.cachedOffers = null;
     this.snapshotCompletedAt.set(null);
     this.offlineCustomers.set([]);
     this.offlinePendingCount.set(0);
@@ -120,6 +123,7 @@ export class OfflineSaleStateService {
           settings.lastReservedLease.fiscalYear,
         );
         if (!isCurrent()) return;
+        this.offlineNoGst.set(!!lease && leasedSalesGstMode(lease) === 'NoGst');
         this.offlineLeaseNeedsRenewal.set(!!lease && !lease.sellerProfile);
       } catch {
         // non-fatal: finalization refuses such a lease on its own
@@ -151,37 +155,38 @@ export class OfflineSaleStateService {
   async searchOfflineCatalog(term: string): Promise<readonly AvailableBatchDto[]> {
     const shopId = this.activeShopId;
     const q = term.trim().toLowerCase();
-    const metadata = shopId ? await this.snapshotDb.getUsableSnapshotInfo(shopId) : null;
+    if (!shopId) throw new Error('expiry.offline.refresh');
+    const { isCurrent } = this.captureCheckout(shopId);
+    const metadata = await this.snapshotDb.getUsableSnapshotInfo(shopId);
     if (
-      metadata?.schemaVersion !== 4 ||
+      !isCurrent() || metadata?.schemaVersion !== 4 ||
       !isValidShopZone(metadata.businessTimeZoneId) ||
       !metadata.catalogVersion
     )
       throw new Error('expiry.offline.refresh');
     const catalogVersion = metadata.catalogVersion;
-    const businessDate = shopBusinessDate(Date.now(), metadata.businessTimeZoneId);
-    const cacheKey = `${shopId}:${this.snapshotCompletedAt() ?? ''}`;
+    const now = Date.now();
+    const businessDate = shopBusinessDate(now, metadata.businessTimeZoneId);
+    const cacheKey = `${shopId}:${metadata.snapshotId}`;
 
     let catalog = this.offlineCatalog();
-    if (!shopId) {
-      this.offlineCatalog.set(null);
-      this.offlineServices.set(null);
-      this.offlineCatalogCacheKey.set(null);
-      return [];
-    }
-
-    if (!catalog || this.offlineCatalogCacheKey() !== cacheKey) {
-      [catalog] = await Promise.all([
+    if (!catalog || this.cachedOffers?.key !== cacheKey) {
+      const [batches, services, rules] = await Promise.all([
         this.snapshotDb.getUsableBatches(shopId),
-        this.snapshotDb.getUsableServices(shopId).then((svcs) => this.offlineServices.set(svcs)),
+        this.snapshotDb.getUsableServices(shopId),
+        this.snapshotDb.getUsableDiscountRules(shopId),
       ]);
+      if ((await this.snapshotDb.getUsableSnapshotInfo(shopId))?.snapshotId !== metadata.snapshotId || !isCurrent()) {
+        throw new Error('expiry.offline.refresh');
+      }
+      catalog = batches;
       this.offlineCatalog.set(catalog);
-      this.offlineCatalogCacheKey.set(cacheKey);
+      this.offlineServices.set(services);
+      this.cachedOffers = { key: cacheKey, rules };
     }
 
-    const services = this.offlineServices() ?? [];
-
-    return matchingOfflineSellables(catalog, services, q, catalogVersion, businessDate);
+    const offers = activeBatchOffers(this.cachedOffers.rules, now, this.offlineNoGst());
+    return matchingOfflineSellables(catalog, this.offlineServices() ?? [], q, catalogVersion, businessDate, offers);
   }
 
   async buildOfflinePreview(

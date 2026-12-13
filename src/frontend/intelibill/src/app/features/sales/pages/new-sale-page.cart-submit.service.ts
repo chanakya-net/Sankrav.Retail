@@ -169,7 +169,7 @@ export abstract class NewSalePageCartSubmitService extends NewSalePageCartSelect
   async onSubmit(): Promise<void> {
     if (this.isSubmitting()) return;
     if (this.isOfflineSubmitting()) return;
-    if (this.isPreparingCheckout || this.isSearchingBatches()) return;
+    if (this.isPreparingCheckout || this.isSearchingBatches() || this.isPreviewLoading()) return;
     this.offlinePermitEndedAt.set('');
     if (this.cart().length === 0 && this.serviceCart().length === 0) return;
 
@@ -193,6 +193,10 @@ export abstract class NewSalePageCartSubmitService extends NewSalePageCartSelect
     // OFFLINE BRANCH
     if (this.isOfflineMode()) {
       if (this.isOfflineEligible()) {
+        if (!this.checkoutPreview()?.offlineGstMode) {
+          this.paymentSplitError.set(this.previewError() || 'sales.newSale.previewRequired');
+          return;
+        }
         if (this.serviceCart().length > 0 && !this.noGstSale()) {
           this.paymentSplitError.set('sales.newSale.offline.servicesNotSupported');
           return;

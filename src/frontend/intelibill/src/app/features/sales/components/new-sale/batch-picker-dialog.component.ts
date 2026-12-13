@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { IbButtonDirective, IbDialogComponent, IbTagComponent } from '@intelibill/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideShoppingCart } from '@lucide/angular';
+import { LucideShoppingCart, LucideTag } from '@lucide/angular';
 
 import { LocaleBusinessDatePipe } from '../../../../shared/pipes/locale-business-date.pipe';
 import { PageSkeletonComponent } from '../../../../shared/components/page-skeleton/page-skeleton.component';
@@ -26,6 +26,8 @@ import type {
 } from '../../../sales/services/sale.models';
 import { SalesDialogFocusDirective } from '../../utils/sales-dialog-focus.directive';
 
+import { BatchOfferPipe, batchOfferPercent } from './discount-display';
+
 let batchPickerSequence = 0;
 
 @Component({
@@ -33,6 +35,8 @@ let batchPickerSequence = 0;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BatchOfferPipe,
+    LucideTag,
     CommonModule,
     IbButtonDirective,
     IbDialogComponent,
@@ -52,6 +56,7 @@ export class BatchPickerDialogComponent implements OnChanges {
   readonly quantityInputId = `batch-picker-quantity-${++batchPickerSequence}`;
   readonly expiryStatusKey = expiryStatusKey;
 
+  @Input() noGst = false;
   @Input() visible = false;
   @Input() batches: readonly SellableDto[] = [];
   @Input() loading = false;
@@ -99,6 +104,7 @@ export class BatchPickerDialogComponent implements OnChanges {
       return (
         a.itemName.localeCompare(b.itemName) ||
         Number(!this.canAdd(a)) - Number(!this.canAdd(b)) ||
+        batchOfferPercent(b) - batchOfferPercent(a) ||
         (a.expiryDate ?? '9999-12-31').localeCompare(b.expiryDate ?? '9999-12-31') ||
         a.batchNumber.localeCompare(b.batchNumber) ||
         a.inventoryBatchId.localeCompare(b.inventoryBatchId)

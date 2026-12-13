@@ -27,6 +27,7 @@ export abstract class NewSalePageLifecycleService extends NewSalePageStateServic
       this.nowTick.set(Date.now());
     }, this.offlineClockIntervalMs);
     this.destroyRef.onDestroy(() => {
+      this.salePreview.clearPreviewState();
       clearInterval(offlineClockId);
       this.cancelBarcodeSearches();
     });
@@ -146,6 +147,7 @@ export abstract class NewSalePageLifecycleService extends NewSalePageStateServic
     });
 
     effect(() => {
+      if (this.isPreviewLoading() && this.displayPreview()) return;
       const total = this.totalAmount();
       if (untracked(() => this.appliedCreditNotes().length) > 0) {
         if (total <= 0) {
@@ -210,6 +212,7 @@ export abstract class NewSalePageLifecycleService extends NewSalePageStateServic
         });
     });
     effect(() => {
+      if (this.isPreviewLoading() && this.displayPreview()) return;
       const total = this.totalAmount();
       if (this.lastEditedPaymentField() === 'paid') {
         this.syncPaymentSplitFromPaid(this.paymentForm.controls.paidAmount.value, total);

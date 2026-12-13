@@ -4,6 +4,11 @@ namespace Intelibill.Domain.Interfaces.Repositories;
 
 public interface IDiscountRuleRepository : IRepository<DiscountRule>
 {
+    Task<IReadOnlyDictionary<Guid, decimal>> GetActiveBatchPercentagesAsync(
+        Guid shopId,
+        Guid[] batchIds,
+        DateTimeOffset now,
+        CancellationToken cancellationToken = default);
     Task<IReadOnlyList<DiscountRule>> GetByShopAsync(Guid shopId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<DiscountRule>> GetActiveByShopAsync(Guid shopId, DateTimeOffset now, CancellationToken cancellationToken = default);
     IAsyncEnumerable<DiscountRule> StreamActiveByShopAsync(Guid shopId, DateTimeOffset now, CancellationToken cancellationToken = default);

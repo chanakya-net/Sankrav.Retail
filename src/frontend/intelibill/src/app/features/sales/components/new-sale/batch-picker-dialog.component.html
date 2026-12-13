@@ -16,6 +16,21 @@
     </div>
   } @else {
     <div class="batch-picker ib-dialog-split">
+      @let selectedOffer = selectedBatch | batchOffer: noGst;
+      @if (selectedBatch && selectedOffer) {
+        <div class="ib-dialog-split__banner batch-offer" role="status">
+          <ib-tag tone="primary">
+            <svg lucideTag [size]="14" aria-hidden="true" />
+            {{ 'sales.newSale.discounts.percentOff' | transloco: { percent: selectedOffer.percent } }}
+          </ib-tag>
+          <strong>{{ 'sales.newSale.batch' | transloco }}: {{ getDisplayId(selectedBatch) }}</strong>
+          @if (selectedOffer.saving > 0) {
+            <span class="ib-num">
+              {{ 'sales.newSale.discounts.saveEach' | transloco: { amount: (selectedOffer.saving | localeMoney) } }}
+            </span>
+          }
+        </div>
+      }
       <div class="ib-dialog-split__main">
         <div class="batch-picker-options">
           @let tabStop = tabbableBatch;
@@ -23,6 +38,7 @@
             sellable of orderedBatches;
             track isGoods(sellable) ? sellable.inventoryBatchId : sellable.serviceId
           ) {
+            @let offer = sellable | batchOffer: noGst;
             <div
               #batchOption
               class="batch-option"
@@ -42,7 +58,15 @@
             >
               <div class="batch-option-content">
                 <div class="batch-option-copy">
-                  <span class="batch-option-id">{{ getDisplayId(sellable) }}</span>
+                  <div class="batch-id-row">
+                    <span class="batch-option-id">{{ getDisplayId(sellable) }}</span>
+                    @if (offer) {
+                      <ib-tag tone="primary">
+                        <svg lucideTag [size]="14" aria-hidden="true" />
+                        {{ 'sales.newSale.discounts.percentOff' | transloco: { percent: offer.percent } }}
+                      </ib-tag>
+                    }
+                  </div>
                   <span class="batch-option-name">{{ getDisplayName(sellable) }}</span>
                   @if (isGoods(sellable) && sellable.expiryDate) {
                     <span class="batch-option-expiry">
@@ -52,7 +76,12 @@
                   }
                 </div>
                 <div class="batch-option-price">
-                  <p class="batch-option-amount ib-num">{{ getDisplayPrice(sellable) | localeMoney }}</p>
+                  <p class="batch-option-amount ib-num">
+                    @if (offer && offer.saving > 0) {
+                      <s>{{ getDisplayPrice(sellable) | localeMoney }}</s>
+                    }
+                    {{ (offer?.price ?? getDisplayPrice(sellable)) | localeMoney }}
+                  </p>
                   @if (isGoods(sellable)) {
                     <ib-tag [tone]="canAdd(sellable) ? 'neutral' : 'warn'">
                       {{ expiryStatusKey(sellable.sellability) | transloco }}
@@ -81,7 +110,10 @@
               <span class="batch-option-id">{{ getDisplayId(selected) }}</span>
               <span class="batch-option-name">{{ getDisplayName(selected) }}</span>
               <strong class="batch-option-amount ib-num">
-                {{ getDisplayPrice(selected) | localeMoney }}
+                @if (selectedOffer && selectedOffer.saving > 0) {
+                  <s>{{ getDisplayPrice(selected) | localeMoney }}</s>
+                }
+                {{ (selectedOffer?.price ?? getDisplayPrice(selected)) | localeMoney }}
               </strong>
             </div>
 

@@ -430,6 +430,25 @@ describe('NewSalePageCartSubmitService', () => {
     expect(service.paymentSplitError()).toBe('');
   });
 
+  it('blocks a submit during repricing even when the previous amounts still match the payment', async () => {
+    const { service, recordSale } = buildService();
+    service.paymentForm.controls.paidAmount.setValue(300);
+    service.paymentForm.controls.dueAmount.setValue(0);
+    service.isPreviewLoading.set(true);
+    await service.onSubmit();
+    expect(recordSale).not.toHaveBeenCalled();
+    expect(service.offlineSubmitCalls).toBe(0);
+  });
+
+  it('does not issue a new offline invoice from an unconfirmed or online price', async () => {
+    const { service } = buildService();
+    vi.spyOn(service, 'isOfflineMode').mockReturnValue(true);
+    vi.spyOn(service, 'isOfflineEligible').mockReturnValue(true);
+    await service.onSubmit();
+    expect(service.offlineSubmitCalls).toBe(0);
+    expect(service.paymentSplitError()).toBe('sales.newSale.previewRequired');
+  });
+
   it('blocks submit when payment split ignores payable credit-note amount', async () => {
     const { service, recordSale } = buildService();
 

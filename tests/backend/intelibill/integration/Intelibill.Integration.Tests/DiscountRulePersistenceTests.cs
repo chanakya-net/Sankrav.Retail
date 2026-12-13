@@ -129,6 +129,33 @@ public sealed class DiscountRulePersistenceTests(PostgreSqlTestFixture fixture) 
     }
 
     [Fact]
+    public async Task BatchOffers_ReturnHighestActivePercentageOnlyForRequestedLotsInShop()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var repository = scope.ServiceProvider.GetRequiredService<IDiscountRuleRepository>();
+        var shopId = await SeedShopAsync(db);
+        var (batch, _) = await SeedBatchAsync(db, shopId);
+        var (other, _) = await SeedBatchAsync(db, shopId);
+        var now = DateTimeOffset.UtcNow;
+        var disabled = CreateRule(shopId, DiscountRuleType.BatchPercentage, "Disabled", 40m, inventoryBatchId: batch);
+        disabled.Disable("manual", now, Guid.NewGuid());
+        db.DiscountRules.AddRange(
+            disabled,
+            CreateRule(shopId, DiscountRuleType.BatchPercentage, "Active", 10m, inventoryBatchId: batch),
+            CreateRule(shopId, DiscountRuleType.BatchPercentage, "Best", 12.5m, inventoryBatchId: batch),
+            CreateRule(shopId, DiscountRuleType.BatchPercentage, "Other", 25m, inventoryBatchId: other),
+            CreateRule(shopId, DiscountRuleType.BatchPercentage, "Ended", 30m, inventoryBatchId: batch, endsAt: now.AddDays(-1)),
+            CreateRule(shopId, DiscountRuleType.BatchPercentage, "Later", 35m, inventoryBatchId: batch, startsAt: now.AddDays(1)));
+        await db.SaveChangesAsync();
+
+        var offers = await repository.GetActiveBatchPercentagesAsync(shopId, [batch], now);
+
+        Assert.Equal(12.5m, Assert.Single(offers).Value);
+        Assert.Empty(await repository.GetActiveBatchPercentagesAsync(Guid.NewGuid(), [batch], now));
+    }
+
+    [Fact]
     public async Task GetByShopAsync_DoesNotReturnRulesFromOtherShop()
     {
         using var scope = _factory.Services.CreateScope();

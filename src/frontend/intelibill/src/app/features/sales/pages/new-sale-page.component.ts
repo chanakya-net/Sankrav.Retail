@@ -17,10 +17,12 @@ import {
   IbButtonDirective,
   IbKbdComponent,
   IbShortcutRegistryService,
+  IbTagComponent,
 } from '@intelibill/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   LucideAlertTriangle,
+  LucideCircleCheck,
   LucideInfo,
   LucideRefreshCw,
 } from '@lucide/angular';
@@ -43,6 +45,7 @@ import {
   type CartQuantityChangedEvent,
   CartTableComponent,
 } from '../components/new-sale/cart-table.component';
+import { SaleSavingsPipe } from '../components/new-sale/discount-display';
 import { OfflineStatusBannerComponent } from '../components/new-sale/offline-status-banner.component';
 import { SaleConfirmationDialogComponent } from '../components/new-sale/sale-confirmation-dialog.component';
 import { SaleCreditPanelComponent } from '../components/new-sale/sale-credit-panel.component';
@@ -66,6 +69,9 @@ import { NewSalePageCoordinatorService } from './new-sale-page.coordinator.servi
     FormsModule,
     IbButtonDirective,
     IbKbdComponent,
+    IbTagComponent,
+    LucideCircleCheck,
+    SaleSavingsPipe,
     LocaleInstantPipe,
     LocaleMoneyPipe,
     LucideAlertTriangle,
@@ -99,6 +105,7 @@ export class NewSalePageComponent implements OnInit, OnDestroy {
   get checkoutValidationMessage(): string {
     return (
       this.vm.paymentSplitError() ||
+      this.vm.previewError() ||
       (this.validationRequested() && (this.vm.customerForm.invalid || this.vm.paymentForm.invalid)
         ? 'sales.newSale.validationSummary'
         : '')
@@ -197,7 +204,8 @@ export class NewSalePageComponent implements OnInit, OnDestroy {
     const submitting = this.vm.isOfflineMode()
       ? this.vm.isOfflineSubmitting()
       : this.vm.isSubmitting();
-    const blocked = !!this.vm.saleLicenceMessage();
+    const blocked = !!this.vm.saleLicenceMessage() || this.vm.isPreviewLoading()
+      || !this.vm.checkoutPreview();
     return hasItems && !submitting && !blocked && !this.vm.showBatchPicker() && !this.vm.isSearchingBatches();
   }
 

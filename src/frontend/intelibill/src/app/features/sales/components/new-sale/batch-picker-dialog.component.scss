@@ -11,6 +11,33 @@
   min-height: 0;
 }
 
+.batch-offer,
+.batch-id-row {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.batch-offer {
+  color: var(--ib-primary-ink);
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--ib-border);
+}
+
+.batch-offer .ib-num {
+  margin-inline-start: auto;
+  font-weight: 600;
+}
+
+.batch-option-amount s {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--ib-ink-2);
+  margin-inline-end: 0.25rem;
+}
+
 .batch-picker-options {
   display: grid;
   gap: 0.5rem;
@@ -37,6 +64,12 @@
   &.selected {
     border-color: var(--ib-primary);
     background: var(--ib-primary-soft);
+  }
+
+  &.selected .batch-id-row ib-tag {
+    background: var(--ib-primary);
+    border-color: var(--ib-primary);
+    color: var(--ib-primary-fg);
   }
 
   &.disabled {
@@ -120,6 +153,14 @@
 }
 
 @media (max-width: 640px) {
+  .batch-offer {
+    font-size: 0.8125rem;
+  }
+
+  .batch-picker-options {
+    max-height: 35vh;
+  }
+
   .batch-option-content {
     flex-direction: column;
     align-items: stretch;
@@ -129,10 +170,6 @@
     max-width: none;
     align-items: flex-start;
     text-align: left;
-  }
-
-  .batch-picker-options {
-    max-height: 42vh;
   }
 
   .batch-picker-selection > * {

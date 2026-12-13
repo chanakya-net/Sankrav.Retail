@@ -31,7 +31,7 @@ function applyDiscount(basis: bigint, type: number, value: number): bigint {
   return 0n;
 }
 
-function isRuleActive(rule: OfflineSalePricingRuleInput, soldAt: string): boolean {
+export function isRuleActive(rule: OfflineSalePricingRuleInput, soldAt: string): boolean {
   const soldAtMs = Date.parse(soldAt);
   if (Number.isNaN(soldAtMs)) return true;
   if (rule.startsAt) {
