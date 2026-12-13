@@ -75,9 +75,14 @@ export abstract class NewSalePageCartSelectionService extends NewSalePageSearchC
   }
 
   onPaymentMethodChanged(method: PaymentMethod): void {
-    const nextValue = this.getPaymentMethodValue(method);
-    this.paymentMethodValue.set(nextValue);
-    this.paymentForm.controls.paymentMethod.setValue(nextValue, { emitEvent: true });
+    if (method === 'Credit') {
+      if (this.canUseCredit()) this.onPaymentPaidAmountChanged(0);
+      return;
+    }
+
+    const wasFullyDue = this.selectedPaymentMethod() === 'Credit';
+    this.paymentForm.controls.paymentMethod.setValue(this.getPaymentMethodValue(method));
+    if (wasFullyDue) this.onPaymentDueAmountChanged(0);
   }
 
   onPaymentPaidAmountChanged(value: number | null): void {

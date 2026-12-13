@@ -1,9 +1,9 @@
+import { SalePaymentKeyPipe } from '../sale-payment-key.pipe';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import {
-  getPaymentMethodLabel,
   type SaleCreditNoteRedemptionDto,
   type SaleDto,
 } from '../../services/sale.models';
@@ -13,7 +13,7 @@ import { discountIncludingTax, paymentStatusKey } from '../sale-invoice-document
   selector: 'app-sale-summary-panel',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule, SalePaymentKeyPipe, TranslocoPipe],
   templateUrl: './sale-summary-panel.component.html',
   styleUrl: './sale-summary-panel.component.scss',
 })
@@ -41,15 +41,6 @@ export class SaleSummaryPanelComponent {
 
   creditNoteRedemptions(): readonly SaleCreditNoteRedemptionDto[] {
     return this.sale.creditNoteRedemptions ?? [];
-  }
-
-  paymentMethodLabel(): string {
-    const label = getPaymentMethodLabel(this.sale.paymentMethod).toLowerCase();
-    return this.transloco.translate(
-      ['cash', 'upi', 'card', 'credit'].includes(label)
-        ? `sales.newSale.paymentMethods.${label}`
-        : 'shops.unknown',
-    );
   }
 
   paymentStatusLabel(): string {

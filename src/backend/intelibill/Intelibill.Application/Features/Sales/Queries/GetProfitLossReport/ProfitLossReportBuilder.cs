@@ -123,7 +123,7 @@ public sealed class ProfitLossReportBuilder(
             Economics: RowEconomics(revenueExclTax,
                 sale.Items.Where(
                     i => i.LineType != SaleLineType.Service).Sum(i => SaleEconomicsCalculator.RecordedCost(i.Quantity, i.CostPrice)),
-                0m, 0m, sale.Items.Any(i => i.LineType == SaleLineType.Service)));
+                0m, 0m));
     }
 
     private static ProfitLossReportItemDto BuildCancellationRow(SaleCancellationAdjustmentEntry entry) =>
@@ -133,7 +133,7 @@ public sealed class ProfitLossReportBuilder(
             CalculateMarginPercent(-entry.RevenueAmount + entry.RawCostAmount, -entry.RawCostAmount),
             ProfitLossReportRowTypes.SaleCancellation,
             null,
-            Economics: RowEconomics(-entry.RevenueAmount, -entry.RecordedCogs, 0m, 0m, false));
+            Economics: RowEconomics(-entry.RevenueAmount, -entry.RecordedCogs, 0m, 0m));
 
     private static void AddInventoryAdjustmentRows(
         List<ProfitLossReportItemDto> report,
@@ -155,7 +155,7 @@ public sealed class ProfitLossReportBuilder(
             TotalCost: 0m, WastageCost: loss, RevenueBeforeTax: 0m, RevenueAfterTax: 0m,
             ProfitBeforeTax: -loss, ProfitAfterTax: -loss, MarginPercent: null,
             RowType: ProfitLossReportRowTypes.InventoryAdjustment, InventoryAdjustmentId: adjustment.Id,
-            IsReversal: reversal, Economics: RowEconomics(0m, 0m, loss, 0m, false)));
+            IsReversal: reversal, Economics: RowEconomics(0m, 0m, loss, 0m)));
     }
 
     private static ProfitLossSummaryDto BuildSummary(
@@ -223,15 +223,23 @@ public sealed class ProfitLossReportBuilder(
             IsReversal: entry.IsReversal,
             Economics: RowEconomics(returnRevenueExclTax,
                 -goodsLines.Where(l => l.Condition == SaleReturnCondition.Restockable).Sum(AllocatedCost),
-                0m, goodsLines.Where(l => l.Condition == SaleReturnCondition.Wastage).Sum(AllocatedCost),
-                entry.Lines.Any(l => l.LineType == SaleLineType.Service)));
+                0m, goodsLines.Where(l => l.Condition == SaleReturnCondition.Wastage).Sum(AllocatedCost)));
     }
 
-    private static ProfitLossRowEconomicsDto RowEconomics(decimal revenue, decimal cost, decimal loss, decimal wastage, bool service)
+    private static ProfitLossRowEconomicsDto RowEconomics(decimal revenue, decimal cost, decimal loss, decimal wastage)
     {
         var line = SaleEconomicsCalculator.Calculate(revenue, cost + loss);
         var markup = cost == 0m ? (decimal?)null : Math.Round(line.GrossProfit / cost * 100m, 2, MidpointRounding.AwayFromZero);
-        return new(2, line.NetRevenue, cost, loss, wastage, line.GrossProfit, line.GrossMarginPercent, markup, service);
+        return new(
+            2,
+            line.NetRevenue,
+            cost,
+            loss,
+            wastage,
+            line.GrossProfit,
+            line.GrossMarginPercent,
+            markup,
+            HasUnmodeledServiceCost: false);
     }
 
     private static ProfitLossEconomicsDto SummaryEconomics(
@@ -243,10 +251,9 @@ public sealed class ProfitLossReportBuilder(
         var revenue = rows.Sum(r => r.Economics.NetSalesExcludingTax);
         var cost = rows.Sum(r => r.Economics.Cogs);
         var loss = rows.Sum(r => r.Economics.StockLoss);
-        var trading = RowEconomics(revenue, cost, loss, rows.Sum(r => r.Economics.ReturnedGoodsWastageIncludedInCogs), false);
+        var trading = RowEconomics(revenue, cost, loss, rows.Sum(r => r.Economics.ReturnedGoodsWastageIncludedInCogs));
         var active = expenses.Where(e => !e.IsVoided).ToList();
         var unclassified = active.Where(e => e.Treatment == ExpenseTreatment.Unclassified).ToList();
-        var service = rows.Any(r => r.Economics.HasUnmodeledServiceCost);
         var limitations = new List<string> { "historical-cost-snapshots-preserved", "receipt-cost-corrections-not-revalued" };
         if (costLimitation is not null)
         {
@@ -263,13 +270,8 @@ public sealed class ProfitLossReportBuilder(
             limitations.Add("unclassified-expenses");
         }
 
-        if (service)
-        {
-            limitations.Add("service-costs-unmodeled");
-        }
-
-        var status = filtered ? "FilteredActivity" : unclassified
-            .Count > 0 ? "UnclassifiedExpenses" : service ? "ServiceCostsUnmodeled" : "Complete";
+        // Service delivery costs enter through shop expenses, never through service-line COGS.
+        var status = filtered ? "FilteredActivity" : unclassified.Count > 0 ? "UnclassifiedExpenses" : "Complete";
         decimal? operatingExpenses = filtered ? null : active.Where(e => e.Treatment == ExpenseTreatment.Operating).Sum(e => e.Amount);
         return new(2, "recorded-sale-cost/1", revenue, cost, loss, trading.ReturnedGoodsWastageIncludedInCogs,
             trading.GrossTradingProfit, operatingExpenses, status == "Complete" ? trading.GrossTradingProfit - operatingExpenses : null,

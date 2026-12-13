@@ -306,11 +306,6 @@ export abstract class NewSalePageCartSubmitService extends NewSalePageCartSelect
       return;
     }
 
-    if (this.paymentForm.controls.paymentMethod.value === 4 && !this.canUseCredit()) {
-      this.paymentSplitError.set('sales.newSale.creditRequiresCustomerPhone');
-      return;
-    }
-
     if (this.creditNoteCustomerMismatchWarning() && !this.creditNoteCustomerMismatchConfirmed()) {
       this.paymentSplitError.set('sales.newSale.creditNote.customerMismatchConfirmRequired');
       return;
@@ -322,7 +317,7 @@ export abstract class NewSalePageCartSubmitService extends NewSalePageCartSelect
       customerId: this.selectedCustomerId(),
       customerName,
       customerPhone,
-      paymentMethod: this.paymentForm.controls.paymentMethod.value,
+      paymentMethod: this.checkoutPaymentMethod(),
       paidAmount,
       dueAmount,
       items,

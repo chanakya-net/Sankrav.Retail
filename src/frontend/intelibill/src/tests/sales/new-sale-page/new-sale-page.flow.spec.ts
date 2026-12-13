@@ -72,6 +72,7 @@ describe('new-sale-page: full flow', () => {
       phoneNumber: '+919999111222',
       address: null,
     });
+    vm.onPaymentMethodChanged('UPI');
     vm.onPaymentMethodChanged('Credit');
     vm.onPaymentPaidAmountChanged(40);
     vm.onPaymentDueAmountChanged(10);
@@ -81,7 +82,7 @@ describe('new-sale-page: full flow', () => {
 
     expect(vm.checkoutPreview()).not.toBeNull();
     expect(vm.totalAmount()).toBe(50);
-    expect(vm.paymentForm.controls.paymentMethod.value).toBe(4);
+    expect(vm.paymentForm.controls.paymentMethod.value).toBe(2);
     expect(vm.paymentForm.controls.paidAmount.value).toBe(40);
     expect(vm.paymentForm.controls.dueAmount.value).toBe(10);
     expect(vm.canUseCredit()).toBe(true);
@@ -95,7 +96,7 @@ describe('new-sale-page: full flow', () => {
         customerId: 'cust-1',
         customerName: 'Alice',
         customerPhone: '+919999111222',
-        paymentMethod: 4,
+        paymentMethod: 2,
         paidAmount: 40,
         dueAmount: 10,
         items: expect.arrayContaining([

@@ -2294,7 +2294,10 @@
         "card": "Card",
         "cash": "Cash",
         "credit": "Credit",
-        "upi": "UPI"
+        "upi": "UPI",
+        "cardCredit": "Card + Credit",
+        "cashCredit": "Cash + Credit",
+        "upiCredit": "UPI + Credit"
       },
       "pendingCheckout": {
         "title": "Checkout awaiting confirmation",
@@ -2559,7 +2562,7 @@
         "operating": "Operating profit",
         "margin": "Gross margin %",
         "markup": "Markup %",
-        "basis": "Uses recorded goods costs. Purchase-tax recovery and service costs are not verified.",
+        "basis": "Uses recorded goods costs.",
         "unclassified": "Period-wide unclassified expenses: {{count}}, {{amount}}",
         "reviewExpenses": "Review expenses",
         "returnWastage": "Returned goods wastage (already included in COGS)",
@@ -2568,16 +2571,14 @@
       "status": {
         "Complete": "Full-period classified operating profit",
         "FilteredActivity": "Filtered activity: operating profit is unavailable",
-        "UnclassifiedExpenses": "Classify remaining expenses to see operating profit",
-        "ServiceCostsUnmodeled": "Service costs are unmodeled: operating profit is unavailable"
+        "UnclassifiedExpenses": "Classify remaining expenses to see operating profit"
       },
       "limitations": {
         "purchase-tax-recoverability-unmodeled": "Purchase-tax recoverability is not modeled.",
         "historical-cost-snapshots-preserved": "Historical cost snapshots are preserved.",
         "receipt-cost-corrections-not-revalued": "Later receipt cost corrections do not revalue COGS.",
         "filtered-activity": "Activity filters exclude shop-wide operating figures.",
-        "unclassified-expenses": "Some period expenses remain unclassified.",
-        "service-costs-unmodeled": "Service costs are not modeled."
+        "unclassified-expenses": "Some period expenses remain unclassified."
       }
     },
     "returns": {

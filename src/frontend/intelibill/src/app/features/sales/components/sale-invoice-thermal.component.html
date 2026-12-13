@@ -328,7 +328,7 @@
     <section class="thermal-invoice__section">
       <div class="thermal-invoice__payment-row">
         <span>{{ 'sales.invoice.paymentMode' | transloco }}</span>
-        <span>{{ getPaymentMethodLabel(sale.paymentMethod) }}</span>
+        <span>{{ sale | salePaymentKey | transloco }}</span>
       </div>
       <div class="thermal-invoice__payment-row">
         <span>{{ 'sales.invoice.paidAmount' | transloco }}</span>

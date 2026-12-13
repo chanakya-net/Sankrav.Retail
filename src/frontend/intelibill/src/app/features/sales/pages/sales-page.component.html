@@ -323,7 +323,7 @@
                     </div>
                     <div class="invoice-sub">
                       <ib-tag [tone]="paymentMethodTone(sale.paymentMethod)">
-                        {{ paymentMethodLabelKey(sale.paymentMethod) | transloco }}
+                        {{ sale | salePaymentKey | transloco }}
                       </ib-tag>
                       <span class="sep" aria-hidden="true">•</span>
                       <span class="ib-num">

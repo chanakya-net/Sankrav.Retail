@@ -308,7 +308,7 @@
           [totalAmount]="vm.totalAmount()"
           [canUseCredit]="vm.canUseCredit()"
           [showDueAmount]="vm.canUseCredit()"
-          [dueAmountDisabled]="!vm.isOfflineMode() && !vm.canUseCredit()"
+          [dueAmountDisabled]="!vm.canUseCredit()"
           [paymentSplitError]="vm.paymentSplitError()"
           [localizedError]="vm.localizedError()"
           [isSubmitting]="vm.isOfflineMode() ? vm.isOfflineSubmitting() : vm.isSubmitting()"
