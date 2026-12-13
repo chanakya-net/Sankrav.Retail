@@ -250,6 +250,8 @@ test.describe('public-pages: reset password', () => {
 // eslint-disable-next-line max-lines-per-function -- Keep the suite title, hooks and project filters scoped to these tests.
 test.describe('public-pages: locales and wildcard', () => {
   test('uses isolated locale setup, selected language, and long translations', async ({ page }, info) => {
+    // Each locale opens four separate authentication pages and a fallback page.
+    test.setTimeout(180_000);
     const viewport = viewportFor(info.project.name);
     for (const language of SUPPORTED_LANGUAGES) {
       for (const route of AUTH_ROUTES) {

@@ -9,6 +9,8 @@
         "files": [
           "/favicon.ico",
           "/favicon.svg",
+          "/favicon-*.png",
+          "/brand/*.svg",
           "/index.csr.html",
           "/index.html",
           "/manifest.webmanifest",

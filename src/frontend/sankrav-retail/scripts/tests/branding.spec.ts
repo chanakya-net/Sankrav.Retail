@@ -31,3 +31,26 @@ test('product names are consistent in translations, templates, titles and instal
   const manifest = JSON.parse(read('sankrav-retail/public/manifest.webmanifest'));
   expect(manifest).toMatchObject({ name: merchant, short_name: merchant });
 });
+
+test('installation icons and wordmarks ship with the branded entry points', () => {
+  for (const workspace of ['sankrav-retail', 'licensing']) {
+    const entry = read(`${workspace}/src/index.html`);
+    for (const icon of ['favicon.svg', 'favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png', 'icons/apple-touch-icon.png']) {
+      expect(entry).toContain(`href="${icon}?v=${workspace === 'licensing' ? 'admin' : 'retail'}"`);
+      expect(readFileSync(join(frontend, workspace, 'public', icon)).length).toBeGreaterThan(0);
+    }
+  }
+  for (const logo of ['logo.svg', 'logo-on-dark.svg']) {
+    expect(read(`sankrav-retail/public/brand/${logo}`)).toContain('<title>Sankrav Retail</title>');
+  }
+  const manifest = JSON.parse(read('sankrav-retail/public/manifest.webmanifest'));
+  for (const size of ['192x192', '512x512']) {
+    for (const purpose of ['any', 'maskable']) {
+      expect(manifest.icons).toContainEqual(expect.objectContaining({ sizes: size, purpose }));
+    }
+  }
+  for (const icon of manifest.icons) {
+    const data = readFileSync(join(frontend, 'sankrav-retail/public', icon.src.split('?')[0]));
+    expect(`${data.readUInt32BE(16)}x${data.readUInt32BE(20)}`).toBe(icon.sizes);
+  }
+});

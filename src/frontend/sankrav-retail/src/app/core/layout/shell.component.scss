@@ -66,12 +66,8 @@
 }
 
 .shell-title {
-  color: var(--ib-ink);
-  font-family: var(--ib-font-display);
-  font-size: 0.98rem;
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  width: 10rem;
+  max-width: 100%;
 }
 
 .shell-suite-label {

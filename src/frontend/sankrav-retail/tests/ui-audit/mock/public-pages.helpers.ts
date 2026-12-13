@@ -50,6 +50,11 @@ export async function isolatedLocalePage(
 }
 
 export async function assertAuthLayout(page: Page, viewport: Viewport): Promise<void> {
+  await expect(page).toHaveTitle('Sankrav Retail');
+  const logo = page.locator('.ib-auth-topbar__brand');
+  await expect(logo).toHaveAccessibleName('Sankrav Retail');
+  await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('.ib-auth-card form')).toBeVisible();
   const metrics = await page.evaluate(() => {
     const rect = (selector: string) => document.querySelector<HTMLElement>(selector)?.getBoundingClientRect();
     const card = rect('.ib-auth-card');

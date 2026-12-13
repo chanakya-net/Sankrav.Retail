@@ -15,6 +15,10 @@ const REVALIDATED_ROOT_FILES: ReadonlySet<string> = new Set([
   'safety-worker.js',
   'worker-basic.min.js',
   'manifest.webmanifest',
+  'favicon.ico',
+  'favicon.svg',
+  'favicon-16x16.png',
+  'favicon-32x32.png',
 ]);
 
 /**
@@ -22,11 +26,12 @@ const REVALIDATED_ROOT_FILES: ReadonlySet<string> = new Set([
  * their URL does not. The translation files are here: a year-long copy would leave a new build
  * reading the previous build's translations, showing raw keys for every string added since.
  */
-const REVALIDATED_FOLDER = 'assets/';
+const REVALIDATED_FOLDERS = ['assets/', 'brand/', 'icons/'];
 
 /** The Cache-Control for a file under the browser build folder, or null for the static default. */
 export function cacheControlFor(relativePath: string): string | null {
   const normalized = relativePath.replaceAll('\\', '/');
-  const revalidated = REVALIDATED_ROOT_FILES.has(normalized) || normalized.startsWith(REVALIDATED_FOLDER);
+  const revalidated = REVALIDATED_ROOT_FILES.has(normalized)
+    || REVALIDATED_FOLDERS.some((prefix) => normalized.startsWith(prefix));
   return revalidated ? 'no-cache' : null;
 }

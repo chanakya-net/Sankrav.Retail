@@ -13,6 +13,13 @@ describe('cacheControlFor', () => {
     'safety-worker.js',
     'worker-basic.min.js',
     'manifest.webmanifest',
+    'favicon.svg',
+    'favicon.ico',
+    'favicon-16x16.png',
+    'favicon-32x32.png',
+    'brand/logo-on-dark.svg',
+    'icons/apple-touch-icon.png',
+    'icons/maskable-512x512.png',
     'assets/i18n/en-IN.json',
     'assets/i18n/hi-IN.json',
   ])('revalidates %s on every load', (file) => {
