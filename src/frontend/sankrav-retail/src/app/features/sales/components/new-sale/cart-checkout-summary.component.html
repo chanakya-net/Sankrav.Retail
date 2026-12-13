@@ -27,8 +27,55 @@
 
   <div class="summary-line">
     <span>{{ 'sales.newSale.subtotal' | transloco }}</span>
-    <span class="ib-num">{{ computedSubtotal | localeMoney }}</span>
+    <span class="ib-num">{{ subtotalBeforeDiscount | localeMoney }}</span>
   </div>
+  @if (totalDiscountAmount > 0) {
+    @if (hasSeparateDiscountBreakdown) {
+      @if (itemDiscountAmount > 0) {
+        <div class="summary-line summary-line--discount">
+          <span>
+            @if (itemDiscountBaseAmount > 0) {
+              {{
+                'sales.newSale.discounts.itemDiscountOn'
+                  | transloco: { amount: (itemDiscountBaseAmount | localeMoney) }
+              }}
+            } @else {
+              {{ 'sales.newSale.discounts.itemDiscount' | transloco }}
+            }
+          </span>
+          <span class="ib-num">-{{ itemDiscountAmount | localeMoney }}</span>
+        </div>
+      }
+      @if (saleDiscountAmount > 0) {
+        <div class="summary-line summary-line--discount">
+          <span>
+            @if (saleDiscountBaseAmount > 0) {
+              {{
+                'sales.newSale.discounts.saleDiscountOn'
+                  | transloco: { amount: (saleDiscountBaseAmount | localeMoney) }
+              }}
+            } @else {
+              {{ 'sales.newSale.discounts.saleDiscount' | transloco }}
+            }
+          </span>
+          <span class="ib-num">-{{ saleDiscountAmount | localeMoney }}</span>
+        </div>
+      }
+    } @else {
+      <div class="summary-line summary-line--discount">
+        <span>
+          {{ (totalTaxAmount > 0 ? 'sales.newSale.discounts.beforeTax' : 'sales.invoice.discount') | transloco }}
+        </span>
+        <span class="ib-num">-{{ totalDiscountAmount | localeMoney }}</span>
+      </div>
+    }
+    @if (!noGstOnline()) {
+      <div class="summary-line">
+        <span>{{ 'sales.invoice.taxableValue' | transloco }}</span>
+        <span class="ib-num">{{ computedSubtotal | localeMoney }}</span>
+      </div>
+    }
+  }
   @if (!noGstOnline()) {
     <div class="summary-line summary-line--muted">
       <span>{{ 'sales.newSale.tax' | transloco }}</span>
@@ -80,6 +127,8 @@
     }
 
     @if (isDiscountEditorOpen) {
+      @let isConfiguredSaleActive =
+        saleDiscountType === 0 && configuredSaleDiscountPercent !== null;
       <div class="discount-editor">
         <label
           class="ib-label"
@@ -98,7 +147,16 @@
           (ngModelChange)="onDiscountTypeChanged($event)"
         >
           @for (opt of instantDiscountTypeOptions; track opt.value) {
-            <option [ngValue]="opt.value">{{ opt.labelKey | transloco }}</option>
+            <option [ngValue]="opt.value">
+              @if (opt.value === 0 && configuredSaleDiscountPercent !== null) {
+                {{
+                  'sales.newSale.discounts.configuredSalePercent'
+                    | transloco: { percent: configuredSaleDiscountPercent }
+                }}
+              } @else {
+                {{ opt.labelKey | transloco }}
+              }
+            </option>
           }
         </select>
 
@@ -112,15 +170,17 @@
             [id]="controlPrefix + '-discount-value'"
             [attr.aria-describedby]="saleDiscountError ? controlPrefix + '-discount-error' : null"
             [attr.aria-invalid]="saleDiscountError ? 'true' : null"
-            [disabled]="loading || isSubmitting"
-            [ngModel]="saleDiscountValue"
+            [disabled]="loading || isSubmitting || saleDiscountType === 0"
+            [ngModel]="
+              isConfiguredSaleActive ? configuredSaleDiscountPercent : saleDiscountValue
+            "
             [ngModelOptions]="{ standalone: true }"
             (ngModelChange)="onDiscountValueChanged($event)"
             min="0"
             step="0.01"
             [placeholder]="'sales.newSale.discounts.value' | transloco"
           />
-          @if (saleDiscountType === 1) {
+          @if (saleDiscountType === 1 || isConfiguredSaleActive) {
             <span class="discount-value-suffix" aria-hidden="true">%</span>
           }
         </div>
@@ -133,15 +193,6 @@
       </p>
     }
   </div>
-
-  @if (totalDiscountAmount > 0) {
-    <div class="summary-line summary-line--discount">
-      <span>
-        {{ (totalTaxAmount > 0 ? 'sales.newSale.discounts.beforeTax' : 'sales.invoice.discount') | transloco }}
-      </span>
-      <span class="ib-num">-{{ totalDiscountAmount | localeMoney }}</span>
-    </div>
-  }
 
   @if (loading) {
     <p class="summary-hint">{{ 'sales.newSale.updatingPrices' | transloco }}</p>

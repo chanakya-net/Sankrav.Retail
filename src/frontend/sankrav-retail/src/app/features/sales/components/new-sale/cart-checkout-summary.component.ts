@@ -19,6 +19,7 @@ import {
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideCheck, LucideInfo, LucidePencil } from '@lucide/angular';
 
+import { MONEY_SCALE, fromScaled, toScaled } from '../../services/offline-money.math';
 import type { SalePreviewDto } from '../../../../features/sales/services/sale.models';
 import { LocaleMoneyPipe } from '../../../../shared/pipes/locale-money.pipe';
 
@@ -123,7 +124,74 @@ export class CartCheckoutSummaryComponent implements OnChanges {
       return this.subtotalAmount;
     }
 
-    return this.preview.totalAmount - this.preview.totalTaxAmount;
+    return fromScaled(
+      toScaled(this.preview.totalAmount, MONEY_SCALE) -
+        toScaled(this.preview.totalTaxAmount, MONEY_SCALE),
+      MONEY_SCALE,
+    );
+  }
+
+  get subtotalBeforeDiscount(): number {
+    if (this.totalDiscountAmount <= 0) {
+      return this.computedSubtotal;
+    }
+
+    return fromScaled(
+      toScaled(this.computedSubtotal, MONEY_SCALE) +
+        toScaled(this.totalDiscountAmount, MONEY_SCALE),
+      MONEY_SCALE,
+    );
+  }
+
+  get itemDiscountAmount(): number {
+    const lines = this.preview?.lines;
+    if (!lines?.length) {
+      return 0;
+    }
+
+    const paise = lines.reduce(
+      (sum, line) => sum + toScaled(Number(line.itemDiscountAmount ?? 0), MONEY_SCALE),
+      0n,
+    );
+    return fromScaled(paise, MONEY_SCALE);
+  }
+
+  get itemDiscountBaseAmount(): number {
+    const lines = this.preview?.lines;
+    if (!lines?.length) {
+      return 0;
+    }
+
+    const paise = lines.reduce(
+      (sum, line) =>
+        Number(line.itemDiscountAmount ?? 0) > 0
+          ? sum + toScaled(Number(line.preTaxAmountBeforeDiscount ?? 0), MONEY_SCALE)
+          : sum,
+      0n,
+    );
+    return fromScaled(paise, MONEY_SCALE);
+  }
+
+  get saleDiscountAmount(): number {
+    const lines = this.preview?.lines;
+    if (!lines?.length) {
+      return 0;
+    }
+
+    const paise = lines.reduce(
+      (sum, line) => sum + toScaled(Number(line.saleDiscountAmount ?? 0), MONEY_SCALE),
+      0n,
+    );
+    return fromScaled(paise, MONEY_SCALE);
+  }
+
+  get saleDiscountBaseAmount(): number {
+    const eligible = Number(this.preview?.saleLevelEligibleSubtotal ?? 0);
+    return Number.isFinite(eligible) && eligible > 0 ? eligible : 0;
+  }
+
+  get hasSeparateDiscountBreakdown(): boolean {
+    return this.itemDiscountAmount > 0 || this.saleDiscountAmount > 0;
   }
 
   toggleEditor(): void {

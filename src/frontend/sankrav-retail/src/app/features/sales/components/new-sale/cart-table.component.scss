@@ -97,11 +97,6 @@
   flex-shrink: 0;
 }
 
-.discount-editor ib-tag {
-  grid-column: 1 / -1;
-  justify-self: start;
-}
-
 .cart-line-total:has(s) {
   color: var(--ib-primary-ink);
 }
@@ -119,8 +114,9 @@
 
 .advanced-line-edit {
   display: grid;
-  grid-template-columns: minmax(9rem, 1fr) minmax(7rem, 1fr) minmax(16rem, 1.3fr);
-  gap: 0.65rem;
+  grid-template-columns: minmax(6.5rem, 0.75fr) minmax(6rem, 0.75fr) minmax(17rem, 1.6fr);
+  align-items: start;
+  gap: 0.75rem;
   padding: 0.75rem;
   border: 1px solid var(--ib-border);
   border-radius: var(--ib-radius-md);
@@ -130,7 +126,29 @@
 .line-override {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.line-override--discount:only-child {
+  grid-column: 1 / -1;
+}
+
+.line-override__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  min-height: 1.5rem;
+}
+
+.line-override__value {
+  margin: 0;
+  min-height: var(--ib-touch-min);
+  display: flex;
+  align-items: center;
+  color: var(--ib-ink);
 }
 
 .qty-controls {
@@ -179,11 +197,10 @@
 
 .discount-editor {
   display: grid;
-  grid-template-columns: minmax(8rem, 1fr) minmax(5.5rem, 7.5rem) auto;
+  grid-template-columns: minmax(9.5rem, 1fr) minmax(5rem, 6.5rem) auto;
   gap: 0.5rem;
   align-items: center;
   min-width: 0;
-  padding-top: 1.4rem;
 }
 
 .discount-unit {
@@ -203,9 +220,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .discount-editor {
+  .line-override--discount {
     grid-column: 1 / -1;
-    padding-top: 0;
   }
 }
 
@@ -271,6 +287,5 @@
   .advanced-line-edit,
   .discount-editor {
     grid-template-columns: 1fr;
-    padding-top: 0;
   }
 }
