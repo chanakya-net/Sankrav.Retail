@@ -118,6 +118,11 @@ test.describe('purchase-order-detail', () => {
       const dialog = page.getByRole('dialog');
       const rows = dialog.getByTestId('receipt-row');
       await expect(rows).toHaveCount(35);
+      const labels = ['Units received', 'MRP/unit', 'Sale price/unit'];
+      for (const label of labels) {
+        await expect(dialog.locator('.column-names')).toContainText(label);
+        await expect(rows.first().getByLabel(label, { exact: true })).toHaveCount(1);
+      }
       const quantity = rows.locator('[formcontrolname="quantity"]');
       await quantity.first().fill('2');
       await quantity.first().press('Enter');
