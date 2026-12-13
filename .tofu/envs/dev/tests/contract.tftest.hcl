@@ -885,7 +885,7 @@ run "new_relic_dev_settings_are_applied_by_default" {
       setting.name => setting.value
       if contains(["Observability__NewRelic__ServiceName", "Observability__Logging__MinimumLevel"], setting.name)
       } == {
-      Observability__NewRelic__ServiceName = "Intelibill.Api.Dev"
+      Observability__NewRelic__ServiceName = "Sankrav.Retail.Api.Dev"
       Observability__Logging__MinimumLevel = "Information"
     }
     error_message = "Dev must use the New Relic dashboard service name and emit successful request logs."
@@ -933,7 +933,7 @@ run "mail_delivery_references_reach_both_apis" {
       Email__UseStartTls  = "true"
       Email__Username     = "dotplus-smtp-user"
       Email__FromEmail    = "dotplus-smtp-from"
-      Email__FromName     = "Intelibill Dev"
+      Email__FromName     = "Sankrav Retail Dev"
       Email__Password     = "dotplus-smtp-pass"
       Identity__OutboxKey = "identity-outbox-key"
     }
@@ -967,7 +967,7 @@ run "mail_delivery_references_reach_both_apis" {
       AdminMail__Port         = "587"
       AdminMail__UseStartTls  = "true"
       AdminMail__LocalCapture = "false"
-      AdminMail__FromName     = "InteliBill Provider Console"
+      AdminMail__FromName     = "Sankrav Retail Admin"
     }
     error_message = "Licensing must retain its SMTP settings and reference aliases."
   }
@@ -1483,4 +1483,42 @@ run "rejects_audit_retention_days_above_maximum" {
   }
 
   expect_failures = [var.audit_retention_days]
+}
+
+run "merchant_domain_is_opt_in" {
+  command = plan
+  variables {
+    subscription_id = "00000000-0000-0000-0000-000000000001"
+  }
+  assert {
+    condition     = length(azurerm_container_app_custom_domain.merchant) == 0 && length(module.dns) == 0
+    error_message = "Default plans must leave DNS and existing bindings alone."
+  }
+}
+
+run "retail_links_use_the_imported_merchant_domain" {
+  command = plan
+  variables {
+    subscription_id   = "00000000-0000-0000-0000-000000000001"
+    merchant_hostname = "retail.example.org"
+  }
+  assert {
+    condition = (
+      one(azurerm_container_app_custom_domain.merchant).name == var.merchant_hostname &&
+      length(module.dns) == 0 &&
+      { for env in module.environment_infrastructure.resolved_contract.api.env : env.name => env.value }["App__BaseUrl"] == "https://retail.example.org" &&
+      local.licensing_app_specs.api.environment.BillingEmail__MerchantOrigin == "https://retail.example.org" &&
+      local.licensing_app_specs.api.environment.AdminConsole__PublicOrigin == local.licensing_console_origin
+    )
+    error_message = "Only merchant links use the verified host. Admin and external DNS remain separate."
+  }
+}
+
+run "rejects_a_url_instead_of_a_host" {
+  command = plan
+  variables {
+    subscription_id   = "00000000-0000-0000-0000-000000000001"
+    merchant_hostname = "https://retail.example.org/path"
+  }
+  expect_failures = [var.merchant_hostname]
 }

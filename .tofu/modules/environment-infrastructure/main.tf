@@ -87,7 +87,7 @@ locals {
     Jwt__KeyVaultKeyId                    = var.key_vault.jwt_signing_key_id
     Jwt__Issuer                           = "Intelibill-${var.env}"
     Jwt__Audience                         = "Intelibill-${var.env}"
-    App__BaseUrl                          = "https://${azurerm_container_app.web.ingress[0].fqdn}"
+    App__BaseUrl                          = "https://${var.merchant_hostname != "" ? var.merchant_hostname : azurerm_container_app.web.ingress[0].fqdn}"
     Proxy__Enabled                        = "true"
     Proxy__ForwardLimit                   = "2"
     Proxy__TrustAnyProxy                  = "true"

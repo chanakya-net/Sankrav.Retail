@@ -55,6 +55,8 @@ has_changes="$(jq -r 'length > 0' "$work/changes.json")"
 digest="$(sha256sum "$work/changes.json" | cut -d ' ' -f 1)"
 "$script_dir/guard-dev-egress-plan.sh" --plan-file "$plan" --resource-group "$group" --postgres-server "$postgres"
 
+bash "$script_dir/check-merchant-hostname.sh" "$group" "${TF_VAR_merchant_hostname:-}"
+
 if [[ "$mode" == plan ]]; then
   bash "$script_dir/guard-dev-live-settings.sh" "$work/changes.json" "$group"
   printf 'has_changes=%s\ndigest=%s\n' "$has_changes" "$digest" >>"${GITHUB_OUTPUT:?}"
@@ -81,3 +83,4 @@ bash "$script_dir/guard-dev-live-settings.sh" "$work/changes.json" "$group"
 tofu -chdir="$dev_root" apply -input=false -lock-timeout=60s "$plan" >"$work/apply.log" 2>&1 ||
   { printf 'Dev apply failed. Inspect the recorded state using the Dev runbook.\n' >&2; exit 1; }
 "$script_dir/check-container-app-egress.sh" --environment dev --resource-group "$group" --postgres-server "$postgres"
+bash "$script_dir/check-merchant-hostname.sh" "$group" "${TF_VAR_merchant_hostname:-}"

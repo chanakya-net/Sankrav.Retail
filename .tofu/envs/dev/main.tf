@@ -47,6 +47,8 @@ module "key_vault" {
 module "environment_infrastructure" {
   source = "../../modules/environment-infrastructure"
 
+  merchant_hostname = var.merchant_hostname
+
   env                         = local.env
   resource_group_name         = data.azurerm_resource_group.main.name
   location                    = var.location
@@ -64,7 +66,7 @@ module "environment_infrastructure" {
     max_pool_size = 12
   }
   new_relic_otlp_endpoint       = "https://otlp.eu01.nr-data.net:4318"
-  new_relic_service_name        = "Intelibill.Api.Dev"
+  new_relic_service_name        = "Sankrav.Retail.Api.Dev"
   new_relic_api_key_secret_name = var.new_relic_api_key_secret_name
   api_log_minimum_level         = "Information"
   mail_delivery                 = local.merchant_mail_delivery

@@ -11,6 +11,7 @@ permissions:
 env:
   TF_IN_AUTOMATION: "true"
   TF_INPUT: "false"
+  TF_VAR_merchant_hostname: ${{ vars.TOFU_DEV_MERCHANT_HOSTNAME }}
   TF_VAR_subscription_id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
   TF_VAR_resource_group_name: ${{ vars.AZURE_RESOURCE_GROUP }}
   TF_VAR_postgres_server_name: ${{ vars.TOFU_DEV_POSTGRES_SERVER_NAME }}

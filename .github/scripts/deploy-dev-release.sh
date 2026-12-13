@@ -120,5 +120,6 @@ if [[ -n "$(image_for licensing-api)$(image_for licensing-web)" ]]; then
 fi
 if [[ -n "$(image_for api)$(image_for web)" ]]; then
   smoke_stack api web /api/ping
+  bash "$script_dir/../../.tofu/scripts/check-merchant-hostname.sh" "$group" "${MERCHANT_HOSTNAME:-}"
 fi
 jq -r 'to_entries[] | "- " + .key + ": `" + .value + "`"' <<<"$images" >>"$GITHUB_STEP_SUMMARY"
