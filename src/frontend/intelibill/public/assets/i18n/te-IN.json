@@ -3443,9 +3443,9 @@
         "infosTitle": "ప్రివ్యూ గమనికలు",
         "affectedSampleTitle": "ప్రభావిత నమూనా",
         "belowCostSampleTitle": "తక్కువ ధర నమూనా",
-        "sampleSalesPrice": "అమ్మకపు ధర",
+        "sampleSalesPrice": "అమ్మకపు ధర (పన్నుకు ముందు)",
         "sampleCostPrice": "వ్యయ ధర",
-        "sampleDiscountedPrice": "తగ్గింపు తర్వాత"
+        "sampleDiscountedPrice": "తగ్గింపు తర్వాత (పన్నుకు ముందు)"
       },
       "errors": {
         "fixValidation": "ప్రివ్యూ చేయడానికి ముందు ఫారమ్ లోపాలను పరిష్కరించండి",

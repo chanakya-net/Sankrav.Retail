@@ -47,6 +47,60 @@ public partial class PreviewDiscountRuleQueryHandlerTests
         _shopRepository.GetMembershipAsync(user.Id, shop.Id, Arg.Any<CancellationToken>()).Returns(membership);
     }
 
+    [Theory]
+    [InlineData(DiscountRuleType.BatchPercentage, TaxRegime.Regular, true)]
+    [InlineData(DiscountRuleType.SalePercentage, TaxRegime.Regular, true)]
+    [InlineData(DiscountRuleType.SaleThresholdPercentage, TaxRegime.Composition, true)]
+    [InlineData(DiscountRuleType.BatchPercentage, TaxRegime.Unregistered, false)]
+    [InlineData(DiscountRuleType.SalePercentage, TaxRegime.Unregistered, false)]
+    public async Task Preview_UsesTheShopTaxBasisToCompareDiscountedRevenueWithRecordedCost(
+        DiscountRuleType type,
+        TaxRegime regime,
+        bool belowCost)
+    {
+        var user = MakeUser();
+        var shop = MakeShop();
+        typeof(Shop).GetProperty(nameof(Shop.TaxRegime))!.SetValue(shop, regime);
+        SetupAuthSuccess(user, shop, MakeMembership(shop.Id, user.Id));
+        var batch = InventoryBatch.Create(
+            shop.Id,
+            Guid.NewGuid(),
+            "GST-INCLUSIVE",
+            5m,
+            95m,
+            120m,
+            118m,
+            18m,
+            true,
+            null,
+            null,
+            null,
+            user.Id).Value;
+        _batchRepository.GetByIdWithItemAsync(batch.Id, shop.Id, Arg.Any<CancellationToken>()).Returns(batch);
+        _batchRepository.GetByShopAsync(shop.Id, Arg.Any<CancellationToken>()).Returns([batch]);
+
+        var result = await CreateHandler().Handle(
+            new PreviewDiscountRuleQuery(
+                user.Id,
+                shop.Id,
+                type,
+                10m,
+                type == DiscountRuleType.SaleThresholdPercentage ? 100m : null,
+                type == DiscountRuleType.BatchPercentage ? batch.Id : null,
+                null,
+                null,
+                false),
+            CancellationToken.None);
+
+        Assert.False(result.IsError);
+        var sample = Assert.Single(result.Value.AffectedSample);
+        Assert.Equal(belowCost ? 100m : 118m, sample.SalesPrice);
+        Assert.Equal(belowCost ? 90m : 106.20m, sample.DiscountedPrice);
+        Assert.Equal(belowCost ? 5m : 19.49m, result.Value.SafeMaxPercentage);
+        Assert.Equal(belowCost, result.Value.BelowCostSample.Count > 0);
+        Assert.Equal(belowCost, result.Value.Errors.Any(e => e.Code == "discount.error.below_cost_confirmation_required"));
+    }
+
     [Fact]
     public async Task Handle_WhenUserNotFound_ReturnsNotFoundError()
     {

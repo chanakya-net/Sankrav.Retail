@@ -3443,9 +3443,9 @@
         "infosTitle": "प्रीव्यू नोट्स",
         "affectedSampleTitle": "प्रभावित नमुना",
         "belowCostSampleTitle": "खर्चाखाली नमुना",
-        "sampleSalesPrice": "विक्री किंमत",
+        "sampleSalesPrice": "विक्री किंमत (करापूर्वी)",
         "sampleCostPrice": "खर्च किंमत",
-        "sampleDiscountedPrice": "सवलतीनंतर"
+        "sampleDiscountedPrice": "सवलतीनंतर (करापूर्वी)"
       },
       "errors": {
         "fixValidation": "प्रीव्यूपूर्वी फॉर्म त्रुटी दुरुस्त करा",

@@ -38,7 +38,7 @@ public sealed class PreviewDiscountRuleQueryHandler(
         }
 
         var preview = await validationService.PreviewAsync(
-            query.ShopId,
+            shop,
             query.RuleType,
             query.Percentage,
             query.ThresholdAmount,
