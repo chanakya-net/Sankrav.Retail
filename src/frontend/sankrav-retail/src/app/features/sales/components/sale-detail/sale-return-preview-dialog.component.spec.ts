@@ -195,6 +195,103 @@ describe('SaleReturnPreviewDialogComponent', () => {
     expect(document.body.textContent).not.toContain('Support reference:');
   });
 
+  it('shows the customer due even on a fully paid invoice and clears the override when the customer settles it', async () => {
+    const { fixture, component, facade } = await createComponent();
+    component.sale = { ...makeSale(), customerId: 'customer-1', dueAmount: 0, returnOutstandingDue: 75.5 };
+    component.visible = true;
+    fixture.detectChanges();
+    component.toggleReturnLine(component.sale.items[0], true);
+    component.updateDueReductionOverride(50);
+    component.updateDueOverrideReason('Approved');
+    component.updateDueOverrideConfirmed(true);
+    fixture.detectChanges();
+
+    const fields = document.querySelector('.rp-overrides');
+    expect(fields?.textContent).toContain('Due reduction override (₹75.50)');
+    expect(fields?.textContent).toContain('Override reason');
+    expect(document.querySelector('#due-override-confirm')).not.toBeNull();
+    component.previewReturn();
+    expect(facade.previewSaleReturn.mock.calls[0][1]).toMatchObject({
+      dueReductionOverrideAmount: 50, dueOverrideReason: 'Approved',
+    });
+
+    component.sale = { ...component.sale, returnOutstandingDue: 0 };
+    fixture.detectChanges();
+    expect(document.querySelector('.rp-overrides')).toBeNull();
+    expect(document.querySelector('#due-override-confirm')).toBeNull();
+    expect(component.dueOverrideConfirmed()).toBe(false);
+    component.previewReturn();
+    expect(facade.previewSaleReturn.mock.calls[1][1]).toMatchObject({
+      dueReductionOverrideAmount: null, dueOverrideReason: null,
+    });
+  });
+
+  it('records the chosen adjustment against another invoice and shows the remaining payout', async () => {
+    const { fixture, component, facade } = await createComponent();
+    component.sale = { ...makeSale(), customerId: 'customer-1', returnOutstandingDue: 300 };
+    component.visible = true;
+    fixture.detectChanges();
+    component.toggleReturnLine(component.sale.items[0], true);
+    component.updateDueReductionOverride(150);
+    component.updateDueOverrideReason('Approved');
+    facade.returnPreview.set({
+      saleId: 'sale-1',
+      hasFinancialAccess: true,
+      lines: [],
+      financial: {
+        totalRefundAmount: 200,
+        dueReductionAmount: 150,
+        payoutAmount: 50,
+        totalTaxableAmount: 200,
+        totalTaxAmount: 0,
+        customerBalanceBefore: 300,
+        customerBalanceAfter: 150,
+      },
+      warnings: [],
+    });
+    fixture.detectChanges();
+    const rows = Array.from(document.querySelectorAll('.rp-impact-row'), row => row.textContent?.replace(/\s/g, ''));
+    expect(rows).toContain('Appliedtodue₹150.00');
+    expect(rows).toContain('Payoutamount₹50.00');
+    component.updatePayoutDestination(4);
+    component.submitReturn();
+    expect(facade.recordSaleReturn).not.toHaveBeenCalled();
+    component.updateDueOverrideConfirmed(true);
+    component.submitReturn();
+    expect(facade.recordSaleReturn.mock.calls[0][1]).toMatchObject({
+      dueReductionOverrideAmount: 150, dueOverrideReason: 'Approved', payoutDestination: ReturnPayoutDestination.CreditNote,
+    });
+  });
+
+  it('hides due controls when the current balance is unknown or financial access is missing', async () => {
+    const { fixture, component } = await createComponent();
+    component.sale = { ...makeSale(), customerId: 'customer-1', dueAmount: 100 };
+    component.visible = true;
+    fixture.detectChanges();
+    expect(document.querySelector('.rp-overrides')).toBeNull();
+
+    const auth = TestBed.inject(AuthService) as unknown as AuthServiceStub;
+    auth.session.update(session => ({ ...session, shops: [{ ...session.shops[0], role: 'Staff' }] }));
+    component.sale = { ...component.sale, returnOutstandingDue: 100 };
+    fixture.detectChanges();
+    expect(document.querySelector('.rp-overrides')).toBeNull();
+  });
+
+  it('clears both override inputs and confirmation on close even if the same invoice stays selected', async () => {
+    const { fixture, component } = await createComponent();
+    component.sale = { ...makeSale(), customerId: 'customer-1', returnOutstandingDue: 118 };
+    component.visible = true;
+    fixture.detectChanges();
+    component.updateDueReductionOverride(50);
+    component.updateDueOverrideReason('Approved');
+    component.updateDueOverrideConfirmed(true);
+    component.close();
+
+    expect(component.dueReductionOverrideAmount()).toBeNull();
+    expect(component.dueOverrideReason()).toBe('');
+    expect(component.dueOverrideConfirmed()).toBe(false);
+  });
+
   it('requires a preview for the current sale before posting a return', async () => {
     const { fixture, component, facade } = await createComponent();
     component.sale = makeSale();

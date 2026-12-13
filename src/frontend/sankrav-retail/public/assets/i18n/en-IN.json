@@ -2675,7 +2675,9 @@
           "refund": "Refund",
           "notes": "Notes"
         },
-        "dueReductionOverride": "Due reduction override",
+        "appliedToDue": "Applied to due",
+        "payoutAmount": "Payout amount",
+        "dueReductionOverride": "Due reduction override ({{due}})",
         "overrideReason": "Override reason",
         "payoutDestination": "Refund payout destination",
         "payoutDestinations": {
@@ -3268,6 +3270,7 @@
       "reason": "Reason (3–255 characters)",
       "postingDate": "Cancellation posting date",
       "disabled": "New sale cancellation is disabled for this shop. Existing operations can still be checked or retried.",
+      "incomingReturnCredit": "This invoice received credit from {{numbers}}. Void the listed returns before cancelling this invoice.",
       "existingWorkflows": "Open sales and existing return/payment workflows",
       "total": "Original total",
       "dueReduction": "Customer due reduction",

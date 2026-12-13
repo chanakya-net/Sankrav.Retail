@@ -14,8 +14,7 @@ internal sealed class SaleReturnValidator(
     ISaleRepository saleRepository,
     ISaleReturnRepository saleReturnRepository,
     IInventoryBatchRepository inventoryBatchRepository,
-    ICustomerLedgerEntryRepository customerLedgerEntryRepository,
-    IPaymentReceiptRepository paymentReceiptRepository,
+    SaleReturnBalance returnBalance,
     ISaleReturnCalculator saleReturnCalculator,
     IItemRepository itemRepository,
     IBusinessClock businessClock, Sankrav.Retail.Application.Features.Expiry.BatchDispositionService dispositions)
@@ -68,11 +67,16 @@ internal sealed class SaleReturnValidator(
             return validationErrors;
         }
 
-        var outstandingDue = await GetOutstandingDueAsync(request.ShopId, sale, activeReturns, cancellationToken);
+        var due = await returnBalance.ReadAsync(sale, activeReturns, request.DueReductionOverrideAmount, cancellationToken);
         var calculation = saleReturnCalculator.Calculate(
-            BuildCalculationRequest(request, sale, lineInputs, returnedBySaleItemId, outstandingDue));
+            BuildCalculationRequest(request, lineInputs, returnedBySaleItemId, due));
+        var allocations = due.Allocate(sale.Id, calculation.DueReductionAmount);
+        if (allocations is not null && allocations.Values.Sum() != calculation.DueReductionAmount)
+        {
+            return Errors.Sale.ReturnConcurrentChange;
+        }
 
-        return new SaleReturnValidationResult(user, shop, membership, sale, activeReturns, lineInputs, calculation);
+        return new SaleReturnValidationResult(user, shop, membership, sale, activeReturns, lineInputs, calculation, allocations);
     }
 
     private async Task<ErrorOr<ValidationContext>> LoadContextAsync(
@@ -288,10 +292,9 @@ internal sealed class SaleReturnValidator(
 
     private static SaleReturnCalculationRequest BuildCalculationRequest(
         SaleReturnValidationRequest request,
-        Sale sale,
         List<ValidatedSaleReturnLine> lineInputs,
         Dictionary<Guid, ReturnedShare> returnedBySaleItemId,
-        decimal outstandingDue)
+        ReturnDue due)
     {
         return new SaleReturnCalculationRequest(
             lineInputs.Select(line =>
@@ -316,8 +319,8 @@ internal sealed class SaleReturnValidator(
                     PreviouslyAllocatedTaxableAmount: returned.TaxableAmount,
                     PreviouslyAllocatedTaxAmount: returned.TaxAmount);
             }).ToList(),
-            OutstandingDueAmount: outstandingDue,
-            CustomerBalanceBefore: sale.CustomerId.HasValue ? outstandingDue : null,
+            OutstandingDueAmount: due.SourceDue,
+            CustomerBalanceBefore: due.CustomerDue,
             request.DueReductionOverrideAmount,
             request.DueOverrideReason);
     }
@@ -349,33 +352,6 @@ internal sealed class SaleReturnValidator(
         }
 
         return errors;
-    }
-
-    private async Task<decimal> GetOutstandingDueAsync(
-        Guid shopId,
-        Sale sale,
-        IReadOnlyList<SaleReturn> activeReturns,
-        CancellationToken cancellationToken)
-    {
-        if (sale.CustomerId.HasValue)
-        {
-            var balance = await customerLedgerEntryRepository.GetCustomerBalanceAsync(
-                shopId,
-                sale.CustomerId.Value,
-                cancellationToken);
-
-            // Payments allocated to this invoice already settled part of it; a return can only
-            // reduce what is still owed on the invoice itself, and never more than the account owes.
-            var allocated = (await paymentReceiptRepository.GetActiveAllocatedByTargetAsync(
-                shopId,
-                PaymentAllocationTargetType.CustomerInvoice,
-                [sale.Id],
-                cancellationToken)).GetValueOrDefault(sale.Id);
-            var invoiceOutstanding = sale.DueAmount - activeReturns.Sum(r => r.DueReductionAmount) - allocated;
-            return Math.Max(0m, Math.Min(balance, invoiceOutstanding));
-        }
-
-        return Math.Max(0m, sale.DueAmount - activeReturns.Sum(r => r.DueReductionAmount));
     }
 
     private sealed record ValidationContext(User User, Shop Shop, ShopMembership Membership, Sale Sale);

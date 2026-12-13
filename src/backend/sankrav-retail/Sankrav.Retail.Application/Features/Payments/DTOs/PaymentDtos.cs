@@ -30,7 +30,11 @@ public sealed record CustomerInvoiceBalanceDto(
     decimal ReturnCreditAmount,
     decimal OutstandingAmount,
     DateOnly? DueDate,
-    decimal CancellationCreditAmount = 0m);
+    decimal CancellationCreditAmount = 0m)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyList<string> IncomingReturnNumbers { get; init; } = [];
+}
 
 /// <summary>A supplier purchase receipt's payable and how much of it payments have settled.</summary>
 public sealed record SupplierReceiptBalanceDto(

@@ -204,14 +204,15 @@ public sealed partial class ReturnAccountingExportTests
     };
 
     /// <summary>Records a return through the API and answers its id.</summary>
-    private async Task<Guid> RecordReturnAsync(Shop shop, SoldSale sale, ReturnPayoutDestination? destination, object line)
+    private async Task<Guid> RecordReturnAsync(
+        Shop shop, SoldSale sale, ReturnPayoutDestination? destination, object line, decimal? reduction = null)
     {
         var earlier = await QueryAsync(db => db.SaleReturns.Where(r => r.SaleId == sale.SaleId).Select(r => r.Id).ToListAsync());
         using var response = await SendAsync(shop, HttpMethod.Post, $"/api/sales/{sale.SaleId}/returns", new
         {
             payoutDestination = (int?)destination,
-            dueReductionOverrideAmount = (decimal?)null,
-            dueOverrideReason = (string?)null,
+            dueReductionOverrideAmount = reduction,
+            dueOverrideReason = reduction > 0m ? "Apply against customer dues" : null,
             notes = (string?)null,
             creditNoteReason = destination == ReturnPayoutDestination.CreditNote ? "Store credit" : null,
             items = new[] { line },

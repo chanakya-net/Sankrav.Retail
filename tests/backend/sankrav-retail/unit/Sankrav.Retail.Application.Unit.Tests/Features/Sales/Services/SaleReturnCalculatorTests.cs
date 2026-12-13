@@ -161,6 +161,22 @@ public class SaleReturnCalculatorTests
             && warning.Severity == SaleReturnWarningSeverity.Warning);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(30)]
+    public void Calculate_DoesNotRequireReasonForTheDefaultSplitWhenOtherInvoicesAreOpen(int invoiceDue)
+    {
+        var result = _calculator.Calculate(new SaleReturnCalculationRequest(
+            [Line(quantity: 1m, salesPrice: 100m, taxRatePercent: 0m, taxIncluded: true)],
+            OutstandingDueAmount: invoiceDue,
+            CustomerBalanceBefore: 118m,
+            DueReductionOverrideAmount: invoiceDue));
+
+        Assert.Equal((decimal)invoiceDue, result.DueReductionAmount);
+        Assert.Equal(100m - invoiceDue, result.PayoutAmount);
+        Assert.Empty(result.Warnings);
+    }
+
     [Fact]
     public void Calculate_DoesNotRequireDueOverrideReasonWhenOverrideLeavesNoDue()
     {

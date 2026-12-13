@@ -76,7 +76,7 @@ public sealed class SaleReturnCreditStaging(
             return snapshot.Errors;
         }
 
-        var posting = saleReturn.PostAccounting(snapshot.Value);
+        var posting = saleReturn.PostAccounting(snapshot.Value, validated.DueAllocations);
         if (posting.IsError)
         {
             return posting.Errors;

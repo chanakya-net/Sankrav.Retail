@@ -63,7 +63,11 @@
           <ul class="cancel-dialog__reasons">
             @for (reason of p.reasons; track reason.code) {
               <li>
-                <strong>{{ reason.code }}</strong> — {{ reason.message }}
+                @if (reason.returnNumbers; as numbers) {
+                  {{ 'sales.cancellation.incomingReturnCredit' | transloco: { numbers } }}
+                } @else {
+                  <strong>{{ reason.code }}</strong> — {{ reason.message }}
+                }
               </li>
             }
           </ul>

@@ -386,6 +386,7 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
         _shopRepository.GetActiveRoleAsync(user.Id, shop.Id, Arg.Any<CancellationToken>()).Returns(ShopRole.Owner);
         _saleRepository.GetByIdAsync(sale.Id, shop.Id, Arg.Any<CancellationToken>()).Returns(sale);
         _saleReturnRepository.GetBySaleAsync(shop.Id, sale.Id, Arg.Any<CancellationToken>()).Returns([]);
+        _invoiceBalances.ArrangeOpenInvoice(sale);
         _customerLedgerEntryRepository.GetCustomerBalanceAsync(shop.Id, customerId, Arg.Any<CancellationToken>())
             .Returns(150m);
         _returnNumberGenerator.Generate(Arg.Any<DateOnly>()).Returns("RET-20260505-SRVDUE1");

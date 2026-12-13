@@ -94,6 +94,12 @@ internal sealed class SaleReturnConfiguration : IEntityTypeConfiguration<SaleRet
             .HasPrecision(18, 2)
             .IsRequired();
 
+        builder.Property(r => r.DueAllocations)
+            .HasColumnType("jsonb")
+            .HasConversion(
+                InvoiceDocumentJson.Converter<IReadOnlyDictionary<Guid, decimal>>(),
+                InvoiceDocumentJson.Comparer<IReadOnlyDictionary<Guid, decimal>>());
+
         builder.Property(r => r.PayoutAmount)
             .HasPrecision(18, 2)
             .IsRequired();
