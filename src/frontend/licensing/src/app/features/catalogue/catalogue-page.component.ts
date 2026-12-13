@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { IbButtonDirective } from '@intelibill/ui';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideArrowLeft } from '@lucide/angular';
 import { finalize, forkJoin } from 'rxjs';

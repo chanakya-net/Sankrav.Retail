@@ -14,7 +14,7 @@ RUN apt-get update \
 # Every workspace manifest and the root lockfile arrive before the frozen
 # install; the install is the same one the merchant image runs.
 COPY package.json bun.lock ./
-COPY src/frontend/intelibill/package.json src/frontend/intelibill/
+COPY src/frontend/sankrav-retail/package.json src/frontend/sankrav-retail/
 COPY src/frontend/licensing/package.json src/frontend/licensing/
 COPY src/frontend/shared/api/package.json src/frontend/shared/api/
 COPY src/frontend/shared/ui/package.json src/frontend/shared/ui/

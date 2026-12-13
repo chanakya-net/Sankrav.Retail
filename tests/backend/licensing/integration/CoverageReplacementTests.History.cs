@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
-using static Intelibill.Licensing.Integration.Tests.CapacityIncreaseQuoteTests;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.CapacityIncreaseQuoteTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class CoverageReplacementTests
 {
@@ -41,7 +41,7 @@ public sealed partial class CoverageReplacementTests
         await ConsentAsync(f, p, term, capacity: 1);
         var (quote, paid) = await RenewAsync(p, term, "Month");
         Assert.Equal(1, quote.ShopCount);
-        Assert.Equal(Intelibill.Shared.Contracts.V1.CheckoutOrdersV1.ShopHash([p.Shops[3].ShopId]), quote.ShopHash);
+        Assert.Equal(Sankrav.Retail.Shared.Contracts.V1.CheckoutOrdersV1.ShopHash([p.Shops[3].ShopId]), quote.ShopHash);
         Assert.Equal(
             1L,
             await f.CountAsync(
@@ -72,7 +72,7 @@ public sealed partial class CoverageReplacementTests
         using var recovery = await p.Payer.Client.GetAsync(path + "/operations/" + key);
         Assert.Equal(HttpStatusCode.Forbidden, replay.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, recovery.StatusCode);
-        var stale = await p.Payer.Client.GetFromJsonAsync<Intelibill.Shared.Contracts.V1.CoverageReplacementPreviewV1>(path);
+        var stale = await p.Payer.Client.GetFromJsonAsync<Sankrav.Retail.Shared.Contracts.V1.CoverageReplacementPreviewV1>(path);
         Assert.Equal("Blocked", Assert.Single(stale!.Replacements).State);
         using var fresh = await p.Shops[1].Client.PostAsJsonAsync(path, Request(p, Guid.NewGuid()));
         Assert.True(fresh.IsSuccessStatusCode, await fresh.Content.ReadAsStringAsync());

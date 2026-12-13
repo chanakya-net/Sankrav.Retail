@@ -1,0 +1,6 @@
+
+namespace Sankrav.Retail.Integration.Tests;
+
+[Collection("Integration Tests")]
+public sealed partial class PermitLeaseBindingLicensingTests(PostgreSqlTestFixture fixture, ITestOutputHelper output)
+    : OfflinePermitHttpFixture(fixture, output);

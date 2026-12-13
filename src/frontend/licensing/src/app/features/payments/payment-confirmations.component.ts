@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { IbButtonDirective } from '@intelibill/ui';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideDownload } from '@lucide/angular';
 import { injectFinanceUpdates } from '../../core/live/admin-finance-live';

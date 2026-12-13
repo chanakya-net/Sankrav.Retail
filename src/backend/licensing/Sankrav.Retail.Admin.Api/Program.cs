@@ -1,0 +1,131 @@
+using Sankrav.Retail.Admin.Api.Billing;
+using Sankrav.Retail.Admin.Api.AdminIdentities;
+using Sankrav.Retail.Admin.Api.Audit;
+using Sankrav.Retail.Admin.Api.Bootstrap;
+using Sankrav.Retail.Admin.Api.Observability;
+using Sankrav.Retail.Admin.Api.OpenApi;
+using Sankrav.Retail.Admin.Api.Messaging;
+using Sankrav.Retail.Admin.Api.Mvc;
+using Sankrav.Retail.Admin.Api.Realtime;
+using Sankrav.Retail.Admin.Application;
+using Sankrav.Retail.Admin.Infrastructure;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web;
+using Sankrav.Retail.Shared.Web.Middleware;
+using JasperFx;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Authorization;
+
+namespace Sankrav.Retail.Admin.Api;
+
+public sealed class Program
+{
+    public static async Task<int> Main(string[] args)
+    {
+        try
+        {
+            if (args is ["bootstrap-admin", ..])
+            {
+                return await BootstrapAdminCommand.RunAsync(args);
+            }
+
+            var app = BuildApplication(args);
+            // Only code generation goes through the JasperFx command line. Its run command would write a failed
+            // start's exception text to the console and return 1 itself, bypassing the safe line below.
+            if (args is ["codegen", ..])
+            {
+                return await app.RunJasperFxCommands(args);
+            }
+
+            await app.RunAsync();
+            return 0;
+        }
+        // Host discovery (for example, WebApplicationFactory) uses HostAbortedException to stop the entry point.
+        catch (Exception exception) when (exception is not HostAbortedException)
+        {
+            // Host construction can fail before Serilog is available. Keep the process fatal
+            // without letting the runtime print the exception and its configuration values.
+            Console.Error.WriteLine($"Licensing host failed ({exception.GetType().Name}).");
+            return 1;
+        }
+    }
+
+    private static WebApplication BuildApplication(string[] args)
+    {
+        var builder = WebApplication.CreateBuilder(args);
+        builder.AddLicensingSerilog();
+        builder.Services.AddLicensingTelemetry();
+        builder.Services.AddSafeErrorHandling();
+        builder.Services.AddLicensingApplication();
+        builder.Services.AddLicensingInfrastructure(builder.Configuration);
+
+        builder.Services.AddSignalR();
+        builder.Services.AddLicensingControllers();
+        builder.Services.AddLicensingApiReference(builder.Environment);
+        builder.Services.AddSingleton<BillingChangeHintPublisher>();
+        builder.Services.AddSingleton<IBillingChangeHintPublisher>(
+            provider => provider.GetRequiredService<BillingChangeHintPublisher>());
+        ConfigureAdminAccess(builder);
+        // In-process dispatch only: controllers invoke the handlers Wolverine discovers in Licensing.Application.
+        builder.Services.AddLicensingMessaging(typeof(Program).Assembly, LicensingMessaging.HandlerAssembly);
+
+        var app = builder.Build();
+        ConfigurePipeline(app);
+        return app;
+    }
+
+    private static void ConfigurePipeline(WebApplication app)
+    {
+        // First, so every failure — probes included — answers the shared safe envelope.
+        app.UseMiddleware<ExceptionHandlingMiddleware>();
+        app.MapGet("/health/live", (HttpContext context) => Probe(context, "live")).AllowAnonymous();
+        app.MapGet("/health/ready", async (HttpContext context, LicensingDatabaseReadiness database) =>
+        {
+            var ready = await database.IsReadyAsync(context.RequestAborted);
+            return ready ? Probe(context, "ready") : Probe(context, "unavailable", StatusCodes.Status503ServiceUnavailable);
+        }).AllowAnonymous();
+        app.MapLicensingApiReference();
+
+        app.UseRouting();
+        app.UseMiddleware<AdminRequestBoundary>();
+        app.UseCustomerBillingNoStore();
+        app.MapHub<BillingChangeHintsHub>(BillingChangeHintV1.Path).AllowAnonymous();
+        app.MapShopRegistrations();
+        app.UseAuthentication();
+        app.UseAuthorization();
+        app.MapControllers();
+        app.MapFinanceUpdates();
+    }
+
+    private static void ConfigureAdminAccess(WebApplicationBuilder builder)
+    {
+        builder.Services.AddBootstrapAuthorization();
+        builder.Services.AddScoped<BootstrapRequestGate>();
+        builder.Services.AddProviderSessions(builder.Environment);
+        builder.Services.AddCustomerBillingAuthentication();
+        builder.Services.AddScoped<InvitationRequestGate>();
+        builder.Services.AddScoped<MfaEnrollmentGate>();
+        builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, AdminAuditAccessDeniedHandler>();
+        var protection = builder.Services.AddDataProtection().SetApplicationName("InteliBill.Licensing.Admin");
+        if (builder.Configuration["AdminBootstrap:DataProtectionKeyDirectory"] is { Length: > 0 } keyDirectory)
+        {
+            protection.PersistKeysToFileSystem(new DirectoryInfo(keyDirectory));
+        }
+
+        builder.Services.AddAntiforgery(options =>
+        {
+            options.HeaderName = "X-Bootstrap-CSRF";
+            options.SuppressReadingTokenFromFormBody = true;
+            options.Cookie.Name = BootstrapHttp.CsrfCookieName;
+            options.Cookie.Path = BootstrapHttp.Path;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        });
+    }
+
+    private static IResult Probe(HttpContext context, string status, int statusCode = StatusCodes.Status200OK)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        return Results.Json(new { service = "intelibill-licensing", status }, statusCode: statusCode);
+    }
+}

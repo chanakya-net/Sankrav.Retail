@@ -3,15 +3,15 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 /// <summary>
@@ -72,7 +72,7 @@ public sealed partial class LicenceNoticePlanningBrowserTests(LicensingPostgreSq
 
         var seeded = await SeedAccountsAndScheduleAsync(paid, ct);
         var admins = await EnrollAdminsAsync(paid);
-        var merchantRoot = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill");
+        var merchantRoot = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail");
         var adminRoot = Path.Combine(ProjectPaths.Root, "src/frontend/licensing");
 
         using var staged = new MerchantWebBuild(merchantRoot);
@@ -307,7 +307,7 @@ public sealed partial class LicenceNoticePlanningBrowserTests(LicensingPostgreSq
                         paid.Hosts.LicensingOwner,
                         seeded.PackageA.Account,
                         LicenseNoticesV1.ScopeAccount,
-                        Licensing.Application.Notifications.NotificationPlanner.EmailRecipientKey(seeded.Contact.Email))).Count,
+                        Admin.Application.Notifications.NotificationPlanner.EmailRecipientKey(seeded.Contact.Email))).Count,
                     adminIndexSha256,
                     merchantIndexSha256,
                 },

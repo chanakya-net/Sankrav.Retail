@@ -6,10 +6,10 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class BoundedOfflineAcceptanceTests
 {

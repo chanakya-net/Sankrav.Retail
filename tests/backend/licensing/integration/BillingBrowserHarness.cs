@@ -1,9 +1,9 @@
 using System.Diagnostics;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>Loopback web-server and owned-process helpers shared by the billing browser harnesses.</summary>
 internal static class BillingBrowserHarness

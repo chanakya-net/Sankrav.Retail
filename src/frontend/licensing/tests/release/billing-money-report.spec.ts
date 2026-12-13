@@ -14,7 +14,7 @@ import type {
 } from '../../src/app/features/reports/billing-money-report-api.service';
 import { startStaticServer } from './static-server';
 import { assertConsolePalette, PALETTE_MODE_MATRIX, seedPalette } from './palette-matrix.fixture';
-import { expectContrastAtLeast, hexToCssRgb } from '../../../intelibill/tests/ui-audit/fixtures/palette-audit.helper';
+import { expectContrastAtLeast, hexToCssRgb } from '../../../sankrav-retail/tests/ui-audit/fixtures/palette-audit.helper';
 
 // The provider session and every HTTP answer below are fixtures shaped by the pinned v1 contract sample; the Angular
 // assets are the real production build. This proves what the built report shows for those facts, not live provider

@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// A successor draft restarts its revision at 1, so an editor still open on the published predecessor holds a

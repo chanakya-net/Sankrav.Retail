@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
-using static Intelibill.Licensing.Integration.Tests.ScheduledCancellationFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.ScheduledCancellationFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class ScheduledCancellationTests
 {
@@ -74,7 +74,7 @@ public sealed partial class ScheduledCancellationTests
     }
 
     private static async Task AssertDeliveryAsync(EntitlementDeliveryFixture fixture, Merchant owner, DateTimeOffset end,
-        Intelibill.Shared.Contracts.V1.EntitlementSnapshotV1 original)
+        Sankrav.Retail.Shared.Contracts.V1.EntitlementSnapshotV1 original)
     {
         var snapshot = await fixture.LatestSnapshotAsync(owner.ShopId);
         Assert.Equal(original.Account, snapshot.Account);

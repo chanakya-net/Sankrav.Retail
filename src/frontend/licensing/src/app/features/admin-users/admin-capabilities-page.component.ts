@@ -15,8 +15,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { problemCode } from '@intelibill/api';
-import { IbButtonDirective } from '@intelibill/ui';
+import { problemCode } from '@sankrav.retail/api';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideArrowLeft, LucidePlus, LucideRefreshCw, LucideSearch } from '@lucide/angular';
 import { finalize } from 'rxjs';

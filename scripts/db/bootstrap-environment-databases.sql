@@ -220,5 +220,5 @@ ORDER BY role_name;
 -- environment, and refuses to serve traffic when it fails.
 --
 -- Classification authority:
--- src/backend/intelibill/Intelibill.Infrastructure/Data/TenantPolicyManifest.cs.
+-- src/backend/sankrav-retail/Sankrav.Retail.Infrastructure/Data/TenantPolicyManifest.cs.
 -- ---------------------------------------------------------------------------

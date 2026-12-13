@@ -13,7 +13,7 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { IbButtonDirective, ZonedInstantComponent } from '@intelibill/ui';
+import { IbButtonDirective, ZonedInstantComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { defer, filter, firstValueFrom, retry, throwError, timer } from 'rxjs';
 import { AccessAttentionApi, type AccessAttentionItem } from '../attention/access-attention-api.service';

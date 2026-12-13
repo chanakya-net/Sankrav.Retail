@@ -1,6 +1,6 @@
 # Licensing Service Architecture
 
-Scope: `src/backend/licensing/`. Commands and configuration traps: [README](../README.md). Peers: [merchant backend](../../intelibill/architecture_doc/architecture.md), [shared](../../shared/architecture_doc/architecture.md), [admin web](../../../frontend/licensing/architecture_doc/architecture.md), [infrastructure](../../../../.tofu/architecture_doc/architecture.md).
+Scope: `src/backend/licensing/`. Commands and configuration traps: [README](../README.md). Peers: [merchant backend](../../sankrav-retail/architecture_doc/architecture.md), [shared](../../shared/architecture_doc/architecture.md), [admin web](../../../frontend/licensing/architecture_doc/architecture.md), [infrastructure](../../../../.tofu/architecture_doc/architecture.md).
 
 ## Boundaries and wire contracts
 
@@ -13,7 +13,7 @@ Scope: `src/backend/licensing/`. Commands and configuration traps: [README](../R
   - Sealed `ControllerBase` classes, never `[ApiController]`, injecting no stores directly (pre-dispatch reads live in `*Gate` types). Route templates omit leading `/` in diagnostics and spans.
   - Every route requires a named policy unless listed in `licensing-route-protocols.tsv`. Actions reading bounded/signed raw bodies bind **zero MVC parameters** (`MerchantDelegationRequest`, `SignedJsonBody`, `PrivateIntegrationRequest`, `GatewayWebhookController`, `BillingContactVerificationController`).
   - **`InvitationRequestGate` 403 ordering exception**: request gates run *before* Wolverine dispatch everywhere **except** invitation management actions, which must dispatch `AuthorizeInvitationManagementQuery` *before* `InvitationRequestGate` so the expected `403` and audit reason win.
-  - **Distinct problem families**: never merge `LicensingProblems.Problem` (provider console; request trace ID; unlisted kinds → `400`) with `LicensingProblems.MerchantFailure` / `MerchantProblem` (merchant-facing; `SafeTraceId`; unlisted kinds → `503`).
+  - **Distinct problem families**: never merge `LicensingProblems.Problem` (Sankrav Retail Admin; request trace ID; unlisted kinds → `400`) with `LicensingProblems.MerchantFailure` / `MerchantProblem` (merchant-facing; `SafeTraceId`; unlisted kinds → `503`).
 - **Minimal-API binding parity & no pre-handler FluentValidation**:
   - `MinimalApiBindingParityFilter` enforces Minimal API binding (invariant culture, case-sensitive enums, no form binding or MVC validation, empty `400` / `415`, 64-level JSON depth).
   - Dispatched messages register **zero FluentValidation validators** (`ValidatedMessageTypesTests`): handlers validate input *after* authority checks so unauthorized callers with invalid bodies still receive authority refusals.

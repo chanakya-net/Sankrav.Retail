@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/hsn-finder-ai/">
+    <Project Path="../hsn-finder-ai/Sankrav.Retail.HsnFinder.Api/HsnFinder.Api.csproj" />
+    <Project Path="../../../tests/backend/hsn-finder-ai/HsnFinder.Api.Tests/HsnFinder.Api.Tests.csproj" />
+  </Folder>
+  <Project Path="../../../tests/backend/sankrav-retail/integration/Sankrav.Retail.Integration.Tests/Sankrav.Retail.Integration.Tests.csproj" />
+  <Project Path="../../../tests/backend/sankrav-retail/unit/Sankrav.Retail.Api.Unit.Tests/Sankrav.Retail.Api.Unit.Tests.csproj" />
+  <Project Path="../../../tests/backend/sankrav-retail/unit/Sankrav.Retail.Application.Unit.Tests/Sankrav.Retail.Application.Unit.Tests.csproj" />
+  <Project Path="../../../tests/backend/sankrav-retail/unit/Sankrav.Retail.Domain.Unit.Tests/Sankrav.Retail.Domain.Unit.Tests.csproj" />
+  <Project Path="../../../tests/release/Sankrav.Retail.Onboarding.Fixture/Sankrav.Retail.Onboarding.Fixture.csproj" />
+  <Project Path="Sankrav.Retail.Api/Sankrav.Retail.Api.csproj" />
+  <Project Path="Sankrav.Retail.Application/Sankrav.Retail.Application.csproj" />
+  <Project Path="Sankrav.Retail.Domain/Sankrav.Retail.Domain.csproj" />
+  <Project Path="Sankrav.Retail.Infrastructure/Sankrav.Retail.Infrastructure.csproj" />
+  <Project Path="../shared/Sankrav.Retail.Shared.Web/Sankrav.Retail.Shared.Web.csproj" />
+  <Project Path="../shared/Sankrav.Retail.Shared.Contracts/Sankrav.Retail.Shared.Contracts.csproj" />
+  <Project Path="../shared/Sankrav.Retail.Shared.Security/Sankrav.Retail.Shared.Security.csproj" />
+</Solution>

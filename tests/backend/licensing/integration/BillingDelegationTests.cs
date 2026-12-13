@@ -2,13 +2,13 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Domain.Entities;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 [Collection(MerchantLogCaptureTests.Name)]
 public sealed partial class BillingDelegationTests(LicensingPostgreSqlFixture database)

@@ -8,7 +8,7 @@ import { startStaticServer } from './static-server';
 const run = promisify(execFile);
 const licensingWorkspace = resolve(__dirname, '../..');
 const adminDist = resolve(licensingWorkspace, 'dist/ADMIN/browser');
-const merchantWorkspace = resolve(licensingWorkspace, '../intelibill');
+const merchantWorkspace = resolve(licensingWorkspace, '../sankrav-retail');
 const merchantDist = resolve(merchantWorkspace, 'dist/INVENTORY/browser');
 const APP_HEADER = 'x-intelibill-app';
 

@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
-using static Intelibill.Licensing.Integration.Tests.RazorpayCheckoutTests;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.RazorpayCheckoutTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>Original-order recovery: a transient read failure never strands an unpaid order, and nothing else reopens it.</summary>
 public sealed partial class RazorpayCheckoutTestsRecovery(LicensingPostgreSqlFixture database)

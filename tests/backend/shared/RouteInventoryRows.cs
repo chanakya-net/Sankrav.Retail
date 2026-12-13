@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Patterns;
 
-namespace Intelibill.Tests.Integration;
+namespace Sankrav.Retail.Tests.Integration;
 
 /// <summary>
 /// Renders the runtime endpoint table as stable rows that depend only on what a caller can observe: the route

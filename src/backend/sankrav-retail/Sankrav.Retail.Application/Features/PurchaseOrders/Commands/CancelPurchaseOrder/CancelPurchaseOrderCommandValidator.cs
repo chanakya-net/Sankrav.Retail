@@ -1,0 +1,13 @@
+using FluentValidation;
+
+namespace Sankrav.Retail.Application.Features.PurchaseOrders.Commands.CancelPurchaseOrder;
+
+internal sealed class CancelPurchaseOrderCommandValidator : AbstractValidator<CancelPurchaseOrderCommand>
+{
+    public CancelPurchaseOrderCommandValidator()
+    {
+        RuleFor(x => x.Reason)
+            .NotEmpty()
+            .MaximumLength(500);
+    }
+}

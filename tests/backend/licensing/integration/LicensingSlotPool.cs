@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
-using Intelibill.Tests.Integration;
+using Sankrav.Retail.Tests.Integration;
 
-[assembly: AssemblyFixture(typeof(Intelibill.Licensing.Integration.Tests.LicensingSlotPoolFixture))]
+[assembly: AssemblyFixture(typeof(Sankrav.Retail.Admin.Integration.Tests.LicensingSlotPoolFixture))]
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Assembly-level lifetime hook that disposes the process-wide warm host pools after all tests finish.

@@ -4,15 +4,15 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Local fixture demonstration of ComplimentaryGrant: both shipping web applications against real Kestrel hosts and PostgreSQL,
@@ -54,7 +54,7 @@ public sealed class ComplimentaryGrantBrowserTests(LicensingPostgreSqlFixture da
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(12));
         var adminRoot = Path.Combine(ProjectPaths.Root, "src/frontend/licensing");
         await using var adminWeb = await StartAdminWebAsync(adminRoot, licensingClient.BaseAddress!, timeout.Token);
-        using var staging = new MerchantWebBuild(Path.Combine(ProjectPaths.Root, "src/frontend/intelibill"));
+        using var staging = new MerchantWebBuild(Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail"));
         await using var merchantWeb = await StartMerchantWebAsync(staging.Root, merchantClient.BaseAddress!, timeout.Token);
         var secrets = Directory.CreateTempSubdirectory("intelibill-complimentary-grant-proof-");
         var run = new BrowserRun(adminRoot, adminWeb.Origin, merchantWeb.Origin, "", evidence, seeded);
@@ -248,7 +248,7 @@ public sealed class ComplimentaryGrantBrowserTests(LicensingPostgreSqlFixture da
         await using var process = new OwnedProcess(git);
         var sha = (await process.Process.StandardOutput.ReadToEndAsync(ct)).Trim();
         await process.Process.WaitForExitAsync(ct);
-        var ngsw = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill/dist/INVENTORY/browser/ngsw.json");
+        var ngsw = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail/dist/INVENTORY/browser/ngsw.json");
         using var merchantBuild = JsonDocument.Parse(await File.ReadAllTextAsync(ngsw, ct));
         var adminIndex = Path.Combine(ProjectPaths.Root, "src/frontend/licensing/dist/ADMIN/browser/index.html");
         await File.WriteAllTextAsync(Path.Combine(run.Evidence, "build-evidence.json"), JsonSerializer.Serialize(new

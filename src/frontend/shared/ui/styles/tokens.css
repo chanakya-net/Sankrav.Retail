@@ -1,5 +1,5 @@
 /*
- * InteliBill Design System Tokens — Direction A: Bazaar Ledger (Palette A5: Slate & Terracotta)
+ * Sankrav Retail Design System Tokens — Direction A: Bazaar Ledger (Palette A5: Slate & Terracotta)
  * Light mode is the root baseline; Dark mode activates via [data-theme="dark"] set synchronously
  * before first paint from localStorage ("intelibill.theme.v1") or OS prefers-color-scheme.
  * Legacy --app-* tokens alias the A5 palette so unmigrated screens inherit the new surface/ink system

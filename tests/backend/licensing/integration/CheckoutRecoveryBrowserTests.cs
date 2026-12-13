@@ -1,13 +1,13 @@
 using System.Diagnostics;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.Configuration;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class CheckoutRecoveryBrowserTests(LicensingPostgreSqlFixture database, ITestOutputHelper output)
     : IClassFixture<LicensingPostgreSqlFixture>
@@ -26,7 +26,7 @@ public sealed class CheckoutRecoveryBrowserTests(LicensingPostgreSqlFixture data
         await using var fixture = await SimulatorPurchaseFixture.StartAsync(database, clock, browser: true);
         var (payer, _, _, quote) = await fixture.AcceptedQuoteAsync(1);
         var other = await PrepareOtherAccountAsync(fixture, payer, quote);
-        var run = new Run(Path.Combine(ProjectPaths.Root, "src/frontend/intelibill"), evidence, payer.Email, quote, other);
+        var run = new Run(Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail"), evidence, payer.Email, quote, other);
         using var built = new MerchantWebBuild(run.Frontend);
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(6));
         var ct = timeout.Token;

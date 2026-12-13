@@ -40,7 +40,9 @@ locals {
         # Safety-net full sweep runs twice a day so missed triggers are still caught without hourly KV traffic.
         Notifications__SweepIntervalMinutes = "720"
         }, local.licensing_peer_environment, local.licensing_mail_environment, local.licensing_catalogue_publication_environment,
-      local.licensing_razorpay_test_environment)
+        local.licensing_razorpay_test_environment,
+        var.merchant_hostname == "" ? {} : { BillingEmail__MerchantOrigin = "https://${var.merchant_hostname}" }
+      )
     }
     web = {
       port      = 4000

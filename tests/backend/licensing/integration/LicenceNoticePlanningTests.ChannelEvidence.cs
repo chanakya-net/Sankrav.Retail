@@ -1,10 +1,10 @@
 using System.Net.Http.Json;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class LicenceNoticePlanningTests
 {
@@ -44,7 +44,7 @@ public sealed partial class LicenceNoticePlanningTests
         cmd.Parameters.AddWithValue(account);
         cmd.Parameters.AddWithValue(term);
         cmd.Parameters.AddWithValue(recipient.UserId);
-        cmd.Parameters.AddWithValue(Intelibill.Licensing.Application.Notifications.NotificationPlanner.HashEmail(recipient.Email));
+        cmd.Parameters.AddWithValue(Sankrav.Retail.Admin.Application.Notifications.NotificationPlanner.HashEmail(recipient.Email));
         var ids = new HashSet<Guid>();
         var thresholds = new HashSet<string>();
         await using var reader = await cmd.ExecuteReaderAsync();

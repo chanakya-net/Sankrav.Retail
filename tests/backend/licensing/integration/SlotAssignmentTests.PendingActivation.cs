@@ -1,15 +1,15 @@
 using System.Data;
 using System.Net;
-using Intelibill.Application.Common.Licensing;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
-using static Intelibill.Licensing.Integration.Tests.CapacityIncreaseQuoteTests;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.CapacityIncreaseQuoteTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class SlotAssignmentTests
 {

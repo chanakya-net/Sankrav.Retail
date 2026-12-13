@@ -1,11 +1,11 @@
 using System.Diagnostics;
 using System.Net;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class BillingDelegationBrowserTests(LicensingPostgreSqlFixture database, ITestOutputHelper output)
     : IClassFixture<LicensingPostgreSqlFixture>
@@ -33,7 +33,7 @@ public sealed class BillingDelegationBrowserTests(LicensingPostgreSqlFixture dat
         await fixture.GrantAsync(allowed, actor);
 
         var root = ProjectPaths.Root;
-        var merchantRoot = Path.Combine(root, "src/frontend/intelibill");
+        var merchantRoot = Path.Combine(root, "src/frontend/sankrav-retail");
         var adminRoot = Path.Combine(root, "src/frontend/licensing");
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
         using var staging = new MerchantWebBuild(merchantRoot);

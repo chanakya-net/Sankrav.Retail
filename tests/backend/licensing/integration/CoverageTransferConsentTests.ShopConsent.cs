@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class CoverageTransferConsentTests
 {
@@ -71,7 +71,7 @@ public sealed partial class CoverageTransferConsentTests
         var id = (await CreateAsync(s)).GetProperty("transferId").GetGuid();
         var path = ShopConsentPath(s.Source.Account, s.North.ShopId, id);
         var shown = await s.North.Client.GetFromJsonAsync<JsonElement>(path);
-        var staff = await AccessStatusFixture.SignInAsync(s.F.Hosts, Intelibill.Domain.Enums.ShopRole.Staff, s.North.ShopId);
+        var staff = await AccessStatusFixture.SignInAsync(s.F.Hosts, Sankrav.Retail.Domain.Enums.ShopRole.Staff, s.North.ShopId);
         using var read = await staff.Client.GetAsync(path);
         using var decide = await DecideAsync(staff.Client, path, "accept", shown);
         Assert.Equal(HttpStatusCode.Forbidden, read.StatusCode);

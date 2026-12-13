@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class ReminderSuppressionBrowserTests(LicensingPostgreSqlFixture database, MailpitFixture mailpit)
     : IClassFixture<LicensingPostgreSqlFixture>, IClassFixture<MailpitFixture>

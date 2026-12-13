@@ -1,11 +1,11 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalTests;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class FreshPaidStartBrowserTests(LicensingPostgreSqlFixture database, ITestOutputHelper output)
     : IClassFixture<LicensingPostgreSqlFixture>
@@ -19,7 +19,7 @@ public sealed class FreshPaidStartBrowserTests(LicensingPostgreSqlFixture databa
         var evidence = Environment.GetEnvironmentVariable("FRESH_PAID_START_EVIDENCE_DIR");
         Assert.False(string.IsNullOrWhiteSpace(evidence), "Set FRESH_PAID_START_EVIDENCE_DIR.");
         Directory.CreateDirectory(evidence);
-        var frontend = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill");
+        var frontend = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail");
         await using var fixture = await StartAsync(database, March31, browser: true);
         var package = await fixture.PackageAsync(1, ["Fresh Term Shop"]);
         await FreshPaidStartTests.ApplyTrialAsync(fixture, package.Payer);

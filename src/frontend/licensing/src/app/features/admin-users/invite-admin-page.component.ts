@@ -10,8 +10,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { problemCode } from '@intelibill/api';
-import { IbButtonDirective, ZonedInstantComponent } from '@intelibill/ui';
+import { problemCode } from '@sankrav.retail/api';
+import { IbButtonDirective, ZonedInstantComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { EMPTY, finalize, switchMap } from 'rxjs';
 import { injectAdminLanguage } from '../../core/i18n/admin-languages';

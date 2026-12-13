@@ -1,0 +1,90 @@
+using ErrorOr;
+using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Sankrav.Retail.Infrastructure.Options;
+using Microsoft.Extensions.Options;
+using TillErrors = Sankrav.Retail.Application.Common.Errors.Errors.Till;
+
+namespace Sankrav.Retail.Infrastructure.Services.Tills;
+
+internal sealed class TillSessionPolicy : ITillSessionPolicy
+{
+    private readonly IShopRepository _shops;
+    private readonly ITillRepository _tills;
+
+    public TillSessionPolicy(IOptions<TillSessionOptions> options, IShopRepository shops, ITillRepository tills)
+    {
+        _shops = shops;
+        _tills = tills;
+        if (options.Value.MixedTenderEnabled)
+        {
+            throw new OptionsValidationException(
+                TillSessionOptions.SectionName,
+                typeof(TillSessionOptions),
+                ["Mixed tender is not supported."]);
+        }
+    }
+
+    public bool MixedTenderEnabled { get; }
+
+    public async Task<bool> IsEnabledAsync(Guid shopId, CancellationToken ct = default) =>
+        shopId != Guid.Empty && (await _tills.GetSettingsAsync(shopId, ct))?.Enabled == true;
+
+    public async Task<ErrorOr<Success>> AuthorizeAsync(
+        Guid shopId,
+        Guid actorId,
+        Guid cashierId,
+        string? overrideReason,
+        CancellationToken ct = default)
+    {
+        var role = await _shops.GetActiveRoleAsync(actorId, shopId, ct);
+        if (role is null)
+        {
+            return TillErrors.Forbidden;
+        }
+
+        if (actorId == cashierId)
+        {
+            return Result.Success;
+        }
+
+        if (role is not (ShopRole.Owner or ShopRole.Manager))
+        {
+            return TillErrors.CashierMismatch;
+        }
+
+        if (await _shops.GetActiveRoleAsync(cashierId, shopId, ct) is null)
+        {
+            return TillErrors.Forbidden;
+        }
+
+        if (string.IsNullOrWhiteSpace(overrideReason) || overrideReason.Trim().Length > 500)
+        {
+            return TillErrors.OverrideReasonRequired;
+        }
+
+        return Result.Success;
+    }
+
+    public ErrorOr<Success> ValidateTradingDate(TillSession session, DateOnly sourceDate, DateOnly today)
+    {
+        if (session.State != TillSessionState.Open)
+        {
+            return TillErrors.Closed;
+        }
+
+        if (session.BusinessDate < today)
+        {
+            return TillErrors.Overdue;
+        }
+
+        if (session.BusinessDate != today || sourceDate != session.BusinessDate)
+        {
+            return TillErrors.DateMismatch;
+        }
+
+        return Result.Success;
+    }
+}

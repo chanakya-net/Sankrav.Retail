@@ -1,9 +1,9 @@
 using System.Net;
-using Intelibill.Licensing.Application.Payments;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalTests;
+using Sankrav.Retail.Admin.Application.Payments;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class PaymentReviewTests
 {

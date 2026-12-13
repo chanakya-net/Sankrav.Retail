@@ -1,12 +1,12 @@
 using System.Collections.Concurrent;
-using Intelibill.Licensing.Application.Notifications;
+using Sankrav.Retail.Admin.Application.Notifications;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
-using static Intelibill.Licensing.Integration.Tests.LicenceNoticePlanningTests;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.LicenceNoticePlanningTests;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Change-driven reminder planning. Its own class, so it runs beside the other notice planning tests; every test
@@ -68,7 +68,7 @@ public sealed class LicenceNoticeScheduledPlanningTests(LicensingPostgreSqlFixtu
         };
         await using var delivery = await EntitlementDeliveryFixture.StartAsync(database, licensingExtras: extras);
         var trial = delivery.Trial;
-        var owner = await SignInAsync(trial.Hosts, Intelibill.Domain.Enums.ShopRole.Owner);
+        var owner = await SignInAsync(trial.Hosts, Sankrav.Retail.Domain.Enums.ShopRole.Owner);
         var payer = await SignInAsync(trial.Hosts);
         var account = await CreateAccountAsync(payer.Client);
         await EntitlementDeliveryFixture.LinkAsync(account, payer, owner);

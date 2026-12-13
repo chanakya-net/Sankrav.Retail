@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { SESSION_PORT, type SessionState } from '@intelibill/api';
+import { SESSION_PORT, type SessionState } from '@sankrav.retail/api';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import en from '../assets/i18n/en-IN.json';
@@ -33,7 +33,7 @@ function render(notice: SessionNotice = 'none', grants: string[] = ['admin.invit
 }
 
 // eslint-disable-next-line max-lines-per-function -- Keep Vitest registration order and the shared suite scope intact.
-describe('provider console landing', () => {
+describe('Sankrav Retail Admin landing', () => {
   it('clears grants after the session ends without consulting browser storage', () => {
     const readStorage = vi.spyOn(Storage.prototype, 'getItem');
     try {

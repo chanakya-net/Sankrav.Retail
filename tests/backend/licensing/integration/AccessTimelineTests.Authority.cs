@@ -1,10 +1,10 @@
 using System.Buffers.Text;
 using System.Net;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Reporting;
+using Sankrav.Retail.Admin.Application.Reporting;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class AccessTimelineTests

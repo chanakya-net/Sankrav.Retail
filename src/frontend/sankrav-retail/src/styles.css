@@ -1,0 +1,11 @@
+@import '@sankrav.retail/ui/styles/fonts.css';
+@import '@angular/cdk/overlay-prebuilt.css';
+@import 'tailwindcss';
+@import '@sankrav.retail/ui/styles/tokens.css';
+@import '@sankrav.retail/ui/styles/base.css';
+
+/* The default authentication panel stays dark even when the form uses light mode. */
+:root[data-theme="dark"] .retail-wordmark,
+:root[data-palette="ib-default"] .ib-auth-visual .retail-wordmark {
+  content: url("/brand/logo-on-dark.svg");
+}

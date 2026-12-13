@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Only <c>codegen</c> reaches the JasperFx command line. <c>bootstrap-admin</c> is the API's own command and runs

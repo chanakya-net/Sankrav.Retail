@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../shared/Sankrav.Retail.Shared.Contracts/Sankrav.Retail.Shared.Contracts.csproj" />
+    <ProjectReference Include="../../shared/Sankrav.Retail.Shared.Security/Sankrav.Retail.Shared.Security.csproj" />
+    <ProjectReference Include="../Sankrav.Retail.Admin.Domain/Sankrav.Retail.Admin.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ErrorOr" />
+    <PackageReference Include="FluentValidation" />
+  </ItemGroup>
+</Project>

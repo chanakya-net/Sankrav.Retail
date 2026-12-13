@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { IbRecordPickerComponent, type IbRecordChoicePage } from '@intelibill/ui';
+import { IbRecordPickerComponent, type IbRecordChoicePage } from '@sankrav.retail/ui';
 import { of, Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { requiredValue } from '../../../../tests/helpers/required-value';

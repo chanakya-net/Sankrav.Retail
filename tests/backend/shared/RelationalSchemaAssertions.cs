@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Xunit;
 
-namespace Intelibill.Tests.Integration;
+namespace Sankrav.Retail.Tests.Integration;
 
 internal static class RelationalSchemaAssertions
 {

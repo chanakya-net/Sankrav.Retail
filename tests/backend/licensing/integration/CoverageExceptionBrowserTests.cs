@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.CapacityIncreaseQuoteTests;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.CapacityIncreaseQuoteTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// CoverageException Slice 7: Real shipping Merchant Web and Admin Web builds in Chromium against the real Merchant API,
@@ -58,7 +58,7 @@ public sealed class CoverageExceptionBrowserTests(LicensingPostgreSqlFixture dat
 
         using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(10));
         var ct = limit.Token;
-        var merchantRoot = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill");
+        var merchantRoot = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail");
         var adminRoot = Path.Combine(ProjectPaths.Root, "src/frontend/licensing");
         using var staged = new MerchantWebBuild(merchantRoot);
         await using var merchantApi = await ProviderSwitchApiRelay.StartAsync(p.Payer.Client.BaseAddress!, ct);

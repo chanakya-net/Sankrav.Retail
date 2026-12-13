@@ -1,7 +1,7 @@
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.ComplimentaryGrantFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.ComplimentaryGrantFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class ComplimentaryGrantTests
 {

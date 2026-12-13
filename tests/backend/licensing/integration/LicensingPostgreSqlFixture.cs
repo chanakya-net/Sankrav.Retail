@@ -1,11 +1,11 @@
 using System.Collections.Concurrent;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Testcontainers.PostgreSql;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public partial class LicensingPostgreSqlFixture : IAsyncLifetime
 {

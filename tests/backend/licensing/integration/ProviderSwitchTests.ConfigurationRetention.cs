@@ -2,9 +2,9 @@ using System.Net;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class ProviderSwitchTests
 {
@@ -21,7 +21,7 @@ public sealed partial class ProviderSwitchTests
         config["Payments:Profiles:0:WebhookSecretReference"] = "FixtureSecrets:Replacement";
         using var scope = fixture.Hosts.Licensing.Services.CreateScope();
         Assert.Null(
-            scope.ServiceProvider.GetRequiredService<Intelibill.Licensing.Application.Payments.IPaymentGatewayResolver>().ForPin(A));
+            scope.ServiceProvider.GetRequiredService<Sankrav.Retail.Admin.Application.Payments.IPaymentGatewayResolver>().ForPin(A));
     }
 
     [Fact]

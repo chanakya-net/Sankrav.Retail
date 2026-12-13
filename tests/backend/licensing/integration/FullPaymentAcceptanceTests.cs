@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 /// <summary>Composed acceptance over real PostgreSQL and signed delivery. Simulator funds, never live-provider proof.</summary>

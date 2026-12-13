@@ -1,3 +1,5 @@
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import en from '../../../../assets/i18n/en-IN.json';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -10,8 +12,8 @@ import { requiredValue } from '../../../../../tests/helpers/required-value';
 const basePath = '/api/admin/auth/bootstrap/enrollment/mfa';
 const sampleSecret = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
 const sampleUri =
-  `otpauth://totp/InteliBill%20Provider%20Console:owner%40intelibill.in`
-  + `?secret=${sampleSecret}&issuer=InteliBill%20Provider%20Console&algorithm=SHA1&digits=6&period=30`;
+  `otpauth://totp/Sankrav%20Retail%20Admin:owner%40intelibill.in`
+  + `?secret=${sampleSecret}&issuer=Sankrav%20Retail%20Admin&algorithm=SHA1&digits=6&period=30`;
 
 // eslint-disable-next-line max-lines-per-function -- Keep Vitest registration order and the shared suite scope intact.
 describe('MfaEnrollmentPageComponent', () => {
@@ -22,7 +24,11 @@ describe('MfaEnrollmentPageComponent', () => {
 
   function createPage() {
     TestBed.configureTestingModule({
-      imports: [MfaEnrollmentPageComponent],
+      imports: [MfaEnrollmentPageComponent, TranslocoTestingModule.forRoot({
+        langs: { 'en-IN': en },
+        translocoConfig: { availableLangs: ['en-IN'], defaultLang: 'en-IN' },
+        preloadLangs: true,
+      })],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     const fixture = TestBed.createComponent(MfaEnrollmentPageComponent);
@@ -108,7 +114,8 @@ describe('encodeQrCodeSvg', () => {
     expect(shortQr?.viewBox).toBe('-4 -4 29 29');
 
     const uriQr = encodeQrCodeSvg(sampleUri);
-    expect(uriQr?.size).toBe(57);
+    expect(uriQr?.size).toBe(53);
+    expect(uriQr?.viewBox).toBe('-4 -4 61 61');
     expect(uriQr?.path.startsWith('M0 0h7')).toBe(true);
     expect(encodeQrCodeSvg('')).toBeNull();
   });

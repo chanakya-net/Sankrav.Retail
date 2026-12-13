@@ -3,9 +3,9 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Shared.Security;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// The merchant's successful answers to licensing's signed calls, observed on the bridge between the two hosts while

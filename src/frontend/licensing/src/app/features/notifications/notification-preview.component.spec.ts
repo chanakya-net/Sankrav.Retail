@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { SESSION_PORT, type SessionState } from '@intelibill/api';
+import { SESSION_PORT, type SessionState } from '@sankrav.retail/api';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { Subject, of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -389,7 +389,7 @@ describe('NotificationPreviewComponent', () => {
       const flat = flatten(parsed);
       expect(Object.keys(flat).sort()).toEqual(enKeys);
       if (code !== 'en-IN') {
-        const copied = enKeys.filter((key) => flat[key] === enFlat[key]);
+        const copied = enKeys.filter((key) => flat[key] === enFlat[key] && enFlat[key] !== 'Sankrav Retail Admin');
         expect(copied, `${code} copied English values`).toEqual([]);
       }
     }

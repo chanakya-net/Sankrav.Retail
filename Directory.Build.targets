@@ -21,7 +21,7 @@
   <PropertyGroup>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <QualitySource>$(MSBuildThisFileDirectory)scripts/quality/SourceSizeAnalyzer.cs</QualitySource>
-    <QualityAnalyzer>$(IntermediateOutputPath)Intelibill.SourceSizeAnalyzer.dll</QualityAnalyzer>
+    <QualityAnalyzer>$(IntermediateOutputPath)Sankrav.Retail.SourceSizeAnalyzer.dll</QualityAnalyzer>
   </PropertyGroup>
 
   <Target Name="CompileSourceSizeAnalyzer" BeforeTargets="CoreCompile"

@@ -1,9 +1,9 @@
-using Intelibill.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Testcontainers.PostgreSql;
 
-namespace Intelibill.SafeDiagnosticsConsumerRegressionTests;
+namespace Sankrav.Retail.SafeDiagnosticsConsumerRegressionTests;
 
 /// <summary>
 /// One real PostgreSQL server holding each API's own database and restricted runtime role, so

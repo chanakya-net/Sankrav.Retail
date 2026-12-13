@@ -1,8 +1,8 @@
 using System.Text.Json;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class NoticeEmailDeliveryTests
 {
@@ -15,7 +15,7 @@ public sealed partial class NoticeEmailDeliveryTests
             using var input = assembly.GetManifestResourceStream($"{assembly.GetName().Name}.Notifications.Templates.{locale}.json");
             Assert.NotNull(input);
             using var email = JsonDocument.Parse(input);
-            var merchantPath = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill/public/assets/i18n", locale + ".json");
+            var merchantPath = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail/public/assets/i18n", locale + ".json");
             using var merchant = JsonDocument.Parse(File.ReadAllText(merchantPath));
             var notices = merchant.RootElement.GetProperty("billing").GetProperty("notices");
             foreach (var name in new[] { "effectiveDeadline", "purposes", "thresholds", "guidance", "operationalGuidance",

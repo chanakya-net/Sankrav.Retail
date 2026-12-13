@@ -1,11 +1,11 @@
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using Intelibill.Domain.Enums;
-using Intelibill.Shared.Security;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Shared.Security;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Records a real entitlement delivery in both directions: licensing's signed snapshot to the merchant, the

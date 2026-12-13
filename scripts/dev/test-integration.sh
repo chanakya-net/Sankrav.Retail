@@ -22,12 +22,12 @@ set -euo pipefail
 
 repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cache_root="${repository_root}/.cache/wolverine-codegen"
-merchant_api=src/backend/intelibill/Intelibill.Api
-licensing_api=src/backend/licensing/Intelibill.Licensing.Api
-tests="${repository_root}/tests/backend/intelibill/integration/Intelibill.Integration.Tests/Intelibill.Integration.Tests.csproj"
+merchant_api=src/backend/sankrav-retail/Sankrav.Retail.Api
+licensing_api=src/backend/licensing/Sankrav.Retail.Admin.Api
+tests="${repository_root}/tests/backend/sankrav-retail/integration/Sankrav.Retail.Integration.Tests/Sankrav.Retail.Integration.Tests.csproj"
 suite=merchant
 if [[ "${1:-}" == "--licensing" ]]; then
-  tests="${repository_root}/tests/backend/licensing/integration/Intelibill.Licensing.Integration.Tests.csproj"
+  tests="${repository_root}/tests/backend/licensing/integration/Sankrav.Retail.Admin.Integration.Tests.csproj"
   suite=licensing
   shift
 fi
@@ -102,7 +102,7 @@ provide_handlers() {
 }
 
 cleanup
-provide_handlers merchant src/backend/intelibill "${merchant_api}"
+provide_handlers merchant src/backend/sankrav-retail "${merchant_api}"
 if [[ "${suite}" == "licensing" ]]; then
   provide_handlers licensing src/backend/licensing "${licensing_api}"
 fi

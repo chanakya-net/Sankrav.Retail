@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.ComplimentaryGrantFixture;
-using Seed = Intelibill.Licensing.Integration.Tests.AccessStatusFixture.TermSeed;
+using static Sankrav.Retail.Admin.Integration.Tests.ComplimentaryGrantFixture;
+using Seed = Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture.TermSeed;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class ComplimentaryGrantTests
 {

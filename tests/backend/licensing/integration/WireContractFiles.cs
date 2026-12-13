@@ -1,9 +1,9 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Intelibill.Tests.Integration;
+using Sankrav.Retail.Tests.Integration;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Checked-in golden answers under <c>wire-contracts/</c>. A test compares each recorded answer with the one the

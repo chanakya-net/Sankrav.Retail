@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { SESSION_PORT, type SessionState } from '@intelibill/api';
+import { SESSION_PORT, type SessionState } from '@sankrav.retail/api';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import en from '../../../assets/i18n/en-IN.json';
 import hi from '../../../assets/i18n/hi-IN.json';

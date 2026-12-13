@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Intelibill.Testing.Persistence;
+namespace Sankrav.Retail.Testing.Persistence;
 
 internal static class RawSqlGovernance
 {
@@ -40,7 +40,7 @@ internal static class RawSqlGovernance
     private static string FindRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Intelibill.slnx")))
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Sankrav.Retail.slnx")))
         {
             directory = directory.Parent;
         }

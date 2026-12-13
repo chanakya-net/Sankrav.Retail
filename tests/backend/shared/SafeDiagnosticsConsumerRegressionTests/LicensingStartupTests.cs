@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Intelibill.SafeDiagnosticsConsumerRegressionTests;
+namespace Sankrav.Retail.SafeDiagnosticsConsumerRegressionTests;
 
 public sealed class LicensingStartupTests(ITestOutputHelper output)
 {
@@ -55,12 +55,12 @@ public sealed class LicensingStartupTests(ITestOutputHelper output)
     {
         var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
         {
-            WorkingDirectory = Path.Combine(HostProbes.Root, "src/backend/licensing/Intelibill.Licensing.Api"),
+            WorkingDirectory = Path.Combine(HostProbes.Root, "src/backend/licensing/Sankrav.Retail.Admin.Api"),
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
         };
-        start.ArgumentList.Add(typeof(Intelibill.Licensing.Api.Program).Assembly.Location);
+        start.ArgumentList.Add(typeof(Sankrav.Retail.Admin.Api.Program).Assembly.Location);
         start.Environment["DOTNET_ENVIRONMENT"] = "Production";
         start.Environment["ASPNETCORE_ENVIRONMENT"] = "Production";
         start.Environment["ASPNETCORE_URLS"] = "http://127.0.0.1:0";

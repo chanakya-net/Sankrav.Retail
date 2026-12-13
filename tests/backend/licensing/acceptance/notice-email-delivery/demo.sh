@@ -14,7 +14,7 @@ compose exec -T -e DOTNET_ENVIRONMENT=Development -e LicensingMigrationDatabase_
   -e LicensingMigrationDatabase__Database=intelibill_licensing_dev \
   -e LicensingMigrationDatabase__Username=intelibill_licensing_migrator \
   -e LicensingMigrationDatabase__Password=intelibill_licensing_migrator_password \
-  licensing-api dotnet Intelibill.Licensing.Api.dll bootstrap-admin prepare --verified-email operator@notice-email-delivery.test \
+  licensing-api dotnet Sankrav.Retail.Admin.Api.dll bootstrap-admin prepare --verified-email operator@notice-email-delivery.test \
   --verification-reference notice-email-delivery-local --admin-origin "$admin_web" >"$scratch/proof"
 export NOTICE_EMAIL_DELIVERY_ACCOUNT="$account" FOUNDATION_AUTHORITY_SCRATCH="$scratch" FOUNDATION_AUTHORITY_ADMIN_WEB="$admin_web" FOUNDATION_AUTHORITY_MAILPIT="$mailpit_ui"
 tls_port="$(compose port backend 8443 | awk -F: '{print $NF}')"

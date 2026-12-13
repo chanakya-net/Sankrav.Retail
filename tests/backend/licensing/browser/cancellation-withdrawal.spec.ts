@@ -14,7 +14,7 @@ import {
   storedMerchantToken
 } from './entitlement-browser-fixture';
 
-// Local fixtures only: seeded paid terms, simulated delivery and the local provider console. No live provider is used.
+// Local fixtures only: seeded paid terms, simulated delivery and the local Sankrav Retail Admin. No live provider is used.
 const providerCredentials = join(requiredValue(process.env['SYNCHRONIZATION_STATUS_SESSION_DIR']), 'provider-fixture.json');
 const sessionState = (role: 'owner' | 'staff') => join(requiredValue(process.env['SYNCHRONIZATION_STATUS_SESSION_DIR']), role + '.json');
 const fixture = JSON.parse(readFileSync(join(evidence, 'fixture.json'), 'utf8')) as {

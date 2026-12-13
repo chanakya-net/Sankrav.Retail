@@ -1,14 +1,14 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class ShopAccountClosureTests
 {
@@ -26,7 +26,7 @@ public sealed partial class ShopAccountClosureTests
         await EntitlementDeliveryFixture.LinkAsync(account, owner, owner, term);
         await fixture.DrainAsync(source: true);
         await fixture.DrainAsync(source: false);
-        var activatedAt = Intelibill.Shared.Contracts.V1.EntitlementSnapshotsV1.Instant(fixture.AuthClock);
+        var activatedAt = Sankrav.Retail.Shared.Contracts.V1.EntitlementSnapshotsV1.Instant(fixture.AuthClock);
         await fixture.MerchantScalarAsync($"""
             UPDATE shop_license_states SET enforcement_activated_at = '{activatedAt:O}'::timestamptz
             WHERE shop_id = '{owner.ShopId:D}' RETURNING shop_id

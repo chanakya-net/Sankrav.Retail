@@ -1,8 +1,8 @@
 using System.Diagnostics;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 internal sealed record EntitlementBrowserRun(string Suite, ITestOutputHelper Output, string Root, string Evidence,
     string Admin, string MerchantOrigin, string OwnerEmail, string StaffEmail, Guid Account, string Proof, string ProviderState)
@@ -15,7 +15,7 @@ internal sealed record EntitlementBrowserRun(string Suite, ITestOutputHelper Out
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(10));
         var adminRoot = Path.Combine(ProjectPaths.Root, "src/frontend/licensing");
         await using var adminWeb = await StartAdminWebAsync(adminRoot, fixture.LicensingApi.BaseAddress!, timeout.Token);
-        using var staging = new MerchantWebBuild(Path.Combine(ProjectPaths.Root, "src/frontend/intelibill"));
+        using var staging = new MerchantWebBuild(Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail"));
         await using var merchantWeb = await StartMerchantWebAsync(staging.Root, fixture.MerchantApi.BaseAddress!, timeout.Token);
         var secrets = Directory.CreateTempSubdirectory("intelibill-entitlement-provider-");
         try

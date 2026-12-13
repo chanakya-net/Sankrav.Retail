@@ -154,9 +154,9 @@ assert(
 )
 
 builds = {
-  "backend" => "src/backend/intelibill/Dockerfile",
-  "frontend" => "src/frontend/intelibill/Dockerfile",
-  "merchant-migrate" => "src/backend/intelibill/Dockerfile.migrate",
+  "backend" => "src/backend/sankrav-retail/Dockerfile",
+  "frontend" => "src/frontend/sankrav-retail/Dockerfile",
+  "merchant-migrate" => "src/backend/sankrav-retail/Dockerfile.migrate",
   "licensing-api" => "src/backend/licensing/Dockerfile",
   "licensing-migrate" => "src/backend/licensing/Dockerfile.migrate",
   "admin-frontend" => "src/frontend/licensing/Dockerfile",

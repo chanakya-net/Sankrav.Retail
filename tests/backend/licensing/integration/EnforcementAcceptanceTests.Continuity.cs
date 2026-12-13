@@ -1,11 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
-using Intelibill.Domain.Common;
+using Sankrav.Retail.Domain.Common;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class EnforcementAcceptanceTests
 {

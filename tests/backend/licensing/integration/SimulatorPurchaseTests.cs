@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class SimulatorPurchaseTests(LicensingPostgreSqlFixture database) : IClassFixture<LicensingPostgreSqlFixture>
@@ -65,7 +65,7 @@ public sealed partial class SimulatorPurchaseTests(LicensingPostgreSqlFixture da
 
     internal static async Task AssertSingleFulfilmentAsync(
         SimulatorPurchaseFixture fixture,
-        Intelibill.Shared.Contracts.V1.CheckoutQuoteV1 quote,
+        Sankrav.Retail.Shared.Contracts.V1.CheckoutQuoteV1 quote,
         int shops)
     {
         var order = $"order_id = '{quote.OrderId:D}'";

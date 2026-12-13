@@ -2,12 +2,12 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 using Microsoft.Extensions.DependencyInjection;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
-using static Intelibill.Licensing.Integration.Tests.CapacityIncreaseQuoteTests;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.CapacityIncreaseQuoteTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class CoverageExceptionTests
 {
@@ -139,12 +139,13 @@ public sealed partial class CoverageExceptionTests
         {
             clock.Now = at;
             using var scope = f.Hosts.Merchant.Services.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<Intelibill.Infrastructure.Data.ApplicationDbContext>();
-            var fence = scope.ServiceProvider.GetRequiredService<Intelibill.Application.Common.Licensing.IShopLicenceFence>();
+            var db = scope.ServiceProvider.GetRequiredService<Sankrav.Retail.Infrastructure.Data.ApplicationDbContext>();
+            var fence = scope.ServiceProvider.GetRequiredService<Sankrav.Retail.Application.Common.Licensing.IShopLicenceFence>();
             await using var tx = await db.Database.BeginTransactionAsync();
             await Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlAsync(
                 db.Database, $"SELECT set_config('app.active_shop_id', {shopId.ToString("D")}, true)");
-            var res = await fence.EnterAsync(shopId, Intelibill.Application.Common.Licensing.LicenceAction.History, CancellationToken.None);
+            var res = await fence.EnterAsync(shopId,
+                Sankrav.Retail.Application.Common.Licensing.LicenceAction.History, CancellationToken.None);
             return res.IsError ? res.FirstError.Code : res.Value.Decision.Denial?.Code ?? "Allowed";
         }
         finally { clock.Now = original; }

@@ -8,7 +8,7 @@ import {
   savedThemeCases,
   storageDeniedCase,
   type ThemeEntry,
-} from '../../../intelibill/tests/ui-audit/release/theme-first-paint.fixture';
+} from '../../../sankrav-retail/tests/ui-audit/release/theme-first-paint.fixture';
 import {
   CANONICAL_PALETTES,
   installAdminAuthRoutes,
@@ -18,7 +18,7 @@ import {
 import { appearanceTest } from './appearance-profile.fixture';
 import { startStaticServer } from './static-server';
 import { assertConsolePalette, PALETTE_MODE_MATRIX, seedPalette } from './palette-matrix.fixture';
-import { expectContrastAtLeast, hexToCssRgb } from '../../../intelibill/tests/ui-audit/fixtures/palette-audit.helper';
+import { expectContrastAtLeast, hexToCssRgb } from '../../../sankrav-retail/tests/ui-audit/fixtures/palette-audit.helper';
 
 const admin = resolve('dist/ADMIN/browser');
 
@@ -45,7 +45,7 @@ async function selectPaletteByKeyboard(
 
 async function exerciseDesktopPublicAppearance(page: Page, origin: string): Promise<void> {
   await page.goto(origin + '/auth/sign-in');
-  await expect(page.getByRole('heading', { name: 'Sign in to the Provider Console' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign in to Sankrav Retail Admin' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'ib-default');
   await expect(page.locator('.adm-auth-shell')).toHaveCSS('background-color', 'rgb(247, 247, 245)');
@@ -109,7 +109,7 @@ async function exerciseDesktopConsoleAndSignOut(
 ): Promise<void> {
   auth.setAuthenticated(true);
   await page.goto(origin + '/');
-  await expect(page.getByRole('heading', { name: 'Provider Console' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sankrav Retail Admin' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'lagoon');
   await expect(page.locator('.adm-shell')).toHaveCSS('background-color', 'rgb(12, 32, 36)');
@@ -150,12 +150,12 @@ async function exerciseDesktopConsoleAndSignOut(
   await page.locator('.adm-topbar').getByRole('button', { name: 'Sign out' }).click();
   await signOutRequest;
   await expect(page).toHaveURL(origin + '/auth/sign-in');
-  await expect(page.getByRole('heading', { name: 'Sign in to the Provider Console' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign in to Sankrav Retail Admin' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'indigo-ink');
   await expect(page.locator('.adm-auth-shell')).toHaveCSS('background-color', 'rgb(241, 242, 247)');
 
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Sign in to the Provider Console' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign in to Sankrav Retail Admin' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'indigo-ink');
   await expect(page.locator('.adm-auth-shell')).toHaveCSS('background-color', 'rgb(241, 242, 247)');
   expect(await readAppearanceStorage(page)).toEqual({ mode: 'system', licensing: 'indigo-ink', merchant: null });
@@ -168,7 +168,7 @@ test('admin release requests only its own auth API and sends unauthenticated rou
   try {
     await page.goto(server.origin + '/inventory');
     await expect(page).toHaveURL(server.origin + '/auth/sign-in');
-    await expect(page.getByRole('heading', { name: 'Sign in to the Provider Console' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sign in to Sankrav Retail Admin' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Granted capabilities' })).toHaveCount(0);
     await expect(page.getByRole('alert')).toHaveText('Provider sign-in is unavailable. Try again.');
     expect(server.paths.filter((path) => /^\/(api|hubs|ngsw)([/.-]|$)/.test(path))).toEqual([
@@ -238,7 +238,7 @@ async function assertSameOriginSelectionsSurviveReload(
   origin: string,
 ): Promise<void> {
   await expect(merchantPage.locator('.ib-auth-shell')).toBeVisible();
-  await expect(licensingPage.getByRole('heading', { name: 'Sign in to the Provider Console' })).toBeVisible();
+  await expect(licensingPage.getByRole('heading', { name: 'Sign in to Sankrav Retail Admin' })).toBeVisible();
   expect(await merchantPage.evaluate(() => location.origin)).toBe(origin);
   expect(await licensingPage.evaluate(() => location.origin)).toBe(origin);
   expect(await readAppearanceStorage(merchantPage)).toEqual({ mode: null, licensing: null, merchant: null });
@@ -256,7 +256,7 @@ async function assertSameOriginSelectionsSurviveReload(
   await merchantPage.reload();
   await licensingPage.reload();
   await expect(merchantPage.locator('.ib-auth-shell')).toBeVisible();
-  await expect(licensingPage.getByRole('heading', { name: 'Sign in to the Provider Console' })).toBeVisible();
+  await expect(licensingPage.getByRole('heading', { name: 'Sign in to Sankrav Retail Admin' })).toBeVisible();
   await expect(merchantPage.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(merchantPage.locator('html')).toHaveAttribute('data-palette', 'cobalt');
   await expect(merchantPage.locator('.ib-auth-shell')).toHaveCSS('background-color', 'rgb(237, 242, 252)');
@@ -275,7 +275,7 @@ async function assertSameOriginSelectionsSurviveReload(
 
 async function assertFreshDarkProfileDefaults(merchantPage: Page, licensingPage: Page): Promise<void> {
   await expect(merchantPage.locator('.ib-auth-shell')).toBeVisible();
-  await expect(licensingPage.getByRole('heading', { name: 'Sign in to the Provider Console' })).toBeVisible();
+  await expect(licensingPage.getByRole('heading', { name: 'Sign in to Sankrav Retail Admin' })).toBeVisible();
 
   for (const [page, shell, topbar] of [
     [merchantPage, '.ib-auth-shell', '.ib-auth-topbar__controls'],
@@ -319,7 +319,7 @@ appearanceTest(
       await merchantA.reload();
       await licensingA.reload();
       await expect(merchantA.locator('.ib-auth-shell')).toBeVisible();
-      await expect(licensingA.getByRole('heading', { name: 'Sign in to the Provider Console' })).toBeVisible();
+      await expect(licensingA.getByRole('heading', { name: 'Sign in to Sankrav Retail Admin' })).toBeVisible();
       await expect(merchantA.locator('html')).toHaveAttribute('data-palette', 'cobalt');
       await expect(licensingA.locator('html')).toHaveAttribute('data-palette', 'lagoon');
     } finally {
@@ -339,7 +339,7 @@ const licensingEntry: ThemeEntry = {
 
 test.describe('production theme @first-paint', () => {
   const scenarios = [
-    ...savedThemeCases.map((scenario) => [`restores the Provider Console canvas independently (${scenario.name})`, scenario] as const),
+    ...savedThemeCases.map((scenario) => [`restores Sankrav Retail Admin canvas independently (${scenario.name})`, scenario] as const),
     ...fallbackThemeCases.map((scenario) => [`resolves each appearance key independently (${scenario.name})`, scenario] as const),
     ['renders the sign-in form with localStorage denied', storageDeniedCase] as const,
   ];
@@ -374,7 +374,7 @@ for (const width of [1440, 390]) {
         await seedPalette(page, spec.id, mode);
         await installAdminAuthRoutes(page, true);
         await page.goto(server.origin + '/');
-        await expect(page.getByRole('heading', { name: 'Provider Console' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Sankrav Retail Admin' })).toBeVisible();
         const startHere = page.getByRole('region', { name: 'Start here' });
         await expect(startHere.getByRole('link')).toHaveText(['Work queue', 'Account access status', 'Billing', 'My sessions']);
         await assertConsolePalette(page, spec, mode);
@@ -416,7 +416,7 @@ for (const width of [1440, 390]) {
       await seedPalette(page, 'ib-default', 'dark');
       await installAdminAuthRoutes(page, true);
       await page.goto(server.origin + '/');
-      await expect(page.getByRole('heading', { name: 'Provider Console' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Sankrav Retail Admin' })).toBeVisible();
       await page.getByTestId('console-language').click();
       const menu = page.locator('.adm-lang-popover');
       await expect(menu).toBeVisible();

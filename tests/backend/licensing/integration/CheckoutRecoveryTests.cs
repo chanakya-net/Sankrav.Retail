@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class CheckoutRecoveryTests(LicensingPostgreSqlFixture database) : IClassFixture<LicensingPostgreSqlFixture>
 {
@@ -32,7 +32,7 @@ public sealed partial class CheckoutRecoveryTests(LicensingPostgreSqlFixture dat
         AssertStatus(await VerifyAsync(payer.Client, quote, attempt), "PendingVerification", "NotFulfilled", "NotApplicable");
         Assert.Equal(1, probe.LookupCalls);
         Assert.Equal(0L, await fixture.CountAsync("payment_attempt_sessions"));
-        var outsider = await AccessStatusFixture.SignInAsync(fixture.Hosts, Intelibill.Domain.Enums.ShopRole.Owner);
+        var outsider = await AccessStatusFixture.SignInAsync(fixture.Hosts, Sankrav.Retail.Domain.Enums.ShopRole.Owner);
         using var denied = await outsider.Client.PostAsJsonAsync(VerifyPath(quote, attempt), new { launcherOutcome = "Success" });
         Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
         using var deniedReplay = await outsider.Client.PostAsJsonAsync(AttemptsPath(quote), Start(quote, key));
@@ -54,7 +54,7 @@ public sealed partial class CheckoutRecoveryTests(LicensingPostgreSqlFixture dat
         var clock = new BillingDelegationClock { Now = ShopTrialFixture.Start };
         await using var fixture = await SimulatorPurchaseFixture.StartAsync(database, clock);
         var (payer, account, shops, quote) = await fixture.AcceptedQuoteAsync(2);
-        var another = await AccessStatusFixture.SignInAsync(fixture.Hosts, Intelibill.Domain.Enums.ShopRole.Owner);
+        var another = await AccessStatusFixture.SignInAsync(fixture.Hosts, Sankrav.Retail.Domain.Enums.ShopRole.Owner);
         await EntitlementDeliveryFixture.LinkAsync(account, payer, another);
         await fixture.Delivery.DrainAsync(source: true);
         await fixture.Delivery.DrainAsync(source: false);

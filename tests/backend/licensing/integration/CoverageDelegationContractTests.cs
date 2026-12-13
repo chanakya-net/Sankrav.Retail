@@ -1,8 +1,8 @@
-using static Intelibill.Licensing.Integration.Tests.CapacityIncreaseQuoteTests;
-using static Intelibill.Licensing.Integration.Tests.CoverageTransferConsentTests;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.CapacityIncreaseQuoteTests;
+using static Sankrav.Retail.Admin.Integration.Tests.CoverageTransferConsentTests;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Golden answers for the merchant-delegated coverage routes, as licensing answers them on the real merchant call: unused

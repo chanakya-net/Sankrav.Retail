@@ -25,7 +25,7 @@ test.use({
 test('keeps the palette selected by touch after reloading phone sign-in', async ({ page, origin }) => {
   await installAdminAuthRoutes(page, false);
   await page.goto(origin + '/auth/sign-in');
-  const signInHeading = page.getByRole('heading', { name: 'Sign in to the Provider Console' });
+  const signInHeading = page.getByRole('heading', { name: 'Sign in to Sankrav Retail Admin' });
   await expect(signInHeading).toBeVisible();
 
   const trigger = page.locator('.adm-auth-topbar').getByRole('button', { name: 'Appearance' });
@@ -84,7 +84,7 @@ async function exercisePhoneSheetInlineAppearance(page: Page): Promise<void> {
 test('operates compact and expanded licensing appearance by touch in the phone console', async ({ page, origin }) => {
   await installAdminAuthRoutes(page, true);
   await page.goto(origin + '/');
-  await expect(page.getByRole('heading', { name: 'Provider Console' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sankrav Retail Admin' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'ib-default');
 
@@ -104,7 +104,7 @@ test('operates compact and expanded licensing appearance by touch in the phone c
   await exercisePhoneSheetInlineAppearance(page);
 
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Provider Console' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sankrav Retail Admin' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'lagoon');
   expect(await readAppearanceStorage(page)).toEqual({ mode: 'light', licensing: 'lagoon', merchant: null });

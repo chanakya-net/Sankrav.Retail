@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { problemCode } from '@intelibill/api';
+import { problemCode } from '@sankrav.retail/api';
 import { InvoiceInputError } from './billing-document-file';
 
 export type AuthorityLoss = 'capability' | 'session';

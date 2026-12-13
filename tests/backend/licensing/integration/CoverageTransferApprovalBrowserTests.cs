@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.CoverageTransferConsentTests;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.CoverageTransferConsentTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class CoverageTransferApprovalBrowserTests(LicensingPostgreSqlFixture database, ITestOutputHelper output)
     : IClassFixture<LicensingPostgreSqlFixture>
@@ -36,7 +36,7 @@ public sealed class CoverageTransferApprovalBrowserTests(LicensingPostgreSqlFixt
         using var owner = await catalogue.SignInOwnerAsync();
         var seed = await InvoiceAttachmentTests.EnrollAsync(s.F.Checkout, owner, Manager, "licensing-manager");
         catalogue.Clock.Advance(TimeSpan.FromSeconds(30));
-        var merchantRoot = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill");
+        var merchantRoot = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail");
         var adminRoot = Path.Combine(ProjectPaths.Root, "src/frontend/licensing");
         using var staged = new MerchantWebBuild(merchantRoot);
         await using var merchantApi = await ProviderSwitchApiRelay.StartAsync(s.Source.Payer.Client.BaseAddress!, ct);

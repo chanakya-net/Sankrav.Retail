@@ -1,5 +1,5 @@
 {
-  "name": "intelibill-admin",
+  "name": "sankrav.retail.admin",
   "version": "0.0.0",
   "private": true,
   "engines": {
@@ -20,8 +20,8 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
-    "@intelibill/api": "workspace:*",
-    "@intelibill/ui": "workspace:*",
+    "@sankrav.retail/api": "workspace:*",
+    "@sankrav.retail/ui": "workspace:*",
     "@jsverse/transloco": "^8.4.0",
     "@lucide/angular": "^1.84.0",
     "@lucide/icons": "1.84.0",

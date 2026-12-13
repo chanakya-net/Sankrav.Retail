@@ -11,7 +11,7 @@ using Npgsql;
 using OpenTelemetry.Trace;
 using Serilog.Core;
 
-namespace Intelibill.SafeDiagnosticsConsumerRegressionTests;
+namespace Sankrav.Retail.SafeDiagnosticsConsumerRegressionTests;
 
 /// <summary>What a test observes about one host: its HTTP surface, its sink and its exported spans.</summary>
 internal interface IHostUnderTest : IDisposable
@@ -104,7 +104,7 @@ internal sealed class MerchantHost(NpgsqlConnectionStringBuilder runtime, bool m
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseContentRoot(Path.Combine(HostProbes.Root, "src/backend/intelibill/Intelibill.Api"));
+        builder.UseContentRoot(Path.Combine(HostProbes.Root, "src/backend/sankrav-retail/Sankrav.Retail.Api"));
         builder.UseEnvironment("Testing");
         builder.ConfigureAppConfiguration((_, configuration) =>
         {
@@ -152,7 +152,7 @@ internal sealed class MerchantHost(NpgsqlConnectionStringBuilder runtime, bool m
 }
 
 internal sealed class LicensingHost(NpgsqlConnectionStringBuilder runtime, bool maskPii, string minimumLevel = "Information")
-    : WebApplicationFactory<Intelibill.Licensing.Api.Program>, IHostUnderTest
+    : WebApplicationFactory<Sankrav.Retail.Admin.Api.Program>, IHostUnderTest
 {
     public string Name => "licensing";
 
@@ -164,7 +164,7 @@ internal sealed class LicensingHost(NpgsqlConnectionStringBuilder runtime, bool 
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseContentRoot(Path.Combine(HostProbes.Root, "src/backend/licensing/Intelibill.Licensing.Api"));
+        builder.UseContentRoot(Path.Combine(HostProbes.Root, "src/backend/licensing/Sankrav.Retail.Admin.Api"));
         builder.UseEnvironment("Testing");
         builder.ConfigureAppConfiguration((_, configuration) =>
         {

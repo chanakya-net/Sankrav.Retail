@@ -249,7 +249,7 @@ async function assertMerchantIsolation(browser: Browser, owner: Page) {
 }
 
 async function checkAudit(owner: Page) {
-  await owner.getByRole('link', { name: 'Provider Console' }).click();
+  await owner.getByRole('link', { name: 'Sankrav Retail Admin' }).click();
   await owner.getByRole('link', { name: 'Audit history' }).click();
   await expect(owner.getByText('Administrator capabilities changed', { exact: true }).last()).toBeVisible();
   const response = await owner.request.get(origin + audit + '?action=audit-read-denied');

@@ -1,0 +1,18 @@
+using Sankrav.Retail.Application.Features.Sales.DTOs;
+
+namespace Sankrav.Retail.Application.Features.Exports.ProfitLoss.DTOs;
+
+public sealed record ProfitLossExportRowDto(
+    string ReferenceNumber,
+    DateTimeOffset OccurredAt,
+    string RowType,
+    string? CustomerName,
+    decimal TotalCost,
+    decimal WastageCost,
+    decimal RevenueBeforeTax,
+    decimal RevenueAfterTax,
+    decimal ProfitBeforeTax,
+    decimal ProfitAfterTax,
+    decimal? MarginPercent,
+    ProfitLossRowEconomicsDto Economics,
+    bool IsReversal = false);

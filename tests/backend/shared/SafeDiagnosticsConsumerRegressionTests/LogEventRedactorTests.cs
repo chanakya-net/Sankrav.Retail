@@ -1,8 +1,8 @@
-using Intelibill.Shared.Web.Logging;
+using Sankrav.Retail.Shared.Web.Logging;
 using Serilog.Events;
 using Serilog.Parsing;
 
-namespace Intelibill.SafeDiagnosticsConsumerRegressionTests;
+namespace Sankrav.Retail.SafeDiagnosticsConsumerRegressionTests;
 
 public sealed class LogEventRedactorTests
 {

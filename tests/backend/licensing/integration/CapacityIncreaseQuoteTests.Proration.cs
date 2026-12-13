@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
-using Intelibill.Licensing.Domain.Policies;
+using Sankrav.Retail.Admin.Domain.Policies;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class CapacityIncreaseQuoteTests
 {

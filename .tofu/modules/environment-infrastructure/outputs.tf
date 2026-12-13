@@ -88,6 +88,7 @@ output "resolved_contract" {
           secret_name = setting.secret_name
         }
         if(
+          setting.name == "App__BaseUrl" ||
           setting.name == "AZURE_CLIENT_ID" ||
           startswith(setting.name, "Database__") ||
           setting.name == "Jwt__KeyVaultKeyId" ||

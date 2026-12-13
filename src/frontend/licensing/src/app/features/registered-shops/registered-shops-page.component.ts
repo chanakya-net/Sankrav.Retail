@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { IbSearchDebounce, IbButtonDirective, IbRecordPickerComponent, type IbRecordChoice } from '@intelibill/ui';
+import { IbSearchDebounce, IbButtonDirective, IbRecordPickerComponent, type IbRecordChoice } from '@sankrav.retail/ui';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideArrowRight, LucideSearch } from '@lucide/angular';
 import { catchError, firstValueFrom, map, of, switchMap, throwError, type Subscription } from 'rxjs';

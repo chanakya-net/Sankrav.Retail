@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { expectContrastAtLeast } from '../../../intelibill/tests/ui-audit/fixtures/palette-audit.helper';
+import { expectContrastAtLeast } from '../../../sankrav-retail/tests/ui-audit/fixtures/palette-audit.helper';
 import { seedPalette } from './palette-matrix.fixture';
 import {
   installEmptyFinanceFixture,
@@ -18,7 +18,7 @@ for (const width of [1440, 390]) {
       await seedPalette(page, 'lagoon', 'light');
       await installSecondaryFixtures(page);
       await page.goto(server.origin + '/');
-      await expect(page.getByRole('heading', { name: 'Provider Console' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Sankrav Retail Admin' })).toBeVisible();
       if (width < 960) await page.locator('.adm-menu-toggle').click();
       await expectContrastAtLeast(page.locator('.adm-sidebar__footer:visible'), 4.5, 'session footer');
       if (width < 960) await page.keyboard.press('Escape');

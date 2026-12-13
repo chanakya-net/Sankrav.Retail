@@ -3,11 +3,11 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Licensing.Application.Payments;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class PaymentConfirmationTests
 {
@@ -42,7 +42,7 @@ public sealed partial class PaymentConfirmationTests
         {
             var source = File.ReadAllText(path);
             Assert.DoesNotContain("invoice_sequences", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("Intelibill.Domain.Entities", source, StringComparison.Ordinal);
+            Assert.DoesNotContain("Sankrav.Retail.Domain.Entities", source, StringComparison.Ordinal);
         }
     }
 
@@ -60,7 +60,7 @@ public sealed partial class PaymentConfirmationTests
     }
 
     private static bool ValidDocument(HttpResponseMessage response, Guid id) =>
-        (bool)typeof(ApplicationDbContext).Assembly.GetType("Intelibill.Infrastructure.Billing.MerchantBillingClient")!
+        (bool)typeof(ApplicationDbContext).Assembly.GetType("Sankrav.Retail.Infrastructure.Billing.MerchantBillingClient")!
             .GetMethod("IsValidDocument", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!
             .Invoke(null, [response, id])!;
 

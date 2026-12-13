@@ -3,15 +3,15 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Local fixture demonstration: both shipping web applications against real Kestrel hosts and PostgreSQL. The
@@ -56,7 +56,7 @@ public sealed class AccessStatusBrowserTests(LicensingPostgreSqlFixture database
             using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(12));
             var adminRoot = Path.Combine(ProjectPaths.Root, "src/frontend/licensing");
             await using var adminWeb = await StartAdminWebAsync(adminRoot, licensingClient.BaseAddress!, timeout.Token);
-            using var staging = new MerchantWebBuild(Path.Combine(ProjectPaths.Root, "src/frontend/intelibill"));
+            using var staging = new MerchantWebBuild(Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail"));
             await using var merchantWeb = await StartMerchantWebAsync(staging.Root, merchantClient.BaseAddress!, timeout.Token);
             // The bootstrap proof is a local credential: it lives outside the evidence directory and is deleted after use.
             var secrets = Directory.CreateTempSubdirectory("intelibill-access-status-proof-");
@@ -218,7 +218,7 @@ public sealed class AccessStatusBrowserTests(LicensingPostgreSqlFixture database
             stockMovements = movements,
             merchantMembershipsUnchanged = true,
             licensingTermFactsAndMembershipsUnchanged = true,
-            merchantBuild = BuildIdentity(Path.Combine(ProjectPaths.Root, "src/frontend/intelibill/dist/INVENTORY/browser/ngsw.json")),
+            merchantBuild = BuildIdentity(Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail/dist/INVENTORY/browser/ngsw.json")),
             adminBuild = File.GetLastWriteTimeUtc(Path.Combine(ProjectPaths.Root, "src/frontend/licensing/dist/ADMIN/browser/index.html")),
         }, Indented));
     }

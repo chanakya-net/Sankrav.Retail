@@ -59,6 +59,30 @@ if [[ -n "$new_apps" ]]; then
   done <<<"$new_apps"
 fi
 
+# AzureRM reads custom domains as a computed ingress field. A no-refresh
+# plan can have an older list, even when the image matches.
+if ! jq -e 'all(.[]; .type != "azurerm_container_app_custom_domain")' "$changes" >/dev/null; then
+  echo 'Custom domain changes require a reviewed manual import or migration.' >&2
+  exit 1
+fi
+if jq -e 'any(.[]; .type == "azurerm_container_app" and .change.before.name == "intelibill-dev-web")' "$changes" >/dev/null; then
+  az containerapp show --resource-group "$group" --name intelibill-dev-web --only-show-errors \
+    --query properties.configuration.ingress --output json |
+    jq -e --slurpfile changes "$changes" '
+      . as $live |
+      first($changes[0][] | select(.type == "azurerm_container_app" and .change.before.name == "intelibill-dev-web")).change as $change |
+      $change.after.ingress[0] as $next |
+      $change.actions == ["update"] and $live.external == true and $next.external_enabled == true and
+      $live.allowInsecure == false and $next.allow_insecure_connections == false and
+      $live.targetPort == $next.target_port and
+      ($live.customDomains | length) == ($next.custom_domain | length) and
+      ($change.after_unknown.ingress[0].custom_domain // false) != true and
+      all($live.customDomains[]?; . as $domain |
+        any($next.custom_domain[]?; .name == $domain.name and
+          .certificate_binding_type == $domain.bindingType and .certificate_id == $domain.certificateId))
+    ' >/dev/null || { echo 'Unsafe merchant ingress or custom domain change. Review a refreshed plan.' >&2; exit 1; }
+fi
+
 guard_mail() {
   local name="$1" pattern="$2" live
   if ! jq -e --arg name "$name" '
@@ -73,7 +97,11 @@ guard_mail() {
     [$after.template[]?.container[]?.env[]?] as $planned_env |
     all($live.env[]? | select(.name | test($pattern)); . as $setting |
       any($planned_env[]; .name==$setting.name and
-        (.value // "")==($setting.value // "") and (.secret_name // "")==($setting.secretRef // "")) and
+        (.secret_name // "") == ($setting.secretRef // "") and (
+          (.value // "") == ($setting.value // "") or
+          (.name == "Email__FromName" and $setting.value == "Intelibill Dev" and .value == "Sankrav Retail Dev") or
+          (.name == "AdminMail__FromName" and $setting.value == "InteliBill Provider Console" and .value == "Sankrav Retail Admin")
+        )) and
       (if $setting.secretRef then
         (first($live.secrets[]? | select(.name==$setting.secretRef)) // {}) as $live_secret |
         any($after.secret[]?; .name==$live_secret.name and

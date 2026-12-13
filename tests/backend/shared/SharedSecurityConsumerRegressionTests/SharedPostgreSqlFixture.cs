@@ -1,11 +1,11 @@
-using Intelibill.Infrastructure.Data;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Testcontainers.PostgreSql;
 
-namespace Intelibill.SharedSecurityConsumerRegressionTests;
+namespace Sankrav.Retail.SharedSecurityConsumerRegressionTests;
 
 /// <summary>
 /// One real PostgreSQL server holding each API's own database and restricted runtime role, so

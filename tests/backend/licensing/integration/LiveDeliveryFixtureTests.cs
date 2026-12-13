@@ -1,10 +1,10 @@
 using System.Collections.Concurrent;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Npgsql;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class LiveDeliveryFixtureTests(LicensingPostgreSqlFixture database)
     : IClassFixture<LicensingPostgreSqlFixture>

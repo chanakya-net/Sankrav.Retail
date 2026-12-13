@@ -34,11 +34,11 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/frontend/{intelibill,licensing}/src/**/*.ts'],
+    files: ['src/frontend/{sankrav-retail,licensing}/src/**/*.ts'],
     ignores: ['**/*.spec.ts'],
     languageOptions: {
       parserOptions: {
-        project: ['./src/frontend/intelibill/tsconfig.app.json', './src/frontend/licensing/tsconfig.app.json'],
+        project: ['./src/frontend/sankrav-retail/tsconfig.app.json', './src/frontend/licensing/tsconfig.app.json'],
         tsconfigRootDir: import.meta.dirname,
       },
     },
