@@ -19,7 +19,7 @@
       @let selectedOffer = selectedBatch | batchOffer: noGst;
       @if (selectedBatch && selectedOffer) {
         <div class="ib-dialog-split__banner batch-offer" role="status">
-          <ib-tag tone="success">
+          <ib-tag tone="primary">
             <svg lucideTag [size]="14" aria-hidden="true" />
             {{ 'sales.newSale.discounts.percentOff' | transloco: { percent: selectedOffer.percent } }}
           </ib-tag>
@@ -61,7 +61,7 @@
                   <div class="batch-id-row">
                     <span class="batch-option-id">{{ getDisplayId(sellable) }}</span>
                     @if (offer) {
-                      <ib-tag tone="success">
+                      <ib-tag tone="primary">
                         <svg lucideTag [size]="14" aria-hidden="true" />
                         {{ 'sales.newSale.discounts.percentOff' | transloco: { percent: offer.percent } }}
                       </ib-tag>

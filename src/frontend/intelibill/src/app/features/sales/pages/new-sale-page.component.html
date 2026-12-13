@@ -218,7 +218,7 @@
             }})
           </h2>
           @if (vm.checkoutPreview() | saleSavings; as savings) {
-            <ib-tag class="cart-savings" tone="success" role="status">
+            <ib-tag class="cart-savings" tone="primary" role="status">
               <svg lucideCircleCheck [size]="14" aria-hidden="true" />
               {{ 'sales.newSale.discounts.saved' | transloco: { amount: (savings | localeMoney) } }}
             </ib-tag>

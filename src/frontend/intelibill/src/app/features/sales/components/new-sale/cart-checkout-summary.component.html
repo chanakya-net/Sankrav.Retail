@@ -39,7 +39,7 @@
     <div class="sale-discount-header">
       <div class="sale-discount-tags">
         @if (configuredSaleDiscountPercent !== null) {
-          <ib-tag tone="info">
+          <ib-tag tone="primary">
             {{
               'sales.newSale.discounts.configuredSalePercent'
                 | transloco: { percent: configuredSaleDiscountPercent }
@@ -48,7 +48,7 @@
         }
 
         @if (saleDiscountType !== 0 && saleDiscountValue > 0) {
-          <ib-tag tone="neutral">
+          <ib-tag tone="primary">
             {{
               saleDiscountType === 1
                 ? ('sales.newSale.discounts.instantPercent'

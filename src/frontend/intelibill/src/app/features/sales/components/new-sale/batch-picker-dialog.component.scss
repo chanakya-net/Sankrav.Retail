@@ -21,7 +21,7 @@
 }
 
 .batch-offer {
-  color: var(--ib-success-fg);
+  color: var(--ib-primary-ink);
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--ib-border);
 }
@@ -34,7 +34,7 @@
 .batch-option-amount s {
   font-size: 0.8125rem;
   font-weight: 400;
-  color: var(--ib-muted-on-surface-2);
+  color: var(--ib-ink-2);
   margin-inline-end: 0.25rem;
 }
 
@@ -64,6 +64,12 @@
   &.selected {
     border-color: var(--ib-primary);
     background: var(--ib-primary-soft);
+  }
+
+  &.selected .batch-id-row ib-tag {
+    background: var(--ib-primary);
+    border-color: var(--ib-primary);
+    color: var(--ib-primary-fg);
   }
 
   &.disabled {

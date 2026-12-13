@@ -102,6 +102,10 @@
   justify-self: start;
 }
 
+.cart-line-total:has(s) {
+  color: var(--ib-primary-ink);
+}
+
 .cart-line-total s {
   display: block;
   font-weight: 400;
