@@ -10,6 +10,7 @@ import {
   type OnDestroy,
   ChangeDetectionStrategy,
   Component,
+  computed,
   EventEmitter,
   Input,
   effect,
@@ -17,11 +18,11 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { type FormArray, FormBuilder, ReactiveFormsModule, Validators, type AbstractControl } from '@angular/forms';
 import { IbButtonDirective, IbDialogComponent } from '@intelibill/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucidePlus, LucideRefreshCw, LucideSearch, LucideTrash } from '@lucide/angular';
+import { LucideChevronDown, LucidePlus, LucideRefreshCw, LucideSearch, LucideTrash } from '@lucide/angular';
 import { type Subscription, filter, firstValueFrom } from 'rxjs';
 import { ShopContextService } from '../../../core/context/shop-context.service';
 import type { ShopScope } from '../../../core/context/shop-scope';
@@ -43,6 +44,9 @@ import { InventoryBatchDefaultsService } from '../../inventory/services/inventor
 import { InventoryService } from '../../inventory/services/inventory.service';
 import { InputValidators } from '../../../shared/forms/input-validation';
 
+import { LocaleMoneyPipe } from '../../../shared/pipes/locale-money.pipe';
+import { canSplitLot, lineCost, receivingGrid, splitCost, type ReceiptFilter } from './receiving-grid';
+
 let receivingInstance = 0;
 
 @Component({
@@ -56,6 +60,8 @@ let receivingInstance = 0;
     TranslocoPipe,
     IbButtonDirective,
     IbDialogComponent,
+    LucideChevronDown,
+    LocaleMoneyPipe,
     LucidePlus,
     LucideRefreshCw,
     LucideSearch,
@@ -124,6 +130,8 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
       for (const row of this.lines.controls) {
         row.controls.taxRatePercent.updateValueAndValidity({ emitEvent: false });
       }
+      // Publish the refreshed lot validity without triggering the parent form's draft autosave.
+      this.lines.updateValueAndValidity({ onlySelf: true });
     });
     effect(() => {
       const correlation = this.correlation;
@@ -135,6 +143,9 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
         this.status.set('confirmed');
         void this.closeConfirmed();
       } else if (result.status === 'rejected' || result.status === 'unknown') {
+        this.reviewing.set(false);
+        this.lineFilter.set('all');
+        this.lineSearch.set('');
         this.errorMessage.set(result.errorMessage);
         this.localizedError.set(result.localizedError);
         this.rowErrors.set(result.rowErrors);
@@ -164,8 +175,6 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
   protected readonly barcodeSuggestions = signal<Record<string, readonly string[]>>({});
   protected readonly barcodeGenerating = signal<Record<string, boolean>>({});
   protected readonly barcodeGenerateErrors = signal<Record<string, string>>({});
-  protected readonly barcodeReplaceConfirmVisible = signal<Record<string, boolean>>({});
-  private readonly pendingGeneratedBarcode = new Map<string, string>();
 
   protected readonly form = this.fb.nonNullable.group({
     referenceNumber: [''],
@@ -179,7 +188,38 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     return this.form.controls.lines;
   }
 
+  private readonly lotChanges = toSignal(this.lines.valueChanges);
+  private readonly orderLines = signal<readonly PurchaseOrderLine[]>([]);
+  protected readonly expanded = signal('');
+  protected readonly lineFilter = signal<ReceiptFilter>('all');
+  protected readonly showNotes = signal(false);
+  protected readonly reviewing = signal(false);
+  protected readonly checking = signal(false);
+  protected readonly grid = computed(() => {
+    // Draft restoration updates the form silently while loading.
+    if (!this.visibleSignal()) return receivingGrid([], []);
+    this.loading();
+    this.lotChanges();
+    return receivingGrid(
+      this.orderLines(),
+      this.lines.controls.map(row => ({ ...row.getRawValue(), invalid: row.invalid })),
+    );
+  });
+  protected readonly filteredRows = computed(() => {
+    const term = this.lineSearch().trim().toLocaleLowerCase();
+    const filterBy = this.lineFilter();
+    return this.grid().rows.filter(row =>
+      row.search.includes(term) && (filterBy === 'all' || (filterBy === 'blocked' ? row.blocked : row.exception)),
+    );
+  });
+  protected readonly replacing = signal('');
+  protected readonly generatePair = signal(false);
+  protected readonly generating = computed(() =>
+    this.grid().rows.some(row => this.barcodeGenerating()[row.id]),
+  );
+
   ngOnChanges(): void {
+    this.orderLines.set(this.order?.lines ?? []);
     if (!this.order) return;
     this.receivableLines = [...this.order.lines];
     if (!this.canReceiveNew()) this.form.disable({ emitEvent: false });
@@ -201,6 +241,7 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
   protected canClose(): boolean {
     return (
       !this.closing &&
+      !this.checking() &&
       !this.submitting &&
       this.status() !== 'sending' &&
       (!this.loading() || !!this.record?.pending)
@@ -208,9 +249,12 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
   }
 
   protected busy(): boolean {
-    return this.closing || this.loading() || this.status() === 'sending';
+    return this.closing || this.checking() || this.loading() || this.status() === 'sending';
   }
   protected frozen(): boolean {
+    return this.checking() || this.receiptUnavailable();
+  }
+  private receiptUnavailable(): boolean {
     return this.closing || this.loading() || this.status() !== 'editing' ||
       this.recoveryOnly() || !this.canReceiveNew() || !!this.access.blockingMessage();
   }
@@ -242,6 +286,20 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     return this.rowErrors().filter((error) => error.clientLineId === id);
   }
 
+  private resetGrid(): void {
+    this.lineSearch.set('');
+    this.lineFilter.set('all');
+    this.expanded.set('');
+    this.reviewing.set(false);
+    this.replacing.set('');
+    this.showNotes.set(false);
+    this.barcodeGenerating.set({});
+    this.barcodeGenerateErrors.set({});
+    this.barcodeSuggestions.set({});
+    this.taxLookupLoading.set({});
+    this.checking.set(false);
+  }
+
   // eslint-disable-next-line complexity -- Preserve initialization order for recovered and editable receipts.
   private async initialize(): Promise<void> {
     this.valueChanges?.unsubscribe();
@@ -249,6 +307,7 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     this.unregisterDetach?.();
     const generation = ++this.generation;
     this.initializedPo = this.order.purchaseOrderId;
+    this.resetGrid();
     this.owner = this.context.scope();
     this.record = null;
     this.correlation = null;
@@ -340,6 +399,11 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
         },
         { emitEvent: false },
       );
+      const original = this.findLine(line.purchaseOrderLineId);
+      if (original && Number.isSafeInteger(line.quantity) &&
+          line.totalPurchaseCost !== lineCost(original.unitCost, line.quantity ?? 0)) {
+        row.controls.totalPurchaseCost.markAsDirty();
+      }
       this.lines.push(row, { emitEvent: false });
     }
   }
@@ -472,14 +536,58 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     }
   }
 
-  protected filteredLineIndexes(): number[] {
-    const searchTerm = this.lineSearch().trim().toLocaleLowerCase();
-    return this.lines.controls
-      .map((row, index) => ({ index, line: this.findLine(row.controls.purchaseOrderLineId.value) }))
-      .filter(
-        ({ line }) => !searchTerm || line?.description.toLocaleLowerCase().includes(searchTerm),
-      )
-      .map(({ index }) => index);
+  protected nextCell(event: KeyboardEvent): void {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || event.key !== 'Enter' || event.defaultPrevented || event.isComposing) return;
+    if (input.type === 'checkbox' || input.getAttribute('aria-expanded') === 'true') return;
+    event.preventDefault();
+    const field = input.getAttribute('formcontrolname');
+    const selector = field ? 'input[formcontrolname="' + field + '"]' : '.barcode-autocomplete input';
+    const cells = Array.from(input.closest('.receipt-lines')?.querySelectorAll<HTMLInputElement>(selector) ?? [])
+      .filter(cell => cell.offsetWidth && !cell.disabled);
+    const next = cells[cells.indexOf(input) + (event.shiftKey ? -1 : 1)];
+    next?.focus();
+    next?.select();
+  }
+
+  protected updateQuantity(index: number): void {
+    const { quantity, totalPurchaseCost, purchaseOrderLineId } = this.lines.at(index).controls;
+    const line = this.findLine(purchaseOrderLineId.value);
+    if (!line || totalPurchaseCost.dirty || !Number.isSafeInteger(quantity.value) || quantity.value < 0) return;
+    totalPurchaseCost.setValue(lineCost(line.unitCost, quantity.value));
+  }
+
+  protected splitLot(index: number): void {
+    if (this.frozen()) return;
+    const source = this.lines.at(index);
+    const value = source.getRawValue();
+    const line = this.findLine(value.purchaseOrderLineId);
+    if (!line || !canSplitLot(value.quantity, value.totalPurchaseCost) || source.controls.totalPurchaseCost.invalid) return;
+    const part = Math.floor(value.quantity / 2);
+    const [first, second] = splitCost(value.totalPurchaseCost, value.quantity, part);
+    const next = this.createLineGroup(line);
+    next.patchValue({
+      ...value,
+      batchNumber: next.controls.batchNumber.value,
+      clientLineId: next.controls.clientLineId.value,
+      quantity: part,
+      totalPurchaseCost: second,
+    }, { emitEvent: false });
+    if (source.controls.totalPurchaseCost.dirty) next.controls.totalPurchaseCost.markAsDirty();
+    source.patchValue({ quantity: value.quantity - part, totalPurchaseCost: first }, { emitEvent: false });
+    this.lines.insert(index + 1, next);
+    this.lineFilter.set('all');
+    this.lineSearch.set('');
+    this.revealLot(next.controls.clientLineId.value);
+  }
+
+  private revealLot(id: string, field = 'purchaseOrderLineId'): void {
+    this.expanded.set(id);
+    this.document.defaultView?.requestAnimationFrame(() => {
+      if (this.visible && this.expanded() === id) {
+        this.document.getElementById(this.fieldId(id, field))?.focus();
+      }
+    });
   }
 
   protected remainingFor(lineId: string): number {
@@ -487,25 +595,9 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     return line?.remainingQuantity ?? line?.expectedQuantity ?? 0;
   }
 
-  protected remainingError(): boolean {
-    const totals = new Map<string, number>();
-    for (const row of this.lines.controls) {
-      const id = row.controls.purchaseOrderLineId.value;
-      const quantity = row.controls.quantity.value;
-      if (!Number.isInteger(quantity) || quantity <= 0) return true;
-      totals.set(id, (totals.get(id) ?? 0) + quantity);
-    }
-    return [...totals].some(([id, total]) => total > this.remainingFor(id));
-  }
-  protected duplicateLotError(): boolean {
-    const identities = this.lines.controls.map((row) =>
-      JSON.stringify([
-        this.findLine(row.controls.purchaseOrderLineId.value)?.itemId,
-        row.controls.batchNumber.value.trim(),
-      ]),
-    );
-    return new Set(identities).size !== identities.length;
-  }
+  protected readonly remainingError = computed(() => this.grid().rows.some(row => row.over));
+  protected readonly duplicateLotError = computed(() => this.grid().rows.some(row => row.duplicate));
+
   protected addLine(): void {
     if (this.frozen()) return;
     const line =
@@ -514,8 +606,11 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     if (!line) return;
     const row = this.createLineGroup(line);
     row.controls.quantity.setValue(1, { emitEvent: false });
-    row.controls.totalPurchaseCost.setValue(line.unitCost, { emitEvent: false });
+    row.controls.totalPurchaseCost.setValue(lineCost(line.unitCost, 1), { emitEvent: false });
+    this.lineSearch.set('');
+    this.lineFilter.set('all');
     this.lines.push(row);
+    this.revealLot(row.controls.clientLineId.value);
     void this.applyTaxDefault(this.lines.length - 1);
   }
 
@@ -536,7 +631,7 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
       row.controls.quantity.setValue(remaining);
     }
     if (!row.controls.totalPurchaseCost.dirty) {
-      row.controls.totalPurchaseCost.setValue((line.unitCost ?? 0) * remaining);
+      row.controls.totalPurchaseCost.setValue(lineCost(line.unitCost, remaining));
     }
     if (!row.controls.batchNumber.value.trim()) {
       row.controls.batchNumber.setValue(this.batchDefaults.generateBatchNumber());
@@ -562,9 +657,7 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     row.controls.barcode.markAsDirty();
   }
 
-  protected barcodeSuggestionsFor(index: number): string[] {
-    return [...(this.barcodeSuggestions()[this.rowKey(index)] ?? [])];
-  }
+  protected readonly emptySuggestions: readonly string[] = [];
 
   protected isBarcodeGenerating(index: number): boolean {
     return this.barcodeGenerating()[this.rowKey(index)] ?? false;
@@ -574,11 +667,28 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     return this.barcodeGenerateErrors()[this.rowKey(index)] ?? '';
   }
 
-  protected isBarcodeReplaceConfirmVisible(index: number): boolean {
-    return this.barcodeReplaceConfirmVisible()[this.rowKey(index)] ?? false;
+  protected requestGeneration(index: number, action: 'barcode' | 'batch' | 'both'): void {
+    if (this.frozen()) return;
+    const { barcode, batchNumber } = this.lines.at(index).controls;
+    if ((action !== 'batch' && barcode.value.trim()) || (action !== 'barcode' && batchNumber.value.trim())) {
+      this.replacing.set(this.rowKey(index));
+      this.generatePair.set(action === 'both');
+      this.replaceAction.set(action);
+      return;
+    }
+    this.runGeneration(index, action);
   }
 
-  protected async generateBarcode(index: number): Promise<void> {
+  protected readonly replaceAction = signal<'barcode' | 'batch' | 'both'>('barcode');
+
+  protected runGeneration(index: number, action: 'barcode' | 'batch' | 'both'): void {
+    if (this.frozen() || this.isBarcodeGenerating(index)) return;
+    this.replacing.set('');
+    if (action === 'batch') this.generateBatchNumber(index);
+    else void this.generateBarcode(index, action === 'both');
+  }
+
+  protected async generateBarcode(index: number, both = false): Promise<void> {
     const row = this.lines.at(index);
     if (this.frozen() || !row || this.barcodeGenerating()[this.rowKey(index)]) {
       return;
@@ -605,14 +715,7 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
         return;
       }
 
-      if (row.controls.barcode.value.trim()) {
-        this.pendingGeneratedBarcode.set(this.rowKey(index), barcode);
-        this.setRecord(this.barcodeReplaceConfirmVisible, index, true);
-        return;
-      }
-
-      row.controls.barcode.setValue(barcode);
-      row.controls.barcode.markAsDirty();
+      this.applyGeneratedCode(index, barcode, both);
     } catch {
       const live = this.lines.controls.indexOf(row);
       if (live >= 0 && generation === this.generation && !this.frozen())
@@ -623,22 +726,11 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     }
   }
 
-  protected confirmBarcodeReplace(index: number): void {
-    if (this.frozen()) return;
-    const barcode = this.pendingGeneratedBarcode.get(this.rowKey(index));
+  private applyGeneratedCode(index: number, barcode: string, both: boolean): void {
     const row = this.lines.at(index);
-    if (barcode && row) {
-      row.controls.barcode.setValue(barcode);
-      row.controls.barcode.markAsDirty();
-      this.setRecord(this.barcodeGenerateErrors, index, '');
-    }
-    this.pendingGeneratedBarcode.delete(this.rowKey(index));
-    this.setRecord(this.barcodeReplaceConfirmVisible, index, false);
-  }
-
-  protected cancelBarcodeReplace(index: number): void {
-    this.pendingGeneratedBarcode.delete(this.rowKey(index));
-    this.setRecord(this.barcodeReplaceConfirmVisible, index, false);
+    row.patchValue(both ? { barcode, batchNumber: this.batchDefaults.generateBatchNumber() } : { barcode });
+    row.controls.barcode.markAsDirty();
+    if (both) row.controls.batchNumber.markAsDirty();
   }
 
   protected generateBatchNumber(index: number): void {
@@ -666,7 +758,7 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
         barcode: [line ? this.barcodeForLine(line) : '', InputValidators.requiredText(120)],
         batchNumber: [this.batchDefaults.generateBatchNumber(), InputValidators.requiredText(80)],
         quantity: [remaining, InputValidators.positiveNumber()],
-        totalPurchaseCost: [(line?.unitCost ?? 0) * remaining, InputValidators.nonNegativeNumber()],
+        totalPurchaseCost: [lineCost(line?.unitCost ?? 0, remaining), InputValidators.nonNegativeNumber()],
         mrp: [0, InputValidators.nonNegativeNumber()],
         salesPrice: [0, InputValidators.nonNegativeNumber()],
         taxRatePercent: [0, (control: AbstractControl) => this.noGst() ? null : percentage?.(control) ?? null],
@@ -821,51 +913,62 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
     this.visibleChange.emit(false);
     this.closed.emit();
   }
-  // eslint-disable-next-line complexity -- Keep draft persistence and recovery checks in submission order.
+
   protected async submit(): Promise<void> {
-    if (
-      this.frozen() ||
-      this.form.invalid ||
-      this.remainingError() ||
-      this.duplicateLotError() ||
-      !this.lines.length ||
-      !this.owner ||
-      !this.current()
-    )
-      return;
-    const candidate = this.editable();
-    const policyGeneration = this.generation;
-    await this.access.refresh();
-    if (this.frozen() || policyGeneration !== this.generation || !this.current() ||
-        JSON.stringify(candidate) !== JSON.stringify(this.editable())) return;
+    if (this.frozen() || this.submitting || this.grid().blocked || !this.grid().items
+      || this.generating() || !this.owner || !this.current()) return;
+    const generation = this.generation;
+    this.checking.set(true);
+    try {
+      await this.validateAndPrepare(this.owner, generation);
+    } finally {
+      if (generation === this.generation) {
+        this.reviewing.set(false);
+        this.checking.set(false);
+      }
+    }
+  }
+
+  private stillValid(candidate: ReceivingEditableDraft, generation: number): boolean {
+    if (!this.isCurrentDialog(generation) || this.receiptUnavailable()) return false;
+    if (!this.grid().blocked && JSON.stringify(candidate) === JSON.stringify(this.editable())) return true;
+    this.errorMessage.set('purchaseOrders.receiving.invalidRow');
+    return false;
+  }
+
+  private async validateExpiry(candidate: ReceivingEditableDraft, generation: number): Promise<boolean> {
     for (const line of candidate.lines) {
+      if (line.quantity === 0) continue;
       if (line.expiryDate && line.manufacturingDate && line.manufacturingDate > line.expiryDate) {
-        this.errorMessage.set('expiry.dateOrder');
-        return;
+        this.showExpiryError(line.clientLineId, 'expiry.dateOrder');
+        return false;
       }
       const orderLine = this.order.lines.find((x) => x.lineId === line.purchaseOrderLineId);
       try {
         const policy = await firstValueFrom(
           this.expiryPolicies.read(orderLine?.itemId ?? undefined),
         );
-        if (
-          policyGeneration !== this.generation ||
-          !this.current() ||
-          JSON.stringify(candidate) !== JSON.stringify(this.editable())
-        )
-          return;
+        if (!this.stillValid(candidate, generation)) return false;
         if (policy.effectivePolicy.expiryRequired && !line.expiryDate) {
-          this.errorMessage.set('expiry.receiptRequired');
-          return;
+          this.showExpiryError(line.clientLineId, 'expiry.receiptRequired');
+          return false;
         }
       } catch {
-        this.errorMessage.set('expiry.loadFailed');
-        return;
+        if (this.isCurrentDialog(generation)) this.errorMessage.set('expiry.loadFailed');
+        return false;
       }
     }
+    return true;
+  }
+
+  private async validateAndPrepare(owner: ShopScope, generation: number): Promise<void> {
+    const candidate = this.editable();
+    await this.access.refresh();
+    if (!this.stillValid(candidate, generation)) return;
+    if (!(await this.validateExpiry(candidate, generation))) return;
+    if (!this.stillValid(candidate, generation)) return;
     this.loading.set(true);
     this.form.disable({ emitEvent: false });
-    const generation = this.generation;
     await this.saveQueue;
     if (generation !== this.generation || !this.current()) return;
     if (this.saveFailed || this.access.blockingMessage() || !this.canReceiveNew()) {
@@ -873,7 +976,14 @@ export class ReceivePurchaseOrderDialogComponent implements OnChanges, OnDestroy
       this.form.enable({ emitEvent: false });
       return;
     }
-    await this.prepareReceipt(this.owner, this.initializedPo, generation);
+    await this.prepareReceipt(owner, this.initializedPo, generation);
+  }
+
+  private showExpiryError(id: string, message: string): void {
+    this.lineSearch.set('');
+    this.lineFilter.set('all');
+    this.errorMessage.set(message);
+    this.revealLot(id, 'expiryDate');
   }
 
   private async prepareReceipt(owner: ShopScope, poId: string, generation: number): Promise<void> {

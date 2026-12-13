@@ -3,11 +3,14 @@
 }
 
 .receipt-block {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 0.6rem;
 }
 
 .receipt-header {
+  overflow-wrap: anywhere;
   display: flex;
   gap: 0.75rem;
   align-items: center;
@@ -53,4 +56,81 @@
   font-size: 0.78rem;
   color: var(--ib-muted);
   overflow-wrap: anywhere;
+}
+
+.receipt-actions {
+  margin-inline-start: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  a {
+    height: auto;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 720px) {
+  .receipt-actions {
+    margin-inline-start: 0;
+    width: 100%;
+
+    a {
+      flex: 1;
+    }
+  }
+}
+
+.lot-history {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 720px) {
+  .receipt-panel .ib-table,
+  .receipt-panel tbody,
+  .receipt-panel tr {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .receipt-panel thead {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+  }
+
+  .receipt-panel .ib-table td {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    text-align: end;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    gap: 0.5rem;
+    padding: 0.55rem;
+
+    &::before {
+      content: attr(data-label);
+      text-align: start;
+      color: var(--ib-muted);
+      font-weight: 500;
+      font-family: var(--ib-font-body);
+    }
+
+    &:first-child {
+      background: var(--ib-surface-2);
+    }
+
+    .receipt-batch-cell {
+      justify-content: flex-end;
+    }
+
+    > div:last-child:not(.receipt-batch-cell) {
+      grid-column: 1 / -1;
+    }
+  }
 }

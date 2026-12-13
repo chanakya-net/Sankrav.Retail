@@ -8,7 +8,7 @@ import {
 import { type FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { IbAutocompleteComponent, IbButtonDirective } from '@intelibill/ui';
-import { LucideCamera } from '@lucide/angular';
+import { LucideCamera, LucideRefreshCw } from '@lucide/angular';
 
 export interface BarcodeFilterEvent {
   query: string;
@@ -20,7 +20,7 @@ let nextBarcodeFieldId = 0;
 @Component({
   selector: 'app-inventory-barcode-field',
   standalone: true,
-  imports: [ReactiveFormsModule, IbAutocompleteComponent, IbButtonDirective, LucideCamera, TranslocoPipe],
+  imports: [ReactiveFormsModule, IbAutocompleteComponent, IbButtonDirective, LucideCamera, LucideRefreshCw, TranslocoPipe],
   templateUrl: './barcode-field.component.html',
   styleUrl: './barcode-field.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,12 +29,14 @@ export class InventoryBarcodeFieldComponent {
   readonly inputId = `ib-barcode-field-${++nextBarcodeFieldId}`;
 
   @Input({ required: true }) control!: FormControl<string>;
-  @Input() suggestions: string[] = [];
+  @Input() suggestions: readonly string[] = [];
   @Input() loadingProduct = false;
+  @Input() generationDisabled = false;
   @Input() barcodeGenerating = false;
   @Input() barcodeGenerateError = '';
   @Input() productLookupError: string | null = null;
   @Input() barcodeReplaceConfirmVisible = false;
+  @Input() compact = false;
   @Input() showScanner = true;
   @Input() replaceConfirmKey = 'inventory.generateBarcodeReplaceConfirm';
 
