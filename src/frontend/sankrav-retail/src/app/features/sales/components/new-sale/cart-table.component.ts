@@ -7,7 +7,7 @@ import {
   input,
   Output,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, type NgModel } from '@angular/forms';
 import { IbButtonDirective, IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
@@ -109,6 +109,11 @@ export class CartTableComponent {
   @Input() getCartItemHsnError: (itemId: string) => string = () => '';
   @Input() getCartItemTaxError: (itemId: string) => string = () => '';
   @Input() getCartItemDiscountError: (itemId: string) => string = () => '';
+  @Input() getLineDiscountLimits: (itemId: string) => { maxFlat: number; maxPercent: number } =
+    () => ({
+      maxFlat: Number.POSITIVE_INFINITY,
+      maxPercent: 100,
+    });
   @Input() instantDiscountTypeOptions: InstantDiscountOption[] = [];
   @Input() totalAmount = 0;
 
@@ -178,8 +183,28 @@ export class CartTableComponent {
     this.cartItemTaxRateChange.emit({ itemId, value: normalized });
   }
 
-  emitDiscountType(itemId: string, value: number | null): void {
-    this.cartItemDiscountTypeChange.emit({ itemId, value: Number(value ?? 0) });
+  isLineDiscountOptionDisabled(itemId: string, optionValue: 0 | 1 | 2): boolean {
+    if (optionValue === 0) {
+      return false;
+    }
+
+    const limits = this.getLineDiscountLimits(itemId);
+    return optionValue === 1 ? limits.maxPercent <= 0 : limits.maxFlat <= 0;
+  }
+
+  emitDiscountType(
+    itemId: string,
+    value: number | null,
+    model?: NgModel,
+    currentType = 0,
+  ): void {
+    const nextValue = Number(value ?? 0) as 0 | 1 | 2;
+    if (this.isLineDiscountOptionDisabled(itemId, nextValue)) {
+      model?.control.setValue(currentType, { emitEvent: false });
+      return;
+    }
+
+    this.cartItemDiscountTypeChange.emit({ itemId, value: nextValue });
   }
 
   emitDiscountValue(itemId: string, value: number | null): void {

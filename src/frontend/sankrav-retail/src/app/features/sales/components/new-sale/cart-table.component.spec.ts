@@ -596,4 +596,53 @@ describe('CartTableComponent', () => {
     expect(input.disabled).toBe(true);
     expect(unit.textContent?.trim()).toBe('₹');
   });
+
+  it('disables percent and flat options when line discount limits are zero', async () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: LocalizationService, useValue: { currentLanguage: () => 'en-IN' } }],
+      imports: [
+        CartTableComponent,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              sales: {
+                newSale: {
+                  discounts: { none: 'No discount', percent: 'Percent', flat: 'Flat' },
+                },
+              },
+            },
+          },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+          preloadLangs: true,
+        }),
+      ],
+    });
+
+    const fixture = TestBed.createComponent(CartTableComponent);
+    const typeSpy = vi.fn();
+    fixture.componentInstance.cartItems = [item as never];
+    fixture.componentInstance.isLineDiscountEditorOpen = () => true;
+    fixture.componentInstance.instantDiscountTypeOptions = [
+      { value: 0, labelKey: 'sales.newSale.discounts.none' },
+      { value: 1, labelKey: 'sales.newSale.discounts.percent' },
+      { value: 2, labelKey: 'sales.newSale.discounts.flat' },
+    ];
+    fixture.componentInstance.getLineDiscountLimits = () => ({ maxFlat: 0, maxPercent: 0 });
+    fixture.componentInstance.cartItemDiscountTypeChange.subscribe(typeSpy);
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const select = fixture.nativeElement.querySelector('.discount-type-select') as HTMLSelectElement;
+    expect(select.options[0].disabled).toBe(false);
+    expect(select.options[1].disabled).toBe(true);
+    expect(select.options[2].disabled).toBe(true);
+
+    const setValue = vi.fn();
+    fixture.componentInstance.emitDiscountType('line-1', 1, { control: { setValue } } as never, 0);
+
+    expect(typeSpy).not.toHaveBeenCalled();
+    expect(setValue).toHaveBeenCalledWith(0, { emitEvent: false });
+  });
 });

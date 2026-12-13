@@ -203,12 +203,7 @@ test.describe('new-sale-pos', () => {
       await expect(creditPill).toHaveAttribute('aria-pressed', 'false');
       await paymentInputs.first().fill('100');
 
-      const summary = page.locator('.summary-box');
-      await expect(summary).toContainText('Subtotal₹286.02');
-      await expect(summary).toContainText('Tax₹51.48');
-      await expect(summary).toContainText('Discount before tax -₹37.50');
-      await expect(summary).toContainText('Total Due₹337.50');
-      await expect(summary).toContainText('Balance Due₹237.50');
+      await assertTaxedPosSummary(page);
 
       await page.getByRole('button', { name: 'Record Sale' }).click();
       const confirmation = page.locator('[role="dialog"] .ib-modal:visible');
@@ -439,11 +434,7 @@ async function assertTaxedPosPaletteAndControls(
   await expectContrastAtLeast(paymentInputs.first(), 4.5, `${spec.id} ${mode} paid input`);
 
   const summary = page.locator('.summary-box');
-  await expect(summary).toContainText('Subtotal₹286.02');
-  await expect(summary).toContainText('Tax₹51.48');
-  await expect(summary).toContainText('Discount before tax -₹37.50');
-  await expect(summary).toContainText('Total Due₹337.50');
-  await expect(summary).toContainText('Balance Due₹237.50');
+  await assertTaxedPosSummary(page);
   await expectContrastAtLeast(
     summary.locator('.summary-total__amount'),
     4.5,
@@ -491,10 +482,15 @@ async function populateTaxedPosCart(page: Page): Promise<void> {
   await expect(paymentInputs.first()).toHaveValue('100');
   await expect(paymentInputs.nth(1)).toHaveValue('237.5');
 
+  await assertTaxedPosSummary(page);
+}
+
+async function assertTaxedPosSummary(page: Page): Promise<void> {
   const summary = page.locator('.summary-box');
-  await expect(summary).toContainText('Subtotal₹286.02');
+  await expect(summary).toContainText('Subtotal₹323.52');
+  await expect(summary).toContainText('Sale discount (on ₹375.00) -₹37.50');
+  await expect(summary).toContainText('Taxable Value₹286.02');
   await expect(summary).toContainText('Tax₹51.48');
-  await expect(summary).toContainText('Discount before tax -₹37.50');
   await expect(summary).toContainText('Total Due₹337.50');
   await expect(summary).toContainText('Balance Due₹237.50');
 }

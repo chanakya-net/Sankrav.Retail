@@ -156,7 +156,10 @@ export class DiscountTargetItemsComponent implements OnDestroy {
     this.batchSearchTerm.set(searchTerm);
     const selectedLabel = this.selectedBatchLabel();
 
-    if (selectedLabel && searchTerm.trim() !== selectedLabel.trim()) {
+    if (selectedLabel) {
+      if (searchTerm.trim() === selectedLabel.trim()) {
+        return;
+      }
       this.form.controls.inventoryBatchId.setValue('');
       this.selectedBatchLabel.set('');
       this.emitSelection([]);
