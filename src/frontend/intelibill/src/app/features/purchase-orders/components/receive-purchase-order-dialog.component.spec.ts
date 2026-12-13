@@ -1,14 +1,15 @@
 /* eslint-disable max-lines -- Splitting the suite changes Vitest module isolation and test execution order. */
 import { ShopGstCatalogueContextService } from '../../../shared/gst/shop-gst-catalogue-context.service';
 import { LocalizationService } from '../../../core/i18n/localization.service';
-import { knownExpiryPolicyProviders } from '../../../../tests/expiry/expiry-policy.providers';
+import { expiryPolicyState, knownExpiryPolicyProviders } from '../../../../tests/expiry/expiry-policy.providers';
 import { HttpErrorResponse } from '@angular/common/http';
 import { IDBFactory } from 'fake-indexeddb';
 import { computed, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
+import { ExpiryPolicyService } from '../../expiry/services/expiry-policy.service';
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
 
 import { OperatingAccessHintService } from '../../billing/status/operating-access-hint.service';
@@ -186,10 +187,10 @@ describe('ReceivePurchaseOrderDialogComponent', () => {
               barcode: 'Barcode',
               batchNumber: 'Batch number',
               generateBatchNumber: 'Generate batch number',
-              quantity: 'Quantity',
+              quantity: 'Units received',
               totalPurchaseCost: 'Total purchase cost',
-              mrp: 'MRP',
-              salesPrice: 'Sales price',
+              mrp: 'MRP/unit',
+              salesPrice: 'Sale price/unit',
               taxRate: 'Tax rate',
               lookupTaxRate: 'Lookup tax rate',
               expiryDate: 'Expiry date',
@@ -500,6 +501,185 @@ describe('ReceivePurchaseOrderDialogComponent', () => {
     expect(document.querySelectorAll('input[type="date"]').length).toBe(2);
     expect(document.querySelector('p-datepicker')).toBeNull();
   });
+  it.each([Infinity, -Infinity, NaN, -1])('blocks an invalid cost of %s without crashing totals or splitting', async cost => {
+    const c = fixture.componentInstance;
+    c['lines'].at(0).controls.totalPurchaseCost.setValue(cost);
+    expect(c['grid']()).toMatchObject({ blocked: 1, cost: 0 });
+    c['splitLot'](0);
+    expect(c['lines'].length).toBe(1);
+    const send = vi.spyOn(c.receive, 'emit');
+    await c['submit']();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('rejects an invalid stored cost without losing the editable lot', async () => {
+    const c = fixture.componentInstance;
+    const draft = c['editable']();
+    const line = { ...draft.lines[0], totalPurchaseCost: 'invalid' as unknown as number };
+    c['restore']({ ...draft, lines: [line] });
+    c['lines'].updateValueAndValidity();
+    expect(c['grid']()).toMatchObject({ blocked: 1, cost: 0 });
+    c['splitLot'](0);
+    expect(c['lines'].length).toBe(1);
+    c['lines'].at(0).controls.totalPurchaseCost.setValue(12);
+    expect(c['grid']()).toMatchObject({ blocked: 0, cost: 12 });
+  });
+
+  it.each([-3, 2.5, NaN, Infinity])('excludes quantity %s from totals and sibling limits', invalid => {
+    const c = fixture.componentInstance;
+    c['addLine']();
+    c['lines'].at(0).patchValue({ quantity: 4, totalPurchaseCost: 40 });
+    c['lines'].at(1).patchValue({ quantity: invalid, totalPurchaseCost: 100 });
+    expect(c['grid']()).toMatchObject({ units: 4, items: 1, cost: 40, blocked: 2 });
+    expect(c['grid']().rows[0]).toMatchObject({ over: true, status: 'invalid' });
+    c['lines'].at(0).patchValue({ quantity: 3, totalPurchaseCost: 30 });
+    expect(c['grid']().rows[0].status).toBe('ready');
+    expect(c['grid']().blocked).toBe(1);
+  });
+
+  it('updates cached grid validity after GST rules resolve without saving a synthetic edit', async () => {
+    const c = fixture.componentInstance;
+    c['lines'].at(0).controls.taxRatePercent.setValue(120);
+    expect(c['grid']().blocked).toBe(1);
+    await c['saveQueue'];
+    const save = vi.spyOn(TestBed.inject(ReceivingDraftService), 'save');
+    for (const exempt of [true, false]) {
+      noGst.set(exempt);
+      c['grid'](); // Simulate a template read before the validator effect runs.
+      fixture.detectChanges();
+      expect(c['grid']().blocked).toBe(exempt ? 0 : 1);
+    }
+    await c['saveQueue'];
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('keeps review locked through access and expiry checks and returns to editing on failure', async () => {
+    const c = fixture.componentInstance;
+    const policy = new Subject<typeof expiryPolicyState>();
+    const read = vi.spyOn(TestBed.inject(ExpiryPolicyService), 'read').mockReturnValueOnce(policy);
+    const refresh = vi.spyOn(TestBed.inject(OperatingAccessHintService), 'refresh').mockResolvedValueOnce(true);
+    c['reviewing'].set(true);
+    const send = vi.spyOn(c.receive, 'emit');
+    const pending = c['submit']();
+    expect(c['reviewing']()).toBe(true);
+    await vi.waitFor(() => expect(read).toHaveBeenCalled());
+    fixture.detectChanges();
+    expect(document.querySelector('.review')).toBeTruthy();
+    expect(document.querySelector('.review p')).toBeNull();
+    expect(c['frozen']()).toBe(true);
+    expect(c['canClose']()).toBe(false);
+    await c['submit']();
+    expect(refresh).toHaveBeenCalledTimes(1);
+    policy.next({ ...expiryPolicyState, effectivePolicy: { ...expiryPolicyState.effectivePolicy, expiryRequired: true } });
+    await pending;
+    expect(c['reviewing']()).toBe(false);
+    expect(c['frozen']()).toBe(false);
+    expect(c['errorMessage']()).toBe('expiry.receiptRequired');
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('disables generation and replacement when access is withdrawn', () => {
+    const c = fixture.componentInstance;
+    c['requestGeneration'](0, 'barcode');
+    TestBed.inject(OperatingAccessHintService).reportRowRefusal('Licence.Expired', requiredValue(c['owner']));
+    fixture.detectChanges();
+    for (const selector of ['.generate-barcode-button', '.replace .ib-btn--primary']) {
+      expect(requiredValue(document.querySelector<HTMLButtonElement>(selector)).disabled).toBe(true);
+    }
+    expect(document.querySelector('.replace [role="switch"]')).toBeTruthy();
+  });
+
+  it('uses a safe label for a missing order line and guards the split control', () => {
+    const c = fixture.componentInstance;
+    const row = c['lines'].at(0);
+    c['expanded'].set(row.controls.clientLineId.value);
+    for (const patch of [{ quantity: 2.5 }, { quantity: 2, totalPurchaseCost: Infinity }, { totalPurchaseCost: -1 }]) {
+      row.patchValue(patch);
+      fixture.detectChanges();
+      expect(requiredValue(document.querySelector<HTMLButtonElement>('.lot-actions button')).disabled).toBe(true);
+    }
+    row.patchValue({ quantity: 2, totalPurchaseCost: 5 });
+    fixture.detectChanges();
+    expect(requiredValue(document.querySelector<HTMLButtonElement>('.lot-actions button')).disabled).toBe(false);
+    row.controls.purchaseOrderLineId.setValue('unavailable');
+    fixture.detectChanges();
+    expect(requiredValue(document.querySelector('.expand')).getAttribute('aria-label')).not.toContain('undefined');
+  });
+
+  it('rounds additional lot defaults to paise like the original lot', () => {
+    const c = fixture.componentInstance;
+    fixture.componentRef.setInput('order', { ...order, lines: [{ ...order.lines[0], unitCost: 1.005 }] });
+    fixture.detectChanges();
+    c['addLine']();
+    expect(c['lines'].at(1).controls.totalPurchaseCost.value).toBe(1.01);
+  });
+
+  it('keeps split cost, quantity and stable identities when one lot is skipped and restored', async () => {
+    const c = fixture.componentInstance;
+    const first = c['lines'].at(0);
+    first.controls.totalPurchaseCost.setValue(10.01);
+    first.controls.totalPurchaseCost.markAsDirty();
+    c['splitLot'](0);
+    const second = c['lines'].at(1);
+    expect(first.controls.quantity.value).toBe(2);
+    expect(second.controls.quantity.value).toBe(1);
+    expect(first.controls.totalPurchaseCost.value).toBe(6.67);
+    expect(second.controls.totalPurchaseCost.value).toBe(3.34);
+    expect(c['grid']()).toMatchObject({ items: 1, units: 3, cost: 10.01, blocked: 0, exceptions: 0 });
+    expect(first.controls.clientLineId.value).not.toBe(second.controls.clientLineId.value);
+    second.patchValue({ quantity: 0, barcode: '', batchNumber: '' });
+    expect(c['grid']()).toMatchObject({ items: 1, units: 2, cost: 6.67, blocked: 0, exceptions: 2 });
+    const emit = vi.spyOn(c.receive, 'emit');
+    await c['submit']();
+    expect(emit.mock.calls[0][0]?.payload.lines).toHaveLength(1);
+    expect(emit.mock.calls[0][0]?.payload.lines[0].clientLineId).toBe(first.controls.clientLineId.value);
+    const record = await TestBed.inject(ReceivingDraftService).load({ userId: 'user-1', shopId: 'shop-1' }, order.purchaseOrderId);
+    expect(record?.draft.lines[1]).toMatchObject({ quantity: 0, clientLineId: second.controls.clientLineId.value });
+    expect(record?.pending?.payload.lines).toEqual(emit.mock.calls[0][0]?.payload.lines);
+  });
+
+  it('refuses an empty receipt and distinguishes blank input from an explicit zero', async () => {
+    const c = fixture.componentInstance;
+    const emit = vi.spyOn(c.receive, 'emit');
+    const quantity = requiredValue(document.querySelector<HTMLInputElement>('input[formcontrolname="quantity"]'));
+    quantity.value = '';
+    quantity.dispatchEvent(new Event('input'));
+    expect(c['grid']()).toMatchObject({ blocked: 1, items: 0, units: 0, cost: 0 });
+    quantity.value = '0';
+    quantity.dispatchEvent(new Event('input'));
+    expect(c['grid']()).toMatchObject({ blocked: 0, items: 0 });
+    await c['submit']();
+    expect(emit).not.toHaveBeenCalled();
+  });
+
+  it('confirms before replacing an existing barcode and generates both fields on the chosen lot', async () => {
+    const c = fixture.componentInstance;
+    const row = c['lines'].at(0);
+    const previous = row.controls.batchNumber.value;
+    c['requestGeneration'](0, 'both');
+    expect(c['replacing']()).toBe(row.controls.clientLineId.value);
+    expect(inventoryService.generateItemBarcode).not.toHaveBeenCalled();
+    c['runGeneration'](0, 'both');
+    await vi.waitFor(() => expect(row.controls.barcode.value).toBe('GEN-PO-001'));
+    expect(row.controls.batchNumber.value).not.toBe(previous);
+    expect(row.controls.batchNumber.dirty).toBe(true);
+  });
+
+  it('keeps the entire receipt in totals when searching by batch or barcode', () => {
+    const c = fixture.componentInstance;
+    c['splitLot'](0);
+    const lot = c['lines'].at(1);
+    lot.patchValue({ barcode: 'SKU-B', batchNumber: 'LOT-B' });
+    for (const term of ['sku-b', 'lot-b']) {
+      c['lineSearch'].set(term);
+      expect(c['filteredRows']().map(entry => entry.index)).toEqual([1]);
+      expect(c['grid']()).toMatchObject({ units: 3, cost: 30 });
+    }
+    lot.controls.batchNumber.setValue(c['lines'].at(0).controls.batchNumber.value);
+    expect(c['duplicateLotError']()).toBe(true);
+    expect(c['grid']().blocked).toBe(2);
+  });
+
   it('accepts grouped lots 4 + 6, rejects 6 + 6, and preserves each row ID on removal', async () => {
     const c = fixture.componentInstance;
     fixture.componentRef.setInput('order', {

@@ -51,6 +51,7 @@ async function fillNumber(row: Locator, name: string, value: string) {
 }
 async function fillLot(page: Page, index: number, batch: string, quantity: number, cost: number) {
   const row = dialog(page).getByTestId('receipt-row').nth(index);
+  if (!(await row.locator('[formcontrolname="taxRatePercent"]').isVisible())) await row.locator('.expand').click();
   await row.locator('app-inventory-barcode-field input').first().fill('REPEATED-PRODUCT');
   await row.locator('[formcontrolname="batchNumber"]').fill(batch);
   for (const [name, value] of Object.entries({
@@ -74,6 +75,7 @@ async function fillLot(page: Page, index: number, batch: string, quantity: numbe
   await row.locator('input[type="checkbox"][formcontrolname="purchaseTaxIncluded"]').check();
 }
 async function submit(page: Page) {
+  await dialog(page).getByRole('button', { name: 'Review receipt' }).click();
   await dialog(page).getByRole('button', { name: 'Receive', exact: true }).click();
 }
 async function unknown(page: Page) {
@@ -115,6 +117,7 @@ for (const entry of ['detail', 'list'] as const)
     server.setMode('reject');
     await open(page, entry);
     await fillLot(page, 0, 'MANUAL-A', 4, 40);
+    await dialog(page).getByRole('button', { name: /Reference.*Notes/ }).click();
     await dialog(page).locator('[formcontrolname="referenceNumber"]').fill('MY-REF');
     await dialog(page).locator('[formcontrolname="notes"]').fill('Do not lose these notes');
     await submit(page);
@@ -259,6 +262,7 @@ for (const failure of ['already known', 'on closing flush'] as const)
   test(`header close retains editable work when storage fails ${failure}`, async ({ page }) => {
     await open(page);
     await fillLot(page, 0, 'UNSAVED-X', 4, 40);
+    await dialog(page).getByRole('button', { name: /Reference.*Notes/ }).click();
     await dialog(page).locator('[formcontrolname="notes"]').fill('manual notes');
     await expect.poll(async () => (await record(page))?.draft.notes).toBe('manual notes');
     await expect(dialog(page).getByRole('alert')).toHaveCount(0);

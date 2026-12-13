@@ -6,83 +6,40 @@
     } @else if (facade.selectedOrder(); as order) {
       <header class="po-hero ib-page-header">
         <div class="po-hero__copy ib-page-header__copy">
-          <button
-            ibButton
-            variant="ghost"
-            size="sm"
-            type="button"
-            class="po-detail-back"
-            (click)="goBack()"
-          >
+          <button ibButton variant="ghost" size="sm" type="button" class="po-detail-back" (click)="goBack()">
             <svg lucideArrowLeft [size]="15" />
             <span>{{ 'purchaseOrders.title' | transloco }}</span>
           </button>
-          <p class="ib-eyebrow">{{ 'purchaseOrders.detail.title' | transloco }}</p>
           <div class="po-detail-title-row">
             <h1 class="ib-page-title ib-num">{{ order.purchaseOrderNumber }}</h1>
             <ib-tag class="po-status-pill" [tone]="statusTagTone(order.status)" [dot]="true">
               {{ 'purchaseOrders.status.' + order.status | transloco }}
             </ib-tag>
           </div>
-          <div class="po-hero__meta ib-meta-row">
-            @if (order.supplierName || order.supplierId) {
-              <span class="ib-meta-chip ib-meta-chip--primary">
-                {{ 'purchaseOrders.detail.supplier' | transloco }}:
-                {{ order.supplierName || order.supplierId }}
-              </span>
-            }
-            @if (order.orderDate) {
-              <span class="ib-meta-chip ib-num">
-                {{ 'purchaseOrders.detail.orderDate' | transloco }}:
-                {{ order.orderDate | localeBusinessDate }}
-              </span>
-            }
-            @if (order.expectedDeliveryDate) {
-              <span class="ib-meta-chip ib-num">
-                {{ 'purchaseOrders.detail.expectedDeliveryDate' | transloco }}:
-                {{ order.expectedDeliveryDate | localeBusinessDate }}
-              </span>
-            }
-            <span class="ib-meta-chip ib-num">
-              {{ 'purchaseOrders.createdAt' | transloco }}: {{ order.createdAt | localeInstant }}
-            </span>
-          </div>
         </div>
-
         <div class="po-hero__actions po-detail-actions ib-page-header__actions">
-          <button
-            ibButton
-            variant="secondary"
-            type="button"
-            (click)="refreshDetail()"
-          >
+          <button ibButton variant="secondary" type="button" (click)="refreshDetail()">
             <svg lucideRefreshCw [size]="15" />
             <span>{{ 'tills.refresh' | transloco }}</span>
             <ib-kbd keys="R" />
           </button>
-          <button
-            ibButton
-            variant="outline"
-            type="button"
-            (click)="openPrintView(order.purchaseOrderId)"
-          >
+          <button ibButton variant="outline" type="button" (click)="openPrintView(order.purchaseOrderId)">
             <svg lucidePrinter [size]="15" />
             <span>{{ 'purchaseOrders.actions.print' | transloco }}</span>
             <ib-kbd keys="P" />
           </button>
           @if (permissions.canManagePurchaseOrders() && order.supplierId && order.receipts?.length) {
-            <a ibButton variant="outline" routerLink="/supplier-bills/new"
-              [queryParams]="{ supplierId: order.supplierId, purchaseOrderId: order.purchaseOrderId, pickLots: 1 }">
-              {{ 'supplierBills.actions.record' | transloco }}
+            <a
+              ibButton
+              [variant]="order.status === 'Received' ? 'primary' : 'outline'"
+              routerLink="/supplier-bills/new"
+              [queryParams]="{ supplierId: order.supplierId, purchaseOrderId: order.purchaseOrderId, pickLots: 1 }"
+            >
+              {{ 'purchaseOrders.grid.billSelected' | transloco }}
             </a>
           }
           @if (permissions.canManagePurchaseOrders() && order.status === 'Draft') {
-            <button
-              ibButton
-              variant="secondary"
-              type="button"
-              (click)="openEditOverlay(order.purchaseOrderId)"
-            >
+            <button ibButton variant="secondary" type="button" (click)="openEditOverlay(order.purchaseOrderId)">
               <svg lucidePencil [size]="15" />
               <span>{{ 'purchaseOrders.editPo' | transloco }}</span>
             </button>
@@ -96,12 +53,7 @@
               <svg lucideSend [size]="15" />
               <span>{{ 'purchaseOrders.actions.placeOrder' | transloco }}</span>
             </button>
-            <button
-              ibButton
-              variant="danger-soft"
-              type="button"
-              (click)="deleteDraft(order.purchaseOrderId)"
-            >
+            <button ibButton variant="danger-soft" type="button" (click)="deleteDraft(order.purchaseOrderId)">
               <svg lucideTrash [size]="15" />
               <span>{{ 'purchaseOrders.actions.deleteDraft' | transloco }}</span>
             </button>
@@ -112,7 +64,7 @@
           ) {
             <button
               ibButton
-              variant="primary"
+              [variant]="order.status === 'Received' || order.status === 'Closed' ? 'secondary' : 'primary'"
               type="button"
               (click)="showReceiveDialog.set(true)"
             >
@@ -123,6 +75,37 @@
         </div>
       </header>
 
+      <dl class="order-facts">
+        @if (order.supplierName || order.supplierId) {
+          <div>
+            <dt>{{ 'purchaseOrders.detail.supplier' | transloco }}</dt>
+            <dd>{{ order.supplierName || order.supplierId }}</dd>
+          </div>
+        }
+        @if (order.supplierReferenceNumber) {
+          <div>
+            <dt>{{ 'purchaseOrders.detail.supplierReferenceNumber' | transloco }}</dt>
+            <dd>{{ order.supplierReferenceNumber }}</dd>
+          </div>
+        }
+        @if (order.orderDate) {
+          <div>
+            <dt>{{ 'purchaseOrders.detail.orderDate' | transloco }}</dt>
+            <dd>{{ order.orderDate | localeBusinessDate }}</dd>
+          </div>
+        }
+        @if (order.expectedDeliveryDate) {
+          <div>
+            <dt>{{ 'purchaseOrders.detail.expectedDeliveryDate' | transloco }}</dt>
+            <dd>{{ order.expectedDeliveryDate | localeBusinessDate }}</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ 'purchaseOrders.createdAt' | transloco }}</dt>
+          <dd>{{ order.createdAt | localeInstant }}</dd>
+        </div>
+      </dl>
+
       <div class="summary-grid ib-summary-grid" [attr.aria-label]="'purchaseOrders.summary.ariaLabel' | transloco">
         @for (card of summaryCards(order); track card.labelKey) {
           <article class="summary-card ib-summary-card" [ngClass]="'ib-summary-card--' + card.tone">
@@ -131,7 +114,16 @@
               @if (card.variant === 'money') {
                 {{ card.value | localeMoney }}
               } @else if (card.variant === 'progress') {
-                {{ totalReceivedQuantity(order) }} / {{ totalExpectedQuantity(order) }}
+                @let percent = receivingProgressPercent(order);
+                <div class="po-progress">
+                  <span>{{ totalReceivedQuantity(order) }} / {{ totalExpectedQuantity(order) }}</span>
+                  <progress
+                    [attr.aria-label]="'purchaseOrders.receivedProgress' | transloco"
+                    [value]="percent"
+                    max="100"
+                  ></progress>
+                  <small>{{ percent }}%</small>
+                </div>
               } @else {
                 {{ card.value | number: '1.0-0' }}
               }
@@ -139,30 +131,6 @@
           </article>
         }
       </div>
-
-      <section class="po-progress-panel ib-panel ib-panel--compact">
-        <div class="po-progress-panel__header">
-          <span class="po-progress-panel__label">{{ 'purchaseOrders.receivedProgress' | transloco }}</span>
-          <span class="po-progress-panel__stats ib-num">
-            <strong>{{ totalReceivedQuantity(order) }}</strong> / {{ totalExpectedQuantity(order) }}
-            ({{ receivingProgressPercent(order) }}%)
-          </span>
-        </div>
-        <div
-          class="po-progress-track"
-          role="progressbar"
-          [attr.aria-label]="'purchaseOrders.receivedProgress' | transloco"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          [attr.aria-valuenow]="receivingProgressPercent(order)"
-        >
-          <div
-            class="po-progress-fill"
-            [class.po-progress-fill--complete]="receivingProgressPercent(order) >= 100"
-            [style.width.%]="receivingProgressPercent(order)"
-          ></div>
-        </div>
-      </section>
 
       @if (permissions.canManagePurchaseOrders() && order.status === 'Placed') {
         <section class="directory-panel ib-panel ib-panel--compact po-detail-form-panel">
@@ -212,34 +180,23 @@
 
       <section class="directory-panel ib-panel">
         <header class="ib-panel__header">
-          <div>
-            <p class="ib-eyebrow">{{ 'purchaseOrders.detail.lines' | transloco }}</p>
-            <h2 class="ib-panel__title">{{ 'purchaseOrders.detail.title' | transloco }}</h2>
-          </div>
-          <div
-            class="ib-panel__metrics"
-            [attr.aria-label]="'purchaseOrders.detail.metrics' | transloco"
+          <h2 class="ib-panel__title">{{ 'purchaseOrders.detail.title' | transloco }}</h2>
+          <button
+            ibButton
+            type="button"
+            size="sm"
+            variant="ghost"
+            class="line-toggle"
+            [attr.aria-expanded]="!linesCollapsed()"
+            (click)="linesCollapsed.set(!linesCollapsed())"
           >
-            <span class="ib-metric-chip">
-              <strong class="ib-num">{{ order.expectedTotal | localeMoney }}</strong>
-              <span>{{ 'purchaseOrders.expectedTotal' | transloco }}</span>
-            </span>
-          </div>
+            {{ 'purchaseOrders.detail.lines' | transloco }}
+            <svg lucideChevronDown [size]="16" />
+          </button>
         </header>
 
-        @if (
-          order.supplierReferenceNumber ||
-          order.notes ||
-          order.cancellationReason ||
-          order.closeReason
-        ) {
+        @if (order.notes || order.cancellationReason || order.closeReason) {
           <div class="po-detail-meta-grid">
-            @if (order.supplierReferenceNumber) {
-              <article class="po-detail-meta-card">
-                <span>{{ 'purchaseOrders.detail.supplierReferenceNumber' | transloco }}</span>
-                <strong>{{ order.supplierReferenceNumber }}</strong>
-              </article>
-            }
             @if (order.notes) {
               <article class="po-detail-meta-card po-detail-meta-card--wide">
                 <span>{{ 'purchaseOrders.detail.notes' | transloco }}</span>
@@ -261,7 +218,7 @@
           </div>
         }
 
-        <app-purchase-order-detail-lines [lines]="order.lines" />
+        <app-purchase-order-detail-lines [hidden]="linesCollapsed()" [lines]="order.lines" />
       </section>
 
       @if (facade.lastReceiptBillEntry?.(); as receiptBill) {
@@ -274,12 +231,13 @@
           </div>
         }
       }
-      <app-purchase-order-receipt-history [receipts]="order.receipts ?? []"
-        [billSupplierId]="permissions.canManagePurchaseOrders() ? order.supplierId : null" />
+      <app-purchase-order-receipt-history
+        [receipts]="order.receipts ?? []"
+        [billSupplierId]="permissions.canManagePurchaseOrders() ? order.supplierId : null"
+      />
 
       @if (
-        permissions.canManagePurchaseOrders() &&
-        ['Placed', 'PartiallyReceived', 'Received', 'Closed'].includes(order.status)
+        permissions.canManagePurchaseOrders() && ['Placed', 'PartiallyReceived', 'Received', 'Closed'].includes(order.status)
       ) {
         <app-receive-purchase-order-dialog
           [order]="order"
@@ -310,8 +268,5 @@
 </section>
 
 @if (showEditOverlay() && !receivingAccess.securityHidden()) {
-  <app-purchase-order-builder-page
-    [purchaseOrderId]="editingPoId()"
-    (closeRequested)="closeEditOverlay()"
-  />
+  <app-purchase-order-builder-page [purchaseOrderId]="editingPoId()" (closeRequested)="closeEditOverlay()" />
 }

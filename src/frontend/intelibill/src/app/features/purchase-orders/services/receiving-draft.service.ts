@@ -224,7 +224,8 @@ export class ReceivingDraftService {
       referenceNumber: draft.referenceNumber.trim() || null,
       notes: draft.notes.trim() || null,
       receivedAt: draft.receivedAt,
-      lines: draft.lines.map((line) => ({
+      // Zero is an explicit skip in the editor. Preserve the full draft for corrections and recovery.
+      lines: draft.lines.filter(line => line.quantity !== 0).map((line) => ({
         ...line,
         barcode: line.barcode.trim(),
         batchNumber: line.batchNumber.trim(),

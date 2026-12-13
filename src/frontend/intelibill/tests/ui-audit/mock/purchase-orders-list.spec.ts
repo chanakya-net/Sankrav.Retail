@@ -84,6 +84,7 @@ test.describe('purchase-orders-list', () => {
       const cleared = waitForListRequest(page, (url) => !url.searchParams.has('search'));
       await page.getByRole('button', { name: 'Clear' }).click();
       await cleared;
+      await expect(page.locator('.po-table-row')).toHaveCount(20);
       const paged = waitForListRequest(page, (url) => url.searchParams.get('page') === '2');
       await page.locator('.ib-pagination__controls button').last().click();
       await paged;
@@ -127,6 +128,7 @@ test.describe('purchase-orders-list', () => {
       );
       await page.getByRole('button', { name: 'Clear' }).click();
       await cleared;
+      await expect(page.locator('.po-table-row')).toHaveCount(PURCHASE_ORDER_STATUSES.length);
 
       const fromRequest = waitForListRequest(
         page,
@@ -155,6 +157,7 @@ test.describe('purchase-orders-list', () => {
       );
       await page.getByRole('button', { name: 'Clear' }).click();
       await resetForActions;
+      await expect(page.locator('.po-table-row')).toHaveCount(PURCHASE_ORDER_STATUSES.length);
       const draftRow = rowForStatus(page, 'Draft');
       const actionMenu = page.locator('.po-row-action-menu');
       const mobile = requiredValue(page.viewportSize()).width <= 720;

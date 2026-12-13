@@ -24,6 +24,7 @@ import {
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   LucideArrowLeft,
+  LucideChevronDown,
   LucideInbox,
   LucideLock,
   LucidePencil,
@@ -66,6 +67,7 @@ import { PurchaseOrderBuilderPageComponent } from './purchase-order-builder-page
     IbKbdComponent,
     IbTagComponent,
     LucideArrowLeft,
+    LucideChevronDown,
     LucideInbox,
     LucideLock,
     LucidePencil,
@@ -84,6 +86,7 @@ import { PurchaseOrderBuilderPageComponent } from './purchase-order-builder-page
   styleUrl: './purchase-order-detail-page.component.scss',
 })
 export class PurchaseOrderDetailPageComponent implements OnInit, OnDestroy {
+  protected readonly linesCollapsed = signal(false);
   protected readonly facade = inject(PurchaseOrdersFacade);
   readonly localizedError =
     localizedErrorSignal(this.facade.localizedError);
