@@ -12,7 +12,7 @@
 ## Release sequence
 
 - Before switching origins, finish queued offline sales and export any remaining local drafts. Browser storage, installed apps and authenticated sessions belong to an origin. They do not follow a DNS change. Keep the previous origin available for recovery until each device has been checked.
-- Coordinate both APIs and both web clients. Existing authenticator entries continue to use their original label. A new enrollment must show Sankrav Retail Admin. Check verification mail, password reset, invitations, admin MFA, offline sync, printed receipts and payment checkout.
+- Use the [single Dev release](../.tofu/README.md#one-run-for-a-complete-release) for both APIs, both web clients and the GST Info Finder. Existing authenticator entries continue to use their original label. A new enrollment must show Sankrav Retail Admin. Check verification mail, password reset, invitations, admin MFA, offline sync, printed receipts and payment checkout.
 - Follow the Dev infrastructure runbook for DNS validation, certificate binding, import and review. Keep deployment settings outside Git. Preserve the direct Azure hostname for diagnostics.
 - If a regression is found, pause the rollout, restore last known good image digests as a group, and revert the public link setting separately. Keep both origins reachable during recovery. Never destroy the database, vault, storage or Container Apps environment to roll back branding.
 

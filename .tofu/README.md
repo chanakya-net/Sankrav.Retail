@@ -32,16 +32,20 @@ tofu -chdir=.tofu/envs/dev init \
 See `.github/workflows/infra-plan.yml`, `deploy-dev.yml`, `build.yml`, and `oidc-smoke-test.yml` for triggers and repository/environment variable bindings.
 
 - Both `dev-infra` (`AZURE_CLIENT_ID_INFRA`) and `dev` (`AZURE_CLIENT_ID_DEPLOY`) GitHub environments require reviewers; federated identities trust only those environments, pull requests, and `main`.
-- Both deployment actions (`apply-dev-infrastructure` and `deploy-dev-apps`) no-op until `RELEASE_DEPLOYMENTS_ENABLED` is `true`.
+- All Dev deployment actions no-op until `RELEASE_DEPLOYMENTS_ENABLED` is `true`.
 
 ## Publish and deploy the applications
 
-1. Merge to `main` (or trigger **Build** manually for the first release) so **Build** publishes changed stacks and records digests.
-2. If infrastructure changed, run **Infra and App Deployment** (`apply-dev-infrastructure`) and approve **dev-infra**. The run aborts if an app's latest revision is not ready or its image changes between plan and apply.
-3. Run **Infra and App Deployment** (`deploy-dev-apps`) and tick the apps to deploy (`GHCR_PUBLIC=true` with selected GHCR packages public):
-   - Each ticked app automatically resolves its latest verified image digest from successful `main` **Build** runs (even if an unchanged stack came from an earlier Build); unticked apps keep their current image, so deploy an API and its web app together when a change spans both.
-   - Ticking an API runs its migrations and runtime-grant checks first. Failed rollouts attempt image rollback, but migrations never roll back.
-   - The `dev` environment always requires reviewer approval; the job summary lists each resolved digest, source Build run, and commit diff before you approve **dev**.
+### One run for a complete release
+
+1. Wait for the **Build** on the merged `main` commit to finish publishing both application stacks. If the commit only built one stack, run **Build** manually on `main` for a complete manifest.
+2. Run **Infra and App Deployment** on `main` once. Select `deploy-dev-all` and leave the app checkboxes unticked. This mode uses all apps, requires the [verified merchant hostname](#sankrav-retail-merchant-hostname-cutover) and accepts only a single complete Build for the dispatch commit. The workflow verifies anonymous pulls and the Dev approval gate before it can start infrastructure work.
+3. Review the plan and approve **dev-infra** if infrastructure changes are proposed. The existing plan digest, live settings, image, ingress and TLS checks still apply. If the plan fails or approval is rejected, the application step cannot start.
+4. Approve **dev** in that same run after checking the image digests. The workflow runs migrations and runtime grants, rolls out the verified images, then checks both web apps and the merchant hostname. A failed application release attempts image rollback. Infrastructure changes and database migrations remain in place.
+
+### Separate releases
+
+Use `apply-dev-infrastructure` for infrastructure alone. For a selective application release, choose `deploy-dev-apps` and tick the apps to deploy. This mode can use an earlier verified Build for an unchanged stack. Unticked apps keep their images. Both application modes require public packages and `GHCR_PUBLIC=true`.
 
 Public smoke checks do not sign in; exercise sign-in, mail, and signed API-to-API calls manually when touched.
 
@@ -135,5 +139,5 @@ tofu -chdir=.tofu/envs/dev plan -refresh=true
 ```
 
 6. Keep Azure responsible for the certificate and renewal. Import only the hostname binding. Reject domain replacement, certificate removal, ingress drift, image changes, unexpected secret or role changes and any unrelated deletion. Check both the merchant identity links and the billing reminder links. The admin public origin stays separate. If the refreshed plan observes a stale computed domain list, reconcile it with a separately reviewed refresh-only plan before relying on CI.
-7. Set the repository variable `TOFU_DEV_MERCHANT_HOSTNAME` to the verified hostname and run the reviewed infrastructure workflow. CI checks the live binding and HTTPS before and after infrastructure apply and after merchant releases. Verify a second refreshed plan has no unintended changes. Confirm mail sender labels, checkout, MFA, links and the new telemetry service in the dashboard.
+7. Set the repository variable `TOFU_DEV_MERCHANT_HOSTNAME` to the verified hostname and use the combined release for the cutover. CI checks the live binding and HTTPS before and after infrastructure apply and after merchant releases. Verify a second refreshed plan has no unintended changes. Confirm mail sender labels, checkout, MFA, links and the new telemetry service in the dashboard.
 8. Retire the former custom address only after confirming offline queues and old links are no longer needed. Remove the old DNS route before releasing the old binding. Recheck HTTPS and the refreshed plan. If reverting, keep the imported binding protected and revert the public link routing in a reviewed change. Clearing the input alone would plan a protected deletion.
