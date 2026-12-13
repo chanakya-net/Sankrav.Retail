@@ -4,10 +4,10 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Intelibill.Domain.Enums;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using Sankrav.Retail.Domain.Enums;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>Missed-suspension phases: monotonic cutoff, first-receipt immutability, and restricted review.</summary>
 public sealed partial class BoundedOfflineAcceptanceTests

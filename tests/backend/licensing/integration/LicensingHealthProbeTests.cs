@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class LicensingHealthProbeTests
 {

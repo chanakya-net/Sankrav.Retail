@@ -2,17 +2,17 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Intelibill.Infrastructure.Billing;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
-using Intelibill.Shared.Web.Delivery;
+using Sankrav.Retail.Infrastructure.Billing;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
+using Sankrav.Retail.Shared.Web.Delivery;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 internal sealed class EntitlementDeliveryFixture(ShopTrialFixture trial, EntitlementDeliveryTransport transport, HttpClient merchant,
     HttpClient licensing, EntitlementDeliveryTraffic merchantTraffic, EntitlementDeliveryTraffic licensingTraffic) : IAsyncDisposable

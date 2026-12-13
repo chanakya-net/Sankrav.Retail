@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { resolve } from 'node:path';
-import { expectContrastAtLeast, hexToCssRgb } from '../../../intelibill/tests/ui-audit/fixtures/palette-audit.helper';
+import { expectContrastAtLeast, hexToCssRgb } from '../../../sankrav-retail/tests/ui-audit/fixtures/palette-audit.helper';
 import { seedPalette } from './palette-matrix.fixture';
 import { startStaticServer } from './static-server';
 
@@ -129,7 +129,7 @@ test('support-only session hides governance and reaches explicit denial pages', 
     }
     await page.goto(server.origin + '/not-a-console-route');
     await expect(page).toHaveURL(server.origin + '/');
-    await expect(page.getByRole('heading', { name: 'Provider Console' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sankrav Retail Admin' })).toBeVisible();
     for (const [path, message] of [
       ['/admin-users', 'You cannot manage administrator access.'],
       ['/catalogue', 'Only a Licensing Manager can draft plans and the trial policy.'],

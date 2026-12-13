@@ -2,10 +2,10 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.CoverageTransferConsentTests;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.CoverageTransferConsentTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Dual-host shipping admin + merchant web builds in Chromium against real APIs and real PostgreSQL.
@@ -50,7 +50,7 @@ public sealed class InvoiceCorrectionBrowserTests(LicensingPostgreSqlFixture dat
         }
         s.F.Checkout.Trial.Catalogue.Clock.Advance(TimeSpan.FromSeconds(30));
 
-        var merchantRoot = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill");
+        var merchantRoot = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail");
         var adminRoot = Path.Combine(ProjectPaths.Root, "src/frontend/licensing");
         using var staged = new MerchantWebBuild(merchantRoot);
         await using var merchantApi = await ProviderSwitchApiRelay.StartAsync(s.Source.Payer.Client.BaseAddress!, ct);

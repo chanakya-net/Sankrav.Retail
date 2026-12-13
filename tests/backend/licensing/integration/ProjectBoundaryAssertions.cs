@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 internal static class ProjectBoundaryAssertions
 {
@@ -21,7 +21,7 @@ internal static class ProjectBoundaryAssertions
     {
         var licensing = Path.Combine(ProjectPaths.Root, "src/backend/licensing");
         var shared = Path.Combine(ProjectPaths.Root, "src/backend/shared");
-        var tests = Path.Combine(ProjectPaths.Root, "tests/backend/licensing/integration/Intelibill.Licensing.Integration.Tests.csproj");
+        var tests = Path.Combine(ProjectPaths.Root, "tests/backend/licensing/integration/Sankrav.Retail.Admin.Integration.Tests.csproj");
         var licensingProjects = Layers.ToDictionary(layer => layer, layer => LayerProject(licensing, layer), StringComparer.Ordinal);
         var pins = Load(Path.Combine(ProjectPaths.Root, "Directory.Packages.props")).Descendants("PackageVersion")
             .Select(package => Attribute(package, "Include")).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -42,7 +42,9 @@ internal static class ProjectBoundaryAssertions
         VerifyCentralPackages(tests, pins);
         var testReferences = ProjectReferences(tests);
         Assert.Contains(licensingProjects["Api"], testReferences);
-        Assert.Contains(Path.Combine(ProjectPaths.Root, "src/backend/intelibill/Intelibill.Api/Intelibill.Api.csproj"), testReferences);
+        Assert.Contains(
+            Path.Combine(ProjectPaths.Root, "src/backend/sankrav-retail/Sankrav.Retail.Api/Sankrav.Retail.Api.csproj"),
+            testReferences);
         VerifySolutions(licensing, unitTests.Append(tests).ToArray(), closure);
     }
 
@@ -50,7 +52,7 @@ internal static class ProjectBoundaryAssertions
         Layers.Where(layer => layer != "Infrastructure")
             .Select(layer => Path.Combine(
                 ProjectPaths.Root,
-                $"tests/backend/licensing/unit/Intelibill.Licensing.{layer}.Unit.Tests/Intelibill.Licensing.{layer}.Unit.Tests.csproj"))
+                $"tests/backend/licensing/unit/Sankrav.Retail.Admin.{layer}.Unit.Tests/Sankrav.Retail.Admin.{layer}.Unit.Tests.csproj"))
             .ToArray();
 
     private static void AssertLayerReferences(Dictionary<string, string> projects, string shared)
@@ -125,9 +127,9 @@ internal static class ProjectBoundaryAssertions
 
     private static void VerifySolutions(string licensing, string[] tests, HashSet<string> production)
     {
-        var merchant = SolutionProjects(Path.Combine(ProjectPaths.Root, "src/backend/intelibill/Intelibill.slnx"));
-        var licensingSolution = SolutionProjects(Path.Combine(licensing, "Intelibill.Licensing.slnx"));
-        var aggregate = SolutionProjects(Path.Combine(ProjectPaths.Root, "Intelibill.slnx"));
+        var merchant = SolutionProjects(Path.Combine(ProjectPaths.Root, "src/backend/sankrav-retail/Sankrav.Retail.slnx"));
+        var licensingSolution = SolutionProjects(Path.Combine(licensing, "Sankrav.Retail.Admin.slnx"));
+        var aggregate = SolutionProjects(Path.Combine(ProjectPaths.Root, "Sankrav.Retail.slnx"));
 
         Assert.Equal(production.Concat(tests).Order(StringComparer.Ordinal), licensingSolution.Order(StringComparer.Ordinal));
         // Cross-consumer regression projects under tests/backend/shared belong to neither sub-solution.
@@ -173,7 +175,7 @@ internal static class ProjectBoundaryAssertions
 
     private static string LayerProject(string directory, string layer)
     {
-        var name = "Intelibill.Licensing." + layer;
+        var name = "Sankrav.Retail.Admin." + layer;
         return Path.Combine(directory, name, name + ".csproj");
     }
 

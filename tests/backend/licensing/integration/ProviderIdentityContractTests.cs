@@ -1,12 +1,12 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Intelibill.Licensing.Application.AdminIdentities;
-using Intelibill.Licensing.Application.Bootstrap;
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Bootstrap;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Golden answers of the provider identity routes, headers (every Set-Cookie with its attributes, cache and retry headers)
@@ -112,7 +112,7 @@ public sealed partial class ProviderIdentityContractTests(
         return proof.Value.Value;
     }
 
-    /// <summary>A started provider console: the first owner enrolled with its recovery codes, and a capturing mailer.</summary>
+    /// <summary>A started Sankrav Retail Admin: the first owner enrolled with its recovery codes, and a capturing mailer.</summary>
     private async Task<ProviderConsole> StartAsync(bool sessions = true)
     {
         var runtime = await new MfaEnrollmentTests(database).SignInDatabaseAsync();

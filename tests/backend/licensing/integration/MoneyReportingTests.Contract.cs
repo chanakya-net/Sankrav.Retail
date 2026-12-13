@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Intelibill.Licensing.Application.Reporting;
+using Sankrav.Retail.Admin.Application.Reporting;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class MoneyReportingTests
 {

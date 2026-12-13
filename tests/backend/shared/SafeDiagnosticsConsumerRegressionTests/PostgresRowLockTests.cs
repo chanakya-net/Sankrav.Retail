@@ -1,8 +1,8 @@
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.SafeDiagnosticsConsumerRegressionTests;
+namespace Sankrav.Retail.SafeDiagnosticsConsumerRegressionTests;
 
 public sealed class PostgresRowLockTests(PostgresPersistenceFixture database) : IClassFixture<PostgresPersistenceFixture>
 {

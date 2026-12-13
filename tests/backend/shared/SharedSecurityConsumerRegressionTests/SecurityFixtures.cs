@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Npgsql;
 
-namespace Intelibill.SharedSecurityConsumerRegressionTests;
+namespace Sankrav.Retail.SharedSecurityConsumerRegressionTests;
 
 internal static class SecurityFixtures
 {
@@ -77,7 +77,7 @@ internal sealed class MerchantHost(NpgsqlConnectionStringBuilder database) : Web
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        SecurityFixtures.Configure(builder, "src/backend/intelibill/Intelibill.Api", "Database", database, "Development", new()
+        SecurityFixtures.Configure(builder, "src/backend/sankrav-retail/Sankrav.Retail.Api", "Database", database, "Development", new()
         {
             ["App:BaseUrl"] = SecurityFixtures.MerchantIssuer,
             ["Database:RequireRestrictedRuntimeRole"] = "true",
@@ -107,11 +107,11 @@ internal sealed class MerchantHost(NpgsqlConnectionStringBuilder database) : Web
 }
 
 internal sealed class LicensingHost(NpgsqlConnectionStringBuilder database)
-    : WebApplicationFactory<Intelibill.Licensing.Api.Program>
+    : WebApplicationFactory<Sankrav.Retail.Admin.Api.Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        SecurityFixtures.Configure(builder, "src/backend/licensing/Intelibill.Licensing.Api", "LicensingDatabase", database, "Testing");
+        SecurityFixtures.Configure(builder, "src/backend/licensing/Sankrav.Retail.Admin.Api", "LicensingDatabase", database, "Testing");
         builder.ConfigureTestServices(services =>
         {
             // Testing runs Wolverine's Production profile, which loads the handler classes `codegen write` compiled

@@ -1,11 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
-using Intelibill.Domain.Enums;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class RefundRequestTests
 {

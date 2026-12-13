@@ -4,14 +4,14 @@
     {
       "name": "merchant-backend",
       "check_prefixes": [
-        "dotnet build src/backend/intelibill/",
-        "dotnet test tests/backend/intelibill/",
-        "dotnet ef migrations has-pending-model-changes --project src/backend/intelibill/",
+        "dotnet build src/backend/sankrav-retail/",
+        "dotnet test tests/backend/sankrav-retail/",
+        "dotnet ef migrations has-pending-model-changes --project src/backend/sankrav-retail/",
         "scripts/dev/test-integration.sh"
       ],
       "paths": [
-        "src/backend/intelibill/**",
-        "tests/backend/intelibill/**",
+        "src/backend/sankrav-retail/**",
+        "tests/backend/sankrav-retail/**",
         "src/backend/shared/**",
         "tests/backend/shared/**",
         "scripts/db/**",
@@ -20,7 +20,7 @@
         "Directory.Build.props",
         "Directory.Packages.props",
         "global.json",
-        "Intelibill.slnx"
+        "Sankrav.Retail.slnx"
       ]
     },
     {
@@ -43,7 +43,7 @@
         "Directory.Build.props",
         "Directory.Packages.props",
         "global.json",
-        "Intelibill.slnx"
+        "Sankrav.Retail.slnx"
       ]
     },
     {
@@ -54,23 +54,23 @@
       "paths": [
         "src/backend/shared/**",
         "tests/backend/shared/**",
-        "src/backend/intelibill/**",
+        "src/backend/sankrav-retail/**",
         "src/backend/licensing/**",
         "Directory.Build.props",
         "Directory.Packages.props",
         "global.json",
-        "Intelibill.slnx"
+        "Sankrav.Retail.slnx"
       ]
     },
     {
       "name": "merchant-web",
       "check_prefixes": [
-        "(cd src/frontend/intelibill && ",
-        "cd src/frontend/intelibill && ",
-        "bun --cwd src/frontend/intelibill "
+        "(cd src/frontend/sankrav-retail && ",
+        "cd src/frontend/sankrav-retail && ",
+        "bun --cwd src/frontend/sankrav-retail "
       ],
       "paths": [
-        "src/frontend/intelibill/**",
+        "src/frontend/sankrav-retail/**",
         "src/frontend/shared/**",
         "package.json",
         "bun.lock"
@@ -109,7 +109,7 @@
         "Directory.Build.props",
         "Directory.Packages.props",
         "global.json",
-        "Intelibill.slnx"
+        "Sankrav.Retail.slnx"
       ]
     }
   ]

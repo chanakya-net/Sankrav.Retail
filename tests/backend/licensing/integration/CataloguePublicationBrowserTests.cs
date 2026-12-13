@@ -1,16 +1,16 @@
 using System.Diagnostics;
 using System.Net;
 using System.Security.Cryptography;
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Licensing.Application.Bootstrap;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Admin.Application.Bootstrap;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class CataloguePublicationBrowserTests(LicensingPostgreSqlFixture database, ITestOutputHelper output)
     : IClassFixture<LicensingPostgreSqlFixture>
@@ -41,7 +41,7 @@ public sealed class CataloguePublicationBrowserTests(LicensingPostgreSqlFixture 
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(6));
         var adminRoot = Path.Combine(ProjectPaths.Root, "src/frontend/licensing");
         await using var adminWeb = await StartAdminWebAsync(adminRoot, licensingClient.BaseAddress!, timeout.Token);
-        using var staging = new MerchantWebBuild(Path.Combine(ProjectPaths.Root, "src/frontend/intelibill"));
+        using var staging = new MerchantWebBuild(Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail"));
         await using var merchantWeb = await StartMerchantWebAsync(staging.Root, merchantClient.BaseAddress!, timeout.Token);
         var evidence = Directory.CreateTempSubdirectory("intelibill-catalogue-publication-").FullName;
         var proof = await WriteBootstrapProofAsync(licensing.Services, evidence, adminWeb.Origin, timeout.Token);

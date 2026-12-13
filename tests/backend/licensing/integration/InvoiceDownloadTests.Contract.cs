@@ -2,10 +2,10 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Reflection;
 using System.Text.Json;
-using Intelibill.Infrastructure.Data;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class InvoiceDownloadTests
 {
@@ -117,7 +117,7 @@ public sealed partial class InvoiceDownloadTests
         var sample = root.GetProperty("sample").Deserialize<BillingDocumentListV1>(JsonSerializerOptions.Web)!;
         Assert.True(BillingDocumentsV1.IsValidList(sample, sample.AccountId, sample.OrderId));
 
-        var uiDir = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill/src/app/features/billing/documents");
+        var uiDir = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail/src/app/features/billing/documents");
         var sources = Directory.EnumerateFiles(uiDir, "*.*", SearchOption.AllDirectories)
             .Where(path => (path.EndsWith(".ts", StringComparison.Ordinal) || path.EndsWith(".html", StringComparison.Ordinal))
                 && !path.EndsWith(".spec.ts", StringComparison.Ordinal))
@@ -149,7 +149,7 @@ public sealed partial class InvoiceDownloadTests
     }
 
     private static bool ValidBillingDocument(HttpResponseMessage response, Guid version, byte[] bytes) =>
-        (bool)typeof(ApplicationDbContext).Assembly.GetType("Intelibill.Infrastructure.Billing.MerchantBillingClient")!
+        (bool)typeof(ApplicationDbContext).Assembly.GetType("Sankrav.Retail.Infrastructure.Billing.MerchantBillingClient")!
             .GetMethod("IsValidBillingDocument", BindingFlags.NonPublic | BindingFlags.Static)!
             .Invoke(null, [response, version, bytes])!;
 }

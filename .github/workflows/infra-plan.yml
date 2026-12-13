@@ -24,6 +24,7 @@ concurrency:
 env:
   TF_IN_AUTOMATION: "true"
   TF_INPUT: "false"
+  TF_VAR_merchant_hostname: ${{ vars.TOFU_DEV_MERCHANT_HOSTNAME }}
   TF_VAR_subscription_id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
   TF_VAR_resource_group_name: ${{ vars.AZURE_RESOURCE_GROUP }}
   TF_VAR_postgres_server_name: ${{ vars.TOFU_DEV_POSTGRES_SERVER_NAME }}
@@ -122,10 +123,11 @@ jobs:
           case "${plan_exit}" in
             0|2)
               tofu -chdir=".tofu/envs/dev" show \
-                -no-color "${PLAN_FILE}" >"${PLAN_TEXT}"
+                -json "${PLAN_FILE}" 2>>"${PLAN_LOG}" |
+                jq -r -f .tofu/scripts/public-plan-summary.jq >"${PLAN_TEXT}"
               ;;
             *)
-              cp "${PLAN_LOG}" "${PLAN_TEXT}"
+              printf 'Plan failed. Inspect a private operator preview.\n' >"${PLAN_TEXT}"
               ;;
           esac
 
@@ -155,13 +157,13 @@ jobs:
             if (rendered.length > maximumPlanLength) {
               rendered =
                 rendered.slice(0, maximumPlanLength) +
-                "\n\n… output truncated; inspect the workflow log for the full plan.";
+                "\n\n… summary truncated. Review a private operator preview.";
             }
             const body = [
               marker,
               `### OpenTofu plan: \`${process.env.LAYER}\``,
               `**${state}** (exit code \`${exitCode}\`)`,
-              "<details><summary>Plan output</summary>",
+              "<details><summary>Managed resource changes</summary>",
               "",
               "```text",
               rendered,

@@ -1,8 +1,8 @@
-using Intelibill.Domain.Entities;
-using Intelibill.Domain.Enums;
-using Intelibill.Domain.ValueObjects;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Intelibill.Tests.Fixtures;
+namespace Sankrav.Retail.Tests.Fixtures;
 
 /// <summary>
 /// Sales for fixtures that need no actor or request identity: a fresh idempotency key and request

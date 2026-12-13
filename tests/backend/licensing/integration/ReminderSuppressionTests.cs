@@ -1,8 +1,8 @@
-using Intelibill.Licensing.Application.Notifications;
+using Sankrav.Retail.Admin.Application.Notifications;
 using Microsoft.Extensions.DependencyInjection;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class ReminderSuppressionTests(LicensingPostgreSqlFixture database, MailpitFixture mailpit)
     : IClassFixture<LicensingPostgreSqlFixture>, IClassFixture<MailpitFixture>

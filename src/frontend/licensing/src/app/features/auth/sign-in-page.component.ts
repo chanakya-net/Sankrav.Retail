@@ -1,9 +1,10 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import type { HttpErrorResponse } from '@angular/common/http';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IbButtonDirective } from '@intelibill/ui';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { finalize, from } from 'rxjs';
 import { AdminRefreshCoordinator } from '../../core/auth/admin-refresh-coordinator';
 
@@ -32,7 +33,7 @@ export function safeSignInReturnTarget(raw: string | null): string | null {
 
 @Component({
   selector: 'adm-sign-in-page',
-  imports: [IbButtonDirective, RouterLink],
+  imports: [TranslocoPipe, IbButtonDirective, RouterLink],
   templateUrl: './sign-in-page.component.html',
   styleUrl: '../form-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,13 +1,13 @@
-using Intelibill.Licensing.Domain.Entities;
-using Intelibill.Licensing.Infrastructure.Billing;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Licensing.Infrastructure.Options;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Web.Persistence;
+using Sankrav.Retail.Admin.Domain.Entities;
+using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Admin.Infrastructure.Options;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class LicensingPreparedStatementsTests(LicensingPostgreSqlFixture database)
     : IClassFixture<LicensingPostgreSqlFixture>

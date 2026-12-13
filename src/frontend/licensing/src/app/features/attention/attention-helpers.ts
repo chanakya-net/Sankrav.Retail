@@ -1,5 +1,5 @@
 import type { DestroyRef } from '@angular/core';
-import type { IbShortcutRegistryService, IbTagTone } from '@intelibill/ui';
+import type { IbShortcutRegistryService, IbTagTone } from '@sankrav.retail/ui';
 import type { WorkspaceTabItem } from '../../core/ui/workspace-tabs.component';
 import type { AdminSessionService } from '../auth/admin-session.service';
 import { allowedAccessKinds } from './access-attention-api.service';

@@ -10,14 +10,14 @@ COPY [".editorconfig", "Directory.Build.targets", "./"]
 COPY ["scripts/quality/SourceSizeAnalyzer.cs", "scripts/quality/"]
 COPY ["Directory.Build.props", "./"]
 COPY ["Directory.Packages.props", "./"]
-COPY ["src/backend/licensing/Intelibill.Licensing.Api/Intelibill.Licensing.Api.csproj", "src/backend/licensing/Intelibill.Licensing.Api/"]
-COPY ["src/backend/licensing/Intelibill.Licensing.Application/Intelibill.Licensing.Application.csproj", "src/backend/licensing/Intelibill.Licensing.Application/"]
-COPY ["src/backend/licensing/Intelibill.Licensing.Domain/Intelibill.Licensing.Domain.csproj", "src/backend/licensing/Intelibill.Licensing.Domain/"]
-COPY ["src/backend/licensing/Intelibill.Licensing.Infrastructure/Intelibill.Licensing.Infrastructure.csproj", "src/backend/licensing/Intelibill.Licensing.Infrastructure/"]
-COPY ["src/backend/shared/Intelibill.Shared.Web/Intelibill.Shared.Web.csproj", "src/backend/shared/Intelibill.Shared.Web/"]
-COPY ["src/backend/shared/Intelibill.Shared.Contracts/Intelibill.Shared.Contracts.csproj", "src/backend/shared/Intelibill.Shared.Contracts/"]
-COPY ["src/backend/shared/Intelibill.Shared.Security/Intelibill.Shared.Security.csproj", "src/backend/shared/Intelibill.Shared.Security/"]
-RUN dotnet restore "src/backend/licensing/Intelibill.Licensing.Api/Intelibill.Licensing.Api.csproj"
+COPY ["src/backend/licensing/Sankrav.Retail.Admin.Api/Sankrav.Retail.Admin.Api.csproj", "src/backend/licensing/Sankrav.Retail.Admin.Api/"]
+COPY ["src/backend/licensing/Sankrav.Retail.Admin.Application/Sankrav.Retail.Admin.Application.csproj", "src/backend/licensing/Sankrav.Retail.Admin.Application/"]
+COPY ["src/backend/licensing/Sankrav.Retail.Admin.Domain/Sankrav.Retail.Admin.Domain.csproj", "src/backend/licensing/Sankrav.Retail.Admin.Domain/"]
+COPY ["src/backend/licensing/Sankrav.Retail.Admin.Infrastructure/Sankrav.Retail.Admin.Infrastructure.csproj", "src/backend/licensing/Sankrav.Retail.Admin.Infrastructure/"]
+COPY ["src/backend/shared/Sankrav.Retail.Shared.Web/Sankrav.Retail.Shared.Web.csproj", "src/backend/shared/Sankrav.Retail.Shared.Web/"]
+COPY ["src/backend/shared/Sankrav.Retail.Shared.Contracts/Sankrav.Retail.Shared.Contracts.csproj", "src/backend/shared/Sankrav.Retail.Shared.Contracts/"]
+COPY ["src/backend/shared/Sankrav.Retail.Shared.Security/Sankrav.Retail.Shared.Security.csproj", "src/backend/shared/Sankrav.Retail.Shared.Security/"]
+RUN dotnet restore "src/backend/licensing/Sankrav.Retail.Admin.Api/Sankrav.Retail.Admin.Api.csproj"
 
 COPY ["src/backend/licensing/", "src/backend/licensing/"]
 COPY ["src/backend/shared/", "src/backend/shared/"]
@@ -40,8 +40,8 @@ RUN dotnet tool install --tool-path /tools dotnet-ef --version 11.0.0 \
        esac \
     && LicensingMigrationDatabase__Password=build-only-not-a-secret \
        /tools/dotnet-ef migrations bundle \
-         --project src/backend/licensing/Intelibill.Licensing.Infrastructure/Intelibill.Licensing.Infrastructure.csproj \
-         --startup-project src/backend/licensing/Intelibill.Licensing.Api/Intelibill.Licensing.Api.csproj \
+         --project src/backend/licensing/Sankrav.Retail.Admin.Infrastructure/Sankrav.Retail.Admin.Infrastructure.csproj \
+         --startup-project src/backend/licensing/Sankrav.Retail.Admin.Api/Sankrav.Retail.Admin.Api.csproj \
          --context LicensingDbContext \
          --configuration Release \
          --target-runtime "${runtime_id}" \

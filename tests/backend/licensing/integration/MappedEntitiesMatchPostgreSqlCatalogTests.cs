@@ -1,8 +1,8 @@
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Tests.Integration;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Tests.Integration;
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class MappedEntitiesMatchPostgreSqlCatalogTests(LicensingPostgreSqlFixture fixture)
     : IClassFixture<LicensingPostgreSqlFixture>

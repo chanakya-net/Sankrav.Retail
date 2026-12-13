@@ -1,0 +1,3 @@
+namespace Sankrav.Retail.Domain.Enums;
+
+public enum SupplierReturnStatus { PendingSupplierCredit = 1, CreditAccepted = 2 }

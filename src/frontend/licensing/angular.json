@@ -36,12 +36,12 @@
               },
               {
                 "glob": "**/*",
-                "input": "node_modules/@intelibill/ui/fonts",
+                "input": "node_modules/@sankrav.retail/ui/fonts",
                 "output": "fonts"
               },
               {
                 "glob": "ib-theme-startup.v1.js",
-                "input": "node_modules/@intelibill/ui/bootstrap",
+                "input": "node_modules/@sankrav.retail/ui/bootstrap",
                 "output": "/"
               },
               {

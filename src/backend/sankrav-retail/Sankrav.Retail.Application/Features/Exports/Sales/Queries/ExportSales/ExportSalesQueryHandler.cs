@@ -1,0 +1,234 @@
+using ErrorOr;
+using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Time;
+using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Exports.Sales.Services;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
+using Wolverine.Attributes;
+
+namespace Sankrav.Retail.Application.Features.Exports.Sales.Queries.ExportSales;
+
+[WolverineHandler]
+public sealed class ExportSalesQueryHandler
+{
+    private static readonly string[] SupportedLevels =
+    [
+        SalesExportLevel.Summary,
+        SalesExportLevel.LineItems
+    ];
+
+    private readonly IExportReadStore _readStore;
+    private readonly IUserRepository _userRepository;
+    private readonly IShopRepository _shopRepository;
+    private readonly ISalesExportDatasetBuilder _datasetBuilder;
+    private readonly ISalesExcelExportRenderer _excelRenderer;
+    private readonly ISalesPdfExportRenderer _pdfRenderer;
+    private readonly IExportFileNameBuilder _fileNameBuilder;
+    private readonly IBusinessClock _businessClock;
+
+#pragma warning disable IB1004 // Keep constructor binding and parameter order intact.
+    public ExportSalesQueryHandler(
+        IUserRepository userRepository,
+        IShopRepository shopRepository,
+        ISalesExportDatasetBuilder datasetBuilder,
+        ISalesExcelExportRenderer excelRenderer,
+        ISalesPdfExportRenderer pdfRenderer,
+        IExportFileNameBuilder fileNameBuilder,
+        IBusinessClock businessClock,
+        IExportReadStore readStore)
+#pragma warning restore IB1004
+    {
+        _userRepository = userRepository;
+        _shopRepository = shopRepository;
+        _datasetBuilder = datasetBuilder;
+        _excelRenderer = excelRenderer;
+        _pdfRenderer = pdfRenderer;
+        _fileNameBuilder = fileNameBuilder;
+        _businessClock = businessClock;
+        _readStore = readStore;
+    }
+
+#pragma warning disable CA1062 // An early guard on query would change handler failure order.
+    [LicenceAction(LicenceAction.History)]
+    public async Task<ErrorOr<SalesExportResult>> Handle(
+        ExportSalesQuery query,
+        CancellationToken cancellationToken)
+    {
+        var authResult = await AuthorizeAsync(query, cancellationToken);
+        if (authResult.IsError)
+        {
+            return authResult.Errors;
+        }
+
+        var (user, shop) = authResult.Value;
+
+        var rangeResult = ResolveRange(query, shop);
+        if (rangeResult.IsError)
+        {
+            return rangeResult.Errors;
+        }
+
+        var (startDate, endDate, datasetLevel) = rangeResult.Value;
+
+        var datasetResult = await ReadDatasetAsync(
+            shop,
+            user,
+            (startDate, endDate),
+            datasetLevel,
+            query.Format,
+            cancellationToken);
+        if (datasetResult.IsError)
+        {
+            return datasetResult.Errors;
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var rendererResult = await RenderAsync(
+            query.Format,
+            datasetResult.Value,
+            cancellationToken);
+        if (rendererResult.IsError)
+        {
+            return rendererResult;
+        }
+
+        var fileName = _fileNameBuilder.BuildFileName(
+            shop.Name,
+            query.Format,
+            query.Level,
+            startDate,
+            endDate);
+
+        var contentType = _fileNameBuilder.GetContentType(query.Format);
+        var renderedContent = rendererResult.Value;
+        return new SalesExportResult(renderedContent.Content, contentType, fileName);
+    }
+#pragma warning restore CA1062
+
+    private async Task<ErrorOr<(User User, Shop Shop)>> AuthorizeAsync(
+        ExportSalesQuery query,
+        CancellationToken cancellationToken)
+    {
+        var user = await _userRepository.GetByIdAsync(query.UserId, cancellationToken);
+        if (user is null)
+        {
+            return Errors.General.NotFound(nameof(user), query.UserId);
+        }
+
+        var shop = await _shopRepository.GetByIdAsync(query.ShopId, cancellationToken);
+        if (shop is null)
+        {
+            return Errors.Shop.ShopNotFound;
+        }
+
+        var membership = await _shopRepository.GetMembershipAsync(
+            query.UserId,
+            query.ShopId,
+            cancellationToken);
+        if (membership is null)
+        {
+            return Errors.Shop.MembershipNotFound;
+        }
+
+        if (membership.Role == ShopRole.Staff)
+        {
+            return Errors.Export.UserIsNotOwnerOrManager;
+        }
+
+        return (user, shop);
+    }
+
+    private ErrorOr<(DateOnly StartDate, DateOnly EndDate, string DatasetLevel)> ResolveRange(
+        ExportSalesQuery query,
+        Shop shop)
+    {
+        var datasetLevel = query.Level;
+
+        var endDate = query.EndDate ?? _businessClock.Today(shop.BusinessTimeZoneId);
+        var startDate = query.StartDate ?? endDate.AddDays(-29);
+        if (SalesExportRange.Validate(startDate, endDate) is { } rangeFailure)
+        {
+            return rangeFailure;
+        }
+
+        if (!SalesExportFormat.IsSupported(query.Format))
+        {
+            return Errors.Export.UnsupportedFormat;
+        }
+
+        if (!SupportedLevels.Contains(datasetLevel, StringComparer.OrdinalIgnoreCase))
+        {
+            return Errors.Export.UnsupportedLevel;
+        }
+
+        return (startDate, endDate, datasetLevel);
+    }
+
+    private async Task<ErrorOr<SalesExportDatasetDto>> ReadDatasetAsync(
+        Shop shop,
+        User user,
+        (DateOnly StartDate, DateOnly EndDate) period,
+        string datasetLevel,
+        string format,
+        CancellationToken cancellationToken)
+    {
+        var (startDate, endDate) = period;
+
+        await using var snapshot = await _readStore.OpenSnapshotAsync(cancellationToken);
+        var counts = await snapshot.CountAsync(
+            shop.Id,
+            new(startDate, endDate),
+            datasetLevel,
+            format,
+            cancellationToken);
+
+        var isPdf = string.Equals(format, SalesExportFormat.Pdf, StringComparison.OrdinalIgnoreCase);
+        var limit = isPdf ? ExportReadLimits.PdfRows : ExportReadLimits.FileRows;
+        if (counts.OutputRows > limit)
+        {
+            return isPdf
+                ? Errors.Export.PdfRowLimitExceeded((int)limit, counts.OutputRows, datasetLevel, format)
+                : Errors.Export.RowLimitExceeded(limit, counts.OutputRows, datasetLevel, format);
+        }
+
+        if (counts.SourceRows > ExportReadLimits.SourceRows)
+        {
+            return Errors.Export.ReadLimitExceeded(
+                ExportReadLimits.SourceRows,
+                counts.SourceRows,
+                datasetLevel,
+                format);
+        }
+
+        return await _datasetBuilder.BuildAsync(
+            snapshot,
+            shop,
+            user,
+            startDate,
+            endDate,
+            datasetLevel,
+            cancellationToken);
+    }
+
+    private async Task<ErrorOr<SalesExportResult>> RenderAsync(
+        string format,
+        SalesExportDatasetDto dataset,
+        CancellationToken cancellationToken)
+    {
+        if (string.Equals(format, SalesExportFormat.Xlsx, StringComparison.OrdinalIgnoreCase))
+        {
+            return await _excelRenderer.RenderAsync(dataset, cancellationToken);
+        }
+
+        if (string.Equals(format, SalesExportFormat.Pdf, StringComparison.OrdinalIgnoreCase))
+        {
+            return await _pdfRenderer.RenderAsync(dataset, cancellationToken);
+        }
+
+        return Errors.Export.UnsupportedFormat;
+    }
+}

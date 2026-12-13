@@ -1,4 +1,4 @@
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 internal static class ProjectPaths
 {

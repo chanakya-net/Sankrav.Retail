@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class SubscriptionPlanSwitchTests(
     LicensingPostgreSqlFixture database,
@@ -91,7 +91,7 @@ public sealed partial class SubscriptionPlanSwitchTests(
         var (package, prior) = await BuySingleAndPublishUpgradeAsync(fixture);
         fixture.At(April11);
         var quote = await RenewalQuoteAsync(package, prior, "Month");
-        var manager = await AccessStatusFixture.SignInAsync(fixture.Hosts, Intelibill.Domain.Enums.ShopRole.Owner);
+        var manager = await AccessStatusFixture.SignInAsync(fixture.Hosts, Sankrav.Retail.Domain.Enums.ShopRole.Owner);
         await LicensingPostgreSqlFixture.ExecuteAsync(fixture.Hosts.LicensingOwner, $"""
             INSERT INTO billing_account_members (id, account_id, merchant_user_id, role, status, revision, created_at)
             VALUES ('{Guid.NewGuid():D}', '{package.Account:D}', '{manager.UserId:D}', 2, 1, 1, now())

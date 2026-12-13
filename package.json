@@ -1,15 +1,15 @@
 {
-  "name": "intelibill-web",
+  "name": "sankrav.retail.web",
   "private": true,
   "packageManager": "bun@1.3.11",
   "workspaces": [
-    "src/frontend/intelibill",
+    "src/frontend/sankrav-retail",
     "src/frontend/licensing",
     "src/frontend/shared/*"
   ],
   "scripts": {
     "audit:quality": "node scripts/quality/audit.mjs",
-    "lint": "node scripts/quality/lint-frontend.mjs && tsc -p src/frontend/intelibill/tsconfig.browser.json"
+    "lint": "node scripts/quality/lint-frontend.mjs && tsc -p src/frontend/sankrav-retail/tsconfig.browser.json"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

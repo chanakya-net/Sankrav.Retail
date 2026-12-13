@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 // Its own databases, so the database-wide observation counts see only this case.
 public sealed class DevicePermitObservationTestsMigrations(LicensingPostgreSqlFixture database) : IClassFixture<LicensingPostgreSqlFixture>

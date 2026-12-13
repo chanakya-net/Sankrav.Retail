@@ -8,7 +8,7 @@ cd "$root"
 artifacts="$(mktemp -d "${TMPDIR:-/tmp}/intelibill-device-sessions.XXXXXX")"
 project="intelibill-device-sessions-${artifacts##*.}"
 image="$(printf '%s' "$project" | tr '[:upper:]' '[:lower:]')-migrate:local"
-api_dll="$root/src/backend/licensing/Intelibill.Licensing.Api/bin/Debug/net11.0/Intelibill.Licensing.Api.dll"
+api_dll="$root/src/backend/licensing/Sankrav.Retail.Admin.Api/bin/Debug/net11.0/Sankrav.Retail.Admin.Api.dll"
 predecessor=20261114221354_AddProviderAuditInspection
 migration=20261114225609_AddAdminSessionRevocationAudit
 api_pid= web_pid= writer_pid= down_pid=
@@ -98,7 +98,7 @@ SQL
 }
 
 printf 'DeviceSessions fixture output in %s\n' "$artifacts"
-dotnet build src/backend/licensing/Intelibill.Licensing.Api -warnaserror >"$artifacts/api-build.log"
+dotnet build src/backend/licensing/Sankrav.Retail.Admin.Api -warnaserror >"$artifacts/api-build.log"
 (cd src/frontend/licensing && bun run build --output-path "$artifacts/admin") >"$artifacts/web-build.log"
 docker build -f src/backend/licensing/Dockerfile.migrate -t "$image" . >"$artifacts/bundle-build.log" 2>&1
 
@@ -159,7 +159,7 @@ SQL
 before="$(predecessor_facts)"
 
 (
-  cd src/backend/licensing/Intelibill.Licensing.Api
+  cd src/backend/licensing/Sankrav.Retail.Admin.Api
   export ASPNETCORE_ENVIRONMENT=Development
   export LicensingDatabase__Host=127.0.0.1 LicensingDatabase__Port="$db_port"
   export LicensingDatabase__Database=licensing LicensingDatabase__Username=licensing_runtime

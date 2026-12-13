@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using Npgsql;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>Runs the built licensing API entry point as its own process and captures exit code and output.</summary>
 internal static class LicensingApiProcess
@@ -73,7 +73,7 @@ internal static class LicensingApiProcess
             RedirectStandardError = true,
             WorkingDirectory = AppContext.BaseDirectory,
         };
-        start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "Intelibill.Licensing.Api.dll"));
+        start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "Sankrav.Retail.Admin.Api.dll"));
         foreach (var argument in arguments)
         {
             start.ArgumentList.Add(argument);

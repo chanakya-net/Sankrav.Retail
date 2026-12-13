@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
-using static Intelibill.Licensing.Integration.Tests.CapacityIncreaseQuoteTests;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.CapacityIncreaseQuoteTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class PaidCapacityIncreaseTests
 {
@@ -86,7 +86,7 @@ public sealed partial class PaidCapacityIncreaseTests
         Assert.Equal(7, visible.GetProperty("memberAllowance").GetInt32());
         var shop = package.Shops[1];
         var staff = await StaffAsync(fixture, shop.ShopId, 5);
-        var activatedAt = Intelibill.Shared.Contracts.V1.EntitlementSnapshotsV1.Instant(delivery.AuthClock);
+        var activatedAt = Sankrav.Retail.Shared.Contracts.V1.EntitlementSnapshotsV1.Instant(delivery.AuthClock);
         await LicensingPostgreSqlFixture.ExecuteAsync(delivery.MerchantDb,
             $"UPDATE shop_license_states SET enforcement_activated_at='{activatedAt:O}'::timestamptz WHERE shop_id='{shop.ShopId}'");
         using var finalSeat = await ActivateAsync(shop, staff[0]);

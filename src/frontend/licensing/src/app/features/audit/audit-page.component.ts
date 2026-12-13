@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { IbButtonDirective, IbKbdComponent, IbShortcutRegistryService } from '@intelibill/ui';
+import { IbButtonDirective, IbKbdComponent, IbShortcutRegistryService } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideRefreshCw } from '@lucide/angular';
 import type { Subscription } from 'rxjs';

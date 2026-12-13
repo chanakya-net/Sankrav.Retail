@@ -1,0 +1,6 @@
+namespace Sankrav.Retail.Admin.Infrastructure.Data.Functions;
+
+internal sealed class FinishRefundResult
+{
+    public Guid? Value { get; set; }
+}

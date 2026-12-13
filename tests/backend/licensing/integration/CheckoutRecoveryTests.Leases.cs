@@ -1,10 +1,10 @@
 using System.Text.Json;
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Application.Payments;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class CheckoutRecoveryTests
 {
@@ -175,7 +175,7 @@ public sealed partial class CheckoutRecoveryTests
 
     private static async Task AssertLeaseOutcomeAsync(
         SimulatorPurchaseFixture fixture,
-        Intelibill.Shared.Contracts.V1.CheckoutQuoteV1 quote,
+        Sankrav.Retail.Shared.Contracts.V1.CheckoutQuoteV1 quote,
         Guid key, Guid attempt, string? reference, DateTimeOffset recoveredAt)
     {
         var where = $"attempt_id = '{attempt:D}'";

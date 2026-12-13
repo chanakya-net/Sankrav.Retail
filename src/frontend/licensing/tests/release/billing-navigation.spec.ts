@@ -8,7 +8,7 @@ import type { FinanceAttentionResponse } from '../../src/app/features/attention/
 import { verifyBlockedCoveragePagesAt320px } from './billing-navigation-coverage-blocked';
 import { startStaticServer } from './static-server';
 
-// BillingNavigation provider console matrix: the real production bundle and the real nine dictionaries, with contract-shaped
+// BillingNavigation Sankrav Retail Admin matrix: the real production bundle and the real nine dictionaries, with contract-shaped
 // routed HTTP fixtures (finance-attention-v1, access-attention-v1, billing-documents, account-status, recovery).
 // No PostgreSQL or live provider is involved here; backend integration tests cover persistence, authority and denial.
 const locales = ['en-IN', 'hi-IN', 'kn-IN', 'ml-IN', 'mr-IN', 'te-IN', 'bn-IN', 'ta-IN', 'gu-IN'] as const;
@@ -340,7 +340,7 @@ async function checkAccessAndDestinations(page: Page, dict: Dictionary, locale: 
   await noOverflow(page, width);
 }
 
-test.describe('BillingNavigation provider console navigation matrix', () => {
+test.describe('BillingNavigation Sankrav Retail Admin navigation matrix', () => {
   let server: Awaited<ReturnType<typeof startStaticServer>>;
 
   test.beforeAll(async () => {
@@ -353,7 +353,7 @@ test.describe('BillingNavigation provider console navigation matrix', () => {
 
   for (const width of [320, 1440]) {
     for (const locale of locales) {
-      test(`provider console navigation and resolution handoffs in ${locale} at ${width}px`, async ({ page }, info) => {
+      test(`Sankrav Retail Admin navigation and resolution handoffs in ${locale} at ${width}px`, async ({ page }, info) => {
         const dict = dictionary(locale);
         const narrow = width <= 960;
         const ledger = await serve(page, width);

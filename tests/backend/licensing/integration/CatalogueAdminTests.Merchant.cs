@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using Npgsql;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class CatalogueAdminTests
 {

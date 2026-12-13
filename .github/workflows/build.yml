@@ -13,11 +13,11 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
       - .github/scripts/**
       - .github/workflows/build.yml
       - .github/workflows/deploy-dev.yml
-      - src/backend/intelibill/**
+      - src/backend/sankrav-retail/**
       - src/backend/shared/**
-      - src/frontend/intelibill/**
+      - src/frontend/sankrav-retail/**
       - src/frontend/shared/**
-      - tests/backend/intelibill/**
+      - tests/backend/sankrav-retail/**
       - tests/release/**
       - tests/contracts/**
       - Directory.Build.props
@@ -33,7 +33,7 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
       - tests/contracts/licensing/**
       - src/backend/hsn-finder-ai/**
       - tests/backend/hsn-finder-ai/**
-      - Intelibill.slnx
+      - Sankrav.Retail.slnx
       - package.json
       - bun.lock
       - docker-compose.yml
@@ -48,11 +48,11 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
       - .github/scripts/**
       - .github/workflows/build.yml
       - .github/workflows/deploy-dev.yml
-      - src/backend/intelibill/**
+      - src/backend/sankrav-retail/**
       - src/backend/shared/**
-      - src/frontend/intelibill/**
+      - src/frontend/sankrav-retail/**
       - src/frontend/shared/**
-      - tests/backend/intelibill/**
+      - tests/backend/sankrav-retail/**
       - tests/release/**
       - tests/contracts/**
       - Directory.Build.props
@@ -68,7 +68,7 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
       - tests/contracts/licensing/**
       - src/backend/hsn-finder-ai/**
       - tests/backend/hsn-finder-ai/**
-      - Intelibill.slnx
+      - Sankrav.Retail.slnx
       - package.json
       - bun.lock
       - docker-compose.yml
@@ -198,7 +198,7 @@ jobs:
       # Build the root solution so the merchant, licensing, HSN Finder and
       # shared regression suites all compile against the same code.
       - name: Restore backends
-        run: dotnet restore Intelibill.slnx
+        run: dotnet restore Sankrav.Retail.slnx
 
       # The integration tests load pre-built Wolverine handler classes, as the
       # deployed images do, instead of compiling them in every API host they
@@ -208,13 +208,13 @@ jobs:
         if: ${{ matrix.suite.name != 'hsn-finder' }}
         run: |
           set -euo pipefail
-          dotnet run --project src/backend/intelibill/Intelibill.Api \
+          dotnet run --project src/backend/sankrav-retail/Sankrav.Retail.Api \
             --no-launch-profile --no-restore --configuration Release -- codegen write
-          dotnet run --project src/backend/licensing/Intelibill.Licensing.Api \
+          dotnet run --project src/backend/licensing/Sankrav.Retail.Admin.Api \
             --no-launch-profile --no-restore --configuration Release -- codegen write
 
       - name: Build backends
-        run: dotnet build Intelibill.slnx --configuration Release --no-restore
+        run: dotnet build Sankrav.Retail.slnx --configuration Release --no-restore
 
       - name: Test backend
         env:
@@ -236,7 +236,7 @@ jobs:
           trap 'rm -f "${shard_args_file}"' EXIT
           for project in "${test_projects[@]}"; do
             filter_args=()
-            if [[ -n "${TEST_SHARD}" && "${project}" == */Intelibill.Licensing.Integration.Tests.csproj ]]; then
+            if [[ -n "${TEST_SHARD}" && "${project}" == */Sankrav.Retail.Admin.Integration.Tests.csproj ]]; then
               assembly="$(dotnet msbuild "${project}" -getProperty:TargetPath -property:Configuration=Release)"
               # A normal command preserves discovery failures; process substitution would hide a failing helper.
               python3 .github/scripts/shard-test-classes.py \
@@ -310,7 +310,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build frontend
-        working-directory: src/frontend/intelibill
+        working-directory: src/frontend/sankrav-retail
         shell: bash
         run: |
           bun run build 2>&1 | tee "$RUNNER_TEMP/angular-build.log"
@@ -320,7 +320,7 @@ jobs:
           fi
 
       - name: Test frontend
-        working-directory: src/frontend/intelibill
+        working-directory: src/frontend/sankrav-retail
         run: |
           set -euo pipefail
           rm -rf coverage

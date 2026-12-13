@@ -1,0 +1,167 @@
+using Sankrav.Retail.Admin.Application.Documents;
+using Sankrav.Retail.Admin.Infrastructure.Documents;
+using Sankrav.Retail.Admin.Application.Payments;
+using Sankrav.Retail.Admin.Infrastructure.Payments.Development;
+using Sankrav.Retail.Admin.Infrastructure.Payments.Razorpay;
+using Sankrav.Retail.Admin.Infrastructure.Status;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+
+namespace Sankrav.Retail.Admin.Infrastructure.Payments;
+
+internal static class CheckoutRegistration
+{
+    internal static void AddCheckout(this IServiceCollection services)
+    {
+        services.TryAddKeyedSingleton<TimeProvider>(CheckoutOrdersV1.Policy,
+            (provider, _) => provider.GetRequiredService<TimeProvider>());
+        // Wolverine builds dispatched handlers itself from their constructor; this is how they get the checkout clock.
+        services.AddScoped(provider => new Application.Payments.CheckoutClock(CheckoutClock(provider)));
+        services.AddScoped<ICheckoutOrderStore, CheckoutOrderStore>();
+        services.AddPayments();
+        services.AddCapacityChangeQuotes();
+        services.AddRefundRequests();
+        services.AddScoped<IBillingDocumentStore, BillingDocumentStore>();
+        // Registered by factories so a dispatched handler locates them from the message's scope instead of Wolverine
+        // constructing them itself.
+        services.AddScoped(_ => new BillingDocumentMetadataValidator());
+        services.AddScoped(provider => new UploadBillingDocumentValidator(
+            provider.GetRequiredService<BillingDocumentMetadataValidator>()));
+        services.AddScoped(provider => new SupersedeBillingDocumentMetadataValidator(
+            provider.GetRequiredService<BillingDocumentMetadataValidator>()));
+        services.AddScoped(provider => new SupersedeBillingDocumentValidator(
+            provider.GetRequiredService<SupersedeBillingDocumentMetadataValidator>()));
+    }
+
+    private static void AddRefundRequests(this IServiceCollection services)
+    {
+        services.AddScoped<Application.Refunds.IRefundRequestStore, Refunds.RefundRequestStore>();
+        services.AddScoped(p => new Application.Refunds.RefundApprovalClocks(p.GetRequiredService<TimeProvider>(),
+            p.GetRequiredKeyedService<TimeProvider>(SubscriptionStatusRegistration.ClockKey)));
+        services.AddScoped<Application.Refunds.IRefundApprovalStore, Refunds.RefundApprovalStore>();
+        // Registered by a factory so a dispatched handler locates it from the message's scope instead of Wolverine
+        // constructing it itself.
+        services.AddScoped(provider => new Application.Refunds.RefundApprovalReviews(
+            provider.GetRequiredService<Application.Refunds.IRefundApprovalStore>(),
+            provider.GetRequiredService<Application.Refunds.RefundApprovalClocks>()));
+    }
+
+    // Capacity previews share the checkout clock and quote lifetime, and the provider selection of new attempts.
+    private static void AddCapacityChangeQuotes(this IServiceCollection services)
+    {
+        services.AddScoped<Subscriptions.CapacityIncreaseStore>();
+        services.AddScoped<Application.Changes.ICapacityIncreaseStore>(p => p.GetRequiredService<Subscriptions.CapacityIncreaseStore>());
+        services.AddScoped(provider => new Application.Changes.ApplyCapacityIncreaseOperation(
+            provider.GetRequiredService<Application.Changes.ICapacityIncreaseStore>(),
+            provider.GetRequiredService<Application.Subscriptions.ICapacityChangeQuoteStore>()));
+        services.AddScoped<Application.Changes.IMerchantReductionObserver, Subscriptions.MerchantReductionObserver>();
+        services.AddScoped<Subscriptions.ScheduledCapacityReductionStore>();
+        services.AddScoped<Application.Changes.IScheduledCapacityReductionStore>(
+            p => p.GetRequiredService<Subscriptions.ScheduledCapacityReductionStore>());
+        services.AddScoped<Application.Subscriptions.ICapacityChangeQuoteStore, Subscriptions.CapacityChangeQuoteStore>();
+    }
+
+    private static void AddPayments(this IServiceCollection services)
+    {
+        services.AddOptions<PaymentOptions>().BindConfiguration(PaymentOptions.Section);
+        services.AddOptions<DevelopmentWebhookOptions>().BindConfiguration("Payments:Simulator");
+        services.AddOptions<RazorpayOptions>().BindConfiguration(RazorpayOptions.Section);
+        services.AddHttpClient(RazorpayGateway.ClientName).RemoveAllLoggers()
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+            .ConfigureHttpClient(client => client.Timeout = TimeSpan.FromSeconds(15));
+        services.AddPaymentStores();
+        services.AddPaymentWorkers();
+        services.AddPaymentProviderRouting();
+        services.AddPaymentFulfilment();
+    }
+
+    private static void AddPaymentStores(this IServiceCollection services)
+    {
+        services.AddScoped<PaymentStore>();
+        services.AddScoped<IPaymentConfirmationStore>(p => p.GetRequiredService<PaymentStore>());
+        // Registered by a factory so a dispatched handler locates it from the message's scope instead of Wolverine
+        // constructing it itself.
+        services.AddScoped(provider => new PaymentConfirmationReads(provider.GetRequiredService<ICheckoutOrderStore>(),
+            provider.GetRequiredService<IPaymentConfirmationStore>()));
+        services.AddScoped<IPaymentStore>(provider => provider.GetRequiredService<PaymentStore>());
+        services.AddScoped<IPaymentReviewDecisionStore>(provider => provider.GetRequiredService<PaymentStore>());
+        // Registered by a factory so a dispatched handler locates it from the message's scope instead of Wolverine
+        // constructing it itself.
+        services.AddScoped(provider => new PaymentReviewRecoveryPreviews(provider.GetRequiredService<IPaymentReviewDecisionStore>(),
+            provider.GetRequiredService<ICheckoutOrderStore>(), provider.GetRequiredService<FulfilPaidOrderOperation>()));
+        services.AddScoped<IPaymentReviewStore>(provider => provider.GetRequiredService<PaymentStore>());
+        services.AddScoped<IManualPaymentStore>(provider => provider.GetRequiredService<PaymentStore>());
+        services.AddOptions<ManualReceivingAccountOptions>().BindConfiguration("ManualPayments");
+        services.AddScoped<IManualPaymentEvidence, ManualPaymentEvidenceProtector>();
+        services.AddScoped<FluentValidation.IValidator<ConfirmManualPayment>, ConfirmManualPaymentValidator>();
+        // Registered by a factory so a dispatched handler locates it from the message's scope instead of Wolverine
+        // constructing it itself.
+        services.AddScoped(provider => new ManualPaymentInputs(provider.GetRequiredService<ICheckoutOrderStore>(),
+            provider.GetRequiredService<IManualPaymentEvidence>(),
+            provider.GetRequiredService<FluentValidation.IValidator<ConfirmManualPayment>>(),
+            provider.GetRequiredService<CheckoutClock>()));
+    }
+
+    private static void AddPaymentWorkers(this IServiceCollection services)
+    {
+        services.AddScoped<IGatewayInboxStore, GatewayInboxStore>();
+        services.AddScoped<IGatewayInboxEvidence, GatewayInboxEvidenceProtector>();
+        services.AddScoped<IPendingPaymentAttemptStore, PendingPaymentAttemptStore>();
+        services.TryAddKeyedSingleton<TimeProvider>(PendingPaymentAttemptWorker.ClockKey, (_, _) => TimeProvider.System);
+        services.AddHostedService<PendingPaymentAttemptWorker>();
+        services.AddScoped<IRefundReconciliation, RefundAttemptDispatcher>();
+        services.AddHostedService<RefundAttemptWorker>();
+        services.AddHostedService<GatewayInboxWorker>();
+        services.AddScoped(provider => ActivatorUtilities.CreateInstance<ProcessGatewayInboxOperation>(provider,
+            provider.GetRequiredKeyedService<TimeProvider>(PendingPaymentAttemptWorker.ClockKey)));
+    }
+
+    private static void AddPaymentProviderRouting(this IServiceCollection services)
+    {
+        services.AddScoped(provider => new DevelopmentPaymentGateway(
+            provider.GetRequiredService<Data.LicensingDbContext>(), CheckoutClock(provider),
+            provider.GetRequiredService<IOptions<DevelopmentWebhookOptions>>().Value));
+        services.AddScoped<PaymentProviderConfiguration>();
+        services.AddScoped<PaymentProviderBindings>();
+        services.AddScoped<PaymentGatewayResolver>();
+        services.AddScoped<IPaymentGatewayResolver>(p => p.GetRequiredService<PaymentGatewayResolver>());
+        services.AddScoped<IPaymentProviderRegistry>(p => p.GetRequiredService<PaymentGatewayResolver>());
+        services.AddScoped<PaymentProviderRoutingStore>();
+        services.AddScoped<IPaymentProviderRoutingStore>(p => p.GetRequiredService<PaymentProviderRoutingStore>());
+        services.AddScoped<IPaymentProviderSelection>(p => p.GetRequiredService<PaymentProviderRoutingStore>());
+        services.AddScoped<IPaymentSimulator>(provider =>
+            PaymentGatewayResolver.SimulatorEnabled(provider.GetRequiredService<IOptions<PaymentOptions>>().Value,
+                provider.GetRequiredService<IHostEnvironment>())
+                ? provider.GetRequiredService<DevelopmentPaymentGateway>()
+                : throw new InvalidOperationException("The payment simulator is local-only."));
+    }
+
+    private static void AddPaymentFulfilment(this IServiceCollection services)
+    {
+        services.AddScoped(provider => new CheckoutPaymentStatusReader(provider.GetRequiredService<ICheckoutOrderStore>(),
+            provider.GetRequiredService<IPaymentStore>(),
+            provider.GetRequiredService<Application.Status.IEntitlementSynchronizationReader>(),
+            provider.GetRequiredService<IPaymentGatewayResolver>(), CheckoutClock(provider),
+            provider.GetRequiredService<IPaymentProviderSelection>(),
+            provider.GetRequiredService<Application.Restrictions.IClosureStore>(),
+            provider.GetRequiredService<Application.Changes.ICapacityIncreaseStore>(),
+            provider.GetRequiredService<Application.Changes.IScheduledCapacityReductionStore>()));
+        services.AddScoped(provider => new FulfilPaidOrderOperation(provider.GetRequiredService<IPaymentStore>(),
+            provider.GetRequiredService<ICheckoutOrderStore>(), provider.GetRequiredService<IPaymentReviewStore>(),
+            provider.GetRequiredService<IPaymentConfirmationStore>(),
+            provider.GetRequiredService<Application.Changes.ApplyCapacityIncreaseOperation>(),
+            provider.GetRequiredService<Application.Changes.IScheduledCapacityReductionStore>(),
+            provider.GetRequiredKeyedService<TimeProvider>(SubscriptionStatusRegistration.ClockKey)));
+        services.AddScoped(provider => new ReconcilePaymentOperation(provider.GetRequiredService<IPaymentStore>(),
+            provider.GetRequiredService<IPaymentGatewayResolver>(), provider.GetRequiredService<FulfilPaidOrderOperation>(),
+            provider.GetRequiredService<IPendingPaymentAttemptStore>(), provider.GetRequiredService<IPaymentReviewStore>(),
+            CheckoutClock(provider),
+            provider.GetRequiredKeyedService<TimeProvider>(PendingPaymentAttemptWorker.ClockKey)));
+    }
+
+    private static TimeProvider CheckoutClock(IServiceProvider provider) =>
+        provider.GetRequiredKeyedService<TimeProvider>(CheckoutOrdersV1.Policy);
+}

@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Intelibill.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Contracts.V1;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class RefundRequestTests
 {
@@ -92,8 +92,8 @@ public sealed partial class RefundRequestTests
     {
         var dirs = new[]
         {
-            Path.Combine(ProjectPaths.Root, "src/backend/licensing/Intelibill.Licensing.Application/Refunds"),
-            Path.Combine(ProjectPaths.Root, "src/backend/licensing/Intelibill.Licensing.Infrastructure/Refunds"),
+            Path.Combine(ProjectPaths.Root, "src/backend/licensing/Sankrav.Retail.Admin.Application/Refunds"),
+            Path.Combine(ProjectPaths.Root, "src/backend/licensing/Sankrav.Retail.Admin.Infrastructure/Refunds"),
         };
         foreach (var dir in dirs)
         {

@@ -4,7 +4,7 @@ OpenTofu for `dev`, the only Azure environment (synthetic test data in one resou
 
 Real `tfvars`, state and saved plans never go in Git.
 
-Dev references the `new-relic-api-key` Key Vault secret by default for Merchant API telemetry (`Intelibill.Api.Dev`, minimum level `Information`). Populate the secret out of band before deploying; set `new_relic_api_key_secret_name = null` only for initial placeholder provisioning.
+Dev references the `new-relic-api-key` Key Vault secret by default for Merchant API telemetry (`Sankrav.Retail.Api.Dev`, minimum level `Information`). Populate the secret out of band before deploying; set `new_relic_api_key_secret_name = null` only for initial placeholder provisioning.
 
 ## Local checks
 
@@ -67,7 +67,7 @@ For a new subscription or resource group. Keep `RELEASE_DEPLOYMENTS_ENABLED` off
 
 6. **Secrets.** Populate Key Vault secrets out of band, grant the Licensing API identity secret-scoped read access on the four shared SMTP secrets (OpenTofu grants `Key Vault Secrets User` on the Dev vault only to the Merchant API), then remove both `tfvars` overrides and re-apply:
    - Dev vault: `dotplus-smtp-host`, `dotplus-smtp-username`, `dotplus-smtp-password`, `dotplus-smtp-from-email` (feeding Merchant `Email__*` and Licensing `AdminMail__*`), `identity-mail-aes-key` (base64 32-byte `Identity__OutboxKey`), `hsn-service-api-key`, `hsn-ai-api-key` (plus `hsn-ai-endpoint` and `hsn-ai-model` unless set via `TOFU_DEV_HSN_AI_*` variables), `hsn-gst-indiacos-api-key`, and `hsn-gst-gstinapi-api-key`.
-   - Licensing Console vault (`intellibill-ring1-lic-kv`): two independent base64 32-byte keys (`console-mfa-v1`, `console-session-signing`), plus Razorpay Test Mode keys (`razorpay-test-key-id`, `razorpay-test-key-secret`).
+   - Sankrav Retail Admin vault: two independent base64 32-byte keys (`console-mfa-v1`, `console-session-signing`), plus Razorpay Test Mode keys (`razorpay-test-key-id`, `razorpay-test-key-secret`).
 
    ```bash
    vault_id="$(tofu -chdir=.tofu/envs/dev output -json key_vault | jq -r .id)"
@@ -87,7 +87,7 @@ For a new subscription or resource group. Keep `RELEASE_DEPLOYMENTS_ENABLED` off
 ## Operations
 
 - **Licence enforcement switch.** Setting `Licensing__EnforcementEnabled` (`envs/dev/peer-signing.tf`) to `"false"` pauses activation of further shops without unlocking already-enforced shops ([licensing rollout](../docs/licensing-rollout.md#grants-ingress-and-switches)).
-- **Catalogue publication.** `CataloguePublication__Mode = "Live"` confirms publication live in Provider Console with the Licensing Manager's enrolled TOTP code; no draft snapshot hashes are pinned in OpenTofu.
+- **Catalogue publication.** `CataloguePublication__Mode = "Live"` confirms publication live in Sankrav Retail Admin with the Licensing Manager's enrolled TOTP code; no draft snapshot hashes are pinned in OpenTofu.
 - **Audit WORM teardown, table rotator, and production lock.**
   - Azure exposes a `default` immutability policy on the `audit` container even before retention is enabled; OpenTofu updates it in place (`azapi_update_resource`), and removing the OpenTofu resource leaves the policy active in Azure. For an intentional Dev teardown of a nonempty `audit` container, delete the unlocked policy using its current ETag first.
   - Trigger the daily table rotator job on demand when tables need immediate creation or cleanup:
@@ -115,3 +115,25 @@ For a new subscription or resource group. Keep `RELEASE_DEPLOYMENTS_ENABLED` off
 
 - **Firewall-only change.** Plan with `-target=module.database.azurerm_postgresql_flexible_server_firewall_rule.allowed` and inspect the saved plan for unintended dependency diffs.
 - **Replacing the Container Apps environment.** Pause deployments, keep old egress IPs in `retained_container_apps_outbound_ips` alongside the new IPs until the new path is verified, then remove old rules in a reviewed plan.
+
+## Sankrav Retail merchant hostname cutover
+
+The hostname is opt-in. Leave `TOFU_DEV_MERCHANT_HOSTNAME` unset until the verified binding is imported. Preserve the existing resource group, Container Apps, databases, DNS delegation, Key Vaults, role names and state addresses. Renaming those identifiers can cause replacement or loss of access. The generic `domain_name` variable creates an Azure DNS zone and must stay unset for DotPlus.
+
+1. Pause deployments and confirm that the merchant web revision is ready. Follow the [device recovery checklist](../docs/sankrav-retail-migration.md#release-sequence) before moving users. Resolve the web app ID, generated ingress FQDN and verification ID from the target subscription at runtime. Keep real values out of Git, logs and PRs.
+2. In the existing DotPlus zone add a DNS-only CNAME for `retail` directly to the generated FQDN and a TXT for `asuid.retail` containing Azure's verification ID. Check both authoritative servers and a public resolver. Keep both records for renewal. Do not proxy or chain the CNAME.
+3. Bind the new hostname on the merchant web app and request an Azure-managed certificate using CNAME validation. Verify the certificate's subject, provisioning status, SNI binding and public TLS chain. Keep the app running for issuance and monitor expiry and renewals around scheduled shutdowns. See [Azure managed certificates](https://learn.microsoft.com/azure/container-apps/custom-domains-managed-certificates).
+4. Use an authorized operator session in a clean checkout with the same inputs as the deployment workflow, including the discovered egress addresses. Compare the active subscription, resource group and state account with the GitHub workflow variables. Use the Dev backend and its default workspace only. Initialize with the backend arguments above and `-reconfigure`. Verify the existing web app in state matches the live app ID. Never migrate stale local state to this backend.
+5. Set `TF_VAR_merchant_hostname` privately to the verified bare hostname. Run the following from the repository root with `WEB_APP_ID` set to the confirmed ARM ID. Review the refreshed plan before importing. The only domain creation it proposes should be the existing binding. Do not apply that creation.
+
+```bash
+bash .tofu/scripts/check-merchant-hostname.sh "$AZURE_RESOURCE_GROUP" "$TF_VAR_merchant_hostname"
+tofu -chdir=.tofu/envs/dev plan -refresh=true -lock=false
+tofu -chdir=.tofu/envs/dev import 'azurerm_container_app_custom_domain.merchant[0]' \
+  "${WEB_APP_ID}/customDomainName/${TF_VAR_merchant_hostname}"
+tofu -chdir=.tofu/envs/dev plan -refresh=true
+```
+
+6. Keep Azure responsible for the certificate and renewal. Import only the hostname binding. Reject domain replacement, certificate removal, ingress drift, image changes, unexpected secret or role changes and any unrelated deletion. Check both the merchant identity links and the billing reminder links. The admin public origin stays separate. If the refreshed plan observes a stale computed domain list, reconcile it with a separately reviewed refresh-only plan before relying on CI.
+7. Set the repository variable `TOFU_DEV_MERCHANT_HOSTNAME` to the verified hostname and run the reviewed infrastructure workflow. CI checks the live binding and HTTPS before and after infrastructure apply and after merchant releases. Verify a second refreshed plan has no unintended changes. Confirm mail sender labels, checkout, MFA, links and the new telemetry service in the dashboard.
+8. Retire the former custom address only after confirming offline queues and old links are no longer needed. Remove the old DNS route before releasing the old binding. Recheck HTTPS and the refreshed plan. If reverting, keep the imported binding protected and revert the public link routing in a reviewed change. Clearing the input alone would plan a protected deletion.

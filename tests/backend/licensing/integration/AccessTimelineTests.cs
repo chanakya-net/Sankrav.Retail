@@ -2,9 +2,9 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// AccessTimeline: provider overview and account timeline over licensing-owned facts only. Real PostgreSQL, real provider
@@ -218,7 +218,7 @@ public sealed partial class AccessTimelineTests(LicensingPostgreSqlFixture datab
 
     private static string[] Paths(Guid account) => [OverviewPath(account), TimelinePath(account)];
 
-    /// <summary>Closure and provider console share wall time in production; align the fixture clocks first.</summary>
+    /// <summary>Closure and Sankrav Retail Admin share wall time in production; align the fixture clocks first.</summary>
     internal static Task<SessionRefreshCookieBrowser> SignInPlatformAsync(EntitlementDeliveryFixture fixture)
     {
         var catalogue = fixture.Trial.Catalogue;

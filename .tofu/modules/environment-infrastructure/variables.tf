@@ -99,7 +99,7 @@ variable "new_relic_otlp_endpoint" {
 variable "new_relic_service_name" {
   description = "Service name attached to Merchant API telemetry in New Relic"
   type        = string
-  default     = "Intelibill.Api"
+  default     = "Sankrav.Retail.Api"
   nullable    = false
 
   validation {
@@ -143,7 +143,7 @@ variable "mail_delivery" {
     enabled                = optional(bool, false)
     port                   = optional(number, 587)
     use_start_tls          = optional(bool, true)
-    from_name              = optional(string, "Intelibill")
+    from_name              = optional(string, "Sankrav Retail")
     host_secret_name       = optional(string)
     username_secret_name   = optional(string)
     password_secret_name   = optional(string)
@@ -277,4 +277,11 @@ variable "application_images" {
     web = optional(string)
   })
   default = {}
+}
+
+variable "merchant_hostname" {
+  description = "Optional verified public hostname for merchant links"
+  type        = string
+  default     = ""
+  nullable    = false
 }

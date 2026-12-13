@@ -1,0 +1,13 @@
+<Solution>
+  <Project Path="../../../tests/backend/licensing/integration/Sankrav.Retail.Admin.Integration.Tests.csproj" />
+  <Project Path="../../../tests/backend/licensing/unit/Sankrav.Retail.Admin.Api.Unit.Tests/Sankrav.Retail.Admin.Api.Unit.Tests.csproj" />
+  <Project Path="../../../tests/backend/licensing/unit/Sankrav.Retail.Admin.Application.Unit.Tests/Sankrav.Retail.Admin.Application.Unit.Tests.csproj" />
+  <Project Path="../../../tests/backend/licensing/unit/Sankrav.Retail.Admin.Domain.Unit.Tests/Sankrav.Retail.Admin.Domain.Unit.Tests.csproj" />
+  <Project Path="Sankrav.Retail.Admin.Api/Sankrav.Retail.Admin.Api.csproj" />
+  <Project Path="Sankrav.Retail.Admin.Application/Sankrav.Retail.Admin.Application.csproj" />
+  <Project Path="Sankrav.Retail.Admin.Domain/Sankrav.Retail.Admin.Domain.csproj" />
+  <Project Path="Sankrav.Retail.Admin.Infrastructure/Sankrav.Retail.Admin.Infrastructure.csproj" />
+  <Project Path="../shared/Sankrav.Retail.Shared.Web/Sankrav.Retail.Shared.Web.csproj" />
+  <Project Path="../shared/Sankrav.Retail.Shared.Contracts/Sankrav.Retail.Shared.Contracts.csproj" />
+  <Project Path="../shared/Sankrav.Retail.Shared.Security/Sankrav.Retail.Shared.Security.csproj" />
+</Solution>

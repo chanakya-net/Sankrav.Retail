@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>Transport-only loopback relay keeps browser origins stable while real fixture API hosts restart.</summary>
 internal sealed class ProviderSwitchApiRelay : IAsyncDisposable

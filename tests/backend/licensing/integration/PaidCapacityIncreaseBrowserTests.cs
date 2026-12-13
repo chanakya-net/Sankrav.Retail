@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Text.Json;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class PaidCapacityIncreaseBrowserTests(LicensingPostgreSqlFixture database, ITestOutputHelper output)
     : IClassFixture<LicensingPostgreSqlFixture>
@@ -33,7 +33,7 @@ public sealed class PaidCapacityIncreaseBrowserTests(LicensingPostgreSqlFixture 
         await fixture.Checkout.Delivery.ScanAsync(true);
         await fixture.Checkout.Delivery.DrainAsync(true);
         await fixture.Checkout.Delivery.DrainAsync(false);
-        var frontend = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill");
+        var frontend = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail");
         using var staged = new MerchantWebBuild(frontend);
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(6));
         await using var web = await StartMerchantWebAsync(staged.Root, package.Payer.Client.BaseAddress!, timeout.Token);

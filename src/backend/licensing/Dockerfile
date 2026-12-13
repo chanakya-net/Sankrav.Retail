@@ -11,29 +11,29 @@ COPY ["Directory.Packages.props", "./"]
 
 # Every project in the API's reference closure, licensing and shared, before
 # restore, so a shared project edit invalidates this layer for both images.
-COPY ["src/backend/licensing/Intelibill.Licensing.Api/Intelibill.Licensing.Api.csproj", "src/backend/licensing/Intelibill.Licensing.Api/"]
-COPY ["src/backend/licensing/Intelibill.Licensing.Application/Intelibill.Licensing.Application.csproj", "src/backend/licensing/Intelibill.Licensing.Application/"]
-COPY ["src/backend/licensing/Intelibill.Licensing.Domain/Intelibill.Licensing.Domain.csproj", "src/backend/licensing/Intelibill.Licensing.Domain/"]
-COPY ["src/backend/licensing/Intelibill.Licensing.Infrastructure/Intelibill.Licensing.Infrastructure.csproj", "src/backend/licensing/Intelibill.Licensing.Infrastructure/"]
-COPY ["src/backend/shared/Intelibill.Shared.Web/Intelibill.Shared.Web.csproj", "src/backend/shared/Intelibill.Shared.Web/"]
-COPY ["src/backend/shared/Intelibill.Shared.Contracts/Intelibill.Shared.Contracts.csproj", "src/backend/shared/Intelibill.Shared.Contracts/"]
-COPY ["src/backend/shared/Intelibill.Shared.Security/Intelibill.Shared.Security.csproj", "src/backend/shared/Intelibill.Shared.Security/"]
+COPY ["src/backend/licensing/Sankrav.Retail.Admin.Api/Sankrav.Retail.Admin.Api.csproj", "src/backend/licensing/Sankrav.Retail.Admin.Api/"]
+COPY ["src/backend/licensing/Sankrav.Retail.Admin.Application/Sankrav.Retail.Admin.Application.csproj", "src/backend/licensing/Sankrav.Retail.Admin.Application/"]
+COPY ["src/backend/licensing/Sankrav.Retail.Admin.Domain/Sankrav.Retail.Admin.Domain.csproj", "src/backend/licensing/Sankrav.Retail.Admin.Domain/"]
+COPY ["src/backend/licensing/Sankrav.Retail.Admin.Infrastructure/Sankrav.Retail.Admin.Infrastructure.csproj", "src/backend/licensing/Sankrav.Retail.Admin.Infrastructure/"]
+COPY ["src/backend/shared/Sankrav.Retail.Shared.Web/Sankrav.Retail.Shared.Web.csproj", "src/backend/shared/Sankrav.Retail.Shared.Web/"]
+COPY ["src/backend/shared/Sankrav.Retail.Shared.Contracts/Sankrav.Retail.Shared.Contracts.csproj", "src/backend/shared/Sankrav.Retail.Shared.Contracts/"]
+COPY ["src/backend/shared/Sankrav.Retail.Shared.Security/Sankrav.Retail.Shared.Security.csproj", "src/backend/shared/Sankrav.Retail.Shared.Security/"]
 ARG TARGETARCH
 RUN case "$TARGETARCH" in \
         amd64) echo linux-x64 ;; \
         arm64) echo linux-arm64 ;; \
         *) echo "Unsupported architecture: $TARGETARCH" >&2; exit 1 ;; \
     esac > /tmp/rid
-RUN dotnet restore -r "$(cat /tmp/rid)" "src/backend/licensing/Intelibill.Licensing.Api/Intelibill.Licensing.Api.csproj"
+RUN dotnet restore -r "$(cat /tmp/rid)" "src/backend/licensing/Sankrav.Retail.Admin.Api/Sankrav.Retail.Admin.Api.csproj"
 
 COPY ["src/backend/licensing/", "src/backend/licensing/"]
 COPY ["src/backend/shared/", "src/backend/shared/"]
 
 # Production loads only pre-generated Wolverine handlers, so generate them before publishing, as the merchant
 # image does. The output is compiled into the published assembly and never committed.
-WORKDIR "/app/src/backend/licensing/Intelibill.Licensing.Api"
+WORKDIR "/app/src/backend/licensing/Sankrav.Retail.Admin.Api"
 RUN dotnet run --no-launch-profile --no-restore -c Release -- codegen write \
-    && dotnet publish "Intelibill.Licensing.Api.csproj" --no-restore -c Release -r "$(cat /tmp/rid)" \
+    && dotnet publish "Sankrav.Retail.Admin.Api.csproj" --no-restore -c Release -r "$(cat /tmp/rid)" \
         -o /app/publish -p:UseAppHost=false -p:SatelliteResourceLanguages=en
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0@sha256:ec42ae2b180bd5ac1bb71d9aa746edacde13428a75ebc4d859917742a63edc30 AS runtime
@@ -62,4 +62,4 @@ RUN install -d -m 0700 -o "$APP_UID" /var/lib/intelibill/licensing-keys
 
 USER $APP_UID
 
-ENTRYPOINT ["dotnet", "Intelibill.Licensing.Api.dll"]
+ENTRYPOINT ["dotnet", "Sankrav.Retail.Admin.Api.dll"]

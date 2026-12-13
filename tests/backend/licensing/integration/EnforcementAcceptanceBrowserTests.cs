@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class EnforcementAcceptanceBrowserTests(LicensingPostgreSqlFixture database, ITestOutputHelper output)
     : IClassFixture<LicensingPostgreSqlFixture>
@@ -16,7 +16,7 @@ public sealed class EnforcementAcceptanceBrowserTests(LicensingPostgreSqlFixture
         var evidence = Path.Combine(EnforcementAcceptanceTests.EvidenceDirectory(), "browser-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(evidence);
         output.WriteLine("Browser evidence: {0}", evidence);
-        var frontend = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill");
+        var frontend = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail");
         using var staged = new MerchantWebBuild(frontend);
         await using var fixture = await EntitlementDeliveryFixture.StartAsync(database, browser: true, prepareProvider: true,
             businessClock: new BillingDelegationClock { Now = BillingAccountsFixture.WholeSecondNow() });

@@ -1,12 +1,12 @@
 using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using Intelibill.Licensing.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Admin.Domain.Entities;
 using Npgsql;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class AccessStatusTests
 {

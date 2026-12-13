@@ -9,7 +9,7 @@ artifacts="$(mktemp -d "${TMPDIR:-/tmp}/intelibill-admin-recovery.XXXXXX")"
 artifacts="$(cd "$artifacts" && pwd -P)"
 project="intelibill-admin-recovery-${artifacts##*.}"
 image="$(printf '%s' "$project" | tr '[:upper:]' '[:lower:]')-migrate:local"
-api_dll="$root/src/backend/licensing/Intelibill.Licensing.Api/bin/Debug/net11.0/Intelibill.Licensing.Api.dll"
+api_dll="$root/src/backend/licensing/Sankrav.Retail.Admin.Api/bin/Debug/net11.0/Sankrav.Retail.Admin.Api.dll"
 predecessor=20261114225609_AddAdminSessionRevocationAudit
 migration=20261115002745_ProtectAdminRecovery
 predecessor_ref=be9e347661f70672b5d7ec3467ae36a569b38677
@@ -95,10 +95,10 @@ printf 'AdminRecovery fixture output in %s\n' "$artifacts"
 mkdir "$predecessor_src"
 git archive "$predecessor_ref" global.json Directory.Build.props Directory.Packages.props src/licensing src/shared/backend \
   | tar -x -C "$predecessor_src"
-predecessor_api="$predecessor_src/src/licensing/Intelibill.Licensing.Api"
+predecessor_api="$predecessor_src/src/licensing/Sankrav.Retail.Admin.Api"
 predecessor_host="$(select_predecessor_host)"
 (cd "$predecessor_src" && "$predecessor_host" build "$predecessor_api" -warnaserror) >"$artifacts/predecessor-build.log"
-dotnet build src/backend/licensing/Intelibill.Licensing.Api -warnaserror >"$artifacts/api-build.log"
+dotnet build src/backend/licensing/Sankrav.Retail.Admin.Api -warnaserror >"$artifacts/api-build.log"
 (cd src/frontend/licensing && bun run build --output-path "$artifacts/admin") >"$artifacts/web-build.log"
 docker build -f src/backend/licensing/Dockerfile.migrate -t "$image" . >"$artifacts/bundle-build.log" 2>&1
 
@@ -179,7 +179,7 @@ start_api() {
 
 fixture_mfa_key="$(openssl rand -base64 32)"
 fixture_signing_key="$(openssl rand -base64 32)"
-start_api "$predecessor_api/bin/Debug/net10.0/Intelibill.Licensing.Api.dll" "$old_api" "$predecessor_host" \
+start_api "$predecessor_api/bin/Debug/net10.0/Sankrav.Retail.Admin.Api.dll" "$old_api" "$predecessor_host" \
   >"$artifacts/predecessor-api.log" 2>&1 &
 predecessor_pid=$!
 wait_http "$old_api/health/ready"

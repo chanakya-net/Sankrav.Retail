@@ -6,9 +6,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Npgsql;
-using Intelibill.Tests.Integration;
+using Sankrav.Retail.Tests.Integration;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 internal sealed class MerchantStartupProbeFactory(
     NpgsqlConnectionStringBuilder runtime, string environment = "Testing",
@@ -20,7 +20,7 @@ internal sealed class MerchantStartupProbeFactory(
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseContentRoot(Path.Combine(ProjectPaths.Root, "src/backend/intelibill/Intelibill.Api"));
+        builder.UseContentRoot(Path.Combine(ProjectPaths.Root, "src/backend/sankrav-retail/Sankrav.Retail.Api"));
         builder.UseEnvironment(environment);
         builder.ConfigureAppConfiguration((_, configuration) =>
         {

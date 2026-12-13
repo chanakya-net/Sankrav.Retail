@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { SESSION_PORT } from '@intelibill/api';
-import { IbButtonDirective, IbTagComponent } from '@intelibill/ui';
+import { SESSION_PORT } from '@sankrav.retail/api';
+import { IbButtonDirective, IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideArrowRight, LucideClock, LucideDynamicIcon, LucideShield } from '@lucide/angular';
 

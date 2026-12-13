@@ -1,11 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.SubscriptionRenewalFixture;
-using static Intelibill.Licensing.Integration.Tests.CapacityIncreaseQuoteTests;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.CapacityIncreaseQuoteTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class PaidCapacityIncreaseTests
 {
@@ -112,7 +112,7 @@ public sealed partial class PaidCapacityIncreaseTests
             INSERT INTO billing_account_members(id,account_id,merchant_user_id,role,status,revision,created_at)
             VALUES(gen_random_uuid(),'{package.Account}','{manager.UserId}',2,1,1,now())
             """);
-        var foreign = await AccessStatusFixture.SignInAsync(fixture.Hosts, Intelibill.Domain.Enums.ShopRole.Owner);
+        var foreign = await AccessStatusFixture.SignInAsync(fixture.Hosts, Sankrav.Retail.Domain.Enums.ShopRole.Owner);
         foreach (var caller in new[] { manager, foreign })
         {
             using var conversion = await caller.Client.PostAsJsonAsync(path, request);

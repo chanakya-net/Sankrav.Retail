@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Text.Json;
-using Intelibill.Shared.Contracts.V1;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
+using Sankrav.Retail.Shared.Contracts.V1;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class SlotAssignmentBrowserTests(LicensingPostgreSqlFixture database, ITestOutputHelper output)
     : IClassFixture<LicensingPostgreSqlFixture>
@@ -21,7 +21,7 @@ public sealed class SlotAssignmentBrowserTests(LicensingPostgreSqlFixture databa
         await using var f = await SubscriptionRenewalFixture.StartAsync(database, CapacityIncreaseQuoteTests.January31, browser: true);
         var (package, term) = await SlotAssignmentTests.PrepareAsync(f);
         var original = await SubscriptionRenewalTests.TermRowAsync(f, term);
-        var frontend = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill");
+        var frontend = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail");
         using var build = new MerchantWebBuild(frontend);
         using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(4));
         await using var web = await StartMerchantWebAsync(build.Root, package.Payer.Client.BaseAddress!, limit.Token);

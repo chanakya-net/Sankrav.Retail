@@ -254,7 +254,7 @@ run "dev_contract" {
       Proxy__ForwardLimit                   = "2"
       Proxy__TrustAnyProxy                  = "true"
       Observability__NewRelic__OtlpEndpoint = "https://otlp.nr-data.net:4318"
-      Observability__NewRelic__ServiceName  = "Intelibill.Api"
+      Observability__NewRelic__ServiceName  = "Sankrav.Retail.Api"
       Observability__NewRelic__Environment  = "dev"
     }
     error_message = "The API environment must exactly match the approved secret-free runtime contract."
@@ -599,7 +599,7 @@ run "mail_delivery_key_vault_contract" {
       port                   = 587
       username_secret_name   = "smtp-user"
       from_email_secret_name = "smtp-from"
-      from_name              = "Intelibill security"
+      from_name              = "Sankrav Retail security"
       password_secret_name   = "smtp-pass"
       outbox_key_secret_name = "identity-mail-aes-key"
     }
@@ -614,7 +614,7 @@ run "mail_delivery_key_vault_contract" {
       Email__LocalCapture = "false"
       Email__Port         = "587"
       Email__UseStartTls  = "true"
-      Email__FromName     = "Intelibill security"
+      Email__FromName     = "Sankrav Retail security"
     }
     error_message = "Enabled deployment mail must receive SMTP sender settings with local capture disabled."
   }

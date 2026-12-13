@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, viewChild } from '@angular/core';
-import { IbRecordPickerComponent, type IbRecordChoice, type IbRecordChoicePage } from '@intelibill/ui';
+import { IbRecordPickerComponent, type IbRecordChoice, type IbRecordChoicePage } from '@sankrav.retail/ui';
 import { TranslocoService } from '@jsverse/transloco';
 import { map, type Observable } from 'rxjs';
 import { injectAdminLanguage } from '../../core/i18n/admin-languages';

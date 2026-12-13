@@ -59,7 +59,7 @@ test('real sign-in, reload, invitation scope and request boundaries', async ({ b
 async function assertAnonymous(page: Page) {
   await page.goto(origin + '/');
   await expect(page).toHaveURL(origin + '/auth/sign-in');
-  await expect(page.getByRole('heading', { name: 'Sign in to the Provider Console' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign in to Sankrav Retail Admin' })).toBeVisible();
   const response = await page.request.get(origin + session);
   expect(response.status()).toBe(401);
   expect(response.headers()['cache-control']).toBe('no-store');
@@ -75,7 +75,7 @@ async function enroll(page: Page) {
   await page.getByRole('button', { name: 'Verify authenticator' }).click();
   await expect(page.getByRole('heading', { name: 'Authenticator enrolled' })).toBeVisible();
   await page.getByRole('button', { name: 'I saved my codes' }).click();
-  await page.getByRole('link', { name: 'Sign in to the Provider Console' }).click();
+  await page.getByRole('link', { name: 'Sign in to Sankrav Retail Admin' }).click();
   return { seed, time };
 }
 

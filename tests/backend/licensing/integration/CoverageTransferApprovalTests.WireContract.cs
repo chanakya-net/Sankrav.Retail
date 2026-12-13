@@ -1,7 +1,7 @@
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.CoverageTransferConsentTests;
+using static Sankrav.Retail.Admin.Integration.Tests.CoverageTransferConsentTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class CoverageTransferApprovalTests
 {

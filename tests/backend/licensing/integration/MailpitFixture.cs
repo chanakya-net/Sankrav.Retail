@@ -1,11 +1,11 @@
-using Intelibill.Licensing.Application.Notifications;
+using Sankrav.Retail.Admin.Application.Notifications;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net.Http.Json;
 using System.Text.Json;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// A local Mailpit capture; nothing it receives leaves the container. Every class shares one container, as with
@@ -38,7 +38,7 @@ public sealed class MailpitFixture : IAsyncLifetime
         ["AdminMail:Port"] = SmtpPort.ToString(System.Globalization.CultureInfo.InvariantCulture),
         ["AdminMail:LocalCapture"] = "true",
         ["AdminMail:FromEmail"] = "provider-console@example.test",
-        ["AdminMail:FromName"] = "InteliBill Provider Console",
+        ["AdminMail:FromName"] = "Sankrav Retail Admin",
     };
 
     internal Dictionary<string, string?> BillingSettings(bool runInBackground = false)

@@ -1,10 +1,10 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
-using static Intelibill.Licensing.Integration.Tests.BillingBrowserHarness;
-using static Intelibill.Licensing.Integration.Tests.RefundApprovalTests;
+using static Sankrav.Retail.Admin.Integration.Tests.BillingBrowserHarness;
+using static Sankrav.Retail.Admin.Integration.Tests.RefundApprovalTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed class RefundReconciliationBrowserTests(LicensingPostgreSqlFixture database, ITestOutputHelper output)
     : IClassFixture<LicensingPostgreSqlFixture>
@@ -42,7 +42,7 @@ public sealed class RefundReconciliationBrowserTests(LicensingPostgreSqlFixture 
         await ReadAsync(await ApproveAsync(finance, package.Account, failed, Command(preview, 2000, "Preserve")), HttpStatusCode.Created);
         await ControlAsync(finance, package.Account, failed, "Failed", SessionRefreshCookieBrowser.Origin);
         await RefundReconciliationTests.PumpRefundsAsync(fixture);
-        var merchantRoot = Path.Combine(ProjectPaths.Root, "src/frontend/intelibill");
+        var merchantRoot = Path.Combine(ProjectPaths.Root, "src/frontend/sankrav-retail");
         var adminRoot = Path.Combine(ProjectPaths.Root, "src/frontend/licensing");
         using var staged = new MerchantWebBuild(merchantRoot);
         await using var merchantApi = await ProviderSwitchApiRelay.StartAsync(package.Payer.Client.BaseAddress!, ct);

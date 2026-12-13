@@ -1,9 +1,9 @@
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Shared.Security;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// Licensing's successful answers to the merchant's signed calls (merchant events, shop registrations and the shop

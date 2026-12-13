@@ -1,8 +1,8 @@
 using System.Net;
 using System.Security.Cryptography;
-using static Intelibill.Licensing.Integration.Tests.CoverageTransferConsentTests;
+using static Sankrav.Retail.Admin.Integration.Tests.CoverageTransferConsentTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 public sealed partial class CoverageTransferApprovalTests

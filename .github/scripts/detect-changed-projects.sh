@@ -7,8 +7,8 @@
 #   merchant_web=true|false
 #   admin_web=true|false
 #   licensing_backend=true|false
-#   backend_suites=[{"name":"merchant","roots":"tests/backend/intelibill ..."}]
-#   images=[{"name":"api","dockerfile":"...","tag":"intelibill-api-pr"}]
+#   backend_suites=[{"name":"merchant","roots":"tests/backend/sankrav-retail ..."}]
+#   images=[{"name":"api","dockerfile":"...","tag":"sankrav-retail-api-pr"}]
 #   release_images=[{"name":"api","dockerfile":"..."}]
 #
 # Run with --all to select everything (manual runs, or when the changed range
@@ -17,13 +17,13 @@
 # Ownership follows the directory layout, with shared code fanning out to every
 # consumer:
 #
-#   merchant backend    src/backend/intelibill, tests/backend/intelibill,
+#   merchant backend    src/backend/sankrav-retail, tests/backend/sankrav-retail,
 #                       tests/release
 #   licensing backend   src/backend/licensing, tests/backend/licensing,
 #                       tests/contracts/licensing
 #   both backends       src/backend/shared, scripts/db, scripts/dev,
 #                       docker-compose.yml
-#   merchant web        src/frontend/intelibill
+#   merchant web        src/frontend/sankrav-retail
 #   HSN finder          src/backend/hsn-finder-ai, tests/backend/hsn-finder-ai
 #   admin web           src/frontend/licensing
 #   both web apps       src/frontend/shared, package.json, bun.lock
@@ -68,7 +68,7 @@ classify() {
   case "${path}" in
     .github/workflows/build.yml | .github/scripts/* | \
       Directory.Build.props | Directory.Packages.props | global.json | \
-      Intelibill.slnx | .dockerignore)
+      Sankrav.Retail.slnx | .dockerignore)
       select_all
       ;;
     .editorconfig | Directory.Build.targets | scripts/quality/SourceSizeAnalyzer.cs)
@@ -80,7 +80,7 @@ classify() {
       merchant_backend=true
       licensing_backend=true
       ;;
-    src/backend/intelibill/* | tests/backend/intelibill/* | tests/release/*)
+    src/backend/sankrav-retail/* | tests/backend/sankrav-retail/* | tests/release/*)
       merchant_backend=true
       ;;
     src/backend/licensing/* | tests/backend/licensing/* | tests/contracts/licensing/*)
@@ -105,7 +105,7 @@ classify() {
       merchant_web=true
       admin_web=true
       ;;
-    src/frontend/intelibill/*)
+    src/frontend/sankrav-retail/*)
       merchant_web=true
       ;;
     src/frontend/licensing/*)
@@ -132,7 +132,7 @@ fi
 suites=()
 shared_roots=" tests/backend/shared"
 if [ "${merchant_backend}" = true ]; then
-  suites+=("{\"name\":\"merchant\",\"roots\":\"tests/backend/intelibill${shared_roots}\"}")
+  suites+=("{\"name\":\"merchant\",\"roots\":\"tests/backend/sankrav-retail${shared_roots}\"}")
   shared_roots=""
 fi
 if [ "${licensing_backend}" = true ]; then
@@ -167,13 +167,13 @@ image() {
     release_images+=("{\"name\":\"$package\",\"dockerfile\":\"$dockerfile\"}")
   fi
 }
-image api src/backend/intelibill/Dockerfile intelibill-api-pr "$merchant_backend" "$merchant_release"
-image migrate src/backend/intelibill/Dockerfile.migrate intelibill-migrate-pr "$merchant_backend" "$merchant_release"
-image licensing-api src/backend/licensing/Dockerfile intelibill-licensing-api-pr "$licensing_backend" "$licensing_release"
-image licensing-migrate src/backend/licensing/Dockerfile.migrate intelibill-licensing-migrate-pr "$licensing_backend" "$licensing_release"
-image web src/frontend/intelibill/Dockerfile intelibill-web-pr "$merchant_web" "$merchant_release"
-image admin-web src/frontend/licensing/Dockerfile intelibill-admin-web-pr "$admin_web" "$licensing_release" licensing-web
-image hsn-finder src/backend/hsn-finder-ai/Dockerfile intelibill-hsn-finder-pr "$hsn_finder" "$merchant_release"
+image api src/backend/sankrav-retail/Dockerfile sankrav-retail-api-pr "$merchant_backend" "$merchant_release"
+image migrate src/backend/sankrav-retail/Dockerfile.migrate sankrav-retail-migrate-pr "$merchant_backend" "$merchant_release"
+image licensing-api src/backend/licensing/Dockerfile sankrav-retail-licensing-api-pr "$licensing_backend" "$licensing_release"
+image licensing-migrate src/backend/licensing/Dockerfile.migrate sankrav-retail-licensing-migrate-pr "$licensing_backend" "$licensing_release"
+image web src/frontend/sankrav-retail/Dockerfile sankrav-retail-web-pr "$merchant_web" "$merchant_release"
+image admin-web src/frontend/licensing/Dockerfile sankrav-retail-admin-web-pr "$admin_web" "$licensing_release" licensing-web
+image hsn-finder src/backend/hsn-finder-ai/Dockerfile sankrav-retail-hsn-finder-pr "$hsn_finder" "$merchant_release"
 
 join() {
   local IFS=,

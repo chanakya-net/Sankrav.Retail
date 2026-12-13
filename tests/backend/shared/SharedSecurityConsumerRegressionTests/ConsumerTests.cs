@@ -3,15 +3,15 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Intelibill.Application.Common.Interfaces;
-using Intelibill.Shared.Contracts.V1;
-using Intelibill.Shared.Security;
+using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Shared.Contracts.V1;
+using Sankrav.Retail.Shared.Security;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Intelibill.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Application.Features.Auth.DTOs;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Intelibill.SharedSecurityConsumerRegressionTests;
+namespace Sankrav.Retail.SharedSecurityConsumerRegressionTests;
 
 [Collection(SharedHostsGroup.Name)]
 public sealed partial class ConsumerTests(SharedPostgreSqlFixture database)

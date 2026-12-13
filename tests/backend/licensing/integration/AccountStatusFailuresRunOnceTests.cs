@@ -1,12 +1,12 @@
 using System.Net;
 using System.Reflection;
 using System.Text.Json;
-using Intelibill.Licensing.Application.Status;
+using Sankrav.Retail.Admin.Application.Status;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// The account status read reaches its store once per request, whatever the store throws: no retry or error policy

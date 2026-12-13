@@ -1,6 +1,6 @@
 import { consoleIcon } from '../../console-icon';
 import type { Router } from '@angular/router';
-import type { IbShortcutRegistryService, IbThemeService, IbCommandItem, IbShortcutEntry } from '@intelibill/ui';
+import type { IbShortcutRegistryService, IbThemeService, IbCommandItem, IbShortcutEntry } from '@sankrav.retail/ui';
 import type { TranslocoService } from '@jsverse/transloco';
 import { LucideKeyboard, LucideMoon } from '@lucide/icons';
 

@@ -1,9 +1,9 @@
-using Intelibill.Licensing.Application.Payments;
+using Sankrav.Retail.Admin.Application.Payments;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
-using static Intelibill.Licensing.Integration.Tests.RefundApprovalTests;
+using static Sankrav.Retail.Admin.Integration.Tests.RefundApprovalTests;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 public sealed partial class RefundReconciliationTests
 {

@@ -1,6 +1,6 @@
-using Intelibill.Licensing.Application.Bootstrap;
-using Intelibill.Licensing.Infrastructure.Data;
-using Intelibill.Tests.Integration;
+using Sankrav.Retail.Admin.Application.Bootstrap;
+using Sankrav.Retail.Admin.Infrastructure.Data;
+using Sankrav.Retail.Tests.Integration;
 using JasperFx;
 using JasperFx.CodeGeneration;
 using System.Globalization;
@@ -15,7 +15,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Configuration;
 using Npgsql;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 internal sealed class LicensingApiFactory(
     NpgsqlConnectionStringBuilder runtime, NpgsqlConnectionStringBuilder? migrator = null,
@@ -27,7 +27,7 @@ internal sealed class LicensingApiFactory(
     protected override void ConfigureWebHost(IWebHostBuilder builder)
 #pragma warning restore CA1506
     {
-        builder.UseContentRoot(Path.Combine(ProjectPaths.Root, "src/backend/licensing/Intelibill.Licensing.Api"));
+        builder.UseContentRoot(Path.Combine(ProjectPaths.Root, "src/backend/licensing/Sankrav.Retail.Admin.Api"));
         builder.UseEnvironment(environment);
         builder.ConfigureTestServices(services =>
         {

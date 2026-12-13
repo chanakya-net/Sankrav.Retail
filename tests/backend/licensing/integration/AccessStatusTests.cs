@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text.Json;
-using Intelibill.Domain.Enums;
-using static Intelibill.Licensing.Integration.Tests.AccessStatusFixture;
+using Sankrav.Retail.Domain.Enums;
+using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
 /// <summary>AccessStatus: one computed access basis, exact zoned deadlines and observe-only status for merchant and provider.</summary>

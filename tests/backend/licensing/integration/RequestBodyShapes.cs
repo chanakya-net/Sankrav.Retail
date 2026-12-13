@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Routing;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>
 /// JSON bodies that only some serializer settings accept: a null or array root, an unknown property, and, when the
@@ -53,7 +53,7 @@ internal static class RequestBodyShapes
             .Where(method => method.Name.StartsWith("Read", StringComparison.Ordinal)
                 || method.Name.StartsWith("Deserialize", StringComparison.Ordinal))
             .SelectMany(method => method.GetGenericArguments())
-            .FirstOrDefault(type => type.Namespace?.StartsWith("Intelibill", StringComparison.Ordinal) == true
+            .FirstOrDefault(type => type.Namespace?.StartsWith("Sankrav.Retail", StringComparison.Ordinal) == true
                 && type.IsClass && Properties(type).Any());
 
     // A crude scan: every call or callvirt operand is resolved, and tokens that are not methods are skipped.

@@ -89,4 +89,38 @@ jq '.env = [{name: "Identity__OutboxKey", secretRef: "identity-outbox-key"}] |
   .secrets[0].name = "identity-outbox-key"' "$MOCK_LIVE_SETTINGS" >"$work/live-outbox.json"
 jq '.[0].change.before.name = "intelibill-dev-api"' "$work/preserved.json" >"$work/missing-outbox.json"
 MOCK_LIVE_SETTINGS="$work/live-outbox.json" expect_refused "$work/missing-outbox.json" 'would change live mail settings'
-printf '%s\n' 'Dev live settings guard passed.'
+
+jq '. + {external:true, allowInsecure:false, targetPort:4000,
+  customDomains:[{name:"retail.example.org",bindingType:"SniEnabled",certificateId:"/managedCertificates/test"}]}' \
+  "$MOCK_LIVE_SETTINGS" >"$work/web-live.json"
+jq '.[0].change |= (.before.name = "intelibill-dev-web" | .actions = ["update"] |
+  .after.ingress = [{external_enabled:true, allow_insecure_connections:false, target_port:4000,
+    custom_domain:[{name:"retail.example.org",certificate_binding_type:"SniEnabled",certificate_id:"/managedCertificates/test"}]}])' \
+  "$work/preserved.json" >"$work/web-plan.json"
+MOCK_LIVE_SETTINGS="$work/web-live.json" bash "$guard" "$work/web-plan.json" test
+for mutation in '.after.ingress[0].custom_domain = []' '.after.ingress[0].custom_domain[0].certificate_id = "other"' \
+  '.actions = ["delete","create"]' '.after.ingress[0].target_port = 80' '.after_unknown.ingress[0].custom_domain = true'; do
+  jq ".[0].change |= ($mutation)" "$work/web-plan.json" >"$work/unsafe-web.json"
+  MOCK_LIVE_SETTINGS="$work/web-live.json" expect_refused "$work/unsafe-web.json" 'Unsafe merchant ingress'
+done
+echo '[{"type":"azurerm_container_app_custom_domain","change":{"actions":["create"]}}]' >"$work/domain.json"
+expect_refused "$work/domain.json" 'manual import'
+
+jq '.env += [{name:"AdminMail__FromName",value:"InteliBill Provider Console"}]' "$MOCK_LIVE_SETTINGS" >"$work/live-label.json"
+jq '.[0].change.after.template[0].container[0].env += [{name:"AdminMail__FromName",value:"Sankrav Retail Admin"}]' \
+  "$work/preserved.json" >"$work/label.json"
+MOCK_LIVE_SETTINGS="$work/live-label.json" bash "$guard" "$work/label.json" test
+jq '.[0].change.after.template[0].container[0].env[-1].value = "other"' "$work/label.json" >"$work/wrong-label.json"
+MOCK_LIVE_SETTINGS="$work/live-label.json" expect_refused "$work/wrong-label.json" 'would change live mail settings'
+echo 'Dev live settings guard passed.'
+
+summary="$(jq -r -f "$script_dir/../public-plan-summary.jq" <<'JSON'
+{"resource_changes":[
+  {"mode":"managed","type":"app","name":"merchant","index":"private-key",
+   "address":"private-address","change":{"actions":["update"],"after":{"url":"private-value"}}},
+  {"mode":"managed","type":"app","name":"other","change":{"actions":["no-op"]}},
+  {"mode":"data","type":"app","name":"lookup","change":{"actions":["read"]}}
+]}
+JSON
+)"
+[[ "$summary" == '1 × app.merchant (update)' ]]

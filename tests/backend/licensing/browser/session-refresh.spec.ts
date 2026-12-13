@@ -9,7 +9,7 @@ const proofFile = (process.env['SESSION_REFRESH_PROOF_FILE'] ?? '');
 const ownerEmail = 'session-refresh-owner@example.test';
 const refreshPath = '/api/admin/auth/refresh';
 const accessCookie = 'InteliBill.Admin.Access';
-const sessionCookie = /^InteliBill\.Admin\.(Access|Refresh)$/;
+const sessionCookie = /^Sankrav Retail\.Admin\.(Access|Refresh)$/;
 
 test.skip(!origin || !proofFile, 'Run with the disposable SessionRefresh fixture');
 

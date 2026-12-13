@@ -1,0 +1,23 @@
+using Sankrav.Retail.Admin.Application.AdminIdentities;
+using Sankrav.Retail.Admin.Application.Audit;
+using Sankrav.Retail.Admin.Application.Bootstrap;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace Sankrav.Retail.Admin.Application;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddLicensingApplication(this IServiceCollection services)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped(provider => new ApplicationClock(provider.GetRequiredService<TimeProvider>()));
+        // Registered by a factory so a dispatched handler locates it from the message's scope (one correlation id per
+        // scope, shared with the stores) instead of Wolverine constructing a second instance itself.
+        services.AddScoped(_ => new AuditEvidenceFactory());
+        services.AddScoped(provider => new AdminCredentialSecrets(provider.GetRequiredService<IBootstrapSecrets>()));
+        services.AddScoped<PrepareBootstrapAdminOperation>();
+        services.AddScoped(provider => new AdminInvitationMail(provider.GetRequiredService<IAdminInvitationMailer>()));
+        return services;
+    }
+}

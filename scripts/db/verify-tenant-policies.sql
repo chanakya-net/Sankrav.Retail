@@ -9,7 +9,7 @@
 --     -f scripts/db/verify-tenant-policies.sql
 --
 -- The authority on how each table should be treated is
--- src/backend/intelibill/Intelibill.Infrastructure/Data/TenantPolicyManifest.cs, which the
+-- src/backend/sankrav-retail/Sankrav.Retail.Infrastructure/Data/TenantPolicyManifest.cs, which the
 -- test suite compares against the EF model for exact set equality.
 
 \pset pager off

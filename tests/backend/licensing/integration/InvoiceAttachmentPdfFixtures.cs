@@ -3,7 +3,7 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 // Builds small PDFs whose catalog and page tree live in a compressed object stream, plus classic
 // equivalents, so the upload validator is exercised on both representations of the same references.

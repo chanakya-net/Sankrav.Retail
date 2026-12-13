@@ -1,7 +1,7 @@
 using System.Net;
-using static Intelibill.Licensing.Integration.Tests.SimulatorPurchaseFixture;
+using static Sankrav.Retail.Admin.Integration.Tests.SimulatorPurchaseFixture;
 
-namespace Intelibill.Licensing.Integration.Tests;
+namespace Sankrav.Retail.Admin.Integration.Tests;
 
 /// <summary>The pinned method allowlist reaches the hosted checkout, and the server still refuses any other method.</summary>
 public sealed partial class RazorpayCheckoutTests

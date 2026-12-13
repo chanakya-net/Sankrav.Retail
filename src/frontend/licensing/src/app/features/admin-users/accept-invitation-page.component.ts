@@ -1,10 +1,11 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import type { HttpErrorResponse } from '@angular/common/http';
 import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { problemCode } from '@intelibill/api';
-import { IbButtonDirective } from '@intelibill/ui';
+import { problemCode } from '@sankrav.retail/api';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { finalize } from 'rxjs';
 import { AdminInvitationsApi } from './admin-invitations-api.service';
 
@@ -25,7 +26,7 @@ function takeInvitationToken(fragment: string | null): string | undefined {
 
 @Component({
   selector: 'adm-accept-invitation-page',
-  imports: [IbButtonDirective, RouterLink],
+  imports: [TranslocoPipe, IbButtonDirective, RouterLink],
   templateUrl: './accept-invitation-page.component.html',
   styleUrl: '../form-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

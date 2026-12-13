@@ -8,7 +8,7 @@ locals {
 
   merchant_mail_delivery = merge(local.smtp_secret_names, {
     enabled                = var.enable_mail_delivery
-    from_name              = "Intelibill Dev"
+    from_name              = "Sankrav Retail Dev"
     outbox_key_secret_name = var.enable_mail_delivery ? "identity-mail-aes-key" : null
   })
 
@@ -30,7 +30,7 @@ locals {
     AdminMail__Port         = "587"
     AdminMail__UseStartTls  = "true"
     AdminMail__LocalCapture = "false"
-    AdminMail__FromName     = "InteliBill Provider Console"
+    AdminMail__FromName     = "Sankrav Retail Admin"
   } : {}
 
   licensing_secret_uris = merge(

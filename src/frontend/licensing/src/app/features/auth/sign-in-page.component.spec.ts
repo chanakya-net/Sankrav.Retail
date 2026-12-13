@@ -1,3 +1,5 @@
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import en from '../../../assets/i18n/en-IN.json';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { signal } from '@angular/core';
@@ -13,6 +15,11 @@ import { requiredValue } from '../../../../tests/helpers/required-value';
 async function submitSignIn(queryParams: Record<string, string>) {
   const signIn = vi.fn().mockResolvedValue(undefined);
   TestBed.configureTestingModule({
+    imports: [TranslocoTestingModule.forRoot({
+      langs: { 'en-IN': en },
+      translocoConfig: { availableLangs: ['en-IN'], defaultLang: 'en-IN' },
+      preloadLangs: true,
+    })],
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),

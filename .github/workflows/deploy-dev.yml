@@ -32,7 +32,7 @@ run-name: "${{ github.workflow }} · ${{ inputs.action }} · ${{ github.event.pu
         type: boolean
         default: false
       provider_console:
-        description: Provider Console, the licensing web app (deploy-dev-apps)
+        description: Sankrav Retail Admin, the licensing web app (deploy-dev-apps)
         type: boolean
         default: false
 
@@ -171,5 +171,6 @@ jobs:
 
       - name: Migrate, reconcile grants and release the verified digests
         env:
+          MERCHANT_HOSTNAME: ${{ vars.TOFU_DEV_MERCHANT_HOSTNAME }}
           IMAGES: ${{ needs.prepare_dev.outputs.images }}
         run: bash .github/scripts/deploy-dev-release.sh
