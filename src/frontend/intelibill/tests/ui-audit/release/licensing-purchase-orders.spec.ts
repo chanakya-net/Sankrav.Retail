@@ -67,6 +67,7 @@ async function fillReceipt(page: Page) {
   await page.getByRole('button', { name: 'Receive', exact: true }).click();
   const dialog = receiptDialog(page);
   const row = dialog.getByTestId('receipt-row');
+  await row.locator('.expand').click();
   await row.locator('app-inventory-barcode-field input').first().fill('FIXTURE-PRODUCT');
   await row.locator('[formcontrolname="batchNumber"]').fill('LICENCE-FIXTURE');
   for (const [name, value] of Object.entries({
@@ -85,6 +86,7 @@ async function fillReceipt(page: Page) {
 async function beginReceipt(page: Page) {
   server.setMode('accept-drop');
   const dialog = await fillReceipt(page);
+  await dialog.getByRole('button', { name: 'Review receipt' }).click();
   await dialog.getByRole('button', { name: 'Receive', exact: true }).click();
   await expect(
     dialog.getByRole('status').filter({ hasText: 'Receipt outcome is unknown' }),
@@ -155,9 +157,10 @@ test('open receiving dialog rechecks access before creating a fresh operation', 
 }) => {
   const dialog = await fillReceipt(page);
   server.setAccess('expired');
+  await dialog.getByRole('button', { name: 'Review receipt' }).click();
   await dialog.getByRole('button', { name: 'Receive', exact: true }).click();
   await expect(dialog.getByRole('alert').filter({ hasText: expired })).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Receive', exact: true })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'Review receipt' })).toBeDisabled();
   await expect(dialog.locator('[formcontrolname="batchNumber"]')).toHaveValue('LICENCE-FIXTURE');
   expect(server.posts).toHaveLength(0);
   expect(await pending(page)).toBeNull();

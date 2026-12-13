@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IbTagComponent } from '@intelibill/ui';
+import { LucideReceiptText, LucideUndo2 } from '@lucide/angular';
+import { IbButtonDirective, IbTagComponent } from '@intelibill/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { LocaleInstantPipe } from '../../../shared/pipes/locale-instant.pipe';
@@ -19,6 +20,9 @@ import type { PurchaseOrderReceipt } from '../services/purchase-order.service';
     LocaleMoneyPipe,
     LocaleInstantPipe,
     IbTagComponent,
+    IbButtonDirective,
+    LucideReceiptText,
+    LucideUndo2,
   ],
   templateUrl: './purchase-order-receipt-history.component.html',
   styleUrl: './purchase-order-receipt-history.component.scss',

@@ -12,6 +12,48 @@ beforeEach(() => {
   });
 });
 
+const base = {
+  purchaseOrderLineId: 'po-line',
+  itemId: 'item',
+  quantity: 4,
+  totalPurchaseCost: 20,
+  unitCost: 5,
+  mrp: 9,
+  salesPrice: 8,
+  taxRatePercent: 5,
+};
+const receipt: PurchaseOrderReceipt = {
+  receiptId: 'receipt',
+  receiptNumber: 'POR-1',
+  receivedAt: '2026-11-07T10:00:00Z',
+  referenceNumber: 'REF',
+  notes: null,
+  lines: [
+    {
+      ...base,
+      receiptLineId: 'receipt-line-A',
+      receiptValueId: 'value-A',
+      clientLineId: 'client-A',
+      inventoryBatchId: 'batch-A',
+      batchNumber: 'A',
+      stockTransactionId: 'stock-A',
+      ...{ currentQuantity: 1, currentSalesPrice: 999, correctedReceiptCost: 9999 },
+    },
+    {
+      ...base,
+      quantity: 6,
+      totalPurchaseCost: 30,
+      receiptLineId: 'receipt-line-B',
+      receiptValueId: 'value-B',
+      supplierBillId: 'billed',
+      clientLineId: 'client-B',
+      inventoryBatchId: 'batch-B',
+      batchNumber: 'B',
+      stockTransactionId: 'stock-B',
+    },
+  ],
+};
+
 describe('PurchaseOrderReceiptHistoryComponent', () => {
   afterEach(() => TestBed.resetTestingModule());
   it('keys both lots by receipt line and keeps original quantity/cost/retail snapshots after current stock changes', () => {
@@ -28,48 +70,16 @@ describe('PurchaseOrderReceiptHistoryComponent', () => {
         provideRouter([]),
       ],
     });
-    const base = {
-      purchaseOrderLineId: 'po-line',
-      itemId: 'item',
-      quantity: 4,
-      totalPurchaseCost: 20,
-      unitCost: 5,
-      mrp: 9,
-      salesPrice: 8,
-      taxRatePercent: 5,
-    };
-    const receipt: PurchaseOrderReceipt = {
-      receiptId: 'receipt',
-      receiptNumber: 'POR-1',
-      receivedAt: '2026-11-07T10:00:00Z',
-      referenceNumber: 'REF',
-      notes: null,
-      lines: [
-        {
-          ...base,
-          receiptLineId: 'receipt-line-A',
-          clientLineId: 'client-A',
-          inventoryBatchId: 'batch-A',
-          batchNumber: 'A',
-          stockTransactionId: 'stock-A',
-          ...{ currentQuantity: 1, currentSalesPrice: 999, correctedReceiptCost: 9999 },
-        },
-        {
-          ...base,
-          quantity: 6,
-          totalPurchaseCost: 30,
-          receiptLineId: 'receipt-line-B',
-          clientLineId: 'client-B',
-          inventoryBatchId: 'batch-B',
-          batchNumber: 'B',
-          stockTransactionId: 'stock-B',
-        },
-      ],
-    };
     const fixture = TestBed.createComponent(PurchaseOrderReceiptHistoryComponent);
     fixture.componentRef.setInput('receipts', [receipt]);
+    fixture.componentRef.setInput('billSupplierId', 'supplier');
     fixture.detectChanges();
     const body = fixture.nativeElement as HTMLElement;
+    const actions = body.querySelectorAll<HTMLAnchorElement>('.receipt-actions a.ib-btn');
+    expect(actions).toHaveLength(2);
+    expect(new URL(actions[0].href).searchParams.get('lots')).toBe('value-A,value-B');
+    expect(new URL(actions[1].href).searchParams.get('lotIds')).toBe('value-A');
+    expect(new URL(actions[1].href).searchParams.get('purchaseOrderReceiptId')).toBe('receipt');
     expect(body.querySelector('table.ib-table')).toBeTruthy();
     expect(receipt.lines.map((line) => line.clientLineId)).toEqual(['client-A', 'client-B']);
     const rows = [...body.querySelectorAll('tbody tr')];
