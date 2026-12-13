@@ -42,7 +42,7 @@
         </div>
 
         <span class="sale-detail-payment-pill">
-          {{ 'sales.detail.paymentWithMethod' | transloco: { method: paymentMethodLabel() } }}
+          {{ 'sales.detail.paymentWithMethod' | transloco: { method: (currentSale | salePaymentKey | transloco) } }}
         </span>
       </header>
 

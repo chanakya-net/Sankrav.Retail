@@ -1,3 +1,4 @@
+import { SalePaymentKeyPipe } from './sale-payment-key.pipe';
 import { LocaleInstantPipe } from '../../../shared/pipes/locale-instant.pipe';
 import { LocaleBusinessDatePipe } from '../../../shared/pipes/locale-business-date.pipe';
 import { LocaleMoneyPipe } from '../../../shared/pipes/locale-money.pipe';
@@ -35,7 +36,6 @@ import {
   missingDocumentNoteKey,
   paymentStatusKey,
   redeemedCreditNoteCodes,
-  paymentMethodLabelKey,
 } from './sale-invoice-document.util';
 
 const THERMAL_PAGE_WIDTH_MM = 80;
@@ -58,6 +58,7 @@ const PX_TO_MM = 25.4 / 96;
     LocaleInstantPipe,
     SaleCancellationRecordComponent,
     CommonModule,
+    SalePaymentKeyPipe,
     TranslocoPipe,
   ],
   templateUrl: './sale-invoice-thermal.component.html',
@@ -158,10 +159,6 @@ export class SaleInvoiceThermalComponent implements AfterViewInit, OnDestroy {
     return [this.shop.address, this.shop.city, this.shop.state, this.shop.pincode]
       .filter(Boolean)
       .join(', ');
-  }
-
-  getPaymentMethodLabel(method: number | string): string {
-    return this.transloco.translate(paymentMethodLabelKey(method));
   }
 
   getCustomerDisplay(): string {

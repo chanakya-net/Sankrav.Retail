@@ -222,8 +222,7 @@ export interface ProfitLossEconomicsDto extends Omit<
   readonly operatingProfitStatus:
     | 'Complete'
     | 'FilteredActivity'
-    | 'UnclassifiedExpenses'
-    | 'ServiceCostsUnmodeled';
+    | 'UnclassifiedExpenses';
   readonly limitations: readonly string[];
 }
 

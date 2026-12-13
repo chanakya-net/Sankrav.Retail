@@ -2294,7 +2294,10 @@
         "card": "কার্ড",
         "cash": "নগদ",
         "credit": "ক্রেডিট",
-        "upi": "UPI"
+        "upi": "UPI",
+        "cardCredit": "কার্ড + ক্রেডিট",
+        "cashCredit": "নগদ + ক্রেডিট",
+        "upiCredit": "UPI + ক্রেডিট"
       },
       "pendingCheckout": {
         "title": "চেকআউট নিশ্চিতকরণের অপেক্ষায়",
@@ -2559,7 +2562,7 @@
         "operating": "পরিচালন লাভ",
         "margin": "মোট মার্জিন %",
         "markup": "মার্কআপ %",
-        "basis": "নথিভুক্ত পণ্যের খরচ ব্যবহৃত হয়। ক্রয়কর ফেরত এবং পরিষেবার খরচ যাচাই করা হয়নি।",
+        "basis": "নথিভুক্ত পণ্যের খরচ ব্যবহৃত হয়।",
         "unclassified": "সমগ্র সময়ের অশ্রেণিবদ্ধ খরচ: {{count}}, {{amount}}",
         "reviewExpenses": "খরচ পর্যালোচনা করুন",
         "returnWastage": "ফেরত পণ্যের অপচয় (খরচে আগেই অন্তর্ভুক্ত)",
@@ -2568,16 +2571,14 @@
       "status": {
         "Complete": "সমগ্র সময়ের শ্রেণিবদ্ধ পরিচালন লাভ",
         "FilteredActivity": "ফিল্টার করা কার্যকলাপ: পরিচালন লাভ পাওয়া যায় না",
-        "UnclassifiedExpenses": "পরিচালন লাভ দেখতে বাকি খরচ শ্রেণিবদ্ধ করুন",
-        "ServiceCostsUnmodeled": "পরিষেবার খরচ মডেল করা নেই: পরিচালন লাভ পাওয়া যায় না"
+        "UnclassifiedExpenses": "পরিচালন লাভ দেখতে বাকি খরচ শ্রেণিবদ্ধ করুন"
       },
       "limitations": {
         "purchase-tax-recoverability-unmodeled": "ক্রয়কর ফেরতের মডেল নেই।",
         "historical-cost-snapshots-preserved": "পুরোনো খরচের তথ্য সংরক্ষিত।",
         "receipt-cost-corrections-not-revalued": "পরবর্তী ক্রয় খরচ সংশোধন বিক্রীত পণ্যের খরচ বদলায় না।",
         "filtered-activity": "ফিল্টারে দোকানের সামগ্রিক পরিচালন পরিসংখ্যান বাদ থাকে।",
-        "unclassified-expenses": "কিছু খরচ অশ্রেণিবদ্ধ।",
-        "service-costs-unmodeled": "পরিষেবার খরচ মডেল করা নেই।"
+        "unclassified-expenses": "কিছু খরচ অশ্রেণিবদ্ধ।"
       }
     },
     "returns": {

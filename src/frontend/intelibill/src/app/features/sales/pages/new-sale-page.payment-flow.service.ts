@@ -69,7 +69,7 @@ export abstract class NewSalePagePaymentFlowService extends NewSalePageDiscountV
   }
 
   protected override getCreditNoteAppliedAmount(): number {
-    return 0;
+    return this.totalAppliedCreditNoteAmount();
   }
 
   protected override getCreditNoteRedemptions(): readonly CreditNoteRedemptionRequest[] {
@@ -95,11 +95,6 @@ export abstract class NewSalePagePaymentFlowService extends NewSalePageDiscountV
 
   enforceNoCustomerCreditRestrictions(): void {
     const dueControl = this.paymentForm.controls.dueAmount;
-
-    if (this.paymentForm.controls.paymentMethod.value === 4) {
-      this.paymentMethodValue.set(1);
-      this.paymentForm.controls.paymentMethod.setValue(1);
-    }
 
     if (Number(this.paymentForm.getRawValue().dueAmount ?? 0) !== 0) {
       this.lastEditedPaymentField.set('due');
@@ -231,6 +226,7 @@ export abstract class NewSalePagePaymentFlowService extends NewSalePageDiscountV
     this.customerForm.reset();
     this.selectedCustomerId.set(null);
     this.selectedCustomerName.set(null);
+    this.lastEditedPaymentField.set('due');
     this.paymentForm.reset({ paymentMethod: 1, paidAmount: 0, dueAmount: 0 });
     this.paymentMethodValue.set(1);
     this.paidAmountValue.set(0);

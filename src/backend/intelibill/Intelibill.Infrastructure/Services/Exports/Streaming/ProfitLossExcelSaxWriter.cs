@@ -182,14 +182,7 @@ internal static class ProfitLossExcelSaxWriter
         WriteOptionalNumber(sheet, 11, economics.MarkupPercent, SaxStyle.DecimalShort);
         WriteOptionalNumber(sheet, 12, economics.ReturnedGoodsWastageIncludedInCogs, SaxStyle.Amount);
 
-        var notes = string.Join(
-            ", ",
-            new[]
-            {
-                row.IsReversal ? "Reversal" : null,
-                economics.HasUnmodeledServiceCost ? "Service costs unmodeled" : null,
-            }.OfType<string>());
-        sheet.WriteText(13, notes, SaxStyle.Default);
+        sheet.WriteText(13, row.IsReversal ? "Reversal" : string.Empty, SaxStyle.Default);
         sheet.EndRow();
     }
 

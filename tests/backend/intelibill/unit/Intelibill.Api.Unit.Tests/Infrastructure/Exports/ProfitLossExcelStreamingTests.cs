@@ -35,7 +35,7 @@ public sealed class ProfitLossExcelStreamingTests
         Assert.Equal("=Literal", sheet.Cell(headerRow + 1, 1).GetString());
         Assert.False(sheet.Cell(headerRow + 1, 1).HasFormula);
         Assert.Equal(118m, sheet.Cell(headerRow + 1, 8).GetValue<decimal>());
-        Assert.Equal("Reversal, Service costs unmodeled", sheet.Cell(headerRow + 1, 13).GetString());
+        Assert.Equal("Reversal", sheet.Cell(headerRow + 1, 13).GetString());
 
         var operating = sheet.RowsUsed().Single(r => r.Cell(1).GetString() == "Operating profit").Cell(2);
         Assert.Equal("Not available", operating.GetString());

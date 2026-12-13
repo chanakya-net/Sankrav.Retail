@@ -221,7 +221,7 @@ export abstract class NewSalePageLifecycleService extends NewSalePageStateServic
     effect(() => {
       const dueControl = this.paymentForm.controls.dueAmount;
 
-      if (this.isOfflineMode() || this.canUseCredit()) {
+      if (this.canUseCredit()) {
         if (dueControl.disabled) {
           dueControl.enable({ emitEvent: false });
         }

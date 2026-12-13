@@ -2294,7 +2294,10 @@
         "card": "ಕಾರ್ಡ್",
         "cash": "ನಗದು",
         "credit": "ಕ್ರೆಡಿಟ್",
-        "upi": "UPI"
+        "upi": "UPI",
+        "cardCredit": "ಕಾರ್ಡ್ + ಕ್ರೆಡಿಟ್",
+        "cashCredit": "ನಗದು + ಕ್ರೆಡಿಟ್",
+        "upiCredit": "UPI + ಕ್ರೆಡಿಟ್"
       },
       "pendingCheckout": {
         "title": "ಚೆಕ್‌ಔಟ್ ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ",
@@ -2559,7 +2562,7 @@
         "operating": "ನಿರ್ವಹಣಾ ಲಾಭ",
         "margin": "ಒಟ್ಟು ಮಾರ್ಜಿನ್ %",
         "markup": "ಮಾರ್ಕಪ್ %",
-        "basis": "ದಾಖಲಿತ ಸರಕು ವೆಚ್ಚ ಬಳಸಲಾಗುತ್ತದೆ. ಖರೀದಿ ತೆರಿಗೆ ಮರುಪಡೆಯುವಿಕೆ ಮತ್ತು ಸೇವಾ ವೆಚ್ಚ ಪರಿಶೀಲಿಸಿಲ್ಲ.",
+        "basis": "ದಾಖಲಿತ ಸರಕು ವೆಚ್ಚ ಬಳಸಲಾಗುತ್ತದೆ.",
         "unclassified": "ಸಂಪೂರ್ಣ ಅವಧಿಯ ವರ್ಗೀಕರಿಸದ ವೆಚ್ಚ: {{count}}, {{amount}}",
         "reviewExpenses": "ವೆಚ್ಚ ಪರಿಶೀಲಿಸಿ",
         "returnWastage": "ಹಿಂತಿರುಗಿದ ಸರಕು ವ್ಯರ್ಥ (ವೆಚ್ಚದಲ್ಲಿ ಈಗಾಗಲೇ ಸೇರಿದೆ)",
@@ -2568,16 +2571,14 @@
       "status": {
         "Complete": "ಪೂರ್ಣ ಅವಧಿಯ ವರ್ಗೀಕೃತ ನಿರ್ವಹಣಾ ಲಾಭ",
         "FilteredActivity": "ಫಿಲ್ಟರ್ ಮಾಡಿದ ಚಟುವಟಿಕೆ: ನಿರ್ವಹಣಾ ಲಾಭ ಲಭ್ಯವಿಲ್ಲ",
-        "UnclassifiedExpenses": "ಲಾಭ ನೋಡಲು ಉಳಿದ ವೆಚ್ಚ ವರ್ಗೀಕರಿಸಿ",
-        "ServiceCostsUnmodeled": "ಸೇವಾ ವೆಚ್ಚ ಮಾದರಿಯಾಗಿಲ್ಲ: ನಿರ್ವಹಣಾ ಲಾಭ ಲಭ್ಯವಿಲ್ಲ"
+        "UnclassifiedExpenses": "ಲಾಭ ನೋಡಲು ಉಳಿದ ವೆಚ್ಚ ವರ್ಗೀಕರಿಸಿ"
       },
       "limitations": {
         "purchase-tax-recoverability-unmodeled": "ಖರೀದಿ ತೆರಿಗೆ ಮರುಪಡೆಯುವಿಕೆ ಮಾದರಿಯಾಗಿಲ್ಲ.",
         "historical-cost-snapshots-preserved": "ಹಳೆಯ ವೆಚ್ಚ ದಾಖಲೆಗಳು ಉಳಿದಿವೆ.",
         "receipt-cost-corrections-not-revalued": "ನಂತರದ ಖರೀದಿ ವೆಚ್ಚ ತಿದ್ದುಪಡಿ ಮಾರಾಟವಾದ ಸರಕು ವೆಚ್ಚ ಬದಲಿಸುವುದಿಲ್ಲ.",
         "filtered-activity": "ಫಿಲ್ಟರ್‌ನಲ್ಲಿ ಅಂಗಡಿಯ ಒಟ್ಟು ನಿರ್ವಹಣಾ ಅಂಕಿಗಳು ಇರುವುದಿಲ್ಲ.",
-        "unclassified-expenses": "ಕೆಲವು ವೆಚ್ಚ ವರ್ಗೀಕರಿಸಿಲ್ಲ.",
-        "service-costs-unmodeled": "ಸೇವಾ ವೆಚ್ಚ ಮಾದರಿಯಾಗಿಲ್ಲ."
+        "unclassified-expenses": "ಕೆಲವು ವೆಚ್ಚ ವರ್ಗೀಕರಿಸಿಲ್ಲ."
       }
     },
     "returns": {

@@ -415,19 +415,20 @@ export abstract class NewSalePageStateService {
     const role = session?.shops?.find((shop) => shop.shopId === session.activeShopId)?.role;
     return role === 'Owner' || role === 'Manager';
   });
-  readonly canSelectCreditPaymentMethod = computed(
-    () => this.isOfflineMode() || this.canUseCredit(),
-  );
   readonly paymentMethodsForSelection = computed(() =>
-    this.paymentMethods.filter(
-      (method) => method.value !== 4 || this.canSelectCreditPaymentMethod(),
-    ),
+    this.paymentMethods.filter((method) => method.label !== 'Credit' || this.canUseCredit()),
   );
   readonly paymentMethodValue = signal(1);
   readonly paidAmountValue = signal(0);
   readonly dueAmountValue = signal(0);
+  // Keep the cashier's last tender in the form while the whole balance is on credit.
+  readonly checkoutPaymentMethod = computed(() =>
+    this.canUseCredit() && this.dueAmountValue() > 0 && this.paidAmountValue() === 0
+      ? 4
+      : this.paymentMethodValue(),
+  );
   readonly selectedPaymentMethod = computed(() =>
-    this.getPaymentMethodLabel(this.paymentMethodValue()),
+    this.getPaymentMethodLabel(this.checkoutPaymentMethod()),
   );
   readonly loadingCustomers = computed(() => this.onlineCustomerSearch.loading());
 
@@ -675,7 +676,7 @@ export abstract class NewSalePageStateService {
   }
 
   protected reconcilePaymentSplitAfterCreditNoteChange(): void {
-    const total = this.remainingPayableAmount();
+    const total = this.totalAmount();
     if (this.lastEditedPaymentField() === 'paid') {
       this.syncPaymentSplitFromPaid(this.paymentForm.controls.paidAmount.value, total);
       return;

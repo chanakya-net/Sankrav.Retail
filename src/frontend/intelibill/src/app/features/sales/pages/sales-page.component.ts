@@ -1,3 +1,4 @@
+import { SalePaymentKeyPipe } from '../components/sale-payment-key.pipe';
 import { localizedErrorSignal } from '../../../core/i18n/localized-error-signal';
 import { CommonModule } from '@angular/common';
 import {
@@ -43,7 +44,6 @@ import {
   type SaleHistoryStatus,
   type SaleListItemDto,
   type SalesHistoryQueryParams,
-  getPaymentMethodLabel,
   getPaymentMethodSeverity,
 } from '../services/sale.models';
 import { SalesFacade } from '../state/sales.facade';
@@ -73,6 +73,7 @@ import { offlineReviewReasonKey } from '../utils/offline-sale-sync.mapper';
     RouterLink,
     SaleDetailOverlayComponent,
     SalesExportToolbarComponent,
+    SalePaymentKeyPipe,
     TranslocoPipe,
   ],
   templateUrl: './sales-page.component.html',
@@ -160,13 +161,6 @@ export class SalesPageComponent {
     void this.offlineSalesQueueSync
       .cleanupSyncedRecords()
       .then(() => this.offlineSalesQueueSync.refreshActiveStatusCounts());
-  }
-
-  paymentMethodLabelKey(method: number): string {
-    const label = getPaymentMethodLabel(method).toLowerCase();
-    return ['cash', 'upi', 'card', 'credit'].includes(label)
-      ? `sales.newSale.paymentMethods.${label}`
-      : 'shops.unknown';
   }
 
   paymentMethodSeverity(method: number): 'success' | 'info' | 'warn' | 'danger' | 'secondary' {

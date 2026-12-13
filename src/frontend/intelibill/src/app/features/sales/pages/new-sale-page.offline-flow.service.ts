@@ -57,7 +57,7 @@ export abstract class NewSalePageOfflineFlowService extends NewSalePagePaymentFl
 
     try {
       const preview = await this.offlineSaleState.buildOfflinePreview(cart, {
-        paymentMethod: this.paymentForm.controls.paymentMethod.value,
+        paymentMethod: this.checkoutPaymentMethod(),
         paidAmount: this.toFiniteAmount(this.paymentForm.controls.paidAmount.value),
         customerId: this.selectedCustomerId(),
         customerName: this.customerForm.controls.customerName.value.trim() || null,
@@ -109,7 +109,7 @@ export abstract class NewSalePageOfflineFlowService extends NewSalePagePaymentFl
       }
       const result = await this.offlineSaleState.submitOfflineSale({
         clientSaleId,
-        paymentMethod: this.paymentForm.controls.paymentMethod.value,
+        paymentMethod: this.checkoutPaymentMethod(),
         paidAmount: this.toFiniteAmount(this.paymentForm.controls.paidAmount.value),
         dueAmount: this.toFiniteAmount(this.paymentForm.controls.dueAmount.value),
         totalAmount: this.roundAmount(this.totalAmount()),

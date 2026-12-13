@@ -296,14 +296,14 @@ describe('ProfitLossPageComponent', () => {
     expect(formatLocalIsoDate(component.toDate())).toBe(formatLocalIsoDate(expectedTo));
   });
 
-  it.each(['FilteredActivity', 'UnclassifiedExpenses', 'ServiceCostsUnmodeled'] as const)(
+  it.each(['FilteredActivity', 'UnclassifiedExpenses'] as const)(
     'keeps trading visible and explains unavailable operating profit: %s', (status) => {
       summarySignal.set({ netProfitAfterTax: 999, revenueIncludingTax: 999, totalCost: 999,
         averageMarginPercent: 999, invoiceCount: 1, returnCount: 0, adjustmentCount: 0,
         economics: { version: 2, costBasis: 'recorded-sale-cost/1', netSalesExcludingTax: 200, cogs: 100, stockLoss: 0,
           returnedGoodsWastageIncludedInCogs: 0, grossTradingProfit: 100, operatingExpenses: status === 'FilteredActivity' ? null : 20,
           operatingProfit: null, grossMarginPercent: 50, markupPercent: 100, unclassifiedExpenseCount: 1, unclassifiedExpenseAmount: 20,
-          operatingProfitStatus: status, limitations: ['service-costs-unmodeled'] } });
+          operatingProfitStatus: status, limitations: ['unclassified-expenses'] } });
       const fixture = TestBed.createComponent(ProfitLossPageComponent);
       fixture.detectChanges();
       const text = fixture.nativeElement.textContent;
@@ -313,7 +313,7 @@ describe('ProfitLossPageComponent', () => {
       expect(text).toContain('Not available');
       expect(text).toContain(en.sales.profitLoss.status[status]);
       expect(text).toContain('Period-wide unclassified expenses: 1, ₹20.00');
-      expect(text).toContain('Service costs are not modeled.');
+      expect(text).toContain('Some period expenses remain unclassified.');
       expect(text).not.toContain('₹999.00');
     },
   );
