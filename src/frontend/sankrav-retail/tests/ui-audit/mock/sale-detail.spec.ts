@@ -101,6 +101,45 @@ test.describe('sale-detail', () => {
     }
   });
 
+  test('applies a chosen amount to customer due in the return preview of a fully paid invoice', async ({ page }) => {
+    await installScenario(page, scenario());
+    const sale = detailSale();
+    await page.route('**/api/sales/sale-audit', route => json(route, {
+      ...sale, status: 'paid', paidAmount: sale.totalAmount, dueAmount: 0,
+    }));
+    await page.route('**/api/sales/sale-audit/returns/preview', route => {
+      const result = previewResult();
+      return json(route, {
+        ...result,
+        financial: {
+          ...result.financial,
+          dueReductionAmount: 50,
+          payoutAmount: 71,
+          customerBalanceBefore: 373.8,
+          customerBalanceAfter: 323.8,
+        },
+        warnings: [],
+      });
+    });
+
+    const detail = await openDetail(page);
+    await detail.getByRole('button', { name: 'Return items' }).click();
+    const preview = page.locator('.return-preview-shell');
+    const line = preview.locator('.return-preview-line').first();
+    await line.getByRole('checkbox').check();
+    await line.locator('select.return-preview-select').selectOption({ label: 'Restockable' });
+    const amount = preview.getByRole('spinbutton', { name: /due reduction override.*373.80/i });
+    await amount.fill('50');
+    await preview.getByRole('textbox', { name: 'Override reason' }).fill('Approved');
+    const request = page.waitForRequest('**/api/sales/sale-audit/returns/preview');
+    await preview.getByRole('button', { name: 'Preview refund' }).click();
+    expect((await request).postDataJSON()).toMatchObject({ dueReductionOverrideAmount: 50, dueOverrideReason: 'Approved' });
+    await expect(preview.locator('.rp-impact-row').filter({ hasText: 'Applied to due' })).toContainText('₹50.00');
+    await expect(preview.locator('.rp-impact-row').filter({ hasText: 'Payout amount' })).toContainText('₹71.00');
+    await expect(amount).toHaveValue('50');
+    await preview.getByRole('checkbox', { name: 'Confirm due override' }).check();
+  });
+
   test('exercises return preview loading, success, warning, and error feedback', async ({
     page,
   }) => {
@@ -117,6 +156,9 @@ test.describe('sale-detail', () => {
       await detail.getByRole('button', { name: 'Return items' }).click();
       const preview = page.locator('.cdk-overlay-pane.return-preview-dialog .ib-modal:visible');
       await expect(preview).toBeVisible();
+
+      await expect(preview.locator('.rp-overrides')).toContainText('Due reduction override (₹373.80)');
+      await expect(preview.getByRole('textbox', { name: 'Override reason' })).toBeVisible();
 
       const checkboxes = await preview.getByRole('checkbox').all();
       expect(checkboxes.length).toBeGreaterThan(0);
@@ -137,10 +179,12 @@ test.describe('sale-detail', () => {
       await expect(preview.getByRole('status')).toContainText('Calculated effects');
       await expect(preview.getByRole('alert')).toContainText('Manager approval audit warning');
       await expect(preview).toContainText('Refund payout destination');
+      await expect(preview.locator('.rp-overrides')).toHaveCount(0);
 
       state.previewMode = 'error';
       await preview.getByRole('button', { name: 'Preview refund' }).click();
-      await expect(preview.getByRole('alert')).toContainText('Preview unavailable for audit.');
+      await expect(preview.getByRole('alert')).toContainText('The service is temporarily unavailable. Try again later.');
+      await expect(preview).not.toContainText('Preview unavailable for audit.');
 
       assertNoUnexpectedBrowserFailures(collector.failures);
     } finally {
@@ -175,7 +219,7 @@ test.describe('sale-detail', () => {
         const preview = page.locator('.cdk-overlay-pane.return-preview-dialog .ib-modal:visible');
         await assertOverlayFits(preview, viewport);
         await expect(preview.locator('.ib-modal__body')).toHaveCSS('overflow-y', 'auto');
-        await expect(preview.locator('.return-preview-lines-card')).toHaveCSS('overflow-x', 'auto');
+        await expect(preview.locator('.return-preview-lines-card .ib-table-viewport')).toHaveCSS('overflow-x', 'auto');
         await expect(preview).not.toContainText(/sales\.returns\.preview\./);
         const previewFinalAction = preview.locator('.return-preview-actions button').last();
         await previewFinalAction.scrollIntoViewIfNeeded();
@@ -275,7 +319,7 @@ function listItem(): SaleListItemDto {
 }
 
 type DetailLine = Omit<SaleItemDto, 'quantityScale' | 'uom'>;
-type DetailResponse = SaleListItemDto & Pick<SaleDto, 'returns' | 'warnings'> & {
+type DetailResponse = SaleListItemDto & Pick<SaleDto, 'returns' | 'warnings' | 'returnOutstandingDue'> & {
   creditNoteRedemptionSummaries: readonly { creditNoteId: string; code: string; amount: number }[];
   items: readonly DetailLine[];
 };
@@ -286,6 +330,7 @@ function detailSale(): DetailResponse {
   );
   return {
     ...listItem(),
+    returnOutstandingDue: 373.8,
     creditNoteRedemptionSummaries: [
       {
         creditNoteId: 'credit-audit',

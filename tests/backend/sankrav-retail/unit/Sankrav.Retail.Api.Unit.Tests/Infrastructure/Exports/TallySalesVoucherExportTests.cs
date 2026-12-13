@@ -220,8 +220,9 @@ public sealed class TallySalesVoucherExportTests
             Settlements = entry.Settlements.Select(settlement => settlement with { Amount = -settlement.Amount }).ToArray(),
             VoidReason = "Entered in error",
         };
-        var credit = TallySalesVoucherBuilder.Return(entry, sale, ledgers, (_, _) => "unused");
-        var journal = TallySalesVoucherBuilder.Return(reversal, sale, ledgers, (_, _) => "Credit Note Liability");
+        var invoices = new Dictionary<Guid, TallyReturnInvoice>();
+        var credit = TallySalesVoucherBuilder.Return(entry, sale, ledgers, invoices, (_, _) => "unused").Value;
+        var journal = TallySalesVoucherBuilder.Return(reversal, sale, ledgers, invoices, (_, _) => "Credit Note Liability").Value;
         var file = await RenderFile(ledgers, [credit, journal]);
         var xml = TallyImportXml.ReadVouchers(file.Content);
         var creditXml = TallyImportXml.SingleVoucher(xml, "Credit Note");

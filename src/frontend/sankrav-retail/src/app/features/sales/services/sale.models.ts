@@ -410,6 +410,7 @@ export interface SaleItemDto {
 }
 
 export interface SaleDto {
+  readonly returnOutstandingDue?: number | null;
   readonly expiryDecisions?: readonly SavedSaleExpiryDecision[] | null;
   readonly status?: 'Posted' | 'Cancelled';
   readonly version?: number;

@@ -166,6 +166,13 @@ export const salesReducer = createReducer(
     ...state,
     loadingReturnPreview: false,
     returnPreview: preview,
+    // Keep the refreshed balance when editing a line clears the calculated preview.
+    selectedSale: state.selectedSale && state.selectedSale.saleId === preview.saleId
+      ? {
+          ...state.selectedSale,
+          returnOutstandingDue: preview.hasFinancialAccess ? preview.financial?.customerBalanceBefore ?? null : null,
+        }
+      : state.selectedSale,
     returnPreviewLocalizedError: undefined,
     returnPreviewErrorMessage: '',
   })),

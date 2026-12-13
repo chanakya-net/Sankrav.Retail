@@ -2,6 +2,7 @@ using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Features.Sales.DTOs;
+using Sankrav.Retail.Application.Features.Sales.Services.Returns;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
@@ -16,7 +17,8 @@ public sealed class GetSaleDetailQueryHandler(
     ISaleReturnRepository saleReturnRepository,
     IItemRepository itemRepository,
     ICreditNoteRepository creditNoteRepository,
-    ISaleCancellationRepository cancellationRepository)
+    ISaleCancellationRepository cancellationRepository,
+    SaleReturnBalance returnBalance)
 {
     private const string NotReturned = "NotReturned";
     private const string PartiallyReturned = "PartiallyReturned";
@@ -64,16 +66,24 @@ public sealed class GetSaleDetailQueryHandler(
             ? await cancellationRepository.GetBySaleAsync(query.ShopId, sale.Id, cancellationToken)
             : null;
 
+        decimal? returnOutstandingDue = null;
+        if (authorization.Value is { IsActive: true, Role: ShopRole.Owner or ShopRole.Manager }
+            && sale.Status == SaleStatus.Posted
+            && sale.CustomerId is { } customerId)
+        {
+            returnOutstandingDue = await returnBalance.GetCustomerDueAsync(query.ShopId, customerId, cancellationToken);
+        }
+
         return BuildSaleDto(
             sale,
             itemLookups,
-            new ReturnSummary(returnedQuantityBySaleItemId, activeReturns, creditNotesByReturnId),
+            new ReturnSummary(returnedQuantityBySaleItemId, activeReturns, creditNotesByReturnId, returnOutstandingDue),
             creditNoteRedemptions,
             cancellation);
     }
 #pragma warning restore CA1062
 
-    private async Task<ErrorOr<Success>> AuthorizeAsync(
+    private async Task<ErrorOr<ShopMembership>> AuthorizeAsync(
         GetSaleDetailQuery query,
         CancellationToken cancellationToken)
     {
@@ -95,7 +105,7 @@ public sealed class GetSaleDetailQueryHandler(
             return Errors.Shop.MembershipNotFound;
         }
 
-        return Result.Success;
+        return membership;
     }
 
     private async Task<ItemLookups> LoadItemLookupsAsync(
@@ -118,7 +128,8 @@ public sealed class GetSaleDetailQueryHandler(
     private readonly record struct ReturnSummary(
         IReadOnlyDictionary<Guid, decimal> ReturnedQuantityBySaleItemId,
         IReadOnlyList<SaleReturn> ActiveReturns,
-        IReadOnlyDictionary<Guid, SaleReturnCreditNoteSummaryDto?> CreditNotesByReturnId);
+        IReadOnlyDictionary<Guid, SaleReturnCreditNoteSummaryDto?> CreditNotesByReturnId,
+        decimal? OutstandingDue);
 
     private static SaleDto BuildSaleDto(
         Sale sale,
@@ -127,7 +138,7 @@ public sealed class GetSaleDetailQueryHandler(
         IReadOnlyList<CreditNoteRedemptionListRow> creditNoteRedemptions,
         SaleCancellation? cancellation)
     {
-        var (returnedQuantityBySaleItemId, activeReturns, creditNotesByReturnId) = returnSummary;
+        var (returnedQuantityBySaleItemId, activeReturns, creditNotesByReturnId, outstandingDue) = returnSummary;
 
         return new SaleDto(
             sale.Id,
@@ -150,6 +161,7 @@ public sealed class GetSaleDetailQueryHandler(
             [])
         {
             SubtotalBeforeDiscount = sale.SubtotalBeforeDiscount,
+            ReturnOutstandingDue = outstandingDue,
             Status = sale.Status,
             Version = sale.Version,
             Cancellation = cancellation is null ? null : SaleCancellationDto.From(cancellation),

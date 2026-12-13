@@ -142,6 +142,7 @@ public static class ReturnAdjustmentProjector
             documentTaxComponents)
         {
             CreditNoteDocument = saleReturn.CreditNoteDocument,
+            DueAllocations = saleReturn.DueAllocations?.ToDictionary(pair => pair.Key, pair => sign * pair.Value),
         };
     }
 
