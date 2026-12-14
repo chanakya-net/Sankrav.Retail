@@ -19,16 +19,20 @@ final class ContinuityUITests: XCTestCase {
         defer { device.orientation = original }
         let field = app.textFields["identifier"]
         var expected = ""
-        for direction: UIDeviceOrientation in [
-            .portrait, .landscapeLeft, .portrait, .landscapeLeft, .portrait, .landscapeLeft,
-        ] {
+        let edits: [(UIDeviceOrientation, String)] = [
+            (.portrait, "a"), (.landscapeLeft, "b"), (.portrait, "c"),
+            (.landscapeLeft, "d"), (.portrait, "e"), (.landscapeLeft, "f"),
+        ]
+        for (direction, character) in edits {
             device.orientation = direction
-            // A rotated, scrollable field can be offscreen until the native tap brings it into view.
             XCTAssertTrue(field.waitForExistence(timeout: 12))
-            if !expected.isEmpty { try await assertInput(field, matching: expected) }
-            field.tap()
-            field.typeText("a")
-            expected += "a"
+            if expected.isEmpty {
+                field.tap()
+            } else {
+                try await assertInput(field, matching: expected)
+            }
+            field.typeText(character)
+            expected += character
             try await assertInput(field, matching: expected)
             XCTAssertTrue(app.buttons["login"].exists)
         }
