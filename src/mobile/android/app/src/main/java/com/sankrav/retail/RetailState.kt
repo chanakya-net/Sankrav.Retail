@@ -1,0 +1,102 @@
+package com.sankrav.retail
+
+import com.sankrav.retail.core.session.Account
+import com.sankrav.retail.core.ui.Problem
+import com.sankrav.retail.features.auth.AuthAction
+import com.sankrav.retail.features.auth.AuthState
+import com.sankrav.retail.features.auth.AuthStep
+import com.sankrav.retail.features.shops.ShopAction
+import com.sankrav.retail.features.shops.ShopState
+import com.sankrav.retail.features.shops.ShopStep
+import com.sankrav.retail.features.trial.BillingAction
+import com.sankrav.retail.features.trial.BillingState
+import com.sankrav.retail.features.trial.TrialAction
+import com.sankrav.retail.features.trial.TrialState
+import com.sankrav.retail.theme.Appearance
+
+internal sealed interface Stage {
+    data object Starting : Stage
+
+    data object Dashboard : Stage
+
+    data class Auth(
+        val form: AuthState = AuthState(),
+    ) : Stage
+
+    data class Setup(
+        val form: ShopState,
+    ) : Stage
+
+    data class Trial(
+        val state: TrialState,
+    ) : Stage
+
+    data class Billing(
+        val state: BillingState,
+    ) : Stage
+}
+
+internal enum class Panel {
+    Form,
+    Settings,
+    Deletion,
+    Confirmation,
+}
+
+internal data class RetailState(
+    val stage: Stage = Stage.Starting,
+    val account: Account? = null,
+    val appearance: Appearance? = null,
+    val panel: Panel = Panel.Form,
+    val phoneAvailable: Boolean = false,
+    val busy: Boolean = false,
+    val problem: Problem? = null,
+    val coolingDown: Boolean = false,
+) {
+    val canGoBack: Boolean
+        get() =
+            panel != Panel.Form ||
+                when (stage) {
+                    is Stage.Auth -> {
+                        stage.form.step != AuthStep.Login
+                    }
+
+                    is Stage.Setup -> {
+                        when (stage.form.step) {
+                            ShopStep.Picker -> account?.activeShop != null
+                            ShopStep.Kind, ShopStep.Reconcile, ShopStep.Support -> false
+                            else -> true
+                        }
+                    }
+
+                    else -> {
+                        false
+                    }
+                }
+}
+
+internal sealed interface ShellAction {
+    data object Back : ShellAction
+
+    data object Settings : ShellAction
+
+    data object Switch : ShellAction
+
+    data object Delete : ShellAction
+
+    data object RequestDeletion : ShellAction
+
+    data object Logout : ShellAction
+
+    class Style(
+        val appearance: Appearance,
+    ) : ShellAction
+}
+
+internal class RetailEvents(
+    val shell: (ShellAction) -> Unit,
+    val authentication: (AuthAction) -> Unit,
+    val setup: (ShopAction) -> Unit,
+    val trial: (TrialAction) -> Unit,
+    val billing: (BillingAction) -> Unit,
+)

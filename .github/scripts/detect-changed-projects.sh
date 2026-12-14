@@ -7,6 +7,9 @@
 #   merchant_web=true|false
 #   admin_web=true|false
 #   licensing_backend=true|false
+#   mobile_android=true|false
+#   mobile_ios=true|false
+#   mobile_checks=true|false
 #   backend_suites=[{"name":"merchant","roots":"tests/backend/sankrav-retail ..."}]
 #   images=[{"name":"api","dockerfile":"...","tag":"sankrav-retail-api-pr"}]
 #   release_images=[{"name":"api","dockerfile":"..."}]
@@ -43,6 +46,14 @@ shared_regressions=false
 merchant_web=false
 admin_web=false
 hsn_finder=false
+mobile_android=false
+mobile_ios=false
+mobile_checks=false
+
+select_mobile() {
+  mobile_android=true
+  mobile_ios=true
+}
 
 select_all() {
   merchant_backend=true
@@ -63,6 +74,25 @@ classify() {
   case "${path}" in
     # The deployment workflow builds nothing; the contracts job checks it on every run.
     .github/workflows/deploy-dev.yml) return ;;
+  esac
+
+  # Mobile has its own gate. A shared input can select existing consumers below too.
+  case "${path}" in
+    .gitignore | */.gitignore) mobile_checks=true ;;
+    src/mobile/android/* | scripts/quality/mobile/android/*) mobile_android=true ;;
+    src/mobile/ios/* | scripts/quality/mobile/ios/*) mobile_ios=true ;;
+    src/mobile/* | scripts/quality/mobile* | scripts/quality/scope.mjs | \
+      .github/workflows/mobile.yml | .github/scripts/detect-changed-projects.sh | \
+      .github/scripts/tests/detect-changed-projects.test.sh | .github/scripts/tests/workflow-contracts.test.sh | \
+      src/backend/sankrav-retail/* | src/backend/shared/* | \
+      src/frontend/shared/ui/styles/tokens.css | src/frontend/shared/ui/src/theme/* | \
+      src/frontend/shared/ui/fonts/* | src/frontend/sankrav-retail/public/icons/* | \
+      src/frontend/sankrav-retail/public/assets/i18n/* | package.json | bun.lock | \
+      tests/contracts/licensing/shop-trial-* | tests/contracts/licensing/offline-permit-*)
+      select_mobile
+      ;;
+    tests/contracts/licensing/*) ;;
+    tests/contracts/*) select_mobile ;;
   esac
 
   case "${path}" in
@@ -119,11 +149,16 @@ classify() {
 
 if [ "${1:-}" = "--all" ]; then
   select_all
+  select_mobile
 else
   while IFS= read -r path || [ -n "${path}" ]; do
     [ -n "${path}" ] || continue
     classify "${path}"
   done
+fi
+
+if [ "$mobile_android" = true ] || [ "$mobile_ios" = true ]; then
+  mobile_checks=true
 fi
 
 # The consumer regression suites compile against both backends, so they ride
@@ -183,6 +218,9 @@ join() {
 printf 'merchant_web=%s\n' "${merchant_web}"
 printf 'admin_web=%s\n' "${admin_web}"
 printf 'licensing_backend=%s\n' "${licensing_backend}"
+printf 'mobile_android=%s\n' "${mobile_android}"
+printf 'mobile_ios=%s\n' "${mobile_ios}"
+printf 'mobile_checks=%s\n' "${mobile_checks}"
 printf 'backend_suites=%s\n' "$(join "${suites[@]+"${suites[@]}"}")"
 printf 'images=%s\n' "$(join "${images[@]+"${images[@]}"}")"
 printf 'release_images=%s\n' "$(join "${release_images[@]+"${release_images[@]}"}")"

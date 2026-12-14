@@ -236,6 +236,10 @@ export class AuthSessionService {
     );
   }
 
+  requestAccountDeletion(): Observable<void> {
+    return this.http.post<void>(AUTH_ENDPOINTS.requestAccountDeletion, { confirmed: true });
+  }
+
   requestPasswordReset(email: string): Observable<void> {
     return this.http.post<void>(AUTH_ENDPOINTS.requestPasswordReset, { email: email.trim() });
   }

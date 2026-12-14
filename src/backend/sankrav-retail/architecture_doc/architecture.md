@@ -5,6 +5,7 @@ Scope: `src/backend/sankrav-retail/`. Commands and local traps: [README](../READ
 ## Boundaries and request gates
 
 - **Service ownership**: Merchant owns shop trading, statutory GST records, and signed offline permits. Licensing owns plans, subscriptions, proration credit, and entitlement state; Merchant only relays checkout quotes and enforces delivered entitlements.
+- **Identity deletion requests** belong to the authenticated person even when they have no shop. The handler locks that user, rechecks the live session and records the first request time. Concurrent profile writes cannot clear it. The request has no effect on sessions, shop memberships, billing or historical records. See the [mobile release checks](../../../mobile/architecture_doc/architecture.md#identity-review).
 - **Pipeline traps**:
   - The PostgreSQL rate-limit filter runs immediately after authentication and *before* model validation so malformed bodies still spend budget; credential verification and message sends fail closed when the rate-limit store is unavailable.
   - Every endpoint and handler must declare a `LicenceAction` (`LicenceActionClassificationTests`), and no Wolverine HTTP or non-MVC business routes may be mapped (`MerchantBusinessRouteDeclarationTests`). Once `shop_license_states.enforcement_activated_at` is latched on a shop, an immutability trigger keeps enforcement active even if `Licensing:EnforcementEnabled` is turned off.

@@ -1,0 +1,106 @@
+name: SankravRetail
+options:
+  minimumXcodeGenVersion: 2.49.1
+  bundleIdPrefix: com.sankrav.retail
+  deploymentTarget:
+    iOS: "18.0"
+  developmentLanguage: en-IN
+  xcodeVersion: "27.2"
+  groupSortPosition: top
+  createIntermediateGroups: false
+configs:
+  Debug: debug
+  Staging: release
+  Release: release
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    GCC_TREAT_WARNINGS_AS_ERRORS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_EMIT_LOC_STRINGS: NO
+    STRING_CATALOG_GENERATE_SYMBOLS: NO
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  SankravRetail:
+    type: application
+    platform: iOS
+    sources:
+      - path: SankravRetail
+    settings:
+      base:
+        PRODUCT_MODULE_NAME: SankravRetail
+        PRODUCT_NAME: SankravRetail
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: Configuration/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: YES
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.sankrav.retail.dev
+          MERCHANT_API_URL: "http://localhost:5277/api"
+          DEVELOPMENT_TEAM: "$(DEV_SIGNING_TEAM)"
+        Staging:
+          PRODUCT_BUNDLE_IDENTIFIER: com.sankrav.retail.staging
+          MERCHANT_API_URL: "$(STAGING_MERCHANT_API_URL)"
+          DEVELOPMENT_TEAM: "$(STAGING_SIGNING_TEAM)"
+        Release:
+          PRODUCT_BUNDLE_IDENTIFIER: com.sankrav.retail
+          MERCHANT_API_URL: "$(PRODUCTION_MERCHANT_API_URL)"
+          DEVELOPMENT_TEAM: "$(PRODUCTION_SIGNING_TEAM)"
+  SankravRetailTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: SankravRetailTests
+      - path: ../../../tests/contracts
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: SankravRetail
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sankrav.retail.tests
+        GENERATE_INFOPLIST_FILE: YES
+  SankravRetailUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: SankravRetailUITests
+    dependencies:
+      - target: SankravRetail
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sankrav.retail.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  SankravRetail:
+    build:
+      targets:
+        SankravRetail: all
+        SankravRetailTests: [test]
+        SankravRetailUITests: [test]
+    run:
+      config: Debug
+      disableMainThreadChecker: false
+      stopOnEveryMainThreadCheckerIssue: true
+      disableThreadPerformanceChecker: false
+    test:
+      config: Debug
+      gatherCoverageData: true
+      disableMainThreadChecker: false
+      environmentVariables:
+        MTC_CRASH_ON_REPORT: "1"
+        MTC_LOG_REPORTS_TO_STDERR: "1"
+      targets:
+        - SankravRetailTests
+        - SankravRetailUITests
+    archive:
+      config: Release

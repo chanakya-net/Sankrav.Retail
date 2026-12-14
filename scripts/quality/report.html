@@ -78,6 +78,7 @@ code {font:13px/1.55 ui-monospace,monospace}
 <main>
 <p hidden id="failed" role="alert" class="Error"></p>
 <div class="stats" id="stats"></div>
+<p id="mobile"></p>
 <aside id="csharp">
 <h2>C# size limits &nbsp; <span>Source and tests · Select a limit to see the affected code</span></h2>
 <div id="sizes"></div>
@@ -87,6 +88,8 @@ code {font:13px/1.55 ui-monospace,monospace}
 Suppressed Roslyn and ESLint diagnostics appear separately for review. Only active errors or a failed build fail the audit.
 Multiple findings can point to the same line.</p>
 <p id="limits"></p>
+<p>Mobile results come from the latest local Android and iOS checks for this exact revision and source tree.
+Missing or stale results contribute no findings. Incomplete results show available diagnostics only.</p>
 <p>The audit includes tracked files and new non-ignored files, including tests, shared libraries and licensing browser tests.
 Roslyn checks compiled C# and ESLint checks TypeScript, inline and external Angular templates. Promise and signal checks
 use the two application TypeScript projects. Stylelint checks CSS and SCSS files.
@@ -122,7 +125,13 @@ const get = id => document.getElementById(id);
 const format = value => value.toLocaleString('en-US');
 const limits = data.limits;
 get('version').textContent = 'Working tree at ' + data.revision.slice(0, 10) + '    ·    ' + new Date(data.created).toLocaleString();
-get('limits').textContent = 'Review thresholds for C# and TypeScript are ' + limits.lines + ' lines per file, '
+get('mobile').textContent = data.mobile.map(result => {
+  const platform = result.platform === 'ios' ? 'iOS' : 'Android';
+  const version = result.revision ? ' (' + result.revision.slice(0, 10) + ')' : '';
+  const tools = result.tools ? ' · ' + result.tools.join(', ') : '';
+  return platform + ' diagnostics ' + result.status + version + tools;
+}).join('   /   ');
+get('limits').textContent = 'Review thresholds for C#, TypeScript, Kotlin and Swift are ' + limits.lines + ' lines per file, '
   + limits.functionLines + ' lines per function, ' + limits.parameters + ' parameters, '
   + limits.depth + ' levels of nesting and ' + limits.lineLength + ' characters per line, with URL exceptions. '
   + 'Check any and non-null assertions for an inline justification.';
@@ -149,6 +158,7 @@ const sizeLimits = {
   'max-lines': limits.lines + ' lines per file',
   'max-len': limits.lineLength + ' characters per line',
   'max-params': limits.parameters + ' parameters per method',
+  'max-depth': limits.depth + ' levels of nesting',
 };
 function ruleLabel(area, rule) {
   const limit = sizeLimits[rule];
@@ -167,13 +177,15 @@ function category(rule, area) {
 }
 const rows = [];
 for (const [file, issues] of Object.entries(data.files)) {
-  const area = file.endsWith('.cs') ? 'C#' : /\.[cm]?ts$/.test(file) ? 'TypeScript' : file.endsWith('.html') ? 'Templates' : 'Styles';
+  const area = file.endsWith('.cs') ? 'C#' : /\.[cm]?ts$/.test(file) ? 'TypeScript' :
+    file.endsWith('.kt') ? 'Kotlin' : file.endsWith('.swift') ? 'Swift' : file.endsWith('.xml') ? 'Android XML' :
+    file.startsWith('src/mobile/') ? 'Mobile configuration' : file.endsWith('.html') ? 'Templates' : 'Styles';
   const project = file.startsWith('tests/release/') ? 'Release fixtures' : file.split('/')[2];
-  const scope = /(^tests\/|\/tests\/|\.(spec|test)\.ts$)/.test(file) ? 'Tests' : 'Source';
+  const scope = /(^tests\/|\/(tests?|testMerchant|androidTest|[^/]*Tests)\/|\.(spec|test)\.ts$)/.test(file) ? 'Tests' : 'Source';
   for (const item of issues) {
     const rule = ruleLabel(area, item.rule);
     const group = category(item.rule, area);
-    const search = [file, item.type, item.member, rule, group, item.message].join(' ').toLowerCase();
+    const search = [file, item.tool, item.reason, item.type, item.member, rule, group, item.message].join(' ').toLowerCase();
     rows.push({ ...item, file, area, project, scope, category:group, rule, search, status:item.suppressed ? 'Suppressed' : 'Active' });
   }
 }
@@ -237,7 +249,8 @@ function locationCell(r) {
   const name = r.file.split('/').at(-1);
   const cell = element('td','');
   cell.append(link(name, 'search', r.file), element('small', r.file.slice(0, -name.length)));
-  if (r.line) {
+  if (r.fileScope) cell.append(element('code', 'File scope'));
+  else if (r.line) {
     const end = r.endColumn ? ' – ' + (r.endLine === r.line ? '' : 'L' + r.endLine + ' · ') + r.endColumn : '';
     cell.append(element('code', 'L' + r.line + ' · Col ' + r.column + end));
   }
@@ -256,7 +269,10 @@ function issueRow(r) {
   const rule = element('td','');
   const label = r.suppressed ? 'Suppressed · ' + r.severity : r.severity;
   rule.append(element('span', label, r.suppressed ? 'tag' : 'tag ' + r.severity), element('small', r.rule));
-  tr.append(locationCell(r), symbol, rule, element('td', r.message));
+  if (r.tool) rule.append(element('small', r.tool + ' · ' + r.platform + ' · ' + r.revision.slice(0, 10)));
+  const message = element('td', r.message);
+  if (r.reason) message.append(element('small', 'Suppression reason · ' + r.reason));
+  tr.append(locationCell(r), symbol, rule, message);
   return tr;
 }
 function groups(list) {

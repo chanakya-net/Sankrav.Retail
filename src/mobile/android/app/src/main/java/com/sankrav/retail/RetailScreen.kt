@@ -1,0 +1,399 @@
+package com.sankrav.retail
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.unit.DpRect
+import androidx.compose.ui.unit.DpSize
+import com.sankrav.retail.core.ui.Action
+import com.sankrav.retail.core.ui.Heading
+import com.sankrav.retail.core.ui.LocalBusy
+import com.sankrav.retail.core.ui.LocalThrottle
+import com.sankrav.retail.core.ui.Notice
+import com.sankrav.retail.core.ui.Style
+import com.sankrav.retail.core.ui.Tone
+import com.sankrav.retail.features.auth.AuthScreen
+import com.sankrav.retail.features.dashboard.DashboardScreen
+import com.sankrav.retail.features.offline.offlineRestriction
+import com.sankrav.retail.features.shops.ShopScreen
+import com.sankrav.retail.features.trial.BillingScreen
+import com.sankrav.retail.features.trial.TrialScreen
+import com.sankrav.retail.theme.AdaptiveColumns
+import com.sankrav.retail.theme.DialogCard
+import com.sankrav.retail.theme.Fold
+import com.sankrav.retail.theme.LocalBrand
+import com.sankrav.retail.theme.MonogramBadge
+import com.sankrav.retail.theme.RetailTheme
+import com.sankrav.retail.theme.Scale
+import com.sankrav.retail.theme.SectionCard
+import com.sankrav.retail.theme.SettingsScreen
+import com.sankrav.retail.theme.arrange
+
+@Composable
+internal fun RetailScreen(
+    state: RetailState,
+    events: RetailEvents,
+) {
+    val appearance = state.appearance
+    if (appearance == null) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Image(painterResource(R.drawable.brand_symbol), null, Modifier.size(Scale.hero))
+        }
+        return
+    }
+    BackHandler(enabled = state.canGoBack || state.busy) { events.shell(ShellAction.Back) }
+    RetailTheme(appearance) {
+        val fold = currentFold()
+        Surface(Modifier.fillMaxSize(), color = LocalBrand.current.bg) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .safeDrawingPadding()
+                    .imePadding()
+                    .semantics { testTagsAsResourceId = true },
+            ) {
+                WindowContent(state, events, fold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun currentFold(): Fold? {
+    val posture = currentWindowAdaptiveInfoV2().windowPosture
+    val hinge = posture.hingeList.firstOrNull { it.isSeparating || it.isOccluding || !it.isFlat } ?: return null
+    val padding = WindowInsets.safeDrawing.asPaddingValues()
+    val left = padding.calculateLeftPadding(LocalLayoutDirection.current)
+    val top = padding.calculateTopPadding()
+    val rect =
+        with(LocalDensity.current) {
+            DpRect(
+                hinge.bounds.left.toDp() - left,
+                hinge.bounds.top.toDp() - top,
+                hinge.bounds.right.toDp() - left,
+                hinge.bounds.bottom.toDp() - top,
+            )
+        }
+    return Fold(rect, hinge.isVertical)
+}
+
+@Composable
+internal fun WindowContent(
+    state: RetailState,
+    events: RetailEvents,
+    fold: Fold?,
+) {
+    CompositionLocalProvider(LocalBusy provides state.busy, LocalThrottle provides state.coolingDown) {
+        if (state.stage == Stage.Dashboard) {
+            val dashboard = rememberSaveableStateHolder()
+            if (state.panel == Panel.Form) {
+                dashboard.SaveableStateProvider("dashboard") {
+                    DashboardScreen(state, events, fold)
+                }
+                return@CompositionLocalProvider
+            }
+        }
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val panels = arrange(DpSize(maxWidth, maxHeight), fold, LocalDensity.current.fontScale)
+            panels.companion?.let { bounds ->
+                Box(Modifier.pane(bounds).testTag("companion")) {
+                    Companion(state, showDivider = fold == null)
+                }
+            }
+            val formWidth = panels.form.right - panels.form.left
+            val wideCanvas = formWidth >= Scale.twoColumnMin
+            Box(Modifier.pane(panels.form).testTag("task"), contentAlignment = Alignment.Center) {
+                Form(state, events, wideCanvas)
+            }
+        }
+    }
+}
+
+internal fun Modifier.pane(rect: DpRect) = offset(rect.left, rect.top).size(rect.right - rect.left, rect.bottom - rect.top)
+
+@Composable
+private fun Companion(
+    state: RetailState,
+    showDivider: Boolean,
+) {
+    val colors = LocalBrand.current
+    val summary =
+        when (state.stage) {
+            is Stage.Trial -> R.string.trial_capabilities
+            is Stage.Setup -> R.string.shop_setup
+            is Stage.Billing -> R.string.trial_affiliation
+            else -> R.string.welcome
+        }
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Scale.gutter),
+            verticalArrangement = Arrangement.spacedBy(Scale.gap),
+        ) {
+            Image(painterResource(R.drawable.brand_symbol), null, Modifier.size(Scale.control))
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = colors.ink)
+            state.account?.activeShop?.let { shop ->
+                SectionCard {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Scale.sm),
+                    ) {
+                        MonogramBadge(shop.shopName)
+                        Text(shop.shopName, style = MaterialTheme.typography.titleSmall, color = colors.primaryInk)
+                    }
+                }
+            }
+            SectionCard(tonal = true) {
+                Text(stringResource(summary), style = MaterialTheme.typography.bodyMedium, color = colors.ink2)
+            }
+        }
+        if (showDivider) {
+            VerticalDivider(
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+                color = colors.border,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Form(
+    state: RetailState,
+    events: RetailEvents,
+    wideCanvas: Boolean,
+) {
+    val key =
+        when (val stage = state.stage) {
+            is Stage.Auth -> stage.form.step
+            is Stage.Setup -> stage.form.step
+            is Stage.Billing -> stage.state.draft.step
+            is Stage.Trial -> stage.state.javaClass.simpleName
+            Stage.Starting -> null
+            Stage.Dashboard -> null
+        }
+    key(state.panel, key) {
+        val scrolling = rememberScrollState()
+        val limit = if (wideCanvas) Scale.expandedForm else Scale.form
+        Column(
+            modifier =
+                Modifier
+                    .widthIn(max = limit)
+                    .fillMaxWidth()
+                    .verticalScroll(scrolling)
+                    .padding(horizontal = Scale.field, vertical = Scale.field),
+            verticalArrangement = Arrangement.spacedBy(Scale.field),
+        ) {
+            BrandHeader(state, events)
+            if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            state.problem?.let { Notice(it.messageId, Tone.Error) }
+            FormBody(state, events)
+        }
+    }
+}
+
+@Composable
+private fun BrandHeader(
+    state: RetailState,
+    events: RetailEvents,
+) {
+    val colors = LocalBrand.current
+    Column(verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Scale.sm),
+        ) {
+            if (state.canGoBack) {
+                IconButton(
+                    onClick = { events.shell(ShellAction.Back) },
+                    modifier = Modifier.size(Scale.target),
+                    enabled = !state.busy,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_arrow_back),
+                        contentDescription = stringResource(R.string.back),
+                        tint = colors.ink,
+                    )
+                }
+            }
+            Image(painterResource(R.drawable.brand_symbol), null, Modifier.size(Scale.symbol))
+            Text(
+                text = state.account?.activeShop?.shopName ?: stringResource(R.string.app_name),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.ink,
+            )
+            if (state.panel == Panel.Form) {
+                FilledTonalIconButton(
+                    onClick = { events.shell(ShellAction.Settings) },
+                    modifier = Modifier.size(Scale.target).testTag("preferences"),
+                    enabled = !state.busy,
+                    shape = Scale.pill,
+                    colors =
+                        IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = colors.surface2,
+                            contentColor = colors.ink,
+                        ),
+                ) {
+                    Icon(painterResource(R.drawable.preferences), stringResource(R.string.appearance))
+                }
+            }
+        }
+        HorizontalDivider(color = colors.border)
+    }
+}
+
+@Composable
+private fun FormBody(
+    state: RetailState,
+    events: RetailEvents,
+) {
+    when (state.panel) {
+        Panel.Settings -> {
+            state.appearance?.let { style -> SettingsScreen(style) { events.shell(ShellAction.Style(it)) } }
+            if (state.account != null) {
+                AdaptiveColumns(
+                    first = { Action(R.string.delete_account, Style.Outlined) { events.shell(ShellAction.Delete) } },
+                    second = { Action(R.string.done) { events.shell(ShellAction.Back) } },
+                )
+            } else {
+                Action(R.string.done) { events.shell(ShellAction.Back) }
+            }
+        }
+
+        Panel.Deletion -> {
+            DeletionDialog(events)
+        }
+
+        Panel.Confirmation -> {
+            DialogCard {
+                Notice(R.string.deletion_requested, Tone.Success)
+                Action(R.string.done) { events.shell(ShellAction.Back) }
+            }
+        }
+
+        Panel.Form -> {
+            Workflow(state, events)
+        }
+    }
+}
+
+@Composable
+private fun DeletionDialog(events: RetailEvents) {
+    val colors = LocalBrand.current
+    DialogCard {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Scale.field),
+        ) {
+            Surface(
+                modifier = Modifier.size(Scale.target),
+                shape = Scale.pill,
+                color = colors.warnBg,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_warning),
+                        contentDescription = null,
+                        modifier = Modifier.size(Scale.iconLg),
+                        tint = colors.warn,
+                    )
+                }
+            }
+            Heading(R.string.delete_account)
+        }
+        Notice(R.string.deletion_warning, Tone.Warning)
+        AdaptiveColumns(
+            first = { Action(R.string.cancel, Style.Outlined) { events.shell(ShellAction.Back) } },
+            second = { Action(R.string.delete_account, submit = true) { events.shell(ShellAction.RequestDeletion) } },
+        )
+    }
+}
+
+@Composable
+private fun Workflow(
+    state: RetailState,
+    events: RetailEvents,
+) {
+    when (val stage = state.stage) {
+        Stage.Starting -> {
+            Box(Modifier.fillMaxWidth().padding(Scale.section), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        }
+
+        Stage.Dashboard -> {}
+
+        is Stage.Auth -> {
+            AuthScreen(stage.form, state.phoneAvailable, events.authentication)
+        }
+
+        is Stage.Setup -> {
+            ShopScreen(stage.form, events.setup)
+        }
+
+        is Stage.Billing -> {
+            BillingScreen(stage.state, events.billing)
+        }
+
+        is Stage.Trial -> {
+            TrialScreen(stage.state, events.trial)
+        }
+    }
+    state.account?.let { owner ->
+        SectionCard(tonal = true) {
+            val showShopFooter = owner.activeShop != null && state.stage !is Stage.Setup
+            if (showShopFooter) Notice(offlineRestriction(owner))
+            if (showShopFooter && owner.shops.size > 1) {
+                AdaptiveColumns(
+                    first = { Action(R.string.switch_shop, Style.Outlined) { events.shell(ShellAction.Switch) } },
+                    second = { Action(R.string.logout, Style.Link, tag = "logout") { events.shell(ShellAction.Logout) } },
+                )
+            } else {
+                Action(R.string.logout, Style.Link, tag = "logout") { events.shell(ShellAction.Logout) }
+            }
+        }
+    }
+}

@@ -5,6 +5,7 @@ repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 
 ruby - "${repository_root}" <<'RUBY'
 require "yaml"
+require "tempfile"
 
 root = ARGV.fetch(0)
 workflow_dir = File.join(root, ".github", "workflows")
@@ -45,6 +46,7 @@ end
 plan = load_workflow(workflow_dir, "infra-plan.yml")
 apply = load_workflow(workflow_dir, "infra-apply.yml")
 build = load_workflow(workflow_dir, "build.yml")
+mobile = load_workflow(workflow_dir, "mobile.yml")
 deploy = load_workflow(workflow_dir, "deploy-dev.yml")
 oidc_smoke = load_workflow(workflow_dir, "oidc-smoke-test.yml")
 
@@ -85,7 +87,7 @@ Dir.glob(File.join(workflow_dir, "*.{yml,yaml}")).sort.each do |path|
   )
 end
 
-[plan, apply, build, deploy].each do |workflow|
+[plan, apply, build, deploy, mobile].each do |workflow|
   workflow.fetch("jobs").each do |job_name, job|
     checkout_steps = Array(job["steps"]).select do |step|
       step.is_a?(Hash) && step.fetch("uses", "").start_with?("actions/checkout@")
@@ -291,6 +293,92 @@ assert(
   )
 end
 detect_script = File.read(File.join(root, ".github", "scripts", "detect-changed-projects.sh"))
+
+# A required check cannot rely on workflow-level pull-request filters. The
+# detector selects the native builds while the same gate reports on docs-only PRs.
+assert(triggers(mobile).fetch("pull_request") == { "branches" => ["main"] },
+       "Mobile validation must always return a PR result")
+assert(mobile.fetch("permissions") == { "contents" => "read" }, "Mobile builds cannot request write permissions")
+mobile_paths = triggers(mobile).dig("push", "paths")
+%w[
+  .github/workflows/mobile.yml .github/scripts/detect-changed-projects.sh .gitignore
+  scripts/quality/mobile* scripts/quality/mobile/** scripts/quality/scope.mjs
+  src/mobile/** src/backend/sankrav-retail/** src/backend/shared/** tests/contracts/**
+  src/frontend/shared/ui/styles/tokens.css src/frontend/shared/ui/src/theme/**
+  src/frontend/shared/ui/fonts/** src/frontend/sankrav-retail/public/icons/**
+  src/frontend/sankrav-retail/public/assets/i18n/** package.json bun.lock
+].each { |path| assert(mobile_paths.include?(path), "Missing mobile push filter for #{path}") }
+assert(mobile_paths.last == "!**/*.md", "Skip docs-only pushes for native builds")
+mobile_jobs = mobile.fetch("jobs")
+mobile_detect = mobile_jobs.fetch("changes")
+mobile_commands = commands(mobile_detect)
+%w[.github/scripts/detect-changed-projects.sh --all --no-renames].each do |expected|
+  assert(mobile_commands.include?(expected), "Mobile detection needs #{expected}")
+end
+%w[checks android ios].each do |name|
+  job = mobile_jobs.fetch(name)
+  selection = "mobile_#{name}"
+  assert(mobile_detect.fetch("outputs").fetch(selection).include?("steps.detect.outputs.#{selection}"),
+         "Mobile detector omits #{name}")
+  assert(job.fetch("needs") == "changes" && job.fetch("if").include?("needs.changes.outputs.#{selection} == 'true'"),
+         "Mobile job #{name} must respect the selector")
+  script = name == "checks" ? "mobile" : name
+  assert(commands(job).include?("bun run check:#{script}"), "Mobile CI must reuse check:#{script}")
+end
+android = mobile_jobs.fetch("android")
+ios = mobile_jobs.fetch("ios")
+assert(android.fetch("runs-on").start_with?("ubuntu-"), "Android builds run on Linux")
+assert(android.dig("strategy", "matrix", "include").map { |item| item.fetch("api") }.sort == ["33", "37.2"],
+       "Android must test the minimum and current OS")
+assert(commands(android).include?("android/emulator.sh"), "Missing Android transitions")
+assert(ios.fetch("runs-on").start_with?("xcode-"), "iOS builds need an Xcode runner")
+pin = File.read(File.join(root, "src/mobile/ios/.xcode-version")).strip
+assert(ios.dig("env", "DEVELOPER_DIR") == "/Applications/Xcode_#{pin}.app/Contents/Developer", "Xcode pin drifted")
+minimum_ios = mobile_jobs.fetch("ios_18")
+assert(minimum_ios.fetch("if") == ios.fetch("if") && commands(minimum_ios).include?("ios/minimum.sh"),
+       "Each iOS change needs the minimum-version suite on an older simulator host")
+shared_mobile = mobile_jobs.fetch("checks")
+assert(commands(shared_mobile).include?("mobile/scan.sh"), "Mobile diffs must be scanned")
+steps = shared_mobile.fetch("steps")
+review = steps.find { |step| step.fetch("uses", "").start_with?("actions/dependency-review-action@") }
+assert(review && review.dig("with", "allow-licenses").split(/,\s*/).include?("AGPL-3.0-only"), "Review licenses including our own")
+scan = steps.find { |step| step.fetch("uses", "").start_with?("aquasecurity/trivy-action@") }
+assert(scan && scan.dig("with", "list-all-pkgs") == true && commands(shared_mobile).include?("reports.py vulnerabilities"),
+       "Missing Gradle package vulnerability or coverage check")
+assert(android.fetch("steps").any? { |step| step.fetch("uses", "").start_with?("gradle/actions/wrapper-validation@") },
+       "The Gradle wrapper must be validated before building")
+mobile_jobs.each_value do |job|
+  job.fetch("steps").each do |step|
+    next unless step.key?("uses")
+    assert(step["uses"].match?(/@[0-9a-f]{40}\z/), "Require immutable mobile action revisions")
+  end
+end
+gate = mobile_jobs.fetch("validate")
+assert(gate.fetch("needs") == %w[changes checks android ios ios_18] && gate.fetch("if") == "always()", "Incomplete mobile gate")
+assert(gate.fetch("name") == "Mobile validation", "The mobile branch protection context must remain stable")
+Tempfile.create("mobile-summary") do |summary|
+  state = { "GITHUB_STEP_SUMMARY" => summary.path, "DETECTION" => "success" }
+  state["IOS_18_RESULT"] = "skipped"
+  %w[CHECKS ANDROID IOS].each do |key|
+    state["#{key}_SELECTED"] = "false"
+    state["#{key}_RESULT"] = "skipped"
+  end
+  run = lambda { |env| system(state.merge(env), "bash", "-c", gate.fetch("steps").first.fetch("run")) }
+  assert(run.call({}), "Intentional mobile skips should pass")
+  assert(!run.call("DETECTION" => "failure"), "Failed mobile detection must block the gate")
+  %w[CHECKS ANDROID IOS].each do |key|
+    state["#{key}_SELECTED"] = "true"
+    %w[skipped cancelled failure].each do |result|
+      assert(!run.call("#{key}_RESULT" => result), "Selected #{key} job cannot finish with #{result}")
+    end
+    state["#{key}_RESULT"] = "success"
+    if key == "IOS"
+      assert(!run.call({}), "Missing iOS 18 compatibility result must block validation")
+      state["IOS_18_RESULT"] = "success"
+    end
+    assert(run.call({}), "Mobile gate rejected a selected successful job")
+  end
+end
 
 backend_job = build_jobs.fetch("backend")
 backend_commands = commands(backend_job)

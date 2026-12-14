@@ -1,0 +1,61 @@
+{
+  "contract": "mobile-onboarding",
+  "version": 1,
+  "login": {
+    "accessToken": "fixture-access",
+    "refreshToken": "fixture-refresh",
+    "accessTokenExpiresAt": "2030-02-10T00:15:00.123456Z",
+    "refreshTokenExpiresAt": "2030-03-10T00:00:00Z",
+    "sessionId": "25010b5e-b6cb-4606-ada8-905b79d4db14",
+    "activeShopId": "5ad1f624-fa6f-4720-9771-09f70acb7338",
+    "user": {
+      "id": "a5130861-4aeb-44ce-bd07-4e1e10184a1b",
+      "firstName": "Test",
+      "lastName": "Merchant",
+      "email": "owner@example.test",
+      "phoneNumber": null,
+      "language": "en-IN"
+    },
+    "shops": [
+      {
+        "shopId": "5ad1f624-fa6f-4720-9771-09f70acb7338",
+        "shopName": "Sample Store",
+        "isDefault": true,
+        "role": "Owner",
+        "businessTimeZoneId": "Asia/Kolkata",
+        "lastUsedAt": null,
+        "registrationStatus": "Acknowledged",
+        "city": "Bengaluru"
+      }
+    ],
+    "futureOptionalField": true
+  },
+  "error": {
+    "type": "about:blank",
+    "status": 401,
+    "code": "Auth.InvalidCredentials",
+    "title": "Do not render wire text",
+    "traceId": "fixture",
+    "futureOptionalField": true
+  },
+  "recovery": [
+    {"event": "refreshInterrupted", "action": "signIn", "automaticWrites": 0},
+    {"event": "shopResponseLost", "action": "reloadMemberships", "automaticWrites": 0},
+    {"event": "Shop.SelectExistingShop", "action": "reloadMemberships", "automaticWrites": 0},
+    {"event": "Shop.GstLookupExpired", "action": "reloadMemberships", "automaticWrites": 0},
+    {"event": "trialResponseLost", "action": "recoverExistingConsent", "automaticWrites": 0},
+    {"event": "PolicyChanged", "action": "newConsent", "automaticWrites": 0},
+    {"event": "Pending", "action": "checkStatus", "automaticWrites": 0},
+    {"event": "Applied", "action": "checkEntitlement", "automaticWrites": 0},
+    {"event": "NeedsReview", "action": "review", "automaticWrites": 0},
+    {"event": "UnknownStatus", "action": "deny", "automaticWrites": 0}
+  ],
+  "units": [
+    {"decimal": "47.99", "scale": 2, "expected": 4799},
+    {"decimal": "1.333", "scale": 3, "expected": 1333},
+    {"decimal": "12", "scale": 2, "expected": 1200},
+    {"decimal": "0.010", "scale": 2, "expected": 1},
+    {"decimal": "0.009", "scale": 2, "expected": null},
+    {"decimal": "92233720368547758.08", "scale": 2, "expected": null}
+  ]
+}

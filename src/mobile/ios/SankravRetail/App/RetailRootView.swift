@@ -1,0 +1,218 @@
+import SwiftUI
+
+struct RetailRootView: View {
+    @Environment(RetailModel.self) private var model
+    @Environment(\.brand) private var brand
+    @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.scenePhase) private var phase
+    @Binding var appearance: Brightness
+    @Binding var palette: String
+    @Binding var language: String
+    @State private var confirmingDeletion = false
+    @AccessibilityFocusState private var errorFocused: Bool
+
+    var body: some View {
+        GeometryReader { proxy in
+            if let shop = model.dashboardShop {
+                DashboardView(
+                    shop: shop,
+                    preferences: PreferencesMenu(
+                        appearance: $appearance,
+                        palette: $palette,
+                        language: $language,
+                        showsLabel: true
+                    ),
+                    confirmingDeletion: $confirmingDeletion
+                )
+                .id(shop.id)
+            } else {
+                let regions = AdaptiveRegions(proxy, text: textSize)
+                ZStack {
+                    if let aside = regions.aside {
+                        BrandPanelView().placed(in: aside)
+                    }
+                    taskPane(compact: regions.aside == nil)
+                        .placed(in: regions.form)
+                }
+            }
+        }
+        .confirmationDialog("delete_account", isPresented: $confirmingDeletion, titleVisibility: .visible) {
+            Button("delete_account", role: .destructive) { model.requestDeletion() }
+            Button("cancel", role: .cancel) {}
+        } message: {
+            Text("deletion_warning")
+        }
+        .overlay {
+            if phase != .active {
+                brand.bg.ignoresSafeArea().overlay { BrandMark(size: Measure.markSize) }
+            }
+        }
+    }
+
+    private func taskPane(compact: Bool) -> some View {
+        VStack(spacing: Measure.none) {
+            header(compact: compact)
+            ScrollViewReader { scroll in
+                GeometryReader { viewport in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: Measure.section) {
+                            if let notice = model.notice {
+                                Notice(key: notice, tone: .error)
+                                    .accessibilityFocused($errorFocused)
+                                    .id("notice")
+                            }
+                            if model.deletionRequested { Notice(key: "deletion_requested", tone: .success) }
+                            task.disabled(model.busy)
+                        }
+                        .frame(maxWidth: canvasWidth, alignment: .leading)
+                        .padding(.horizontal, compact ? Measure.regular : Measure.wide)
+                        .padding(.vertical, Measure.section)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: viewport.size.height)
+                        .environment(\.isExpandedLayout, !compact)
+                        .id("task")
+                    }
+                    .scrollDismissesKeyboard(.interactively)
+                    .onChange(of: model.notice) { _, notice in
+                        if notice != nil {
+                            scroll.scrollTo("notice", anchor: .top)
+                            errorFocused = true
+                        }
+                    }
+                    .onChange(of: activeTask) { _, _ in scroll.scrollTo("task", anchor: .top) }
+                }
+            }
+        }
+    }
+
+    private var canvasWidth: CGFloat {
+        switch model.destination {
+        case .shop, .selection, .trial: Measure.wideFormWidth
+        case .startup, .identity, .recovery, .uncertain: Measure.formWidth
+        }
+    }
+
+    private var activeTask: String {
+        switch model.destination {
+        case .identity: model.identity.step.title
+        case .shop: model.shop.step.title
+        case .selection: "select_shop"
+        case .trial: "trial_title"
+        case .startup: "loading"
+        case .recovery, .uncertain: "shop_recovery"
+        }
+    }
+
+    private func header(compact: Bool) -> some View {
+        HStack(spacing: Measure.small) {
+            if model.destination == .identity, model.identity.step != .login {
+                Button {
+                    model.navigate(.login)
+                } label: {
+                    Image(systemName: "chevron.backward")
+                        .font(TypeScale.headline)
+                        .foregroundStyle(brand.primaryInk)
+                        .frame(minWidth: Measure.touch, minHeight: Measure.touch)
+                        .contentShape(Rectangle())
+                }
+                .disabled(model.busy)
+                .accessibilityLabel(Text("back_to_login"))
+                .accessibilityIdentifier("back_to_login")
+            } else if compact {
+                BrandMark(size: Measure.brandSize)
+                if !textSize.isAccessibilitySize {
+                    Text("app_name")
+                        .font(TypeScale.title3)
+                        .foregroundStyle(brand.ink)
+                }
+            }
+            Spacer()
+            if model.busy { ProgressView().accessibilityLabel(Text("loading")) }
+            PreferencesMenu(appearance: $appearance, palette: $palette, language: $language)
+            if let account = model.account {
+                Menu {
+                    if account.memberships.count > 1 {
+                        Button("switch_shop") { model.chooseShop() }
+                    }
+                    Button("logout") { model.logout() }
+                    Button("delete_account", role: .destructive) { confirmingDeletion = true }
+                        .disabled(model.deletionRequested)
+                } label: {
+                    Image(systemName: "person.crop.circle")
+                        .font(TypeScale.title3)
+                        .foregroundStyle(brand.ink2)
+                        .frame(minWidth: Measure.touch, minHeight: Measure.touch)
+                        .contentShape(Rectangle())
+                }
+                .disabled(model.busy)
+                .accessibilityLabel(Text("app_name"))
+                .accessibilityIdentifier("accountMenu")
+            }
+        }
+        .modifier(TopBarSurface())
+    }
+
+    @ViewBuilder private var task: some View {
+        switch model.destination {
+        case .startup:
+            GroupedSection {
+                ProgressView("loading")
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, Measure.section)
+            }
+        case .identity: IdentityView()
+        case .selection(let choices): ShopSelectionView(choices: choices)
+        case .shop: ShopSetupView()
+        case .trial: TrialView()
+        case .uncertain, .recovery:
+            GroupedSection {
+                Notice(key: model.destination == .recovery ? "shop_recovery" : "shop_unknown", tone: .attention)
+                MainAction("refresh", action: model.recover)
+            }
+        }
+    }
+}
+
+struct PreferencesMenu: View {
+    @Environment(\.brand) private var brand
+    @Binding var appearance: Brightness
+    @Binding var palette: String
+    @Binding var language: String
+
+    var showsLabel = false
+
+    var body: some View {
+        Menu {
+            Picker("language", selection: $language) {
+                ForEach(Languages.supported, id: \.self) { code in
+                    let name = Locale(identifier: code).localizedString(forLanguageCode: String(code.prefix(2)))
+                    Text(verbatim: name ?? code).tag(code)
+                }
+            }
+            .pickerStyle(.menu)
+            Picker("theme", selection: $appearance) {
+                ForEach(Brightness.allCases, id: \.self) { choice in
+                    Text(LocalizedStringKey(choice.rawValue)).tag(choice)
+                }
+            }
+            Picker("palette", selection: $palette) {
+                ForEach(BrandTokens.palettes, id: \.id) { option in
+                    Text(verbatim: option.name).tag(option.id)
+                }
+            }
+            .pickerStyle(.menu)
+        } label: {
+            if showsLabel {
+                DashboardRow(key: "appearance", symbol: "slider.horizontal.3")
+            } else {
+                Image(systemName: "globe")
+                    .font(TypeScale.title3)
+                    .foregroundStyle(brand.ink2)
+                    .frame(minWidth: Measure.touch, minHeight: Measure.touch)
+                    .contentShape(Rectangle())
+            }
+        }
+        .accessibilityLabel(Text("appearance"))
+        .accessibilityIdentifier("preferencesMenu")
+    }
+}

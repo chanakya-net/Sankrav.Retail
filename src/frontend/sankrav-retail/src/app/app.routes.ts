@@ -23,6 +23,11 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'account-deletion',
+    loadComponent: () =>
+      import('./features/auth/pages/account-deletion-page.component').then((m) => m.AccountDeletionPageComponent),
+  },
+  {
     path: 'auth/verify-email',
     loadComponent: () =>
       import('./features/auth/pages/verify-email-page.component').then(

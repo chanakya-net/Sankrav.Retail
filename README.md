@@ -15,6 +15,7 @@ Multi-shop inventory, GST billing, and licensing platform.
 | Shared backend libraries | `src/backend/shared` | [README](src/backend/shared/README.md), [architecture](src/backend/shared/architecture_doc/architecture.md) |
 | Barcode master API | `src/backend/barcode-master-api` | [README](src/backend/barcode-master-api/README.md), [architecture](src/backend/barcode-master-api/architecture_doc/architecture.md) |
 | Sankrav Retail GST Info Finder | `src/backend/hsn-finder-ai` | [README](src/backend/hsn-finder-ai/README.md), [architecture](src/backend/hsn-finder-ai/architecture_doc/architecture.md) |
+| Native Android and iOS | `src/mobile` | [README](src/mobile/README.md), [architecture](src/mobile/architecture_doc/architecture.md) |
 | Merchant web | `src/frontend/sankrav-retail` | [README](src/frontend/sankrav-retail/README.md), [architecture](src/frontend/sankrav-retail/architecture_doc/architecture.md) |
 | Admin web | `src/frontend/licensing` | [README](src/frontend/licensing/README.md), [architecture](src/frontend/licensing/architecture_doc/architecture.md) |
 | Shared web packages (`@sankrav.retail/ui`, `@sankrav.retail/api`) | `src/frontend/shared` | [README](src/frontend/shared/README.md), [architecture](src/frontend/shared/architecture_doc/architecture.md) |

@@ -22,6 +22,11 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasKey(u => u.Id);
         builder.Property(u => u.SecurityVersion).IsConcurrencyToken();
 
+        // Prevent an earlier, detached profile write from clearing a later request.
+        builder.Property(u => u.AccountDeletionRequestedAt).IsConcurrencyToken();
+        builder.HasIndex(u => u.AccountDeletionRequestedAt)
+            .HasFilter("account_deletion_requested_at IS NOT NULL");
+
         builder.Property(u => u.Email)
             .HasMaxLength(256);
 

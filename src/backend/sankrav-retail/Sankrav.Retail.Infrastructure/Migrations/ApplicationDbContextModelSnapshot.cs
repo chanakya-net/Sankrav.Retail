@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261213193322_AddSaleReturnDueAllocations";
+    public override string LastMigrationId => "20261213214357_AddIdentityDeletionRequest";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -11133,6 +11133,11 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("id");
 
+                b.Property<DateTimeOffset?>("AccountDeletionRequestedAt")
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("account_deletion_requested_at");
+
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("created_at");
@@ -11212,6 +11217,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id")
                     .HasName("pk_users");
+
+                b.HasIndex("AccountDeletionRequestedAt")
+                    .HasDatabaseName("ix_users_account_deletion_requested_at")
+                    .HasFilter("account_deletion_requested_at IS NOT NULL");
 
                 b.HasIndex("Email")
                     .IsUnique()

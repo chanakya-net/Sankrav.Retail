@@ -6,6 +6,12 @@ public static partial class Errors
 {
     public static class Auth
     {
+        public static Error DeletionConfirmationRequired =>
+            Error.Validation("Auth.DeletionConfirmationRequired", "Confirm the account deletion request.");
+
+        public static Error DeletionRequestBusy =>
+            Error.Conflict("Auth.DeletionRequestBusy", "The account is busy. Try again.");
+
         public static Error EmailAlreadyInUse =>
             Error.Conflict("Auth.EmailAlreadyInUse", "An account with this email already exists.");
 

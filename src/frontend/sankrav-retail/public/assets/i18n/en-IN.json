@@ -3899,6 +3899,9 @@
     }
   },
   "identity": {
+    "requestDeletion": "Request account deletion",
+    "deletionReview": "Send a request to delete your sign-in account? The request will be reviewed. Your shops will stay open.",
+    "deletionReceived": "Deletion request received for review.",
     "checkInbox": "Check your inbox",
     "enrollmentDescription": "Enter your email. Choose your password and name after opening the verification link.",
     "accepted": "If this address is eligible, a verification email will arrive shortly. A new request replaces earlier links.",
