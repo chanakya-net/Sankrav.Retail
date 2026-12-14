@@ -148,7 +148,7 @@ private fun Verify(
     SectionCard {
         Heading(state.step.title)
         Detail(R.string.phone, challenge.maskedDestination)
-        Input(R.string.code_label, state.code, KeyboardType.NumberPassword, masked = true) {
+        Input(R.string.code_label, state.code, KeyboardType.NumberPassword, tag = "verification-code", masked = true) {
             send(AuthAction.Edit(state.copy(code = it)))
         }
         if (state.step == AuthStep.VerifyRegister) {

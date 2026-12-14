@@ -36,14 +36,20 @@ struct Response: Sendable {
 
     func validated() throws -> Response {
         guard (200...299).contains(status) else {
-            let code = (try? decode(SafeProblem.self))?.code
-            throw MerchantFailure.rejected(status: status, code: code, retryAfter: retryAfter)
+            let problem = try? decode(SafeProblem.self)
+            throw MerchantFailure.rejected(
+                status: status,
+                code: problem?.code,
+                retryAfter: retryAfter,
+                enforced: problem?.enforced
+            )
         }
         return self
     }
 
     private struct SafeProblem: Decodable {
         let code: String?
+        let enforced: Bool?
     }
 }
 
@@ -105,7 +111,12 @@ final class MerchantHTTP: MerchantTransport {
             items.append(URLQueryItem(name: "after", value: cursor.uuidString.lowercased()))
         }
         if !items.isEmpty {
-            target = target.appending(queryItems: items)
+            var components = URLComponents(url: target, resolvingAgainstBaseURL: false)
+            components?.queryItems = items
+            let encoded = components?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+            components?.percentEncodedQuery = encoded
+            guard let url = components?.url else { throw MerchantFailure.invalidInput }
+            target = url
         }
         var outgoing = URLRequest(url: target)
         outgoing.httpMethod = request.body == nil ? "GET" : "POST"

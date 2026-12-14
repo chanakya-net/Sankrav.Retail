@@ -3,6 +3,7 @@ package com.sankrav.retail.features.parties
 import androidx.annotation.StringRes
 import com.sankrav.retail.R
 import com.sankrav.retail.core.GstStates
+import com.sankrav.retail.core.MoneyDecimal
 import com.sankrav.retail.core.PartyTaxpayerKind
 import com.sankrav.retail.core.classifyTaxpayerType
 import com.sankrav.retail.core.isValidGstin
@@ -10,7 +11,6 @@ import com.sankrav.retail.core.isValidPan
 import com.sankrav.retail.core.isValidPhone
 import com.sankrav.retail.core.isValidUin
 import com.sankrav.retail.core.parseCreditLimitPaise
-import com.sankrav.retail.core.ui.Problem
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -30,8 +30,8 @@ internal data class CustomerDto(
     val phoneNumber: String = "",
     val address: String? = null,
     val isActive: Boolean = true,
-    val creditLimit: Double = 0.0,
-    val outstandingDue: Double? = null,
+    val creditLimit: MoneyDecimal? = null,
+    val outstandingDue: MoneyDecimal? = null,
     val gstin: String? = null,
     val uin: String? = null,
     val registrationType: String? = null,
@@ -58,7 +58,7 @@ internal data class SupplierDto(
     val legalName: String? = null,
     val isActive: Boolean = true,
     val isPreferred: Boolean = false,
-    val balanceDue: Double = 0.0,
+    val balanceDue: MoneyDecimal? = null,
 )
 
 @Serializable
@@ -108,6 +108,7 @@ internal enum class SupplierRegType(
     val wire: String,
     @param:StringRes val label: Int,
 ) {
+    Choose("", R.string.supplier_gst_type),
     Unregistered("Unregistered", R.string.supplier_gst_unregistered),
     Regular("Regular", R.string.supplier_gst_regular),
     Composition("Composition", R.string.supplier_gst_composition),
@@ -116,9 +117,10 @@ internal enum class SupplierRegType(
     ;
 
     val requiresGstin: Boolean
-        get() = this == Regular || this == Composition || this == Sez
+        get() = this == Choose || this == Regular || this == Composition || this == Sez
 }
 
+@Serializable
 internal data class CustomerDraft(
     val step: PartyGstStep = PartyGstStep.Choice,
     val registeredChoice: Boolean? = null,
@@ -142,6 +144,7 @@ internal data class CustomerDraft(
     val isActive: Boolean = true,
 )
 
+@Serializable
 internal data class SupplierDraft(
     val step: PartyGstStep = PartyGstStep.Choice,
     val registeredChoice: Boolean? = null,
@@ -166,61 +169,6 @@ internal data class SupplierDraft(
     val isPreferred: Boolean = false,
 )
 
-internal data class PartiesState(
-    val customers: List<CustomerDto> = emptyList(),
-    val customersLoading: Boolean = false,
-    val customersLoaded: Boolean = false,
-    val customerSearch: String = "",
-    val addingCustomer: Boolean = false,
-    val customerDraft: CustomerDraft = CustomerDraft(),
-    val suppliers: List<SupplierDto> = emptyList(),
-    val suppliersLoading: Boolean = false,
-    val suppliersLoaded: Boolean = false,
-    val supplierSearch: String = "",
-    val addingSupplier: Boolean = false,
-    val supplierDraft: SupplierDraft = SupplierDraft(),
-    val submitting: Boolean = false,
-    val error: Problem? = null,
-)
-
-internal sealed interface PartyAction {
-    data object RefreshCustomers : PartyAction
-
-    data object RefreshSuppliers : PartyAction
-
-    data class SearchCustomers(
-        val query: String,
-    ) : PartyAction
-
-    data class SearchSuppliers(
-        val query: String,
-    ) : PartyAction
-
-    data object OpenAddCustomer : PartyAction
-
-    data object CloseAddCustomer : PartyAction
-
-    data class EditCustomer(
-        val draft: CustomerDraft,
-    ) : PartyAction
-
-    data object LookupCustomerGst : PartyAction
-
-    data object SubmitCustomer : PartyAction
-
-    data object OpenAddSupplier : PartyAction
-
-    data object CloseAddSupplier : PartyAction
-
-    data class EditSupplier(
-        val draft: SupplierDraft,
-    ) : PartyAction
-
-    data object LookupSupplierGst : PartyAction
-
-    data object SubmitSupplier : PartyAction
-}
-
 internal fun applyCustomerLookup(
     draft: CustomerDraft,
     lookup: PartyGstLookupDto,
@@ -244,6 +192,7 @@ internal fun applyCustomerLookup(
         }
     return draft.copy(
         step = PartyGstStep.Form,
+        lookupGstin = gstin,
         lookupId = lookup.lookupId,
         lookupStatus = lookup.status,
         lookupExpired = false,
@@ -256,7 +205,7 @@ internal fun applyCustomerLookup(
                 .take(320)
                 .ifBlank { draft.address },
         gstin = gstin,
-        registrationType = regType,
+        registrationType = if (lookup.status.equals("Active", ignoreCase = true)) regType else CustomerRegType.Auto,
         stateCode = stateCode.ifBlank { draft.stateCode },
         supplierCity = (lookup.address?.city ?: lookup.address?.district).orEmpty().take(120).ifBlank { draft.supplierCity },
         supplierPin =
@@ -292,6 +241,7 @@ internal fun applySupplierLookup(
     val derivedPan = if (gstin.length >= 12) gstin.substring(2, 12) else ""
     return draft.copy(
         step = PartyGstStep.Form,
+        lookupGstin = gstin,
         lookupId = lookup.lookupId,
         lookupStatus = lookup.status,
         lookupExpired = false,
@@ -315,7 +265,7 @@ internal fun applySupplierLookup(
                 .orEmpty()
                 .take(16)
                 .ifBlank { draft.pin },
-        registrationType = regType,
+        registrationType = if (lookup.status.equals("Active", ignoreCase = true)) regType else SupplierRegType.Choose,
         gstin = gstin,
         stateCode = stateCode.ifBlank { draft.stateCode },
         pan = derivedPan.ifBlank { draft.pan },
@@ -340,7 +290,8 @@ internal fun validateCustomerDraft(
 @StringRes
 private fun validateCustomerTax(draft: CustomerDraft): Int? {
     val gstin = draft.gstin.trim().uppercase()
-    if (gstin.isEmpty()) return null
+    if (draft.registeredChoice == true && (gstin.isEmpty() || draft.registrationType == CustomerRegType.Auto)) return R.string.gst_invalid
+    if (gstin.isEmpty()) return if (draft.registrationType == CustomerRegType.Auto) null else R.string.gst_invalid
     val valid = if (draft.registrationType == CustomerRegType.Uin) gstin.isValidUin() else gstin.isValidGstin()
     if (!valid) return R.string.gst_invalid
     if (draft.stateCode.isNotEmpty() && gstin.take(2) != draft.stateCode) return R.string.customer_gst_state_mismatch
@@ -408,7 +359,7 @@ private fun kotlinx.serialization.json.JsonObjectBuilder.putCustomerTaxFields(
     if (isUin && gstin.isNotEmpty()) put("uin", gstin)
     if (gstin.isNotEmpty()) draft.registrationType.wire?.let { put("registrationType", it) }
     put("stateCode", state.ifEmpty { null })
-    draft.lookupId?.let { put("gstLookupId", it) }
+    if (!isUin && draft.lookupGstin == gstin && gstin.isNotEmpty()) draft.lookupId?.let { put("gstLookupId", it) }
 }
 
 @StringRes
@@ -418,7 +369,7 @@ internal fun validateSupplierDraft(draft: SupplierDraft): Int? {
             draft.address.trim().isNotEmpty() &&
             draft.city.trim().isNotEmpty() &&
             draft.pin.trim().isNotEmpty()
-    if (!basicValid) return R.string.validation_failed
+    if (!basicValid || draft.registrationType == SupplierRegType.Choose) return R.string.validation_failed
     val phone = draft.contactPersonPhone.trim()
     val alsoCustomer = draft.registrationType != SupplierRegType.Overseas && draft.alsoAddAsCustomer
     if (phone.isNotEmpty() && !phone.isValidPhone()) return R.string.invalid_phone
@@ -463,18 +414,18 @@ internal fun buildAddSupplierJson(draft: SupplierDraft): JsonObject {
         put("legalName", draft.legalName.trim().ifEmpty { null })
         put("isActive", draft.isActive)
         put("isPreferred", draft.isPreferred)
-        draft.lookupId?.let { put("gstLookupId", it) }
+        draft.lookupId?.takeIf { draft.lookupGstin == gstin && gstin.isNotEmpty() }?.let { put("gstLookupId", it) }
         if (!isOverseas && draft.alsoAddAsCustomer) put("alsoAddAsCustomer", true)
     }
 }
 
-internal fun formatPartyAmount(amount: Double): String {
-    val paise = kotlin.math.round(amount * 100.0).toLong()
-    val sign = if (paise < 0L) "-" else ""
-    val abs = kotlin.math.abs(paise)
-    val rupees = NumberFormat.getIntegerInstance(Locale.forLanguageTag("en-IN")).format(abs / 100L)
-    val frac = abs % 100L
-    return if (frac == 0L) "$sign\u20B9$rupees" else "$sign\u20B9$rupees.${frac.toString().padStart(2, '0')}"
+internal fun formatPartyAmount(amount: BigDecimal?): String {
+    if (amount == null) return "—"
+    val format = NumberFormat.getCurrencyInstance(Locale.getDefault())
+    format.currency = java.util.Currency.getInstance("INR")
+    format.minimumFractionDigits = if (amount.stripTrailingZeros().scale() <= 0) 0 else 2
+    format.maximumFractionDigits = 2
+    return format.format(amount)
 }
 
 internal fun stateLabel(code: String?): String = if (code.isNullOrBlank()) "" else GstStates.all[code]?.let { "$it ($code)" } ?: code

@@ -18,19 +18,29 @@ final class RetailModel {
     private(set) var account: Account?
     private(set) var busy = false
     private(set) var phoneEnabled = false
-    private(set) var notice: String?
+    private(set) var phoneUnavailable = false
+    private(set) var logoutIncomplete = false
+    private(set) var deletionNotice: String?
+    @ObservationIgnored private var availabilityTask: Task<Void, Never>?
+    var notice: String?
     private(set) var retryAt: Date?
     private(set) var trial = TrialState.loading
-    private(set) var dashboard = DashboardState()
+    var dashboard = DashboardState()
     var subscription = SubscriptionViewState()
-    var parties = PartiesState()
+    var parties = PartiesState() {
+        didSet { recordEditChange(from: oldValue) }
+    }
     private(set) var deletionRequested = false
     var identity = IdentityForm()
-    var shop = ShopDraft()
+    var shop = ShopDraft() {
+        didSet { if destination == .shop { saveShopEdit() } }
+    }
+    @ObservationIgnored var draftTask: Task<Void, Never>?
+    @ObservationIgnored var shopTask: Task<Void, Never>?
     var consent = false
     var billingName = ""
     @ObservationIgnored private var poll: Task<Void, Never>?
-    @ObservationIgnored private var dashboardTask: Task<Void, Never>?
+    @ObservationIgnored var dashboardTask: Task<Void, Never>?
     @ObservationIgnored var workspaceTasks = WorkspaceTasks()
     @ObservationIgnored private var attempts = 0
     @ObservationIgnored private var inForeground = true
@@ -63,6 +73,7 @@ final class RetailModel {
         if active {
             if destination == .identity { loadAvailability() }
             guard destination == .trial else { return }
+            if dashboardShop != nil, !subscription.loading { refreshSubscription() }
             switch trial {
             case .pending, .affiliation(.applied), .affiliation(.awaitingConsentRead): refreshTrial()
             case .affiliation(.consent(let detail)) where detail.status == "Accepted": refreshTrial()
@@ -104,7 +115,11 @@ final class RetailModel {
     }
 
     func sendCode(_ purpose: PhonePurpose) {
-        guard phoneEnabled, let number = identity.phone.nonempty else {
+        guard phoneEnabled else {
+            notice = "phone_unavailable"
+            return
+        }
+        guard let number = identity.phone.nonempty else {
             notice = "invalid_phone"
             return
         }
@@ -116,7 +131,11 @@ final class RetailModel {
     }
 
     func verifyCode(_ purpose: PhonePurpose, challenge: PhoneChallenge) {
-        guard phoneEnabled, identity.step == .code(purpose, challenge) else { return }
+        guard phoneEnabled else {
+            notice = "phone_unavailable"
+            return
+        }
+        guard identity.step == .code(purpose, challenge) else { return }
         execute {
             let input = try self.identity.confirmation(purpose, challenge: challenge)
             let account = try await self.session.confirmCode(input)
@@ -128,22 +147,39 @@ final class RetailModel {
         guard !busy else { return }
         resetIdentity()
         execute(ignoreBackoff: true) {
+            self.logoutIncomplete = true
             try await self.session.signOut()
+            self.logoutIncomplete = false
         }
     }
 
     func requestDeletion() {
         guard let account, !deletionRequested else { return }
-        execute {
-            try await self.session.requestDeletion(for: account)
-            self.deletionRequested = true
+        if let retryAt, retryAt > .now {
+            deletionNotice = "throttled"
+            return
         }
+        deletionNotice = "loading"
+        execute {
+            do {
+                try await self.session.requestDeletion(for: account)
+                self.deletionRequested = true
+                self.deletionNotice = "deletion_requested"
+            } catch {
+                self.deletionNotice = (error as? MerchantFailure)?.message ?? "error_generic"
+                throw error
+            }
+        }
+    }
+
+    func dismissDeletionNotice() {
+        deletionNotice = nil
     }
 
     func chooseShop() {
         guard !busy, let account, account.memberships.count > 1 else { return }
-        resetTrial()
         destination = .selection(account.memberships)
+        resetTrial()
         notice = nil
     }
 
@@ -211,7 +247,7 @@ final class RetailModel {
         execute {
             self.consent = false
             let state = try await self.session.trial(for: account)
-            self.present(state)
+            try await self.present(state)
         }
     }
 
@@ -232,7 +268,7 @@ final class RetailModel {
         }
         execute {
             let result = try await self.session.link(action, for: account)
-            self.present(.affiliation(result))
+            try await self.present(.affiliation(result))
         }
     }
 
@@ -242,7 +278,7 @@ final class RetailModel {
             self.consent = false
             self.trial = .pending(nil)
             let result = try await self.session.acceptTrial(preview, for: account)
-            self.present(result)
+            try await self.present(result)
         }
     }
 
@@ -250,88 +286,7 @@ final class RetailModel {
         guard let account, trial == .uncertain, destination == .trial else { return }
         execute {
             let result = try await self.session.retryTrial(for: account)
-            self.present(result)
-        }
-    }
-
-    func refreshDashboard() {
-        loadDashboard()
-    }
-
-    func selectDashboardPeriod(_ period: DashboardPeriod) {
-        let cal = Calendar(identifier: .gregorian)
-        let today = cal.startOfDay(for: .now)
-        var next = dashboard
-        next.period = period
-        if period == .custom && next.customFrom == nil {
-            next.customFrom = cal.date(byAdding: .day, value: -6, to: today)
-            next.customTo = today
-        }
-        next.alertsPage = 1
-        next.selectedBarIndex = nil
-        next.errorKey = nil
-        dashboard = next
-        loadDashboard()
-    }
-
-    func selectDashboardCustomDates(from: Date, to: Date) {
-        var next = dashboard
-        next.period = .custom
-        next.customFrom = from
-        next.customTo = to
-        next.alertsPage = 1
-        next.selectedBarIndex = nil
-        next.errorKey = nil
-        dashboard = next
-        loadDashboard()
-    }
-
-    func selectDashboardChartMode(_ mode: DashboardChartMode) {
-        dashboard.chartMode = mode
-        dashboard.selectedBarIndex = nil
-    }
-
-    func selectDashboardBar(_ index: Int) {
-        dashboard.selectedBarIndex = index
-    }
-
-    func setDashboardAlertsPage(_ page: Int) {
-        dashboard.alertsPage = max(1, page)
-    }
-
-    func toggleDashboardDetails() {
-        dashboard.detailsExpanded.toggle()
-    }
-
-    private func loadDashboard() {
-        guard let active = account, dashboardShop != nil else { return }
-        dashboardTask?.cancel()
-        guard DashboardFormat.isRoleAllowed(active.shop?.role) else {
-            dashboard = DashboardState(restricted: true)
-            return
-        }
-        guard
-            let range = DashboardFormat.resolveRange(
-                period: dashboard.period,
-                customFrom: dashboard.customFrom,
-                customTo: dashboard.customTo
-            )
-        else { return }
-        dashboard.loading = true
-        dashboard.restricted = false
-        dashboard.errorKey = nil
-        dashboardTask = Task { [weak self, session] in
-            do {
-                let overview = try await session.dashboard(from: range.from, to: range.to, for: active)
-                guard let self, !Task.isCancelled, self.matchesScope(active) else { return }
-                self.dashboard.loading = false
-                self.dashboard.errorKey = nil
-                self.dashboard.overview = overview
-                self.dashboard.alertsPage = 1
-            } catch {
-                guard let self, !Task.isCancelled, self.matchesScope(active) else { return }
-                self.handleDashboardError(error)
-            }
+            try await self.present(result)
         }
     }
 
@@ -346,27 +301,6 @@ final class RetailModel {
         notice = "session_expired"
     }
 
-    private func matchesScope(_ expected: Account) -> Bool {
-        matchesActiveScope(expected)
-    }
-
-    private func handleDashboardError(_ error: Error) {
-        dashboard.loading = false
-        guard let failure = error as? MerchantFailure else {
-            dashboard.errorKey = "dashboard_load_failed"
-            return
-        }
-        switch failure {
-        case .expired:
-            resetIdentity()
-            notice = "session_expired"
-        case .superseded:
-            return
-        default:
-            dashboard.errorKey = failure.message
-        }
-    }
-
     private func open(_ account: Account) async throws {
         self.account = account
         identity = IdentityForm()
@@ -376,7 +310,15 @@ final class RetailModel {
 
     private func route(_ result: ShopDestination) async throws {
         switch result {
-        case .create: destination = .shop
+        case .create:
+            guard let account else { throw MerchantFailure.expired }
+            shop = try await session.restoreShopEdit(for: account)
+            destination = .shop
+        case .busy(let draft):
+            shop.restore(draft)
+            shop.step = draft.gstLookupId == nil ? .review : .registration
+            notice = "sub_authority_busy"
+            destination = .shop
         case .expired(let draft):
             shop.restore(draft)
             notice = "gst_expired"
@@ -386,22 +328,27 @@ final class RetailModel {
         case .uncertain: destination = .uncertain
         case .current(let current):
             account = current
+            shopTask?.cancel()
+            destination = .trial
             shop = ShopDraft()
             resetTrial()
-            destination = .trial
-            present(try await session.trial(for: current))
+            try await present(session.trial(for: current))
         }
     }
 
-    private func present(_ result: TrialState) {
+    private func present(_ result: TrialState) async throws {
         poll?.cancel()
-        trial = result
-        if case .active = result {
+        if case .active = result, let account {
+            let restored = try await session.restoreEdits(for: account)
+            guard matchesActiveScope(account) else { return }
+            parties = restored
+            trial = result
             dashboard = DashboardState()
             loadDashboard()
             refreshSubscription()
             return
         }
+        trial = result
         guard inForeground, attempts < 20 else { return }
         switch result {
         case .pending, .affiliation(.applied): break
@@ -416,11 +363,21 @@ final class RetailModel {
         }
     }
 
-    private func loadAvailability() {
-        Task { [weak self, session] in
-            let enabled = await session.phoneEnabled()
-            guard let self, self.destination == .identity else { return }
-            self.phoneEnabled = enabled
+    func loadAvailability() {
+        availabilityTask?.cancel()
+        availabilityTask = Task { [weak self, session] in
+            let enabled = await session.phoneAvailability()
+            guard let self, !Task.isCancelled, self.destination == .identity else { return }
+            self.phoneUnavailable = enabled == nil
+            self.phoneEnabled = enabled == true
+            if enabled != true {
+                switch self.identity.step {
+                case .phone, .code: self.notice = "phone_unavailable"
+                default: break
+                }
+            } else if self.notice == "phone_unavailable" {
+                self.notice = nil
+            }
         }
     }
 
@@ -436,12 +393,13 @@ final class RetailModel {
     }
 
     private func resetIdentity() {
+        destination = .identity
         resetTrial()
         identity = IdentityForm()
         shop = ShopDraft()
         account = nil
-        destination = .identity
         deletionRequested = false
+        deletionNotice = nil
         loadAvailability()
     }
 
@@ -474,14 +432,16 @@ final class RetailModel {
             if destination != .identity { resetIdentity() }
             notice = "session_expired"
             return
-        case .rejected(_, "Shop.GstLookupExpired", _):
+        case .rejected(_, "Shop.GstLookupExpired", _, _):
             shop.step = .registration
-        case .rejected(_, "Shop.SelectExistingShop", _):
+        case .rejected(_, "Shop.SelectExistingShop", _, _):
             destination = .recovery
-        case .rejected(_, "Auth.PhoneEnrollmentUnavailable", _):
+        case .rejected(_, "Auth.PhoneEnrollmentUnavailable", _, _):
             phoneEnabled = false
             identity.move(to: .login)
-        case .rejected(403, _, _) where destination == .trial:
+        case .rejected(403, "Billing.AccountAccessDenied", _, _) where destination == .trial:
+            trial = .affiliation(.review)
+        case .rejected(403, _, _, _) where destination == .trial:
             trial = .denied
         default: break
         }

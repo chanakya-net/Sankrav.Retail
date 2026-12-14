@@ -26,15 +26,15 @@ internal class SubscriptionClient(
                 sessions.read(account) { token ->
                     api.get<ShopSubscriptionStatusDto>("licensing/shops/$shopId/status", token)
                 }
-            if (status.schemaVersion != 1 || status.shopId != shopId) throw ProtocolFailure()
-            val (authority, authorityErr) = fetchAuthority(account, shopId)
+            status.validate(shopId)
+            val (authority, authorityErr, enforced) = fetchAuthority(account, shopId)
             val accountName =
                 if (shop.role.equals("Owner", ignoreCase = true) && !status.accountId.isNullOrBlank()) {
                     fetchBillingAccountName(account, status.accountId)
                 } else {
                     null
                 }
-            SubscriptionLoadResult.Loaded(status, authority, authorityErr, accountName)
+            SubscriptionLoadResult.Loaded(status, authority, authorityErr, accountName, enforced)
         } catch (error: ApiFailure) {
             if (error.status == 401) {
                 SubscriptionLoadResult.Expired()
@@ -60,20 +60,23 @@ internal class SubscriptionClient(
     private suspend fun fetchAuthority(
         account: Account,
         shopId: String,
-    ): Pair<ShopTradingAuthorityDto?, Int?> =
+    ): AuthorityResult =
         try {
             val result =
                 sessions.read(account) { token ->
                     api.get<ShopTradingAuthorityDto>("licensing/shops/$shopId/trading-authority", token)
                 }
-            result to null
+            val start = parseInstantOrNull(result.authorityVerifiedAt) ?: throw ProtocolFailure()
+            val end = parseInstantOrNull(result.validUntil) ?: throw ProtocolFailure()
+            if (result.schemaVersion != 1 || result.shopId != shopId || end <= start) throw ProtocolFailure()
+            AuthorityResult(authority = result)
         } catch (error: ApiFailure) {
             if (error.status == 401) throw error
-            null to mapAuthorityError(error)
+            AuthorityResult(error = mapAuthorityError(error), enforced = error.enforced)
         } catch (_: ProtocolFailure) {
-            null to R.string.sub_authority_unavailable
+            AuthorityResult(error = R.string.sub_authority_unavailable)
         } catch (_: IOException) {
-            null to R.string.sub_authority_unavailable
+            AuthorityResult(error = R.string.sub_authority_unavailable)
         }
 
     private suspend fun fetchBillingAccountName(
@@ -106,24 +109,42 @@ internal class SubscriptionClient(
         }
 }
 
+private fun ShopSubscriptionStatusDto.validate(shop: String) {
+    if (schemaVersion != 1 || shopId != shop || state.isBlank() ||
+        parseInstantOrNull(evaluatedAt) == null || entitlementSynchronization.isBlank()
+    ) {
+        throw ProtocolFailure()
+    }
+}
+
+private data class AuthorityResult(
+    val authority: ShopTradingAuthorityDto? = null,
+    @param:StringRes val error: Int? = null,
+    val enforced: Boolean? = null,
+)
+
 @StringRes
-private fun mapAuthorityError(error: ApiFailure): Int =
+internal fun mapAuthorityError(error: ApiFailure): Int =
     when (error.code) {
-        "Licensing.SubscriptionExpired", "Licensing.AccessExpired" -> {
+        "Licence.Expired" -> {
             R.string.sub_authority_expired
         }
 
-        "Licensing.ShopSuspended", "Licensing.TradingSuspended", "Licensing.SecuritySuspended" -> {
+        "Licence.TradingRestricted", "Licence.SecuritySuspended" -> {
             R.string.sub_authority_restricted
         }
 
-        "Licensing.PendingActivation" -> {
+        "Licence.PendingActivation" -> {
             R.string.sub_authority_pending
+        }
+
+        "Licence.Busy" -> {
+            R.string.sub_authority_busy
         }
 
         else -> {
             when (error.status) {
-                429, 503 -> R.string.sub_authority_busy
+                429 -> R.string.sub_authority_busy
                 403 -> R.string.sub_authority_restricted
                 else -> R.string.sub_authority_unavailable
             }
@@ -143,12 +164,13 @@ internal fun applySubscriptionLoad(
                 authority = result.authority,
                 authorityErrorRes = result.authorityErrorRes,
                 billingAccountName = result.billingAccountName,
+                denialEnforced = result.denialEnforced,
                 error = null,
             )
         }
 
         is SubscriptionLoadResult.Failed -> {
-            current.copy(loading = false, error = result.problem)
+            SubscriptionState(error = result.problem, detailsExpanded = current.detailsExpanded)
         }
 
         is SubscriptionLoadResult.Expired, SubscriptionLoadResult.ScopeDropped -> {

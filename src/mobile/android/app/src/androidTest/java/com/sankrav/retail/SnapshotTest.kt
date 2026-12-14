@@ -207,12 +207,20 @@ internal class SnapshotTest {
                     problems += "clipping $page $language ${size.width} $detail ${layout.layoutInput.text.text.take(50)}"
                 }
             }
-            val targets = controls.map { it.boundsInRoot }.filterNot { it.isEmpty }
+            val targets = controls.map { it.touchBoundsInRoot }.filterNot { it.isEmpty }
             if (targets.indices.any { i -> targets.drop(i + 1).any { it.overlaps(targets[i]) } }) {
                 problems += "$page $language overlap"
             }
             for (node in controls) {
                 val minimum = 48 * node.layoutInfo.density.density - 1
+                // Scroll clipping is separate from the control's footprint. Check actual hit
+                // geometry for fully visible controls and retain the small-layout negative case.
+                val visible = node.boundsInRoot
+                val complete = visible.height + 1 >= node.size.height && visible.width + 1 >= node.size.width
+                val touch = node.touchBoundsInRoot
+                if (complete && (touch.height < minimum || touch.width < minimum)) {
+                    problems += "$page $language hit target below $minimum"
+                }
                 if (node.size.height < minimum || node.size.width < minimum) {
                     problems += "$page $language target ${node.size} min $minimum"
                 }
@@ -237,7 +245,8 @@ internal class SnapshotTest {
         val folder =
             InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")
                 ?: checkNotNull(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null)).path
-        val png = File(folder, "$fileName.png")
+        // A reused emulator can retain images owned by an earlier installation.
+        val png = File.createTempFile("$fileName-", ".png", File(folder))
         png.outputStream().use { assertTrue(pixels.compress(Bitmap.CompressFormat.PNG, 100, it)) }
         assertTrue(png.length() > 0)
         return pixels

@@ -68,6 +68,8 @@ internal sealed interface AuthAction {
         val step: AuthStep,
     ) : AuthAction
 
+    data object CheckPhone : AuthAction
+
     data object Submit : AuthAction
 
     data object Resend : AuthAction

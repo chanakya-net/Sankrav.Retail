@@ -201,15 +201,9 @@
     <string name="dashboard_chart_tab_trend">போக்கு</string>
     <string name="dashboard_chart_gross">மொத்த விற்பனை</string>
     <string name="dashboard_chart_revenue">வருவாய்</string>
-    <string name="dashboard_action_new_sale">புதிய விற்பனை</string>
-    <string name="dashboard_action_add_stock">சரக்குகளைச் சேர்க்கவும்</string>
     <string name="dashboard_action_expenses">செலவுகள்</string>
-    <string name="dashboard_action_po">கொள்முதல் ஆர்டர்கள்</string>
-    <string name="dashboard_action_pnl">லாபம் மற்றும் இழப்பு</string>
-    <string name="dashboard_view_sales">அனைத்து விற்பனையையும் பார்க்கவும்</string>
     <string name="dashboard_sales_empty_title">சமீபத்திய விற்பனை இல்லை</string>
     <string name="dashboard_sales_empty_body">சமீபத்திய செயலில் உள்ள கடை விற்பனைகள் இங்கே தோன்றும்.</string>
-    <string name="dashboard_alert_view">காண்க</string>
     <string name="dashboard_alerts_empty">இப்போது எதிலும் கவனம் தேவை இல்லை.</string>
     <string name="dashboard_load_failed">டாஷ்போர்டை ஏற்ற முடியவில்லை.</string>
     <string name="dashboard_prev">முந்தையது</string>
@@ -262,7 +256,6 @@
     <string name="sub_expired_heading">சந்தா முடிந்துவிட்டது</string>
     <string name="sub_grace_heading">புதுப்பிப்பு சலுகை காலத்தில் உள்ளது</string>
     <string name="sub_suspended_heading">கடை அணுகல் இடைநிறுத்தப்பட்டுள்ளது</string>
-    <string name="sub_no_plan_owner">இலவச சோதனை அல்லது கட்டணத் திட்டத்தைத் தொடங்க படிகள் 1 முதல் 3 வரை முடிக்கவும்.</string>
     <string name="sub_no_plan_member">இலவச சோதனை அல்லது கட்டணத் திட்டத்தைத் தொடங்க கடை உரிமையாளரிடம் கேளுங்கள்.</string>
     <string name="sub_authority_heading">உள்ளூர் வர்த்தக அனுமதி</string>
     <string name="sub_authority_expired">இந்தக் கடையின் வர்த்தக அனுமதி முடிந்துவிட்டது.</string>
@@ -284,7 +277,6 @@
     <string name="sub_timeline_today">இன்று</string>
     <string name="sub_timeline_next_step">அடுத்த படி</string>
     <string name="sub_timeline_what_works">இன்னும் செயல்படுபவை</string>
-    <string name="sub_timeline_active_today">எல்லாம் வழக்கம்போல் செயல்படுகிறது. விற்பனை செய்யுங்கள், ஸ்டாக் வாங்குங்கள், அறிக்கைகளைப் பாருங்கள்.</string>
     <string name="sub_timeline_paid_by">தடையின்றி கடையை நடத்த இந்தத் தேதிக்கு முன் புதுப்பிக்கவும்.</string>
     <string name="sub_timeline_paid_after">புதுப்பிக்கும் வரை புதிய விற்பனை மற்றும் ஸ்டாக் மாற்றங்கள் நிறுத்தப்படும். பழைய பதிவுகளைப் பார்க்கலாம், எப்போது வேண்டுமானாலும் புதுப்பிக்கலாம்.</string>
     <string name="sub_timeline_trial_by">தொடர ஒரு திட்டத்தை வாங்கவும். சோதனையின்போது வாங்கினால், கட்டணக் காலம் உடனே தொடங்கும், மீதமுள்ள சோதனை நாட்கள் சேர்க்கப்படாது.</string>
@@ -292,7 +284,6 @@
     <string name="sub_timeline_grace_by">புதிய விற்பனை மற்றும் ஸ்டாக் மாற்றங்கள் நிற்காமல் இருக்க இந்தத் தேதிக்கு முன் புதுப்பிக்கவும். புதிய காலம் முந்தைய முடிவு தேதியிலிருந்து தொடங்கும்.</string>
     <string name="sub_timeline_grace_after">புதுப்பிக்கும் வரை புதிய விற்பனை மற்றும் ஸ்டாக் மாற்றங்கள் நிறுத்தப்படும். பழைய பதிவுகளைப் பார்க்கலாம், திறந்த டில்லை மூடலாம் அல்லது நிலுவைத் தொகையைத் தீர்க்கலாம்.</string>
     <string name="sub_timeline_expired_works">பழைய பில்கள் மற்றும் அறிக்கைகளைப் பார்க்கலாம், திறந்த டில்லை மூடலாம், நிலுவைத் தொகையைத் தீர்க்கலாம். உங்கள் பதிவுசெய்த தரவு பாதுகாப்பாக இருக்கும்.</string>
-    <string name="sub_timeline_expired_owner">முழு அணுகலை மீட்டெடுக்க சோதனை &amp; திட்டங்கள் தாவலில் கட்டணத் திட்டத்தைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="sub_timeline_expired_member">முழு அணுகலை மீட்டெடுக்க புதுப்பிக்க அல்லது திட்டம் தேர்ந்தெடுக்க கடை உரிமையாளரிடம் கேளுங்கள்.</string>
     <string name="sub_timeline_pending_today">இந்தக் கடைக்கு இன்னும் செயலில் சோதனை அல்லது திட்டம் இல்லை. செயல்படுத்தும் வரை புதிய விற்பனை மற்றும் ஸ்டாக் மாற்றங்கள் நிறுத்தப்பட்டிருக்கும்.</string>
     <string name="sub_timeline_pending_works">சந்தா அமைக்கும் போது அடிப்படை கடை அமைப்பை முடிக்கவும், இருக்கும் பதிவுகளைப் பார்க்கவும் முடியும்.</string>
@@ -363,6 +354,11 @@
     <string name="supplier_gst_choose_state">மாநிலத்தைத் தேர்வுசெய்க</string>
     <string name="supplier_gst_pan">பான் (விருப்பம்)</string>
     <string name="supplier_gst_legal_name">சட்டப்பூர்வ பெயர் (விருப்பம்)</string>
+    <string name="alert_stock">தற்போதைய இருப்பு</string>
+    <string name="alert_reorder">மறுவரிசைப்படுத்து</string>
+    <string name="alert_expiry">காலாவதி தேதி</string>
+    <string name="alert_pending_order">நிலுவையில் உள்ள கொள்முதல் ஆர்டர்கள்</string>
+    <string name="alert_part_received">ஓரளவு பெறப்பட்டது</string>
     <string name="browser_handoff">உலாவியில் இணைப்பைத் திறந்து செயல்முறையை முடிக்கவும். பிறகு உள்நுழைய இங்கே திரும்பவும்.</string>
     <string name="trial_start">சோதனையைத் தொடங்கு</string>
     <string name="trial_ineligible">இந்தக் கடை சோதனைக்குத் தகுதியற்றது.</string>
@@ -376,4 +372,15 @@
     <string name="offline_session">இந்த அமர்வில் பில் எண்களை முன்பதிவு செய்ய வேண்டும்.</string>
     <string name="storage_unavailable">பாதுகாப்பான சேமிப்பகம் கிடைக்கவில்லை.</string>
     <string name="invalid_code">குறியீடு தவறானது, காலாவதியானது அல்லது ஏற்கனவே பயன்படுத்தப்பட்டது.</string>
+    <string name="logout_incomplete">வெளியேற முடியவில்லை. சாதனத்தைப் பகிரும் முன் மீண்டும் முயலவும்.</string>
+    <string name="retry_phone">ஃபோன் உள்நுழைவை மீண்டும் சரிபார்க்கவும்</string>
+    <string name="gst_check_status">செயலில் உள்ள GST பதிவு உறுதியாகவில்லை. விவரங்களைச் சரிபார்க்கவும்.</string>
+    <string name="sub_renew_web">வணிகர் இணையதளத்தில் திட்டங்களைப் பார்க்கவும்.</string>
+    <string name="range_reversed">தொடக்கத் தேதி முடிவுத் தேதிக்குப் பின் இருக்கக்கூடாது.</string>
+    <string name="party_save_unknown">சேமித்தது உறுதியாகவில்லை. மீண்டும் சேர்க்கும் முன் பட்டியலைப் பார்க்கவும்.</string>
+    <string name="party_found">சேமித்த பதிவைக் கண்டேன்</string>
+    <string name="party_review_retry">காணவில்லை. வரைவைச் சரிபார்க்கவும்</string>
+    <string name="alert_expires_today">இன்று காலாவதியாகிறது</string>
+    <string name="alert_batch">தொகுதி</string>
+    <string name="alert_supplier">வழங்குநர்</string>
 </resources>

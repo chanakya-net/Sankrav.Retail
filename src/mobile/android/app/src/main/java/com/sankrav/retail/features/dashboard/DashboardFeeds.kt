@@ -1,7 +1,6 @@
 package com.sankrav.retail.features.dashboard
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,11 +14,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import com.sankrav.retail.R
 import com.sankrav.retail.theme.DashboardType
@@ -31,7 +29,6 @@ internal fun NeedsAttentionCard(
     alerts: List<DashboardAlertDto>,
     page: Int,
     onPageChange: (Int) -> Unit,
-    onOpenDestination: (Int) -> Unit,
 ) {
     val colors = LocalBrand.current
     val ordered = prioritizedAlerts(alerts)
@@ -64,7 +61,7 @@ internal fun NeedsAttentionCard(
             } else {
                 visible.forEachIndexed { index, alert ->
                     if (index > 0) HorizontalDivider(color = colors.border)
-                    AlertItemRow(alert) { onOpenDestination(alertDestination(alert.actionRoute)) }
+                    AlertItemRow(alert)
                 }
                 if (ordered.size > ALERTS_PAGE_SIZE) {
                     HorizontalDivider(color = colors.border)
@@ -83,10 +80,7 @@ internal fun NeedsAttentionCard(
 }
 
 @Composable
-private fun AlertItemRow(
-    alert: DashboardAlertDto,
-    onOpen: () -> Unit,
-) {
+private fun AlertItemRow(alert: DashboardAlertDto) {
     val colors = LocalBrand.current
     val (bg, border, fg) =
         when (alert.alertType) {
@@ -100,19 +94,17 @@ private fun AlertItemRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            StatusPill(alert.title, bg, border, fg)
-            Text(
-                text = stringResource(R.string.dashboard_alert_view),
-                style = DashboardType.bodyStrong,
-                color = colors.primaryInk,
-                modifier =
-                    Modifier
-                        .clip(Scale.chip)
-                        .clickable(role = Role.Button, onClick = onOpen)
-                        .padding(horizontal = Scale.sm, vertical = Scale.xs),
-            )
+            val title =
+                when (alert.alertType) {
+                    "LowStock" -> R.string.dashboard_low_stock
+                    "ExpiringBatch" -> R.string.nav_stock_batches
+                    "PendingPurchaseOrder" -> R.string.nav_purchase_orders
+                    else -> R.string.dashboard_attention
+                }
+            StatusPill(stringResource(title), bg, border, fg)
         }
-        Text(alert.message, style = DashboardType.body, color = colors.ink2)
+        val resources = LocalResources.current
+        Text(alert.displayMessage { resources.getString(it) }, style = DashboardType.body, color = colors.ink2)
     }
 }
 
@@ -157,7 +149,7 @@ private fun AlertsPagerRow(
 @Composable
 internal fun LatestSalesCard(
     sales: List<DashboardLatestSaleDto>,
-    onViewAll: () -> Unit,
+    zone: java.time.ZoneId,
 ) {
     val colors = LocalBrand.current
     Surface(
@@ -176,17 +168,6 @@ internal fun LatestSalesCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(stringResource(R.string.dashboard_latest_sales), style = DashboardType.sectionTitle, color = colors.ink)
-                Text(
-                    text = stringResource(R.string.dashboard_view_sales),
-                    style = DashboardType.bodyStrong,
-                    color = colors.primaryInk,
-                    modifier =
-                        Modifier
-                            .clip(Scale.chip)
-                            .clickable(role = Role.Button, onClick = onViewAll)
-                            .padding(horizontal = Scale.sm, vertical = Scale.xs)
-                            .testTag("dashboard-view-all-sales"),
-                )
             }
             if (sales.isEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(Scale.xs)) {
@@ -196,7 +177,7 @@ internal fun LatestSalesCard(
             } else {
                 sales.forEachIndexed { index, sale ->
                     if (index > 0) HorizontalDivider(color = colors.border)
-                    LatestSaleRow(sale)
+                    LatestSaleRow(sale, zone)
                 }
             }
         }
@@ -204,7 +185,10 @@ internal fun LatestSalesCard(
 }
 
 @Composable
-private fun LatestSaleRow(sale: DashboardLatestSaleDto) {
+private fun LatestSaleRow(
+    sale: DashboardLatestSaleDto,
+    zone: java.time.ZoneId,
+) {
     val colors = LocalBrand.current
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -238,14 +222,14 @@ private fun LatestSaleRow(sale: DashboardLatestSaleDto) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(formatSaleTimestamp(sale.soldAt), style = DashboardType.micro, color = colors.muted, maxLines = 1)
+            Text(formatSaleTimestamp(sale.soldAt, zone), style = DashboardType.micro, color = colors.muted, maxLines = 1)
         }
         if (sale.status == "Cancelled") {
             val parts =
                 listOfNotNull(
                     stringResource(R.string.dashboard_cancelled),
                     sale.cancellationReference?.takeIf { it.isNotBlank() },
-                    formatIsoDate(sale.cancelledAt).takeIf { it.isNotBlank() },
+                    formatIsoDate(sale.cancelledAt, zone).takeIf { it.isNotBlank() },
                 )
             StatusPill(parts.joinToString(" · "), colors.dangerBg, colors.dangerBorder, colors.dangerFg)
         }

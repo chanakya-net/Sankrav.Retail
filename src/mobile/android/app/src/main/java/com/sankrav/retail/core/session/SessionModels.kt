@@ -2,8 +2,10 @@ package com.sankrav.retail.core.session
 
 import com.sankrav.retail.core.api.ProtocolFailure
 import kotlinx.serialization.Serializable
+import java.time.DateTimeException
 import java.time.Instant
 import java.time.OffsetDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeParseException
 
 @Serializable
@@ -11,7 +13,16 @@ internal data class Shop(
     val shopId: String,
     val shopName: String,
     val role: String,
-)
+    val businessTimeZoneId: String = "Asia/Kolkata",
+) {
+    val zone: ZoneId
+        get() =
+            try {
+                ZoneId.of(businessTimeZoneId)
+            } catch (_: DateTimeException) {
+                throw ProtocolFailure()
+            }
+}
 
 internal data class Account(
     val userId: String,
@@ -82,6 +93,7 @@ internal fun String.requireId(): String {
 internal fun List<Shop>.validate(activeShopId: String?): List<Shop> {
     if (map { it.shopId.requireId() }.distinct().size != size) throw ProtocolFailure()
     if (activeShopId != null && none { it.shopId == activeShopId }) throw ProtocolFailure()
-    if (any { it.shopName.isBlank() || it.role.isBlank() }) throw ProtocolFailure()
+    if (any { it.shopName.isBlank() || it.role !in setOf("Owner", "Manager", "Staff") }) throw ProtocolFailure()
+    forEach { it.zone }
     return this
 }

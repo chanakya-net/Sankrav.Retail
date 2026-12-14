@@ -1,0 +1,88 @@
+{
+  "shopId": "5ad1f624-fa6f-4720-9771-09f70acb7338",
+  "status": {
+    "schemaVersion": 1,
+    "shopId": "5ad1f624-fa6f-4720-9771-09f70acb7338",
+    "evaluatedAt": "2030-02-10T00:00:00Z",
+    "state": "Active",
+    "term": {
+      "termId": "cd938265-d954-43cb-a566-40d3c53f8799",
+      "state": "Active",
+      "basis": "Paid",
+      "evidenceState": "Complete",
+      "startsAt": "2030-02-01T00:00:00Z",
+      "paidThrough": "2030-03-01T00:00:00Z",
+      "timeZone": "Asia/Kolkata",
+      "purchasedCapacity": 1,
+      "coverageMode": "Independent",
+      "developmentFixture": true
+    },
+    "observeOnly": false,
+    "entitlementSynchronization": "Applied",
+    "paymentVerification": "NotAvailable",
+    "synchronization": {
+      "state": "Applied",
+      "delivery": "Acknowledged",
+      "savedAccountRevision": 1,
+      "savedShopRevision": 2,
+      "appliedAccountRevision": 1,
+      "appliedShopRevision": 2,
+      "savedVerifiedAt": "2030-02-01T00:00:00Z",
+      "lastSynchronizedAt": "2030-02-01T00:00:10Z"
+    }
+  },
+  "authority": {
+    "schemaVersion": 1,
+    "shopId": "5ad1f624-fa6f-4720-9771-09f70acb7338",
+    "authorityVerifiedAt": "2030-02-10T00:00:00Z",
+    "validUntil": "2030-02-10T01:00:00Z",
+    "enforced": true
+  },
+  "customers": {
+    "items": [
+      {
+        "customerId": "380501a2-7962-4c94-8117-f37e24a6b20d",
+        "name": "Sample",
+        "phoneNumber": "1234567",
+        "isActive": true,
+        "creditLimit": 99999999.99,
+        "creditPolicyMode": "Enforced",
+        "outstandingDue": 90071992547409.93,
+        "creditTermsDays": 0
+      }
+    ],
+    "pageNumber": 1,
+    "pageSize": 20,
+    "totalCount": 1
+  },
+  "suppliers": {
+    "items": [
+      {
+        "supplierId": "b0b8cad8-212e-4266-85b2-33103db85a18",
+        "name": "Supplier",
+        "isActive": true,
+        "isPreferred": false,
+        "registrationType": "Unregistered",
+        "balanceDue": -0.01
+      }
+    ],
+    "pageNumber": 1,
+    "pageSize": 20,
+    "totalCount": 1
+  },
+  "denial": {"status": 403, "code": "Licence.Expired", "enforced": false},
+  "destinations": {
+    "Owner": [
+      "nav_customers",
+      "nav_suppliers",
+      "nav_subscription"
+    ],
+    "Manager": [
+      "nav_customers",
+      "nav_subscription"
+    ],
+    "Staff": [
+      "nav_subscription"
+    ]
+  }
+}

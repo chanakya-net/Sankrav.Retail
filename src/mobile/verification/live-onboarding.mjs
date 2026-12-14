@@ -127,11 +127,18 @@ async function requestDeletion(browser, password) {
   await page.goto(web + '/login');
   await page.locator('[href="/account-deletion"]').click();
   await page.waitForURL(path);
+  // The router changes the address before login has completed its availability read.
+  // Wait for the actual form before filling it, then submit only after Angular validates.
+  const ready = page.waitForResponse(response =>
+    response.request().method() === 'GET' && response.url() === web + '/api/auth/phone/availability');
   await page.locator('[href="/login"]').click();
   await page.waitForURL(web + '/login');
+  await ready;
   phase = 'sign in for deletion';
   await page.fill('#identifier', identifier);
   await page.fill('#password', password);
+  await page.locator('form.ng-valid button[type=submit]:enabled').waitFor();
+  phase = 'submit login for deletion';
   assert.equal(await submit(page, 'login'), 200);
   phase = 'return after sign-in';
   await page.waitForURL(path);
@@ -168,6 +175,7 @@ async function nativeTrial(password, port) {
       SANKRAV_ANDROID_QA_EMAIL: identifier,
       SANKRAV_ANDROID_QA_PASSWORD: password,
       SANKRAV_ANDROID_QA_PORT: String(port),
+      SANKRAV_ANDROID_QA_INTERRUPT: String(interrupt),
       SANKRAV_ANDROID_QA_GSTIN: gstin,
     });
     return;

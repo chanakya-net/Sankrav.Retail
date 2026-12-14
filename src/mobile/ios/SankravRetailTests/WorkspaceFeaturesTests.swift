@@ -33,7 +33,7 @@ final class WorkspaceFeaturesTests: XCTestCase {
         XCTAssertEqual(ownerTabs[3].attention, .warning)
 
         let staffTabs = BottomTabCatalog.tabs(role: "Staff", attention: .none)
-        XCTAssertEqual(staffTabs.map(\.id), ["dashboard_title", "nav_sales_history", "nav_subscription", "nav_more"])
+        XCTAssertEqual(staffTabs.map(\.id), ["dashboard_title", "nav_subscription", "nav_more"])
     }
 
     func testSubscriptionSnapshotDecodesStatusAuthorityAndBillingAccount() async throws {
@@ -197,7 +197,7 @@ final class WorkspaceFeaturesTests: XCTestCase {
             """
         let suppliersJSON =
             """
-            [
+            {"pageNumber":1,"pageSize":20,"totalCount":1,"items":[
               {
                 "supplierId":"33333333-3333-3333-3333-333333333333",
                 "name":"System Supplier",
@@ -213,14 +213,14 @@ final class WorkspaceFeaturesTests: XCTestCase {
                 "balanceDue":0,
                 "registrationType":"Unregistered"
               }
-            ]
+            ]}
             """
         await device.api.add(.reply(device.reply(lookupJSON)), .reply(device.reply(suppliersJSON)))
 
         let lookup = try await device.session.lookupPartyGST(gstin: validGstin, partyType: "supplier", for: owner)
         XCTAssertEqual(lookup.tradeName, "Fresh Foods Wholesale")
 
-        let suppliers = try await device.session.loadSuppliers(for: owner)
+        let suppliers = try await device.session.loadSuppliers(for: owner).items
         XCTAssertEqual(suppliers.count, 1)
         XCTAssertEqual(suppliers.first?.name, "System Supplier")
         XCTAssertNil(suppliers.first?.address)
@@ -373,22 +373,8 @@ final class WorkspaceFeaturesTests: XCTestCase {
             """
             {"shopId":"\(device.shop)","eligible":false,"reason":"CoverageExists","prospectiveEnd":"2027-02-24T00:00:00Z"}
             """
-        let dashboardJSON =
-            """
-            {"summary":{"totalSales":0,"saleCount":0,"averageOrderValue":0,"totalPurchases":0,"purchaseCount":0,
-            "customerOutstanding":0,"supplierPayables":0,"lowStockCount":0,"nearExpiryCount":0,"expiredCount":0},
-            "salesTrend":[],"topProducts":[],"alerts":[],"latestSales":[]}
-            """
-        let paidStatus = String(decoding: device.subscription.data, as: UTF8.self)
-            .replacingOccurrences(of: "\"Trial\"", with: "\"Paid\"")
-        await device.api.add(
-            .reply(device.login()),
-            .reply(device.reply(previewJSON)),
-            .reply(device.reply(paidStatus)),
-            .reply(device.reply(dashboardJSON)),
-            .reply(device.reply(paidStatus)),
-            .reply(device.reply(#"{"schemaVersion":1,"shopId":"\#(device.shop)","enforced":false}"#))
-        )
+        await device.api.add(.reply(device.login()), .reply(device.reply(previewJSON)))
+        try await device.stubWorkspace(paid: true)
         model.identity.identifier = "owner@example.test"
         model.identity.password = "sample"
         model.login()
@@ -398,6 +384,9 @@ final class WorkspaceFeaturesTests: XCTestCase {
         }
         XCTAssertNotNil(model.dashboardShop)
         await model.workspaceTasks.subscription?.value
+        await model.dashboardTask?.value
+        XCTAssertEqual(model.dashboard.overview?.salesCount, 148)
+        XCTAssertEqual(model.subscription.authority?.enforced, true)
         for _ in 0..<40 {
             if await device.api.requests.count >= 6 { break }
             try await Task.sleep(nanoseconds: 10_000_000)
@@ -443,12 +432,13 @@ final class WorkspaceFeaturesTests: XCTestCase {
         let model = try await makePaidDashboardModel(device)
         let existingJSON =
             #"[{"customerId":"existing-1","name":"Existing","phoneNumber":"9000000001","isActive":true,"creditLimit":0}]"#
+        let page = #"{"pageNumber":1,"pageSize":20,"totalCount":1,"items":\#(existingJSON)}"#
         let savedJSON =
             #"{"customerId":"cust-1","name":"First Customer","phoneNumber":"9876543210","isActive":true,"creditLimit":0}"#
         await device.api.add(
-            .delayed(device.reply(existingJSON)),
+            .delayed(device.reply(page)),
             .reply(device.reply(savedJSON)),
-            .reply(device.reply(existingJSON))
+            .reply(device.reply(page))
         )
         model.refreshCustomers()
         let initialRefresh = model.workspaceTasks.customers
@@ -473,9 +463,15 @@ final class WorkspaceFeaturesTests: XCTestCase {
         await device.api.awaitPending()
         model.closeAddCustomer()
         model.openAddCustomer()
-        model.parties.customerDraft.name = "Third Draft"
+        model.submitCustomer()
+        XCTAssertTrue(model.parties.writing)
+        XCTAssertEqual(model.parties.customerDraft.name, "Second Customer")
         await device.api.complete()
         await secondWrite?.value
+        let writes = await device.api.writes(to: "customers")
+        XCTAssertEqual(writes, 2)
+        model.openAddCustomer()
+        model.parties.customerDraft.name = "Third Draft"
         XCTAssertTrue(model.parties.addingCustomer)
         XCTAssertEqual(model.parties.customerDraft.name, "Third Draft")
         XCTAssertEqual(Set(model.parties.customers.map(\.id)), ["existing-1", "cust-1", "cust-2"])

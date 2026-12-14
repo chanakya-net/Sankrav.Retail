@@ -65,8 +65,8 @@ struct DashboardNavigation {
                 MenuItem(id: "nav_expenses", symbol: "wallet.bifold", roles: managerUp),
                 MenuItem(id: "nav_bank_accounts", symbol: "building.columns", roles: ownerOnly),
                 MenuItem(id: "nav_profit_loss", symbol: "chart.line.uptrend.xyaxis", roles: managerUp),
-                MenuItem(id: "nav_gst_returns", symbol: "tablecells", roles: ownerOnly),
-                MenuItem(id: "nav_tally_export", symbol: "square.and.arrow.up", roles: ownerOnly),
+                MenuItem(id: "nav_gst_returns", symbol: "tablecells", roles: managerUp),
+                MenuItem(id: "nav_tally_export", symbol: "square.and.arrow.up", roles: managerUp),
             ]
         ),
         MenuGroup(
@@ -88,17 +88,27 @@ struct DashboardNavigation {
         }
     }
 
+    static func availableSections(for roleName: String?) -> [MenuGroup] {
+        let available = ["nav_customers", "nav_suppliers", "nav_subscription"]
+        return visibleSections(for: roleName)
+            .compactMap { group in
+                let items = group.items.filter { available.contains($0.id) }
+                return items.isEmpty ? nil : MenuGroup(id: group.id, symbol: group.symbol, items: items)
+            }
+    }
+
     static func groupID(for destination: String) -> String? {
         if destination == "dashboard_title" { return "dashboard_title" }
         return sections.first { $0.entries.contains(destination) }?.id
     }
 
     private static func resolveRole(_ raw: String?) -> MenuRole {
-        guard let normalized = raw?.trimmed.lowercased() else { return .owner }
+        guard let normalized = raw?.trimmed.lowercased() else { return .staff }
         switch normalized {
         case "manager": return .manager
         case "staff": return .staff
-        default: return .owner
+        case "owner": return .owner
+        default: return .staff
         }
     }
 

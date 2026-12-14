@@ -1,6 +1,6 @@
 import Foundation
 
-enum ShopStep: Int, CaseIterable {
+enum ShopStep: Int, CaseIterable, Codable {
     case registration
     case details
     case review
@@ -22,7 +22,7 @@ enum ShopStep: Int, CaseIterable {
     }
 }
 
-struct ShopDraft: Equatable {
+struct ShopDraft: Equatable, Codable {
     var step = ShopStep.registration
     var registered: Bool?
     var gstin = ""
@@ -40,6 +40,11 @@ struct ShopDraft: Equatable {
     var attestation: ElectronicInvoice?
     var invoiceSeries = "A"
     var creditSeries = "CN"
+
+    mutating func selectState(_ code: String) {
+        stateCode = code
+        state = GstStates.all.first { $0.code == code }?.name ?? ""
+    }
 
     var normalizedGST: String { gstin.trimmed.uppercased() }
 
@@ -64,40 +69,43 @@ struct ShopDraft: Equatable {
 
     mutating func chooseRegistration(_ value: Bool) {
         guard registered != value else { return }
-        self = ShopDraft()
+        clearRegistration()
         registered = value
         regime = value ? nil : .unregistered
     }
 
+    private mutating func clearRegistration() {
+        gstin = ""
+        lookup = nil
+        stateCode = ""
+        state = ""
+        regime = nil
+        attestation = nil
+    }
+
     mutating func updateNumber(_ value: String) {
         if value.trimmed.uppercased() != normalizedGST {
-            if lookup != nil {
-                self = ShopDraft()
-                registered = true
-            }
-            attestation = nil
-            stateCode = ""
+            clearRegistration()
         }
         gstin = value
     }
 
     mutating func acceptLookup(_ result: RegistrationLookup) {
         guard result.gstin == normalizedGST else { return }
-        if lookup?.gstin != result.gstin {
-            name = String((result.tradeName?.nonempty ?? result.legalName ?? "").prefix(120))
-            legalName = String((result.legalName ?? "").prefix(180))
-            address = String((result.address?.full ?? "").prefix(320))
-            city = String((result.address?.city ?? result.address?.district ?? "").prefix(120))
-            state = String((result.address?.state ?? "").prefix(120))
-            pincode = String((result.address?.pincode ?? "").prefix(16))
-            attestation = nil
-            if let payer = result.taxpayerType?.lowercased() {
-                if payer.contains("composition") { regime = .composition }
-                if payer.contains("regular") { regime = .regular }
+        if name.trimmed.isEmpty { name = String((result.tradeName?.nonempty ?? result.legalName ?? "").prefix(120)) }
+        if legalName.trimmed.isEmpty { legalName = String((result.legalName ?? "").prefix(200)) }
+        if address.trimmed.isEmpty { address = String((result.address?.full ?? "").prefix(320)) }
+        if city.trimmed.isEmpty { city = String((result.address?.city ?? result.address?.district ?? "").prefix(120)) }
+        if pincode.trimmed.isEmpty { pincode = String((result.address?.pincode ?? "").prefix(16)) }
+        if regime == nil, result.status?.lowercased() == "active" {
+            switch result.taxpayerType?.lowercased() {
+            case "composition": regime = .composition
+            case "regular": regime = .regular
+            default: break
             }
         }
         lookup = result
-        stateCode = String(result.gstin.prefix(2))
+        selectState(String(result.gstin.prefix(2)))
         step = .details
     }
 
@@ -107,7 +115,7 @@ struct ShopDraft: Equatable {
             guard GSTRegistration.valid(normalizedGST) else {
                 throw MerchantFailure.rejected(status: 400, code: "Shop.GstNumberInvalid", retryAfter: nil)
             }
-            stateCode = String(normalizedGST.prefix(2))
+            selectState(String(normalizedGST.prefix(2)))
         }
         lookup = nil
         step = .details

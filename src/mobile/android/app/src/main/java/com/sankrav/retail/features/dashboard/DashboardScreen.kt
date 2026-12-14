@@ -75,6 +75,7 @@ private fun isSlimRailMode(
 internal data class DashboardShellOptions(
     val attention: AttentionLevel = AttentionLevel.None,
     val isFocusedForm: (Int) -> Boolean = { false },
+    @param:StringRes val initialDestination: Int = R.string.dashboard_title,
 )
 
 @Composable
@@ -85,13 +86,13 @@ internal fun DashboardScreen(
     options: DashboardShellOptions = DashboardShellOptions(),
     destinationContent: @Composable (Int, Boolean) -> Boolean = { _, _ -> false },
 ) {
-    var destination by rememberSaveable { mutableIntStateOf(R.string.dashboard_title) }
+    var selection by rememberDestination(state, options.initialDestination)
+    val destination = allowedDestination(selection, state.account?.activeShop?.role)
     val expanded = rememberSaveable { mutableIntStateOf(0) }
     val scroll = rememberScrollState()
     val shop = state.account?.activeShop?.shopName ?: stringResource(R.string.app_name)
-    val dateSubtitle = dashboardSubtitle(state.dashboard.overview)
     val home = {
-        destination = R.string.dashboard_title
+        selection = R.string.dashboard_title
         expanded.intValue = 0
     }
     val focusedForm = options.isFocusedForm(destination)
@@ -102,6 +103,12 @@ internal fun DashboardScreen(
     val useSlimRail = isSlimRailMode(expanded.intValue, fold)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val panels = dashboardPanels(DpSize(maxWidth, maxHeight), fold, fontScale, slimRail = useSlimRail)
+        if (focusedForm) {
+            val bounds = panels.form
+            val wide = bounds.right - bounds.left >= Scale.twoColumnMin * fontScale.coerceAtLeast(1f)
+            Box(Modifier.pane(bounds)) { check(destinationContent(destination, wide)) }
+            return@BoxWithConstraints
+        }
         val side = panels.companion
         val drawer = key(side == null) { rememberDrawerState(DrawerValue.Closed) }
         val scope = rememberCoroutineScope()
@@ -113,7 +120,7 @@ internal fun DashboardScreen(
                 state = state,
                 chrome = MenuChrome(destination, expanded, options.attention, collapseSidebar),
                 select = {
-                    destination = it
+                    selection = it
                     if (it == R.string.dashboard_title) expanded.intValue = 0
                     if (drawer.isOpen) close()
                 },
@@ -127,11 +134,11 @@ internal fun DashboardScreen(
             )
         }
         val pageContext = buildPageContext(state, shop, destination, scroll, panels, fontScale)
-        val content = @Composable { DashboardPage(pageContext, { destination = it }, events.dashboard, destinationContent) }
+        val content = @Composable { DashboardPage(pageContext, { selection = it }, events.dashboard, destinationContent) }
         if (side != null) {
             val callbacks =
                 RailCallbacks(
-                    onNewSale = { destination = R.string.dashboard_action_new_sale },
+                    role = state.account?.activeShop?.role,
                     onHome = home,
                     onExpandGroup = { expanded.intValue = it },
                     onShell = events.shell,
@@ -147,10 +154,28 @@ internal fun DashboardScreen(
                 context = pageContext,
                 options = options,
                 onDashboard = events.dashboard,
-                onNavigate = { destination = it },
+                onNavigate = { selection = it },
             )
         DashboardFormPane(formArgs, menu, content)
     }
+}
+
+@Composable
+private fun rememberDestination(
+    state: RetailState,
+    @StringRes initial: Int,
+) = rememberSaveable(state.account?.sessionId, state.account?.activeShopId, state.account?.activeShop?.role) {
+    mutableIntStateOf(initial)
+}
+
+@StringRes
+internal fun allowedDestination(
+    @StringRes selection: Int,
+    role: String?,
+): Int {
+    if (selection == R.string.dashboard_title) return selection
+    val allowed = availableMenuGroups(role).any { group -> group.items.any { it.label == selection } }
+    return if (allowed) selection else R.string.dashboard_title
 }
 
 private fun collapseAction(
@@ -312,7 +337,6 @@ private fun DashboardPage(
                 shop = context.shop,
                 dashboard = dashboard,
                 leftScroll = context.scroll,
-                onNavigate = onNavigate,
                 onAction = onAction,
             )
         } else {
@@ -336,7 +360,6 @@ private fun DashboardPage(
                     shop = context.shop,
                     dashboard = dashboard,
                     showInlinePeriod = context.showInlinePeriodBar,
-                    onNavigate = onNavigate,
                     onAction = onAction,
                 )
             }
@@ -349,7 +372,6 @@ private fun WideDashboardSplit(
     shop: String,
     dashboard: DashboardState,
     leftScroll: ScrollState,
-    onNavigate: (Int) -> Unit,
     onAction: (DashboardAction) -> Unit,
 ) {
     if (dashboard.restricted) {
@@ -359,7 +381,7 @@ private fun WideDashboardSplit(
         return
     }
     val rightScroll = rememberScrollState()
-    val overview = dashboard.overview ?: DashboardOverviewDto()
+    val overview = dashboard.overview
     Column(Modifier.fillMaxSize()) {
         if (dashboard.loading) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -381,14 +403,16 @@ private fun WideDashboardSplit(
                 if (dashboard.period == DashboardPeriod.Custom) {
                     PeriodFilterBar(dashboard, showPeriodToggle = false, onAction = onAction)
                 }
+                if (overview == null) return@Column
                 HeroEarningsCard(shop, overview, dashboard.detailsExpanded) { onAction(DashboardAction.ToggleDetails) }
-                QuickActionsStrip(gridLayout = true, onSelect = onNavigate)
+
                 SecondaryKpiGrid(overview)
             }
             Column(
                 modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rightScroll),
                 verticalArrangement = Arrangement.spacedBy(Scale.field),
             ) {
+                if (overview == null) return@Column
                 DashboardChartCard(
                     overview = overview,
                     mode = dashboard.chartMode,
@@ -400,9 +424,8 @@ private fun WideDashboardSplit(
                     alerts = overview.alerts,
                     page = dashboard.alertsPage,
                     onPageChange = { onAction(DashboardAction.AlertsPage(it)) },
-                    onOpenDestination = onNavigate,
                 )
-                LatestSalesCard(overview.latestSales) { onNavigate(R.string.nav_sales_history) }
+                LatestSalesCard(overview.latestSales, overview.zone)
             }
         }
     }
@@ -413,7 +436,6 @@ private fun DashboardCompactBody(
     shop: String,
     dashboard: DashboardState,
     showInlinePeriod: Boolean,
-    onNavigate: (Int) -> Unit,
     onAction: (DashboardAction) -> Unit,
 ) {
     if (dashboard.restricted) {
@@ -426,10 +448,10 @@ private fun DashboardCompactBody(
         Notice(problem.messageId, Tone.Error)
         Action(R.string.retry, Style.Secondary) { onAction(DashboardAction.Refresh) }
     }
-    val overview = dashboard.overview ?: DashboardOverviewDto()
     PeriodFilterBar(dashboard, showPeriodToggle = showInlinePeriod, onAction = onAction)
+    val overview = dashboard.overview ?: return
     HeroEarningsCard(shop, overview, dashboard.detailsExpanded) { onAction(DashboardAction.ToggleDetails) }
-    QuickActionsStrip(gridLayout = false, onSelect = onNavigate)
+
     SecondaryKpiGrid(overview)
     DashboardChartCard(
         overview = overview,
@@ -442,7 +464,6 @@ private fun DashboardCompactBody(
         alerts = overview.alerts,
         page = dashboard.alertsPage,
         onPageChange = { onAction(DashboardAction.AlertsPage(it)) },
-        onOpenDestination = onNavigate,
     )
-    LatestSalesCard(overview.latestSales) { onNavigate(R.string.nav_sales_history) }
+    LatestSalesCard(overview.latestSales, overview.zone)
 }

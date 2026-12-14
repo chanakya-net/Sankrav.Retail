@@ -97,14 +97,20 @@ internal data class Subscription(
     val synchronization: Synchronization? = null,
 ) {
     @Serializable
-    class Term(
+    data class Term(
         val state: String,
         val basis: String?,
         val evidenceState: String,
         val startsAt: String,
         val paidThrough: String,
         val accessEndsAt: String? = null,
-    )
+        val graceEndsAt: String? = null,
+    ) {
+        fun deadline(): Instant {
+            val fallback = if (state == "Grace") graceEndsAt ?: paidThrough else paidThrough
+            return (accessEndsAt ?: fallback).instant()
+        }
+    }
 
     @Serializable
     data class Synchronization(
@@ -142,7 +148,7 @@ internal data class Subscription(
         if (term.evidenceState != "Complete" || entitlementSynchronization != "Applied") return null
         if (synchronization?.acknowledged() != true) return null
         val now = evaluatedAt.instant()
-        val end = (term.accessEndsAt ?: term.paidThrough).instant()
+        val end = term.deadline()
         return end.takeIf { term.startsAt.instant() <= now && now < end }
     }
 }

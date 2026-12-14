@@ -1,21 +1,31 @@
 package com.sankrav.retail
 
 import com.sankrav.retail.core.session.Account
+import com.sankrav.retail.core.storage.StorageFailure
 import com.sankrav.retail.core.ui.Problem
 import com.sankrav.retail.features.parties.CustomerDraft
+import com.sankrav.retail.features.parties.PartiesState
 import com.sankrav.retail.features.parties.PartyAction
 import com.sankrav.retail.features.parties.PartyCallResult
 import com.sankrav.retail.features.parties.PartyGstStep
+import com.sankrav.retail.features.parties.PartyKind
+import com.sankrav.retail.features.parties.PartyOperation
 import com.sankrav.retail.features.parties.SupplierDraft
 import com.sankrav.retail.features.parties.applyCustomerLookup
 import com.sankrav.retail.features.parties.applySupplierLookup
+import com.sankrav.retail.features.parties.canResolve
+import com.sankrav.retail.features.parties.edit
+import com.sankrav.retail.features.parties.isDirectoryAction
+import com.sankrav.retail.features.parties.resolved
 import com.sankrav.retail.features.subscription.SubscriptionAction
 import com.sankrav.retail.features.subscription.SubscriptionLoadResult
 import com.sankrav.retail.features.subscription.applySubscriptionLoad
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.time.Duration
+import java.time.Instant
 
 internal class WorkspaceController(
     private val scope: CoroutineScope,
@@ -24,27 +34,25 @@ internal class WorkspaceController(
     private val services: () -> RetailServices,
     private val onSessionExpired: (Problem) -> Unit,
 ) {
+    private val directories = PartyDirectories(scope, readState, ::writeParties, services, onSessionExpired)
     private var subscriptionJob: Job? = null
-    private var customersJob: Job? = null
-    private var suppliersJob: Job? = null
     private var partyLookupJob: Job? = null
-    private val partyWriteJobs = mutableSetOf<Job>()
+    private var createJob: Job? = null
+    private var autosave: Job? = null
+    private val cooldowns = mutableMapOf<PartyOperation, Job>()
     private var customerDraftGeneration = 0L
     private var supplierDraftGeneration = 0L
-    private var customersListRevision = 0L
-    private var suppliersListRevision = 0L
 
     fun cancelAll() {
+        directories.cancelCustomers()
+        directories.cancelSuppliers()
         subscriptionJob?.cancel()
-        customersJob?.cancel()
-        suppliersJob?.cancel()
         partyLookupJob?.cancel()
-        partyWriteJobs.toList().forEach(Job::cancel)
-        partyWriteJobs.clear()
+        createJob?.cancel()
+        cooldowns.values.forEach(Job::cancel)
+        cooldowns.clear()
         customerDraftGeneration++
         supplierDraftGeneration++
-        customersListRevision++
-        suppliersListRevision++
     }
 
     fun onSubscription(action: SubscriptionAction) {
@@ -66,7 +74,7 @@ internal class WorkspaceController(
         val current = readState()
         val active = current.account ?: return
         subscriptionJob?.cancel()
-        writeState(current.copy(subscription = current.subscription.copy(loading = true, error = null)))
+        writeState(current.copy(subscription = current.subscription.copy(loading = true, error = null, authority = null)))
         subscriptionJob =
             scope.launch {
                 val result = services().subscription.fetch(active)
@@ -82,12 +90,16 @@ internal class WorkspaceController(
 
     fun onParty(action: PartyAction) {
         val current = readState()
-        if (current.stage != Stage.Dashboard) return
+        if (current.stage != Stage.Dashboard || current.parties.writing) return
+        if (current.parties.pending != null && !action.isDirectoryAction()) return
         when (action) {
-            PartyAction.RefreshCustomers -> loadCustomers()
-            PartyAction.RefreshSuppliers -> loadSuppliers()
-            is PartyAction.SearchCustomers -> writeParties { copy(customerSearch = action.query) }
-            is PartyAction.SearchSuppliers -> writeParties { copy(supplierSearch = action.query) }
+            is PartyAction.Resolve -> resolve(action)
+            PartyAction.RefreshCustomers -> directories.loadCustomers()
+            PartyAction.RefreshSuppliers -> directories.loadSuppliers()
+            is PartyAction.SearchCustomers -> directories.loadCustomers(search = action.query, page = 1)
+            is PartyAction.CustomerPage -> directories.loadCustomers(page = action.number)
+            is PartyAction.SearchSuppliers -> directories.loadSuppliers(search = action.query, page = 1)
+            is PartyAction.SupplierPage -> directories.loadSuppliers(page = action.number)
             PartyAction.OpenAddCustomer -> openAddCustomer()
             PartyAction.CloseAddCustomer -> closeAddCustomer()
             is PartyAction.EditCustomer -> editCustomer(action.draft)
@@ -117,7 +129,7 @@ internal class WorkspaceController(
     private fun closeAddCustomer() {
         partyLookupJob?.cancel()
         customerDraftGeneration++
-        writeParties { copy(addingCustomer = false, submitting = false, error = null) }
+        writeParties { copy(addingCustomer = false, customerDraft = CustomerDraft(), submitting = false, error = null) }
     }
 
     private fun editCustomer(draft: CustomerDraft) {
@@ -152,7 +164,7 @@ internal class WorkspaceController(
     private fun closeAddSupplier() {
         partyLookupJob?.cancel()
         supplierDraftGeneration++
-        writeParties { copy(addingSupplier = false, submitting = false, error = null) }
+        writeParties { copy(addingSupplier = false, supplierDraft = SupplierDraft(), submitting = false, error = null) }
     }
 
     private fun editSupplier(draft: SupplierDraft) {
@@ -166,80 +178,10 @@ internal class WorkspaceController(
         }
     }
 
-    private fun loadCustomers(preserve: com.sankrav.retail.features.parties.CustomerDto? = null) {
-        val active = readState().account ?: return
-        customersJob?.cancel()
-        val revision = ++customersListRevision
-        writeParties { copy(customersLoading = true, error = null) }
-        customersJob =
-            scope.launch {
-                val result = services().parties.loadCustomers(active)
-                if (!sameScope(active) || revision != customersListRevision) return@launch
-                when (result) {
-                    is PartyCallResult.Success -> {
-                        val merged =
-                            if (preserve != null && result.value.none { it.customerId == preserve.customerId }) {
-                                listOf(preserve) + result.value
-                            } else {
-                                result.value
-                            }
-                        writeParties { copy(customers = merged, customersLoading = false, customersLoaded = true) }
-                    }
-
-                    is PartyCallResult.Failed -> {
-                        writeParties { copy(customersLoading = false, error = result.problem) }
-                    }
-
-                    is PartyCallResult.Expired -> {
-                        onSessionExpired(result.problem)
-                    }
-
-                    PartyCallResult.ScopeDropped -> {
-                        writeParties { copy(customersLoading = false) }
-                    }
-                }
-            }
-    }
-
-    private fun loadSuppliers(preserve: com.sankrav.retail.features.parties.SupplierDto? = null) {
-        val active = readState().account ?: return
-        suppliersJob?.cancel()
-        val revision = ++suppliersListRevision
-        writeParties { copy(suppliersLoading = true, error = null) }
-        suppliersJob =
-            scope.launch {
-                val result = services().parties.loadSuppliers(active)
-                if (!sameScope(active) || revision != suppliersListRevision) return@launch
-                when (result) {
-                    is PartyCallResult.Success -> {
-                        val merged =
-                            if (preserve != null && result.value.none { it.supplierId == preserve.supplierId }) {
-                                listOf(preserve) + result.value
-                            } else {
-                                result.value
-                            }
-                        writeParties { copy(suppliers = merged, suppliersLoading = false, suppliersLoaded = true) }
-                    }
-
-                    is PartyCallResult.Failed -> {
-                        writeParties { copy(suppliersLoading = false, error = result.problem) }
-                    }
-
-                    is PartyCallResult.Expired -> {
-                        onSessionExpired(result.problem)
-                    }
-
-                    PartyCallResult.ScopeDropped -> {
-                        writeParties { copy(suppliersLoading = false) }
-                    }
-                }
-            }
-    }
-
     private fun lookupCustomerGst() {
         val active = readState().account ?: return
         val draft = readState().parties.customerDraft
-        if (readState().parties.submitting) return
+        if (readState().parties.submitting || PartyOperation.CustomerLookup in readState().parties.throttled) return
         val requestedGstin = draft.lookupGstin.trim().uppercase()
         val generation = customerDraftGeneration
         partyLookupJob?.cancel()
@@ -260,6 +202,7 @@ internal class WorkspaceController(
                     }
 
                     is PartyCallResult.Failed -> {
+                        throttle(PartyOperation.CustomerLookup, result.problem)
                         writeParties { copy(submitting = false, error = result.problem) }
                     }
 
@@ -277,17 +220,20 @@ internal class WorkspaceController(
     private fun submitCustomer() {
         val active = readState().account ?: return
         val parties = readState().parties
-        if (parties.submitting) return
+        if (parties.submitting || !parties.addingCustomer || PartyOperation.CustomerSave in parties.throttled) return
+        if (parties.customerDraft.lookupExpired) return
         val generation = customerDraftGeneration
         val role = active.activeShop?.role
         val isOwner = role.equals("Owner", ignoreCase = true)
         val canManageCredit = isOwner || role.equals("Manager", ignoreCase = true)
-        writeParties { copy(submitting = true, error = null) }
-        trackPartyWrite {
-            val result = services().parties.addCustomer(active, parties.customerDraft, isOwner, canManageCredit)
-            if (!sameScope(active)) return@trackPartyWrite
-            applyCustomerSubmitResult(result, generation, parties.customerDraft.alsoAddAsSupplier)
-        }
+        autosave?.cancel()
+        writeParties { copy(submitting = true, writing = true, error = null) }
+        createJob =
+            scope.launch {
+                val result = services().parties.addCustomer(active, parties.customerDraft, isOwner, canManageCredit)
+                if (!sameScope(active)) return@launch
+                applyCustomerSubmitResult(result, generation, parties.customerDraft.alsoAddAsSupplier)
+            }
     }
 
     private fun applyCustomerSubmitResult(
@@ -295,6 +241,7 @@ internal class WorkspaceController(
         generation: Long,
         alsoAddAsSupplier: Boolean,
     ) {
+        writeParties { copy(writing = false) }
         val sameDraft = generation == customerDraftGeneration && readState().parties.addingCustomer
         when (result) {
             is PartyCallResult.Success -> recordCreatedCustomer(result.value, sameDraft, alsoAddAsSupplier)
@@ -309,12 +256,10 @@ internal class WorkspaceController(
         sameDraft: Boolean,
         alsoAddAsSupplier: Boolean,
     ) {
-        val needsReload = !readState().parties.customersLoaded
-        customersJob?.cancel()
-        customersListRevision++
+        val needsReload = readState().parties.let { !it.customersLoaded || it.customerSearch.isNotEmpty() || it.customerPage != 1 }
+        directories.cancelCustomers()
         if (alsoAddAsSupplier) {
-            suppliersJob?.cancel()
-            suppliersListRevision++
+            directories.cancelSuppliers()
         }
         writeParties {
             copy(
@@ -327,7 +272,7 @@ internal class WorkspaceController(
                 suppliersLoaded = if (alsoAddAsSupplier) false else suppliersLoaded,
             )
         }
-        if (needsReload) loadCustomers(preserve = created)
+        if (needsReload) directories.loadCustomers(preserve = created, page = 1, search = "")
     }
 
     private fun applyCustomerSubmitError(
@@ -335,6 +280,20 @@ internal class WorkspaceController(
         sameDraft: Boolean,
     ) {
         if (!sameDraft) return
+        throttle(PartyOperation.CustomerSave, result.problem)
+        if (result.uncertain) {
+            writeParties {
+                copy(submitting = false, addingCustomer = false, pending = PartyKind.Customer, customersLoaded = false)
+            }
+            directories.loadCustomers(
+                page = 1,
+                search =
+                    readState()
+                        .parties.customerDraft.phoneNumber
+                        .trim(),
+            )
+            return
+        }
         writeParties {
             val nextDraft =
                 if (result.expiredLookup) customerDraft.copy(lookupExpired = true, step = PartyGstStep.Form) else customerDraft
@@ -345,7 +304,7 @@ internal class WorkspaceController(
     private fun lookupSupplierGst() {
         val active = readState().account ?: return
         val draft = readState().parties.supplierDraft
-        if (readState().parties.submitting) return
+        if (readState().parties.submitting || PartyOperation.SupplierLookup in readState().parties.throttled) return
         val requestedGstin = draft.lookupGstin.trim().uppercase()
         val generation = supplierDraftGeneration
         partyLookupJob?.cancel()
@@ -366,6 +325,7 @@ internal class WorkspaceController(
                     }
 
                     is PartyCallResult.Failed -> {
+                        throttle(PartyOperation.SupplierLookup, result.problem)
                         writeParties { copy(submitting = false, error = result.problem) }
                     }
 
@@ -383,14 +343,17 @@ internal class WorkspaceController(
     private fun submitSupplier() {
         val active = readState().account ?: return
         val parties = readState().parties
-        if (parties.submitting) return
+        if (parties.submitting || !parties.addingSupplier || PartyOperation.SupplierSave in parties.throttled) return
+        if (parties.supplierDraft.lookupExpired) return
         val generation = supplierDraftGeneration
-        writeParties { copy(submitting = true, error = null) }
-        trackPartyWrite {
-            val result = services().parties.addSupplier(active, parties.supplierDraft)
-            if (!sameScope(active)) return@trackPartyWrite
-            applySupplierSubmitResult(result, generation, parties.supplierDraft.alsoAddAsCustomer)
-        }
+        autosave?.cancel()
+        writeParties { copy(submitting = true, writing = true, error = null) }
+        createJob =
+            scope.launch {
+                val result = services().parties.addSupplier(active, parties.supplierDraft)
+                if (!sameScope(active)) return@launch
+                applySupplierSubmitResult(result, generation, parties.supplierDraft.alsoAddAsCustomer)
+            }
     }
 
     private fun applySupplierSubmitResult(
@@ -398,6 +361,7 @@ internal class WorkspaceController(
         generation: Long,
         alsoAddAsCustomer: Boolean,
     ) {
+        writeParties { copy(writing = false) }
         val sameDraft = generation == supplierDraftGeneration && readState().parties.addingSupplier
         when (result) {
             is PartyCallResult.Success -> recordCreatedSupplier(result.value, sameDraft, alsoAddAsCustomer)
@@ -412,12 +376,10 @@ internal class WorkspaceController(
         sameDraft: Boolean,
         alsoAddAsCustomer: Boolean,
     ) {
-        val needsReload = !readState().parties.suppliersLoaded
-        suppliersJob?.cancel()
-        suppliersListRevision++
+        val needsReload = readState().parties.let { !it.suppliersLoaded || it.supplierSearch.isNotEmpty() || it.supplierPage != 1 }
+        directories.cancelSuppliers()
         if (alsoAddAsCustomer) {
-            customersJob?.cancel()
-            customersListRevision++
+            directories.cancelCustomers()
         }
         writeParties {
             copy(
@@ -430,7 +392,7 @@ internal class WorkspaceController(
                 customersLoaded = if (alsoAddAsCustomer) false else customersLoaded,
             )
         }
-        if (needsReload) loadSuppliers(preserve = created)
+        if (needsReload) directories.loadSuppliers(preserve = created, page = 1, search = "")
     }
 
     private fun applySupplierSubmitError(
@@ -438,6 +400,20 @@ internal class WorkspaceController(
         sameDraft: Boolean,
     ) {
         if (!sameDraft) return
+        throttle(PartyOperation.SupplierSave, result.problem)
+        if (result.uncertain) {
+            writeParties {
+                copy(submitting = false, addingSupplier = false, pending = PartyKind.Supplier, suppliersLoaded = false)
+            }
+            directories.loadSuppliers(
+                page = 1,
+                search =
+                    readState()
+                        .parties.supplierDraft.name
+                        .trim(),
+            )
+            return
+        }
         writeParties {
             val nextDraft =
                 if (result.expiredLookup) supplierDraft.copy(lookupExpired = true, step = PartyGstStep.Form) else supplierDraft
@@ -445,18 +421,54 @@ internal class WorkspaceController(
         }
     }
 
-    private fun trackPartyWrite(block: suspend () -> Unit) {
-        lateinit var job: Job
-        job =
-            scope.launch(start = CoroutineStart.LAZY) {
+    private fun throttle(
+        operation: PartyOperation,
+        problem: Problem,
+    ) {
+        val deadline = problem.retryAt ?: return
+        val wait = Duration.between(Instant.now(), deadline).toMillis()
+        if (wait <= 0) return
+        cooldowns[operation]?.cancel()
+        writeParties { copy(throttled = throttled + (operation to deadline)) }
+        cooldowns[operation] =
+            scope.launch {
+                delay(wait + 1)
+                writeParties { copy(throttled = throttled - operation) }
+            }
+    }
+
+    private fun resolve(action: PartyAction.Resolve) {
+        val state = readState().parties
+        if (!state.canResolve(action.kind)) return
+        val hasNext = if (action.kind == PartyKind.Customer) state.customerHasNext else state.supplierHasNext
+        if (action.resume && hasNext) return
+        val owner = readState().account ?: return
+        writeParties { copy(writing = true) }
+        createJob =
+            scope.launch {
                 try {
-                    block()
-                } finally {
-                    partyWriteJobs.remove(job)
+                    services().edits.resolve(owner, action.resume)
+                    if (sameScope(owner)) writeParties { resolved(action.resume) }
+                } catch (_: StorageFailure) {
+                    if (sameScope(owner)) writeParties { copy(writing = false, error = Problem(R.string.storage_unavailable)) }
                 }
             }
-        partyWriteJobs.add(job)
-        job.start()
+    }
+
+    fun saveEdits() {
+        val owner = readState().account ?: return
+        val state = readState().parties
+        if (state.writing || state.pending != null) return
+        val draft = state.edit(owner.sessionId)
+        autosave?.cancel()
+        autosave =
+            scope.launch {
+                try {
+                    services().edits.save(owner, draft)
+                } catch (_: StorageFailure) {
+                    if (sameScope(owner)) writeParties { copy(error = Problem(R.string.storage_unavailable)) }
+                }
+            }
     }
 
     private fun sameScope(active: Account): Boolean {
@@ -464,10 +476,10 @@ internal class WorkspaceController(
         return current?.epoch == active.epoch && current.activeShopId == active.activeShopId
     }
 
-    private fun writeParties(
-        transform: com.sankrav.retail.features.parties.PartiesState.() -> com.sankrav.retail.features.parties.PartiesState,
-    ) {
+    private fun writeParties(transform: PartiesState.() -> PartiesState) {
         val latest = readState()
-        writeState(latest.copy(parties = latest.parties.transform()))
+        val changed = latest.parties.transform()
+        writeState(latest.copy(parties = changed))
+        if (latest.parties.edit(null) != changed.edit(null) && changed.pending == null && !changed.writing) saveEdits()
     }
 }

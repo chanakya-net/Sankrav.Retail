@@ -26,7 +26,12 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sankrav.retail.core.session.Account
 import com.sankrav.retail.core.session.Shop
+import com.sankrav.retail.features.dashboard.DashboardOverviewDto
+import com.sankrav.retail.features.dashboard.DashboardState
 import com.sankrav.retail.features.parties.PartiesState
+import com.sankrav.retail.features.subscription.ShopSubscriptionStatusDto
+import com.sankrav.retail.features.subscription.SubscriptionAction
+import com.sankrav.retail.features.subscription.SubscriptionState
 import com.sankrav.retail.theme.Appearance
 import com.sankrav.retail.theme.Fold
 import com.sankrav.retail.theme.RetailTheme
@@ -35,7 +40,10 @@ import org.junit.Rule
 import org.junit.Test
 
 internal class DashboardNavigationTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val responsiveness = ResponsivenessRule()
+
+    @get:Rule(order = 1)
     val compose = createComposeRule()
     private val compact = DpSize(360.dp, 800.dp)
     private val expanded = DpSize(860.dp, 840.dp)
@@ -51,12 +59,30 @@ internal class DashboardNavigationTest {
         val shop = Shop("shop", "Lakeview Stores", "Owner")
         val shops = if (multiple) listOf(shop, Shop("second", "Hilltop Market", "Owner")) else listOf(shop)
         val account = Account("user", "session", shop.shopId, shops, 1)
-        val events = RetailEvents(actions::add, {}, {}, {}, {})
+        val status = ShopSubscriptionStatusDto(state = "Active", entitlementSynchronization = "Applied")
+        var subscription by mutableStateOf(SubscriptionState(loaded = true, status = status))
+        val onSubscription: (SubscriptionAction) -> Unit = {
+            if (it == SubscriptionAction.ToggleDetails) {
+                subscription = subscription.copy(detailsExpanded = !subscription.detailsExpanded)
+            }
+        }
+        val events = RetailEvents(actions::add, {}, {}, {}, {}, subscription = onSubscription)
         compose.setContent {
             val config = DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.Locales(LocaleList("en-IN"))
             DeviceConfigurationOverride(config) {
                 RetailTheme {
-                    WindowContent(RetailState(Stage.Dashboard, account, Appearance(), panel, parties = parties), events, fold)
+                    val dashboard = DashboardState(overview = DashboardOverviewDto(salesRevenue = java.math.BigDecimal.TEN))
+                    val state =
+                        RetailState(
+                            Stage.Dashboard,
+                            account,
+                            Appearance(),
+                            panel,
+                            parties = parties,
+                            dashboard = dashboard,
+                            subscription = subscription,
+                        )
+                    WindowContent(state, events, fold)
                 }
             }
         }
@@ -69,16 +95,16 @@ internal class DashboardNavigationTest {
         setup()
         compose.onNodeWithTag("dashboard-menu").performClick()
         row("Sales").performClick()
-        row("Sales history").assertIsDisplayed()
-        row("Inventory").performClick()
-        row("Sales history").assertDoesNotExist()
-        row("Stock batches").performClick()
-        row("Inventory").assertIsNotDisplayed()
+        row("Customers").assertIsDisplayed()
+        row("Purchasing").performClick()
+        row("Customers").assertDoesNotExist()
+        row("Suppliers").performClick()
+        row("Purchasing").assertIsNotDisplayed()
         compose.onNodeWithTag("dashboard-menu").performClick()
-        row("Stock batches").assertIsSelected()
+        row("Suppliers").assertIsSelected()
         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
-        row("Inventory").assertIsNotDisplayed()
-        compose.onNode(hasText("Stock batches") and !hasClickAction()).assertIsDisplayed()
+        row("Purchasing").assertIsNotDisplayed()
+        compose.onNode(hasText("Suppliers") and !hasClickAction()).assertIsDisplayed()
         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
         compose.onNodeWithText("Sales Revenue").assertIsDisplayed()
         assertEquals(emptyList<ShellAction>(), actions)
@@ -116,18 +142,22 @@ internal class DashboardNavigationTest {
         setup()
         val sections =
             mapOf(
-                "Sales" to listOf("Sales history", "Credit notes", "Customers", "Offline sales review"),
-                "Inventory" to listOf("Products", "Services", "Receive stock", "Stock batches", "Stock adjustments"),
-                "Purchasing" to listOf("Purchase orders", "Supplier bills", "Suppliers", "Supplier returns"),
-                "Finance" to listOf("Tills & day close", "Expenses", "Bank accounts", "Profit & loss", "GST Returns", "Tally export"),
-                "Shop settings" to listOf("Discount rules", "Audit log", "Subscription"),
+                "Sales" to listOf("Customers"),
+                "Purchasing" to listOf("Suppliers"),
+                "Shop settings" to listOf("Subscription"),
             )
         compose.onNodeWithTag("dashboard-menu").performClick()
+        row("Inventory").assertDoesNotExist()
+        row("Finance").assertDoesNotExist()
         for ((title, labels) in sections) {
             row(title).performScrollTo().performClick()
             for (label in labels) {
                 row(label).performScrollTo().assertIsDisplayed().performClick()
-                compose.onNode(hasText(label) and !hasClickAction()).assertIsDisplayed()
+                if (label == "Subscription") {
+                    compose.onNodeWithTag("subscription-refresh").assertIsDisplayed()
+                } else {
+                    compose.onNode(hasText(label) and !hasClickAction()).assertIsDisplayed()
+                }
                 compose.onNodeWithTag("dashboard-menu").performClick()
                 row(label).performScrollTo().assertIsSelected()
             }
@@ -157,6 +187,29 @@ internal class DashboardNavigationTest {
         compose.onNodeWithTag("logout").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals(listOf(ShellAction.Logout), actions)
+    }
+
+    @Test
+    fun subscriptionRefreshRemainsReachableAcrossWidthsAndHinges() {
+        setup()
+        compose.onNodeWithText("Subscription").performClick()
+        val refresh = compose.onNodeWithTag("subscription-refresh")
+        refresh.assertIsDisplayed()
+        row("Technical sync details").performScrollTo().performClick()
+        val detail = compose.onNodeWithText("Last synchronized")
+        detail.performScrollTo().assertIsDisplayed()
+        compose.runOnIdle { size = expanded }
+        refresh.assertIsDisplayed()
+        detail.performScrollTo().assertIsDisplayed()
+        compose.runOnIdle { fold = Fold(DpRect(420.dp, 0.dp, 440.dp, 840.dp), true) }
+        refresh.assertIsDisplayed()
+        compose.runOnIdle {
+            fold = null
+            size = compact
+        }
+        detail.performScrollTo().assertIsDisplayed()
+        refresh.assertIsDisplayed().performClick()
+        assertEquals(emptyList<ShellAction>(), actions)
     }
 
     @Test

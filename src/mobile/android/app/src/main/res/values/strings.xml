@@ -201,15 +201,9 @@
     <string name="dashboard_chart_tab_trend">Trend</string>
     <string name="dashboard_chart_gross">Gross Sales</string>
     <string name="dashboard_chart_revenue">Revenue</string>
-    <string name="dashboard_action_new_sale">New sale</string>
-    <string name="dashboard_action_add_stock">Add inventory</string>
     <string name="dashboard_action_expenses">Expenses</string>
-    <string name="dashboard_action_po">Purchase Orders</string>
-    <string name="dashboard_action_pnl">Profit &amp; Loss</string>
-    <string name="dashboard_view_sales">View all sales</string>
     <string name="dashboard_sales_empty_title">No recent sales</string>
     <string name="dashboard_sales_empty_body">The latest active-shop sales will appear here.</string>
-    <string name="dashboard_alert_view">View</string>
     <string name="dashboard_alerts_empty">Nothing needs attention right now.</string>
     <string name="dashboard_load_failed">Unable to load dashboard.</string>
     <string name="dashboard_prev">Previous</string>
@@ -262,7 +256,6 @@
     <string name="sub_expired_heading">Subscription has ended</string>
     <string name="sub_grace_heading">In renewal grace period</string>
     <string name="sub_suspended_heading">Shop access is suspended</string>
-    <string name="sub_no_plan_owner">Complete Steps 1 to 3 to start a free trial or activate a paid plan.</string>
     <string name="sub_no_plan_member">Ask your shop owner to start a free trial or choose a paid plan.</string>
     <string name="sub_authority_heading">Local trading authority</string>
     <string name="sub_authority_expired">This shop’s trading access has ended.</string>
@@ -284,7 +277,6 @@
     <string name="sub_timeline_today">Today</string>
     <string name="sub_timeline_next_step">Next step</string>
     <string name="sub_timeline_what_works">What still works</string>
-    <string name="sub_timeline_active_today">Everything works. Sell, buy stock and see reports as usual.</string>
     <string name="sub_timeline_paid_by">Renew before this date to keep your shop running without interruption.</string>
     <string name="sub_timeline_paid_after">New sales and stock changes pause until you renew. Your past records stay viewable and you can renew any time.</string>
     <string name="sub_timeline_trial_by">Buy a plan to continue. If you buy during the trial, the paid period starts when fulfilled and unused trial time is not added.</string>
@@ -292,7 +284,6 @@
     <string name="sub_timeline_grace_by">Renew before this date so new sales and stock changes do not pause. The new period starts from your previous paid-through date.</string>
     <string name="sub_timeline_grace_after">New sales and stock changes pause until you renew. Past records remain viewable and you can still close open tills or settle existing dues.</string>
     <string name="sub_timeline_expired_works">You can still view past bills and reports, close open tills and settle existing dues. Your recorded data remains intact.</string>
-    <string name="sub_timeline_expired_owner">Choose a paid plan in the Trial &amp; plans tab to restore full trading access.</string>
     <string name="sub_timeline_expired_member">Ask your shop owner to renew or choose a plan to restore full trading access.</string>
     <string name="sub_timeline_pending_today">This shop does not have an active trial or plan yet. New sales and stock changes stay paused until activated.</string>
     <string name="sub_timeline_pending_works">You can finish basic shop setup and view existing records while setting up your subscription.</string>
@@ -363,6 +354,11 @@
     <string name="supplier_gst_choose_state">Choose a state</string>
     <string name="supplier_gst_pan">PAN (optional)</string>
     <string name="supplier_gst_legal_name">Legal name (optional)</string>
+    <string name="alert_stock">Current Stock</string>
+    <string name="alert_reorder">Reorder</string>
+    <string name="alert_expiry">Expiry Date</string>
+    <string name="alert_pending_order">Pending Purchase Orders</string>
+    <string name="alert_part_received">Partially Received</string>
     <string name="browser_handoff">Open the link in your browser, finish there, then return here to sign in.</string>
     <string name="trial_start">Start trial</string>
     <string name="trial_ineligible">This shop is not eligible for a trial.</string>
@@ -376,4 +372,15 @@
     <string name="offline_session">Invoice numbers must be reserved in this session.</string>
     <string name="storage_unavailable">Secure storage is unavailable.</string>
     <string name="invalid_code">The code is incorrect, expired or already used.</string>
+    <string name="logout_incomplete">Logout incomplete. Retry before sharing this device.</string>
+    <string name="retry_phone">Check phone sign-in again</string>
+    <string name="gst_check_status">Active GST registration not confirmed. Review the details.</string>
+    <string name="sub_renew_web">Review plans on the merchant website.</string>
+    <string name="range_reversed">Start date must be on or before the end date.</string>
+    <string name="party_save_unknown">Save unconfirmed. Check the directory before adding again.</string>
+    <string name="party_found">I found the saved record</string>
+    <string name="party_review_retry">Not found. Review draft</string>
+    <string name="alert_expires_today">Expires today</string>
+    <string name="alert_batch">Batch</string>
+    <string name="alert_supplier">Supplier</string>
 </resources>

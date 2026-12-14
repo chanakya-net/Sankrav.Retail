@@ -15,7 +15,7 @@ extension MerchantSession {
         try check(account)
         let scope = try TrialScope(account)
         if !scope.owner {
-            if let state = try await entitlement(scope, requireTrial: false) { return state }
+            if let state = try await entitlement(scope) { return state }
             return .denied
         }
         if let saved = try vault.load(TrialRecord.self, from: scope.vaultKey) {
@@ -26,7 +26,7 @@ extension MerchantSession {
             if preview.reason == "AffiliationRequired" {
                 return try await .affiliation(loadAffiliation(scope))
             }
-            if let state = try await entitlement(scope, requireTrial: false) { return state }
+            if let state = try await entitlement(scope) { return state }
             return .ineligible(preview.reason)
         }
         guard preview.validOffer, let policy = preview.policy else { throw MerchantFailure.invalidResponse }
@@ -64,15 +64,15 @@ extension MerchantSession {
         return preview
     }
 
-    private func entitlement(_ scope: TrialScope, requireTrial: Bool) async throws -> TrialState? {
+    private func entitlement(_ scope: TrialScope) async throws -> TrialState? {
         let response = try await read(scope.base + "/status", for: scope.account)
         let status = try response.decode(Subscription.self)
-        let deadline =
-            requireTrial
-            ? try status.trialDeadline(shop: scope.shop.id)
-            : try status.activeAccessDeadline(shop: scope.shop.id)
+        let deadline = try status.activeAccessDeadline(shop: scope.shop.id)
         if let end = deadline { return .active(end) }
         if status.needsReview || status.state == "Suspended" { return .review(nil) }
+        if status.state == "PendingActivation" || status.entitlementSynchronization == "Pending" {
+            return .pending(nil)
+        }
         if status.state == "Expired" { return .ineligible("AlreadyUsed") }
         return nil
     }
@@ -94,10 +94,15 @@ extension MerchantSession {
             return try await settleTrial(scope, saved: saved, receipt: receipt)
         } catch let failure as MerchantFailure {
             switch failure {
-            case .expired, .storage, .superseded, .rejected(429, _, _): throw failure
-            case .rejected(403, _, _): return .denied
-            case .rejected(_, "Trial.OperationPending", _): return .pending(nil)
-            case .rejected(404, "Trial.OperationNotFound", _) where mode == .retry && saved.pendingEnd == nil:
+            case .expired, .storage, .superseded, .rejected(429, _, _, _): throw failure
+            case .rejected(403, _, _, _): return .denied
+            case .rejected(409, "Trial.OperationPending", _, _) where mode == .submit:
+                try check(scope.account)
+                if try vault.load(TrialRecord.self, from: scope.vaultKey) == saved {
+                    try vault.replace(nil, for: scope.vaultKey)
+                }
+                return .pending(nil)
+            case .rejected(404, "Trial.OperationNotFound", _, _) where mode == .retry && saved.pendingEnd == nil:
                 return try await retryAbsent(scope, saved)
             default:
                 return try vault.load(TrialRecord.self, from: scope.vaultKey)?.interrupted ?? .uncertain
@@ -131,9 +136,10 @@ extension MerchantSession {
         case "Pending", "Applied":
             expected.pendingEnd = receipt.endsAt
             try vault.save(expected, for: scope.vaultKey)
-            guard receipt.status == "Applied", let state = try await entitlement(scope, requireTrial: true) else {
+            guard receipt.status == "Applied", let state = try await entitlement(scope) else {
                 return .pending(receipt.endsAt)
             }
+            if case .pending = state { return .pending(receipt.endsAt) }
             result = state
         case "NeedsReview":
             result = .review(receipt.reason)

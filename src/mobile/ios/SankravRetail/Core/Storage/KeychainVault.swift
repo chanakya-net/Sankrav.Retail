@@ -4,6 +4,9 @@ import Synchronization
 
 enum VaultKey: Hashable, Sendable {
     case session
+    case signedOut
+    case draft(UUID)
+    case party(UUID, UUID)
     case shop(UUID)
     case trial(UUID, UUID)
     case affiliation(UUID, UUID)
@@ -11,6 +14,9 @@ enum VaultKey: Hashable, Sendable {
     var name: String {
         switch self {
         case .session: "session-v1"
+        case .party(let user, let shop): "party-v1.\(user).\(shop)"
+        case .draft(let user): "draft-v1.\(user)"
+        case .signedOut: "session-logout-v1"
         case .shop(let user): "first-shop-v1.\(user)"
         case .affiliation(let user, let shop): "affiliation-v1.\(user).\(shop)"
         case .trial(let user, let shop): "trial-v1.\(user).\(shop)"
@@ -49,6 +55,7 @@ struct KeychainVault: SecureVault {
     }
 
     func read(_ key: VaultKey) throws -> Data? {
+        if key == .signedOut { return try Installation.logoutMarker(service) }
         var query = try query(for: key)
         query[kSecReturnData] = true
         query[kSecMatchLimit] = kSecMatchLimitOne
@@ -60,6 +67,10 @@ struct KeychainVault: SecureVault {
     }
 
     func replace(_ data: Data?, for key: VaultKey) throws {
+        if key == .signedOut {
+            try Installation.setLoggedOut(data != nil, service: service)
+            return
+        }
         let query = try query(for: key)
         guard let data else {
             let status = SecItemDelete(query as CFDictionary)
@@ -82,7 +93,11 @@ struct KeychainVault: SecureVault {
     private func query(for key: VaultKey) throws -> [CFString: Any] {
         // A ThisDeviceOnly item may outlive uninstall. Bind credentials to a non-backed-up installation.
         // Unsettled operations remain recoverable after fresh sign-in by the original user and shop.
-        let account = key == .session ? try Installation.identifier() + "." + key.name : key.name
+        let account: String
+        switch key {
+        case .session, .draft, .party: account = try Installation.identifier() + "." + key.name
+        default: account = key.name
+        }
         return [
             kSecClass: kSecClassGenericPassword,
             kSecAttrService: service,
@@ -97,6 +112,38 @@ private enum Installation {
 
     static func identifier() throws -> String {
         try lock.withLock { _ in try loadOrCreate() }
+    }
+
+    // A Keychain failure must not also prevent the local sign-out fence. The
+    // installation directory is excluded from backup. The marker contains no secret.
+    private static func markerFile(_ service: String) throws -> URL {
+        let id = try identifier()
+        return URL.applicationSupportDirectory.appending(path: "PrivateInstallation")
+            .appending(path: service + "." + id + ".logout")
+    }
+
+    static func logoutMarker(_ service: String) throws -> Data? {
+        let url = try markerFile(service)
+        do {
+            return try Data(contentsOf: url)
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        } catch {
+            throw MerchantFailure.storage
+        }
+    }
+
+    static func setLoggedOut(_ value: Bool, service: String) throws {
+        let url = try markerFile(service)
+        do {
+            if value {
+                try Data([1]).write(to: url, options: [.atomic, .completeFileProtection])
+            } else if try logoutMarker(service) != nil {
+                try FileManager.default.removeItem(at: url)
+            }
+        } catch {
+            throw MerchantFailure.storage
+        }
     }
 
     private static func loadOrCreate() throws -> String {

@@ -64,13 +64,13 @@ struct PartyGstLookupDTO: Decodable, Equatable, Sendable {
     let retryAfterSeconds: Int?
 }
 
-enum PartyGstStep: Equatable, Sendable {
+enum PartyGstStep: Codable, Equatable, Sendable {
     case choice
     case lookup
     case form
 }
 
-enum CreditPolicyMode: String, CaseIterable, Equatable, Sendable {
+enum CreditPolicyMode: String, Codable, CaseIterable, Equatable, Sendable {
     case noCredit = "NoCredit"
     case enforced = "Enforced"
 
@@ -89,7 +89,7 @@ enum CreditPolicyMode: String, CaseIterable, Equatable, Sendable {
     }
 }
 
-enum CustomerRegType: String, CaseIterable, Equatable, Sendable {
+enum CustomerRegType: String, Codable, CaseIterable, Equatable, Sendable {
     case automatic = ""
     case regular = "Regular"
     case composition = "Composition"
@@ -107,7 +107,8 @@ enum CustomerRegType: String, CaseIterable, Equatable, Sendable {
     }
 }
 
-enum SupplierRegType: String, CaseIterable, Equatable, Sendable {
+enum SupplierRegType: String, Codable, CaseIterable, Equatable, Sendable {
+    case choose = ""
     case unregistered = "Unregistered"
     case regular = "Regular"
     case composition = "Composition"
@@ -116,6 +117,7 @@ enum SupplierRegType: String, CaseIterable, Equatable, Sendable {
 
     var labelKey: String {
         switch self {
+        case .choose: "supplier_gst_type"
         case .unregistered: "supplier_gst_unregistered"
         case .regular: "supplier_gst_regular"
         case .composition: "supplier_gst_composition"
@@ -125,15 +127,16 @@ enum SupplierRegType: String, CaseIterable, Equatable, Sendable {
     }
 
     var requiresGSTIN: Bool {
-        self == .regular || self == .composition || self == .sez
+        self == .choose || self == .regular || self == .composition || self == .sez
     }
 }
 
-struct CustomerDraft: Equatable, Sendable {
+struct CustomerDraft: Codable, Equatable, Sendable {
     var step: PartyGstStep = .choice
     var registeredChoice: Bool?
     var lookupGstin = ""
     var lookupId: String?
+    var lookupStatus: String?
     var lookupExpired = false
     var name = ""
     var phoneNumber = ""
@@ -151,11 +154,12 @@ struct CustomerDraft: Equatable, Sendable {
     var prefillVersion = 0
 }
 
-struct SupplierDraft: Equatable, Sendable {
+struct SupplierDraft: Codable, Equatable, Sendable {
     var step: PartyGstStep = .choice
     var registeredChoice: Bool?
     var lookupGstin = ""
     var lookupId: String?
+    var lookupStatus: String?
     var lookupExpired = false
     var name = ""
     var contactPersonName = ""
@@ -175,12 +179,16 @@ struct SupplierDraft: Equatable, Sendable {
 }
 
 struct PartiesState: Equatable, Sendable {
+    var customerPage = 1
+    var customerHasNext = false
     var customers: [CustomerDTO] = []
     var customersLoading = false
     var customersLoaded = false
     var customerSearch = ""
     var addingCustomer = false
     var customerDraft = CustomerDraft()
+    var supplierPage = 1
+    var supplierHasNext = false
     var suppliers: [SupplierDTO] = []
     var suppliersLoading = false
     var suppliersLoaded = false
@@ -188,6 +196,9 @@ struct PartiesState: Equatable, Sendable {
     var addingSupplier = false
     var supplierDraft = SupplierDraft()
     var submitting = false
+    var writing = false
+    var pending: PartyKind?
+    var throttled: [PartyOperation: Date] = [:]
     var errorKey: String?
 }
 
@@ -251,13 +262,14 @@ enum PartyLogic {
 
     private static func validateCustomerTax(_ draft: CustomerDraft) -> String? {
         let taxId = draft.gstin.trimmed.uppercased()
-        guard !taxId.isEmpty else { return nil }
-        if draft.registrationType == .uin {
-            return GSTRegistration.validUIN(taxId) ? nil : "gst_invalid"
+        if draft.registeredChoice == true && (taxId.isEmpty || draft.registrationType == .automatic) {
+            return "gst_invalid"
         }
-        guard GSTRegistration.valid(taxId) else { return "gst_invalid" }
+        guard !taxId.isEmpty else { return draft.registrationType == .automatic ? nil : "gst_invalid" }
+        let valid = draft.registrationType == .uin ? GSTRegistration.validUIN(taxId) : GSTRegistration.valid(taxId)
+        guard valid else { return "gst_invalid" }
         let state = draft.stateCode.trimmed
-        if !state.isEmpty && !taxId.hasPrefix(state) { return "customer_gst_state_mismatch" }
+        if !state.isEmpty && String(taxId.prefix(2)) != state { return "customer_gst_state_mismatch" }
         return nil
     }
 
@@ -268,7 +280,7 @@ enum PartyLogic {
         if draft.creditPolicyMode == .enforced && paise <= 0 { return "customer_credit_enforced_err" }
         let rawTerms = draft.creditTermsDays.trimmed
         if !rawTerms.isEmpty {
-            guard let days = Int(rawTerms), (1...PartyConstants.maxCreditTermsDays).contains(days) else {
+            guard let days = Int(rawTerms), (0...PartyConstants.maxCreditTermsDays).contains(days) else {
                 return "validation_failed"
             }
         }
@@ -279,17 +291,23 @@ enum PartyLogic {
         let basicsMissing =
             draft.name.trimmed.isEmpty || draft.address.trimmed.isEmpty
             || draft.city.trimmed.isEmpty || draft.pin.trimmed.isEmpty
-        if basicsMissing { return "validation_failed" }
+        if basicsMissing || draft.registrationType == .choose { return "validation_failed" }
         let isOverseas = draft.registrationType == .overseas
         if !isOverseas && draft.stateCode.trimmed.isEmpty { return "validation_failed" }
         if draft.registrationType.requiresGSTIN {
             let gst = draft.gstin.trimmed.uppercased()
             guard GSTRegistration.valid(gst) else { return "gst_invalid" }
-            if !gst.hasPrefix(draft.stateCode.trimmed) { return "customer_gst_state_mismatch" }
+            if String(gst.prefix(2)) != draft.stateCode.trimmed { return "customer_gst_state_mismatch" }
+            if let pan = draft.pan.nonempty, pan.uppercased() != String(gst.dropFirst(2).prefix(10)) {
+                return "validation_failed"
+            }
         }
         let pan = draft.pan.trimmed.uppercased()
         if !isOverseas && !pan.isEmpty && !GSTRegistration.validPAN(pan) { return "validation_failed" }
-        if !isOverseas && draft.alsoAddAsCustomer && !GSTRegistration.validPhone(draft.contactPersonPhone) {
+        let phoneRequired = !isOverseas && draft.alsoAddAsCustomer
+        if (phoneRequired || draft.contactPersonPhone.nonempty != nil)
+            && !GSTRegistration.validPhone(draft.contactPersonPhone)
+        {
             return "invalid_phone"
         }
         return nil
@@ -325,7 +343,7 @@ enum PartyLogic {
             uin: (!taxId.isEmpty && isUin) ? taxId : nil,
             registrationType: regType,
             stateCode: state,
-            gstLookupId: draft.lookupId?.nonempty,
+            gstLookupId: !isUin && !taxId.isEmpty && taxId == draft.lookupGstin ? draft.lookupId?.nonempty : nil,
             alsoAddAsSupplier: alsoSupplier ? true : nil,
             supplierCity: alsoSupplier ? draft.supplierCity.nonempty : nil,
             supplierPin: alsoSupplier ? draft.supplierPin.nonempty : nil
@@ -348,7 +366,8 @@ enum PartyLogic {
             gstin: draft.registrationType.requiresGSTIN ? gst.nonempty : nil,
             pan: !isOverseas ? pan.nonempty : nil,
             legalName: draft.legalName.nonempty,
-            gstLookupId: draft.lookupId?.nonempty,
+            gstLookupId: draft.registrationType.requiresGSTIN && gst == draft.lookupGstin
+                ? draft.lookupId?.nonempty : nil,
             isActive: draft.isActive,
             isPreferred: draft.isPreferred,
             alsoAddAsCustomer: (!isOverseas && draft.alsoAddAsCustomer) ? true : nil
@@ -368,11 +387,12 @@ enum PartyLogic {
         next.step = .form
         next.lookupGstin = gst
         next.lookupId = lookup.lookupId
+        next.lookupStatus = lookup.status
         next.lookupExpired = false
         next.name = lookup.tradeName?.nonempty ?? lookup.legalName?.nonempty ?? draft.name
         next.address = lookup.address?.full?.nonempty ?? draft.address
         next.gstin = gst
-        next.registrationType = reg
+        next.registrationType = lookup.status?.lowercased() == "active" ? reg : .automatic
         next.stateCode = state
         next.supplierCity = lookup.address?.city?.nonempty ?? lookup.address?.district?.nonempty ?? draft.supplierCity
         next.supplierPin = lookup.address?.pincode?.nonempty ?? draft.supplierPin
@@ -394,6 +414,7 @@ enum PartyLogic {
         next.step = .form
         next.lookupGstin = gst
         next.lookupId = lookup.lookupId
+        next.lookupStatus = lookup.status
         next.lookupExpired = false
         next.name = lookup.tradeName?.nonempty ?? lookup.legalName?.nonempty ?? draft.name
         next.legalName = lookup.legalName?.nonempty ?? draft.legalName
@@ -401,7 +422,7 @@ enum PartyLogic {
         next.city = lookup.address?.city?.nonempty ?? lookup.address?.district?.nonempty ?? draft.city
         next.pin = lookup.address?.pincode?.nonempty ?? draft.pin
         next.gstin = gst
-        next.registrationType = reg
+        next.registrationType = lookup.status?.lowercased() == "active" ? reg : .choose
         next.stateCode = state
         next.pan = pan
         next.prefillVersion += 1
@@ -410,7 +431,7 @@ enum PartyLogic {
 
     static func formatAmount(_ amount: Decimal) -> String {
         let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: "en_IN")
+        formatter.locale = .retailDisplay
         formatter.numberStyle = .currency
         formatter.currencyCode = "INR"
         var rounded = Decimal()

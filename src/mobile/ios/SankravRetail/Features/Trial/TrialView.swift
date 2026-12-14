@@ -39,8 +39,8 @@ struct TrialView: View {
             if let deadline { GroupedRows { date("trial_deadline", deadline) } }
             refresh
         case .active(let end):
-            Notice(key: "trial_applied", tone: .success)
-            GroupedRows { date("trial_deadline", end) }
+            Notice(key: "sub_state_active", tone: .success)
+            GroupedRows { date("sub_valid_until", end) }
             refresh
         case .review(let reason):
             Notice(key: "trial_review", tone: .attention)

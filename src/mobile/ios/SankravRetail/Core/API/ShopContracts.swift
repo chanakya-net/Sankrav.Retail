@@ -16,6 +16,7 @@ struct RegistrationLookup: Codable, Equatable {
     let tradeName: String?
     let taxpayerType: String?
     let address: Address?
+    var status: String? = nil
 }
 
 enum TaxRegime: String, Codable {
@@ -55,6 +56,7 @@ struct FirstShop: Codable, Equatable {
 struct ShopAttempt: Codable, Equatable {
     enum Outcome: Codable {
         case uncertain
+        case busy
         case expired
         case selectionRequired
     }
@@ -65,6 +67,7 @@ struct ShopAttempt: Codable, Equatable {
 enum ShopDestination: Equatable {
     case select([Membership])
     case expired(FirstShop)
+    case busy(FirstShop)
     case create
     case current(Account)
     case recovery
@@ -75,6 +78,7 @@ extension MerchantSession {
     func openShops(for account: Account) async throws -> ShopDestination {
         try check(account)
         if account.shop != nil {
+            try vault.replace(nil, for: .draft(account.userID))
             try vault.replace(nil, for: .shop(account.userID))
             return .current(account)
         }
@@ -103,6 +107,7 @@ extension MerchantSession {
         let updated = try response.decode(ScopeResponse.self)
         guard updated.activeShopId == shop else { throw MerchantFailure.invalidResponse }
         let newAccount = try applyScope(updated, to: account)
+        try vault.replace(nil, for: .draft(account.userID))
         try vault.replace(nil, for: .shop(account.userID))
         return newAccount
     }
@@ -116,19 +121,23 @@ extension MerchantSession {
         do {
             let response = try await post("shops", payload, for: account)
             let newAccount = try applyScope(response.decode(ScopeResponse.self), to: account)
+            try vault.replace(nil, for: .draft(account.userID))
             try vault.replace(nil, for: key)
             return .current(newAccount)
         } catch let failure as MerchantFailure {
             switch failure {
             case .expired, .superseded, .storage:
                 throw failure
-            case .rejected(_, "Shop.SelectExistingShop", _):
+            case .rejected(409, "Licence.Busy", _, _):
+                try vault.save(ShopAttempt(draft: payload, outcome: .busy), for: key)
+                return try await recoverFirstShop(for: account)
+            case .rejected(_, "Shop.SelectExistingShop", _, _):
                 try vault.save(ShopAttempt(draft: payload, outcome: .selectionRequired), for: key)
                 return try await recoverFirstShop(for: account)
-            case .rejected(_, "Shop.GstLookupExpired", _):
+            case .rejected(_, "Shop.GstLookupExpired", _, _):
                 try vault.save(ShopAttempt(draft: payload, outcome: .expired), for: key)
                 return try await recoverFirstShop(for: account)
-            case .rejected(let status, _, _) where [400, 403, 422, 429].contains(status):
+            case .rejected(let status, _, _, _) where [400, 403, 422, 429].contains(status):
                 try vault.replace(nil, for: key)
                 throw failure
             default:
@@ -154,6 +163,9 @@ extension MerchantSession {
         if !shops.isEmpty { return .select(shops) }
         guard let attempt else { return .recovery }
         switch attempt.outcome {
+        case .busy:
+            try vault.replace(nil, for: key)
+            return .busy(attempt.draft)
         case .selectionRequired: return .recovery
         case .expired:
             try vault.replace(nil, for: key)

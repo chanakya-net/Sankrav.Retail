@@ -25,6 +25,7 @@ internal sealed interface PartyCallResult<out T> {
     data class Failed(
         val problem: Problem,
         val expiredLookup: Boolean = false,
+        val uncertain: Boolean = false,
     ) : PartyCallResult<Nothing>
 
     data class Expired(
@@ -38,12 +39,31 @@ internal class PartyClient(
     private val api: MerchantApi,
     private val sessions: Sessions,
     private val clock: Clock,
+    private val edits: PartyDraftStore,
 ) {
-    suspend fun loadCustomers(account: Account): PartyCallResult<List<CustomerDto>> =
-        guarded { sessions.read(account) { token -> api.get<List<CustomerDto>>("customers", token) } }
+    suspend fun loadCustomers(
+        account: Account,
+        query: DirectoryQuery = DirectoryQuery(),
+    ): PartyCallResult<DirectoryPage<CustomerDto>> =
+        guarded {
+            sessions.read(account) { token ->
+                api
+                    .get<DirectoryPage<CustomerDto>>("customers/directory", token, query.parameters())
+                    .validate(query) { it.customerId }
+            }
+        }
 
-    suspend fun loadSuppliers(account: Account): PartyCallResult<List<SupplierDto>> =
-        guarded { sessions.read(account) { token -> api.get<List<SupplierDto>>("suppliers", token) } }
+    suspend fun loadSuppliers(
+        account: Account,
+        query: DirectoryQuery = DirectoryQuery(),
+    ): PartyCallResult<DirectoryPage<SupplierDto>> =
+        guarded {
+            sessions.read(account) { token ->
+                api
+                    .get<DirectoryPage<SupplierDto>>("suppliers/directory", token, query.parameters())
+                    .validate(query) { it.supplierId }
+            }
+        }
 
     suspend fun lookupGst(
         account: Account,
@@ -76,7 +96,11 @@ internal class PartyClient(
     ): PartyCallResult<CustomerDto> {
         validateCustomerDraft(draft, isOwner, canManageCredit)?.let { return PartyCallResult.Failed(Problem(it)) }
         val body = buildAddCustomerJson(draft, isOwner, canManageCredit)
-        return guarded { sessions.send(account) { token -> api.post<CustomerDto>("customers", body, token) } }
+        return create(account, PartyEdit(account.sessionId, customer = draft)) { token ->
+            val created = api.post<CustomerDto>("customers", body, token)
+            if (created.customerId.isBlank()) throw ProtocolFailure()
+            created
+        }
     }
 
     suspend fun addSupplier(
@@ -85,7 +109,39 @@ internal class PartyClient(
     ): PartyCallResult<SupplierDto> {
         validateSupplierDraft(draft)?.let { return PartyCallResult.Failed(Problem(it)) }
         val body = buildAddSupplierJson(draft)
-        return guarded { sessions.send(account) { token -> api.post<SupplierDto>("suppliers", body, token) } }
+        return create(account, PartyEdit(account.sessionId, supplier = draft)) { token ->
+            val created = api.post<SupplierDto>("suppliers", body, token)
+            if (created.supplierId.isBlank()) throw ProtocolFailure()
+            created
+        }
+    }
+
+    private suspend fun <T> create(
+        account: Account,
+        draft: PartyEdit,
+        command: suspend (String) -> T,
+    ): PartyCallResult<T> {
+        var dispatched = false
+        val result =
+            guarded {
+                val created =
+                    sessions.send(account) { token ->
+                        edits.save(account, draft.copy(pending = true))
+                        dispatched = true
+                        try {
+                            command(token)
+                        } catch (error: ApiFailure) {
+                            if (error.status in setOf(400, 403, 409, 422, 429)) {
+                                edits.resolve(account, resume = true)
+                                dispatched = false
+                            }
+                            throw error
+                        }
+                    }
+                edits.resolve(account, resume = false)
+                created
+            }
+        return if (result is PartyCallResult.Failed && dispatched) result.copy(uncertain = true) else result
     }
 
     private suspend fun <T> guarded(block: suspend () -> T): PartyCallResult<T> =

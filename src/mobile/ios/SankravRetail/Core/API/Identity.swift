@@ -1,12 +1,12 @@
 import Foundation
 
 extension MerchantSession {
-    func phoneEnabled() async -> Bool {
+    func phoneAvailability() async -> Bool? {
         struct Availability: Decodable {
             let enabled: Bool
         }
         let reply = try? await transport.send(.get("auth/phone/availability")).validated().decode(Availability.self)
-        return reply?.enabled == true
+        return reply?.enabled
     }
 
     func passwordLogin(identifier: String, password: String) async throws -> Account {

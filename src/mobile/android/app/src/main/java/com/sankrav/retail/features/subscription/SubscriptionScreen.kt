@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,7 +26,9 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,7 +36,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import com.sankrav.retail.R
 import com.sankrav.retail.core.ui.Action
 import com.sankrav.retail.core.ui.Detail
@@ -49,6 +49,8 @@ import com.sankrav.retail.theme.DashboardType
 import com.sankrav.retail.theme.LocalBrand
 import com.sankrav.retail.theme.Scale
 import com.sankrav.retail.theme.SectionCard
+import kotlinx.coroutines.delay
+import java.time.Duration
 import java.time.Instant
 
 @Composable
@@ -58,6 +60,15 @@ internal fun SubscriptionScreen(
     wideBody: Boolean,
     onAction: (SubscriptionAction) -> Unit,
 ) {
+    val authority = state.authority
+    LaunchedEffect(authority) {
+        val end = parseInstantOrNull(authority?.validUntil) ?: return@LaunchedEffect
+        val wait = Duration.between(Instant.now(), end).toMillis()
+        if (wait > 0) {
+            delay(wait)
+            onAction(SubscriptionAction.Refresh)
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         SubscriptionHeader(state, onAction)
         if (state.loading) {
@@ -239,7 +250,7 @@ private fun SummaryCard(
             Detail(R.string.sub_valid_until, endDate)
         }
         if (status.state == "PendingActivation") {
-            Notice(if (isOwner) R.string.sub_no_plan_owner else R.string.sub_no_plan_member, Tone.Info)
+            Notice(if (isOwner) R.string.sub_renew_web else R.string.sub_no_plan_member, Tone.Info)
         }
         if (progress != null) {
             LinearProgressIndicator(
@@ -332,11 +343,12 @@ private fun TradingAuthorityCard(state: SubscriptionState) {
     SectionCard(title = R.string.sub_authority_heading) {
         Text(stringResource(R.string.sub_zone), style = DashboardType.micro, color = LocalBrand.current.muted)
         val authority = state.authority
-        if (authority != null) {
+        if (authority != null && isCurrentAuthority(authority, Instant.now())) {
             Notice(if (authority.enforced) R.string.sub_enforced else R.string.sub_observe_only, Tone.Success)
             Detail(R.string.sub_valid_until, formatIstDateTime(authority.validUntil))
         } else {
             Notice(state.authorityErrorRes ?: R.string.sub_authority_unavailable, Tone.Warning)
+            if (state.denialEnforced == false) Notice(R.string.sub_observe_only)
         }
     }
 }
@@ -375,16 +387,7 @@ private fun SyncDetailsCard(
     val colors = LocalBrand.current
     val syncState = status.synchronization?.state?.ifBlank { null } ?: status.entitlementSynchronization
     SectionCard {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .clip(Scale.corner)
-                    .clickable(role = Role.Button, onClick = onToggle)
-                    .padding(vertical = Scale.xs),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Scale.sm),
-        ) {
+        TextButton(onClick = onToggle, modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = stringResource(R.string.sub_sync_heading),
                 modifier = Modifier.weight(1f),

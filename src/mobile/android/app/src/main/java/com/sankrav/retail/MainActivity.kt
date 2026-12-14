@@ -13,6 +13,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sankrav.retail.theme.AppearanceStore
@@ -21,6 +22,17 @@ import com.sankrav.retail.theme.Brightness
 internal class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (BuildConfig.DEBUG) {
+            val policy =
+                StrictMode.ThreadPolicy
+                    .Builder(StrictMode.getThreadPolicy())
+                    .detectDiskReads()
+                    .detectDiskWrites()
+                    .detectNetwork()
+                    .penaltyLog()
+                    .build()
+            StrictMode.setThreadPolicy(policy)
+        }
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         val app = applicationContext
@@ -40,23 +52,14 @@ internal class MainActivity : ComponentActivity() {
             }
             RetailScreen(state, model.events)
             ReportDrawnWhen { state.stage != Stage.Starting && !state.busy }
+            LifecycleResumeEffect(model) {
+                model.resume()
+                onPauseOrDispose { model.pause() }
+            }
             LaunchedEffect(model) {
                 withFrameNanos { }
-                if (BuildConfig.DEBUG) enforceResponsiveness()
                 model.start()
             }
         }
-    }
-
-    private fun enforceResponsiveness() {
-        val policy =
-            StrictMode.ThreadPolicy
-                .Builder()
-                .detectDiskReads()
-                .detectDiskWrites()
-                .detectNetwork()
-                .penaltyLog()
-                .build()
-        StrictMode.setThreadPolicy(policy)
     }
 }

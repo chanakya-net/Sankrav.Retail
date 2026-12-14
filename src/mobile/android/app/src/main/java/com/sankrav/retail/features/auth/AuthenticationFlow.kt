@@ -60,9 +60,9 @@ internal class AuthenticationFlow(
         if (!available) throw Problem(R.string.phone_unavailable)
         val retry = state.challenge?.resendAllowedAt
         if (retry != null && retry.isAfter(clock.instant())) throw Problem(R.string.throttled, retry)
-        val phone = state.phone.trim().replace(Regex("[ ()-]"), "")
-        val normalized = if (phone.matches(Regex("[0-9]{10}"))) "+91$phone" else phone
-        if (!normalized.matches(Regex("\\+[1-9][0-9]{6,14}"))) throw Problem(R.string.invalid_phone)
+        val phone = state.phone.trim().replace(Regex("[\\s.() -]"), "")
+        val normalized = if (phone.matches(Regex("[6-9][0-9]{9}"))) "+91$phone" else phone
+        if (!normalized.matches(Regex("\\+[1-9][0-9]{7,14}"))) throw Problem(R.string.invalid_phone)
         val body = buildJsonObject { put("phoneNumber", normalized) }
         val creating = state.step in setOf(AuthStep.PhoneRegister, AuthStep.VerifyRegister)
         val path = if (creating) "auth/phone/enrollment/request" else "auth/phone/login/request"
