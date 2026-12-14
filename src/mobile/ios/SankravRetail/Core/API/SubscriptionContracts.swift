@@ -137,9 +137,13 @@ enum SubscriptionFormat {
         return formatter.string(from: date)
     }
 
+    static func paidEndISO(_ term: SubscriptionTermDTO?) -> String? {
+        term?.paidThrough?.nonempty ?? term?.accessEndsAt?.nonempty
+    }
+
     static func termProgress(_ term: SubscriptionTermDTO?, now: Date = .now) -> Double? {
         guard let term, let start = parseISO(term.startsAt),
-            let end = parseISO(term.accessEndsAt ?? term.paidThrough),
+            let end = parseISO(paidEndISO(term)),
             end > start
         else { return nil }
         let total = end.timeIntervalSince(start)
@@ -150,8 +154,8 @@ enum SubscriptionFormat {
     static func daysRemaining(_ status: ShopSubscriptionStatusDTO, now: Date = .now) -> Int? {
         let target =
             status.state == "Grace"
-            ? status.term?.graceEndsAt
-            : (status.term?.accessEndsAt ?? status.term?.paidThrough)
+            ? (status.term?.graceEndsAt?.nonempty ?? status.term?.accessEndsAt?.nonempty ?? status.term?.paidThrough)
+            : paidEndISO(status.term)
         guard let end = parseISO(target) else { return nil }
         let seconds = end.timeIntervalSince(now)
         return seconds > 0 ? Int(ceil(seconds / 86_400)) : 0

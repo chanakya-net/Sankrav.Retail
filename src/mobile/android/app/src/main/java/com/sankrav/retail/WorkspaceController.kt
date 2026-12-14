@@ -84,12 +84,12 @@ internal class WorkspaceController(
             is PartyAction.SearchSuppliers -> writeParties { copy(supplierSearch = action.query) }
             PartyAction.OpenAddCustomer -> openAddCustomer()
             PartyAction.CloseAddCustomer -> closeAddCustomer()
-            is PartyAction.EditCustomer -> writeParties { copy(customerDraft = action.draft, error = null) }
+            is PartyAction.EditCustomer -> editCustomer(action.draft)
             PartyAction.LookupCustomerGst -> lookupCustomerGst()
             PartyAction.SubmitCustomer -> submitCustomer()
             PartyAction.OpenAddSupplier -> openAddSupplier()
             PartyAction.CloseAddSupplier -> closeAddSupplier()
-            is PartyAction.EditSupplier -> writeParties { copy(supplierDraft = action.draft, error = null) }
+            is PartyAction.EditSupplier -> editSupplier(action.draft)
             PartyAction.LookupSupplierGst -> lookupSupplierGst()
             PartyAction.SubmitSupplier -> submitSupplier()
         }
@@ -102,7 +102,7 @@ internal class WorkspaceController(
             copy(
                 addingCustomer = true,
                 customerDraft = CustomerDraft(),
-                submitting = partyWriteJob?.isActive == true,
+                submitting = false,
                 error = null,
             )
         }
@@ -111,7 +111,18 @@ internal class WorkspaceController(
     private fun closeAddCustomer() {
         partyLookupJob?.cancel()
         customerDraftGeneration++
-        writeParties { copy(addingCustomer = false, submitting = partyWriteJob?.isActive == true, error = null) }
+        writeParties { copy(addingCustomer = false, submitting = false, error = null) }
+    }
+
+    private fun editCustomer(draft: CustomerDraft) {
+        val gstinChanged = draft.lookupGstin != readState().parties.customerDraft.lookupGstin
+        if (gstinChanged && partyLookupJob?.isActive == true) {
+            partyLookupJob?.cancel()
+            customerDraftGeneration++
+            writeParties { copy(customerDraft = draft, submitting = false, error = null) }
+        } else {
+            writeParties { copy(customerDraft = draft, error = null) }
+        }
     }
 
     private fun openAddSupplier() {
@@ -126,7 +137,7 @@ internal class WorkspaceController(
             copy(
                 addingSupplier = true,
                 supplierDraft = SupplierDraft(),
-                submitting = partyWriteJob?.isActive == true,
+                submitting = false,
                 error = null,
             )
         }
@@ -135,7 +146,18 @@ internal class WorkspaceController(
     private fun closeAddSupplier() {
         partyLookupJob?.cancel()
         supplierDraftGeneration++
-        writeParties { copy(addingSupplier = false, submitting = partyWriteJob?.isActive == true, error = null) }
+        writeParties { copy(addingSupplier = false, submitting = false, error = null) }
+    }
+
+    private fun editSupplier(draft: SupplierDraft) {
+        val gstinChanged = draft.lookupGstin != readState().parties.supplierDraft.lookupGstin
+        if (gstinChanged && partyLookupJob?.isActive == true) {
+            partyLookupJob?.cancel()
+            supplierDraftGeneration++
+            writeParties { copy(supplierDraft = draft, submitting = false, error = null) }
+        } else {
+            writeParties { copy(supplierDraft = draft, error = null) }
+        }
     }
 
     private fun loadCustomers() {
@@ -198,15 +220,20 @@ internal class WorkspaceController(
         val active = readState().account ?: return
         val draft = readState().parties.customerDraft
         if (readState().parties.submitting) return
+        val requestedGstin = draft.lookupGstin.trim().uppercase()
         val generation = customerDraftGeneration
         partyLookupJob?.cancel()
         writeParties { copy(submitting = true, error = null) }
         partyLookupJob =
             scope.launch {
                 val result = services().parties.lookupGst(active, draft.lookupGstin, "customer")
-                if (!sameScope(active) || generation != customerDraftGeneration || !readState().parties.addingCustomer) {
-                    return@launch
-                }
+                val latest = readState().parties
+                val currentGstin = latest.customerDraft.lookupGstin.trim()
+                val sameDraft =
+                    generation == customerDraftGeneration &&
+                        latest.addingCustomer &&
+                        currentGstin.equals(requestedGstin, ignoreCase = true)
+                if (!sameScope(active) || !sameDraft) return@launch
                 when (result) {
                     is PartyCallResult.Success -> {
                         writeParties { copy(submitting = false, customerDraft = applyCustomerLookup(customerDraft, result.value)) }
@@ -231,6 +258,7 @@ internal class WorkspaceController(
         val active = readState().account ?: return
         val parties = readState().parties
         if (parties.submitting) return
+        val generation = customerDraftGeneration
         val role = active.activeShop?.role
         val isOwner = role.equals("Owner", ignoreCase = true)
         val canManageCredit = isOwner || role.equals("Manager", ignoreCase = true)
@@ -238,62 +266,68 @@ internal class WorkspaceController(
         writeParties { copy(submitting = true, error = null) }
         partyWriteJob =
             scope.launch {
-                when (val result = services().parties.addCustomer(active, parties.customerDraft, isOwner, canManageCredit)) {
-                    is PartyCallResult.Success -> {
-                        if (sameScope(active)) {
-                            writeParties {
-                                copy(
-                                    submitting = false,
-                                    addingCustomer = false,
-                                    customers = listOf(result.value) + customers.filterNot { it.customerId == result.value.customerId },
-                                    customerDraft = CustomerDraft(),
-                                    suppliersLoaded = if (parties.customerDraft.alsoAddAsSupplier) false else suppliersLoaded,
-                                )
-                            }
-                        }
-                    }
+                val result = services().parties.addCustomer(active, parties.customerDraft, isOwner, canManageCredit)
+                if (!sameScope(active)) return@launch
+                applyCustomerSubmitResult(result, generation, parties.customerDraft.alsoAddAsSupplier)
+            }
+    }
 
-                    is PartyCallResult.Failed -> {
-                        if (sameScope(active)) {
-                            writeParties {
-                                copy(
-                                    submitting = false,
-                                    error = result.problem,
-                                    customerDraft =
-                                        if (result.expiredLookup) {
-                                            customerDraft.copy(lookupExpired = true, step = PartyGstStep.Form)
-                                        } else {
-                                            customerDraft
-                                        },
-                                )
-                            }
-                        }
-                    }
-
-                    is PartyCallResult.Expired -> {
-                        if (sameScope(active)) onSessionExpired(result.problem)
-                    }
-
-                    PartyCallResult.ScopeDropped -> {
-                        if (sameScope(active)) writeParties { copy(submitting = false) }
-                    }
+    private fun applyCustomerSubmitResult(
+        result: PartyCallResult<com.sankrav.retail.features.parties.CustomerDto>,
+        generation: Long,
+        alsoAddAsSupplier: Boolean,
+    ) {
+        val sameDraft = generation == customerDraftGeneration && readState().parties.addingCustomer
+        when (result) {
+            is PartyCallResult.Success -> {
+                writeParties {
+                    copy(
+                        submitting = if (sameDraft) false else submitting,
+                        addingCustomer = if (sameDraft) false else addingCustomer,
+                        customers = listOf(result.value) + customers.filterNot { it.customerId == result.value.customerId },
+                        customerDraft = if (sameDraft) CustomerDraft() else customerDraft,
+                        suppliersLoaded = if (alsoAddAsSupplier) false else suppliersLoaded,
+                    )
                 }
             }
+
+            is PartyCallResult.Failed -> {
+                if (!sameDraft) return
+                writeParties {
+                    val nextDraft =
+                        if (result.expiredLookup) customerDraft.copy(lookupExpired = true, step = PartyGstStep.Form) else customerDraft
+                    copy(submitting = false, error = result.problem, customerDraft = nextDraft)
+                }
+            }
+
+            is PartyCallResult.Expired -> {
+                onSessionExpired(result.problem)
+            }
+
+            PartyCallResult.ScopeDropped -> {
+                if (sameDraft) writeParties { copy(submitting = false) }
+            }
+        }
     }
 
     private fun lookupSupplierGst() {
         val active = readState().account ?: return
         val draft = readState().parties.supplierDraft
         if (readState().parties.submitting) return
+        val requestedGstin = draft.lookupGstin.trim().uppercase()
         val generation = supplierDraftGeneration
         partyLookupJob?.cancel()
         writeParties { copy(submitting = true, error = null) }
         partyLookupJob =
             scope.launch {
                 val result = services().parties.lookupGst(active, draft.lookupGstin, "supplier")
-                if (!sameScope(active) || generation != supplierDraftGeneration || !readState().parties.addingSupplier) {
-                    return@launch
-                }
+                val latest = readState().parties
+                val currentGstin = latest.supplierDraft.lookupGstin.trim()
+                val sameDraft =
+                    generation == supplierDraftGeneration &&
+                        latest.addingSupplier &&
+                        currentGstin.equals(requestedGstin, ignoreCase = true)
+                if (!sameScope(active) || !sameDraft) return@launch
                 when (result) {
                     is PartyCallResult.Success -> {
                         writeParties { copy(submitting = false, supplierDraft = applySupplierLookup(supplierDraft, result.value)) }
@@ -318,51 +352,53 @@ internal class WorkspaceController(
         val active = readState().account ?: return
         val parties = readState().parties
         if (parties.submitting) return
+        val generation = supplierDraftGeneration
         partyWriteJob?.cancel()
         writeParties { copy(submitting = true, error = null) }
         partyWriteJob =
             scope.launch {
-                when (val result = services().parties.addSupplier(active, parties.supplierDraft)) {
-                    is PartyCallResult.Success -> {
-                        if (sameScope(active)) {
-                            writeParties {
-                                copy(
-                                    submitting = false,
-                                    addingSupplier = false,
-                                    suppliers = listOf(result.value) + suppliers.filterNot { it.supplierId == result.value.supplierId },
-                                    supplierDraft = SupplierDraft(),
-                                    customersLoaded = if (parties.supplierDraft.alsoAddAsCustomer) false else customersLoaded,
-                                )
-                            }
-                        }
-                    }
+                val result = services().parties.addSupplier(active, parties.supplierDraft)
+                if (!sameScope(active)) return@launch
+                applySupplierSubmitResult(result, generation, parties.supplierDraft.alsoAddAsCustomer)
+            }
+    }
 
-                    is PartyCallResult.Failed -> {
-                        if (sameScope(active)) {
-                            writeParties {
-                                copy(
-                                    submitting = false,
-                                    error = result.problem,
-                                    supplierDraft =
-                                        if (result.expiredLookup) {
-                                            supplierDraft.copy(lookupExpired = true, step = PartyGstStep.Form)
-                                        } else {
-                                            supplierDraft
-                                        },
-                                )
-                            }
-                        }
-                    }
-
-                    is PartyCallResult.Expired -> {
-                        if (sameScope(active)) onSessionExpired(result.problem)
-                    }
-
-                    PartyCallResult.ScopeDropped -> {
-                        if (sameScope(active)) writeParties { copy(submitting = false) }
-                    }
+    private fun applySupplierSubmitResult(
+        result: PartyCallResult<com.sankrav.retail.features.parties.SupplierDto>,
+        generation: Long,
+        alsoAddAsCustomer: Boolean,
+    ) {
+        val sameDraft = generation == supplierDraftGeneration && readState().parties.addingSupplier
+        when (result) {
+            is PartyCallResult.Success -> {
+                writeParties {
+                    copy(
+                        submitting = if (sameDraft) false else submitting,
+                        addingSupplier = if (sameDraft) false else addingSupplier,
+                        suppliers = listOf(result.value) + suppliers.filterNot { it.supplierId == result.value.supplierId },
+                        supplierDraft = if (sameDraft) SupplierDraft() else supplierDraft,
+                        customersLoaded = if (alsoAddAsCustomer) false else customersLoaded,
+                    )
                 }
             }
+
+            is PartyCallResult.Failed -> {
+                if (!sameDraft) return
+                writeParties {
+                    val nextDraft =
+                        if (result.expiredLookup) supplierDraft.copy(lookupExpired = true, step = PartyGstStep.Form) else supplierDraft
+                    copy(submitting = false, error = result.problem, supplierDraft = nextDraft)
+                }
+            }
+
+            is PartyCallResult.Expired -> {
+                onSessionExpired(result.problem)
+            }
+
+            PartyCallResult.ScopeDropped -> {
+                if (sameDraft) writeParties { copy(submitting = false) }
+            }
+        }
     }
 
     private fun sameScope(active: Account): Boolean {

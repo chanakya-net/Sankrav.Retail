@@ -175,6 +175,9 @@ private struct AddCustomerView: View {
                     onSkipManual: skipToManual,
                     onCancel: model.closeAddCustomer
                 )
+                .onChange(of: draft.lookupGstin) {
+                    model.invalidateCustomerLookup()
+                }
             } else {
                 formStepBody
             }

@@ -156,13 +156,21 @@ internal fun formatIstDateTime(iso: String?): String = parseInstantOrNull(iso)?.
 
 internal fun formatIstDate(iso: String?): String = parseInstantOrNull(iso)?.atZone(istZone)?.format(istDateFormatter).orEmpty()
 
+internal fun paidEndIso(term: SubscriptionTermDto?): String? = term?.paidThrough?.ifBlank { null } ?: term?.accessEndsAt?.ifBlank { null }
+
 internal fun daysRemaining(
     status: ShopSubscriptionStatusDto,
     now: Instant,
 ): Long? {
-    val end = parseInstantOrNull(status.term?.accessEndsAt ?: status.term?.paidThrough) ?: return null
-    val hours = Duration.between(now, end).toHours()
-    return if (hours <= 0L) 0L else (hours + 23L) / 24L
+    val target =
+        if (status.state == "Grace") {
+            status.term?.graceEndsAt?.ifBlank { null } ?: status.term?.accessEndsAt?.ifBlank { null } ?: status.term?.paidThrough
+        } else {
+            paidEndIso(status.term)
+        }
+    val end = parseInstantOrNull(target) ?: return null
+    val millis = Duration.between(now, end).toMillis()
+    return if (millis <= 0L) 0L else (millis + 86_399_999L) / 86_400_000L
 }
 
 internal fun termProgressFraction(
@@ -170,7 +178,7 @@ internal fun termProgressFraction(
     now: Instant,
 ): Float? {
     val start = parseInstantOrNull(term?.startsAt) ?: return null
-    val end = parseInstantOrNull(term?.accessEndsAt ?: term?.paidThrough) ?: return null
+    val end = parseInstantOrNull(paidEndIso(term)) ?: return null
     val total = Duration.between(start, end).toMillis()
     if (total <= 0L) return null
     val elapsed = Duration.between(start, now).toMillis().coerceIn(0L, total)

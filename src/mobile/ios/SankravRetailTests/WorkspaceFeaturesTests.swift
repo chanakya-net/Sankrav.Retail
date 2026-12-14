@@ -70,20 +70,29 @@ final class WorkspaceFeaturesTests: XCTestCase {
             {"schemaVersion":1,"shopId":"\(shopId)","authorityVerifiedAt":"2026-12-14T10:00:00Z",
             "validUntil":"2026-12-15T18:29:00Z","enforced":true}
             """
-        let accountsJSON =
+        let cursor = UUID()
+        let pageOneJSON =
+            """
+            {"accounts":[{"accountId":"\(cursor)","name":"Other Billing","role":"Owner"}],"nextCursor":"\(cursor)"}
+            """
+        let pageTwoJSON =
             """
             {"accounts":[{"accountId":"\(accountId)","name":"Sankrav Retail Billing","role":"Owner"}]}
             """
         await device.api.add(
             .reply(device.reply(statusJSON)),
             .reply(device.reply(authorityJSON)),
-            .reply(device.reply(accountsJSON))
+            .reply(device.reply(pageOneJSON)),
+            .reply(device.reply(pageTwoJSON))
         )
 
         let snapshot = try await device.session.loadSubscriptionSnapshot(for: owner)
         XCTAssertEqual(snapshot.status.state, "Grace")
         XCTAssertEqual(snapshot.billingAccountName, "Sankrav Retail Billing")
         XCTAssertEqual(snapshot.authority?.enforced, true)
+        let lastRequest = await device.api.requests.last
+        XCTAssertEqual(lastRequest?.route, "billing/accounts")
+        XCTAssertEqual(lastRequest?.after, cursor)
 
         var state = SubscriptionViewState()
         state.status = snapshot.status
@@ -217,7 +226,7 @@ final class WorkspaceFeaturesTests: XCTestCase {
         XCTAssertNil(suppliers.first?.address)
     }
 
-    func testGstClassificationAndTimelineHideUnderEnforcedSuspension() {
+    func testGstClassificationAndTimelineHideUnderEnforcedSuspension() throws {
         let comp = PartyGstLookupDTO(
             gstin: validGstin,
             lookupId: "1",
@@ -294,6 +303,44 @@ final class WorkspaceFeaturesTests: XCTestCase {
         XCTAssertFalse(SubscriptionFormat.timelineSteps(recordedOnly, isOwner: true).isEmpty)
     }
 
+    func testPaidSubscriptionCountdownExcludesGracePeriod() throws {
+        let now = try XCTUnwrap(SubscriptionFormat.parseISO("2026-12-09T12:00:00Z"))
+        let paidWithGraceTerm = SubscriptionTermDTO(
+            termId: nil,
+            state: "Active",
+            evidenceState: "Complete",
+            basis: "Paid",
+            billingPeriod: nil,
+            timeZone: nil,
+            startsAt: "2026-11-10T12:00:00Z",
+            paidThrough: "2026-12-10T12:00:00Z",
+            graceEndsAt: "2026-12-17T12:00:00Z",
+            accessEndsAt: "2026-12-17T12:00:00Z",
+            nextDeadline: nil,
+            nextPeriodEndsAt: nil,
+            coverageMode: nil,
+            purchasedCapacity: nil,
+            memberAllowance: nil,
+            commercial: nil
+        )
+        let paidWithGrace = ShopSubscriptionStatusDTO(
+            schemaVersion: 1,
+            shopId: nil,
+            evaluatedAt: nil,
+            state: "Active",
+            term: paidWithGraceTerm,
+            accountId: nil,
+            closedAt: nil,
+            observeOnly: false,
+            enforcedSuspensionMode: nil,
+            suspension: nil,
+            entitlementSynchronization: "Applied",
+            synchronization: nil
+        )
+        XCTAssertEqual(SubscriptionFormat.daysRemaining(paidWithGrace, now: now), 1)
+        XCTAssertGreaterThan(SubscriptionFormat.termProgress(paidWithGraceTerm, now: now) ?? 0, 0.9)
+    }
+
     func testBillingAccountsExpiryPropagatesInsteadOfBeingSwallowed() async throws {
         let device = TestDevice()
         let owner = try await device.authenticated()
@@ -323,8 +370,7 @@ final class WorkspaceFeaturesTests: XCTestCase {
         }
     }
 
-    func testStaleCustomerLookupDoesNotOverwriteReopenedDraft() async throws {
-        let device = TestDevice()
+    private func makePaidDashboardModel(_ device: TestDevice) async throws -> RetailModel {
         let model = RetailModel(session: device.session)
         let previewJSON =
             """
@@ -354,7 +400,17 @@ final class WorkspaceFeaturesTests: XCTestCase {
             try await Task.sleep(nanoseconds: 10_000_000)
         }
         XCTAssertNotNil(model.dashboardShop)
+        await model.subscriptionTask?.value
+        for _ in 0..<40 {
+            if await device.api.requests.count >= 6 { break }
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        return model
+    }
 
+    func testStaleCustomerLookupAndEditedGstinPreserveActiveDraft() async throws {
+        let device = TestDevice()
+        let model = try await makePaidDashboardModel(device)
         let lookupJSON =
             """
             {"gstin":"\(validGstin)","lookupId":"22222222-2222-2222-2222-222222222222","tradeName":"Stale Corp"}
@@ -363,13 +419,49 @@ final class WorkspaceFeaturesTests: XCTestCase {
         model.openAddCustomer()
         model.parties.customerDraft.lookupGstin = validGstin
         model.lookupCustomerGST()
+        let firstLookup = model.partyLookupTask
         await device.api.awaitPending()
         model.closeAddCustomer()
         model.openAddCustomer()
         await device.api.complete()
-        for _ in 0..<10 { await Task.yield() }
+        await firstLookup?.value
         XCTAssertEqual(model.parties.customerDraft.name, "")
         XCTAssertFalse(model.parties.submitting)
+
+        let otherGstin = makeValidGstin("27AAACF7412K1Z")
+        await device.api.add(.delayed(device.reply(lookupJSON)))
+        model.parties.customerDraft.lookupGstin = validGstin
+        model.lookupCustomerGST()
+        let secondLookup = model.partyLookupTask
+        await device.api.awaitPending()
+        model.parties.customerDraft.lookupGstin = otherGstin
+        await device.api.complete()
+        await secondLookup?.value
+        XCTAssertEqual(model.parties.customerDraft.name, "")
+        XCTAssertEqual(model.parties.customerDraft.lookupGstin, otherGstin)
+    }
+
+    func testPreviousCustomerSaveDoesNotClearNewDraft() async throws {
+        let device = TestDevice()
+        let model = try await makePaidDashboardModel(device)
+        let savedJSON =
+            """
+            {"customerId":"cust-1","name":"First Customer","phoneNumber":"9876543210","isActive":true,"creditLimit":0}
+            """
+        await device.api.add(.delayed(device.reply(savedJSON)))
+        model.openAddCustomer()
+        model.parties.customerDraft = CustomerDraft(step: .form, name: "First Customer", phoneNumber: "9876543210")
+        model.submitCustomer()
+        let writeTask = model.partyWriteTask
+        await device.api.awaitPending()
+        model.closeAddCustomer()
+        model.openAddCustomer()
+        model.parties.customerDraft.name = "Second Draft"
+        await device.api.complete()
+        await writeTask?.value
+        XCTAssertTrue(model.parties.addingCustomer)
+        XCTAssertEqual(model.parties.customerDraft.name, "Second Draft")
+        XCTAssertEqual(model.parties.customers.first?.id, "cust-1")
     }
 
     private func makeValidGstin(_ prefix14: String) -> String {

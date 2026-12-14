@@ -28,8 +28,10 @@ import com.sankrav.retail.features.subscription.SubscriptionState
 import com.sankrav.retail.features.subscription.SubscriptionSuspensionDto
 import com.sankrav.retail.features.subscription.SubscriptionTermDto
 import com.sankrav.retail.features.subscription.applySubscriptionLoad
+import com.sankrav.retail.features.subscription.daysRemaining
 import com.sankrav.retail.features.subscription.formatPaisePrice
 import com.sankrav.retail.features.subscription.subscriptionTimelineSteps
+import com.sankrav.retail.features.subscription.termProgressFraction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -293,6 +295,23 @@ internal class WorkspaceFeaturesTest {
 
         val closed = ShopSubscriptionStatusDto(state = "Active", term = activeTerm, closedAt = "2026-12-14T10:00:00Z")
         assertTrue(subscriptionTimelineSteps(closed, isOwner = true).isEmpty())
+
+        val now = Instant.parse("2026-12-09T12:00:00Z")
+        val paidWithGrace =
+            ShopSubscriptionStatusDto(
+                state = "Active",
+                term =
+                    SubscriptionTermDto(
+                        state = "Active",
+                        basis = "Paid",
+                        startsAt = "2026-11-10T12:00:00Z",
+                        paidThrough = "2026-12-10T12:00:00Z",
+                        graceEndsAt = "2026-12-17T12:00:00Z",
+                        accessEndsAt = "2026-12-17T12:00:00Z",
+                    ),
+            )
+        assertEquals(1L, daysRemaining(paidWithGrace, now))
+        assertTrue((termProgressFraction(paidWithGrace.term, now) ?: 0f) > 0.9f)
     }
 
     @Test
@@ -339,6 +358,56 @@ internal class WorkspaceFeaturesTest {
                 delay(250)
                 assertEquals("", state.parties.customerDraft.name)
                 assertFalse(state.parties.submitting)
+            }
+        }
+
+    @Test
+    fun editedGstinAndPreviousSaveDoNotClobberActiveCustomerDraft() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val services = RetailServices(harness.api, harness.secrets, harness.clock)
+                val shop = checkNotNull(harness.login.shops).single().copy(role = "Owner")
+                val account = services.sessions.signIn(harness.login.copy(shops = listOf(shop)))
+                var state = RetailState(stage = Stage.Dashboard, account = account)
+                val controller = WorkspaceController(this, { state }, { state = it }, { services }, {})
+                val otherGstin = makeValidGstin("27AAACF7412K1Z")
+
+                harness.server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .code(200)
+                        .bodyDelay(150, TimeUnit.MILLISECONDS)
+                        .body(
+                            """{"gstin":"$validGstin","lookupId":"22222222-2222-2222-2222-222222222222","tradeName":"Wrong Business"}""",
+                        ).build(),
+                )
+                controller.onParty(PartyAction.OpenAddCustomer)
+                controller.onParty(PartyAction.EditCustomer(state.parties.customerDraft.copy(lookupGstin = validGstin)))
+                controller.onParty(PartyAction.LookupCustomerGst)
+                assertNotNull(withContext(Dispatchers.IO) { harness.server.takeRequest(2, TimeUnit.SECONDS) })
+                controller.onParty(PartyAction.EditCustomer(state.parties.customerDraft.copy(lookupGstin = otherGstin)))
+                delay(250)
+                assertEquals("", state.parties.customerDraft.name)
+                assertEquals(otherGstin, state.parties.customerDraft.lookupGstin)
+
+                harness.server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .code(200)
+                        .bodyDelay(150, TimeUnit.MILLISECONDS)
+                        .body("""{"customerId":"cust-1","name":"First Customer","phoneNumber":"9876543210","isActive":true}""")
+                        .build(),
+                )
+                controller.onParty(PartyAction.EditCustomer(CustomerDraft(name = "First Customer", phoneNumber = "9876543210")))
+                controller.onParty(PartyAction.SubmitCustomer)
+                assertNotNull(withContext(Dispatchers.IO) { harness.server.takeRequest(2, TimeUnit.SECONDS) })
+                controller.onParty(PartyAction.CloseAddCustomer)
+                controller.onParty(PartyAction.OpenAddCustomer)
+                controller.onParty(PartyAction.EditCustomer(state.parties.customerDraft.copy(name = "Second Draft")))
+                delay(250)
+                assertTrue(state.parties.addingCustomer)
+                assertEquals("Second Draft", state.parties.customerDraft.name)
+                assertEquals(1, state.parties.customers.size)
             }
         }
 

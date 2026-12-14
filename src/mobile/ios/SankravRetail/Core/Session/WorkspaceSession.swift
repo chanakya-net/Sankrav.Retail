@@ -38,18 +38,18 @@ extension MerchantSession {
     }
 
     private func loadBillingAccountName(accountId: String, for account: Account) async throws -> String? {
-        var cursors: Set<String> = []
-        var path = "billing/accounts"
+        var cursor: UUID?
+        var seen: Set<UUID> = []
         do {
             while true {
-                let page = try await read(path, for: account).decode(BillingPage.self)
+                let page = try await read("billing/accounts", for: account, after: cursor).decode(BillingPage.self)
                 if let match = page.accounts.first(where: { $0.accountId.uuidString.lowercased() == accountId }) {
                     return match.name.nonempty
                 }
-                guard let after = page.nextCursor?.uuidString.lowercased(), cursors.insert(after).inserted else {
+                guard let next = page.nextCursor, seen.insert(next).inserted else {
                     return nil
                 }
-                path = "billing/accounts?after=\(after)"
+                cursor = next
             }
         } catch let failure as MerchantFailure {
             if case .expired = failure { throw failure }

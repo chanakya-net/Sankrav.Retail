@@ -179,6 +179,9 @@ private struct AddSupplierView: View {
                     onSkipManual: skipToManual,
                     onCancel: model.closeAddSupplier
                 )
+                .onChange(of: draft.lookupGstin) {
+                    model.invalidateSupplierLookup()
+                }
             } else {
                 formStepBody
             }
