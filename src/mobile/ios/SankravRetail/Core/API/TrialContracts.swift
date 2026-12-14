@@ -78,6 +78,7 @@ struct Subscription: Decodable {
         let evidenceState: String
         let startsAt: Date
         let accessEndsAt: Date?
+        let graceEndsAt: Date?
         let paidThrough: Date
     }
 
@@ -94,13 +95,22 @@ struct Subscription: Decodable {
     }
 
     func trialDeadline(shop: UUID) throws -> Date? {
+        try accessDeadline(shop: shop, allowedBases: ["Trial"], allowGrace: false)
+    }
+
+    func activeAccessDeadline(shop: UUID) throws -> Date? {
+        try accessDeadline(shop: shop, allowedBases: ["Trial", "Paid", "Complimentary", "Temporary"], allowGrace: true)
+    }
+
+    private func accessDeadline(shop: UUID, allowedBases: Set<String>, allowGrace: Bool) throws -> Date? {
         guard schemaVersion == 1, shopId == shop else { throw MerchantFailure.invalidResponse }
-        guard state == "Active", let term, term.basis == "Trial", term.state == "Active",
+        let stateAllowed = state == "Active" || (allowGrace && state == "Grace")
+        guard stateAllowed, let term, term.state == state, let basis = term.basis, allowedBases.contains(basis),
             term.evidenceState == "Complete", term.startsAt <= evaluatedAt,
-            (term.accessEndsAt ?? term.paidThrough) > evaluatedAt,
             entitlementSynchronization == "Applied", synchronization?.acknowledged == true
         else { return nil }
-        return term.accessEndsAt ?? term.paidThrough
+        let end = term.accessEndsAt ?? (state == "Grace" ? (term.graceEndsAt ?? term.paidThrough) : term.paidThrough)
+        return end > evaluatedAt ? end : nil
     }
 }
 

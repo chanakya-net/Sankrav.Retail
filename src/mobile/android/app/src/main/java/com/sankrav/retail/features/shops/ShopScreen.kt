@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.sankrav.retail.R
 import com.sankrav.retail.core.session.Shop
 import com.sankrav.retail.core.ui.Action
+import com.sankrav.retail.core.ui.ChoiceChips
 import com.sankrav.retail.core.ui.Detail
 import com.sankrav.retail.core.ui.FactList
 import com.sankrav.retail.core.ui.Heading
@@ -36,6 +37,7 @@ import com.sankrav.retail.core.ui.Input
 import com.sankrav.retail.core.ui.LocalBusy
 import com.sankrav.retail.core.ui.Notice
 import com.sankrav.retail.core.ui.Option
+import com.sankrav.retail.core.ui.SegmentedChoice
 import com.sankrav.retail.core.ui.Style
 import com.sankrav.retail.core.ui.Tone
 import com.sankrav.retail.theme.AdaptiveColumns
@@ -277,27 +279,21 @@ private fun RegisteredTaxOptions(
     draft: ShopDraft,
     send: (ShopAction) -> Unit,
 ) {
-    AdaptiveColumns(
-        modifier = Modifier.selectableGroup(),
-        first = {
-            Option(stringResource(Regime.Regular.label), draft.regime == Regime.Regular) {
-                send(ShopAction.Edit(draft.copy(regime = Regime.Regular, eInvoice = null)))
-            }
-        },
-        second = {
-            Option(stringResource(Regime.Composition.label), draft.regime == Regime.Composition) {
-                send(ShopAction.Edit(draft.copy(regime = Regime.Composition, eInvoice = null)))
-            }
-        },
-    )
+    val regimes = listOf(Regime.Regular, Regime.Composition)
+    SegmentedChoice(
+        options = regimes.map { stringResource(it.label) },
+        selectedIndex = regimes.indexOf(draft.regime),
+    ) { index ->
+        send(ShopAction.Edit(draft.copy(regime = regimes[index], eInvoice = null)))
+    }
     if (draft.regime == Regime.Regular) {
+        val statuses = EInvoice.entries
         Text(stringResource(R.string.einvoice), style = MaterialTheme.typography.labelLarge, color = LocalBrand.current.ink2)
-        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
-            EInvoice.entries.forEach { status ->
-                Option(stringResource(status.label), draft.eInvoice == status) {
-                    send(ShopAction.Edit(draft.copy(eInvoice = status)))
-                }
-            }
+        ChoiceChips(
+            options = statuses.map { stringResource(it.label) },
+            selectedIndex = statuses.indexOf(draft.eInvoice),
+        ) { index ->
+            send(ShopAction.Edit(draft.copy(eInvoice = statuses[index])))
         }
         if (draft.eInvoice == EInvoice.Required) Notice(R.string.einvoice_warning, Tone.Warning)
     }

@@ -2,28 +2,34 @@ package com.sankrav.retail.features.dashboard
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,11 +37,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.sankrav.retail.R
@@ -53,6 +59,9 @@ internal data class CompactChrome(
     val subtitle: String,
     @param:StringRes val destination: Int,
     val loading: Boolean,
+    val role: String? = null,
+    val attention: AttentionLevel = AttentionLevel.None,
+    val hideBottomBar: Boolean = false,
 )
 
 private data class RailDestination(
@@ -69,102 +78,103 @@ private val railItems =
         RailDestination(R.string.nav_inventory, R.drawable.ic_inventory, group = R.string.nav_inventory),
         RailDestination(R.string.nav_purchasing, R.drawable.ic_purchasing, group = R.string.nav_purchasing),
         RailDestination(R.string.nav_finance, R.drawable.ic_finance, group = R.string.nav_finance),
+        RailDestination(R.string.nav_shop_settings, R.drawable.ic_shop_settings, group = R.string.nav_shop_settings),
         RailDestination(R.string.appearance, R.drawable.preferences, group = null, shellAction = ShellAction.Settings),
     )
 
+internal data class RailCallbacks(
+    val onNewSale: () -> Unit,
+    val onHome: () -> Unit,
+    val onExpandGroup: (Int) -> Unit,
+    val onShell: (ShellAction) -> Unit,
+)
+
 @Composable
 internal fun DashboardNavigationRail(
-    onNewSale: () -> Unit,
-    onExpandGroup: (Int) -> Unit,
-    onShell: (ShellAction) -> Unit,
+    @StringRes destination: Int,
+    attention: AttentionLevel,
+    callbacks: RailCallbacks,
 ) {
     val colors = LocalBrand.current
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .background(colors.rail)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = Scale.xs, vertical = Scale.field),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Scale.sm),
-    ) {
-        Surface(
-            modifier = Modifier.size(Scale.railFab).testTag("dashboard-new-sale"),
-            shape = Scale.tile,
-            color = colors.primary,
-            contentColor = colors.primaryFg,
-            onClick = onNewSale,
-        ) {
-            Box(contentAlignment = Alignment.Center) {
+    val activeGroup = groupForDestination(destination)
+    val itemColors =
+        NavigationRailItemDefaults.colors(
+            selectedIconColor = colors.primaryInk,
+            selectedTextColor = colors.primaryInk,
+            indicatorColor = colors.primarySoft,
+            unselectedIconColor = colors.muted,
+            unselectedTextColor = colors.muted,
+        )
+    NavigationRail(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = colors.rail,
+        windowInsets = WindowInsets(0),
+        header = {
+            FloatingActionButton(
+                onClick = callbacks.onNewSale,
+                modifier = Modifier.padding(top = Scale.sm).size(Scale.railFab).testTag("dashboard-new-sale"),
+                shape = Scale.tile,
+                containerColor = colors.primary,
+                contentColor = colors.primaryFg,
+                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = Scale.none),
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_add),
                     contentDescription = stringResource(R.string.dashboard_action_new_sale),
                     modifier = Modifier.size(Scale.iconLg),
                 )
             }
-        }
-        railItems.forEachIndexed { index, item ->
-            val selected = index == 0
-            RailButton(
-                label = item.label,
-                icon = item.icon,
-                selected = selected,
-                onClick = {
-                    val shell = item.shellAction
-                    if (shell != null) {
-                        onShell(shell)
-                    } else if (item.group != null && item.group != 0) {
-                        onExpandGroup(item.group)
-                    }
-                },
-            )
+        },
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            railItems.forEach { item ->
+                val selected = item.group != null && item.group == activeGroup
+                val dot = if (item.group == R.string.nav_shop_settings) attention else AttentionLevel.None
+                NavigationRailItem(
+                    selected = selected,
+                    onClick = {
+                        val shell = item.shellAction
+                        when {
+                            shell != null -> callbacks.onShell(shell)
+                            item.group == 0 -> callbacks.onHome()
+                            item.group != null -> callbacks.onExpandGroup(item.group)
+                        }
+                    },
+                    icon = { BadgedNavIcon(item.icon, null, dot) },
+                    label = {
+                        Text(
+                            text = stringResource(item.label),
+                            style = if (selected) DashboardType.microStrong else DashboardType.micro,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    colors = itemColors,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun RailButton(
-    @StringRes label: Int,
+private fun BadgedNavIcon(
     @DrawableRes icon: Int,
-    selected: Boolean,
-    onClick: () -> Unit,
+    contentDescription: String?,
+    dot: AttentionLevel,
 ) {
     val colors = LocalBrand.current
-    val tint = if (selected) colors.primaryInk else colors.muted
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(Scale.corner)
-                .clickable(role = Role.Tab, onClick = onClick)
-                .padding(vertical = Scale.xs),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Scale.pillPad),
+    BadgedBox(
+        badge = {
+            if (dot != AttentionLevel.None) {
+                Badge(containerColor = if (dot == AttentionLevel.Danger) colors.danger else colors.warn)
+            }
+        },
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .width(Scale.railPillWidth)
-                    .height(Scale.railPillHeight)
-                    .clip(Scale.pill)
-                    .background(if (selected) colors.primarySoft else colors.rail),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = null,
-                modifier = Modifier.size(Scale.icon),
-                tint = tint,
-            )
-        }
-        Text(
-            text = stringResource(label),
-            style = if (selected) DashboardType.microStrong else DashboardType.micro,
-            color = tint,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Icon(painter = painterResource(icon), contentDescription = contentDescription, modifier = Modifier.size(Scale.icon))
     }
 }
 
@@ -178,6 +188,7 @@ internal fun CompactDashboard(
 ) {
     val scope = rememberCoroutineScope()
     val colors = LocalBrand.current
+    val showDashboardBar = chrome.destination == R.string.dashboard_title
     ModalNavigationDrawer(
         drawerState = chrome.drawer,
         drawerContent = {
@@ -185,7 +196,7 @@ internal fun CompactDashboard(
                 drawerState = chrome.drawer,
                 modifier = Modifier.width((chrome.width - Scale.target).coerceIn(Scale.none, Scale.compact)),
                 windowInsets = WindowInsets(0),
-                drawerContainerColor = colors.surface,
+                drawerContainerColor = colors.rail,
             ) { menu() }
         },
     ) {
@@ -193,16 +204,21 @@ internal fun CompactDashboard(
             containerColor = colors.bg,
             contentWindowInsets = WindowInsets(0),
             topBar = {
-                DashboardBar(
-                    shop = chrome.shop,
-                    subtitle = chrome.subtitle,
-                    loading = chrome.loading,
-                    open = { scope.launch { chrome.drawer.open() } },
-                    onRefresh = onRefresh,
-                )
+                if (showDashboardBar) {
+                    DashboardBar(chrome.shop, chrome.subtitle, chrome.loading, onRefresh)
+                }
+            },
+            bottomBar = {
+                if (!chrome.hideBottomBar) {
+                    CompactBottomBar(
+                        chrome = chrome,
+                        onNavigate = onNavigate,
+                        onOpenMenu = { scope.launch { chrome.drawer.open() } },
+                    )
+                }
             },
             floatingActionButton = {
-                if (chrome.destination == R.string.dashboard_title) {
+                if (showDashboardBar) {
                     ExtendedFloatingActionButton(
                         onClick = { onNavigate(R.string.dashboard_action_new_sale) },
                         modifier = Modifier.testTag("dashboard-new-sale"),
@@ -214,8 +230,91 @@ internal fun CompactDashboard(
                 }
             },
         ) { innerPadding ->
-            Box(Modifier.fillMaxSize().padding(innerPadding)) {
+            Column(Modifier.fillMaxSize().padding(innerPadding)) {
                 content()
+            }
+        }
+    }
+}
+
+private data class BottomNavTab(
+    @param:StringRes val label: Int,
+    @param:DrawableRes val icon: Int,
+    @param:StringRes val destination: Int?,
+    val dot: AttentionLevel = AttentionLevel.None,
+    val tag: String? = null,
+)
+
+private fun bottomNavTabs(
+    role: String?,
+    attention: AttentionLevel,
+): List<BottomNavTab> {
+    val isOwner = role.equals("Owner", ignoreCase = true)
+    val isManager = isOwner || role.equals("Manager", ignoreCase = true)
+    val second =
+        if (isManager) {
+            BottomNavTab(R.string.nav_customers, R.drawable.ic_users, R.string.nav_customers)
+        } else {
+            BottomNavTab(R.string.nav_sales_history, R.drawable.ic_sales, R.string.nav_sales_history)
+        }
+    val third =
+        if (isOwner) {
+            BottomNavTab(R.string.nav_suppliers, R.drawable.ic_truck, R.string.nav_suppliers)
+        } else {
+            BottomNavTab(R.string.nav_tills, R.drawable.ic_banknote, R.string.nav_tills)
+        }
+    return listOf(
+        BottomNavTab(R.string.dashboard_title, R.drawable.ic_dashboard, R.string.dashboard_title),
+        second,
+        third,
+        BottomNavTab(R.string.nav_subscription, R.drawable.ic_credit_card, R.string.nav_subscription, attention),
+        BottomNavTab(R.string.nav_more, R.drawable.ic_menu, null, tag = "dashboard-menu"),
+    )
+}
+
+@Composable
+private fun CompactBottomBar(
+    chrome: CompactChrome,
+    onNavigate: (Int) -> Unit,
+    onOpenMenu: () -> Unit,
+) {
+    val colors = LocalBrand.current
+    val tabs = bottomNavTabs(chrome.role, chrome.attention)
+    val hiddenFromA11y = if (chrome.drawer.isOpen) Modifier.clearAndSetSemantics {} else Modifier
+    val itemColors =
+        NavigationBarItemDefaults.colors(
+            selectedIconColor = colors.primaryInk,
+            selectedTextColor = colors.primaryInk,
+            indicatorColor = colors.primarySoft,
+            unselectedIconColor = colors.muted,
+            unselectedTextColor = colors.muted,
+        )
+    Column(hiddenFromA11y) {
+        HorizontalDivider(color = colors.border)
+        NavigationBar(
+            containerColor = colors.surface,
+            tonalElevation = Scale.none,
+            windowInsets = WindowInsets(0),
+        ) {
+            tabs.forEach { tab ->
+                val selected = tab.destination != null && chrome.destination == tab.destination
+                val menuDesc = if (tab.destination == null) stringResource(R.string.nav_menu) else null
+                NavigationBarItem(
+                    selected = selected,
+                    onClick = { if (tab.destination != null) onNavigate(tab.destination) else onOpenMenu() },
+                    modifier = if (tab.tag != null) Modifier.testTag(tab.tag) else Modifier,
+                    icon = { BadgedNavIcon(tab.icon, menuDesc, tab.dot) },
+                    label = {
+                        Text(
+                            text = stringResource(tab.label),
+                            style = if (selected) DashboardType.microStrong else DashboardType.micro,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    alwaysShowLabel = true,
+                    colors = itemColors,
+                )
             }
         }
     }
@@ -226,20 +325,16 @@ private fun DashboardBar(
     shop: String,
     subtitle: String,
     loading: Boolean,
-    open: () -> Unit,
     onRefresh: () -> Unit,
 ) {
     val colors = LocalBrand.current
     Column {
         Surface(color = colors.surface) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Scale.sm, vertical = Scale.sm),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Scale.field, vertical = Scale.sm),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Scale.sm),
             ) {
-                IconButton(onClick = open, modifier = Modifier.size(Scale.target).testTag("dashboard-menu")) {
-                    Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.nav_menu), tint = colors.ink)
-                }
                 MonogramBadge(shop)
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -274,8 +369,8 @@ private fun DashboardBar(
 internal fun ExpandedDashboardBar(
     shop: String,
     subtitle: String,
-    period: DashboardPeriod,
-    loading: Boolean,
+    dashboard: DashboardState,
+    showPeriod: Boolean,
     onPeriod: (DashboardPeriod) -> Unit,
     onRefresh: () -> Unit,
 ) {
@@ -304,14 +399,16 @@ internal fun ExpandedDashboardBar(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                PeriodTogglePill(
-                    period = period,
-                    onSelect = onPeriod,
-                    modifier = Modifier.width(Scale.periodBarWidth),
-                )
+                if (showPeriod) {
+                    PeriodTogglePill(
+                        period = dashboard.period,
+                        onSelect = onPeriod,
+                        modifier = Modifier.width(Scale.periodBarWidth),
+                    )
+                }
                 IconButton(
                     onClick = onRefresh,
-                    enabled = !loading,
+                    enabled = !dashboard.loading,
                     modifier = Modifier.size(Scale.target).testTag("dashboard-refresh"),
                 ) {
                     Icon(painterResource(R.drawable.ic_refresh), stringResource(R.string.refresh), tint = colors.ink)

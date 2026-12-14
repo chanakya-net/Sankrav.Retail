@@ -76,12 +76,13 @@ internal fun dashboardPanels(
         val panes = separate(all, fold)
         return if (fold.vertical) panes else PaneLayout(panes.form)
     }
-    if (size.width < Scale.form + Scale.railWidth || size.height < Scale.short) return PaneLayout(all)
+    val minWidth = if (slimRail) Scale.mediumBreakpoint else Scale.form + Scale.railWidth
+    if (size.width < minWidth || size.height < Scale.short) return PaneLayout(all)
     val width =
         when {
-            slimRail && fontScale <= 1.25f -> Scale.railSlim
-            fontScale <= 1.25f && size.width >= Scale.twoColumnMin + Scale.railWidth -> Scale.railWidth
-            else -> Scale.segmentedMin
+            slimRail && fontScale <= 1.5f -> if (fontScale > 1.15f) Scale.railSlimWide else Scale.railSlim
+            fontScale <= 1.35f && size.width >= Scale.twoColumnMin + Scale.railWidth -> Scale.railWidth
+            else -> Scale.railWide
         }
     return PaneLayout(
         form = DpRect(width, Scale.none, size.width, size.height),

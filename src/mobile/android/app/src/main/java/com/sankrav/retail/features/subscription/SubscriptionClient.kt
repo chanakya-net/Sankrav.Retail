@@ -1,0 +1,157 @@
+package com.sankrav.retail.features.subscription
+
+import androidx.annotation.StringRes
+import com.sankrav.retail.R
+import com.sankrav.retail.core.api.ApiFailure
+import com.sankrav.retail.core.api.MerchantApi
+import com.sankrav.retail.core.api.ProtocolFailure
+import com.sankrav.retail.core.session.Account
+import com.sankrav.retail.core.session.ScopeChanged
+import com.sankrav.retail.core.session.SessionExpired
+import com.sankrav.retail.core.session.Sessions
+import com.sankrav.retail.core.session.requireId
+import com.sankrav.retail.core.storage.StorageFailure
+import com.sankrav.retail.core.ui.Problem
+import java.io.IOException
+
+internal class SubscriptionClient(
+    private val api: MerchantApi,
+    private val sessions: Sessions,
+) {
+    suspend fun fetch(account: Account): SubscriptionLoadResult =
+        try {
+            val shop = account.activeShop ?: throw ProtocolFailure()
+            val shopId = shop.shopId.requireId()
+            val status =
+                sessions.read(account) { token ->
+                    api.get<ShopSubscriptionStatusDto>("licensing/shops/$shopId/status", token)
+                }
+            if (status.schemaVersion != 1 || status.shopId != shopId) throw ProtocolFailure()
+            val (authority, authorityErr) = fetchAuthority(account, shopId)
+            val accountName =
+                if (shop.role.equals("Owner", ignoreCase = true) && !status.accountId.isNullOrBlank()) {
+                    fetchBillingAccountName(account, status.accountId)
+                } else {
+                    null
+                }
+            SubscriptionLoadResult.Loaded(status, authority, authorityErr, accountName)
+        } catch (error: ApiFailure) {
+            if (error.status == 401) {
+                SubscriptionLoadResult.Expired()
+            } else {
+                SubscriptionLoadResult.Failed(Problem(R.string.sub_unavailable, error.retryAt))
+            }
+        } catch (_: SessionExpired) {
+            SubscriptionLoadResult.Expired()
+        } catch (_: ScopeChanged) {
+            SubscriptionLoadResult.ScopeDropped
+        } catch (_: StorageFailure) {
+            if (!sessions.hasSession()) {
+                SubscriptionLoadResult.Expired(Problem(R.string.storage_unavailable))
+            } else {
+                SubscriptionLoadResult.Failed(Problem(R.string.storage_unavailable))
+            }
+        } catch (_: ProtocolFailure) {
+            SubscriptionLoadResult.Failed(Problem(R.string.sub_unavailable))
+        } catch (_: IOException) {
+            SubscriptionLoadResult.Failed(Problem(R.string.offline))
+        }
+
+    private suspend fun fetchAuthority(
+        account: Account,
+        shopId: String,
+    ): Pair<ShopTradingAuthorityDto?, Int?> =
+        try {
+            val result =
+                sessions.read(account) { token ->
+                    api.get<ShopTradingAuthorityDto>("licensing/shops/$shopId/trading-authority", token)
+                }
+            result to null
+        } catch (error: ApiFailure) {
+            if (error.status == 401) throw error
+            null to mapAuthorityError(error)
+        } catch (_: ProtocolFailure) {
+            null to R.string.sub_authority_unavailable
+        } catch (_: IOException) {
+            null to R.string.sub_authority_unavailable
+        }
+
+    private suspend fun fetchBillingAccountName(
+        account: Account,
+        accountId: String,
+    ): String? =
+        try {
+            val cursors = mutableSetOf<String>()
+            var path = "billing/accounts"
+            var matched: String? = null
+            while (matched == null) {
+                val page = sessions.read(account) { token -> api.get<BillingAccountListDto>(path, token) }
+                matched =
+                    page.accounts
+                        .firstOrNull { it.accountId.equals(accountId, ignoreCase = true) }
+                        ?.name
+                        ?.ifBlank { null }
+                val after = page.nextCursor?.takeIf { it.isNotBlank() } ?: break
+                if (!cursors.add(after)) break
+                path = "billing/accounts?after=${after.requireId()}"
+            }
+            matched
+        } catch (error: ApiFailure) {
+            if (error.status == 401) throw error
+            null
+        } catch (_: ProtocolFailure) {
+            null
+        } catch (_: IOException) {
+            null
+        }
+}
+
+@StringRes
+private fun mapAuthorityError(error: ApiFailure): Int =
+    when (error.code) {
+        "Licensing.SubscriptionExpired", "Licensing.AccessExpired" -> {
+            R.string.sub_authority_expired
+        }
+
+        "Licensing.ShopSuspended", "Licensing.TradingSuspended", "Licensing.SecuritySuspended" -> {
+            R.string.sub_authority_restricted
+        }
+
+        "Licensing.PendingActivation" -> {
+            R.string.sub_authority_pending
+        }
+
+        else -> {
+            when (error.status) {
+                429, 503 -> R.string.sub_authority_busy
+                403 -> R.string.sub_authority_restricted
+                else -> R.string.sub_authority_unavailable
+            }
+        }
+    }
+
+internal fun applySubscriptionLoad(
+    current: SubscriptionState,
+    result: SubscriptionLoadResult,
+): SubscriptionState =
+    when (result) {
+        is SubscriptionLoadResult.Loaded -> {
+            current.copy(
+                loading = false,
+                loaded = true,
+                status = result.status,
+                authority = result.authority,
+                authorityErrorRes = result.authorityErrorRes,
+                billingAccountName = result.billingAccountName,
+                error = null,
+            )
+        }
+
+        is SubscriptionLoadResult.Failed -> {
+            current.copy(loading = false, error = result.problem)
+        }
+
+        is SubscriptionLoadResult.Expired, SubscriptionLoadResult.ScopeDropped -> {
+            current.copy(loading = false)
+        }
+    }

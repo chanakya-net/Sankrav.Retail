@@ -8,8 +8,10 @@ import com.sankrav.retail.core.storage.AndroidSecretStore
 import com.sankrav.retail.core.storage.SecretStore
 import com.sankrav.retail.features.auth.AuthenticationFlow
 import com.sankrav.retail.features.dashboard.DashboardClient
+import com.sankrav.retail.features.parties.PartyClient
 import com.sankrav.retail.features.shops.FirstShop
 import com.sankrav.retail.features.shops.GstLookup
+import com.sankrav.retail.features.subscription.SubscriptionClient
 import com.sankrav.retail.features.trial.Affiliations
 import com.sankrav.retail.features.trial.Trials
 import java.time.Clock
@@ -26,6 +28,8 @@ internal class RetailServices(
     val trials = Trials(api, sessions, storage)
     val billing = Affiliations(api, sessions, storage)
     val dashboard = DashboardClient(api, sessions)
+    val subscription = SubscriptionClient(api, sessions)
+    val parties = PartyClient(api, sessions, clock)
 
     companion object {
         fun create(context: Context): RetailServices {

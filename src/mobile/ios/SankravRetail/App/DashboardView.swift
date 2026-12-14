@@ -1,39 +1,5 @@
 import SwiftUI
 
-struct DashboardNavigation {
-    struct MenuGroup: Identifiable {
-        let id: String
-        let symbol: String
-        let entries: [String]
-    }
-
-    static let sections = [
-        MenuGroup(id: "nav_sales", symbol: "receipt", entries: ["nav_sales_history", "nav_credit_notes"]),
-        MenuGroup(id: "nav_inventory", symbol: "shippingbox", entries: ["nav_stock_batches", "nav_stock_adjustments"]),
-        MenuGroup(
-            id: "nav_purchasing",
-            symbol: "cart",
-            entries: ["nav_purchase_orders", "nav_suppliers", "nav_supplier_returns"]
-        ),
-        MenuGroup(
-            id: "nav_finance",
-            symbol: "building.columns",
-            entries: ["nav_expenses", "nav_bank_accounts", "nav_profit_loss"]
-        ),
-        MenuGroup(id: "nav_shop_settings", symbol: "storefront", entries: ["nav_discount_rules", "nav_subscription"]),
-    ]
-
-    var drawerOpen = false
-    var expanded: String?
-    private(set) var selection = "dashboard_title"
-
-    mutating func select(_ key: String) {
-        selection = key
-        expanded = Self.sections.first { $0.entries.contains(key) }?.id
-        drawerOpen = false
-    }
-}
-
 struct DashboardView: View {
     @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
@@ -45,6 +11,13 @@ struct DashboardView: View {
     @State private var navigation = DashboardNavigation()
 
     private var motion: Animation? { reduceMotion ? nil : .snappy }
+    private var isOwner: Bool { shop.role == "Owner" }
+    private var canManageCredit: Bool { isOwner || shop.role == "Manager" }
+
+    private var isFocusedForm: Bool {
+        (navigation.selection == "nav_customers" && model.parties.addingCustomer)
+            || (navigation.selection == "nav_suppliers" && model.parties.addingSupplier && isOwner)
+    }
 
     private var dateSubtitle: String? {
         guard let overview = model.dashboard.overview, !overview.startDate.isEmpty, !overview.endDate.isEmpty else {
@@ -55,164 +28,193 @@ struct DashboardView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let slim = navigation.selection == "dashboard_title" && navigation.expanded == nil
+            let slim = navigation.expanded == nil
             let regions = AdaptiveRegions(proxy, text: textSize, dashboard: true, slimRail: slim)
             let compact = regions.aside == nil
-            let wideBody = !compact && regions.form.width >= Measure.twoPaneMin && !textSize.isAccessibilitySize
+            let wideBody =
+                regions.form.width >= Measure.twoPaneMin * textSize.approximateScale
+                && !textSize.isAccessibilitySize
             ZStack {
                 if let aside = regions.aside {
-                    asideView(slim: slim && aside.width <= Measure.railSlim)
+                    asideView(slim: slim && aside.width <= Measure.railSlimWide)
                         .placed(in: aside)
+                    expandedPage(wideBody: wideBody)
+                        .placed(in: regions.form)
+                } else {
+                    compactTabShell(wideBody: wideBody)
                 }
-                ZStack(alignment: .leading) {
-                    page(compact: compact, wideBody: wideBody)
-                        .accessibilityHidden(compact && navigation.drawerOpen)
-                    if compact && navigation.drawerOpen {
-                        drawerOverlay(width: regions.form.width)
-                    }
-                }
-                .placed(in: regions.form)
             }
             .onChange(of: compact) { _, _ in navigation.drawerOpen = false }
+            .onChange(of: isFocusedForm) { _, focused in
+                if focused { withAnimation(motion) { navigation.collapseSidebar() } }
+            }
+            .onChange(of: navigation.selection) { _, next in
+                if isFocusedForm { withAnimation(motion) { navigation.collapseSidebar() } }
+                triggerDestinationLoad(next)
+            }
+        }
+    }
+
+    private func triggerDestinationLoad(_ key: String) {
+        switch key {
+        case "nav_subscription":
+            if !model.subscription.loaded && !model.subscription.loading { model.refreshSubscription() }
+        case "nav_customers":
+            if !model.parties.customersLoaded && !model.parties.customersLoading { model.refreshCustomers() }
+        case "nav_suppliers":
+            if !model.parties.suppliersLoaded && !model.parties.suppliersLoading { model.refreshSuppliers() }
+        default: break
         }
     }
 
     @ViewBuilder private func asideView(slim: Bool) -> some View {
         if slim {
-            slimRail
-        } else {
-            sidebar(compact: false)
-        }
-    }
-
-    @ViewBuilder private func drawerOverlay(width: CGFloat) -> some View {
-        brand.backdrop
-            .onTapGesture { close() }
-            .accessibilityHidden(true)
-            .transition(.opacity)
-        sidebar(compact: true)
-            .frame(width: min(Measure.paneMinimum, max(Measure.none, width - Measure.touch)))
-            .transition(.move(edge: .leading))
-            .accessibilityAction(.escape, close)
-            .simultaneousGesture(
-                DragGesture(minimumDistance: Measure.regular)
-                    .onEnded { drag in
-                        let delta = drag.translation
-                        if -delta.width > max(Measure.touch, abs(delta.height)) { close() }
-                    }
+            DashboardSlimRailView(
+                role: shop.role,
+                selection: navigation.selection,
+                attention: model.subscription.attention,
+                onNewSale: { withAnimation(motion) { navigation.select("dashboard_action_new_sale") } },
+                onSelectDestination: { key in withAnimation(motion) { navigation.select(key) } },
+                onExpandGroup: { group in withAnimation(motion) { navigation.expanded = group } }
             )
+        } else {
+            sidebar(inMoreTab: false)
+        }
     }
 
-    private func close() {
-        withAnimation(motion) { navigation.drawerOpen = false }
-    }
-
-    private var slimRail: some View {
-        ScrollView {
-            VStack(spacing: Measure.small) {
-                Button {
-                    withAnimation(motion) { navigation.select("dashboard_action_new_sale") }
+    private func compactTabShell(wideBody: Bool) -> some View {
+        let tabs = BottomTabCatalog.tabs(role: shop.role, attention: model.subscription.attention)
+        let tabSelection = Binding<String>(
+            get: {
+                if tabs.contains(where: { $0.destination == navigation.selection }) {
+                    return navigation.selection
+                }
+                return "nav_more"
+            },
+            set: { next in
+                withAnimation(motion) { navigation.select(next) }
+            }
+        )
+        return TabView(selection: tabSelection) {
+            ForEach(tabs) { tab in
+                let selected = tabSelection.wrappedValue == tab.id
+                Tab(value: tab.id) {
+                    compactTabBody(for: tab, wideBody: wideBody)
+                        .toolbarVisibility(isFocusedForm ? .hidden : .visible, for: .tabBar)
                 } label: {
-                    Image(systemName: "plus")
-                        .font(TypeScale.title3)
-                        .foregroundStyle(brand.primaryFg)
-                        .frame(width: Measure.railFab, height: Measure.railFab)
-                        .background(brand.primary, in: .rect(cornerRadius: Measure.controlRadius))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("dashboard_action_new_sale"))
-                .accessibilityIdentifier("dashboard-new-sale")
-
-                railButton(key: "dashboard_title", symbol: "square.grid.2x2", selected: true) {
-                    withAnimation(motion) { navigation.select("dashboard_title") }
-                }
-                ForEach(DashboardNavigation.sections.prefix(4)) { group in
-                    railButton(key: group.id, symbol: group.symbol, selected: false) {
-                        withAnimation(motion) { navigation.expanded = group.id }
+                    Label {
+                        Text(LocalizedStringKey(tab.id))
+                    } icon: {
+                        TabSymbol.image(named: tab.symbol, filled: selected)
                     }
                 }
-                railButton(key: "appearance", symbol: "slider.horizontal.3", selected: false) {
-                    withAnimation(motion) { navigation.expanded = "nav_shop_settings" }
+                .badge(tab.attention == .none ? 0 : 1)
+            }
+        }
+        .tint(brand.primary)
+    }
+
+    @ViewBuilder private func compactTabBody(for tab: NativeBottomTabItem, wideBody: Bool) -> some View {
+        if let destination = tab.destination {
+            if destination == "dashboard_title" {
+                VStack(spacing: Measure.none) {
+                    compactDashboardHeader
+                    DashboardLedgerBodyView(
+                        shopName: shop.shopName,
+                        compact: true,
+                        wideBody: wideBody
+                    ) { key in
+                        withAnimation(motion) { navigation.select(key) }
+                    }
                 }
+            } else {
+                destinationView(for: destination, compact: true, wideBody: wideBody)
             }
-            .padding(.horizontal, Measure.micro)
-            .padding(.vertical, Measure.medium)
+        } else if navigation.selection == "nav_more" {
+            DashboardMoreListView(
+                shop: shop,
+                preferences: preferences,
+                navigation: $navigation,
+                confirmingDeletion: $confirmingDeletion,
+                motion: motion
+            )
+        } else {
+            moreDetailView(wideBody: wideBody)
         }
-        .modifier(SidebarSurface())
     }
 
-    private func railButton(key: String, symbol: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        let tint = selected ? brand.primaryInk : brand.muted
-        return Button(action: action) {
-            VStack(spacing: Measure.pillInset) {
-                Image(systemName: symbol)
-                    .font(TypeScale.subheadline)
-                    .foregroundStyle(tint)
-                    .frame(width: Measure.railPillWidth, height: Measure.railPillHeight)
-                    .background(selected ? brand.primarySoft : brand.rail, in: Capsule())
-                Text(LocalizedStringKey(key))
-                    .font(selected ? DashboardTypeScale.microStrong : DashboardTypeScale.micro)
-                    .foregroundStyle(tint)
-                    .lineLimit(1)
+    @ViewBuilder private func moreDetailView(wideBody: Bool) -> some View {
+        if navigation.selection == "nav_subscription" {
+            VStack(spacing: Measure.none) {
+                SubscriptionView(
+                    state: model.subscription,
+                    isOwner: isOwner,
+                    wideBody: wideBody,
+                    onRefresh: model.refreshSubscription,
+                    onToggleDetails: model.toggleSubscriptionDetails
+                )
+                .onAppear { triggerDestinationLoad("nav_subscription") }
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Measure.micro)
-            .contentShape(Rectangle())
+            .overlay(alignment: .bottomLeading) {
+                Button {
+                    withAnimation(motion) { navigation.select("nav_more") }
+                } label: {
+                    HStack(spacing: Measure.micro) {
+                        Image(systemName: "chevron.backward")
+                        Text("nav_more")
+                    }
+                }
+                .buttonStyle(NativePillButtonStyle(primary: false))
+                .padding(Measure.regular)
+            }
+        } else {
+            secondaryPlaceholder(compact: true, returnKey: "nav_more")
         }
-        .buttonStyle(.plain)
     }
 
-    private func page(compact: Bool, wideBody: Bool) -> some View {
+    private func expandedPage(wideBody: Bool) -> some View {
         VStack(spacing: Measure.none) {
-            if compact {
-                compactHeader
-            } else if navigation.selection == "dashboard_title" {
-                expandedHeader(showPeriodInHeader: wideBody)
-            }
             if navigation.selection == "dashboard_title" {
+                expandedHeader(showPeriodInHeader: wideBody)
                 DashboardLedgerBodyView(
                     shopName: shop.shopName,
-                    compact: compact,
+                    compact: false,
                     wideBody: wideBody
                 ) { key in
                     withAnimation(motion) { navigation.select(key) }
                 }
             } else {
-                secondaryDestination(compact: compact)
+                destinationView(for: navigation.selection, compact: false, wideBody: wideBody)
             }
         }
     }
 
-    private var compactHeader: some View {
+    @ViewBuilder private func destinationView(for key: String, compact: Bool, wideBody: Bool) -> some View {
+        switch key {
+        case "nav_subscription":
+            SubscriptionView(
+                state: model.subscription,
+                isOwner: isOwner,
+                wideBody: wideBody,
+                onRefresh: model.refreshSubscription,
+                onToggleDetails: model.toggleSubscriptionDetails
+            )
+            .onAppear { triggerDestinationLoad("nav_subscription") }
+        case "nav_customers":
+            CustomersView(isOwner: isOwner, canManageCredit: canManageCredit, wideBody: wideBody)
+                .onAppear { triggerDestinationLoad("nav_customers") }
+        case "nav_suppliers":
+            SuppliersView(isOwner: isOwner, wideBody: wideBody)
+                .onAppear { triggerDestinationLoad("nav_suppliers") }
+        default:
+            secondaryPlaceholder(compact: compact, returnKey: "dashboard_title")
+        }
+    }
+
+    private var compactDashboardHeader: some View {
         HStack(spacing: Measure.small) {
-            Button {
-                withAnimation(motion) { navigation.drawerOpen = true }
-            } label: {
-                Image(systemName: "line.3.horizontal")
-                    .font(TypeScale.title3)
-                    .frame(minWidth: Measure.touch, minHeight: Measure.touch)
-                    .contentShape(Rectangle())
-            }
-            .accessibilityLabel(Text("nav_menu"))
-            .accessibilityIdentifier("dashboard-menu")
             ShopMonogram(name: shop.shopName)
-            VStack(alignment: .leading, spacing: Measure.none) {
-                Text(verbatim: shop.shopName)
-                    .font(DashboardTypeScale.sectionTitle)
-                    .lineLimit(1)
-                if let dateSubtitle {
-                    Text(verbatim: dateSubtitle)
-                        .font(DashboardTypeScale.micro)
-                        .foregroundStyle(brand.muted)
-                        .lineLimit(1)
-                } else {
-                    Text("dashboard_subtitle")
-                        .font(DashboardTypeScale.micro)
-                        .foregroundStyle(brand.muted)
-                        .lineLimit(1)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            shopTitleBlock
             refreshButton
         }
         .modifier(TopBarSurface())
@@ -221,23 +223,7 @@ struct DashboardView: View {
     private func expandedHeader(showPeriodInHeader: Bool) -> some View {
         HStack(spacing: Measure.medium) {
             ShopMonogram(name: shop.shopName)
-            VStack(alignment: .leading, spacing: Measure.none) {
-                Text(verbatim: shop.shopName)
-                    .font(DashboardTypeScale.sectionTitle)
-                    .lineLimit(1)
-                if let dateSubtitle {
-                    Text(verbatim: dateSubtitle)
-                        .font(DashboardTypeScale.micro)
-                        .foregroundStyle(brand.muted)
-                        .lineLimit(1)
-                } else {
-                    Text("dashboard_subtitle")
-                        .font(DashboardTypeScale.micro)
-                        .foregroundStyle(brand.muted)
-                        .lineLimit(1)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            shopTitleBlock
             if showPeriodInHeader {
                 DashboardPeriodToggle(period: model.dashboard.period) { model.selectDashboardPeriod($0) }
                     .frame(width: Measure.periodBarWidth)
@@ -245,6 +231,26 @@ struct DashboardView: View {
             refreshButton
         }
         .modifier(TopBarSurface())
+    }
+
+    private var shopTitleBlock: some View {
+        VStack(alignment: .leading, spacing: Measure.none) {
+            Text(verbatim: shop.shopName)
+                .font(DashboardTypeScale.sectionTitle)
+                .lineLimit(1)
+            if let dateSubtitle {
+                Text(verbatim: dateSubtitle)
+                    .font(DashboardTypeScale.micro)
+                    .foregroundStyle(brand.muted)
+                    .lineLimit(1)
+            } else {
+                Text("dashboard_subtitle")
+                    .font(DashboardTypeScale.micro)
+                    .foregroundStyle(brand.muted)
+                    .lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var refreshButton: some View {
@@ -262,22 +268,20 @@ struct DashboardView: View {
         .accessibilityIdentifier("dashboard-refresh")
     }
 
-    private func secondaryDestination(compact: Bool) -> some View {
+    private func secondaryPlaceholder(compact: Bool, returnKey: String) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Measure.regular) {
                 if let notice = model.notice { Notice(key: notice, tone: .error) }
                 if model.deletionRequested { Notice(key: "deletion_requested", tone: .success) }
                 if model.busy { ProgressView("loading") }
                 Heading(navigation.selection)
-                if navigation.selection == "nav_subscription" {
-                    TrialView().disabled(model.busy)
-                } else {
-                    GroupedSection {
-                        Text("mobile_unavailable").foregroundStyle(brand.ink2)
-                    }
+                GroupedSection {
+                    Text("mobile_unavailable").foregroundStyle(brand.ink2)
                 }
                 if compact {
-                    LinkAction("dashboard_title") { navigation.select("dashboard_title") }
+                    LinkAction(returnKey == "nav_more" ? "back" : "dashboard_title") {
+                        withAnimation(motion) { navigation.select(returnKey) }
+                    }
                 }
             }
             .frame(maxWidth: Measure.wideFormWidth, alignment: .leading)
@@ -287,15 +291,20 @@ struct DashboardView: View {
         .id(navigation.selection)
     }
 
-    private func sidebar(compact: Bool) -> some View {
-        VStack(spacing: Measure.none) {
-            sidebarHeader(compact: compact)
+    private func sidebar(inMoreTab: Bool) -> some View {
+        let groups = DashboardNavigation.visibleSections(for: shop.role)
+        return VStack(spacing: Measure.none) {
+            sidebarHeader(inMoreTab: inMoreTab)
             SectionDivider()
             ScrollView {
                 VStack(spacing: Measure.micro) {
-                    destination("dashboard_title", symbol: "square.grid.2x2")
-                    ForEach(DashboardNavigation.sections) { group in
-                        section(group)
+                    MainAction("dashboard_action_new_sale") {
+                        withAnimation(motion) { navigation.select("dashboard_action_new_sale") }
+                    }
+                    .padding(.bottom, Measure.small)
+                    topDestination("dashboard_title", symbol: "square.grid.2x2")
+                    ForEach(groups) { group in
+                        menuSection(group)
                     }
                     SectionDivider().padding(.vertical, Measure.small)
                     preferences.disabled(model.busy)
@@ -314,10 +323,17 @@ struct DashboardView: View {
             }
         }
         .buttonStyle(.plain)
-        .modifier(SidebarSurface())
+        .background(brand.rail)
+        .overlay(alignment: .trailing) {
+            if !inMoreTab {
+                Rectangle()
+                    .fill(brand.border)
+                    .frame(width: Measure.hairline)
+            }
+        }
     }
 
-    private func sidebarHeader(compact: Bool) -> some View {
+    private func sidebarHeader(inMoreTab: Bool) -> some View {
         HStack(spacing: Measure.small) {
             BrandMark(size: Measure.monogramSize)
             Menu {
@@ -342,84 +358,79 @@ struct DashboardView: View {
             }
             .accessibilityIdentifier("accountMenu")
             .disabled(model.busy)
-            if compact {
-                Button(action: close) {
-                    Image(systemName: "xmark")
+            if !inMoreTab {
+                Button {
+                    withAnimation(motion) { navigation.collapseSidebar() }
+                } label: {
+                    Image(systemName: "sidebar.left")
                         .font(TypeScale.headline)
+                        .foregroundStyle(brand.ink2)
                         .frame(minWidth: Measure.touch, minHeight: Measure.touch)
                         .contentShape(Rectangle())
                 }
-                .accessibilityLabel(Text("nav_close"))
+                .accessibilityLabel(Text("nav_collapse_sidebar"))
+                .accessibilityIdentifier("collapse-sidebar")
             }
         }
         .padding(Measure.medium)
     }
 
-    @ViewBuilder private func section(_ group: DashboardNavigation.MenuGroup) -> some View {
-        let expanded = navigation.expanded == group.id
+    @ViewBuilder private func menuSection(_ group: DashboardNavigation.MenuGroup) -> some View {
+        let isExpanded = navigation.expanded == group.id
+        let groupAttention = group.id == "nav_shop_settings" ? model.subscription.attention : .none
         Button {
-            withAnimation(motion) { navigation.expanded = expanded ? nil : group.id }
+            withAnimation(motion) { navigation.expanded = isExpanded ? nil : group.id }
         } label: {
             DashboardRow(
                 key: group.id,
                 symbol: group.symbol,
-                selected: !expanded && group.entries.contains(navigation.selection),
-                expanded: expanded
+                selected: !isExpanded && group.entries.contains(navigation.selection),
+                expanded: isExpanded,
+                attention: groupAttention
             )
         }
         .accessibilityIdentifier(group.id)
-        if expanded {
-            ForEach(group.entries, id: \.self) { key in
-                destination(key, symbol: nil).padding(.leading, Measure.wide)
+        if isExpanded {
+            HStack(spacing: Measure.small) {
+                Rectangle()
+                    .fill(brand.primaryBorder)
+                    .frame(width: Measure.focusStroke)
+                    .padding(.vertical, Measure.compact)
+                VStack(spacing: Measure.micro) {
+                    ForEach(group.items) { item in
+                        submenuDestination(item)
+                    }
+                }
             }
+            .padding(.leading, Measure.treeIndent)
         }
     }
 
-    private func destination(_ key: String, symbol: String?) -> some View {
+    private func topDestination(_ key: String, symbol: String, attention: AttentionLevel = .none) -> some View {
         let selected = navigation.selection == key
         return Button {
             withAnimation(motion) { navigation.select(key) }
         } label: {
-            DashboardRow(key: key, symbol: symbol, selected: selected)
+            DashboardRow(key: key, symbol: symbol, selected: selected, attention: attention)
         }
         .accessibilityIdentifier(key)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
-}
 
-struct DashboardRow: View {
-    @Environment(\.brand) private var brand
-    let key: String
-    let symbol: String?
-    var selected = false
-    var expanded: Bool?
-
-    var body: some View {
-        let active = selected || expanded == true
-        HStack(spacing: Measure.small) {
-            if let symbol {
-                Image(systemName: symbol)
-                    .font(TypeScale.headline)
-                    .frame(width: Measure.section)
-                    .foregroundStyle(active ? brand.primaryInk : brand.ink2)
-            }
-            Text(LocalizedStringKey(key))
-                .font(symbol == nil && !selected ? TypeScale.body : TypeScale.headline)
-                .foregroundStyle(active ? brand.primaryInk : (symbol == nil ? brand.ink2 : brand.ink))
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if let expanded {
-                Image(systemName: "chevron.forward")
-                    .font(TypeScale.footnote)
-                    .rotationEffect(.degrees(expanded ? 90 : 0))
-                    .foregroundStyle(active ? brand.primaryInk : brand.ink2)
-            }
+    private func submenuDestination(_ item: DashboardNavigation.MenuItem) -> some View {
+        let selected = navigation.selection == item.id
+        let itemAttention = item.id == "nav_subscription" ? model.subscription.attention : .none
+        return Button {
+            withAnimation(motion) { navigation.select(item.id) }
+        } label: {
+            DashboardSubmenuRow(
+                key: item.id,
+                symbol: item.symbol,
+                selected: selected,
+                attention: itemAttention
+            )
         }
-        .padding(.horizontal, Measure.small)
-        .padding(.vertical, Measure.compact)
-        .frame(minHeight: Measure.touch)
-        .background(selected ? brand.primarySoft : brand.rail, in: .rect(cornerRadius: Measure.fieldRadius))
-        .contentShape(Rectangle())
+        .accessibilityIdentifier(item.id)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

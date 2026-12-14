@@ -71,7 +71,7 @@ internal class TrialRecoveryTest {
                 listOf(
                     activeJson.replace("Acknowledged", "Queued"),
                     activeJson.replace("Complete", "Incomplete"),
-                    activeJson.replace("Trial", "Paid"),
+                    activeJson.replace("Trial", "Unknown"),
                     activeJson.replace("Active", "FutureState"),
                     activeJson.replace("Active", "Expired"),
                     activeJson.replace(":4,", ":0,"),
@@ -85,7 +85,23 @@ internal class TrialRecoveryTest {
                 expectFailure<ProtocolFailure> { test.trials.open(manager) }
                 test.enqueue(activeJson)
                 assertTrue(test.trials.open(manager) is TrialState.Active)
-                repeat(10) { test.expect("GET", STATUS) }
+                test.enqueue(activeJson.replace("Trial", "Paid"))
+                assertTrue(test.trials.open(manager) is TrialState.Active)
+                repeat(11) { test.expect("GET", STATUS) }
+            }
+        }
+
+    @Test
+    fun paidEntitlementNeverConfirmsPendingTrialConsent() =
+        runBlocking {
+            setup().use { test ->
+                val owner = test.owner()
+                val storage = "trial-v1-${owner.userId}-$SHOP_ID"
+                test.secrets.save(storage, SavedConsent(frozen, ReceiptState.Applied))
+                test.enqueue(activeJson.replace("Trial", "Paid"))
+                assertTrue(test.trials.open(owner) is TrialState.Review)
+                test.expect("GET", STATUS)
+                Unit
             }
         }
 
