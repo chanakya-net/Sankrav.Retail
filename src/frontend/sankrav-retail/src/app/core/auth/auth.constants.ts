@@ -4,6 +4,7 @@ export const API_BASE_URL = environment.apiBaseUrl;
 export const HUB_BASE_URL = environment.hubBaseUrl;
 
 export const AUTH_ENDPOINTS = {
+  requestAccountDeletion: `${API_BASE_URL}/auth/account-deletion-requests`,
   requestEmailEnrollment: `${API_BASE_URL}/auth/enrollment/email/request`,
   confirmEmailEnrollment: `${API_BASE_URL}/auth/enrollment/email/confirm`,
   reauthenticate: `${API_BASE_URL}/auth/reauthenticate`,

@@ -48,10 +48,31 @@ export class IdentityFlowService {
   clearVerification(): void {
     this.remove(VERIFICATION_KEY);
   }
+  returnToDeletionAfterSignIn(): void {
+    this.write('sankrav.deletion.return', { expiresAt: Date.now() + 10 * 60000 });
+  }
+
+  private takeDeletionReturn(): boolean {
+    const key = 'sankrav.deletion.return';
+    const raw = this.read(key);
+    this.remove(key);
+    if (!raw) return false;
+    try {
+      const expiresAt = JSON.parse(raw).expiresAt;
+      const now = Date.now();
+      return typeof expiresAt === 'number' && expiresAt > now && expiresAt <= now + 10 * 60000;
+    } catch {
+      return false;
+    }
+  }
+
   afterSignIn(): string {
+    const returnToDeletion = this.takeDeletionReturn();
     if (this.pendingVerification()) {
       return '/auth/verify-email';
     }
+
+    if (returnToDeletion) return '/account-deletion';
 
     // Someone who opened an invitation link before signing in is returned to it, so the single
     // trip from the email is enough.

@@ -1,0 +1,47 @@
+<section class="ib-auth-shell">
+  <main class="ib-auth-main">
+    <article class="ib-auth-card" aria-labelledby="deletion-title">
+      <header class="ib-auth-header">
+        <p class="ib-auth-kicker">{{ 'shell.appName' | transloco }}</p>
+        <h1 id="deletion-title">{{ 'identity.requestDeletion' | transloco }}</h1>
+      </header>
+      <div class="ib-auth-body">
+        <p>{{ 'identity.deletionReview' | transloco }}</p>
+        @if (session(); as current) {
+          <p>{{ current.user.email || current.user.phoneNumber || current.user.firstName }}</p>
+          @switch (state()) {
+            @case ('requested') {
+              <p class="ib-auth-alert ib-auth-alert--success" role="status">{{ 'identity.deletionReceived' | transloco }}</p>
+            }
+            @case ('sending') {
+              <p role="status">{{ 'common.loading' | transloco }}</p>
+            }
+            @case ('confirm') {
+              <button ibButton type="button" variant="primary" (click)="confirm()">
+                {{ 'identity.requestDeletion' | transloco }}
+              </button>
+              <button ibButton type="button" variant="secondary" (click)="state.set('ready')">
+                {{ 'common.cancel' | transloco }}
+              </button>
+            }
+            @default {
+              @if (state() === 'failed') {
+                <p class="ib-auth-alert ib-auth-alert--danger" role="alert">{{ 'apiErrors.unexpected' | transloco }}</p>
+              }
+              <button ibButton type="button" variant="secondary" (click)="state.set('confirm')">
+                {{ 'identity.continue' | transloco }}
+              </button>
+            }
+          }
+          <a class="ib-auth-link" routerLink="/">{{ 'common.close' | transloco }}</a>
+        } @else {
+          <a ibButton variant="primary" routerLink="/login" (click)="flow.returnToDeletionAfterSignIn()">
+            {{ 'auth.loginCta' | transloco }}
+          </a>
+          <a class="ib-auth-link" routerLink="/forgot-password">{{ 'auth.forgotPassword.link' | transloco }}</a>
+        }
+      </div>
+    </article>
+  </main>
+</section>
+<app-auth-kit-styles />

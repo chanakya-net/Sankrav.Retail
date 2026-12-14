@@ -47,6 +47,11 @@ public sealed class User : BaseEntity
 
     public bool IsLoginEnabled { get; private set; } = true;
 
+    /// <summary>First request for identity review. No change to sign-in, shop ownership or billing.</summary>
+    public DateTimeOffset? AccountDeletionRequestedAt { get; private set; }
+
+    public void RequestAccountDeletion(DateTimeOffset now) => AccountDeletionRequestedAt ??= now;
+
     public bool IsPendingInvitation => PendingInvitationEmail is not null;
 
     private readonly List<ShopMembership> _shopMemberships = [];

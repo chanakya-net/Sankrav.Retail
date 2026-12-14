@@ -13,6 +13,7 @@ Each project owns its `README.md` (commands, local setup, required checks) and `
 | `src/backend/shared/`, `tests/backend/shared/` | `src/backend/shared/README.md`, `src/backend/shared/architecture_doc/architecture.md` |
 | `src/backend/barcode-master-api/`, `tests/backend/barcode-master-api/` | `src/backend/barcode-master-api/README.md`, `src/backend/barcode-master-api/architecture_doc/architecture.md` |
 | `src/backend/hsn-finder-ai/`, `tests/backend/hsn-finder-ai/` | `src/backend/hsn-finder-ai/README.md`, `src/backend/hsn-finder-ai/architecture_doc/architecture.md` |
+| `src/mobile/` (native Android and iOS) | `src/mobile/README.md`, `src/mobile/architecture_doc/architecture.md` |
 | `src/frontend/sankrav-retail/` (merchant web) | `src/frontend/sankrav-retail/README.md`, `src/frontend/sankrav-retail/architecture_doc/architecture.md` |
 | `src/frontend/licensing/` (admin web) | `src/frontend/licensing/README.md`, `src/frontend/licensing/architecture_doc/architecture.md` |
 | `src/frontend/shared/` (`@sankrav.retail/ui`, `@sankrav.retail/api`) | `src/frontend/shared/README.md`, `src/frontend/shared/architecture_doc/architecture.md` |

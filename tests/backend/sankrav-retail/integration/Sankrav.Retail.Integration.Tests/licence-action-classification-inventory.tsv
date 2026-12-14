@@ -3,6 +3,7 @@ handler	Sankrav.Retail.Application.Features.Audit.Commands.RebuildAuditTable.Reb
 handler	Sankrav.Retail.Application.Features.Audit.Queries.ListRecentAuditEvents.ListRecentAuditEventsQueryHandler.HandleAsync	History	history	-
 handler	Sankrav.Retail.Application.Features.Auth.Commands.Login.LoginCommandHandler.HandleAsync	Authentication	authentication	-
 handler	Sankrav.Retail.Application.Features.Auth.Commands.RefreshToken.RefreshTokenCommandHandler.HandleAsync	Authentication	authentication	-
+handler	Sankrav.Retail.Application.Features.Auth.Commands.RequestAccountDeletion.RequestAccountDeletionCommandHandler.HandleAsync	Authentication	authentication	-
 handler	Sankrav.Retail.Application.Features.Auth.Commands.RequestPasswordReset.RequestPasswordResetCommandHandler.HandleAsync	Authentication	authentication	-
 handler	Sankrav.Retail.Application.Features.Auth.Commands.ResetPassword.ResetPasswordCommandHandler.HandleAsync	Authentication	authentication	-
 handler	Sankrav.Retail.Application.Features.Auth.Commands.RevokeToken.RevokeTokenCommandHandler.HandleAsync	Authentication	authentication	-
@@ -393,6 +394,7 @@ route	PATCH /api/items/{itemId:guid}	OperationalCapacity	operational-capacity	pr
 route	PATCH /api/services/{serviceId:guid}	OperationalCapacity	operational-capacity	protected/request
 route	PATCH /api/shops/{shopId:guid}/members/{targetUserId:guid}	OperationalCapacity	operational-capacity	protected/source
 route	POST /api/audit/tables/rebuild	History	history	protected/request
+route	POST /api/auth/account-deletion-requests	Authentication	authentication	protected/request
 route	POST /api/auth/email-change/confirm	Authentication	authentication	protected/request
 route	POST /api/auth/email-change/request	Authentication	authentication	protected/request
 route	POST /api/auth/enrollment/email/confirm	Authentication	authentication	protected/request

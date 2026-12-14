@@ -1,0 +1,242 @@
+import SwiftUI
+import XCTest
+
+@testable import SankravRetail
+
+@MainActor
+final class LayoutTests: XCTestCase {
+    private let outer = CGSize(width: 360, height: 720)
+    private let inner = CGSize(width: 1024, height: 760)
+    private let short = CGSize(width: 740, height: 315)
+
+    private func setup(_ device: TestDevice) async throws -> HostedScreen {
+        let model = RetailModel(session: device.session)
+        let screen = HostedScreen(model)
+        model.start()
+        try await screen.awaitReady()
+        return screen
+    }
+
+    func testLiveIdentifierAndCursorSurviveBothDirectionsAndKeyboardResize() async throws {
+        let device = TestDevice()
+        let screen = try await setup(device)
+        defer { screen.close() }
+        try await screen.resize(outer)
+        let initial = try screen.input("identifier")
+        initial.text = "sample"
+        initial.sendActions(for: .editingChanged)
+        let position = try XCTUnwrap(initial.position(from: initial.beginningOfDocument, offset: 3))
+        initial.selectedTextRange = initial.textRange(from: position, to: position)
+        for size in [inner, outer, inner, short, inner, outer] {
+            try await screen.resize(size)
+            let current = try screen.input("identifier")
+            XCTAssertTrue(current === initial)
+            XCTAssertEqual(current.text, "sample")
+            XCTAssertEqual(screen.model.identity.identifier, "sample")
+            let selection = try XCTUnwrap(current.selectedTextRange)
+            XCTAssertEqual(current.offset(from: current.beginningOfDocument, to: selection.start), 3)
+            XCTAssertGreaterThanOrEqual(current.bounds.height, Measure.touch)
+        }
+        let count = await device.api.writes(to: "auth/login")
+        XCTAssertEqual(count, 0)
+    }
+
+    func testEmailPhoneAndPasswordRecoveryKeepCurrentTaskAndNeverResendOnResize() async throws {
+        let device = TestDevice()
+        await device.api.add(.reply(device.reply(#"{"enabled":true}"#)))
+        let screen = try await setup(device)
+        defer { screen.close() }
+        let model = screen.model
+        for purpose in [EmailPurpose.registration, .reset] {
+            model.navigate(.mail(purpose))
+            try await screen.resize(inner)
+            let field = try screen.input("email")
+            field.text = "example@example.test"
+            field.sendActions(for: .editingChanged)
+            await device.api.add(.reply(device.reply("{}", status: 202)))
+            model.sendEmail(purpose)
+            try await screen.awaitReady()
+            for size in [outer, inner, outer] {
+                try await screen.resize(size)
+                XCTAssertEqual(model.identity.step, .inbox(purpose))
+                XCTAssertEqual(model.identity.email, "example@example.test")
+            }
+            model.navigate(.login)
+        }
+        model.navigate(.phone(.enrollment))
+        model.identity.phone = "9876543210"
+        let challenge = device.reply(
+            """
+            {"challengeId":"\(UUID())","maskedDestination":"***","resendAllowedAt":"2099-02-20T10:10:00Z",
+            "expiresAt":"2099-02-20T10:12:00Z"}
+            """
+        )
+        await device.api.add(.reply(challenge))
+        model.sendCode(.enrollment)
+        try await screen.awaitReady()
+        model.identity.firstName = "Example"
+        model.identity.code = "1234"
+        for size in [inner, outer, inner] {
+            try await screen.resize(size)
+            XCTAssertEqual(try screen.input("first_name").text, "Example")
+            XCTAssertEqual(try screen.input("code_label").text, "1234")
+        }
+        let calls = await device.api.requests.filter { $0.body != nil }
+        XCTAssertEqual(calls.count, 3)
+        XCTAssertNil(try device.vault.read(.session))
+    }
+
+    func testShopEditsReviewAndInFlightSaveRetainOneIdentity() async throws {
+        let device = TestDevice()
+        _ = try await device.authenticated(ownsShop: false)
+        let screen = try await setup(device)
+        defer { screen.close() }
+        let model = screen.model
+        model.shop = device.draft
+        model.manualDetails()
+        for size in [outer, inner, outer, short, inner] {
+            try await screen.resize(size)
+            XCTAssertEqual(model.shop.step, .details)
+            XCTAssertEqual(try screen.input("shop_name").text, device.draft.name)
+        }
+        model.shopStep(.review)
+        try await screen.resize(outer)
+        XCTAssertEqual(model.shop.step, .review)
+        model.shopStep(.details)
+        XCTAssertEqual(model.shop.name, device.draft.name)
+        model.shopStep(.review)
+        await device.api.add(.delayed(device.switched), .reply(preview(device)))
+        model.saveShop()
+        await device.api.awaitPending()
+        for size in [outer, inner, outer, inner] {
+            try await screen.resize(size)
+            model.saveShop()
+            XCTAssertTrue(model.busy)
+        }
+        await device.api.complete()
+        try await screen.awaitReady()
+        XCTAssertEqual(model.destination, .trial)
+        XCTAssertEqual(model.account?.activeShopID, device.shop)
+        let count = await device.api.writes(to: "shops")
+        XCTAssertEqual(count, 1)
+    }
+
+    func testOwnerConsentAndPendingOperationSurviveResizeAndSuspension() async throws {
+        let device = TestDevice()
+        _ = try await device.authenticated()
+        await device.api.add(.reply(preview(device)))
+        let screen = try await setup(device)
+        defer { screen.close() }
+        let model = screen.model
+        guard case .eligible = model.trial else { return XCTFail("Expected trial preview") }
+        XCTAssertNil(model.dashboardShop)
+        model.consent = true
+        for size in [inner, outer, inner] {
+            try await screen.resize(size)
+            XCTAssertTrue(model.consent)
+        }
+        await device.api.add(.delayed(device.reply("{}", status: 503)))
+        model.acceptTrial()
+        await device.api.awaitPending()
+        let record = try XCTUnwrap(device.vault.load(TrialRecord.self, from: device.trialKey))
+        for size in [outer, inner, outer] {
+            try await screen.resize(size)
+            model.acceptTrial()
+            XCTAssertEqual(model.trial, .pending(nil))
+            XCTAssertEqual(try device.vault.load(TrialRecord.self, from: device.trialKey), record)
+        }
+        model.changeActivity(active: false)
+        await device.api.complete()
+        try await screen.awaitReady()
+        XCTAssertEqual(model.trial, .uncertain)
+        await device.api.add(
+            .reply(device.receipt("Applied", key: record.acceptance.operationKey)),
+            .reply(device.subscription)
+        )
+        model.retryTrial()
+        try await screen.awaitReady()
+        guard case .active = model.trial else { return XCTFail("Entitlement was not confirmed") }
+        for size in [outer, inner, outer] {
+            try await screen.resize(size)
+            XCTAssertEqual(model.dashboardShop?.shopId, device.shop)
+        }
+        let count = await device.api.writes(to: device.trialPath)
+        XCTAssertEqual(count, 1)
+    }
+
+    func testAffiliationFormKeepsSelectionAndNameAcrossSizeChanges() async throws {
+        let device = TestDevice()
+        _ = try await device.authenticated()
+        let missing = device.reply(
+            """
+            {"shopId":"\(device.shop)","eligible":false,"reason":"AffiliationRequired","prospectiveEnd":"2027-02-24T00:00:00Z"}
+            """
+        )
+        await device.api.add(.reply(missing), .reply(device.reply(#"{"accounts":[]}"#)))
+        let screen = try await setup(device)
+        defer { screen.close() }
+        screen.model.billingName = "Example billing"
+        for size in [inner, outer, inner, short, outer] {
+            try await screen.resize(size)
+            XCTAssertEqual(screen.model.trial, .affiliation(.accounts([])))
+            XCTAssertEqual(try screen.input("billing_name").text, "Example billing")
+        }
+        let calls = await device.api.writes(to: "billing/accounts")
+        XCTAssertEqual(calls, 0)
+    }
+
+    func testBookTabletopAndOcclusionNeverIntersectPrimaryPane() {
+        let vertical = CGRect(x: 492, y: 0, width: 40, height: 760)
+        let horizontal = CGRect(x: 0, y: 360, width: 1024, height: 40)
+        let corner = CGRect(x: 940, y: 0, width: 84, height: 220)
+        for obstacles in [[vertical], [horizontal], [corner], [vertical, corner]] {
+            let regions = AdaptiveRegions(size: inner, reserved: obstacles, largeText: false)
+            for obstruction in obstacles {
+                XCTAssertFalse(regions.form.intersects(obstruction))
+                XCTAssertFalse(regions.aside?.intersects(obstruction) ?? false)
+            }
+            XCTAssertGreaterThanOrEqual(regions.form.width, Measure.paneMinimum)
+        }
+        XCTAssertNil(AdaptiveRegions(size: short, reserved: [], largeText: false).aside)
+        XCTAssertNotNil(AdaptiveRegions(size: inner, reserved: [], largeText: false).aside)
+        XCTAssertNil(AdaptiveRegions(size: inner, reserved: [], largeText: true).aside)
+    }
+
+    func testDashboardSelectionClosesTheDrawerAndTracksItsSection() {
+        var navigation = DashboardNavigation()
+        for section in DashboardNavigation.sections {
+            for entry in section.entries {
+                navigation.drawerOpen = true
+                navigation.select(entry)
+                XCTAssertEqual(navigation.selection, entry)
+                XCTAssertEqual(navigation.expanded, section.id)
+                XCTAssertFalse(navigation.drawerOpen)
+            }
+        }
+        navigation.select("dashboard_title")
+        XCTAssertNil(navigation.expanded)
+        XCTAssertEqual(navigation.selection, "dashboard_title")
+    }
+
+    func testDashboardPinsNavigationOnlyWhenBothPanesFit() throws {
+        let unfolded = CGSize(width: 669, height: 870)
+        let regions = AdaptiveRegions(size: unfolded, reserved: [], largeText: false, dashboard: true)
+        let sidebar = try XCTUnwrap(regions.aside)
+        XCTAssertGreaterThanOrEqual(regions.form.width, Measure.paneMinimum)
+        XCTAssertEqual(sidebar.maxX, regions.form.minX)
+        for size in [short, outer] {
+            XCTAssertNil(AdaptiveRegions(size: size, reserved: [], largeText: false, dashboard: true).aside)
+        }
+        XCTAssertNil(AdaptiveRegions(size: unfolded, reserved: [], largeText: true, dashboard: true).aside)
+    }
+
+    private func preview(_ device: TestDevice) -> Response {
+        device.reply(
+            """
+            {"shopId":"\(device.shop)","eligible":true,"policy":{"policyId":"\(device.policyID)",
+            "policyRevision":2,"termsVersion":"test-v1","memberCap":4,"accountTrialCap":1,"developmentFixture":true},
+            "activeMembers":1,"prospectiveEnd":"2027-02-24T00:00:00Z"}
+            """
+        )
+    }
+}
