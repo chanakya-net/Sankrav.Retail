@@ -567,4 +567,83 @@ describe('CreateShopOverlayComponent', () => {
     const continueButton = document.querySelector<HTMLButtonElement>('[role="dialog"] [data-testid="create-gst-continue"]');
     expect(continueButton?.disabled).toBe(true);
   });
+
+  it('preserves the chosen logo preview when stepping back from invoice format and returning', () => {
+    const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:wizard-logo');
+    const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    try {
+      const { component, fixture } = setup(true);
+      component.startBasics({ kind: 'unregistered' });
+      component.shopForm.patchValue({
+        name: 'Main Shop',
+        address: '42 MG Road',
+        city: 'Pune',
+        state: 'Maharashtra',
+        pincode: '411001',
+        stateCode: '27',
+      });
+      component.continueToTax();
+      component.continueToInvoiceFormat();
+      fixture.detectChanges();
+
+      const logoFile = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'logo.png', {
+        type: 'image/png',
+      });
+      component.onLogoFileChange(logoFile);
+      component.onInvoiceFormatDraftChange({
+        ...component.invoiceFormatDraft(),
+        hasLogo: true,
+        showLogo: true,
+      });
+
+      component.selectStep(2);
+      fixture.detectChanges();
+      component.selectStep(3);
+      fixture.detectChanges();
+
+      const previewImg = document.querySelector<HTMLImageElement>(
+        '[role="dialog"] app-shop-invoice-format-editor .logo-box__preview img',
+      );
+      expect(previewImg?.getAttribute('src')).toBe('blob:wizard-logo');
+      expect(createObjectURL).toHaveBeenCalledWith(logoFile);
+    } finally {
+      createObjectURL.mockRestore();
+      revokeObjectURL.mockRestore();
+    }
+  });
+
+  it('blocks create-shop submission while a logo is being resized', () => {
+    const { component, fixture } = setup(true);
+    component.startBasics({ kind: 'unregistered' });
+    component.shopForm.patchValue({
+      name: 'Main Shop',
+      address: '42 MG Road',
+      city: 'Pune',
+      state: 'Maharashtra',
+      pincode: '411001',
+      stateCode: '27',
+    });
+    component.continueToTax();
+    component.continueToInvoiceFormat();
+    fixture.detectChanges();
+    store.dispatch.mockClear();
+
+    component.onLogoBusyChange(true);
+    fixture.detectChanges();
+
+    const submitButton = document.querySelector<HTMLButtonElement>('[role="dialog"] button[type="submit"]');
+    expect(submitButton?.disabled).toBe(true);
+    component.submit();
+    expect(store.dispatch).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: ShopsActions.createShopRequested.type }),
+    );
+
+    component.onLogoBusyChange(false);
+    fixture.detectChanges();
+    expect(submitButton?.disabled).toBe(false);
+    component.submit();
+    expect(store.dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ type: ShopsActions.createShopRequested.type }),
+    );
+  });
 });

@@ -1,0 +1,518 @@
+<section class="format-editor" [attr.aria-busy]="loading() || saving() || uploadingLogo()">
+  @if (errorKey(); as errKey) {
+    <ib-error-banner [message]="errKey | transloco" />
+  }
+
+  <!-- 1. DUAL FORMAT SELECTION: 1 Normal + 1 Thermal + Default Print Mode -->
+  <div class="format-editor__pickers">
+    <div class="format-editor__group">
+      <div class="format-editor__row-head">
+        <h3 class="format-editor__heading">{{ 'shops.invoiceFormat.chooseNormalHeading' | transloco }}</h3>
+        <span class="ib-field__hint">{{ 'shops.invoiceFormat.chooseNormalHint' | transloco }}</span>
+      </div>
+      <div
+        class="format-editor__cards"
+        role="radiogroup"
+        [attr.aria-label]="'shops.invoiceFormat.chooseNormalHeading' | transloco"
+      >
+        @for (tpl of normalOptions; track tpl.id) {
+          <button
+            type="button"
+            role="radio"
+            class="format-card"
+            [class.format-card--selected]="draft().normalTemplate === tpl.id"
+            [attr.aria-checked]="draft().normalTemplate === tpl.id"
+            [attr.data-testid]="'invoice-normal-' + tpl.id"
+            [disabled]="isReadOnly()"
+            (click)="selectNormalTemplate(tpl.id)"
+          >
+            <span class="format-card__thumb" aria-hidden="true">
+              <span
+                class="wire"
+                [class.wire--a4]="tpl.id !== 'CompactA5'"
+                [class.wire--a5]="tpl.id === 'CompactA5'"
+                [class.wire--modern]="tpl.id === 'ModernA4'"
+              >
+                <span class="wire__bar"></span>
+                <span class="wire__lines"></span>
+                <span class="wire__table"></span>
+              </span>
+            </span>
+            <span class="format-card__copy">
+              <span class="format-card__name">{{ tpl.nameKey | transloco }}</span>
+              <span class="format-card__paper">{{ tpl.paperKey | transloco }}</span>
+            </span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="format-editor__group">
+      <div class="format-editor__row-head">
+        <h3 class="format-editor__heading">{{ 'shops.invoiceFormat.chooseThermalHeading' | transloco }}</h3>
+        <span class="ib-field__hint">{{ 'shops.invoiceFormat.chooseThermalHint' | transloco }}</span>
+      </div>
+      <div
+        class="format-editor__cards"
+        role="radiogroup"
+        [attr.aria-label]="'shops.invoiceFormat.chooseThermalHeading' | transloco"
+      >
+        @for (tpl of thermalOptions; track tpl.id) {
+          <button
+            type="button"
+            role="radio"
+            class="format-card"
+            [class.format-card--selected]="draft().thermalTemplate === tpl.id"
+            [attr.aria-checked]="draft().thermalTemplate === tpl.id"
+            [attr.data-testid]="'invoice-thermal-' + tpl.id"
+            [disabled]="isReadOnly()"
+            (click)="selectThermalTemplate(tpl.id)"
+          >
+            <span class="format-card__thumb" aria-hidden="true">
+              <span
+                class="wire wire--thermal"
+                [class.wire--thermal-narrow]="tpl.id === 'ThermalCompact58'"
+                [class.wire--modern]="tpl.id === 'ThermalModern80'"
+              >
+                <span class="wire__bar"></span>
+                <span class="wire__lines"></span>
+                <span class="wire__table"></span>
+              </span>
+            </span>
+            <span class="format-card__copy">
+              <span class="format-card__name">{{ tpl.nameKey | transloco }}</span>
+              <span class="format-card__paper">{{ tpl.paperKey | transloco }}</span>
+            </span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="format-editor__default-bar">
+      <div class="format-editor__default-copy">
+        <span class="format-editor__label">{{ 'shops.invoiceFormat.defaultPrintModeLabel' | transloco }}</span>
+        <span class="ib-field__hint">{{ 'shops.invoiceFormat.defaultPrintModeHint' | transloco }}</span>
+      </div>
+      <div
+        class="ib-segmented"
+        role="radiogroup"
+        [attr.aria-label]="'shops.invoiceFormat.defaultPrintModeLabel' | transloco"
+      >
+        <button
+          type="button"
+          role="radio"
+          class="ib-segmented__item"
+          [attr.aria-checked]="draft().defaultPrintMode === 'Normal'"
+          [attr.aria-pressed]="draft().defaultPrintMode === 'Normal'"
+          [disabled]="isReadOnly()"
+          (click)="selectDefaultPrintMode('Normal')"
+        >
+          {{ 'shops.invoiceFormat.modeNormal' | transloco }}
+        </button>
+        <button
+          type="button"
+          role="radio"
+          class="ib-segmented__item"
+          [attr.aria-checked]="draft().defaultPrintMode === 'Thermal'"
+          [attr.aria-pressed]="draft().defaultPrintMode === 'Thermal'"
+          [disabled]="isReadOnly()"
+          (click)="selectDefaultPrintMode('Thermal')"
+        >
+          {{ 'shops.invoiceFormat.modeThermal' | transloco }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. FULL-WIDTH LIVE PREVIEW STAGE -->
+  <div class="format-editor__preview">
+    <div class="format-editor__preview-head">
+      <div class="format-editor__preview-title-wrap">
+        <span class="format-editor__preview-title">
+          @if (previewKind() === 'Normal') {
+            {{ activeNormalMeta().nameKey | transloco }}
+          } @else {
+            {{ activeThermalMeta().nameKey | transloco }}
+          }
+        </span>
+        <span class="ib-field__hint">
+          @if (previewKind() === 'Normal') {
+            {{ activeNormalMeta().paperKey | transloco }}
+          } @else {
+            {{ activeThermalMeta().paperKey | transloco }}
+          }
+        </span>
+      </div>
+
+      <div class="format-editor__preview-actions">
+        <div
+          class="ib-segmented"
+          role="tablist"
+          [attr.aria-label]="'shops.invoiceFormat.previewSwitchLabel' | transloco"
+        >
+          <button
+            type="button"
+            role="tab"
+            class="ib-segmented__item"
+            [attr.aria-selected]="previewKind() === 'Normal'"
+            [attr.aria-pressed]="previewKind() === 'Normal'"
+            (click)="previewKind.set('Normal')"
+          >
+            {{ 'shops.invoiceFormat.modeNormal' | transloco }}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="ib-segmented__item"
+            [attr.aria-selected]="previewKind() === 'Thermal'"
+            [attr.aria-pressed]="previewKind() === 'Thermal'"
+            (click)="previewKind.set('Thermal')"
+          >
+            {{ 'shops.invoiceFormat.modeThermal' | transloco }}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          ibButton
+          variant="secondary"
+          size="sm"
+          (click)="expandedPreview.set(true)"
+        >
+          <svg lucideMaximize2 [size]="14" aria-hidden="true" />
+          <span>{{ 'shops.invoiceFormat.expandPreview' | transloco }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="format-editor__paper-stage"
+      [class.format-editor__paper-stage--thermal]="previewKind() === 'Thermal'"
+    >
+      @if (previewKind() === 'Thermal') {
+        <div class="format-editor__paper format-editor__paper--thermal">
+          <app-sale-invoice-thermal
+            [sampleDocument]="previewDocument()"
+            [formatSettings]="thermalPreviewSettings()"
+            [logoUrl]="logoUrl()"
+          />
+        </div>
+      } @else {
+        <div class="format-editor__paper format-editor__paper--normal">
+          <app-sale-invoice-a4
+            [sampleDocument]="previewDocument()"
+            [formatSettings]="normalPreviewSettings()"
+            [logoUrl]="logoUrl()"
+          />
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- 3. LOGO & CUSTOMIZATION (2-COLUMN CLEAN GRID) -->
+  <div class="format-editor__details-grid">
+    <div class="format-editor__group">
+      <div class="format-editor__row-head">
+        <h3 class="format-editor__heading">{{ 'shops.invoiceFormat.logoHeading' | transloco }}</h3>
+        @if (draft().hasLogo) {
+          <label class="format-editor__check">
+            <input
+              type="checkbox"
+              [checked]="draft().showLogo"
+              [disabled]="isReadOnly()"
+              (change)="onCheckboxChange('showLogo', $event)"
+            />
+            <span>{{ 'shops.invoiceFormat.showLogoOnBill' | transloco }}</span>
+          </label>
+        }
+      </div>
+
+      <div class="logo-box">
+        <div class="logo-box__preview">
+          @if (logoUrl(); as src) {
+            <img [src]="src" [alt]="'shops.logo.previewAlt' | transloco" />
+          } @else {
+            <svg lucideImage [size]="20" aria-hidden="true" />
+          }
+        </div>
+        <div class="logo-box__body">
+          <p class="ib-field__hint">{{ 'shops.invoiceFormat.logoHint' | transloco }}</p>
+          <div class="logo-box__actions">
+            <label class="logo-upload-trigger" [class.logo-upload-trigger--disabled]="isReadOnly() || uploadingLogo()">
+              <svg lucideUpload [size]="14" aria-hidden="true" />
+              <span>{{ 'shops.invoiceFormat.uploadLogo' | transloco }}</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                [disabled]="isReadOnly() || uploadingLogo()"
+                (change)="onLogoFileSelected($event)"
+              />
+            </label>
+            @if (draft().hasLogo) {
+              <button
+                type="button"
+                ibButton
+                variant="ghost"
+                size="sm"
+                [disabled]="isReadOnly() || uploadingLogo()"
+                (click)="onRemoveLogo()"
+              >
+                <svg lucideTrash2 [size]="14" aria-hidden="true" />
+                <span>{{ 'shops.logo.remove' | transloco }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (logoErrorKey(); as logoErr) {
+        <ib-error-banner [message]="logoErr | transloco" />
+      }
+
+      @if (draft().hasLogo && draft().showLogo) {
+        <div class="format-editor__subgrid">
+          <div class="format-editor__group">
+            <span class="format-editor__label">{{ 'shops.invoiceFormat.logoSize' | transloco }}</span>
+            <div class="ib-segmented" role="radiogroup" [attr.aria-label]="'shops.invoiceFormat.logoSize' | transloco">
+              @for (size of logoSizes; track size) {
+                <button
+                  type="button"
+                  role="radio"
+                  class="ib-segmented__item"
+                  [attr.aria-checked]="draft().logoSize === size"
+                  [attr.aria-pressed]="draft().logoSize === size"
+                  [disabled]="isReadOnly()"
+                  (click)="selectLogoSize(size)"
+                >
+                  {{ 'shops.invoiceFormat.sizes.' + size.toLowerCase() | transloco }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="format-editor__group">
+            <span class="format-editor__label">{{ 'shops.invoiceFormat.logoAlignment' | transloco }}</span>
+            <div class="ib-segmented" role="radiogroup" [attr.aria-label]="'shops.invoiceFormat.logoAlignment' | transloco">
+              @for (align of logoAlignments; track align) {
+                <button
+                  type="button"
+                  role="radio"
+                  class="ib-segmented__item"
+                  [attr.aria-checked]="draft().logoAlignment === align"
+                  [attr.aria-pressed]="draft().logoAlignment === align"
+                  [disabled]="isReadOnly()"
+                  (click)="selectLogoAlignment(align)"
+                >
+                  {{ 'shops.invoiceFormat.alignments.' + align.toLowerCase() | transloco }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+
+        <label class="format-editor__check">
+          <input
+            type="checkbox"
+            [checked]="draft().thermalMonochromeLogo"
+            [disabled]="isReadOnly()"
+            (change)="onCheckboxChange('thermalMonochromeLogo', $event)"
+          />
+          <span>{{ 'shops.invoiceFormat.thermalMonochrome' | transloco }}</span>
+        </label>
+      }
+
+      <div class="format-editor__group">
+        <span class="format-editor__label">{{ 'shops.invoiceFormat.accentTone' | transloco }}</span>
+        <div
+          class="format-editor__swatches"
+          role="radiogroup"
+          [attr.aria-label]="'shops.invoiceFormat.accentTone' | transloco"
+        >
+          @for (accent of accentOptions; track accent.hex) {
+            <button
+              type="button"
+              role="radio"
+              class="accent-swatch"
+              [class.accent-swatch--active]="draft().accentColor === accent.hex"
+              [attr.aria-checked]="draft().accentColor === accent.hex"
+              [disabled]="isReadOnly()"
+              (click)="selectAccent(accent.hex)"
+            >
+              <span class="accent-swatch__dot" [style.background]="accent.hex" aria-hidden="true"></span>
+              <span>{{ accent.labelKey | transloco }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="format-editor__group">
+      <h3 class="format-editor__heading">{{ 'shops.invoiceFormat.customizationHeading' | transloco }}</h3>
+      <div class="format-editor__fields">
+        <div class="ib-field">
+          <label for="invoice-shop-tagline">{{ 'shops.invoiceFormat.taglineLabel' | transloco }}</label>
+          <input
+            id="invoice-shop-tagline"
+            type="text"
+            class="ib-input"
+            maxlength="120"
+            [disabled]="isReadOnly()"
+            [ngModel]="draft().shopTagline ?? ''"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="updateTextField('shopTagline', $event)"
+          />
+        </div>
+
+        <div class="ib-field">
+          <label for="invoice-upi-id">{{ 'shops.invoiceFormat.upiLabel' | transloco }}</label>
+          <input
+            id="invoice-upi-id"
+            type="text"
+            class="ib-input"
+            maxlength="80"
+            [disabled]="isReadOnly()"
+            [ngModel]="draft().upiId ?? ''"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="updateTextField('upiId', $event)"
+          />
+        </div>
+
+        <div class="ib-field">
+          <label for="invoice-footer-note">{{ 'shops.invoiceFormat.footerNoteLabel' | transloco }}</label>
+          <textarea
+            id="invoice-footer-note"
+            class="ib-input"
+            rows="2"
+            maxlength="250"
+            [disabled]="isReadOnly()"
+            [ngModel]="draft().footerNote ?? ''"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="updateTextField('footerNote', $event)"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="format-editor__toggles">
+        <label class="format-editor__check">
+          <input
+            type="checkbox"
+            [checked]="draft().showHsnSummary"
+            [disabled]="isReadOnly()"
+            (change)="onCheckboxChange('showHsnSummary', $event)"
+          />
+          <span>{{ 'shops.invoiceFormat.showHsnSummary' | transloco }}</span>
+        </label>
+        <label class="format-editor__check">
+          <input
+            type="checkbox"
+            [checked]="draft().showBuyerDetails"
+            [disabled]="isReadOnly()"
+            (change)="onCheckboxChange('showBuyerDetails', $event)"
+          />
+          <span>{{ 'shops.invoiceFormat.showBuyerDetails' | transloco }}</span>
+        </label>
+        <label class="format-editor__check">
+          <input
+            type="checkbox"
+            [checked]="draft().showPaymentDetails"
+            [disabled]="isReadOnly()"
+            (change)="onCheckboxChange('showPaymentDetails', $event)"
+          />
+          <span>{{ 'shops.invoiceFormat.showPaymentDetails' | transloco }}</span>
+        </label>
+        <label class="format-editor__check">
+          <input
+            type="checkbox"
+            [checked]="draft().showSignatory"
+            [disabled]="isReadOnly()"
+            (change)="onCheckboxChange('showSignatory', $event)"
+          />
+          <span>{{ 'shops.invoiceFormat.showSignatory' | transloco }}</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  @if (!draftMode()) {
+    <div class="format-editor__footer">
+      @if (saved() && !isDirty()) {
+        <p class="format-editor__saved" role="status">
+          <svg lucideCheck [size]="15" aria-hidden="true" />
+          <span>{{ 'shops.invoiceFormat.savedStatus' | transloco }}</span>
+        </p>
+      } @else {
+        <span></span>
+      }
+      <button
+        type="button"
+        ibButton
+        variant="primary"
+        [loading]="saving()"
+        [disabled]="isReadOnly() || loading() || saving()"
+        (click)="save()"
+      >
+        {{ (saving() ? 'shops.savingChanges' : 'shops.invoiceFormat.saveButton') | transloco }}
+      </button>
+    </div>
+  }
+</section>
+
+<!-- FULL-SIZE PREVIEW DIALOG -->
+<ib-dialog
+  [open]="expandedPreview()"
+  size="full"
+  [title]="(previewKind() === 'Normal' ? activeNormalMeta().nameKey : activeThermalMeta().nameKey) | transloco"
+  [subtitle]="(previewKind() === 'Normal' ? activeNormalMeta().paperKey : activeThermalMeta().paperKey) | transloco"
+  [closeLabel]="'common.close' | transloco"
+  [showFooter]="false"
+  (closed)="expandedPreview.set(false)"
+>
+  <div class="format-editor__modal-toolbar">
+    <div
+      class="ib-segmented"
+      role="tablist"
+      [attr.aria-label]="'shops.invoiceFormat.previewSwitchLabel' | transloco"
+    >
+      <button
+        type="button"
+        role="tab"
+        class="ib-segmented__item"
+        [attr.aria-selected]="previewKind() === 'Normal'"
+        [attr.aria-pressed]="previewKind() === 'Normal'"
+        (click)="previewKind.set('Normal')"
+      >
+        {{ 'shops.invoiceFormat.modeNormal' | transloco }}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="ib-segmented__item"
+        [attr.aria-selected]="previewKind() === 'Thermal'"
+        [attr.aria-pressed]="previewKind() === 'Thermal'"
+        (click)="previewKind.set('Thermal')"
+      >
+        {{ 'shops.invoiceFormat.modeThermal' | transloco }}
+      </button>
+    </div>
+  </div>
+
+  <div class="format-editor__paper-stage format-editor__paper-stage--expanded">
+    @if (previewKind() === 'Thermal') {
+      <div class="format-editor__paper format-editor__paper--thermal">
+        <app-sale-invoice-thermal
+          [sampleDocument]="previewDocument()"
+          [formatSettings]="thermalPreviewSettings()"
+          [logoUrl]="logoUrl()"
+        />
+      </div>
+    } @else {
+      <div class="format-editor__paper format-editor__paper--expanded-normal">
+        <app-sale-invoice-a4
+          [sampleDocument]="previewDocument()"
+          [formatSettings]="normalPreviewSettings()"
+          [logoUrl]="logoUrl()"
+        />
+      </div>
+    }
+  </div>
+</ib-dialog>

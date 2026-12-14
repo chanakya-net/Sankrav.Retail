@@ -97,6 +97,7 @@ public partial class ApplicationDbContext(
     public DbSet<ShopTillSetting> ShopTillSettings => Set<ShopTillSetting>();
     public DbSet<ShopTillSettingEvent> ShopTillSettingEvents => Set<ShopTillSettingEvent>();
     public DbSet<ShopTallySettings> ShopTallySettings => Set<ShopTallySettings>();
+    public DbSet<ShopInvoiceFormatSettings> ShopInvoiceFormatSettings => Set<ShopInvoiceFormatSettings>();
     public DbSet<ExportJob> ExportJobs => Set<ExportJob>();
     public DbSet<GstCatalogueScan> GstCatalogueScans => Set<GstCatalogueScan>();
     public DbSet<GstCatalogueScanRow> GstCatalogueScanRows => Set<GstCatalogueScanRow>();

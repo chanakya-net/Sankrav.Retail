@@ -803,7 +803,7 @@ describe('SaleInvoiceThermalComponent', () => {
             roundingAdjustment: 0,
             invoiceTotal: 200,
           },
-          declarations: ['NotRegisteredUnderGst'],
+          declarations: ['NotRegisteredUnderGst', 'CompositionTaxablePerson'],
         }),
       );
 
@@ -813,7 +813,8 @@ describe('SaleInvoiceThermalComponent', () => {
       expect(text).toContain('Rounding Adjustment');
       expect(text).toContain('Invoice Total');
       expect(text).toContain('₹200.00');
-      expect(text).toContain('not registered under GST');
+      expect(text).not.toContain('not registered under GST');
+      expect(text).toContain('Composition taxable person');
       expect(text).toContain('For Acme Traders Private Limited');
       expect(text).toContain('Authorised Signatory');
       expect(fixture.nativeElement.querySelector('.thermal-invoice__tax-row')).toBeNull();
@@ -1011,5 +1012,73 @@ describe('SaleInvoiceThermalComponent', () => {
 
     fixture.destroy();
     expect(pageStyles()).toHaveLength(0);
+  });
+
+  it('enforces mandatory B2B GSTIN and tax breakup while respecting HSN toggle on B2C thermal receipts', () => {
+    const b2bDocument = makeDocument({
+      documentType: 'TaxInvoice',
+      buyer: {
+        name: 'Bharat Stores',
+        phone: '9876543210',
+        address: '100 Feet Road, Pune',
+        gstin: '27AADCB2230M1Z2',
+        stateCode: '27',
+        stateName: 'Maharashtra',
+      },
+    });
+    const hiddenPrefs = {
+      shopId: 'shop-1',
+      version: 1,
+      template: 'ThermalPos' as const,
+      normalTemplate: 'ClassicA4' as const,
+      thermalTemplate: 'ThermalClassic80' as const,
+      defaultPrintMode: 'Thermal' as const,
+      accentColor: '#c2410c',
+      thermalWidthMm: 80 as const,
+      showLogo: false,
+      logoSize: 'Medium' as const,
+      logoAlignment: 'Left' as const,
+      thermalMonochromeLogo: true,
+      showHsnSummary: false,
+      showBuyerDetails: false,
+      showPaymentDetails: true,
+      showSignatory: true,
+      shopTagline: null,
+      upiId: null,
+      footerNote: null,
+      hasLogo: false,
+      logoUpdatedAt: null,
+      updatedAt: null,
+    };
+
+    component.sale = makeSale({ document: b2bDocument, isLegacyDocument: false });
+    component.shop = makeShop();
+    component.formatSettings = hiddenPrefs;
+    fixture.detectChanges();
+
+    const b2bText = fixture.nativeElement.textContent ?? '';
+    expect(b2bText).toContain('27AADCB2230M1Z2');
+    expect(b2bText).toContain('CGST');
+    expect(b2bText).toContain('SGST');
+    expect(fixture.nativeElement.querySelectorAll('.thermal-invoice__item-hsn').length).toBeGreaterThan(0);
+
+    const b2cDocument = makeDocument({
+      documentType: 'TaxInvoice',
+      buyer: {
+        name: 'Walk-in',
+        phone: null,
+        address: '100 Feet Road, Pune',
+        gstin: null,
+        stateCode: '27',
+        stateName: 'Maharashtra',
+      },
+    });
+    fixture.componentRef.setInput('sale', makeSale({ document: b2cDocument, isLegacyDocument: false }));
+    fixture.detectChanges();
+
+    const b2cText = fixture.nativeElement.textContent ?? '';
+    expect(b2cText).toContain('CGST');
+    expect(b2cText).not.toContain('100 Feet Road, Pune');
+    expect(fixture.nativeElement.querySelectorAll('.thermal-invoice__item-hsn')).toHaveLength(0);
   });
 });

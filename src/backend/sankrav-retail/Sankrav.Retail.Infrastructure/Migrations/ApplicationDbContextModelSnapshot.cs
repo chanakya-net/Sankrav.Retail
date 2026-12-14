@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261213214357_AddIdentityDeletionRequest";
+    public override string LastMigrationId => "20261214171936_AddDualInvoiceFormatPreferences";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -8560,6 +8560,182 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("shop_invitations");
             });
 
+        modelBuilder.Entity("Sankrav.Retail.Domain.Entities.ShopInvoiceFormatSettings", b =>
+            {
+                b.Property<Guid>("ShopId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("shop_id");
+
+                b.Property<string>("AccentColor")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)")
+                    .HasDefaultValue("#c2410c")
+                    .HasColumnName("accent_color");
+
+                b.Property<string>("DefaultPrintMode")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)")
+                    .HasDefaultValue("Normal")
+                    .HasColumnName("default_print_mode");
+
+                b.Property<string>("FooterNote")
+                    .HasMaxLength(250)
+                    .HasColumnType("character varying(250)")
+                    .HasColumnName("footer_note");
+
+                b.Property<string>("LogoAlignment")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(12)
+                    .HasColumnType("character varying(12)")
+                    .HasDefaultValue("Left")
+                    .HasColumnName("logo_alignment");
+
+                b.Property<string>("LogoContentType")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("logo_content_type");
+
+                b.Property<string>("LogoSize")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(12)
+                    .HasColumnType("character varying(12)")
+                    .HasDefaultValue("Medium")
+                    .HasColumnName("logo_size");
+
+                b.Property<string>("LogoStorageKey")
+                    .HasMaxLength(120)
+                    .HasColumnType("character varying(120)")
+                    .HasColumnName("logo_storage_key");
+
+                b.Property<DateTimeOffset?>("LogoUpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("logo_updated_at");
+
+                b.Property<string>("NormalTemplate")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(24)
+                    .HasColumnType("character varying(24)")
+                    .HasDefaultValue("ClassicA4")
+                    .HasColumnName("normal_template");
+
+                b.Property<string>("ShopTagline")
+                    .HasMaxLength(120)
+                    .HasColumnType("character varying(120)")
+                    .HasColumnName("shop_tagline");
+
+                b.Property<bool>("ShowBuyerDetails")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true)
+                    .HasColumnName("show_buyer_details");
+
+                b.Property<bool>("ShowHsnSummary")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true)
+                    .HasColumnName("show_hsn_summary");
+
+                b.Property<bool>("ShowLogo")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true)
+                    .HasColumnName("show_logo");
+
+                b.Property<bool>("ShowPaymentDetails")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true)
+                    .HasColumnName("show_payment_details");
+
+                b.Property<bool>("ShowSignatory")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true)
+                    .HasColumnName("show_signatory");
+
+                b.Property<string>("Template")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(24)
+                    .HasColumnType("character varying(24)")
+                    .HasDefaultValue("ClassicA4")
+                    .HasColumnName("template");
+
+                b.Property<bool>("ThermalMonochromeLogo")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true)
+                    .HasColumnName("thermal_monochrome_logo");
+
+                b.Property<string>("ThermalTemplate")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(24)
+                    .HasColumnType("character varying(24)")
+                    .HasDefaultValue("ThermalClassic80")
+                    .HasColumnName("thermal_template");
+
+                b.Property<int>("ThermalWidthMm")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(80)
+                    .HasColumnName("thermal_width_mm");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedByUserId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by_user_id");
+
+                b.Property<string>("UpiId")
+                    .HasMaxLength(80)
+                    .HasColumnType("character varying(80)")
+                    .HasColumnName("upi_id");
+
+                b.Property<int>("Version")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer")
+                    .HasColumnName("version");
+
+                b.HasKey("ShopId")
+                    .HasName("pk_shop_invoice_format_settings");
+
+                b.HasIndex("ShopId", "UpdatedByUserId")
+                    .HasDatabaseName("ix_shop_invoice_format_settings_shop_id_updated_by_user_id");
+
+                b.ToTable("shop_invoice_format_settings", t =>
+                    {
+                        t.HasCheckConstraint("ck_shop_invoice_format_settings_audit", "(updated_at IS NULL) = (updated_by_user_id IS NULL)");
+
+                        t.HasCheckConstraint("ck_shop_invoice_format_settings_default_print_mode", "default_print_mode IN ('Normal', 'Thermal')");
+
+                        t.HasCheckConstraint("ck_shop_invoice_format_settings_logo_alignment", "logo_alignment IN ('Left', 'Center', 'Right')");
+
+                        t.HasCheckConstraint("ck_shop_invoice_format_settings_logo_pair", "(logo_storage_key IS NULL) = (logo_content_type IS NULL)");
+
+                        t.HasCheckConstraint("ck_shop_invoice_format_settings_logo_size", "logo_size IN ('Small', 'Medium', 'Large')");
+
+                        t.HasCheckConstraint("ck_shop_invoice_format_settings_normal_template", "normal_template IN ('ClassicA4', 'ModernA4', 'CompactA5')");
+
+                        t.HasCheckConstraint("ck_shop_invoice_format_settings_template", "template IN ('ClassicA4', 'ModernA4', 'CompactA5', 'ThermalPos')");
+
+                        t.HasCheckConstraint("ck_shop_invoice_format_settings_thermal_template", "thermal_template IN ('ThermalClassic80', 'ThermalModern80', 'ThermalCompact58')");
+
+                        t.HasCheckConstraint("ck_shop_invoice_format_settings_thermal_width", "thermal_width_mm IN (58, 80)");
+
+                        t.HasCheckConstraint("ck_shop_invoice_format_settings_version", "version >= 0");
+                    });
+            });
+
         modelBuilder.Entity("Sankrav.Retail.Domain.Entities.ShopLicenseState", b =>
             {
                 b.Property<Guid>("ShopId")
@@ -14803,6 +14979,23 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("PendingUserId")
                     .OnDelete(DeleteBehavior.SetNull)
                     .HasConstraintName("fk_shop_invitations_users_pending_user_id");
+            });
+
+        modelBuilder.Entity("Sankrav.Retail.Domain.Entities.ShopInvoiceFormatSettings", b =>
+            {
+                b.HasOne("Sankrav.Retail.Domain.Entities.Shop", null)
+                    .WithMany()
+                    .HasForeignKey("ShopId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_shop_invoice_format_settings_shops_shop_id");
+
+                b.HasOne("Sankrav.Retail.Domain.Entities.ShopMembership", null)
+                    .WithMany()
+                    .HasForeignKey("ShopId", "UpdatedByUserId")
+                    .HasPrincipalKey("ShopId", "UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_shop_invoice_format_settings_shop_memberships_shop_id_updat");
             });
 
         modelBuilder.Entity("Sankrav.Retail.Domain.Entities.ShopLicenseState", b =>

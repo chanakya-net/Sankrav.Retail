@@ -211,7 +211,7 @@ describe('ShopSettingsPageComponent', () => {
     const { fixture } = setup({ tab: 'accounting' });
     const page: HTMLElement = fixture.nativeElement;
     const tabs = page.querySelectorAll('[role="tab"]');
-    expect(tabs.length).toBe(6);
+    expect(tabs.length).toBe(7);
     for (const tab of tabs) {
       const panel = page.querySelector<HTMLElement>('#' + tab.getAttribute('aria-controls'));
       expect(panel?.getAttribute('aria-labelledby')).toBe(tab.id);

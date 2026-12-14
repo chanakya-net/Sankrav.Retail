@@ -1,14 +1,21 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 
-import { type Observable, map } from 'rxjs';
+import { type Observable, catchError, map, of, switchMap, timeout } from 'rxjs';
 
 import { SHOP_ENDPOINTS } from '../../../core/auth/auth.constants';
 import type { AccessScopeResult, ShopPreferenceResult, UserShop } from '../../../core/auth/auth.models';
 import { AuthService } from '../../../core/auth/auth.service';
+import type { SessionIdentity } from '../../../core/auth/auth-session.service';
 import { ScopeMismatchError } from '../../../core/context/scoped-request';
+import { EXPLICIT_ACCESS_TOKEN } from '../../../core/interceptors/auth.interceptor';
 
 import type { ShopGstLookupReply } from './shop-gst-lookup.models';
+import type {
+  ShopInvoiceFormatSettingsDto,
+  UpdateShopInvoiceFormatRequest,
+} from './shop-invoice-format.models';
+import { ShopInvoiceFormatService } from './shop-invoice-format.service';
 import type { ShopSetupAccess } from './shop-setup-access';
 
 export interface UpdateShopRequest {
@@ -107,6 +114,7 @@ export interface ShopDetails {
   readonly ifscCode: string | null;
   readonly accountHolderName: string | null;
   readonly setupAccess?: ShopSetupAccess | null;
+  readonly invoiceFormat?: ShopInvoiceFormatSettingsDto | null;
   readonly logoUrl?: string | null;
   readonly members?: readonly ShopMemberDto[] | null;
   /** Absent only from responses that predate tax profiles. */
@@ -136,10 +144,13 @@ interface SwitchActiveShopRequest {
   readonly shopId: string;
 }
 
+export const POST_CREATE_WRITE_TIMEOUT_MS = 15_000;
+
 @Injectable({ providedIn: 'root' })
 export class ShopService {
   private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
+  private readonly invoiceFormatService = inject(ShopInvoiceFormatService);
 
   getMyShops(): Observable<readonly UserShop[]> {
     return this.http.get<readonly UserShop[]>(SHOP_ENDPOINTS.me);
@@ -153,12 +164,145 @@ export class ShopService {
     return this.http.post<ShopGstLookupReply>(SHOP_ENDPOINTS.gstLookup, { gstin });
   }
 
-  createShop(payload: CreateShopRequest): Observable<void> {
+  createShop(
+    payload: CreateShopRequest,
+    invoiceFormat?: UpdateShopInvoiceFormatRequest,
+    logoFile?: File | null,
+  ): Observable<void> {
+    const requestedFrom = this.authService.sessionIdentity();
+
     // A created shop moves this device into it and reissues only its access token: creating a shop
-    // is not a sign-in, so it hands out no new refresh credential.
+    // is not a sign-in, so it hands out no new refresh credential. Finish optional format and logo
+    // writes with the newly issued token before adopting the scope (which triggers a full reload).
+    return this.http.post<AccessScopeResult>(SHOP_ENDPOINTS.create, payload).pipe(
+      switchMap((result) =>
+        this.persistInitialInvoiceFormat(result, requestedFrom, invoiceFormat, logoFile).pipe(
+          map(() => result),
+        ),
+      ),
+      map((result) => {
+        if (!this.authService.applyAccessScope(result, requestedFrom)) {
+          throw new ScopeMismatchError();
+        }
+      }),
+    );
+  }
+
+  private persistInitialInvoiceFormat(
+    scopeResult: AccessScopeResult,
+    requestedFrom: SessionIdentity | null,
+    invoiceFormat?: UpdateShopInvoiceFormatRequest,
+    logoFile?: File | null,
+  ): Observable<void> {
+    if (!invoiceFormat && !logoFile) {
+      return of(undefined);
+    }
+
+    const shopId = scopeResult.activeShopId;
+    const accessToken = scopeResult.accessToken;
+    const currentIdentity = this.authService.sessionIdentity();
+    if (!shopId || !accessToken || this.sessionChanged(requestedFrom, currentIdentity)) {
+      return of(undefined);
+    }
+
+    const userId = requestedFrom?.userId ?? currentIdentity?.userId ?? null;
+    const initialWarningKey =
+      invoiceFormat && logoFile
+        ? 'shops.invoiceFormat.errors.postCreateBothFailed'
+        : logoFile
+          ? 'shops.invoiceFormat.errors.postCreateLogoFailed'
+          : 'shops.invoiceFormat.errors.postCreateFormatFailed';
+    // Persist the warning before starting follow-up writes so a background 401 refresh/reload
+    // mid-upload still informs the merchant on the reloaded page.
+    this.invoiceFormatService.recordPostCreateWarning(userId, shopId, initialWarningKey);
+
+    const context = new HttpContext().set(EXPLICIT_ACCESS_TOKEN, accessToken);
+    const saveFormat$ = this.saveInitialFormat(userId, shopId, context, invoiceFormat, !!logoFile);
+
+    return saveFormat$.pipe(
+      switchMap(({ saved, failed: formatFailed }) =>
+        this.uploadInitialLogo(userId, shopId, context, saved, formatFailed, logoFile),
+      ),
+    );
+  }
+
+  private sessionChanged(requestedFrom: SessionIdentity | null, current: SessionIdentity | null): boolean {
+    return (
+      requestedFrom !== null &&
+      current !== null &&
+      (requestedFrom.userId !== current.userId || requestedFrom.sessionId !== current.sessionId)
+    );
+  }
+
+  private saveInitialFormat(
+    userId: string | null,
+    shopId: string,
+    context: HttpContext,
+    invoiceFormat: UpdateShopInvoiceFormatRequest | undefined,
+    hasLogoFile: boolean,
+  ): Observable<{ readonly saved: ShopInvoiceFormatSettingsDto | null; readonly failed: boolean }> {
+    if (!invoiceFormat) {
+      return of({ saved: null, failed: false });
+    }
+
     return this.http
-      .post<AccessScopeResult>(SHOP_ENDPOINTS.create, payload)
-      .pipe(this.adoptScope());
+      .put<ShopInvoiceFormatSettingsDto>(SHOP_ENDPOINTS.invoiceFormat(shopId), invoiceFormat, { context })
+      .pipe(
+        timeout(POST_CREATE_WRITE_TIMEOUT_MS),
+        map((saved) => {
+          this.invoiceFormatService.cacheFormat(userId, shopId, saved);
+          if (hasLogoFile) {
+            this.invoiceFormatService.recordPostCreateWarning(
+              userId,
+              shopId,
+              'shops.invoiceFormat.errors.postCreateLogoFailed',
+            );
+          } else {
+            this.invoiceFormatService.clearPostCreateWarning(userId, shopId);
+          }
+          return { saved, failed: false };
+        }),
+        catchError(() => of({ saved: null, failed: true })),
+      );
+  }
+
+  private uploadInitialLogo(
+    userId: string | null,
+    shopId: string,
+    context: HttpContext,
+    savedFormat: ShopInvoiceFormatSettingsDto | null,
+    formatFailed: boolean,
+    logoFile?: File | null,
+  ): Observable<void> {
+    if (!logoFile) {
+      return of(undefined);
+    }
+
+    const formData = new FormData();
+    formData.append('file', logoFile, logoFile.name);
+    if (savedFormat) {
+      formData.append('expectedVersion', String(savedFormat.version));
+    }
+
+    return this.http
+      .post<ShopInvoiceFormatSettingsDto>(SHOP_ENDPOINTS.invoiceFormatLogo(shopId), formData, { context })
+      .pipe(
+        timeout(POST_CREATE_WRITE_TIMEOUT_MS),
+        map((withLogo) => {
+          this.invoiceFormatService.cacheFormat(userId, shopId, withLogo);
+          if (formatFailed) {
+            this.invoiceFormatService.recordPostCreateWarning(
+              userId,
+              shopId,
+              'shops.invoiceFormat.errors.postCreateFormatFailed',
+            );
+          } else {
+            this.invoiceFormatService.clearPostCreateWarning(userId, shopId);
+          }
+          return undefined;
+        }),
+        catchError(() => of(undefined)),
+      );
   }
 
   /**

@@ -128,8 +128,7 @@ class TestCreditNoteService extends NewSalePageCreditNoteService {
   override async searchOfflineCatalog(): Promise<void> {}
   override async refreshOfflinePreview(): Promise<void> {}
   override async onOfflineSubmit(): Promise<void> {}
-  override printA4(): void {}
-  override printThermal(): void {}
+  override printSaved(): void {}
 }
 
 const verifiedNote: CreditNoteVerifyResponseDto = {
@@ -257,9 +256,9 @@ describe('NewSalePageCreditNoteService', () => {
       service.offlineConfirmation.set({ invoiceNumber: 'A/2627/000001', grandTotal: 100, clientSaleId: 'client-1' });
       const open = vi.spyOn(window, 'open').mockReturnValue({} as Window);
 
-      service.printOfflineThermal();
+      service.printOfflineSaved();
 
-      expect(open).toHaveBeenCalledWith('/sales/client-1/print?template=thermal&offline=1', '_blank');
+      expect(open).toHaveBeenCalledWith('/sales/client-1/print?offline=1', '_blank');
       expect(service.blockedOfflinePrintUrl()).toBeNull();
     });
 
@@ -268,9 +267,9 @@ describe('NewSalePageCreditNoteService', () => {
       service.offlineConfirmation.set({ invoiceNumber: 'A/2627/000001', grandTotal: 100, clientSaleId: 'client-1' });
       vi.spyOn(window, 'open').mockReturnValue(null);
 
-      service.printOfflineA4();
+      service.printOfflineSaved();
 
-      expect(service.blockedOfflinePrintUrl()).toBe('/sales/client-1/print?template=a4&offline=1');
+      expect(service.blockedOfflinePrintUrl()).toBe('/sales/client-1/print?offline=1');
     });
   });
 

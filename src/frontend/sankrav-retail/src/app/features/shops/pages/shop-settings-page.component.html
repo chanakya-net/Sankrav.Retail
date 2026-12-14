@@ -179,6 +179,26 @@
         </section>
       }
     </div>
+  } @else if (activeTab() === 'invoice') {
+    <div class="grid gap-4">
+      <section class="settings-row-card settings-row-card--stacked">
+        <div class="settings-row-meta">
+          <h2 class="ib-panel__title">{{ 'shops.invoiceFormat.title' | transloco }}</h2>
+          <p class="ib-field__hint">{{ 'shops.invoiceFormat.description' | transloco }}</p>
+        </div>
+        <div class="settings-row-body">
+          @if (selectedShopId(); as shopId) {
+            <app-shop-invoice-format-editor
+              [shopId]="shopId"
+              [shopDetails]="details()"
+              [canEdit]="canEditProfile()"
+              [disabled]="isSubmitting() || isLoadingDetails()"
+              (licenceRefused)="onOperatingSettingsRefused($event)"
+            />
+          }
+        </div>
+      </section>
+    </div>
   } @else if (activeTab() === 'tax') {
     <div class="grid gap-4">
       <section class="settings-row-card">

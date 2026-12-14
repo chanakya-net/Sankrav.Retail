@@ -33,6 +33,8 @@ import { selectSidebarCollapsed, selectSidebarPinned } from '../state/app-shell.
 import { LicenseNoticeService } from '../../features/billing/status/license-notice.service';
 import { SubscriptionStatusService } from '../../features/billing/status/subscription-status.service';
 import { ExportJobsService } from '../notifications/export-jobs.service';
+import { IbToastService } from '@sankrav.retail/ui';
+import { ShopInvoiceFormatService } from '../../features/shops/services/shop-invoice-format.service';
 import { ShopUpdatesSignalRService } from '../services/shop-updates-signalr.service';
 
 @Component({ standalone: true, template: '<p>Account content</p>' })
@@ -470,6 +472,34 @@ describe('ShellComponent', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Account content');
     expect(fixture.nativeElement.querySelector('.shell-scope-transition')).not.toBeNull();
     expect(TestBed.inject(AppReloadService).restartAtAppRoot).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves post-create invoice format warnings while transitioning so the reloaded page can show them', () => {
+    const fixture = createFixture();
+    const context = TestBed.inject(ShopContextService);
+    const invoiceFormat = TestBed.inject(ShopInvoiceFormatService);
+    const toast = TestBed.inject(IbToastService);
+    const showToast = vi.spyOn(toast, 'show');
+    const consumeWarning = vi.spyOn(invoiceFormat, 'consumePostCreateWarning');
+
+    invoiceFormat.recordPostCreateWarning('user-1', 'shop-2', 'shops.invoiceFormat.errors.postCreateLogoFailed');
+    context.initialize({ userId: 'user-1', shopId: 'shop-1' });
+    context.transition({ userId: 'user-1', shopId: 'shop-2' }, 'scope', () => {
+      sessionSignal.set({ ...sessionSignal(), activeShopId: 'shop-2' });
+    });
+    fixture.detectChanges();
+
+    expect(consumeWarning).not.toHaveBeenCalledWith('user-1', 'shop-2');
+    expect(showToast).not.toHaveBeenCalled();
+
+    TestBed.resetTestingModule();
+    sessionSignal.set({ ...sessionSignal(), activeShopId: 'shop-2' });
+    const reloaded = createFixture();
+    const reloadedToast = TestBed.inject(IbToastService);
+    expect(reloaded).toBeTruthy();
+    expect(reloadedToast.messages().some((m) => m.title === 'shops.invoiceFormat.errors.postCreateLogoFailed')).toBe(
+      true,
+    );
   });
 
   it('takes the person to sign in when the session ends without anyone navigating', () => {

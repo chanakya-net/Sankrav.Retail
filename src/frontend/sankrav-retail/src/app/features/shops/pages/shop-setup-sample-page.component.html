@@ -14,7 +14,7 @@
             [attr.aria-pressed]="format() === 'a4'"
             (click)="format.set('a4')"
           >
-            {{ 'shopSetup.sample.a4' | transloco }}
+            {{ 'shops.invoiceFormat.modeNormal' | transloco }}
           </button>
           <button
             type="button"
@@ -22,7 +22,7 @@
             [attr.aria-pressed]="format() === 'thermal'"
             (click)="format.set('thermal')"
           >
-            {{ 'shopSetup.sample.thermal' | transloco }}
+            {{ 'shops.invoiceFormat.modeThermal' | transloco }}
           </button>
         </div>
         <button ibButton variant="primary" type="button" (click)="print()">
@@ -57,11 +57,19 @@
   }
 
   @if (sample(); as receipt) {
-    <div class="sample-paper" [class.sample-paper--thermal]="format() === 'thermal'">
-      @if (format() === 'a4') {
-        <app-sale-invoice-a4 [sampleDocument]="receipt.document" />
+    <div class="sample-paper" [class.sample-paper--thermal]="isThermalPreview()">
+      @if (!isThermalPreview()) {
+        <app-sale-invoice-a4
+          [sampleDocument]="receipt.document"
+          [formatSettings]="effectiveFormat()"
+          [logoUrl]="logoUrl()"
+        />
       } @else {
-        <app-sale-invoice-thermal [sampleDocument]="receipt.document" />
+        <app-sale-invoice-thermal
+          [sampleDocument]="receipt.document"
+          [formatSettings]="effectiveFormat()"
+          [logoUrl]="logoUrl()"
+        />
       }
     </div>
 

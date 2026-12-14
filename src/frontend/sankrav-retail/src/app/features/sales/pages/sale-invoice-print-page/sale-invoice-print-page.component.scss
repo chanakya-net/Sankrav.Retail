@@ -16,10 +16,38 @@
 
 .screen-controls {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: 8px;
   margin: 0 auto 16px;
   max-width: 210mm;
+}
+
+.screen-controls__switch {
+  display: inline-flex;
+  margin-inline-end: auto;
+  padding: 2px;
+  border: 1px solid var(--ib-border);
+  border-radius: var(--ib-radius-md);
+  background: var(--ib-surface);
+}
+
+.screen-controls__pill {
+  appearance: none;
+  border: 0;
+  border-radius: var(--ib-radius-sm);
+  background: transparent;
+  color: var(--ib-ink-2);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+}
+
+.screen-controls__pill--active {
+  background: var(--ib-primary);
+  color: var(--ib-primary-fg);
 }
 
 .print-state,
@@ -81,6 +109,11 @@
   min-height: auto;
   padding: 0;
   box-shadow: var(--ib-shadow-sm);
+}
+
+.invoice-document--thermal-58 {
+  max-width: 58mm;
+  width: 58mm;
 }
 
 @media print {

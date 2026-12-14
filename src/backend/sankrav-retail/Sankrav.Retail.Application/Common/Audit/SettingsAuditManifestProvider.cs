@@ -129,6 +129,35 @@ public sealed class SettingsAuditManifestProvider : IAuditManifestProvider
                 new(nameof(ShopSetupPreferences.SampleReceiptAcknowledgedAt)),
             ]);
 
+        builder.GenericCapture<ShopInvoiceFormatSettings>(
+            entityTypeName: "ShopInvoiceFormatSettings",
+            category: AuditCategory.Settings,
+            createdAction: AuditActions.ShopInvoiceFormatSettingsUpdated,
+            updatedAction: AuditActions.ShopInvoiceFormatSettingsUpdated,
+            idProperty: nameof(ShopInvoiceFormatSettings.ShopId),
+            fields:
+            [
+                new(nameof(ShopInvoiceFormatSettings.Template)),
+                new(nameof(ShopInvoiceFormatSettings.NormalTemplate)),
+                new(nameof(ShopInvoiceFormatSettings.ThermalTemplate)),
+                new(nameof(ShopInvoiceFormatSettings.DefaultPrintMode)),
+                new(nameof(ShopInvoiceFormatSettings.AccentColor)),
+                new(nameof(ShopInvoiceFormatSettings.ThermalWidthMm)),
+                new(nameof(ShopInvoiceFormatSettings.ShowLogo)),
+                new(nameof(ShopInvoiceFormatSettings.LogoSize)),
+                new(nameof(ShopInvoiceFormatSettings.LogoAlignment)),
+                new(nameof(ShopInvoiceFormatSettings.ThermalMonochromeLogo)),
+                new(nameof(ShopInvoiceFormatSettings.ShowHsnSummary)),
+                new(nameof(ShopInvoiceFormatSettings.ShowBuyerDetails)),
+                new(nameof(ShopInvoiceFormatSettings.ShowPaymentDetails)),
+                new(nameof(ShopInvoiceFormatSettings.ShowSignatory)),
+                new(nameof(ShopInvoiceFormatSettings.ShopTagline)),
+                new(nameof(ShopInvoiceFormatSettings.UpiId)),
+                new(nameof(ShopInvoiceFormatSettings.FooterNote)),
+                new(nameof(ShopInvoiceFormatSettings.LogoContentType)),
+                new(nameof(ShopInvoiceFormatSettings.LogoUpdatedAt)),
+            ]);
+
         builder.GenericCapture<DiscountRule>(
             entityTypeName: "DiscountRule",
             category: AuditCategory.Settings,

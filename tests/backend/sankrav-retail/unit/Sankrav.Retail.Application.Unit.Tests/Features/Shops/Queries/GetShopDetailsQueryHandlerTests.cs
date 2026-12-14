@@ -18,7 +18,12 @@ public class GetShopDetailsQueryHandlerTests
 {
     private readonly ShopSetupAccessFixture _setup = new();
 
-    private GetShopDetailsQueryHandler Handler() => new(_setup.Access, _setup.Shops, Substitute.For<IBankAccountRepository>());
+    private GetShopDetailsQueryHandler Handler() =>
+        new(
+            _setup.Access,
+            _setup.Shops,
+            Substitute.For<IBankAccountRepository>(),
+            Substitute.For<IShopInvoiceFormatSettingsRepository>());
 
     [Fact]
     public async Task HandleAsync_WhenUserNotFound_ReturnsError()

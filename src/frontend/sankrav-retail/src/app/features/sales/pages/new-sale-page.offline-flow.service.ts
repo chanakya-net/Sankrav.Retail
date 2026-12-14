@@ -140,33 +140,18 @@ export abstract class NewSalePageOfflineFlowService extends NewSalePagePaymentFl
     }
   }
 
-  printA4(saleId: string): void {
-    openDetachedPrintWindow(`/sales/${saleId}/print?template=a4`);
+  printSaved(saleId: string): void {
+    openDetachedPrintWindow(`/sales/${saleId}/print`);
   }
 
-  printThermal(saleId: string): void {
-    openDetachedPrintWindow(`/sales/${saleId}/print?template=thermal`);
-  }
-
-  printOfflineA4(): void {
+  printOfflineSaved(): void {
     const confirmation = this.offlineConfirmation();
     if (!confirmation) {
       return;
     }
 
     this.blockedOfflinePrintUrl.set(
-      openPrintWindow(`/sales/${confirmation.clientSaleId}/print?template=a4&offline=1`),
-    );
-  }
-
-  printOfflineThermal(): void {
-    const confirmation = this.offlineConfirmation();
-    if (!confirmation) {
-      return;
-    }
-
-    this.blockedOfflinePrintUrl.set(
-      openPrintWindow(`/sales/${confirmation.clientSaleId}/print?template=thermal&offline=1`),
+      openPrintWindow(`/sales/${confirmation.clientSaleId}/print?offline=1`),
     );
   }
 }
