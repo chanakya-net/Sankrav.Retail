@@ -1,6 +1,6 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { catchError, finalize, map, of, takeUntil, tap, type Observable } from 'rxjs';
+import { catchError, finalize, map, of, takeUntil, tap, timeout, type Observable } from 'rxjs';
 
 import { SHOP_ENDPOINTS } from '../../../core/auth/auth.constants';
 import { ShopContextService } from '../../../core/context/shop-context.service';
@@ -14,11 +14,33 @@ import {
 } from './shop-invoice-format.models';
 
 const CACHE_KEY_PREFIX = 'intelibill.invoiceFormat.v1';
+const POST_CREATE_WARNING_PREFIX = 'intelibill.invoiceFormat.postCreateWarning.v1';
+export const SHOP_LOGO_FETCH_TIMEOUT_MS = 3_000;
+
+interface CachedLogoEntry {
+  readonly version: string | null;
+  readonly etag: string | null;
+  readonly blob: Blob;
+}
+
+export interface FetchShopLogoOptions {
+  readonly cacheVersion?: string | null;
+  readonly timeoutMs?: number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class ShopInvoiceFormatService {
   private readonly http = inject(HttpClient);
   private readonly context = inject(ShopContextService);
+  private readonly logoMemoryCache = new Map<string, CachedLogoEntry>();
+
+  constructor() {
+    if (typeof this.context.onDetach === 'function') {
+      this.context.onDetach(() => {
+        this.logoMemoryCache.clear();
+      });
+    }
+  }
 
   get(scope: ShopScope, shopId = scope.shopId): Observable<ShopInvoiceFormatSettingsDto> {
     assertCurrentScope(this.context, scope, scope);
@@ -68,7 +90,10 @@ export class ShopInvoiceFormatService {
         context: scopedRequestContext(scope),
       })
       .pipe(
-        tap((settings) => this.cacheFormat(scope.userId, shopId, settings)),
+        tap((settings) => {
+          this.evictCachedLogo(scope.userId, shopId);
+          this.cacheFormat(scope.userId, shopId, settings);
+        }),
         finalize(() => pending.release()),
       );
   }
@@ -91,26 +116,90 @@ export class ShopInvoiceFormatService {
         context: scopedRequestContext(scope),
       })
       .pipe(
-        tap((settings) => this.cacheFormat(scope.userId, shopId, settings)),
+        tap((settings) => {
+          this.evictCachedLogo(scope.userId, shopId);
+          this.cacheFormat(scope.userId, shopId, settings);
+        }),
         finalize(() => pending.release()),
       );
   }
 
-  fetchLogoObjectUrl(shopId: string, scope?: ShopScope): Observable<string | null> {
+  fetchLogoObjectUrl(
+    shopId: string,
+    scope?: ShopScope,
+    fetchOptions?: FetchShopLogoOptions,
+  ): Observable<string | null> {
     if (scope) {
       assertCurrentScope(this.context, scope, scope);
     }
 
-    const options = scope
-      ? { responseType: 'blob' as const, context: scopedRequestContext(scope) }
-      : { responseType: 'blob' as const };
+    const cacheKey = this.resolveLogoCacheKey(shopId, scope);
+    const cached = cacheKey ? this.logoMemoryCache.get(cacheKey) : undefined;
+    const requestedVersion = fetchOptions?.cacheVersion ?? null;
+    if (cached && requestedVersion !== null && cached.version === requestedVersion) {
+      return of(this.toObjectUrl(cached.blob));
+    }
 
-    const stream = this.http.get(SHOP_ENDPOINTS.invoiceFormatLogo(shopId), options).pipe(
-      map((blob) => (blob.size > 0 && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(blob) : null)),
-      catchError(() => of(null)),
+    const stream = this.withOptionalTimeout(
+      this.requestLogoBlob(shopId, scope, cached?.etag ?? null),
+      fetchOptions?.timeoutMs,
+    ).pipe(
+      map((response) => this.storeLogoResponse(cacheKey, requestedVersion, response.body, response.headers.get('ETag'))),
+      catchError((error: unknown) => of(this.recoverNotModifiedLogo(error, cacheKey, requestedVersion, cached))),
     );
 
     return scope ? stream.pipe(takeUntil(this.context.changes$)) : stream;
+  }
+
+  private resolveLogoCacheKey(shopId: string, scope: ShopScope | undefined): string | null {
+    const userId = scope ? scope.userId : (this.context.scope()?.userId ?? null);
+    return this.logoCacheKey(userId, shopId);
+  }
+
+  private withOptionalTimeout<T>(source: Observable<T>, timeoutMs: number | undefined): Observable<T> {
+    return timeoutMs && timeoutMs > 0 ? source.pipe(timeout(timeoutMs)) : source;
+  }
+
+  private requestLogoBlob(shopId: string, scope: ShopScope | undefined, etag: string | null) {
+    const headers = etag ? new HttpHeaders({ 'If-None-Match': etag }) : undefined;
+    const options = scope
+      ? { observe: 'response' as const, responseType: 'blob' as const, headers, context: scopedRequestContext(scope) }
+      : { observe: 'response' as const, responseType: 'blob' as const, headers };
+    return this.http.get(SHOP_ENDPOINTS.invoiceFormatLogo(shopId), options);
+  }
+
+  private storeLogoResponse(
+    cacheKey: string | null,
+    version: string | null,
+    blob: Blob | null,
+    etag: string | null,
+  ): string | null {
+    if (!blob || blob.size === 0) {
+      return null;
+    }
+    if (cacheKey) {
+      this.logoMemoryCache.set(cacheKey, { version, etag, blob });
+    }
+    return this.toObjectUrl(blob);
+  }
+
+  private recoverNotModifiedLogo(
+    error: unknown,
+    cacheKey: string | null,
+    version: string | null,
+    cached: CachedLogoEntry | undefined,
+  ): string | null {
+    if (!(error instanceof HttpErrorResponse) || error.status !== 304 || !cached) {
+      return null;
+    }
+    if (cacheKey) {
+      this.logoMemoryCache.set(cacheKey, {
+        ...cached,
+        version,
+        etag: error.headers.get('ETag') ?? cached.etag,
+      });
+    }
+    return this.toObjectUrl(cached.blob);
   }
 
   validateLogoFile(file: File): string | null {
@@ -161,10 +250,72 @@ export class ShopInvoiceFormatService {
     }
   }
 
+  recordPostCreateWarning(
+    userId: string | null | undefined,
+    shopId: string,
+    messageKey: string,
+  ): void {
+    const key = this.postCreateWarningKey(userId, shopId);
+    if (!key) {
+      return;
+    }
+
+    try {
+      sessionStorage.setItem(key, messageKey);
+    } catch {
+      // Ignore restricted sessionStorage environments.
+    }
+  }
+
+  consumePostCreateWarning(
+    userId: string | null | undefined,
+    shopId: string,
+  ): string | null {
+    const key = this.postCreateWarningKey(userId, shopId);
+    if (!key) {
+      return null;
+    }
+
+    try {
+      const value = sessionStorage.getItem(key);
+      if (value) {
+        sessionStorage.removeItem(key);
+      }
+      return value;
+    } catch {
+      return null;
+    }
+  }
+
+  private evictCachedLogo(userId: string | null | undefined, shopId: string): void {
+    const key = this.logoCacheKey(userId, shopId);
+    if (key) {
+      this.logoMemoryCache.delete(key);
+    }
+  }
+
+  private toObjectUrl(blob: Blob): string | null {
+    return blob.size > 0 && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(blob) : null;
+  }
+
+  private logoCacheKey(userId: string | null | undefined, shopId: string): string | null {
+    if (!userId || !shopId) {
+      return null;
+    }
+    return `${userId}::${shopId}`;
+  }
+
   private cacheKey(userId: string | null | undefined, shopId: string): string | null {
     if (!userId || !shopId) {
       return null;
     }
     return `${CACHE_KEY_PREFIX}::${userId}::${shopId}`;
+  }
+
+  private postCreateWarningKey(userId: string | null | undefined, shopId: string): string | null {
+    if (!userId || !shopId) {
+      return null;
+    }
+    return `${POST_CREATE_WARNING_PREFIX}::${userId}::${shopId}`;
   }
 }

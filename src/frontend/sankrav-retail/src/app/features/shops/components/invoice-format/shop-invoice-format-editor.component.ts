@@ -85,6 +85,7 @@ export class ShopInvoiceFormatEditorComponent {
   readonly disabled = input<boolean>(false);
   readonly draftMode = input<boolean>(false);
   readonly initialDraft = input<ShopInvoiceFormatSettingsDto | null>(null);
+  readonly initialLogoFile = input<File | null>(null);
   readonly licenceRefused = output<ShopLicenceRefusal>();
   readonly formatSaved = output<ShopInvoiceFormatSettingsDto>();
   readonly draftChange = output<ShopInvoiceFormatSettingsDto>();
@@ -167,11 +168,15 @@ export class ShopInvoiceFormatEditorComponent {
     effect(() => {
       if (this.draftMode()) {
         const seed = this.initialDraft();
+        const initialFile = this.initialLogoFile();
         if (seed && this.loadedShopId !== '__draft__') {
           this.loadedShopId = '__draft__';
           untracked(() => {
             this.draft.set(seed);
             this.previewKind.set(seed.defaultPrintMode);
+            if (initialFile && typeof URL.createObjectURL === 'function') {
+              this.setLogoUrl(URL.createObjectURL(initialFile));
+            }
           });
         }
         return;
@@ -419,7 +424,9 @@ export class ShopInvoiceFormatEditorComponent {
   private loadLogoBlob(scope: ShopScope, targetShopId: string): void {
     this.activeLogoRead?.unsubscribe();
     this.activeLogoRead = this.service
-      .fetchLogoObjectUrl(targetShopId, scope)
+      .fetchLogoObjectUrl(targetShopId, scope, {
+        cacheVersion: this.savedSettings()?.logoUpdatedAt ?? null,
+      })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((url) => this.setLogoUrl(url));
   }

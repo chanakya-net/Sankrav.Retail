@@ -28,7 +28,7 @@ export function buildPreviewInvoiceDocument(
 
   return {
     version: 3,
-    documentType: gstEnabled ? 'TaxInvoice' : 'BillOfSupply',
+    documentType: gstEnabled ? 'TaxInvoice' : 'Receipt',
     issuedAt: now.toISOString(),
     businessDate: now.toISOString().slice(0, 10),
     fiscalYearStart: now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1,

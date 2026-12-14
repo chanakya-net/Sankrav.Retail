@@ -358,6 +358,7 @@
             maxlength="120"
             [disabled]="isReadOnly()"
             [ngModel]="draft().shopTagline ?? ''"
+            [ngModelOptions]="{ standalone: true }"
             (ngModelChange)="updateTextField('shopTagline', $event)"
           />
         </div>
@@ -371,6 +372,7 @@
             maxlength="80"
             [disabled]="isReadOnly()"
             [ngModel]="draft().upiId ?? ''"
+            [ngModelOptions]="{ standalone: true }"
             (ngModelChange)="updateTextField('upiId', $event)"
           />
         </div>
@@ -384,6 +386,7 @@
             maxlength="250"
             [disabled]="isReadOnly()"
             [ngModel]="draft().footerNote ?? ''"
+            [ngModelOptions]="{ standalone: true }"
             (ngModelChange)="updateTextField('footerNote', $event)"
           ></textarea>
         </div>

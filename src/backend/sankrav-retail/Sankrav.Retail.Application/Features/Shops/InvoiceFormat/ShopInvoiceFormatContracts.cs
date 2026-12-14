@@ -90,7 +90,8 @@ public sealed record UpdateShopInvoiceFormatCommand(
 public sealed record GetShopLogoQuery(
     Guid ShopId,
     Guid ActorUserId,
-    SessionClaims? Session = null);
+    SessionClaims? Session = null,
+    string? IfNoneMatch = null);
 
 public sealed record UploadShopLogoCommand(
     Guid ShopId,
@@ -110,4 +111,8 @@ public sealed record RemoveShopLogoCommand(
     public SessionClaims? Session { get; init; }
 }
 
-public sealed record ShopLogoFileResult(TenantFileReadResult File, string ContentType);
+public sealed record ShopLogoFileResult(
+    TenantFileReadResult? File,
+    string ContentType,
+    string ETag,
+    bool NotModified = false);

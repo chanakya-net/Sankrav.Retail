@@ -1733,7 +1733,10 @@
         "logoRequired": "Select an image file to upload.",
         "logoTooLarge": "Logo image must be 2 MB or smaller.",
         "logoUnsupported": "Upload a valid PNG, JPEG, or WebP image.",
-        "logoSaveFailed": "Could not update shop logo."
+        "logoSaveFailed": "Could not update shop logo.",
+        "postCreateFormatFailed": "Shop created, but your invoice format could not be saved. You can update it in Shop Settings.",
+        "postCreateLogoFailed": "Shop created, but your shop logo could not be uploaded. You can upload it in Shop Settings.",
+        "postCreateBothFailed": "Shop created, but your invoice format and logo could not be saved. You can update them in Shop Settings."
       },
       "chooseNormalHeading": "Normal invoice format",
       "chooseNormalHint": "Used for A4 / A5 full bills and GST invoices",
@@ -2610,7 +2613,7 @@
       "documentTypes": {
         "taxInvoice": "Tax Invoice",
         "invoiceCumBillOfSupply": "Tax Invoice cum Bill of Supply",
-        "billOfSupply": "Invoice",
+        "billOfSupply": "Bill of Supply",
         "receipt": "Receipt"
       },
       "declarations": {

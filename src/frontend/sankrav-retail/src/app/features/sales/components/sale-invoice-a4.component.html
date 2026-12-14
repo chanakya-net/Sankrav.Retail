@@ -34,7 +34,7 @@
       [logoSize]="logoSize"
       [logoAlignment]="logoAlignment"
       [shopTagline]="shopTagline"
-      [showBuyerDetails]="showBuyerDetails"
+      [showBuyerDetails]="effectiveShowBuyerDetails"
     />
   } @else {
     <header class="invoice__header">
@@ -301,7 +301,7 @@
   </div>
 
   @if (document; as doc) {
-    @if (showGstDetails && showHsnSummary) {
+    @if (showGstDetails && effectiveShowHsnSummary) {
       <app-gst-document-tax-summary [components]="doc.totals.components" />
     }
   }

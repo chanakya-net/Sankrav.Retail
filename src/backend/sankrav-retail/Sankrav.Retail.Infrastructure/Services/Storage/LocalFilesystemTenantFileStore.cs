@@ -135,6 +135,43 @@ internal sealed class LocalFilesystemTenantFileStore : ITenantFileStore
         return Task.CompletedTask;
     }
 
+    public Task<IReadOnlyList<TenantFileListEntry>> ListCategoryAsync(
+        Guid shopId,
+        string category,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var prefix = TenantFileKeys.CategoryPrefix(shopId, category);
+        var relativeDir = prefix.TrimEnd('/').Replace('/', Path.DirectorySeparatorChar);
+        var fullDir = Path.GetFullPath(Path.Combine(_rootFullPath, relativeDir));
+        if (!fullDir.StartsWith(_rootPrefix, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("Resolved storage path escapes configured root directory.");
+        }
+
+        if (!Directory.Exists(fullDir))
+        {
+            return Task.FromResult<IReadOnlyList<TenantFileListEntry>>([]);
+        }
+
+        var entries = new List<TenantFileListEntry>();
+        foreach (var filePath in Directory.EnumerateFiles(fullDir))
+        {
+            var name = Path.GetFileName(filePath);
+            if (name.EndsWith(ContentTypeSuffix, StringComparison.Ordinal)
+                || name.EndsWith(".tmp", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var key = $"{prefix}{name}";
+            var lastModified = new DateTimeOffset(File.GetLastWriteTimeUtc(filePath), TimeSpan.Zero);
+            entries.Add(new TenantFileListEntry(key, lastModified));
+        }
+
+        return Task.FromResult<IReadOnlyList<TenantFileListEntry>>(entries);
+    }
+
     private string ResolveValidatedPath(Guid shopId, string key)
     {
         TenantFileKeys.Validate(shopId, key);

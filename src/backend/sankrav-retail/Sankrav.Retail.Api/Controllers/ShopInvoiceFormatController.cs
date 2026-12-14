@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Sankrav.Retail.Api.Extensions;
 using Sankrav.Retail.Api.Filters.Audit;
+using Sankrav.Retail.Api.Middleware.RateLimiting;
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Licensing;
 using Sankrav.Retail.Application.Common.Security;
@@ -90,8 +92,9 @@ public sealed class ShopInvoiceFormatController(IMessageBus bus) : Authenticated
             return auth;
         }
 
+        var ifNoneMatch = Request.Headers.IfNoneMatch.ToString();
         var result = await Bus.InvokeAsync<ErrorOr.ErrorOr<ShopLogoFileResult>>(
-            new GetShopLogoQuery(shopId, UserId!.Value, SessionClaims.TryRead(User)),
+            new GetShopLogoQuery(shopId, UserId!.Value, SessionClaims.TryRead(User), ifNoneMatch),
             cancellationToken);
         if (result.IsError)
         {
@@ -100,14 +103,21 @@ public sealed class ShopInvoiceFormatController(IMessageBus bus) : Authenticated
 
         Response.Headers.XContentTypeOptions = "nosniff";
         Response.Headers.ContentSecurityPolicy = "default-src 'none'; sandbox";
-        Response.Headers.CacheControl = "private, no-store";
-        return File(result.Value.File.Content, result.Value.ContentType);
+        Response.Headers.ETag = result.Value.ETag;
+        Response.Headers.Vary = "Authorization";
+        if (result.Value.NotModified)
+        {
+            return StatusCode(StatusCodes.Status304NotModified);
+        }
+
+        return File(result.Value.File!.Content, result.Value.ContentType);
     }
 
     [HttpPost("logo")]
     [Authorize(Policy = "OwnerOnly")]
     [LicenceAction(LicenceAction.BasicShopSetup)]
     [SuspensionAtSource]
+    [RateLimit(Limit = 10, PeriodInMinutes = 15, BackoffMinutes = 15)]
     [RequestSizeLimit(MaxMultipartBodyBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxMultipartBodyBytes)]
     public async Task<IActionResult> UploadLogo(

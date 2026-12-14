@@ -8572,6 +8572,14 @@ partial class _20261214162459_AddShopInvoiceFormatSettings
                     .HasDefaultValue("#c2410c")
                     .HasColumnName("accent_color");
 
+                b.Property<string>("DefaultPrintMode")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)")
+                    .HasDefaultValue("Normal")
+                    .HasColumnName("default_print_mode");
+
                 b.Property<string>("FooterNote")
                     .HasMaxLength(250)
                     .HasColumnType("character varying(250)")
@@ -8606,6 +8614,14 @@ partial class _20261214162459_AddShopInvoiceFormatSettings
                 b.Property<DateTimeOffset?>("LogoUpdatedAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("logo_updated_at");
+
+                b.Property<string>("NormalTemplate")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(24)
+                    .HasColumnType("character varying(24)")
+                    .HasDefaultValue("ClassicA4")
+                    .HasColumnName("normal_template");
 
                 b.Property<string>("ShopTagline")
                     .HasMaxLength(120)
@@ -8656,6 +8672,14 @@ partial class _20261214162459_AddShopInvoiceFormatSettings
                     .HasDefaultValue(true)
                     .HasColumnName("thermal_monochrome_logo");
 
+                b.Property<string>("ThermalTemplate")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(24)
+                    .HasColumnType("character varying(24)")
+                    .HasDefaultValue("ThermalClassic80")
+                    .HasColumnName("thermal_template");
+
                 b.Property<int>("ThermalWidthMm")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("integer")
@@ -8690,13 +8714,19 @@ partial class _20261214162459_AddShopInvoiceFormatSettings
                     {
                         t.HasCheckConstraint("ck_shop_invoice_format_settings_audit", "(updated_at IS NULL) = (updated_by_user_id IS NULL)");
 
+                        t.HasCheckConstraint("ck_shop_invoice_format_settings_default_print_mode", "default_print_mode IN ('Normal', 'Thermal')");
+
                         t.HasCheckConstraint("ck_shop_invoice_format_settings_logo_alignment", "logo_alignment IN ('Left', 'Center', 'Right')");
 
                         t.HasCheckConstraint("ck_shop_invoice_format_settings_logo_pair", "(logo_storage_key IS NULL) = (logo_content_type IS NULL)");
 
                         t.HasCheckConstraint("ck_shop_invoice_format_settings_logo_size", "logo_size IN ('Small', 'Medium', 'Large')");
 
+                        t.HasCheckConstraint("ck_shop_invoice_format_settings_normal_template", "normal_template IN ('ClassicA4', 'ModernA4', 'CompactA5')");
+
                         t.HasCheckConstraint("ck_shop_invoice_format_settings_template", "template IN ('ClassicA4', 'ModernA4', 'CompactA5', 'ThermalPos')");
+
+                        t.HasCheckConstraint("ck_shop_invoice_format_settings_thermal_template", "thermal_template IN ('ThermalClassic80', 'ThermalModern80', 'ThermalCompact58')");
 
                         t.HasCheckConstraint("ck_shop_invoice_format_settings_thermal_width", "thermal_width_mm IN (58, 80)");
 

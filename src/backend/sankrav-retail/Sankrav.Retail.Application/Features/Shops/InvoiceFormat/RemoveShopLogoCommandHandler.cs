@@ -1,4 +1,5 @@
 using ErrorOr;
+using Microsoft.Extensions.Logging;
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Licensing;
 using Sankrav.Retail.Application.Common.Storage;
@@ -8,12 +9,15 @@ using Sankrav.Retail.Domain.Interfaces.Repositories;
 
 namespace Sankrav.Retail.Application.Features.Shops.InvoiceFormat;
 
-public sealed class RemoveShopLogoCommandHandler(
+public sealed partial class RemoveShopLogoCommandHandler(
     ShopSetupAccess access,
     IShopInvoiceFormatSettingsRepository repository,
     ITenantFileStore fileStore,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    ILogger<RemoveShopLogoCommandHandler> logger)
 {
+    private static readonly TimeSpan OrphanGracePeriod = TimeSpan.FromMinutes(15);
+
 #pragma warning disable CA1062 // An early guard on command would change handler failure order.
     [LicenceAction(LicenceAction.BasicShopSetup)]
     public async Task<ErrorOr<ShopInvoiceFormatSettingsDto>> HandleAsync(
@@ -21,6 +25,7 @@ public sealed class RemoveShopLogoCommandHandler(
         CancellationToken ct)
     {
         string? previousStorageKey = null;
+        DateTimeOffset committedAt = default;
 
         var result = await access.WriteAsync<ShopInvoiceFormatSettingsDto>(
             command.Session,
@@ -45,18 +50,54 @@ public sealed class RemoveShopLogoCommandHandler(
                 now = now.AddTicks(-(now.Ticks % TimeSpan.TicksPerMicrosecond));
 
                 previousStorageKey = settings.ClearLogo(command.ActorUserId, now);
+                committedAt = now;
                 return ShopInvoiceFormatSettingsDto.From(command.ShopId, settings);
             },
             ct);
 
-        if (!result.IsError && previousStorageKey is { Length: > 0 } keyToDelete)
+        if (!result.IsError)
         {
-            await TryDeleteBestEffortAsync(command.ShopId, keyToDelete);
+            if (previousStorageKey is { Length: > 0 } keyToDelete)
+            {
+                await TryDeleteBestEffortAsync(command.ShopId, keyToDelete);
+            }
+
+            await SweepStaleOrphansBestEffortAsync(command.ShopId, committedAt);
         }
 
         return result;
     }
 #pragma warning restore CA1062
+
+    private async Task SweepStaleOrphansBestEffortAsync(Guid shopId, DateTimeOffset referenceNow)
+    {
+        IReadOnlyList<TenantFileListEntry> existing;
+        try
+        {
+            existing = await fileStore.ListCategoryAsync(
+                shopId,
+                TenantFileKeys.ShopLogoCategory,
+                CancellationToken.None);
+        }
+#pragma warning disable CA1031 // Preserve committed logo removal across all storage provider errors.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            LogCleanupFailure(logger, ex.GetType().Name);
+            return;
+        }
+
+        var cutoff = referenceNow - OrphanGracePeriod;
+        foreach (var entry in existing)
+        {
+            if (entry.LastModifiedUtc > cutoff)
+            {
+                continue;
+            }
+
+            await TryDeleteBestEffortAsync(shopId, entry.Key);
+        }
+    }
 
     private async Task TryDeleteBestEffortAsync(Guid shopId, string storageKey)
     {
@@ -64,13 +105,14 @@ public sealed class RemoveShopLogoCommandHandler(
         {
             await fileStore.DeleteAsync(shopId, storageKey, CancellationToken.None);
         }
-        catch (IOException)
+#pragma warning disable CA1031 // Preserve committed logo removal across all storage provider errors.
+        catch (Exception ex)
+#pragma warning restore CA1031
         {
-            // Best-effort cleanup of removed logo file.
-        }
-        catch (InvalidOperationException)
-        {
-            // Best-effort cleanup of removed logo file.
+            LogCleanupFailure(logger, ex.GetType().Name);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Best-effort shop logo storage cleanup failed ({Cause}).")]
+    private static partial void LogCleanupFailure(ILogger logger, string cause);
 }

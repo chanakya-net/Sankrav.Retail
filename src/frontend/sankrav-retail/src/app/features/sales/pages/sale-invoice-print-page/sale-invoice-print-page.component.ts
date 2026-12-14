@@ -5,6 +5,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   Injector,
   afterNextRender,
   computed,
@@ -26,7 +27,10 @@ import {
   type NormalInvoiceTemplate,
   type ShopInvoiceFormatSettingsDto,
 } from '../../../shops/services/shop-invoice-format.models';
-import { ShopInvoiceFormatService } from '../../../shops/services/shop-invoice-format.service';
+import {
+  SHOP_LOGO_FETCH_TIMEOUT_MS,
+  ShopInvoiceFormatService,
+} from '../../../shops/services/shop-invoice-format.service';
 import { type ShopDetails, ShopService } from '../../../shops/services/shop.service';
 import { SaleService } from '../../services/sale.service';
 import type { SaleDto } from '../../services/sale.models';
@@ -38,6 +42,8 @@ import { mapOfflineQueuedSaleToSaleDto } from '../../services/offline-sale-invoi
 import { UiKitStylesComponent } from '../../../../shared/styles/ui-kit/ui-kit-styles.component';
 
 type InvoiceTemplate = 'a4' | 'thermal';
+
+const PRINT_IMAGE_LOAD_TIMEOUT_MS = 2_000;
 
 const OFFLINE_DENIAL_KEYS: Readonly<Record<OfflineInvoiceAccessDenial, string>> = {
   NO_SESSION: 'sales.invoice.errors.activeShopNotFound',
@@ -84,6 +90,7 @@ export class SaleInvoicePrintPageComponent {
   private readonly authService = inject(AuthService);
   private readonly offlineInvoiceAccess = inject(OfflineInvoiceAccessService);
   private readonly transloco = inject(TranslocoService);
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private logoObjectUrl: string | null = null;
@@ -171,7 +178,10 @@ export class SaleInvoicePrintPageComponent {
 
           const logo$ =
             savedFormat.hasLogo && savedFormat.showLogo
-              ? this.invoiceFormatService.fetchLogoObjectUrl(shop.shopId)
+              ? this.invoiceFormatService.fetchLogoObjectUrl(shop.shopId, undefined, {
+                  cacheVersion: savedFormat.logoUpdatedAt,
+                  timeoutMs: SHOP_LOGO_FETCH_TIMEOUT_MS,
+                })
               : of(null);
 
           return forkJoin({
@@ -244,16 +254,24 @@ export class SaleInvoicePrintPageComponent {
   private printOnceRendered(): void {
     afterNextRender(
       () => {
-        void this.printWhenFontsReady();
+        void this.printWhenReady();
       },
       { injector: this.injector },
     );
   }
 
-  private async printWhenFontsReady(): Promise<void> {
+  private async printWhenReady(): Promise<void> {
     const fonts = (document as { fonts?: { ready?: Promise<unknown> } }).fonts;
-    await fonts?.ready;
-    this.print();
+    try {
+      await fonts?.ready;
+    } catch {
+      // Proceed even if font loading reports an error.
+    }
+
+    await waitForImagesReady(this.elementRef.nativeElement, PRINT_IMAGE_LOAD_TIMEOUT_MS);
+    if (!this.destroyRef.destroyed) {
+      this.print();
+    }
   }
 
   private resolveInitialTemplate(): InvoiceTemplate {
@@ -338,4 +356,41 @@ export class SaleInvoicePrintPageComponent {
       accountHolderName: null,
     };
   }
+}
+
+function waitForImagesReady(container: HTMLElement, timeoutMs: number): Promise<void> {
+  const images = Array.from(container.querySelectorAll('img'));
+  if (images.length === 0) {
+    return Promise.resolve();
+  }
+
+  const pending = images.map((img) => {
+    if (img.complete) {
+      return typeof img.decode === 'function' ? img.decode().catch(() => undefined) : Promise.resolve();
+    }
+
+    return new Promise<void>((resolve) => {
+      const done = () => {
+        img.removeEventListener('load', done);
+        img.removeEventListener('error', done);
+        resolve();
+      };
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+    });
+  });
+
+  return new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(finish, timeoutMs);
+    void Promise.all(pending).then(finish);
+  });
 }

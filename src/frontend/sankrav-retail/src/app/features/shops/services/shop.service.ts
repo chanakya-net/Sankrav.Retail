@@ -1,12 +1,14 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 
 import { type Observable, catchError, map, of, switchMap } from 'rxjs';
 
 import { SHOP_ENDPOINTS } from '../../../core/auth/auth.constants';
 import type { AccessScopeResult, ShopPreferenceResult, UserShop } from '../../../core/auth/auth.models';
 import { AuthService } from '../../../core/auth/auth.service';
+import type { SessionIdentity } from '../../../core/auth/auth-session.service';
 import { ScopeMismatchError } from '../../../core/context/scoped-request';
+import { EXPLICIT_ACCESS_TOKEN } from '../../../core/interceptors/auth.interceptor';
 
 import type { ShopGstLookupReply } from './shop-gst-lookup.models';
 import type {
@@ -165,15 +167,28 @@ export class ShopService {
     invoiceFormat?: UpdateShopInvoiceFormatRequest,
     logoFile?: File | null,
   ): Observable<void> {
+    const requestedFrom = this.authService.sessionIdentity();
+
     // A created shop moves this device into it and reissues only its access token: creating a shop
-    // is not a sign-in, so it hands out no new refresh credential.
+    // is not a sign-in, so it hands out no new refresh credential. Finish optional format and logo
+    // writes with the newly issued token before adopting the scope (which triggers a full reload).
     return this.http.post<AccessScopeResult>(SHOP_ENDPOINTS.create, payload).pipe(
-      this.adoptScope(),
-      switchMap(() => this.persistInitialInvoiceFormat(invoiceFormat, logoFile)),
+      switchMap((result) =>
+        this.persistInitialInvoiceFormat(result, requestedFrom, invoiceFormat, logoFile).pipe(
+          map(() => result),
+        ),
+      ),
+      map((result) => {
+        if (!this.authService.applyAccessScope(result, requestedFrom)) {
+          throw new ScopeMismatchError();
+        }
+      }),
     );
   }
 
   private persistInitialInvoiceFormat(
+    scopeResult: AccessScopeResult,
+    requestedFrom: SessionIdentity | null,
     invoiceFormat?: UpdateShopInvoiceFormatRequest,
     logoFile?: File | null,
   ): Observable<void> {
@@ -181,46 +196,100 @@ export class ShopService {
       return of(undefined);
     }
 
-    const session = this.authService.session();
-    const shopId = session?.activeShopId;
-    if (!shopId) {
+    const shopId = scopeResult.activeShopId;
+    const accessToken = scopeResult.accessToken;
+    const currentIdentity = this.authService.sessionIdentity();
+    if (!shopId || !accessToken || this.sessionChanged(requestedFrom, currentIdentity)) {
       return of(undefined);
     }
 
-    const userId = session?.user.id ?? null;
-    const saveFormat$ = invoiceFormat
-      ? this.http
-          .put<ShopInvoiceFormatSettingsDto>(SHOP_ENDPOINTS.invoiceFormat(shopId), invoiceFormat)
-          .pipe(
-            map((saved) => {
-              this.invoiceFormatService.cacheFormat(userId, shopId, saved);
-              return saved;
-            }),
-            catchError(() => of(null)),
-          )
-      : of(null);
+    const userId = requestedFrom?.userId ?? currentIdentity?.userId ?? null;
+    const context = new HttpContext().set(EXPLICIT_ACCESS_TOKEN, accessToken);
+    const saveFormat$ = this.saveInitialFormat(userId, shopId, context, invoiceFormat);
 
     return saveFormat$.pipe(
-      switchMap((saved) => {
-        if (!logoFile) {
-          return of(undefined);
-        }
-        const formData = new FormData();
-        formData.append('file', logoFile, logoFile.name);
-        if (saved) {
-          formData.append('expectedVersion', String(saved.version));
-        }
-        return this.http
-          .post<ShopInvoiceFormatSettingsDto>(SHOP_ENDPOINTS.invoiceFormatLogo(shopId), formData)
-          .pipe(
-            map((withLogo) => {
-              this.invoiceFormatService.cacheFormat(userId, shopId, withLogo);
-              return undefined;
-            }),
-            catchError(() => of(undefined)),
-          );
-      }),
+      switchMap(({ saved, failed: formatFailed }) =>
+        this.uploadInitialLogo(userId, shopId, context, saved, formatFailed, logoFile),
+      ),
     );
+  }
+
+  private sessionChanged(requestedFrom: SessionIdentity | null, current: SessionIdentity | null): boolean {
+    return (
+      requestedFrom !== null &&
+      current !== null &&
+      (requestedFrom.userId !== current.userId || requestedFrom.sessionId !== current.sessionId)
+    );
+  }
+
+  private saveInitialFormat(
+    userId: string | null,
+    shopId: string,
+    context: HttpContext,
+    invoiceFormat?: UpdateShopInvoiceFormatRequest,
+  ): Observable<{ readonly saved: ShopInvoiceFormatSettingsDto | null; readonly failed: boolean }> {
+    if (!invoiceFormat) {
+      return of({ saved: null, failed: false });
+    }
+
+    return this.http
+      .put<ShopInvoiceFormatSettingsDto>(SHOP_ENDPOINTS.invoiceFormat(shopId), invoiceFormat, { context })
+      .pipe(
+        map((saved) => {
+          this.invoiceFormatService.cacheFormat(userId, shopId, saved);
+          return { saved, failed: false };
+        }),
+        catchError(() => of({ saved: null, failed: true })),
+      );
+  }
+
+  private uploadInitialLogo(
+    userId: string | null,
+    shopId: string,
+    context: HttpContext,
+    savedFormat: ShopInvoiceFormatSettingsDto | null,
+    formatFailed: boolean,
+    logoFile?: File | null,
+  ): Observable<void> {
+    if (!logoFile) {
+      if (formatFailed) {
+        this.invoiceFormatService.recordPostCreateWarning(
+          userId,
+          shopId,
+          'shops.invoiceFormat.errors.postCreateFormatFailed',
+        );
+      }
+      return of(undefined);
+    }
+
+    const formData = new FormData();
+    formData.append('file', logoFile, logoFile.name);
+    if (savedFormat) {
+      formData.append('expectedVersion', String(savedFormat.version));
+    }
+
+    return this.http
+      .post<ShopInvoiceFormatSettingsDto>(SHOP_ENDPOINTS.invoiceFormatLogo(shopId), formData, { context })
+      .pipe(
+        map((withLogo) => {
+          this.invoiceFormatService.cacheFormat(userId, shopId, withLogo);
+          if (formatFailed) {
+            this.invoiceFormatService.recordPostCreateWarning(
+              userId,
+              shopId,
+              'shops.invoiceFormat.errors.postCreateFormatFailed',
+            );
+          }
+          return undefined;
+        }),
+        catchError(() => {
+          const warningKey = formatFailed
+            ? 'shops.invoiceFormat.errors.postCreateBothFailed'
+            : 'shops.invoiceFormat.errors.postCreateLogoFailed';
+          this.invoiceFormatService.recordPostCreateWarning(userId, shopId, warningKey);
+          return of(undefined);
+        }),
+      );
   }
 
   /**

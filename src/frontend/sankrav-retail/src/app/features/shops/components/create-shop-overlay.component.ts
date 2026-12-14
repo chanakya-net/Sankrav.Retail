@@ -44,9 +44,8 @@ import {
 import type { ShopGstLookupResult, ShopGstSetupChoice } from '../services/shop-gst-lookup.models';
 import {
   defaultShopInvoiceFormat,
-  resolveThermalWidth,
+  toUpdateInvoiceFormatRequest,
   type ShopInvoiceFormatSettingsDto,
-  type UpdateShopInvoiceFormatRequest,
 } from '../services/shop-invoice-format.models';
 import { type DeclarableTaxRegime, ShopService } from '../services/shop.service';
 import { ShopsActions } from '../state/shops.actions';
@@ -324,7 +323,7 @@ export class CreateShopOverlayComponent implements OnInit {
 
     const payload = createShopPayload(this.shopForm, this.matchingLookup());
     const invoiceFormat = this.invoiceFormatCustomized()
-      ? toInitialInvoiceFormatRequest(this.invoiceFormatDraft())
+      ? toUpdateInvoiceFormatRequest(this.invoiceFormatDraft(), 0)
       : undefined;
     const logoFile = this.logoFile();
 
@@ -344,29 +343,4 @@ export class CreateShopOverlayComponent implements OnInit {
       this.shopForm.controls.stateCode.setValue(matched, { emitEvent: false });
     }
   }
-}
-
-function toInitialInvoiceFormatRequest(
-  draft: ShopInvoiceFormatSettingsDto,
-): UpdateShopInvoiceFormatRequest {
-  return {
-    template: draft.defaultPrintMode === 'Thermal' ? 'ThermalPos' : draft.normalTemplate,
-    normalTemplate: draft.normalTemplate,
-    thermalTemplate: draft.thermalTemplate,
-    defaultPrintMode: draft.defaultPrintMode,
-    accentColor: draft.accentColor,
-    thermalWidthMm: resolveThermalWidth(draft.thermalTemplate),
-    showLogo: draft.showLogo,
-    logoSize: draft.logoSize,
-    logoAlignment: draft.logoAlignment,
-    thermalMonochromeLogo: draft.thermalMonochromeLogo,
-    showHsnSummary: draft.showHsnSummary,
-    showBuyerDetails: draft.showBuyerDetails,
-    showPaymentDetails: draft.showPaymentDetails,
-    showSignatory: draft.showSignatory,
-    shopTagline: draft.shopTagline,
-    upiId: draft.upiId,
-    footerNote: draft.footerNote,
-    expectedVersion: 0,
-  };
 }

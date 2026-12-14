@@ -40,6 +40,8 @@ import {
   missingDocumentNoteKey,
   paymentStatusKey,
   redeemedCreditNoteCodes,
+  requiresBuyerTaxDetails,
+  requiresTaxBreakupSummary,
   visibleDeclarations,
 } from './sale-invoice-document.util';
 
@@ -121,8 +123,18 @@ export class SaleInvoiceA4Component implements AfterViewInit, OnChanges, OnDestr
     return this.formatSettings?.showBuyerDetails ?? true;
   }
 
+  get effectiveShowBuyerDetails(): boolean {
+    const doc = this.document;
+    return doc && requiresBuyerTaxDetails(doc) ? true : this.showBuyerDetails;
+  }
+
   get showHsnSummary(): boolean {
     return this.formatSettings?.showHsnSummary ?? true;
+  }
+
+  get effectiveShowHsnSummary(): boolean {
+    const doc = this.document;
+    return doc && requiresTaxBreakupSummary(doc) ? true : this.showHsnSummary;
   }
 
   get showPaymentDetails(): boolean {
