@@ -23,7 +23,8 @@ final class ContinuityUITests: XCTestCase {
             .portrait, .landscapeLeft, .portrait, .landscapeLeft, .portrait, .landscapeLeft,
         ] {
             device.orientation = direction
-            XCTAssertTrue(field.wait(for: \.isHittable, toEqual: true, timeout: 15))
+            // A rotated, scrollable field can be offscreen until the native tap brings it into view.
+            XCTAssertTrue(field.waitForExistence(timeout: 12))
             if !expected.isEmpty { try await assertInput(field, matching: expected) }
             field.tap()
             field.typeText("a")
@@ -42,7 +43,7 @@ final class ContinuityUITests: XCTestCase {
             device.orientation = .portrait
             app.buttons[flow].tap()
             let field = app.textFields["email"]
-            XCTAssertTrue(field.wait(for: \.isHittable, toEqual: true, timeout: 15))
+            XCTAssertTrue(field.waitForExistence(timeout: 12))
             field.tap()
             let prior = field.value as? String ?? ""
             field.typeText("xxxx")

@@ -10,7 +10,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isNotDisplayed
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -19,6 +21,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.then
+import androidx.compose.ui.test.waitUntilAtLeastOneExists
+import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
@@ -99,13 +103,21 @@ internal class DashboardNavigationTest {
         row("Purchasing").performClick()
         row("Customers").assertDoesNotExist()
         row("Suppliers").performClick()
+        val menu = hasTestTag("dashboard-menu")
+        compose.waitUntilAtLeastOneExists(menu, 5_000)
         row("Purchasing").assertIsNotDisplayed()
-        compose.onNodeWithTag("dashboard-menu").performClick()
-        row("Suppliers").assertIsSelected()
-        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        compose.onNode(menu).performClick()
+        // The selected row stays composed offscreen. The bottom bar disappears only once the drawer opens.
+        compose.waitUntilDoesNotExist(menu, 5_000)
+        row("Suppliers").assertIsDisplayed().assertIsSelected()
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        compose.waitUntil("Back closes the drawer", 5_000) { row("Purchasing").isNotDisplayed() }
         row("Purchasing").assertIsNotDisplayed()
+        compose.onNode(menu).assertIsDisplayed()
         compose.onNode(hasText("Suppliers") and !hasClickAction()).assertIsDisplayed()
-        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        compose.waitUntilAtLeastOneExists(hasText("Sales Revenue"), 5_000)
         compose.onNodeWithText("Sales Revenue").assertIsDisplayed()
         assertEquals(emptyList<ShellAction>(), actions)
     }
