@@ -76,6 +76,7 @@ struct BillingIntent: Codable, Equatable {
 enum BillingRecord: Codable, Equatable {
     case sending(BillingIntent)
     case requested(LinkRequest)
+    case applied(LinkRequest)
 }
 
 enum LinkState: Equatable {

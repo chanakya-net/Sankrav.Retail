@@ -30,6 +30,11 @@ actor TestMerchant: MerchantTransport {
     }
 
     private var queue: [Delivery] = []
+    private var reads: [String: [Response]] = [:]
+
+    func stubRead(_ path: String, _ responses: [Response]) {
+        reads[path] = responses
+    }
     private(set) var requests: [Request] = []
     private var pending: CheckedContinuation<Void, Never>?
     private var arrival: CheckedContinuation<Void, Never>?
@@ -40,6 +45,11 @@ actor TestMerchant: MerchantTransport {
 
     func send(_ request: Request) async throws -> Response {
         requests.append(request)
+        if request.body == nil, var entries = reads[request.route], !entries.isEmpty {
+            let response = entries.removeFirst()
+            reads[request.route] = entries
+            return response
+        }
         guard !queue.isEmpty else { throw MerchantFailure.invalidResponse }
         switch queue.removeFirst() {
         case .reply(let response): return response
@@ -98,6 +108,36 @@ struct TestDevice: Sendable {
 
     func reply(_ json: String, status: Int = 200) -> Response {
         Response(status: status, data: Data(json.utf8))
+    }
+
+    func dashboardFixture() throws -> String {
+        let resource = Bundle(for: ContractTests.self)
+            .url(forResource: "dashboard-v1", withExtension: "json", subdirectory: "fixtures")
+        return try String(contentsOf: XCTUnwrap(resource), encoding: .utf8)
+    }
+
+    func stubWorkspace(paid: Bool = false) async throws {
+        let base = "licensing/shops/\(shop.uuidString.lowercased())"
+        let status =
+            paid
+            ? reply(String(decoding: subscription.data, as: UTF8.self).replacingOccurrences(of: "Trial", with: "Paid"))
+            : subscription
+        let trading = reply(
+            """
+            {"schemaVersion":1,"shopId":"\(shop)","enforced":true,
+             "authorityVerifiedAt":"2026-01-01T00:00:00Z","validUntil":"2099-02-10T00:00:00Z"}
+            """
+        )
+        let today = DashboardFormat.businessDay(.now, zone: try XCTUnwrap(TimeZone(identifier: "Asia/Kolkata")))
+        let range = try XCTUnwrap(
+            DashboardFormat.resolveRange(period: .last7, today: today, customFrom: nil, customTo: nil)
+        )
+        let fixture = try dashboardFixture()
+            .replacingOccurrences(of: "2026-12-08", with: range.from)
+            .replacingOccurrences(of: "2026-12-14", with: range.to)
+        await api.stubRead(base + "/status", [status, status])
+        await api.stubRead(base + "/trading-authority", [trading])
+        await api.stubRead("dashboard", [reply(fixture)])
     }
 
     func login(ownsShop: Bool = true, secret: String = "initial") -> Response {

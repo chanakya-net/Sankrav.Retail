@@ -147,6 +147,7 @@ struct PartyFooterBarView: View {
     let submitKey: String
     let submitId: String
     let submitting: Bool
+    let canSubmit: Bool
     let onCancel: () -> Void
     let onSubmit: () -> Void
 
@@ -155,7 +156,7 @@ struct PartyFooterBarView: View {
             Button(action: onCancel) {
                 Text("cancel")
             }
-            .buttonStyle(NativePillButtonStyle(primary: false))
+            .buttonStyle(.bordered)
             .disabled(submitting)
             Spacer(minLength: Measure.small)
             Button(action: onSubmit) {
@@ -165,8 +166,8 @@ struct PartyFooterBarView: View {
                     Text(LocalizedStringKey(submitKey))
                 }
             }
-            .buttonStyle(NativePillButtonStyle(primary: true))
-            .disabled(submitting)
+            .buttonStyle(.borderedProminent)
+            .disabled(submitting || !canSubmit)
             .accessibilityIdentifier(submitId)
         }
         .modifier(BottomFooterBarSurface())

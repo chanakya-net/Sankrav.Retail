@@ -7,6 +7,13 @@ import com.sankrav.retail.core.session.SessionExpired
 import com.sankrav.retail.core.session.Sessions
 import com.sankrav.retail.features.auth.AuthState
 import com.sankrav.retail.features.auth.AuthenticationFlow
+import com.sankrav.retail.features.parties.CustomerDraft
+import com.sankrav.retail.features.parties.DirectoryQuery
+import com.sankrav.retail.features.parties.PartyCallResult
+import com.sankrav.retail.features.parties.PartyClient
+import com.sankrav.retail.features.parties.PartyDraftStore
+import com.sankrav.retail.features.parties.PartyKind
+import com.sankrav.retail.features.parties.SupplierDraft
 import com.sankrav.retail.features.shops.Destination
 import com.sankrav.retail.features.shops.EInvoice
 import com.sankrav.retail.features.shops.FirstShop
@@ -74,10 +81,54 @@ internal class MerchantIntegrationTest {
                 assertEquals(owner.userId, returning.userId)
                 assertEquals(1, returning.shops.size)
                 awaitActive(Trials(api, resumed, storage), returning)
+                verifyDirectory(api, resumed, storage, returning)
                 resumed.logout()
                 check(resumed.restore() == null)
             }
         }
+
+    private suspend fun verifyDirectory(
+        api: MerchantApi,
+        sessions: Sessions,
+        storage: MemorySecrets,
+        owner: Account,
+    ) {
+        val edits = PartyDraftStore(storage)
+        val client = PartyClient(api, sessions, Clock.systemUTC(), edits)
+        val interrupt = System.getenv("SANKRAV_ANDROID_QA_INTERRUPT") == "true"
+        val customer = CustomerDraft(name = "Sample Customer", phoneNumber = "1234567", creditTermsDays = "0")
+        val saved = client.addCustomer(owner, customer, isOwner = true, canManageCredit = true)
+        if (interrupt) {
+            check(saved is PartyCallResult.Failed && saved.uncertain)
+            check(edits.restore(owner).pending == PartyKind.Customer)
+        } else {
+            check(saved is PartyCallResult.Success)
+        }
+        val customers = client.loadCustomers(owner, DirectoryQuery(customer.phoneNumber))
+        check(
+            customers is PartyCallResult.Success && customers.value.items
+                .single()
+                .creditTermsDays == 0,
+        )
+        if (interrupt) edits.resolve(owner, resume = false)
+
+        val supplier = SupplierDraft(name = "Sample Supplier", address = "Road", city = "Bengaluru", pin = "560001", stateCode = "29")
+        val added = client.addSupplier(owner, supplier)
+        if (interrupt) {
+            check(added is PartyCallResult.Failed && added.uncertain)
+            check(edits.restore(owner).pending == PartyKind.Supplier)
+        } else {
+            check(added is PartyCallResult.Success)
+        }
+        val suppliers = client.loadSuppliers(owner, DirectoryQuery(supplier.name))
+        check(
+            suppliers is PartyCallResult.Success && suppliers.value.items
+                .single()
+                .name == supplier.name,
+        )
+        if (interrupt) edits.resolve(owner, resume = false)
+        check(edits.restore(owner).pending == null)
+    }
 
     private suspend fun recoverFirstShop(
         shops: FirstShop,

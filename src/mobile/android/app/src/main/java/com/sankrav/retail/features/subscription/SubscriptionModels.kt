@@ -13,8 +13,8 @@ import java.time.format.DateTimeParseException
 import java.util.Locale
 
 private val istZone: ZoneId = ZoneId.of("Asia/Kolkata")
-private val istDateTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a 'IST'", Locale.ENGLISH)
-private val istDateFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH)
+private val istDateTimeFormatter: DateTimeFormatter get() = DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a 'IST'", Locale.getDefault())
+private val istDateFormatter: DateTimeFormatter get() = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.getDefault())
 
 @Serializable
 internal data class SubscriptionCommercialDto(
@@ -64,10 +64,10 @@ internal data class SubscriptionSyncDto(
 
 @Serializable
 internal data class ShopSubscriptionStatusDto(
-    val schemaVersion: Int = 1,
+    val schemaVersion: Int = 0,
     val shopId: String = "",
     val evaluatedAt: String = "",
-    val state: String = "PendingActivation",
+    val state: String = "",
     val term: SubscriptionTermDto? = null,
     val accountId: String? = null,
     val closedAt: String? = null,
@@ -80,11 +80,11 @@ internal data class ShopSubscriptionStatusDto(
 
 @Serializable
 internal data class ShopTradingAuthorityDto(
-    val schemaVersion: Int = 1,
+    val schemaVersion: Int = 0,
     val shopId: String = "",
     val authorityVerifiedAt: String = "",
     val validUntil: String = "",
-    val enforced: Boolean = false,
+    val enforced: Boolean,
 )
 
 @Serializable
@@ -108,16 +108,22 @@ internal data class SubscriptionState(
     val authority: ShopTradingAuthorityDto? = null,
     @param:StringRes val authorityErrorRes: Int? = null,
     val billingAccountName: String? = null,
+    val denialEnforced: Boolean? = null,
     val error: Problem? = null,
     val detailsExpanded: Boolean = false,
 ) {
     val needsAttention: Boolean
         get() =
             status?.state in setOf("Grace", "Expired", "Suspended", "PendingActivation", "NeedsReview", "EvidenceIncomplete") ||
-                !status?.enforcedSuspensionMode.isNullOrBlank()
+                !status?.enforcedSuspensionMode.isNullOrBlank() ||
+                !status?.closedAt.isNullOrBlank() ||
+                status?.entitlementSynchronization in setOf("Pending", "NeedsReview") ||
+                authorityErrorRes != null || error != null
 
     val isCritical: Boolean
-        get() = status?.state in setOf("Expired", "Suspended") || !status?.enforcedSuspensionMode.isNullOrBlank()
+        get() =
+            status?.state in setOf("Expired", "Suspended", "NeedsReview") ||
+                !status?.enforcedSuspensionMode.isNullOrBlank() || !status?.closedAt.isNullOrBlank() || denialEnforced == true
 }
 
 internal sealed interface SubscriptionAction {
@@ -132,6 +138,7 @@ internal sealed interface SubscriptionLoadResult {
         val authority: ShopTradingAuthorityDto?,
         @param:StringRes val authorityErrorRes: Int?,
         val billingAccountName: String?,
+        val denialEnforced: Boolean? = null,
     ) : SubscriptionLoadResult
 
     data class Failed(
@@ -263,7 +270,7 @@ internal fun subscriptionTimelineSteps(
         "Active" -> {
             val isTrial = status.term?.basis == "Trial"
             listOf(
-                SubscriptionTimelineStep(R.string.sub_timeline_today, R.string.sub_timeline_active_today, active = true),
+                SubscriptionTimelineStep(R.string.sub_timeline_today, R.string.sub_state_active, active = true),
                 SubscriptionTimelineStep(
                     R.string.sub_valid_until,
                     if (isTrial) R.string.sub_timeline_trial_by else R.string.sub_timeline_paid_by,
@@ -287,7 +294,7 @@ internal fun subscriptionTimelineSteps(
                 SubscriptionTimelineStep(R.string.sub_timeline_what_works, R.string.sub_timeline_expired_works, active = true),
                 SubscriptionTimelineStep(
                     R.string.sub_timeline_next_step,
-                    if (isOwner) R.string.sub_timeline_expired_owner else R.string.sub_timeline_expired_member,
+                    if (isOwner) R.string.sub_renew_web else R.string.sub_timeline_expired_member,
                 ),
             )
         }
@@ -299,4 +306,13 @@ internal fun subscriptionTimelineSteps(
             )
         }
     }
+}
+
+internal fun isCurrentAuthority(
+    authority: ShopTradingAuthorityDto,
+    now: Instant,
+): Boolean {
+    val start = parseInstantOrNull(authority.authorityVerifiedAt) ?: return false
+    val end = parseInstantOrNull(authority.validUntil) ?: return false
+    return now >= start && now < end
 }

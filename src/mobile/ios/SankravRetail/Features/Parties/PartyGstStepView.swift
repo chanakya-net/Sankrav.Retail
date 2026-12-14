@@ -7,6 +7,7 @@ struct PartyGstStepView: View {
     @Binding var lookupGstin: String
     let lookupExpired: Bool
     let submitting: Bool
+    let coolingDown: Bool
     let errorKey: String?
     let wideBody: Bool
     let onSelectChoice: (Bool) -> Void
@@ -23,13 +24,13 @@ struct PartyGstStepView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Measure.regular) {
                     if let errorKey { Notice(key: errorKey, tone: .error) }
-                    if wideBody {
-                        HStack(alignment: .top, spacing: Measure.hingeGap) {
-                            primaryCard.frame(maxWidth: .infinity)
-                            guideCard.frame(maxWidth: .infinity)
-                        }
-                    } else {
-                        primaryCard
+                    let layout =
+                        wideBody
+                        ? AnyLayout(HStackLayout(alignment: .top, spacing: Measure.hingeGap))
+                        : AnyLayout(VStackLayout(alignment: .leading, spacing: Measure.regular))
+                    layout {
+                        primaryCard.frame(maxWidth: .infinity)
+                        if wideBody { guideCard.frame(maxWidth: .infinity) }
                     }
                 }
                 .padding(Measure.regular)
@@ -53,67 +54,19 @@ struct PartyGstStepView: View {
             Text("party_gst_hint")
                 .font(TypeScale.subheadline)
                 .foregroundStyle(brand.muted)
-            choiceTile(
-                symbol: "doc.text",
-                titleKey: "party_gst_registered",
-                hintKey: "party_gst_registered_hint",
-                selected: registeredChoice == true
-            ) { onSelectChoice(true) }
-            choiceTile(
-                symbol: "storefront",
-                titleKey: "party_gst_unregistered",
-                hintKey: "party_gst_unregistered_hint",
-                selected: registeredChoice == false
-            ) { onSelectChoice(false) }
-        }
-    }
-
-    private func choiceTile(
-        symbol: String,
-        titleKey: String,
-        hintKey: String,
-        selected: Bool,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            HStack(spacing: Measure.regular) {
-                Image(systemName: symbol)
-                    .font(TypeScale.headline)
-                    .foregroundStyle(selected ? brand.primaryFg : brand.primaryInk)
-                    .frame(width: Measure.monogramSize, height: Measure.monogramSize)
-                    .background(
-                        selected ? brand.primary : brand.primarySoft,
-                        in: .rect(cornerRadius: Measure.controlRadius)
-                    )
-                VStack(alignment: .leading, spacing: Measure.micro) {
-                    Text(LocalizedStringKey(titleKey))
-                        .font(DashboardTypeScale.bodyStrong)
-                        .foregroundStyle(selected ? brand.primaryInk : brand.ink)
-                    Text(LocalizedStringKey(hintKey))
-                        .font(DashboardTypeScale.micro)
-                        .foregroundStyle(brand.muted)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if selected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(TypeScale.headline)
-                        .foregroundStyle(brand.primaryInk)
-                }
+            Picker(
+                "party_gst_title",
+                selection: Binding(
+                    get: { registeredChoice },
+                    set: { if let selected = $0 { onSelectChoice(selected) } }
+                )
+            ) {
+                Text("party_gst_hint").tag(nil as Bool?).disabled(true)
+                Text("party_gst_registered").tag(true as Bool?)
+                Text("party_gst_unregistered").tag(false as Bool?)
             }
-            .padding(Measure.medium)
-            .frame(minHeight: Measure.action)
-            .background(selected ? brand.primarySoft : brand.surface, in: .rect(cornerRadius: Measure.fieldRadius))
-            .overlay {
-                RoundedRectangle(cornerRadius: Measure.fieldRadius)
-                    .stroke(
-                        selected ? brand.primary : brand.border,
-                        lineWidth: selected ? Measure.focusStroke : Measure.hairline
-                    )
-            }
-            .contentShape(Rectangle())
+            .pickerStyle(.inline)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private var lookupCard: some View {
@@ -146,18 +99,18 @@ struct PartyGstStepView: View {
     }
 
     private var footerBar: some View {
-        let primaryEnabled = !submitting && (!isChoice || registeredChoice != nil)
+        let primaryEnabled = !submitting && (isChoice ? registeredChoice != nil : !coolingDown)
         return HStack {
             Button(action: isChoice ? onCancel : onBackToChoice) {
                 Text(LocalizedStringKey(isChoice ? "cancel" : "back"))
             }
-            .buttonStyle(NativePillButtonStyle(primary: false))
+            .buttonStyle(.bordered)
             .disabled(submitting)
             Spacer(minLength: Measure.small)
             Button(action: isChoice ? onContinueChoice : onLookup) {
                 Text(LocalizedStringKey(isChoice ? "next" : "party_gst_find"))
             }
-            .buttonStyle(NativePillButtonStyle(primary: true))
+            .buttonStyle(.borderedProminent)
             .disabled(!primaryEnabled)
             .accessibilityIdentifier(isChoice ? "party-gst-next" : "party-gst-find")
         }

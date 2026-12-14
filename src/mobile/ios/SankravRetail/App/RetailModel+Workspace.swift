@@ -2,6 +2,7 @@ import Foundation
 
 struct WorkspaceTasks {
     var subscription: Task<Void, Never>?
+    var cooldowns: [PartyOperation: Task<Void, Never>] = [:]
     var customers: Task<Void, Never>?
     var suppliers: Task<Void, Never>?
     var partyLookup: Task<Void, Never>?
@@ -24,6 +25,8 @@ extension RetailModel {
         workspaceTasks.suppliers = nil
         workspaceTasks.partyLookup = nil
         workspaceTasks.partyWrites.removeAll()
+        for task in workspaceTasks.cooldowns.values { task.cancel() }
+        workspaceTasks.cooldowns.removeAll()
         workspaceTasks.customerDraftGeneration &+= 1
         workspaceTasks.supplierDraftGeneration &+= 1
         workspaceTasks.customersListRevision &+= 1
@@ -36,6 +39,7 @@ extension RetailModel {
         guard let active = account, dashboardShop != nil else { return }
         workspaceTasks.subscription?.cancel()
         subscription.loading = true
+        subscription.authority = nil
         subscription.errorKey = nil
         let service = sessionService
         workspaceTasks.subscription = Task { [weak self] in
@@ -46,6 +50,7 @@ extension RetailModel {
                 self.subscription.loaded = true
                 self.subscription.status = snapshot.status
                 self.subscription.authority = snapshot.authority
+                self.subscription.denialEnforced = snapshot.denialEnforced
                 self.subscription.authorityErrorKey = snapshot.authorityErrorKey
                 self.subscription.billingAccountName = snapshot.billingAccountName
                 self.subscription.errorKey = nil
@@ -60,81 +65,8 @@ extension RetailModel {
         subscription.detailsExpanded.toggle()
     }
 
-    func refreshCustomers() {
-        reloadCustomers(preserving: nil)
-    }
-
-    private func reloadCustomers(preserving created: CustomerDTO?) {
-        guard let active = account, dashboardShop != nil else { return }
-        workspaceTasks.customers?.cancel()
-        workspaceTasks.customersListRevision &+= 1
-        let revision = workspaceTasks.customersListRevision
-        parties.customersLoading = true
-        parties.errorKey = nil
-        let service = sessionService
-        workspaceTasks.customers = Task { [weak self] in
-            do {
-                let list = try await service.loadCustomers(for: active)
-                guard let self, !Task.isCancelled, self.matchesActiveScope(active),
-                    self.workspaceTasks.customersListRevision == revision
-                else { return }
-                let merged =
-                    if let created, !list.contains(where: { $0.id == created.id }) {
-                        [created] + list
-                    } else {
-                        list
-                    }
-                self.parties.customersLoading = false
-                self.parties.customersLoaded = true
-                self.parties.customers = merged
-            } catch {
-                guard let self, !Task.isCancelled, self.matchesActiveScope(active),
-                    self.workspaceTasks.customersListRevision == revision
-                else { return }
-                self.parties.customersLoading = false
-                self.handlePartyError(error, forCustomer: true)
-            }
-        }
-    }
-
-    func refreshSuppliers() {
-        reloadSuppliers(preserving: nil)
-    }
-
-    private func reloadSuppliers(preserving created: SupplierDTO?) {
-        guard let active = account, dashboardShop != nil else { return }
-        workspaceTasks.suppliers?.cancel()
-        workspaceTasks.suppliersListRevision &+= 1
-        let revision = workspaceTasks.suppliersListRevision
-        parties.suppliersLoading = true
-        parties.errorKey = nil
-        let service = sessionService
-        workspaceTasks.suppliers = Task { [weak self] in
-            do {
-                let list = try await service.loadSuppliers(for: active)
-                guard let self, !Task.isCancelled, self.matchesActiveScope(active),
-                    self.workspaceTasks.suppliersListRevision == revision
-                else { return }
-                let merged =
-                    if let created, !list.contains(where: { $0.id == created.id }) {
-                        [created] + list
-                    } else {
-                        list
-                    }
-                self.parties.suppliersLoading = false
-                self.parties.suppliersLoaded = true
-                self.parties.suppliers = merged
-            } catch {
-                guard let self, !Task.isCancelled, self.matchesActiveScope(active),
-                    self.workspaceTasks.suppliersListRevision == revision
-                else { return }
-                self.parties.suppliersLoading = false
-                self.handlePartyError(error, forCustomer: false)
-            }
-        }
-    }
-
     func openAddCustomer() {
+        guard !parties.writing, parties.pending == nil else { return }
         workspaceTasks.partyLookup?.cancel()
         workspaceTasks.partyLookup = nil
         workspaceTasks.customerDraftGeneration &+= 1
@@ -145,10 +77,12 @@ extension RetailModel {
     }
 
     func closeAddCustomer() {
+        guard !parties.writing else { return }
         workspaceTasks.partyLookup?.cancel()
         workspaceTasks.partyLookup = nil
         workspaceTasks.customerDraftGeneration &+= 1
         parties.addingCustomer = false
+        parties.customerDraft = CustomerDraft()
         parties.submitting = false
         parties.errorKey = nil
     }
@@ -162,6 +96,7 @@ extension RetailModel {
     }
 
     func openAddSupplier() {
+        guard !parties.writing, parties.pending == nil else { return }
         guard account?.shop?.role == "Owner" else {
             parties.errorKey = "access_denied"
             return
@@ -176,10 +111,12 @@ extension RetailModel {
     }
 
     func closeAddSupplier() {
+        guard !parties.writing else { return }
         workspaceTasks.partyLookup?.cancel()
         workspaceTasks.partyLookup = nil
         workspaceTasks.supplierDraftGeneration &+= 1
         parties.addingSupplier = false
+        parties.supplierDraft = SupplierDraft()
         parties.submitting = false
         parties.errorKey = nil
     }
@@ -193,6 +130,7 @@ extension RetailModel {
     }
 
     func lookupCustomerGST() {
+        guard !parties.throttled.keys.contains(.customerLookup), parties.pending == nil else { return }
         guard let active = account, !parties.submitting else { return }
         let gstin = parties.customerDraft.lookupGstin
         let requestedGstin = gstin.trimmed.uppercased()
@@ -224,6 +162,7 @@ extension RetailModel {
                 self.workspaceTasks.partyLookup = nil
                 if sameDraft {
                     self.parties.submitting = false
+                    self.throttleParty(.customerLookup, error: error)
                     self.handlePartyError(error, forCustomer: true)
                 } else if case MerchantFailure.expired = error {
                     self.expireSessionFromWorkspace()
@@ -233,6 +172,7 @@ extension RetailModel {
     }
 
     func lookupSupplierGST() {
+        guard !parties.throttled.keys.contains(.supplierLookup), parties.pending == nil else { return }
         guard let active = account, !parties.submitting else { return }
         let gstin = parties.supplierDraft.lookupGstin
         let requestedGstin = gstin.trimmed.uppercased()
@@ -264,6 +204,7 @@ extension RetailModel {
                 self.workspaceTasks.partyLookup = nil
                 if sameDraft {
                     self.parties.submitting = false
+                    self.throttleParty(.supplierLookup, error: error)
                     self.handlePartyError(error, forCustomer: false)
                 } else if case MerchantFailure.expired = error {
                     self.expireSessionFromWorkspace()
@@ -273,6 +214,10 @@ extension RetailModel {
     }
 
     func submitCustomer() {
+        guard parties.addingCustomer, !parties.throttled.keys.contains(.customerSave),
+            !parties.customerDraft.lookupExpired,
+            parties.pending == nil, !parties.writing
+        else { return }
         guard let active = account, !parties.submitting else { return }
         let role = active.shop?.role
         let isOwner = role == "Owner"
@@ -286,11 +231,9 @@ extension RetailModel {
             return
         }
         let alsoSupplier = parties.customerDraft.alsoAddAsSupplier
-        let payload = PartyLogic.buildCustomerPayload(
-            parties.customerDraft,
-            isOwner: isOwner,
-            canManageCredit: canManageCredit
-        )
+        let draft = parties.customerDraft
+        draftTask?.cancel()
+        parties.writing = true
         let generation = workspaceTasks.customerDraftGeneration
         let writeID = UUID()
         parties.submitting = true
@@ -299,9 +242,12 @@ extension RetailModel {
         workspaceTasks.partyWrites[writeID] = Task { [weak self] in
             defer { self?.workspaceTasks.partyWrites.removeValue(forKey: writeID) }
             do {
-                let created = try await service.addCustomer(payload, for: active)
+                let created = try await service.addCustomer(draft, for: active)
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
-                let needsReload = !self.parties.customersLoaded
+                self.parties.writing = false
+                let needsReload =
+                    !self.parties.customersLoaded || !self.parties.customerSearch.isEmpty
+                    || self.parties.customerPage != 1
                 self.workspaceTasks.customers?.cancel()
                 self.workspaceTasks.customersListRevision &+= 1
                 self.parties.customersLoading = false
@@ -317,20 +263,19 @@ extension RetailModel {
                     self.parties.addingCustomer = false
                     self.parties.customerDraft = CustomerDraft()
                 }
-                if needsReload { self.reloadCustomers(preserving: created) }
+                if needsReload { self.browseCustomers(page: 1, search: "", preserving: created) }
             } catch {
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
-                if self.workspaceTasks.customerDraftGeneration == generation && self.parties.addingCustomer {
-                    self.parties.submitting = false
-                    self.handlePartyError(error, forCustomer: true)
-                } else if case MerchantFailure.expired = error {
-                    self.expireSessionFromWorkspace()
-                }
+                self.handleCreateFailure(error, kind: .customer)
             }
         }
     }
 
     func submitSupplier() {
+        guard parties.addingSupplier, !parties.throttled.keys.contains(.supplierSave),
+            !parties.supplierDraft.lookupExpired,
+            parties.pending == nil, !parties.writing
+        else { return }
         guard let active = account, !parties.submitting else { return }
         guard active.shop?.role == "Owner" else {
             parties.errorKey = "access_denied"
@@ -341,7 +286,9 @@ extension RetailModel {
             return
         }
         let alsoCustomer = parties.supplierDraft.alsoAddAsCustomer
-        let payload = PartyLogic.buildSupplierPayload(parties.supplierDraft)
+        let draft = parties.supplierDraft
+        draftTask?.cancel()
+        parties.writing = true
         let generation = workspaceTasks.supplierDraftGeneration
         let writeID = UUID()
         parties.submitting = true
@@ -350,9 +297,12 @@ extension RetailModel {
         workspaceTasks.partyWrites[writeID] = Task { [weak self] in
             defer { self?.workspaceTasks.partyWrites.removeValue(forKey: writeID) }
             do {
-                let created = try await service.addSupplier(payload, for: active)
+                let created = try await service.addSupplier(draft, for: active)
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
-                let needsReload = !self.parties.suppliersLoaded
+                self.parties.writing = false
+                let needsReload =
+                    !self.parties.suppliersLoaded || !self.parties.supplierSearch.isEmpty
+                    || self.parties.supplierPage != 1
                 self.workspaceTasks.suppliers?.cancel()
                 self.workspaceTasks.suppliersListRevision &+= 1
                 self.parties.suppliersLoading = false
@@ -368,41 +318,45 @@ extension RetailModel {
                     self.parties.addingSupplier = false
                     self.parties.supplierDraft = SupplierDraft()
                 }
-                if needsReload { self.reloadSuppliers(preserving: created) }
+                if needsReload { self.browseSuppliers(page: 1, search: "", preserving: created) }
             } catch {
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
-                if self.workspaceTasks.supplierDraftGeneration == generation && self.parties.addingSupplier {
-                    self.parties.submitting = false
-                    self.handlePartyError(error, forCustomer: false)
-                } else if case MerchantFailure.expired = error {
-                    self.expireSessionFromWorkspace()
-                }
+                self.handleCreateFailure(error, kind: .supplier)
             }
         }
     }
 
+    private func handleCreateFailure(_ error: Error, kind: PartyKind) {
+        parties.writing = false
+        parties.submitting = false
+        if case MerchantFailure.partyUncertain = error {
+            reconcileParty(kind)
+            return
+        }
+        throttleParty(kind == .customer ? .customerSave : .supplierSave, error: error)
+        handlePartyError(error, forCustomer: kind == .customer)
+    }
+
     private func handleSubscriptionError(_ error: Error) {
-        subscription.loading = false
+        subscription = SubscriptionViewState()
         guard let failure = error as? MerchantFailure else {
             subscription.errorKey = "sub_unavailable"
             return
         }
         switch failure {
-        case .expired: expireSessionFromWorkspace()
-        case .superseded: return
+        case .expired, .superseded: expireSessionFromWorkspace()
         default: subscription.errorKey = failure.message
         }
     }
 
-    private func handlePartyError(_ error: Error, forCustomer: Bool) {
+    func handlePartyError(_ error: Error, forCustomer: Bool) {
         guard let failure = error as? MerchantFailure else {
             parties.errorKey = "error_generic"
             return
         }
         switch failure {
-        case .expired: expireSessionFromWorkspace()
-        case .superseded: return
-        case .rejected(_, "Shop.GstLookupExpired", _):
+        case .expired, .superseded: expireSessionFromWorkspace()
+        case .rejected(_, "Shop.GstLookupExpired", _, _):
             if forCustomer {
                 parties.customerDraft.lookupExpired = true
             } else {

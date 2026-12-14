@@ -39,8 +39,7 @@ enum GSTRegistration {
     }
 
     static func validPhone(_ number: String) -> Bool {
-        let digits = number.filter(\.isNumber)
-        return (10...15).contains(digits.count)
+        number.trimmed.range(of: #"^\+?[0-9]{7,15}$"#, options: .regularExpression) != nil
     }
 
     enum TaxpayerKind: Equatable, Sendable {

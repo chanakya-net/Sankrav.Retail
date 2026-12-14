@@ -13,6 +13,32 @@ fun endpoint(environment: String): String {
     return "\"$uri\""
 }
 
+// Unsigned APK checks use reserved endpoints. Distribution bundles and injected
+// signing must be bound to the independently approved environment.
+for (environment in listOf("staging", "production")) {
+    val variant = environment.replaceFirstChar { it.uppercaseChar() } + "Release"
+    val signed = providers.gradleProperty("android.injected.signing.store.file").isPresent
+    val configured = providers.gradleProperty("$environment.merchantHost")
+    val approved = providers.environmentVariable(environment.uppercase() + "_APPROVED_MERCHANT_HOST")
+    val validate = tasks.register("validate${variant}Distribution") {
+        inputs.property("configured", configured.orElse(""))
+        inputs.property("approved", approved.orElse(""))
+        doLast {
+            val host = configured.orNull.orEmpty()
+            val suffix = host.substringAfterLast('.')
+            require(
+                host == approved.orNull && host.contains('.') && suffix.matches(Regex("[a-z]{2,63}")) &&
+                    suffix !in setOf("invalid", "test", "example", "local", "localhost")
+            ) { "Distribution requires an approved $environment merchant host." }
+        }
+    }
+    tasks.configureEach {
+        if (name == "bundle$variant" || name == "package${variant}Bundle" || (signed && name == "package$variant")) {
+            dependsOn(validate)
+        }
+    }
+}
+
 android {
     namespace = "com.sankrav.retail"
     compileSdk {
@@ -88,6 +114,7 @@ android {
     }
     sourceSets["main"].baselineProfiles.directories += "src/main/generated/baselineProfiles"
     sourceSets["test"].resources.directories += rootDir.resolve("../../../tests/contracts").path
+    sourceSets["test"].resources.directories += rootDir.resolve("../verification/fixtures").path
     if (providers.gradleProperty("merchantIntegration").orNull == "true") {
         sourceSets["test"].kotlin.directories += "src/testMerchant/java"
     }

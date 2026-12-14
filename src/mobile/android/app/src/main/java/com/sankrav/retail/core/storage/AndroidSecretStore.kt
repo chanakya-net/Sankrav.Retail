@@ -33,6 +33,12 @@ internal class AndroidSecretStore(
         value: String,
     ) {
         access(name) { file ->
+            // Removing a credential must also work when encryption or allocation fails.
+            if (value.isEmpty()) {
+                file.delete()
+                if (file.baseFile.exists()) throw StorageFailure()
+                return@access
+            }
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.ENCRYPT_MODE, installationKey())
             cipher.updateAAD(name.toByteArray())

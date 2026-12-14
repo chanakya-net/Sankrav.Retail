@@ -1,25 +1,35 @@
 package com.sankrav.retail
 
+import android.graphics.Bitmap
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.then
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
 import com.sankrav.retail.core.session.Account
 import com.sankrav.retail.core.session.Shop
-import com.sankrav.retail.features.dashboard.DashboardAction
 import com.sankrav.retail.features.dashboard.DashboardAlertDto
 import com.sankrav.retail.features.dashboard.DashboardChartMode
 import com.sankrav.retail.features.dashboard.DashboardEconomicsDto
@@ -34,8 +44,11 @@ import com.sankrav.retail.theme.Appearance
 import com.sankrav.retail.theme.Fold
 import com.sankrav.retail.theme.RetailTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
 import java.math.BigDecimal
 import java.time.LocalDate
 
@@ -74,6 +87,7 @@ internal class DashboardLedgerTest {
                 (1..6).map { idx ->
                     DashboardAlertDto(
                         alertType = if (idx <= 3) "LowStock" else "ExpiringBatch",
+                        priority = if (idx <= 3) 2 else 0,
                         title = if (idx <= 3) "Low stock" else "Expiring batch",
                         message = "Alert item $idx needs review.",
                         actionRoute = "/inventory",
@@ -114,7 +128,10 @@ internal class DashboardLedgerTest {
                 setup = {},
                 trial = {},
                 billing = {},
-                dashboard = { action -> dashboard = reduceDashboard(dashboard, action, today).first },
+                dashboard = { action ->
+                    val current = dashboard.overview
+                    dashboard = reduceDashboard(dashboard, action, today).first.copy(overview = current)
+                },
             )
         compose.setContent {
             val config = DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.Locales(LocaleList("en-IN"))
@@ -158,8 +175,58 @@ internal class DashboardLedgerTest {
         compose.waitForIdle()
         compose.onNodeWithTag("dashboard-sales-card").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("INV-2026-1480").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Alert item 6 needs review.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Next").performScrollTo().performClick()
         assertEquals(2, dashboard.alertsPage)
-        compose.onNodeWithText("Alert item 6 needs review.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Alert item 3 needs review.").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun thirtyDaysKeepEveryHeaderLabelAndExposeSignedDailyValuesOnTheFold() {
+        val dates = (29 downTo 0).map { today.minusDays(it.toLong()).toString() }
+        val amounts =
+            dates.mapIndexed { i, date ->
+                val value = if (i == 0) "-16000.25" else (25000 + (i * 13283 % 61000)).toString()
+                RevenueVsExpensesPointDto(date, BigDecimal(value), (1200 + (i * 3067 % 18000)).toBigDecimal())
+            }
+        val overview =
+            sampleOverview().copy(
+                startDate = dates.first(),
+                revenueVsExpenses = amounts,
+                salesTrendSeries = amounts.map { SalesTrendPointDto(it.date, it.revenue) },
+            )
+        size = DpSize(852.dp, 883.dp)
+        dashboard = DashboardState(overview = overview, period = DashboardPeriod.Last30)
+        setup()
+        compose.onNodeWithTag("dashboard-chart-plot").assertIsDisplayed()
+        savePreview("compare")
+        for (label in listOf("Last 7 days", "Last 30 days", "Custom", "Comparison", "Trend")) {
+            val results = mutableListOf<TextLayoutResult>()
+            compose
+                .onNodeWithText(label, useUnmergedTree = true)
+                .assertIsDisplayed()
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(results)) }
+            val layout = results.single()
+            assertFalse(label, layout.didOverflowHeight || layout.multiParagraph.didExceedMaxLines)
+            for (line in 0 until layout.lineCount) {
+                assertTrue(label, layout.getLineLeft(line) >= -0.5f && layout.getLineRight(line) <= layout.size.width + 0.5f)
+            }
+            assertFalse(label, (0 until layout.lineCount).any { layout.isLineEllipsized(it) })
+        }
+        compose.onNodeWithTag("dashboard-chart-day").performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(0f)) }
+        compose.onNode(hasText("-₹16,000.25") and hasAnyAncestor(hasTestTag("dashboard-chart-summary"))).assertIsDisplayed()
+        assertEquals(0, dashboard.selectedBarIndex)
+        compose.onNodeWithText("Trend").performClick()
+        compose.onNodeWithTag("dashboard-chart-plot").assertIsDisplayed()
+        savePreview("trend")
+        compose.onNodeWithText("Last 7 days").performClick()
+        assertEquals(DashboardPeriod.Last7, dashboard.period)
+    }
+
+    private fun savePreview(mode: String) {
+        val picture = compose.onRoot().captureToImage().asAndroidBitmap()
+        val destination = InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null)
+        val file = File.createTempFile("dashboard-$mode-", ".png", destination)
+        file.outputStream().use { assertTrue(picture.compress(Bitmap.CompressFormat.PNG, 100, it)) }
     }
 }

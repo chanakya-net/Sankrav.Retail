@@ -54,7 +54,6 @@ internal object Scale {
     val railFab = 46.dp
     val railPillWidth = 48.dp
     val railPillHeight = 28.dp
-    val periodBarWidth = 308.dp
     val iconSm = 16.dp
     val icon = 20.dp
     val iconLg = 24.dp
@@ -65,8 +64,6 @@ internal object Scale {
     val hero = 112.dp
     val railWidth = 224.dp
     val railWide = 264.dp
-    val segmentedTwoMin = 216.dp
-    val segmentedMin = 300.dp
     val factsThreeColMin = 300.dp
     val compact = 320.dp
     val form = 472.dp

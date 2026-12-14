@@ -13,13 +13,7 @@ import com.sankrav.retail.core.ui.safeProblem
 import com.sankrav.retail.features.auth.AuthAction
 import com.sankrav.retail.features.auth.AuthState
 import com.sankrav.retail.features.auth.AuthStep
-import com.sankrav.retail.features.dashboard.DashboardAction
-import com.sankrav.retail.features.dashboard.DashboardLoadResult
 import com.sankrav.retail.features.dashboard.DashboardState
-import com.sankrav.retail.features.dashboard.applyDashboardLoad
-import com.sankrav.retail.features.dashboard.beginDashboardLoad
-import com.sankrav.retail.features.dashboard.reduceDashboard
-import com.sankrav.retail.features.parties.PartiesState
 import com.sankrav.retail.features.shops.Destination
 import com.sankrav.retail.features.shops.ShopAction
 import com.sankrav.retail.features.shops.ShopState
@@ -42,7 +36,6 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.time.Duration
 import java.time.Instant
-import java.time.LocalDate
 
 internal class RetailModel(
     private val settings: AppearanceStore,
@@ -52,6 +45,7 @@ internal class RetailModel(
     val state = mutable.asStateFlow()
     private lateinit var services: RetailServices
     private val workspace = WorkspaceController(viewModelScope, { ui }, { ui = it }, { services }, ::signOut)
+    private val dashboard = DashboardController(viewModelScope, { ui }, { ui = it }, { services.dashboard }, ::signOut)
     val events =
         RetailEvents(
             ::shell,
@@ -59,14 +53,14 @@ internal class RetailModel(
             ::shop,
             ::trial,
             ::billing,
-            ::dashboard,
+            dashboard::dispatch,
             workspace::onSubscription,
             workspace::onParty,
         )
     private var poll: Job? = null
     private var autosave: Job? = null
     private var retry: Job? = null
-    private var dashboardJob: Job? = null
+    private var availability: Job? = null
     private var previous: Stage? = null
     private var pollsRemaining = 10
     private var ui: RetailState
@@ -80,10 +74,28 @@ internal class RetailModel(
         perform {
             ui = ui.copy(appearance = settings.load())
             services = withContext(Dispatchers.IO) { createServices() }
-            viewModelScope.launch { loadAvailability() }
+            checkPhone()
             val session = services.sessions.restore()
             if (session == null) show(Stage.Auth()) else enter(session)
         }
+    }
+
+    fun pause() {
+        poll?.cancel()
+        if (ui.stage == Stage.Dashboard && (ui.parties.addingCustomer || ui.parties.addingSupplier)) workspace.saveEdits()
+        val setup = ui.stage as? Stage.Setup ?: return
+        if (!ui.busy) draft(setup.form, immediate = true)
+    }
+
+    fun resume() {
+        if (ui.stage is Stage.Auth) checkPhone()
+        if (ui.stage == Stage.Dashboard && !ui.subscription.loading) workspace.loadSubscription()
+        scheduleRefresh()
+    }
+
+    private fun checkPhone() {
+        availability?.cancel()
+        availability = viewModelScope.launch { loadAvailability() }
     }
 
     private suspend fun loadAvailability() {
@@ -91,13 +103,13 @@ internal class RetailModel(
             try {
                 services.auth.phoneAvailable()
             } catch (_: ApiFailure) {
-                false
+                null
             } catch (_: IOException) {
-                false
+                null
             } catch (_: ProtocolFailure) {
-                false
+                null
             }
-        ui = ui.copy(phoneAvailable = available)
+        ui = ui.copy(phoneAvailable = available == true, phoneUnavailable = available == null)
     }
 
     private fun shell(action: ShellAction) {
@@ -131,7 +143,12 @@ internal class RetailModel(
                 ui = ui.copy(coolingDown = false)
                 perform {
                     signOut()
-                    services.sessions.logout()
+                    try {
+                        services.sessions.logout()
+                    } catch (failure: StorageFailure) {
+                        ui = ui.copy(logoutIncomplete = true)
+                        throw failure
+                    }
                 }
             }
 
@@ -145,6 +162,7 @@ internal class RetailModel(
     private fun back() {
         if (ui.panel != Panel.Form) {
             ui = ui.copy(panel = Panel.Form)
+            scheduleRefresh()
             return
         }
         when (val stage = ui.stage) {
@@ -178,6 +196,10 @@ internal class RetailModel(
         val form = (ui.stage as? Stage.Auth)?.form ?: return
         if (ui.busy) return
         when (action) {
+            AuthAction.CheckPhone -> {
+                checkPhone()
+            }
+
             is AuthAction.Edit -> {
                 show(Stage.Auth(action.value))
             }
@@ -273,13 +295,16 @@ internal class RetailModel(
         }
     }
 
-    private fun draft(value: ShopState) {
-        show(Stage.Setup(value))
+    private fun draft(
+        value: ShopState,
+        immediate: Boolean = false,
+    ) {
+        if (!immediate) show(Stage.Setup(value))
         val owner = account()
         autosave?.cancel()
         autosave =
             viewModelScope.launch {
-                delay(250)
+                if (!immediate) delay(250)
                 try {
                     services.shops.saveDraft(owner, value)
                 } catch (_: StorageFailure) {
@@ -322,13 +347,18 @@ internal class RetailModel(
     }
 
     private suspend fun presentTrial(result: TrialState) {
+        if (result is TrialState.Active || (result is TrialState.Offer && result.preview.eligible)) {
+            services.billing.clearApplied(account())
+        }
         if (result is TrialState.Active) {
-            ui = ui.copy(dashboard = DashboardState(), subscription = SubscriptionState(), parties = PartiesState())
+            workspace.cancelAll()
+            val edits = services.edits.restore(account())
+            ui = ui.copy(dashboard = DashboardState(), subscription = SubscriptionState(), parties = edits)
             show(Stage.Dashboard)
-            loadDashboard()
+            dashboard.refresh()
             workspace.loadSubscription()
         } else if (result is TrialState.Offer && result.preview.reason == "AffiliationRequired") {
-            show(Stage.Trial(result))
+            // Re-read the saved consent while the preview still requires a link. It may have been revoked.
             show(Stage.Billing(services.billing.open(account())))
         } else {
             show(Stage.Trial(result))
@@ -370,35 +400,10 @@ internal class RetailModel(
         if (result.draft.step == LinkStep.Applied) loadTrial()
     }
 
-    private fun dashboard(action: DashboardAction) {
-        if (ui.stage != Stage.Dashboard) return
-        val (next, shouldLoad) = reduceDashboard(ui.dashboard, action, LocalDate.now())
-        ui = ui.copy(dashboard = next)
-        if (shouldLoad) loadDashboard()
-    }
-
-    private fun loadDashboard() {
-        val active = ui.account ?: return
-        dashboardJob?.cancel()
-        val (next, range) = beginDashboardLoad(active.activeShop?.role, ui.dashboard, LocalDate.now())
-        ui = ui.copy(dashboard = next)
-        if (range == null) return
-        dashboardJob =
-            viewModelScope.launch {
-                val result = services.dashboard.fetch(active, range.from, range.to)
-                if (ui.account?.epoch != active.epoch || ui.account?.activeShopId != active.activeShopId) return@launch
-                if (result is DashboardLoadResult.Expired) {
-                    signOut(result.problem)
-                } else {
-                    ui = ui.copy(dashboard = applyDashboardLoad(ui.dashboard, result))
-                }
-            }
-    }
-
     private fun scheduleRefresh() {
         val stage = ui.stage
         val pendingTrial = stage is Stage.Trial && stage.state == TrialState.Pending
-        val pendingLink = stage is Stage.Billing && stage.state.draft.step == LinkStep.Pending
+        val pendingLink = stage is Stage.Billing && stage.state.draft.step in setOf(LinkStep.Pending, LinkStep.Applied)
         if (!pendingTrial && !pendingLink) {
             pollsRemaining = 10
             return
@@ -425,7 +430,7 @@ internal class RetailModel(
         autosave?.cancel()
         retry?.cancel()
         poll?.cancel()
-        dashboardJob?.cancel()
+        dashboard.cancel()
         workspace.cancelAll()
         previous = null
         ui =
@@ -433,6 +438,7 @@ internal class RetailModel(
                 stage = Stage.Auth(),
                 appearance = ui.appearance,
                 phoneAvailable = ui.phoneAvailable,
+                phoneUnavailable = ui.phoneUnavailable,
                 problem = problem,
                 busy = ui.busy,
             )

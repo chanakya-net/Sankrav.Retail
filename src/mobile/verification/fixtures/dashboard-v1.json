@@ -1,0 +1,81 @@
+{
+  "generatedAt": "2026-12-14T08:30:00Z",
+  "startDate": "2026-12-08",
+  "endDate": "2026-12-14",
+  "salesCount": 148,
+  "salesRevenue": 482450,
+  "hasNoSalesActivity": false,
+  "customerCreditDue": 34600.18,
+  "netSalesBooked": 482450,
+  "netProfit": 114920,
+  "netProfitChangePercent": -35,
+  "netExpense": 28580,
+  "supplierPayables": 61200,
+  "lowStockItemCount": 7,
+  "stockValue": 642800,
+  "grossTradingProfitChangePercent": null,
+  "cancellationAmount": 4200,
+  "cancellationCount": 3,
+  "economics": {
+    "grossTradingProfit": 114920,
+    "operatingProfit": 86340.50,
+    "operatingProfitStatus": "Complete",
+    "limitations": [
+      "historical-cost-snapshots-preserved",
+      "purchase-tax-recoverability-unmodeled"
+    ]
+  },
+  "alerts": [
+    {
+      "alertType": "PendingPurchaseOrder",
+      "priority": 1,
+      "title": "Pending purchase order",
+      "message": "PO-94 is waiting for goods receipt.",
+      "actionLabel": "Review",
+      "actionRoute": "/inventory/purchase-orders"
+    },
+    {
+      "alertType": "ExpiringBatch",
+      "priority": 0,
+      "title": "Expiring batch",
+      "message": "Butter batch B2 expires today.",
+      "actionLabel": "Review",
+      "actionRoute": "/inventory/batches"
+    },
+    {
+      "alertType": "LowStock",
+      "priority": 2,
+      "title": "Low stock",
+      "message": "Atta is running low (2 remaining, reorder at 5).",
+      "actionLabel": "Manage",
+      "actionRoute": "/inventory"
+    }
+  ],
+  "salesTrendSeries": [
+    {
+      "date": "2026-12-13",
+      "amount": 86900,
+      "netAmount": 85400,
+      "cancellationAmount": 1500
+    }
+  ],
+  "revenueVsExpenses": [
+    {
+      "date": "2026-12-13",
+      "revenue": -50.25,
+      "expenses": 5380
+    }
+  ],
+  "latestSales": [
+    {
+      "saleId": "feabe584-418c-44cd-817a-e3dfe3162031",
+      "invoiceNumber": "INV-2026-1480",
+      "customerDisplayName": "Meera Nair",
+      "soldAt": "2026-12-14T06:18:00Z",
+      "totalAmount": 1420,
+      "status": "Cancelled",
+      "cancellationReference": "CN-014",
+      "cancelledAt": "2026-12-14T07:00:00Z"
+    }
+  ]
+}

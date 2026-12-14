@@ -201,15 +201,9 @@
     <string name="dashboard_chart_tab_trend">ಪ್ರವೃತ್ತಿ</string>
     <string name="dashboard_chart_gross">ಒಟ್ಟು ಮಾರಾಟ</string>
     <string name="dashboard_chart_revenue">ಆದಾಯ</string>
-    <string name="dashboard_action_new_sale">ಹೊಸ ಮಾರಾಟ</string>
-    <string name="dashboard_action_add_stock">ದಾಸ್ತಾನು ಸೇರಿಸಿ</string>
     <string name="dashboard_action_expenses">ವೆಚ್ಚಗಳು</string>
-    <string name="dashboard_action_po">ಖರೀದಿ ಆದೇಶಗಳು</string>
-    <string name="dashboard_action_pnl">ಲಾಭ ಮತ್ತು ನಷ್ಟ</string>
-    <string name="dashboard_view_sales">ಎಲ್ಲಾ ಮಾರಾಟಗಳನ್ನು ವೀಕ್ಷಿಸಿ</string>
     <string name="dashboard_sales_empty_title">ಇತ್ತೀಚಿನ ಮಾರಾಟವಿಲ್ಲ</string>
     <string name="dashboard_sales_empty_body">ಇತ್ತೀಚಿನ ಸಕ್ರಿಯ-ಅಂಗಡಿ ಮಾರಾಟಗಳು ಇಲ್ಲಿ ಗೋಚರಿಸುತ್ತವೆ.</string>
-    <string name="dashboard_alert_view">ವೀಕ್ಷಿಸಿ</string>
     <string name="dashboard_alerts_empty">ಸದ್ಯಕ್ಕೆ ಯಾವುದಕ್ಕೂ ಗಮನ ಕೊಡುವ ಅಗತ್ಯವಿಲ್ಲ.</string>
     <string name="dashboard_load_failed">ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಅನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ.</string>
     <string name="dashboard_prev">ಹಿಂದಿನದು</string>
@@ -262,7 +256,6 @@
     <string name="sub_expired_heading">ಚಂದಾದಾರಿಕೆ ಮುಗಿದಿದೆ</string>
     <string name="sub_grace_heading">ನವೀಕರಣ ಗ್ರೇಸ್ ಅವಧಿಯಲ್ಲಿದೆ</string>
     <string name="sub_suspended_heading">ಅಂಗಡಿ ಪ್ರವೇಶವನ್ನು ಅಮಾನತುಗೊಳಿಸಲಾಗಿದೆ</string>
-    <string name="sub_no_plan_owner">ಉಚಿತ ಟ್ರಯಲ್ ಅಥವಾ ಪಾವತಿ ಯೋಜನೆ ಪ್ರಾರಂಭಿಸಲು ಹಂತ 1 ರಿಂದ 3 ಪೂರ್ಣಗೊಳಿಸಿ.</string>
     <string name="sub_no_plan_member">ಉಚಿತ ಟ್ರಯಲ್ ಅಥವಾ ಪಾವತಿ ಯೋಜನೆ ಪ್ರಾರಂಭಿಸಲು ಅಂಗಡಿ ಮಾಲೀಕರನ್ನು ಕೇಳಿ.</string>
     <string name="sub_authority_heading">ಸ್ಥಳೀಯ ವ್ಯಾಪಾರದ ಅನುಮತಿ</string>
     <string name="sub_authority_expired">ಈ ಅಂಗಡಿಯ ವ್ಯಾಪಾರದ ಅನುಮತಿ ಮುಗಿದಿದೆ.</string>
@@ -284,7 +277,6 @@
     <string name="sub_timeline_today">ಇಂದು</string>
     <string name="sub_timeline_next_step">ಮುಂದಿನ ಹಂತ</string>
     <string name="sub_timeline_what_works">ಇನ್ನೂ ಏನು ಕೆಲಸ ಮಾಡುತ್ತದೆ</string>
-    <string name="sub_timeline_active_today">ಎಲ್ಲವೂ ಸಾಮಾನ್ಯವಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ. ಎಂದಿನಂತೆ ಮಾರಾಟ ಮಾಡಿ, ಸ್ಟಾಕ್ ಖರೀದಿಸಿ ಮತ್ತು ವರದಿಗಳನ್ನು ನೋಡಿ.</string>
     <string name="sub_timeline_paid_by">ಅಡೆತಡೆಯಿಲ್ಲದೆ ಅಂಗಡಿ ನಡೆಸಲು ಈ ದಿನಾಂಕದ ಮೊದಲು ನವೀಕರಿಸಿ.</string>
     <string name="sub_timeline_paid_after">ನವೀಕರಿಸುವವರೆಗೆ ಹೊಸ ಮಾರಾಟ ಮತ್ತು ಸ್ಟಾಕ್ ಬದಲಾವಣೆಗಳು ನಿಲ್ಲುತ್ತವೆ. ಹಳೆಯ ದಾಖಲೆಗಳು ಲಭ್ಯವಿರುತ್ತವೆ ಮತ್ತು ನೀವು ಯಾವಾಗ ಬೇಕಾದರೂ ನವೀಕರಿಸಬಹುದು.</string>
     <string name="sub_timeline_trial_by">ಮುಂದುವರಿಸಲು ಯೋಜನೆ ಖರೀದಿಸಿ. ಟ್ರಯಲ್ ಸಮಯದಲ್ಲಿ ಖರೀದಿಸಿದರೆ, ಪಾವತಿ ಅವಧಿ ತಕ್ಷಣ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ ಮತ್ತು ಉಳಿದ ಟ್ರಯಲ್ ದಿನಗಳು ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ.</string>
@@ -292,7 +284,6 @@
     <string name="sub_timeline_grace_by">ಹೊಸ ಮಾರಾಟ ಮತ್ತು ಸ್ಟಾಕ್ ಬದಲಾವಣೆಗಳು ನಿಲ್ಲದಂತೆ ಈ ದಿನಾಂಕದ ಮೊದಲು ನವೀಕರಿಸಿ. ಹೊಸ ಅವಧಿ ಹಿಂದಿನ ಮುಕ್ತಾಯ ದಿನಾಂಕದಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ.</string>
     <string name="sub_timeline_grace_after">ನವೀಕರಿಸುವವರೆಗೆ ಹೊಸ ಮಾರಾಟ ಮತ್ತು ಸ್ಟಾಕ್ ಬದಲಾವಣೆಗಳು ನಿಲ್ಲುತ್ತವೆ. ಹಳೆಯ ದಾಖಲೆಗಳನ್ನು ನೋಡಬಹುದು ಮತ್ತು ತೆರೆದ ಟಿಲ್ ಮುಚ್ಚಲು ಅಥವಾ ಬಾಕಿ ಇತ್ಯರ್ಥಗೊಳಿಸಲು ಸಾಧ್ಯವಿದೆ.</string>
     <string name="sub_timeline_expired_works">ನೀವು ಇನ್ನೂ ಹಳೆಯ ಬಿಲ್‌ಗಳು ಮತ್ತು ವರದಿಗಳನ್ನು ನೋಡಬಹುದು, ತೆರೆದ ಟಿಲ್ ಮುಚ್ಚಬಹುದು ಮತ್ತು ಬಾಕಿ ಇತ್ಯರ್ಥಗೊಳಿಸಬಹುದು. ನಿಮ್ಮ ದಾಖಲಿಸಿದ ಡೇಟಾ ಸುರಕ್ಷಿತವಾಗಿರುತ್ತದೆ.</string>
-    <string name="sub_timeline_expired_owner">ಪೂರ್ಣ ಪ್ರವೇಶವನ್ನು ಮರುಸ್ಥಾಪಿಸಲು ಟ್ರಯಲ್ ಮತ್ತು ಯೋಜನೆ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಪಾವತಿ ಯೋಜನೆ ಆಯ್ಕೆಮಾಡಿ.</string>
     <string name="sub_timeline_expired_member">ಪೂರ್ಣ ಪ್ರವೇಶವನ್ನು ಮರುಸ್ಥಾಪಿಸಲು ಅಂಗಡಿ ಮಾಲೀಕರನ್ನು ನವೀಕರಿಸಲು ಅಥವಾ ಯೋಜನೆ ಆಯ್ಕೆಮಾಡಲು ಕೇಳಿ.</string>
     <string name="sub_timeline_pending_today">ಈ ಅಂಗಡಿಗೆ ಇನ್ನೂ ಸಕ್ರಿಯ ಟ್ರಯಲ್ ಅಥವಾ ಯೋಜನೆ ಇಲ್ಲ. ಸಕ್ರಿಯಗೊಳ್ಳುವವರೆಗೆ ಹೊಸ ಮಾರಾಟ ಮತ್ತು ಸ್ಟಾಕ್ ಬದಲಾವಣೆಗಳು ನಿಂತಿರುತ್ತವೆ.</string>
     <string name="sub_timeline_pending_works">ಚಂದಾದಾರಿಕೆ ಹೊಂದಿಸುವಾಗ ನೀವು ಮೂಲ ಅಂಗಡಿ ಸೆಟಪ್ ಪೂರ್ಣಗೊಳಿಸಬಹುದು ಮತ್ತು ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ ದಾಖಲೆಗಳನ್ನು ನೋಡಬಹುದು.</string>
@@ -363,6 +354,11 @@
     <string name="supplier_gst_choose_state">ರಾಜ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="supplier_gst_pan">ಪ್ಯಾನ್ (ಐಚ್ಛಿಕ)</string>
     <string name="supplier_gst_legal_name">ಕಾನೂನು ಹೆಸರು (ಐಚ್ಛಿಕ)</string>
+    <string name="alert_stock">ಪ್ರಸ್ತುತ ಸ್ಟಾಕ್</string>
+    <string name="alert_reorder">ಮರುಕ್ರಮಗೊಳಿಸಿ</string>
+    <string name="alert_expiry">ಅವಧಿ ಮುಕ್ತಾಯ ದಿನಾಂಕ</string>
+    <string name="alert_pending_order">ಬಾಕಿಯಿರುವ ಖರೀದಿ ಆದೇಶಗಳು</string>
+    <string name="alert_part_received">ಭಾಗಶಃ ಸ್ವೀಕರಿಸಲಾಗಿದೆ</string>
     <string name="browser_handoff">ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಲಿಂಕ್ ತೆರೆದು ಪ್ರಕ್ರಿಯೆ ಪೂರ್ಣಗೊಳಿಸಿ. ನಂತರ ಸೈನ್ ಇನ್ ಮಾಡಲು ಇಲ್ಲಿಗೆ ಮರಳಿ.</string>
     <string name="trial_start">ಪ್ರಯೋಗ ಆರಂಭಿಸಿ</string>
     <string name="trial_ineligible">ಈ ಅಂಗಡಿಗೆ ಪ್ರಯೋಗ ಲಭ್ಯವಿಲ್ಲ.</string>
@@ -376,4 +372,15 @@
     <string name="offline_session">ಈ ಸೆಷನ್‌ನಲ್ಲಿ ಬಿಲ್ ಸಂಖ್ಯೆಗಳನ್ನು ಕಾಯ್ದಿರಿಸಬೇಕು.</string>
     <string name="storage_unavailable">ಸುರಕ್ಷಿತ ಸಂಗ್ರಹ ಲಭ್ಯವಿಲ್ಲ.</string>
     <string name="invalid_code">ಕೋಡ್ ತಪ್ಪಾಗಿದೆ, ಅವಧಿ ಮೀರಿದೆ ಅಥವಾ ಈಗಾಗಲೇ ಬಳಸಲಾಗಿದೆ.</string>
+    <string name="logout_incomplete">ಲಾಗ್ ಔಟ್ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ. ಸಾಧನ ಹಂಚುವ ಮೊದಲು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="retry_phone">ಫೋನ್ ಸೈನ್ ಇನ್ ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ</string>
+    <string name="gst_check_status">ಸಕ್ರಿಯ GST ನೋಂದಣಿ ದೃಢಪಟ್ಟಿಲ್ಲ. ವಿವರ ಪರಿಶೀಲಿಸಿ.</string>
+    <string name="sub_renew_web">ವ್ಯಾಪಾರಿ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಯೋಜನೆಗಳನ್ನು ನೋಡಿ.</string>
+    <string name="range_reversed">ಆರಂಭ ದಿನಾಂಕ ಅಂತ್ಯದ ನಂತರ ಇರಬಾರದು.</string>
+    <string name="party_save_unknown">ಉಳಿಸಿದ್ದು ಖಚಿತವಾಗಿಲ್ಲ. ಮತ್ತೆ ಸೇರಿಸುವ ಮೊದಲು ಪಟ್ಟಿ ನೋಡಿ.</string>
+    <string name="party_found">ಉಳಿಸಿದ ದಾಖಲೆ ಸಿಕ್ಕಿದೆ</string>
+    <string name="party_review_retry">ಸಿಗಲಿಲ್ಲ. ಕರಡು ನೋಡಿ</string>
+    <string name="alert_expires_today">ಇಂದು ಅವಧಿ ಮುಗಿಯುತ್ತದೆ</string>
+    <string name="alert_batch">ಬ್ಯಾಚ್</string>
+    <string name="alert_supplier">ಪೂರೈಕೆದಾರ</string>
 </resources>

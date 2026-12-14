@@ -58,7 +58,9 @@ struct ShopSetupView: View {
 
     @ViewBuilder private var details: some View {
         @Bindable var state = model
-        if model.shop.lookup != nil { Notice(key: "gst_fetched", tone: .success) }
+        if let lookup = model.shop.lookup {
+            RegistrationStatusView(status: lookup.status)
+        }
         GroupedSection(header: "shop_setup") {
             AdaptiveRow(split: .nameLegal) {
                 FormField(key: "shop_name", value: $state.shop.name, contentType: .organizationName)
@@ -67,7 +69,9 @@ struct ShopSetupView: View {
             FormField(key: "address", value: $state.shop.address, contentType: .fullStreetAddress)
             AdaptiveRow(split: .addressTriple) {
                 FormField(key: "city", value: $state.shop.city, contentType: .addressCity)
-                FormField(key: "state", value: $state.shop.state, contentType: .addressState)
+                if !model.shop.state.isEmpty {
+                    Fact(key: "state") { Text(verbatim: model.shop.state) }
+                }
                 FormField(
                     key: "pincode",
                     value: $state.shop.pincode,
@@ -102,7 +106,6 @@ struct ShopSetupView: View {
     }
 
     @ViewBuilder private var tax: some View {
-        @Bindable var state = model
         if model.shop.registered == true {
             Fact(key: "gstin") { Text(verbatim: model.shop.normalizedGST) }
             SectionDivider()
@@ -123,7 +126,10 @@ struct ShopSetupView: View {
             HStack {
                 Text("gst_state").font(TypeScale.subheadline).foregroundStyle(brand.ink2)
                 Spacer(minLength: Measure.small)
-                Picker("gst_state", selection: $state.shop.stateCode) {
+                Picker(
+                    "gst_state",
+                    selection: Binding(get: { model.shop.stateCode }, set: { model.shop.selectState($0) })
+                ) {
                     Text("gst_state").tag("")
                     ForEach(GstStates.all, id: \.code) { item in
                         Text(verbatim: item.code + " · " + item.name).tag(item.code)

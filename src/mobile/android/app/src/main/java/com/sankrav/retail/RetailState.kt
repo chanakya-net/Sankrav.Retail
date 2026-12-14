@@ -55,6 +55,8 @@ internal data class RetailState(
     val appearance: Appearance? = null,
     val panel: Panel = Panel.Form,
     val phoneAvailable: Boolean = false,
+    val phoneUnavailable: Boolean = false,
+    val logoutIncomplete: Boolean = false,
     val busy: Boolean = false,
     val problem: Problem? = null,
     val coolingDown: Boolean = false,

@@ -201,15 +201,9 @@
     <string name="dashboard_chart_tab_trend">વલણ</string>
     <string name="dashboard_chart_gross">કુલ વેચાણ</string>
     <string name="dashboard_chart_revenue">આવક</string>
-    <string name="dashboard_action_new_sale">નવું વેચાણ</string>
-    <string name="dashboard_action_add_stock">ઇન્વેન્ટરી ઉમેરો</string>
     <string name="dashboard_action_expenses">ખર્ચ</string>
-    <string name="dashboard_action_po">ખરીદીના ઓર્ડર</string>
-    <string name="dashboard_action_pnl">નફો અને નુકસાન</string>
-    <string name="dashboard_view_sales">બધા વેચાણ જુઓ</string>
     <string name="dashboard_sales_empty_title">કોઈ તાજેતરનું વેચાણ નથી</string>
     <string name="dashboard_sales_empty_body">નવીનતમ સક્રિય-શોપ વેચાણ અહીં દેખાશે.</string>
-    <string name="dashboard_alert_view">જુઓ</string>
     <string name="dashboard_alerts_empty">અત્યારે કંઈપણ ધ્યાન આપવાની જરૂર નથી.</string>
     <string name="dashboard_load_failed">ડેશબોર્ડ લોડ કરવામાં અસમર્થ.</string>
     <string name="dashboard_prev">પાછળ</string>
@@ -262,7 +256,6 @@
     <string name="sub_expired_heading">સબ્સ્ક્રિપ્શન સમાપ્ત થઈ ગયું છે</string>
     <string name="sub_grace_heading">નવીકરણ ગ્રેસ અવધિમાં</string>
     <string name="sub_suspended_heading">દુકાનની પહોંચ સ્થગિત છે</string>
-    <string name="sub_no_plan_owner">ફ્રી ટ્રાયલ કે પેઇડ પ્લાન શરૂ કરવા પગલાં 1 થી 3 પૂર્ણ કરો.</string>
     <string name="sub_no_plan_member">દુકાનના માલિકને ફ્રી ટ્રાયલ કે પેઇડ પ્લાન શરૂ કરવા કહો.</string>
     <string name="sub_authority_heading">સ્થાનિક વેપારની પરવાનગી</string>
     <string name="sub_authority_expired">આ દુકાનની વેપાર પરવાનગી સમાપ્ત થઈ છે.</string>
@@ -284,7 +277,6 @@
     <string name="sub_timeline_today">આજે</string>
     <string name="sub_timeline_next_step">આગળનું પગલું</string>
     <string name="sub_timeline_what_works">હજુ શું ચાલુ છે</string>
-    <string name="sub_timeline_active_today">બધું સામાન્ય રીતે ચાલે છે. હંમેશની જેમ વેચાણ કરો, સ્ટોક ખરીદો અને રિપોર્ટ જુઓ.</string>
     <string name="sub_timeline_paid_by">કોઈ અવરોધ વગર દુકાન ચલાવવા આ તારીખ પહેલા નવીકરણ કરો.</string>
     <string name="sub_timeline_paid_after">નવીકરણ ન થાય ત્યાં સુધી નવા વેચાણ અને સ્ટોક ફેરફાર થંભે છે. જૂના રેકોર્ડ જોઈ શકાય છે અને તમે ગમે ત્યારે નવીકરણ કરી શકો છો.</string>
     <string name="sub_timeline_trial_by">ચાલુ રાખવા માટે પ્લાન ખરીદો. ટ્રાયલ દરમિયાન પ્લાન ખરીદશો તો પેઇડ અવધિ તરત શરૂ થશે અને બાકી ટ્રાયલ દિવસો ઉમેરાશે નહીં.</string>
@@ -292,7 +284,6 @@
     <string name="sub_timeline_grace_by">નવા વેચાણ અને સ્ટોક ફેરફાર અટકે નહીં તે માટે આ તારીખ પહેલા નવીકરણ કરો. નવી અવધિ અગાઉની સમાપ્તિ તારીખથી શરૂ થાય છે.</string>
     <string name="sub_timeline_grace_after">નવીકરણ સુધી નવા વેચાણ અને સ્ટોક ફેરફાર થંભે છે. જૂના રેકોર્ડ જોઈ શકાય છે અને ખુલ્લા ટિલ બંધ કે બાકી લેણાં પૂર્ણ કરી શકાય છે.</string>
     <string name="sub_timeline_expired_works">તમે જૂના બિલ અને રિપોર્ટ જોઈ શકો છો, ખુલ્લા ટિલ બંધ કરી શકો છો અને બાકી લેણાં ચૂકવી શકો છો. તમારો નોંધાયેલ ડેટા સુરક્ષિત રહે છે.</string>
-    <string name="sub_timeline_expired_owner">સંપૂર્ણ પહોંચ પાછી મેળવવા ટ્રાયલ અને પ્લાન ટેબમાં પેઇડ પ્લાન પસંદ કરો.</string>
     <string name="sub_timeline_expired_member">સંપૂર્ણ પહોંચ પાછી મેળવવા દુકાનના માલિકને નવીકરણ કે પ્લાન પસંદ કરવા કહો.</string>
     <string name="sub_timeline_pending_today">આ દુકાન માટે હજુ કોઈ સક્રિય ટ્રાયલ કે પ્લાન નથી. સક્રિય થાય ત્યાં સુધી નવા વેચાણ અને સ્ટોક ફેરફાર થંભેલા રહેશે.</string>
     <string name="sub_timeline_pending_works">સબ્સ્ક્રિપ્શન સેટ કરતી વખતે તમે દુકાનનું મૂળ સેટઅપ પૂર્ણ કરી શકો છો અને હાલના રેકોર્ડ જોઈ શકો છો.</string>
@@ -363,6 +354,11 @@
     <string name="supplier_gst_choose_state">રાજ્ય પસંદ કરો</string>
     <string name="supplier_gst_pan">પાન (વૈકલ્પિક)</string>
     <string name="supplier_gst_legal_name">કાનૂની નામ (વૈકલ્પિક)</string>
+    <string name="alert_stock">વર્તમાન સ્ટૉક</string>
+    <string name="alert_reorder">ફરીથી ગોઠવો</string>
+    <string name="alert_expiry">સમાપ્તિ તારીખ</string>
+    <string name="alert_pending_order">બાકી ખરીદી ઓર્ડર</string>
+    <string name="alert_part_received">આંશિક રીતે પ્રાપ્ત</string>
     <string name="browser_handoff">બ્રાઉઝરમાં લિંક ખોલીને પ્રક્રિયા પૂરી કરો. પછી સાઇન ઇન કરવા અહીં પાછા આવો.</string>
     <string name="trial_start">ટ્રાયલ શરૂ કરો</string>
     <string name="trial_ineligible">આ દુકાન ટ્રાયલ માટે પાત્ર નથી.</string>
@@ -376,4 +372,15 @@
     <string name="offline_session">આ સત્રમાં બિલ નંબર અનામત રાખવા જરૂરી છે.</string>
     <string name="storage_unavailable">સુરક્ષિત સ્ટોરેજ ઉપલબ્ધ નથી.</string>
     <string name="invalid_code">કોડ ખોટો છે, સમય પૂરો થયો છે અથવા વપરાઈ ગયો છે.</string>
+    <string name="logout_incomplete">લૉગઆઉટ અધૂરું છે. ઉપકરણ આપતા પહેલાં ફરી પ્રયાસ કરો.</string>
+    <string name="retry_phone">ફોન સાઇન-ઇન ફરી તપાસો</string>
+    <string name="gst_check_status">સક્રિય GST નોંધણીની પુષ્ટિ નથી. વિગતો તપાસો.</string>
+    <string name="sub_renew_web">વેપારીની વેબસાઇટ પર પ્લાન જુઓ.</string>
+    <string name="range_reversed">શરૂઆતની તારીખ અંતિમ તારીખ પછી ન હોઈ શકે.</string>
+    <string name="party_save_unknown">સાચવવાની પુષ્ટિ નથી. ફરી ઉમેરતાં પહેલાં યાદી તપાસો.</string>
+    <string name="party_found">સાચવેલ નોંધ મળી</string>
+    <string name="party_review_retry">મળ્યું નથી. ડ્રાફ્ટ જુઓ</string>
+    <string name="alert_expires_today">આજે મુદત પૂરી થાય છે</string>
+    <string name="alert_batch">બૅચ</string>
+    <string name="alert_supplier">સપ્લાયર</string>
 </resources>

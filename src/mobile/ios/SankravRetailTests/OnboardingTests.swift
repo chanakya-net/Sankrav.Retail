@@ -7,19 +7,113 @@ import XCTest
 final class OnboardingTests: XCTestCase {
     private func setup() -> TestDevice { TestDevice() }
 
+    private func lookup(_ gstin: String, name: String, city: String, pin: String) -> RegistrationLookup {
+        RegistrationLookup(
+            lookupId: UUID(),
+            gstin: gstin,
+            legalName: "\(name) Ltd",
+            tradeName: name,
+            taxpayerType: "Composition",
+            address: .init(
+                full: "\(name) Road",
+                city: city,
+                district: nil,
+                state: nil,
+                stateCode: String(gstin.prefix(2)),
+                pincode: pin
+            ),
+            status: "Active"
+        )
+    }
+
+    func testChangingGSTINReplacesOnlyTheOriginalLookupDetailsInTheShopPayload() throws {
+        let first = lookup("27AAPFU0939F1ZV", name: "First", city: "Mumbai", pin: "400001")
+        let next = lookup("29AAACF7412K1ZI", name: "Second", city: "Bengaluru", pin: "560001")
+        var shop = ShopDraft()
+        shop.chooseRegistration(true)
+        shop.updateNumber(first.gstin)
+        shop.acceptLookup(first)
+        shop.step = .registration
+        shop.updateNumber(" \(first.gstin.lowercased()) ")
+        XCTAssertEqual(shop.lookup, first)
+        shop.updateNumber(next.gstin)
+        XCTAssertNil(shop.lookup)
+        XCTAssertTrue(shop.legalName.isEmpty)
+        shop.acceptLookup(next)
+        let request = try shop.payload()
+        XCTAssertEqual(request.gstLookupId, next.lookupId)
+        XCTAssertEqual(request.gstNumber, next.gstin)
+        XCTAssertEqual(request.taxProfile.stateCode, "29")
+        XCTAssertEqual(request.name, "Second")
+        XCTAssertEqual(request.taxProfile.legalName, "Second Ltd")
+        XCTAssertEqual(request.address, "Second Road")
+        XCTAssertEqual(request.city, "Bengaluru")
+        XCTAssertEqual(request.pincode, "560001")
+    }
+
+    func testLookupOriginSurvivesManualModeAndDraftRestorationWithoutErasingEdits() throws {
+        let first = lookup("27AAPFU0939F1ZV", name: "First", city: "Mumbai", pin: "400001")
+        var shop = ShopDraft()
+        shop.chooseRegistration(true)
+        shop.updateNumber(first.gstin)
+        shop.name = "My storefront"
+        shop.acceptLookup(first)
+        shop.address = "Edited address"
+        shop.acceptLookup(first)
+        try shop.enterManually()
+        let saved = try JSONEncoder().encode(shop)
+        var restored = try JSONDecoder().decode(ShopDraft.self, from: saved)
+        restored.chooseRegistration(false)
+        XCTAssertEqual(restored.name, "My storefront")
+        XCTAssertEqual(restored.address, "Edited address")
+        XCTAssertTrue(restored.legalName.isEmpty)
+        XCTAssertTrue(restored.city.isEmpty)
+        XCTAssertTrue(restored.pincode.isEmpty)
+    }
+
+    func testChangingGSTINAfterSessionLossOrExpiredAttemptCannotKeepThePreviousSeller() async throws {
+        let device = setup()
+        let owner = try await device.authenticated(ownsShop: false)
+        let first = lookup("27AAPFU0939F1ZV", name: "First", city: "Mumbai", pin: "400001")
+        var shop = ShopDraft()
+        shop.chooseRegistration(true)
+        shop.updateNumber(first.gstin)
+        shop.acceptLookup(first)
+        shop.legalName += " "
+        try await device.session.saveShopEdit(shop, for: owner)
+        let login = String(decoding: device.login(ownsShop: false).data, as: UTF8.self)
+            .replacingOccurrences(of: device.sessionID.uuidString, with: UUID().uuidString)
+        await device.api.add(.reply(device.reply(login)))
+        let current = try await device.session.passwordLogin(identifier: "sample@example.test", password: "fixture")
+        var resumed = try await device.session.restoreShopEdit(for: current)
+        XCTAssertNil(resumed.lookup)
+        XCTAssertEqual(resumed.step, .registration)
+        resumed.updateNumber("29AAACF7412K1ZI")
+        XCTAssertTrue(resumed.legalName.isEmpty)
+        XCTAssertTrue(resumed.address.isEmpty)
+
+        var expired = ShopDraft()
+        expired.restore(try shop.payload())
+        expired.updateNumber("29AAACF7412K1ZI")
+        XCTAssertTrue(expired.name.isEmpty)
+        XCTAssertTrue(expired.legalName.isEmpty)
+        XCTAssertTrue(expired.pincode.isEmpty)
+    }
+
     func testGSTChecksumExpiryAndManualEntry() async throws {
         let device = setup()
         let account = try await device.authenticated(ownsShop: false)
-        var shop = device.draft
-        shop.registered = true
-        shop.gstin = "27AAPFU0939F1ZV"
+        var shop = ShopDraft()
+        shop.chooseRegistration(true)
+        shop.updateNumber("27AAPFU0939F1ZV")
         let result = RegistrationLookup(
             lookupId: UUID(),
             gstin: shop.gstin,
             legalName: "Authorized name",
             tradeName: nil,
             taxpayerType: "Regular",
-            address: nil
+            address: nil,
+            status: "Active"
         )
         shop.acceptLookup(result)
         XCTAssertEqual(shop.step, .details)

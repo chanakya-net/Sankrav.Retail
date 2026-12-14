@@ -11,10 +11,22 @@ extension MerchantSession {
         switch try vault.load(BillingRecord.self, from: scope.affiliationKey) {
         case .sending(let intent):
             return .interrupted(intent)
-        case .requested(let request):
+        case .requested(let request), .applied(let request):
             return try await readConsent(scope, request)
         case nil:
             return try await .accounts(billingAccounts(for: scope.account))
+        }
+    }
+
+    func clearAppliedAffiliation(_ scope: TrialScope) throws {
+        try check(scope.account)
+        do {
+            if case .applied = try vault.load(BillingRecord.self, from: scope.affiliationKey) {
+                try vault.replace(nil, for: scope.affiliationKey)
+            }
+        } catch MerchantFailure.storage {
+            // A verified trial decision stands. Leave unreadable evidence for a later cleanup attempt.
+            return
         }
     }
 
@@ -46,14 +58,18 @@ extension MerchantSession {
         } catch let failure as MerchantFailure {
             switch failure {
             case .expired, .superseded, .storage: throw failure
-            case .invalidInput, .rejected(400, _, _), .rejected(409, _, _):
+            case .invalidInput, .rejected(400, _, _, _), .rejected(403, _, _, _), .rejected(409, _, _, _):
+                // A failed consent read after a successful request must keep that request.
+                guard try vault.load(BillingRecord.self, from: scope.affiliationKey) == .sending(intent) else {
+                    throw failure
+                }
                 if case .decide(let request, _) = action {
                     try vault.save(BillingRecord.requested(request), for: scope.affiliationKey)
                 } else {
                     try vault.replace(nil, for: scope.affiliationKey)
                 }
                 throw failure
-            case .rejected(429, _, _), .rejected(403, _, _): throw failure
+            case .rejected(429, _, _, _): throw failure
             default: return .interrupted(intent)
             }
         }
@@ -108,7 +124,7 @@ extension MerchantSession {
             return try await readConsent(scope, request)
         } catch let failure as MerchantFailure {
             switch failure {
-            case .expired, .superseded, .storage, .rejected(429, _, _), .rejected(403, _, _): throw failure
+            case .expired, .superseded, .storage, .rejected(429, _, _, _), .rejected(403, _, _, _): throw failure
             default: return .awaitingConsentRead
             }
         }
@@ -137,9 +153,9 @@ extension MerchantSession {
             try vault.save(BillingRecord.requested(view.request), for: scope.affiliationKey)
             return .consent(view)
         case "Applied":
-            try vault.replace(nil, for: scope.affiliationKey)
+            try vault.save(BillingRecord.applied(view.request), for: scope.affiliationKey)
             return .applied
-        case "Revoked", "Expired", "Stale", "NeedsReview":
+        case "Revoked", "Expired", "Stale", "NeedsReview", "Transferred":
             try vault.replace(nil, for: scope.affiliationKey)
             return .review
         default:

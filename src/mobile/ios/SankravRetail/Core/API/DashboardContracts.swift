@@ -42,6 +42,15 @@ struct DashboardAlertDTO: Decodable, Equatable, Sendable, Identifiable {
     let actionLabel: String
     let actionRoute: String
 
+    var labelKey: String {
+        switch alertType {
+        case "LowStock": "dashboard_low_stock"
+        case "ExpiringBatch": "nav_stock_batches"
+        case "PendingPurchaseOrder": "nav_purchase_orders"
+        default: "dashboard_attention"
+        }
+    }
+
     var id: String { "\(alertType)-\(actionRoute)-\(message)" }
 }
 
@@ -67,10 +76,10 @@ struct SalesTrendPointDTO: Decodable, Equatable, Sendable {
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        date = try container.decodeIfPresent(String.self, forKey: .date) ?? ""
-        amount = try container.decodeIfPresent(Decimal.self, forKey: .amount) ?? .zero
-        netAmount = try container.decodeIfPresent(Decimal.self, forKey: .netAmount) ?? .zero
-        cancellationAmount = try container.decodeIfPresent(Decimal.self, forKey: .cancellationAmount) ?? .zero
+        date = try container.decode(String.self, forKey: .date)
+        amount = try container.decode(Decimal.self, forKey: .amount)
+        netAmount = try container.decode(Decimal.self, forKey: .netAmount)
+        cancellationAmount = try container.decode(Decimal.self, forKey: .cancellationAmount)
     }
 }
 
@@ -114,12 +123,12 @@ struct DashboardOverviewDTO: Decodable, Equatable, Sendable {
     var cancellationAmount: Decimal = .zero
     var cancellationCount = 0
 
-    var tradingProfit: Decimal {
-        economics?.grossTradingProfit ?? netProfit ?? .zero
+    var tradingProfit: Decimal? {
+        economics?.grossTradingProfit
     }
 
     var profitChangePercent: Decimal? {
-        grossTradingProfitChangePercent ?? netProfitChangePercent
+        tradingProfit == nil ? nil : grossTradingProfitChangePercent
     }
 
     enum CodingKeys: String, CodingKey {
@@ -148,28 +157,28 @@ struct DashboardOverviewDTO: Decodable, Equatable, Sendable {
 
     init(from decoder: Decoder) throws {
         let box = try decoder.container(keyedBy: CodingKeys.self)
-        startDate = try box.decodeIfPresent(String.self, forKey: .startDate) ?? ""
-        endDate = try box.decodeIfPresent(String.self, forKey: .endDate) ?? ""
-        salesCount = try box.decodeIfPresent(Int.self, forKey: .salesCount) ?? 0
+        startDate = try box.decode(String.self, forKey: .startDate)
+        endDate = try box.decode(String.self, forKey: .endDate)
+        salesCount = try box.decode(Int.self, forKey: .salesCount)
         salesRevenue = try box.decodeIfPresent(Decimal.self, forKey: .salesRevenue)
-        customerCreditDue = try box.decodeIfPresent(Decimal.self, forKey: .customerCreditDue) ?? .zero
+        customerCreditDue = try box.decode(Decimal.self, forKey: .customerCreditDue)
         netProfit = try box.decodeIfPresent(Decimal.self, forKey: .netProfit)
         netProfitChangePercent = try box.decodeIfPresent(Decimal.self, forKey: .netProfitChangePercent)
         netExpense = try box.decodeIfPresent(Decimal.self, forKey: .netExpense)
-        supplierPayables = try box.decodeIfPresent(Decimal.self, forKey: .supplierPayables) ?? .zero
-        lowStockItemCount = try box.decodeIfPresent(Int.self, forKey: .lowStockItemCount) ?? 0
-        alerts = try box.decodeIfPresent([DashboardAlertDTO].self, forKey: .alerts) ?? []
+        supplierPayables = try box.decode(Decimal.self, forKey: .supplierPayables)
+        lowStockItemCount = try box.decode(Int.self, forKey: .lowStockItemCount)
+        alerts = try box.decode([DashboardAlertDTO].self, forKey: .alerts)
         salesTrendSeries = try box.decodeIfPresent([SalesTrendPointDTO].self, forKey: .salesTrendSeries) ?? []
         revenueVsExpenses = try box.decodeIfPresent([RevenueVsExpensesPointDTO].self, forKey: .revenueVsExpenses) ?? []
-        latestSales = try box.decodeIfPresent([DashboardLatestSaleDTO].self, forKey: .latestSales) ?? []
+        latestSales = try box.decode([DashboardLatestSaleDTO].self, forKey: .latestSales)
         stockValue = try box.decodeIfPresent(Decimal.self, forKey: .stockValue)
         economics = try box.decodeIfPresent(DashboardEconomicsDTO.self, forKey: .economics)
         grossTradingProfitChangePercent = try box.decodeIfPresent(
             Decimal.self,
             forKey: .grossTradingProfitChangePercent
         )
-        cancellationAmount = try box.decodeIfPresent(Decimal.self, forKey: .cancellationAmount) ?? .zero
-        cancellationCount = try box.decodeIfPresent(Int.self, forKey: .cancellationCount) ?? 0
+        cancellationAmount = try box.decode(Decimal.self, forKey: .cancellationAmount)
+        cancellationCount = try box.decode(Int.self, forKey: .cancellationCount)
     }
 }
 
@@ -201,6 +210,11 @@ struct DashboardState: Equatable, Sendable {
     var restricted = false
     var errorKey: String?
     var overview: DashboardOverviewDTO?
+
+    var reversedRange: Bool {
+        guard period == .custom, let from = customFrom, let to = customTo else { return false }
+        return DashboardFormat.daySpan(from: from, to: to) < 0
+    }
 
     var customRangeTooLong: Bool {
         guard period == .custom, let from = customFrom, let to = customTo else { return false }
@@ -266,13 +280,21 @@ enum DashboardFormat {
     }
 
     static func prioritizedAlerts(_ alerts: [DashboardAlertDTO]) -> [DashboardAlertDTO] {
-        alerts.filter { $0.alertType == "LowStock" }
-            + alerts.filter { $0.alertType == "ExpiringBatch" }
-            + alerts.filter { $0.alertType == "PendingPurchaseOrder" }
+        alerts.sorted {
+            ($0.priority, $0.alertType, $0.message) < ($1.priority, $1.alertType, $1.message)
+        }
+    }
+
+    // DatePicker edits a civil date, not an instant in the device's business zone.
+    static func businessDay(_ now: Date, zone: TimeZone) -> Date {
+        var business = Calendar(identifier: .gregorian)
+        business.timeZone = zone
+        let local = Calendar(identifier: .gregorian)
+        return local.date(from: business.dateComponents([.year, .month, .day], from: now)) ?? now
     }
 
     static func formatINR(_ amount: Decimal?, decimals: Int = 0) -> String {
-        var value = amount ?? .zero
+        guard var value = amount else { return "—" }
         var rounded = Decimal.zero
         NSDecimalRound(&rounded, &value, decimals, .plain)
         let negative = rounded < .zero
@@ -318,20 +340,20 @@ enum DashboardFormat {
         return formatDay(date, pattern: "d MMM")
     }
 
-    static func formatSaleTimestamp(_ iso: String) -> String {
+    static func formatSaleTimestamp(_ iso: String, zone: TimeZone) -> String {
         let parsed =
             (try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(iso))
             ?? (try? Date.ISO8601FormatStyle().parse(iso))
         guard let parsed else { return iso }
-        return formatDay(parsed, pattern: "dd MMM, h:mm a")
+        return formatDay(parsed, pattern: "dd MMM, h:mm a", zone: zone)
     }
 
-    static func formatISOShortDate(_ iso: String?) -> String {
+    static func formatISOShortDate(_ iso: String?, zone: TimeZone) -> String {
         guard let iso, !iso.isEmpty else { return "" }
         if let parsed = (try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(iso))
             ?? (try? Date.ISO8601FormatStyle().parse(iso))
         {
-            return formatDay(parsed, pattern: "d MMM yyyy")
+            return formatDay(parsed, pattern: "d MMM yyyy", zone: zone)
         }
         if let local = parseISODate(iso) { return formatDay(local, pattern: "d MMM yyyy") }
         return iso
@@ -357,18 +379,10 @@ enum DashboardFormat {
         }
     }
 
-    static func alertDestination(_ route: String) -> String {
-        if route.hasPrefix("/inventory/purchase-orders") { return "nav_purchase_orders" }
-        if route.hasPrefix("/inventory") { return "nav_stock_batches" }
-        if route.hasPrefix("/expenses") { return "nav_expenses" }
-        if route.hasPrefix("/sales/profit-loss") { return "nav_profit_loss" }
-        if route.hasPrefix("/sales") { return "nav_sales_history" }
-        return "dashboard_title"
-    }
-
-    private static func formatDay(_ date: Date, pattern: String) -> String {
+    private static func formatDay(_ date: Date, pattern: String, zone: TimeZone = .current) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_IN")
+        formatter.locale = .retailDisplay
+        formatter.timeZone = zone
         formatter.dateFormat = pattern
         return formatter.string(from: date)
     }

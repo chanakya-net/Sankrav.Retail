@@ -118,6 +118,7 @@ internal data class ShopState(
     val draft: ShopDraft = ShopDraft(),
     val choices: List<Shop> = emptyList(),
     val expired: Boolean = false,
+    val busyRefusal: Boolean = false,
 ) {
     fun chooseRegistration(registered: Boolean): ShopState {
         if (registered) {
