@@ -158,17 +158,18 @@ internal fun formatIstDate(iso: String?): String = parseInstantOrNull(iso)?.atZo
 
 internal fun paidEndIso(term: SubscriptionTermDto?): String? = term?.paidThrough?.ifBlank { null } ?: term?.accessEndsAt?.ifBlank { null }
 
+internal fun summaryEndIso(status: ShopSubscriptionStatusDto): String? =
+    if (status.state == "Grace") {
+        status.term?.graceEndsAt?.ifBlank { null } ?: status.term?.accessEndsAt?.ifBlank { null } ?: status.term?.paidThrough
+    } else {
+        paidEndIso(status.term)
+    }
+
 internal fun daysRemaining(
     status: ShopSubscriptionStatusDto,
     now: Instant,
 ): Long? {
-    val target =
-        if (status.state == "Grace") {
-            status.term?.graceEndsAt?.ifBlank { null } ?: status.term?.accessEndsAt?.ifBlank { null } ?: status.term?.paidThrough
-        } else {
-            paidEndIso(status.term)
-        }
-    val end = parseInstantOrNull(target) ?: return null
+    val end = parseInstantOrNull(summaryEndIso(status)) ?: return null
     val millis = Duration.between(now, end).toMillis()
     return if (millis <= 0L) 0L else (millis + 86_399_999L) / 86_400_000L
 }

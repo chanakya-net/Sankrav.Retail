@@ -141,6 +141,14 @@ enum SubscriptionFormat {
         term?.paidThrough?.nonempty ?? term?.accessEndsAt?.nonempty
     }
 
+    static func summaryEndISO(_ status: ShopSubscriptionStatusDTO) -> String? {
+        if status.state == "Grace" {
+            return status.term?.graceEndsAt?.nonempty ?? status.term?.accessEndsAt?.nonempty
+                ?? status.term?.paidThrough?.nonempty
+        }
+        return paidEndISO(status.term)
+    }
+
     static func termProgress(_ term: SubscriptionTermDTO?, now: Date = .now) -> Double? {
         guard let term, let start = parseISO(term.startsAt),
             let end = parseISO(paidEndISO(term)),
@@ -152,11 +160,7 @@ enum SubscriptionFormat {
     }
 
     static func daysRemaining(_ status: ShopSubscriptionStatusDTO, now: Date = .now) -> Int? {
-        let target =
-            status.state == "Grace"
-            ? (status.term?.graceEndsAt?.nonempty ?? status.term?.accessEndsAt?.nonempty ?? status.term?.paidThrough)
-            : paidEndISO(status.term)
-        guard let end = parseISO(target) else { return nil }
+        guard let end = parseISO(summaryEndISO(status)) else { return nil }
         let seconds = end.timeIntervalSince(now)
         return seconds > 0 ? Int(ceil(seconds / 86_400)) : 0
     }

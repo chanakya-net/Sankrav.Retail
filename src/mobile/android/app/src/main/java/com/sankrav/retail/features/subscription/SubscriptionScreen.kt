@@ -224,7 +224,7 @@ private fun SummaryCard(
     val now = Instant.now()
     val progress = if (status.state == "Active") termProgressFraction(status.term, now) else null
     val remaining = if (status.state == "Active") daysRemaining(status, now) else null
-    val endDate = formatIstDate(paidEndIso(status.term))
+    val endDate = formatIstDate(summaryEndIso(status))
     SectionCard {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Scale.sm), verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
             StatusPill(subscriptionStateLabel(status.state), subscriptionStateTone(status.state))
@@ -270,7 +270,7 @@ private fun SummaryFactsRow(
         if (isOwner) {
             billingAccountName ?: notRecorded
         } else {
-            formatIstDate(paidEndIso(status.term)).ifBlank { notRecorded }
+            formatIstDate(summaryEndIso(status)).ifBlank { notRecorded }
         }
     val fontScale = LocalDensity.current.fontScale
     HorizontalDivider(color = LocalBrand.current.border)

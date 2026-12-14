@@ -152,7 +152,7 @@ struct SubscriptionView: View {
     private func summaryCard(_ status: ShopSubscriptionStatusDTO) -> some View {
         let progress = status.state == "Active" ? SubscriptionFormat.termProgress(status.term) : nil
         let remaining = status.state == "Active" ? SubscriptionFormat.daysRemaining(status) : nil
-        let endDate = SubscriptionFormat.formatISTDate(SubscriptionFormat.paidEndISO(status.term))
+        let endDate = SubscriptionFormat.formatISTDate(SubscriptionFormat.summaryEndISO(status))
         let observe = status.observeOnly ?? false
         return GroupedSection {
             WrappingChipLayout(spacing: Measure.small) {
@@ -197,7 +197,7 @@ struct SubscriptionView: View {
         let thirdValue =
             isOwner
             ? state.billingAccountName
-            : SubscriptionFormat.formatISTDate(SubscriptionFormat.paidEndISO(status.term)).nonempty
+            : SubscriptionFormat.formatISTDate(SubscriptionFormat.summaryEndISO(status)).nonempty
         SectionDivider()
         let threeMin = Measure.factsThreeColMin * textSize.approximateScale
         ViewThatFits(in: .horizontal) {
