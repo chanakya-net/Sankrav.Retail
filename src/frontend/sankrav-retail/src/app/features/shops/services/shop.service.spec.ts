@@ -8,6 +8,12 @@ import { AuthService } from '../../../core/auth/auth.service';
 import type { ShopDetails } from './shop.service';
 import { ShopService } from './shop.service';
 import { ScopeMismatchError } from '../../../core/context/scoped-request';
+import { EXPLICIT_ACCESS_TOKEN } from '../../../core/interceptors/auth.interceptor';
+import {
+  defaultShopInvoiceFormat,
+  toUpdateInvoiceFormatRequest,
+} from './shop-invoice-format.models';
+import { ShopInvoiceFormatService } from './shop-invoice-format.service';
 
 // eslint-disable-next-line max-lines-per-function -- Keep Vitest registration order and the shared suite scope intact.
 describe('ShopService', () => {
@@ -292,6 +298,113 @@ describe('ShopService', () => {
     expect(request.request.body.gstNumber).toBe('27AAPFU0939F1ZV');
     request.flush({ accessToken: 'token', expiresAt: '2026-11-03T06:00:00Z', activeShopId: 'shop-1' });
 
+    http.verify();
+  });
+
+  it('persists initial invoice format and logo before adopting the new shop scope', () => {
+    const { service, http } = setup();
+    const formatService = TestBed.inject(ShopInvoiceFormatService);
+    const recordWarning = vi.spyOn(formatService, 'recordPostCreateWarning');
+    const events: string[] = [];
+    authService.applyAccessScope.mockImplementation(() => {
+      events.push('applyAccessScope');
+      return true;
+    });
+
+    const formatRequest = toUpdateInvoiceFormatRequest(
+      { ...defaultShopInvoiceFormat(''), normalTemplate: 'ModernA4' },
+      0,
+    );
+    const logoFile = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'logo.png', {
+      type: 'image/png',
+    });
+
+    let completed = false;
+    service
+      .createShop(
+        {
+          name: 'Main',
+          address: '42 MG Road',
+          city: 'Pune',
+          state: 'Maharashtra',
+          pincode: '411001',
+        },
+        formatRequest,
+        logoFile,
+      )
+      .subscribe({ complete: () => (completed = true) });
+
+    const createReq = http.expectOne(SHOP_ENDPOINTS.create);
+    createReq.flush({
+      accessToken: 'new-shop-token',
+      accessTokenExpiresAt: new Date(Date.now() + 60_000).toISOString(),
+      activeShopId: 'shop-new',
+      scopeVersion: 2,
+      shops: [],
+    });
+
+    expect(authService.applyAccessScope).not.toHaveBeenCalled();
+
+    const formatReq = http.expectOne(SHOP_ENDPOINTS.invoiceFormat('shop-new'));
+    expect(formatReq.request.method).toBe('PUT');
+    expect(formatReq.request.context.get(EXPLICIT_ACCESS_TOKEN)).toBe('new-shop-token');
+    events.push('formatPut');
+    formatReq.flush({ ...defaultShopInvoiceFormat('shop-new'), version: 1, normalTemplate: 'ModernA4' });
+
+    expect(authService.applyAccessScope).not.toHaveBeenCalled();
+
+    const logoReq = http.expectOne(SHOP_ENDPOINTS.invoiceFormatLogo('shop-new'));
+    expect(logoReq.request.method).toBe('POST');
+    expect(logoReq.request.context.get(EXPLICIT_ACCESS_TOKEN)).toBe('new-shop-token');
+    expect((logoReq.request.body as FormData).get('expectedVersion')).toBe('1');
+    events.push('logoPost');
+    logoReq.flush({ ...defaultShopInvoiceFormat('shop-new'), version: 2, hasLogo: true });
+
+    expect(events).toEqual(['formatPut', 'logoPost', 'applyAccessScope']);
+    expect(recordWarning).not.toHaveBeenCalled();
+    expect(completed).toBe(true);
+    http.verify();
+  });
+
+  it('records a post-create warning when logo upload fails during shop creation', () => {
+    const { service, http } = setup();
+    const formatService = TestBed.inject(ShopInvoiceFormatService);
+    const recordWarning = vi.spyOn(formatService, 'recordPostCreateWarning');
+    const logoFile = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'logo.png', {
+      type: 'image/png',
+    });
+
+    service
+      .createShop(
+        {
+          name: 'Main',
+          address: '42 MG Road',
+          city: 'Pune',
+          state: 'Maharashtra',
+          pincode: '411001',
+        },
+        undefined,
+        logoFile,
+      )
+      .subscribe();
+
+    http.expectOne(SHOP_ENDPOINTS.create).flush({
+      accessToken: 'new-shop-token',
+      accessTokenExpiresAt: new Date(Date.now() + 60_000).toISOString(),
+      activeShopId: 'shop-new',
+      scopeVersion: 2,
+      shops: [],
+    });
+
+    const logoReq = http.expectOne(SHOP_ENDPOINTS.invoiceFormatLogo('shop-new'));
+    logoReq.flush({ title: 'ServerError' }, { status: 500, statusText: 'Server Error' });
+
+    expect(recordWarning).toHaveBeenCalledWith(
+      'user-1',
+      'shop-new',
+      'shops.invoiceFormat.errors.postCreateLogoFailed',
+    );
+    expect(authService.applyAccessScope).toHaveBeenCalledTimes(1);
     http.verify();
   });
 });

@@ -24,4 +24,9 @@ public interface ITenantFileStore
         Guid shopId,
         string key,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<TenantFileListEntry>> ListCategoryAsync(
+        Guid shopId,
+        string category,
+        CancellationToken cancellationToken = default);
 }

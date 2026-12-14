@@ -42,6 +42,9 @@ import {
   missingDocumentNoteKey,
   paymentStatusKey,
   redeemedCreditNoteCodes,
+  requiresBuyerTaxDetails,
+  requiresHsnDetails,
+  requiresTaxBreakupSummary,
   visibleDeclarations,
 } from './sale-invoice-document.util';
 
@@ -121,6 +124,25 @@ export class SaleInvoiceThermalComponent implements AfterViewInit, OnChanges, On
 
   get showBuyerDetails(): boolean {
     return this.formatSettings?.showBuyerDetails ?? true;
+  }
+
+  get effectiveShowBuyerDetails(): boolean {
+    const doc = this.document;
+    return doc && requiresBuyerTaxDetails(doc) ? true : this.showBuyerDetails;
+  }
+
+  get showHsnSummary(): boolean {
+    return this.formatSettings?.showHsnSummary ?? true;
+  }
+
+  get effectiveShowLineHsn(): boolean {
+    const doc = this.document;
+    return doc && requiresHsnDetails(doc) ? true : this.showHsnSummary;
+  }
+
+  get effectiveShowTaxSummary(): boolean {
+    const doc = this.document;
+    return doc && requiresTaxBreakupSummary(doc) ? true : this.showHsnSummary;
   }
 
   get showPaymentDetails(): boolean {

@@ -13,6 +13,11 @@ import { vi } from 'vitest';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { OfflineSalesDeviceSettingsStorage } from '../../../../core/storage/offline-sales-device-settings.storage';
 import { ShopService } from '../../../shops/services/shop.service';
+import {
+  SHOP_LOGO_FETCH_TIMEOUT_MS,
+  ShopInvoiceFormatService,
+} from '../../../shops/services/shop-invoice-format.service';
+import { defaultShopInvoiceFormat } from '../../../shops/services/shop-invoice-format.models';
 import type { OfflineQueuedSalePayload } from '../../services/offline-sale-core.types';
 import { OfflineSalesQueueIndexedDbService } from '../../services/offline-sales-queue-indexeddb.service';
 import { SaleService } from '../../services/sale.service';
@@ -559,5 +564,47 @@ describe('SaleInvoicePrintPageComponent', () => {
       ]),
     );
     expect(printBlock).not.toMatch(/\.print-state--delivery\s*\{[^}]*color/);
+  });
+
+  it('waits for the logo image to finish loading before invoking print', async () => {
+    const formatService = {
+      cacheFormat: vi.fn(),
+      readCachedFormat: vi.fn().mockReturnValue(null),
+      fetchLogoObjectUrl: vi.fn().mockReturnValue(of('blob:shop-logo')),
+    };
+    const shopWithLogo = {
+      ...shop,
+      invoiceFormat: {
+        ...defaultShopInvoiceFormat('shop-1'),
+        hasLogo: true,
+        showLogo: true,
+        logoUpdatedAt: '2026-12-14T10:00:00Z',
+      },
+    };
+    shopService.getShopDetails.mockReturnValue(of(shopWithLogo));
+    TestBed.configureTestingModule({
+      providers: [{ provide: ShopInvoiceFormatService, useValue: formatService }],
+    });
+
+    const fixture = createComponent();
+    fixture.detectChanges();
+
+    const img = fixture.nativeElement.querySelector('img') as HTMLImageElement | null;
+    expect(img).not.toBeNull();
+    if (!img) {
+      return;
+    }
+    Object.defineProperty(img, 'complete', { configurable: true, value: false });
+
+    expect(formatService.fetchLogoObjectUrl).toHaveBeenCalledWith('shop-1', undefined, {
+      cacheVersion: '2026-12-14T10:00:00Z',
+      timeoutMs: SHOP_LOGO_FETCH_TIMEOUT_MS,
+    });
+
+    await vi.advanceTimersByTimeAsync(100);
+    expect(window.print).not.toHaveBeenCalled();
+
+    img.dispatchEvent(new Event('load'));
+    await vi.waitFor(() => expect(window.print).toHaveBeenCalledTimes(1));
   });
 });

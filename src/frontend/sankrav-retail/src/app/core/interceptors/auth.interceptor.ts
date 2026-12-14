@@ -21,6 +21,8 @@ import { readTradingAuthorityRestriction } from '../context/shop-data-response';
 import { SERVICE_WORKER_BYPASS_HEADER, classifyApiRequest } from '../service-worker/service-worker-bypass';
 
 const REFRESH_ATTEMPTED = new HttpContextToken<boolean>(() => false);
+/** Explicit bearer token for one-shot setup writes issued before a new shop scope is adopted. */
+export const EXPLICIT_ACCESS_TOKEN = new HttpContextToken<string | null>(() => null);
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const authService = inject(AuthService);
@@ -93,15 +95,16 @@ function sendWithRefresh(
   },
 ): Observable<HttpEvent<unknown>> {
   const onboardingAction = invitationOnboardingAction(request.method, path);
+  const explicitToken = request.context.get(EXPLICIT_ACCESS_TOKEN);
   const sessionAtRequest = auth.session();
-  const accessToken = onboardingAction ? '' : auth.getAccessToken();
+  const accessToken = onboardingAction ? '' : (explicitToken ?? auth.getAccessToken());
   const authorized = request.clone({
     setHeaders: accessToken ? { ...workerBypass, Authorization: `Bearer ${accessToken}` } : workerBypass,
   });
 
   return next(authorized).pipe(catchError((error: unknown) => {
     if (!(error instanceof HttpErrorResponse) || error.status !== 401 || scopeMoved() ||
-        onboardingAction !== null || request.context.get(REFRESH_ATTEMPTED) ||
+        onboardingAction !== null || explicitToken !== null || request.context.get(REFRESH_ATTEMPTED) ||
         isRefreshExcludedEndpointRequest(path) || !auth.hasRefreshToken()) {
       return throwError(() => error);
     }

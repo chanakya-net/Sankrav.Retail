@@ -9,6 +9,11 @@ namespace Sankrav.Retail.Application.Common.Storage;
 /// </summary>
 public static partial class TenantFileKeys
 {
+    public const string ExportJobCategory = "exports";
+    public const string TallyBatchCategory = "tally-batches";
+    public const string Gstr2bImportCategory = "gstr2b-imports";
+    public const string ShopLogoCategory = "shop-logos";
+
     public static string ExportJob(Guid shopId, Guid jobId)
     {
         EnsureNonEmpty(shopId, nameof(shopId));
@@ -34,7 +39,22 @@ public static partial class TenantFileKeys
     {
         EnsureNonEmpty(shopId, nameof(shopId));
         EnsureNonEmpty(logoId, nameof(logoId));
-        return $"shop-logos/{shopId:N}/{logoId:N}";
+        return $"{ShopLogoCategory}/{shopId:N}/{logoId:N}";
+    }
+
+    public static string CategoryPrefix(Guid shopId, string category)
+    {
+        EnsureNonEmpty(shopId, nameof(shopId));
+        ValidateCategory(category);
+        return $"{category}/{shopId:N}/";
+    }
+
+    public static void ValidateCategory(string category)
+    {
+        if (category is not (ExportJobCategory or TallyBatchCategory or Gstr2bImportCategory or ShopLogoCategory))
+        {
+            throw new ArgumentException("Storage category is not supported.", nameof(category));
+        }
     }
 
     public static void Validate(Guid shopId, string key)

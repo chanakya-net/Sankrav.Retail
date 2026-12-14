@@ -115,7 +115,7 @@
         @if (doc.buyer.phone) {
           <p class="thermal-invoice__line">{{ doc.buyer.phone }}</p>
         }
-      @if (showBuyerDetails) {
+      @if (effectiveShowBuyerDetails) {
         @if (doc.buyer.address) {
           <p class="thermal-invoice__line">{{ doc.buyer.address }}</p>
         }
@@ -171,7 +171,7 @@
               {{ line.taxableValue | localeMoney }}
             </p>
           }
-          @if (showGstDetails && line.hsnOrSac) {
+          @if (showGstDetails && effectiveShowLineHsn && line.hsnOrSac) {
             <p class="thermal-invoice__line thermal-invoice__item-hsn">
               {{ 'services.hsnSac' | transloco }}: {{ line.hsnOrSac }}
             </p>
@@ -295,16 +295,18 @@
             <span>{{ doc.totals.exemptValue | localeMoney }}</span>
           </div>
         }
-        @for (row of taxSummary(doc); track row) {
-          <div class="thermal-invoice__summary-row thermal-invoice__tax-row">
-            <span
-              >{{ row.abbreviation }} {{ row.ratePercent }}%
-              {{
-                'sales.invoice.taxOnBase' | transloco: { amount: (row.taxableBase | localeMoney) }
-              }}</span
-            >
-            <span>{{ row.amount | localeMoney }}</span>
-          </div>
+        @if (effectiveShowTaxSummary) {
+          @for (row of taxSummary(doc); track row) {
+            <div class="thermal-invoice__summary-row thermal-invoice__tax-row">
+              <span
+                >{{ row.abbreviation }} {{ row.ratePercent }}%
+                {{
+                  'sales.invoice.taxOnBase' | transloco: { amount: (row.taxableBase | localeMoney) }
+                }}</span
+              >
+              <span>{{ row.amount | localeMoney }}</span>
+            </div>
+          }
         }
         <div class="thermal-invoice__summary-row">
           <span>{{ 'sales.invoice.totalTax' | transloco }}</span>
