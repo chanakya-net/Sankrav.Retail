@@ -17,6 +17,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.QueryMap
 import retrofit2.http.Url
 import java.io.IOException
 import java.time.Duration
@@ -36,6 +37,7 @@ internal class ApiFailure(
     val status: Int,
     val code: String? = null,
     val retryAt: Instant? = null,
+    val enforced: Boolean? = null,
 ) : Exception("Merchant request failed")
 
 internal class ProtocolFailure : Exception("Invalid merchant response")
@@ -45,6 +47,7 @@ private interface Routes {
     suspend fun get(
         @Url path: String,
         @Header("Authorization") authorization: String?,
+        @QueryMap query: Map<String, String>,
     ): Response<ResponseBody>
 
     @POST
@@ -101,7 +104,8 @@ internal class MerchantApi(
     suspend inline fun <reified T> get(
         path: String,
         token: String? = null,
-    ): T = request(path, token, null)
+        query: Map<String, String> = emptyMap(),
+    ): T = request(path, token, null, query)
 
     suspend inline fun <reified T> post(
         path: String,
@@ -113,9 +117,10 @@ internal class MerchantApi(
         path: String,
         token: String?,
         payload: String?,
+        query: Map<String, String> = emptyMap(),
     ): T =
         withContext(Dispatchers.IO) {
-            val body = exchange(path, token, payload)
+            val body = exchange(path, token, payload, query = query)
             try {
                 merchantJson.decodeFromString<T>(body)
             } catch (_: SerializationException) {
@@ -128,6 +133,7 @@ internal class MerchantApi(
         token: String?,
         payload: String?,
         expectedStatus: Int? = null,
+        query: Map<String, String> = emptyMap(),
     ): String =
         withContext(Dispatchers.IO) {
             // Never resolve a server-returned URL, even if a future caller forgets to validate an ID.
@@ -140,7 +146,7 @@ internal class MerchantApi(
             val bearer = token?.let { "Bearer $it" }
             val response =
                 if (payload == null) {
-                    routes.get(path, bearer)
+                    routes.get(path, bearer, query)
                 } else {
                     routes.post(path, bearer, Command(payload))
                 }
@@ -152,17 +158,18 @@ internal class MerchantApi(
 
     private fun failure(response: Response<ResponseBody>): ApiFailure {
         val retryAt = response.headers()["Retry-After"]?.let(::retryAfter)
-        val code =
+        val problem =
             try {
                 val body = response.errorBody()?.use { it.string() }
-                val problem = body?.let { merchantJson.parseToJsonElement(it) as? JsonObject }
-                (problem?.get("code") as? JsonPrimitive)?.content
+                body?.let { merchantJson.parseToJsonElement(it) as? JsonObject }
             } catch (_: SerializationException) {
                 null
             } catch (_: IOException) {
                 null
             }
-        return ApiFailure(response.code(), code, retryAt)
+        val code = (problem?.get("code") as? JsonPrimitive)?.content
+        val enforced = (problem?.get("enforced") as? JsonPrimitive)?.content?.toBooleanStrictOrNull()
+        return ApiFailure(response.code(), code, retryAt, enforced)
     }
 
     private fun retryAfter(header: String): Instant? {

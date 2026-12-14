@@ -25,6 +25,7 @@ private enum class Creation {
     Uncertain,
     SelectExisting,
     LookupExpired,
+    Busy,
 }
 
 internal class FirstShop(
@@ -119,6 +120,7 @@ internal class FirstShop(
     ) {
         val outcome =
             when (failure.code) {
+                "Licence.Busy" -> if (failure.status == 409) Creation.Busy else null
                 "Shop.SelectExistingShop" -> Creation.SelectExisting
                 "Shop.GstLookupExpired" -> Creation.LookupExpired
                 else -> null
@@ -142,6 +144,12 @@ internal class FirstShop(
     private suspend fun noMemberships(account: Account): Destination {
         val state =
             when (pending(account)) {
+                Creation.Busy -> {
+                    val saved = store.load<SavedShop>(draftKey(account)) ?: throw ProtocolFailure()
+                    store.write(intentKey(account), "")
+                    resume(saved, account).copy(busyRefusal = true)
+                }
+
                 Creation.LookupExpired -> {
                     val saved = store.load<SavedShop>(draftKey(account)) ?: throw ProtocolFailure()
                     val manual = ShopState(ShopStep.Lookup, saved.draft, expired = true)

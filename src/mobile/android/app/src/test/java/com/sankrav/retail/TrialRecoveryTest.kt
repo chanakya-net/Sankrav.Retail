@@ -92,14 +92,21 @@ internal class TrialRecoveryTest {
         }
 
     @Test
-    fun paidEntitlementNeverConfirmsPendingTrialConsent() =
+    fun appliedTrialReceiptYieldsToCurrentConfirmedPaidAccess() =
         runBlocking {
             setup().use { test ->
                 val owner = test.owner()
                 val storage = "trial-v1-${owner.userId}-$SHOP_ID"
                 test.secrets.save(storage, SavedConsent(frozen, ReceiptState.Applied))
                 test.enqueue(activeJson.replace("Trial", "Paid"))
-                assertTrue(test.trials.open(owner) is TrialState.Review)
+                assertTrue(test.trials.open(owner) is TrialState.Active)
+                assertNull(test.secrets.load<SavedConsent>(storage))
+                assertNull(
+                    merchantJson
+                        .decodeFromString<com.sankrav.retail.features.trial.Subscription>(
+                            activeJson.replace("Trial", "Paid"),
+                        ).trialDeadline(SHOP_ID),
+                )
                 test.expect("GET", STATUS)
                 Unit
             }

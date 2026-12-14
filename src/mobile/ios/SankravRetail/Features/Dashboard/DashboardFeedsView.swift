@@ -5,7 +5,7 @@ struct NeedsAttentionCardView: View {
     let alerts: [DashboardAlertDTO]
     let page: Int
     let onPageChange: (Int) -> Void
-    let onOpenDestination: (String) -> Void
+    @Environment(\.locale) private var locale
 
     var body: some View {
         let ordered = DashboardFormat.prioritizedAlerts(alerts)
@@ -35,7 +35,7 @@ struct NeedsAttentionCardView: View {
                     .font(DashboardTypeScale.body)
                     .foregroundStyle(brand.muted)
             } else {
-                ForEach(Array(visible.enumerated()), id: \.element.id) { index, alert in
+                ForEach(Array(visible.enumerated()), id: \.offset) { index, alert in
                     if index > 0 { SectionDivider() }
                     alertRow(alert)
                 }
@@ -66,24 +66,13 @@ struct NeedsAttentionCardView: View {
         return VStack(alignment: .leading, spacing: Measure.micro) {
             HStack {
                 DashboardStatusPill(
-                    label: alert.title,
+                    label: locale.catalogValue(alert.labelKey),
                     background: style.bg,
                     border: style.border,
                     foreground: style.fg
                 )
-                Spacer(minLength: Measure.none)
-                Button {
-                    onOpenDestination(DashboardFormat.alertDestination(alert.actionRoute))
-                } label: {
-                    Text("dashboard_alert_view")
-                        .font(DashboardTypeScale.bodyStrong)
-                        .foregroundStyle(brand.primaryInk)
-                        .padding(.horizontal, Measure.compact)
-                        .padding(.vertical, Measure.micro)
-                }
-                .buttonStyle(.plain)
             }
-            Text(verbatim: alert.message)
+            Text(verbatim: alert.displayMessage(locale: locale))
                 .font(DashboardTypeScale.body)
                 .foregroundStyle(brand.ink2)
         }
@@ -135,9 +124,9 @@ struct NeedsAttentionCardView: View {
 }
 
 struct LatestSalesCardView: View {
+    @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
     let sales: [DashboardLatestSaleDTO]
-    let onViewAll: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Measure.small) {
@@ -145,16 +134,6 @@ struct LatestSalesCardView: View {
                 Text("dashboard_latest_sales")
                     .font(DashboardTypeScale.sectionTitle)
                     .foregroundStyle(brand.ink)
-                Spacer(minLength: Measure.none)
-                Button(action: onViewAll) {
-                    Text("dashboard_view_sales")
-                        .font(DashboardTypeScale.bodyStrong)
-                        .foregroundStyle(brand.primaryInk)
-                        .padding(.horizontal, Measure.compact)
-                        .padding(.vertical, Measure.micro)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("dashboard-view-all-sales")
             }
             if sales.isEmpty {
                 VStack(alignment: .leading, spacing: Measure.micro) {
@@ -201,10 +180,15 @@ struct LatestSalesCardView: View {
                     .foregroundStyle(brand.muted)
                     .lineLimit(1)
                 Spacer(minLength: Measure.none)
-                Text(verbatim: DashboardFormat.formatSaleTimestamp(sale.soldAt))
-                    .font(DashboardTypeScale.micro)
-                    .foregroundStyle(brand.muted)
-                    .lineLimit(1)
+                Text(
+                    verbatim: DashboardFormat.formatSaleTimestamp(
+                        sale.soldAt,
+                        zone: model.dashboardShop?.businessZone ?? .gmt
+                    )
+                )
+                .font(DashboardTypeScale.micro)
+                .foregroundStyle(brand.muted)
+                .lineLimit(1)
             }
             if sale.status == "Cancelled" {
                 cancelledTag(sale)
@@ -213,9 +197,12 @@ struct LatestSalesCardView: View {
     }
 
     private func cancelledTag(_ sale: DashboardLatestSaleDTO) -> some View {
-        let extra = [sale.cancellationReference, DashboardFormat.formatISOShortDate(sale.cancelledAt)]
-            .compactMap { $0 }
-            .filter { !$0.isEmpty }
+        let extra = [
+            sale.cancellationReference,
+            DashboardFormat.formatISOShortDate(sale.cancelledAt, zone: model.dashboardShop?.businessZone ?? .gmt),
+        ]
+        .compactMap { $0 }
+        .filter { !$0.isEmpty }
         return HStack(spacing: Measure.micro) {
             Text("dashboard_cancelled")
             if !extra.isEmpty {

@@ -12,27 +12,33 @@ final class ContinuityUITests: XCTestCase {
         return application
     }
 
-    func testEditingSurvivesPortraitLandscapePortraitAndTheReverse() {
+    func testEditingSurvivesPortraitLandscapePortraitAndTheReverse() async throws {
         let app = setup()
         let device = XCUIDevice.shared
         let original: UIDeviceOrientation = device.orientation == .unknown ? .portrait : device.orientation
         defer { device.orientation = original }
         let field = app.textFields["identifier"]
         var expected = ""
-        for direction: UIDeviceOrientation in [
-            .portrait, .landscapeLeft, .portrait, .landscapeLeft, .portrait, .landscapeLeft,
-        ] {
+        let edits: [(UIDeviceOrientation, String)] = [
+            (.portrait, "a"), (.landscapeLeft, "b"), (.portrait, "c"),
+            (.landscapeLeft, "d"), (.portrait, "e"), (.landscapeLeft, "f"),
+        ]
+        for (direction, character) in edits {
             device.orientation = direction
-            XCTAssertTrue(field.waitForExistence(timeout: 5))
-            field.tap()
-            field.typeText("a")
-            expected += "a"
-            waitForInput(field, matching: expected)
+            XCTAssertTrue(field.waitForExistence(timeout: 12))
+            if expected.isEmpty {
+                field.tap()
+            } else {
+                try await assertInput(field, matching: expected)
+            }
+            field.typeText(character)
+            expected += character
+            try await assertInput(field, matching: expected)
             XCTAssertTrue(app.buttons["login"].exists)
         }
     }
 
-    func testPasswordRecoveryAndRegistrationRetainEntryDuringRotation() {
+    func testPasswordRecoveryAndRegistrationRetainEntryDuringRotation() async throws {
         let app = setup(language: "kn-IN")
         let device = XCUIDevice.shared
         let original: UIDeviceOrientation = device.orientation == .unknown ? .portrait : device.orientation
@@ -41,16 +47,16 @@ final class ContinuityUITests: XCTestCase {
             device.orientation = .portrait
             app.buttons[flow].tap()
             let field = app.textFields["email"]
-            XCTAssertTrue(field.waitForExistence(timeout: 5))
+            XCTAssertTrue(field.waitForExistence(timeout: 12))
             field.tap()
             let prior = field.value as? String ?? ""
             field.typeText("xxxx")
             let value = prior + "xxxx"
-            waitForInput(field, matching: value)
+            try await assertInput(field, matching: value)
             device.orientation = .landscapeRight
-            XCTAssertEqual(field.value as? String, value)
+            try await assertInput(field, matching: value)
             device.orientation = .portrait
-            XCTAssertEqual(field.value as? String, value)
+            try await assertInput(field, matching: value)
             let back = app.buttons["back_to_login"]
             XCTAssertTrue(back.wait(for: \.isHittable, toEqual: true, timeout: 5))
             back.tap()
@@ -58,11 +64,21 @@ final class ContinuityUITests: XCTestCase {
         }
     }
 
-    private func waitForInput(_ field: XCUIElement, matching expected: String) {
-        let recorded = NSPredicate(format: "value == %@", expected)
-        let condition = XCTNSPredicateExpectation(predicate: recorded, object: field)
-        wait(for: [condition], timeout: 5)
-        XCTAssertEqual(field.value as? String, expected)
+    private func assertInput(
+        _ field: XCUIElement,
+        matching expected: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) async throws {
+        // A cold simulator can spend several seconds on a single accessibility snapshot.
+        // Read immediately and retry only the observation, never the keystroke.
+        let deadline = ContinuousClock.now.advanced(by: .seconds(15))
+        var actual = field.value as? String
+        while actual != expected && ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(100))
+            actual = field.value as? String
+        }
+        XCTAssertEqual(actual, expected, file: file, line: line)
     }
 
     func testLocalizedControlsHaveIndependentHitAreasAndReadableText() throws {

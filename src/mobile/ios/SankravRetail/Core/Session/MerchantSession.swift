@@ -35,6 +35,7 @@ actor MerchantSession {
     func restore() async throws -> Account? {
         if let rotation { return try await rotation.value }
         if let current = active { return current.account }
+        guard try vault.read(.signedOut) == nil else { return nil }
         guard let stored = try vault.load(StoredSession.self, from: .session) else { return nil }
         guard case .ready(let credential) = stored, credential.expires > .now else {
             try clear()
@@ -60,12 +61,15 @@ actor MerchantSession {
             cleanupFailed = true
             // If deletion alone failed, make a surviving credential unusable before leaving this actor.
             try? vault.save(StoredSession.pending, for: .session)
+            try? vault.save(true, for: .signedOut)
         }
-        if let credential {
-            let request = try Request.post("auth/token/revoke", ["refreshToken": credential.secret])
-            _ = try? await transport.send(request)
-        }
+        if let credential { await revoke(credential.secret) }
         if cleanupFailed { throw MerchantFailure.storage }
+    }
+
+    private func revoke(_ secret: String) async {
+        guard let request = try? Request.post("auth/token/revoke", ["refreshToken": secret]) else { return }
+        _ = try? await transport.send(request)
     }
 
     func requestDeletion(for account: Account) async throws {
@@ -95,16 +99,26 @@ actor MerchantSession {
 
     func dashboard(from: String, to: String, for account: Account) async throws -> DashboardOverviewDTO {
         let items = [URLQueryItem(name: "from", value: from), URLQueryItem(name: "to", value: to)]
-        return try await read("dashboard", for: account, query: items).decode(DashboardOverviewDTO.self)
+        let result = try await read("dashboard", for: account, query: items).decode(DashboardOverviewDTO.self)
+        guard result.startDate == from, result.endDate == to else { throw MerchantFailure.invalidResponse }
+        return result
     }
 
     // A write may already be committed when the response fails. Recovery belongs to the operation.
-    func post(_ route: String, _ payload: some Encodable & Sendable, for account: Account) async throws -> Response {
+    func post(
+        _ route: String,
+        _ payload: some Encodable & Sendable,
+        for account: Account,
+        beforeSend: () throws -> Void = {},
+        onUnauthorized: () -> Void = {}
+    ) async throws -> Response {
         let current = try await authorized(account)
         let request = try Request.post(route, payload, bearer: current.token)
         let epoch = generation
+        try beforeSend()
         let response = try await transport.send(request)
         try await verifyResponse(for: account, epoch: epoch)
+        if response.status == 401 { onUnauthorized() }
         return try validate(response)
     }
 
@@ -183,7 +197,16 @@ actor MerchantSession {
         do {
             let request = try Request.post("auth/token/refresh", renewal)
             let response = try await transport.send(request).validated().decode(SignedInResponse.self)
-            guard expected == generation else { throw MerchantFailure.superseded }
+            guard expected == generation else {
+                // A logout can arrive while the predecessor is already consumed. Never install
+                // or replay it. Revoke the validated late successor of the departing session.
+                if response.sessionId == credential.sessionID, response.user.id == credential.userID,
+                    response.refreshToken != credential.secret, response.refreshToken.headerSafe
+                {
+                    await revoke(response.refreshToken)
+                }
+                throw MerchantFailure.superseded
+            }
             return try install(response, replacing: credential)
         } catch {
             // Pending is retained. An absent successor can never be recovered by replaying the old secret.
@@ -207,6 +230,7 @@ actor MerchantSession {
             shopID: account.activeShopID
         )
         try vault.save(StoredSession.ready(credential), for: .session)
+        if prior == nil { try vault.replace(nil, for: .signedOut) }
         active = CurrentSession(
             account: account,
             credential: credential,
@@ -218,7 +242,7 @@ actor MerchantSession {
 
     private func clear() throws {
         generation = UUID()
-        rotation?.cancel()
+        // Let the bounded exchange finish so it can revoke a late successor.
         rotation = nil
         active = nil
         try vault.replace(nil, for: .session)

@@ -8,6 +8,7 @@ import com.sankrav.retail.core.session.Account
 import com.sankrav.retail.core.session.Sessions
 import com.sankrav.retail.core.session.requireId
 import com.sankrav.retail.core.storage.SecretStore
+import com.sankrav.retail.core.storage.StorageFailure
 import com.sankrav.retail.core.storage.load
 import com.sankrav.retail.core.storage.save
 import com.sankrav.retail.core.ui.Problem
@@ -25,6 +26,17 @@ internal class Affiliations(
         saved.operationKey.requireId()
         if (saved.requestId == null) return BillingState(saved)
         return readConsent(account, saved)
+    }
+
+    suspend fun clearApplied(account: Account) {
+        if (account.activeShop?.role != "Owner") return
+        val location = key(account)
+        try {
+            if (store.load<BillingDraft>(location)?.step == LinkStep.Applied) store.write(location, "")
+        } catch (_: StorageFailure) {
+            // A verified trial decision stands. Leave unreadable evidence for a later cleanup attempt.
+            return
+        }
     }
 
     suspend fun submit(
@@ -59,7 +71,10 @@ internal class Affiliations(
                 else -> throw ProtocolFailure()
             }
         } catch (failure: ApiFailure) {
-            if (failure.status in setOf(400, 409) && command.requestId == null && store.load<BillingDraft>(key(account)) == command) {
+            if (failure.status in setOf(400, 403, 409) &&
+                command.requestId == null &&
+                store.load<BillingDraft>(key(account)) == command
+            ) {
                 store.write(key(account), "")
             }
             throw failure
@@ -174,7 +189,7 @@ internal class Affiliations(
                 else -> throw ProtocolFailure()
             }
         val next = draft.transition(step)
-        if (step in setOf(LinkStep.Applied, LinkStep.Review)) {
+        if (step == LinkStep.Review) {
             store.write(key(account), "")
         } else {
             store.save(key(account), next)

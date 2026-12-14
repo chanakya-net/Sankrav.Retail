@@ -7,6 +7,40 @@ import XCTest
 final class TrialTests: XCTestCase {
     private func setup() -> TestDevice { TestDevice() }
 
+    func testOwnerRefusalDoesNotPollStatusForAnAffiliatedShopWithoutCoverage() async throws {
+        for reason in ["AccountCap", "MemberCap", "PolicyUnavailable"] {
+            let device = setup()
+            let owner = try await device.authenticated()
+            let refusal = device.reply(
+                #"{"shopId":"\#(device.shop)","eligible":false,"reason":"\#(reason)","prospectiveEnd":"2027-02-24T00:00:00Z"}"#
+            )
+            await device.api.add(.reply(refusal))
+            let state = try await device.session.trial(for: owner)
+            XCTAssertEqual(state, .ineligible(reason))
+            let routes = await device.api.requests.map(\.route)
+            XCTAssertEqual(routes, ["auth/login", device.trialPath])
+        }
+    }
+
+    func testOwnerWithCoverageStillChecksForPendingEntitlement() async throws {
+        for reason in ["CoverageExists", "AlreadyUsed"] {
+            let device = setup()
+            let owner = try await device.authenticated()
+            let preview = device.reply(
+                #"{"shopId":"\#(device.shop)","eligible":false,"reason":"\#(reason)","prospectiveEnd":"2027-02-24T00:00:00Z"}"#
+            )
+            let pending = device.reply(
+                """
+                {"schemaVersion":1,"shopId":"\(device.shop)","state":"PendingActivation",
+                 "evaluatedAt":"2027-02-11T00:00:00Z","entitlementSynchronization":"Pending"}
+                """
+            )
+            await device.api.add(.reply(preview), .reply(pending))
+            let state = try await device.session.trial(for: owner)
+            XCTAssertEqual(state, .pending(nil))
+        }
+    }
+
     func testLostConsentRecoversUsingSameOperationAfterRestartWithoutAnotherPost() async throws {
         let device = setup()
         let account = try await device.authenticated()

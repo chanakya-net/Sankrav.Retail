@@ -153,6 +153,7 @@ internal fun PartyCardHeader(
         if (actionLabel != null && onAction != null) {
             TextButton(
                 onClick = onAction,
+                enabled = !LocalBusy.current,
                 colors = ButtonDefaults.textButtonColors(contentColor = colors.primaryInk),
             ) {
                 Text(stringResource(actionLabel), style = DashboardType.bodyStrong, maxLines = 1)
@@ -230,6 +231,7 @@ internal fun PartyFooterBar(
     @StringRes submitLabel: Int,
     submitTag: String,
     submitting: Boolean,
+    canSubmit: Boolean,
     onCancel: () -> Unit,
     onSubmit: () -> Unit,
 ) {
@@ -255,7 +257,7 @@ internal fun PartyFooterBar(
                 }
                 Button(
                     onClick = onSubmit,
-                    enabled = enabled,
+                    enabled = enabled && canSubmit,
                     shape = Scale.corner,
                     colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.primaryFg),
                     modifier = Modifier.heightIn(min = Scale.target).testTag(submitTag),
@@ -274,6 +276,7 @@ internal fun PartyFooterBar(
 internal fun PartyFormHeader(
     @StringRes title: Int,
     @StringRes subtitle: Int,
+    enabled: Boolean,
     onBack: () -> Unit,
 ) {
     val colors = LocalBrand.current
@@ -284,7 +287,7 @@ internal fun PartyFormHeader(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Scale.sm),
             ) {
-                IconButton(onClick = onBack, modifier = Modifier.size(Scale.target).testTag("party-back")) {
+                IconButton(onClick = onBack, enabled = enabled, modifier = Modifier.size(Scale.target).testTag("party-back")) {
                     Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.back), tint = colors.ink)
                 }
                 Column(Modifier.weight(1f)) {

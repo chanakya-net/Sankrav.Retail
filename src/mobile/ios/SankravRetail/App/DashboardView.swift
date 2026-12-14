@@ -15,7 +15,7 @@ struct DashboardView: View {
     private var canManageCredit: Bool { isOwner || shop.role == "Manager" }
 
     private var isFocusedForm: Bool {
-        (navigation.selection == "nav_customers" && model.parties.addingCustomer)
+        (navigation.selection == "nav_customers" && model.parties.addingCustomer && canManageCredit)
             || (navigation.selection == "nav_suppliers" && model.parties.addingSupplier && isOwner)
     }
 
@@ -35,13 +35,24 @@ struct DashboardView: View {
                 regions.form.width >= Measure.twoPaneMin * textSize.approximateScale
                 && !textSize.isAccessibilitySize
             ZStack {
-                if let aside = regions.aside {
+                if isFocusedForm {
+                    destinationView(for: navigation.selection, compact: compact, wideBody: wideBody)
+                        .placed(in: regions.form)
+                } else if let aside = regions.aside {
                     asideView(slim: slim && aside.width <= Measure.railSlimWide)
                         .placed(in: aside)
                     expandedPage(wideBody: wideBody)
                         .placed(in: regions.form)
                 } else {
                     compactTabShell(wideBody: wideBody)
+                        .placed(in: regions.form)
+                }
+            }
+            .onAppear {
+                if model.parties.addingCustomer || model.parties.pending == .customer {
+                    navigation.select("nav_customers")
+                } else if model.parties.addingSupplier || model.parties.pending == .supplier {
+                    navigation.select("nav_suppliers")
                 }
             }
             .onChange(of: compact) { _, _ in navigation.drawerOpen = false }
@@ -59,9 +70,9 @@ struct DashboardView: View {
         switch key {
         case "nav_subscription":
             if !model.subscription.loaded && !model.subscription.loading { model.refreshSubscription() }
-        case "nav_customers":
+        case "nav_customers" where canManageCredit:
             if !model.parties.customersLoaded && !model.parties.customersLoading { model.refreshCustomers() }
-        case "nav_suppliers":
+        case "nav_suppliers" where isOwner:
             if !model.parties.suppliersLoaded && !model.parties.suppliersLoading { model.refreshSuppliers() }
         default: break
         }
@@ -73,7 +84,6 @@ struct DashboardView: View {
                 role: shop.role,
                 selection: navigation.selection,
                 attention: model.subscription.attention,
-                onNewSale: { withAnimation(motion) { navigation.select("dashboard_action_new_sale") } },
                 onSelectDestination: { key in withAnimation(motion) { navigation.select(key) } },
                 onExpandGroup: { group in withAnimation(motion) { navigation.expanded = group } }
             )
@@ -123,9 +133,7 @@ struct DashboardView: View {
                         shopName: shop.shopName,
                         compact: true,
                         wideBody: wideBody
-                    ) { key in
-                        withAnimation(motion) { navigation.select(key) }
-                    }
+                    )
                 }
             } else {
                 destinationView(for: destination, compact: true, wideBody: wideBody)
@@ -180,9 +188,7 @@ struct DashboardView: View {
                     shopName: shop.shopName,
                     compact: false,
                     wideBody: wideBody
-                ) { key in
-                    withAnimation(motion) { navigation.select(key) }
-                }
+                )
             } else {
                 destinationView(for: navigation.selection, compact: false, wideBody: wideBody)
             }
@@ -200,10 +206,10 @@ struct DashboardView: View {
                 onToggleDetails: model.toggleSubscriptionDetails
             )
             .onAppear { triggerDestinationLoad("nav_subscription") }
-        case "nav_customers":
+        case "nav_customers" where canManageCredit:
             CustomersView(isOwner: isOwner, canManageCredit: canManageCredit, wideBody: wideBody)
                 .onAppear { triggerDestinationLoad("nav_customers") }
-        case "nav_suppliers":
+        case "nav_suppliers" where isOwner:
             SuppliersView(isOwner: isOwner, wideBody: wideBody)
                 .onAppear { triggerDestinationLoad("nav_suppliers") }
         default:
@@ -292,16 +298,12 @@ struct DashboardView: View {
     }
 
     private func sidebar(inMoreTab: Bool) -> some View {
-        let groups = DashboardNavigation.visibleSections(for: shop.role)
+        let groups = DashboardNavigation.availableSections(for: shop.role)
         return VStack(spacing: Measure.none) {
             sidebarHeader(inMoreTab: inMoreTab)
             SectionDivider()
             ScrollView {
                 VStack(spacing: Measure.micro) {
-                    MainAction("dashboard_action_new_sale") {
-                        withAnimation(motion) { navigation.select("dashboard_action_new_sale") }
-                    }
-                    .padding(.bottom, Measure.small)
                     topDestination("dashboard_title", symbol: "square.grid.2x2")
                     ForEach(groups) { group in
                         menuSection(group)

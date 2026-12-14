@@ -12,7 +12,7 @@ Record separate results even when one platform fails. The local stack is only fo
 | First shop without GST | Create one shop from a new account. Verify the saved tax profile and active membership after a new login. |
 | First shop with GST | Use the synthetic manual entry mode. Verify the returned registration, regime and shop. Exercise lookup expiry and permission errors through contract tests. |
 | Trial and affiliation | Grant explicit shop affiliation where required, accept the current policy and wait for confirmed active coverage. Recheck after a secure session rotation. |
-| Lost responses | Run both native targets with `--interrupt`. Require a successful upstream response before each disconnect, no second creation or activation POST, one owner membership and applied trial coverage. |
+| Lost responses | Run both native targets with `--interrupt`. Require a successful upstream response before each disconnect, one POST each for shop, trial, customer and supplier, one owner membership and applied trial coverage. Verify both parties by directory search. Record whether recovery required a second explicit sign-in. |
 | Identity deletion | On the public web page, cancel once and verify no request. Confirm and verify a single accepted request. Run integration tests for owners, staff, unaffiliated accounts and revoked sessions. |
 
 The live runner assumes that the isolated local stack already has a published development trial policy. It accepts

@@ -7,6 +7,73 @@ import XCTest
 final class AffiliationTests: XCTestCase {
     private func setup() -> TestDevice { TestDevice() }
 
+    func testAppliedLinkSurvivesRestartAndStalePreviewUntilRevocationOrActiveCoverage() async throws {
+        for revoked in [true, false] {
+            let device = setup()
+            let owner = try await device.authenticated()
+            let scope = try TrialScope(owner)
+            let link = try device.reply(request(device)).decode(LinkRequest.self)
+            try device.vault.save(BillingRecord.requested(link), for: scope.affiliationKey)
+            let lagging = device.reply(
+                """
+                {"shopId":"\(device.shop)","eligible":false,"reason":"AffiliationRequired","prospectiveEnd":"2027-02-24T00:00:00Z"}
+                """
+            )
+            let applied = consent(device, status: "Applied")
+            await device.api.add(
+                .reply(applied),
+                .reply(device.login(secret: "next")),
+                .reply(lagging),
+                .reply(applied)
+            )
+            let initial = try await device.session.loadAffiliation(scope)
+            XCTAssertEqual(initial, .applied)
+            let restart = device.restarted
+            let session = try await restart.restore()
+            let current = try XCTUnwrap(session)
+            let refreshed = try await restart.trial(for: current)
+            XCTAssertEqual(refreshed, .affiliation(.applied))
+            if revoked {
+                await device.api.add(.reply(lagging), .reply(consent(device, status: "Revoked")))
+                let result = try await restart.trial(for: current)
+                XCTAssertEqual(result, .affiliation(.review))
+            } else {
+                let covered = device.reply(
+                    """
+                    {"shopId":"\(device.shop)","eligible":false,"reason":"CoverageExists","prospectiveEnd":"2027-02-24T00:00:00Z"}
+                    """
+                )
+                await device.api.add(.reply(covered), .reply(device.subscription))
+                let result = try await restart.trial(for: current)
+                guard case .active = result else { return XCTFail("Expected verified access") }
+            }
+            XCTAssertNil(try device.vault.read(scope.affiliationKey))
+            let routes = await device.api.requests.map(\.route)
+            XCTAssertFalse(routes.contains("billing/accounts"))
+        }
+    }
+
+    func testUnreadableAffiliationCleanupCannotBlockVerifiedWorkspaceAccess() async throws {
+        let device = setup()
+        let owner = try await device.authenticated()
+        let scope = try TrialScope(owner)
+        let unreadable = Data("{broken".utf8)
+        try device.vault.replace(unreadable, for: scope.affiliationKey)
+        let covered = device.reply(
+            """
+            {"shopId":"\(device.shop)","eligible":false,"reason":"CoverageExists","prospectiveEnd":"2027-02-24T00:00:00Z"}
+            """
+        )
+        await device.api.add(.reply(covered), .reply(device.subscription))
+        let result = try await device.session.trial(for: owner)
+        guard case .active = result else { return XCTFail("Verified access should open the workspace") }
+        XCTAssertEqual(try device.vault.read(scope.affiliationKey), unreadable)
+        do {
+            _ = try await device.session.loadAffiliation(scope)
+            XCTFail("The unreadable request must still block a duplicate affiliation")
+        } catch MerchantFailure.storage {}
+    }
+
     func testAccountPaginationUsesServerCursorAndRejectsRepeatedPage() async throws {
         let device = setup()
         let owner = try await device.authenticated()

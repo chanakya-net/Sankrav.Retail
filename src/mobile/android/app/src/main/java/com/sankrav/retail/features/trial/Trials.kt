@@ -25,7 +25,7 @@ internal class Trials(
     suspend fun open(account: Account): TrialState =
         consent.withLock {
             when (account.activeShop?.role) {
-                "Manager", "Staff" -> return active(account, requireTrial = false) ?: TrialState.OwnerOnly
+                "Manager", "Staff" -> return active(account) ?: TrialState.OwnerOnly
                 "Owner" -> requireNotNull(account.activeShopId)
                 else -> return TrialState.Denied
             }
@@ -33,7 +33,7 @@ internal class Trials(
             if (saved != null) return recover(account, saved)
             val preview = preview(account)
             if (!preview.eligible && preview.reason in setOf("CoverageExists", "AlreadyUsed")) {
-                active(account, requireTrial = false)?.let { return it }
+                active(account)?.let { return it }
             }
             TrialState.Offer(preview)
         }
@@ -102,7 +102,7 @@ internal class Trials(
     private suspend fun confirmApplied(account: Account): TrialState {
         val result =
             try {
-                active(account, requireTrial = true) ?: return TrialState.Review(null)
+                active(account) ?: return TrialState.Pending
             } catch (_: IOException) {
                 return TrialState.Pending
             } catch (failure: ApiFailure) {
@@ -122,6 +122,11 @@ internal class Trials(
                 sessions.send(account) {
                     api.request<Operation>(path(account), it, merchantJson.encodeToString(frozen))
                 }
+            } catch (failure: ApiFailure) {
+                if (failure.status != 409 || failure.code != "Trial.OperationPending") throw failure
+                // A different operation owns the pending trial. Our key was never accepted.
+                store.write(key(account), "")
+                return TrialState.Pending
             } catch (_: IOException) {
                 return TrialState.Unknown
             }
@@ -158,18 +163,10 @@ internal class Trials(
         }
     }
 
-    private suspend fun active(
-        account: Account,
-        requireTrial: Boolean,
-    ): TrialState? {
+    private suspend fun active(account: Account): TrialState? {
         val route = "licensing/shops/${shop(account)}/status"
         val response = sessions.read(account) { api.get<Subscription>(route, it) }
-        val deadline =
-            if (requireTrial) {
-                response.trialDeadline(shop(account))
-            } else {
-                response.activeAccessDeadline(shop(account))
-            }
+        val deadline = response.activeAccessDeadline(shop(account))
         if (response.state in setOf("Expired", "Suspended", "NeedsReview", "EvidenceIncomplete")) return TrialState.Review(null)
         if (response.entitlementSynchronization == "NeedsReview") return TrialState.Review(null)
         if (response.entitlementSynchronization == "Pending" || response.state == "PendingActivation") return TrialState.Pending

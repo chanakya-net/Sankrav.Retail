@@ -4,11 +4,16 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -20,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,13 +39,13 @@ import com.sankrav.retail.core.ui.ChoiceChips
 import com.sankrav.retail.core.ui.Detail
 import com.sankrav.retail.core.ui.Heading
 import com.sankrav.retail.core.ui.Input
+import com.sankrav.retail.core.ui.LocalBusy
 import com.sankrav.retail.core.ui.Notice
 import com.sankrav.retail.core.ui.PrefixedInput
 import com.sankrav.retail.core.ui.SegmentedChoice
 import com.sankrav.retail.core.ui.Style
 import com.sankrav.retail.core.ui.Tone
 import com.sankrav.retail.theme.AdaptiveColumns
-import com.sankrav.retail.theme.AdaptiveGrid
 import com.sankrav.retail.theme.DashboardType
 import com.sankrav.retail.theme.LocalBrand
 import com.sankrav.retail.theme.Scale
@@ -67,63 +73,52 @@ private fun CustomerDirectoryView(
     onAction: (PartyAction) -> Unit,
 ) {
     val colors = LocalBrand.current
-    val query = state.customerSearch.trim().lowercase()
-    val filtered =
-        state.customers.filter { customer ->
-            query.isEmpty() ||
-                customer.name.lowercase().contains(query) ||
-                customer.phoneNumber.lowercase().contains(query) ||
-                customer.gstin
-                    .orEmpty()
-                    .lowercase()
-                    .contains(query)
-        }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CustomerDirectoryHeader(state.customersLoading, onAction)
             if (state.customersLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(
-                            start = Scale.field,
-                            top = Scale.field,
-                            end = Scale.field,
-                            bottom = Scale.fabClearance,
-                        ),
-                verticalArrangement = Arrangement.spacedBy(Scale.field),
-            ) {
+            Column(Modifier.padding(horizontal = Scale.field)) {
                 state.error?.let { Notice(it.messageId, Tone.Error) }
-                Input(R.string.common_search, state.customerSearch, tag = "customer-search") {
-                    onAction(PartyAction.SearchCustomers(it))
-                }
-                if (filtered.isEmpty() && !state.customersLoading) {
-                    SectionCard {
-                        Text(stringResource(R.string.customer_empty), style = MaterialTheme.typography.titleSmall, color = colors.ink)
-                        Text(
-                            text = stringResource(R.string.customer_empty_desc),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.muted,
-                        )
-                        Action(R.string.customer_add, tag = "add-customer-empty") { onAction(PartyAction.OpenAddCustomer) }
+                if (state.pending == null) {
+                    Input(R.string.common_search, state.customerSearch, tag = "customer-search") {
+                        onAction(PartyAction.SearchCustomers(it))
                     }
-                } else if (wideBody) {
-                    AdaptiveGrid(columns = 2) { filtered.forEach { CustomerRowCard(it) } }
                 } else {
-                    filtered.forEach { CustomerRowCard(it) }
+                    Text(stringResource(R.string.party_save_unknown))
                 }
             }
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(if (wideBody) 2 else 1),
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(Scale.field),
+                horizontalArrangement = Arrangement.spacedBy(Scale.field),
+                verticalArrangement = Arrangement.spacedBy(Scale.field),
+            ) {
+                if (state.customers.isEmpty() && !state.customersLoading && state.error == null) {
+                    item {
+                        Column {
+                            Text(stringResource(R.string.customer_empty))
+                            if (state.pending == null && state.customerSearch.isBlank()) {
+                                Text(stringResource(R.string.customer_empty_desc))
+                            }
+                        }
+                    }
+                }
+                items(state.customers, key = { it.customerId }) { CustomerRowCard(it) }
+                directoryActions(state, PartyKind.Customer, onAction)
+                item { Spacer(Modifier.size(Scale.fabClearance)) }
+            }
         }
-        ExtendedFloatingActionButton(
-            onClick = { onAction(PartyAction.OpenAddCustomer) },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(Scale.gap).testTag("add-customer-button"),
-            containerColor = colors.primary,
-            contentColor = colors.primaryFg,
-            icon = { Icon(painterResource(R.drawable.ic_add), null, Modifier.size(Scale.icon)) },
-            text = { Text(stringResource(R.string.customer_add), style = DashboardType.bodyStrong) },
-        )
+        if (state.pending == null) {
+            ExtendedFloatingActionButton(
+                onClick = { onAction(PartyAction.OpenAddCustomer) },
+                modifier = Modifier.align(Alignment.BottomEnd).padding(Scale.gap).testTag("add-customer-button"),
+                containerColor = colors.primary,
+                contentColor = colors.primaryFg,
+                icon = { Icon(painterResource(R.drawable.ic_add), null, Modifier.size(Scale.icon)) },
+                text = { Text(stringResource(R.string.customer_add), style = DashboardType.bodyStrong) },
+            )
+        }
     }
 }
 
@@ -177,7 +172,7 @@ private fun CustomerRowCard(customer: CustomerDto) {
         HorizontalDivider(color = colors.border)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Detail(R.string.customer_credit_limit, formatPartyAmount(customer.creditLimit))
-            Detail(R.string.dashboard_customer_due, formatPartyAmount(customer.outstandingDue ?: 0.0))
+            Detail(R.string.dashboard_customer_due, formatPartyAmount(customer.outstandingDue))
         }
     }
 }
@@ -191,20 +186,24 @@ private fun AddCustomerView(
     onAction: (PartyAction) -> Unit,
 ) {
     val draft = state.customerDraft
-    BackHandler { onAction(PartyAction.CloseAddCustomer) }
+    BackHandler { if (!state.writing) onAction(PartyAction.CloseAddCustomer) }
     Column(Modifier.fillMaxSize()) {
-        PartyFormHeader(R.string.customer_add, R.string.customer_add_desc) { onAction(PartyAction.CloseAddCustomer) }
+        PartyFormHeader(R.string.customer_add, R.string.customer_add_desc, enabled = !state.writing) {
+            onAction(PartyAction.CloseAddCustomer)
+        }
         PartyStepStrip(onStepTwo = draft.step == PartyGstStep.Form, stepTwoLabel = R.string.customer_form_title)
         if (state.submitting) LinearProgressIndicator(Modifier.fillMaxWidth())
+        val operation = if (draft.step == PartyGstStep.Lookup) PartyOperation.CustomerLookup else PartyOperation.CustomerSave
+        state.throttled[operation]?.let { until ->
+            Text(stringResource(R.string.throttled) + " " + retryTime(until))
+        }
         if (draft.step != PartyGstStep.Form) {
             CustomerGstStepBody(state, draft, wideBody, onAction)
             return@Column
         }
         key(draft.prefillVersion) {
-            if (wideBody) {
-                WideCustomerFormBody(state, draft, isOwner, canManageCredit, onAction)
-            } else {
-                CompactCustomerFormBody(state, draft, isOwner, canManageCredit, onAction)
+            CompositionLocalProvider(LocalBusy provides (state.writing || LocalBusy.current)) {
+                CustomerFormBody(state, draft, isOwner, canManageCredit, onAction)
             }
         }
     }
@@ -217,19 +216,31 @@ private fun CustomerGstStepBody(
     wideBody: Boolean,
     onAction: (PartyAction) -> Unit,
 ) {
-    val props = PartyGstStepProps(draft.step, draft.registeredChoice, draft.lookupGstin, draft.lookupExpired, state.submitting)
+    val props =
+        PartyGstStepProps(
+            draft.step,
+            draft.registeredChoice,
+            draft.lookupGstin,
+            draft.lookupExpired,
+            state.submitting,
+            PartyOperation.CustomerLookup in state.throttled,
+        )
     val callbacks =
         PartyGstCallbacks(
-            onSelectChoice = { onAction(PartyAction.EditCustomer(draft.copy(registeredChoice = it))) },
+            onSelectChoice = {
+                onAction(
+                    PartyAction.EditCustomer(draft.copy(registeredChoice = it, lookupGstin = if (it) draft.lookupGstin else "")),
+                )
+            },
             onContinueChoice = {
-                val next = if (draft.registeredChoice == true) PartyGstStep.Lookup else PartyGstStep.Form
-                onAction(PartyAction.EditCustomer(draft.copy(step = next)))
+                val next = if (draft.registeredChoice == true) draft.copy(step = PartyGstStep.Lookup) else draft.manual()
+                onAction(PartyAction.EditCustomer(next))
             },
             onBackToChoice = { onAction(PartyAction.EditCustomer(draft.copy(step = PartyGstStep.Choice))) },
             onEditGstin = { onAction(PartyAction.EditCustomer(draft.copy(lookupGstin = it))) },
             onLookup = { onAction(PartyAction.LookupCustomerGst) },
             onSkipManual = {
-                onAction(PartyAction.EditCustomer(draft.copy(step = PartyGstStep.Form, lookupId = null, lookupExpired = false)))
+                onAction(PartyAction.EditCustomer(draft.manual()))
             },
             onCancel = { onAction(PartyAction.CloseAddCustomer) },
         )
@@ -237,7 +248,7 @@ private fun CustomerGstStepBody(
 }
 
 @Composable
-private fun CompactCustomerFormBody(
+private fun CustomerFormBody(
     state: PartiesState,
     draft: CustomerDraft,
     isOwner: Boolean,
@@ -250,46 +261,16 @@ private fun CompactCustomerFormBody(
             verticalArrangement = Arrangement.spacedBy(Scale.field),
         ) {
             CustomerFormNotices(state, draft, onAction)
-            CustomerIdentityCard(draft, isOwner, onAction)
-            CustomerCreditCard(draft, isOwner, canManageCredit, onAction)
+            AdaptiveColumns(
+                first = { CustomerIdentityCard(draft, isOwner, onAction) },
+                second = { CustomerCreditCard(draft, isOwner, canManageCredit, onAction) },
+            )
         }
         PartyFooterBar(
             submitLabel = R.string.customer_add,
             submitTag = "submit-customer",
             submitting = state.submitting,
-            onCancel = { onAction(PartyAction.CloseAddCustomer) },
-            onSubmit = { onAction(PartyAction.SubmitCustomer) },
-        )
-    }
-}
-
-@Composable
-private fun WideCustomerFormBody(
-    state: PartiesState,
-    draft: CustomerDraft,
-    isOwner: Boolean,
-    canManageCredit: Boolean,
-    onAction: (PartyAction) -> Unit,
-) {
-    Column(Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Scale.field),
-            verticalArrangement = Arrangement.spacedBy(Scale.field),
-        ) {
-            CustomerFormNotices(state, draft, onAction)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Scale.hingeGap),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Column(Modifier.weight(1f)) { CustomerIdentityCard(draft, isOwner, onAction) }
-                Column(Modifier.weight(1f)) { CustomerCreditCard(draft, isOwner, canManageCredit, onAction) }
-            }
-        }
-        PartyFooterBar(
-            submitLabel = R.string.customer_add,
-            submitTag = "submit-customer",
-            submitting = state.submitting,
+            canSubmit = !draft.lookupExpired && PartyOperation.CustomerSave !in state.throttled,
             onCancel = { onAction(PartyAction.CloseAddCustomer) },
             onSubmit = { onAction(PartyAction.SubmitCustomer) },
         )
@@ -309,7 +290,13 @@ private fun CustomerFormNotices(
             onAction(PartyAction.EditCustomer(draft.copy(lookupId = null, lookupExpired = false)))
         }
     } else if (draft.lookupId != null) {
-        Notice(R.string.gst_fetched, Tone.Success)
+        if (draft.lookupStatus.equals("Active", ignoreCase = true)) {
+            Notice(R.string.gst_fetched, Tone.Success)
+            Detail(R.string.gst_status, stringResource(R.string.common_active))
+        } else {
+            Notice(R.string.gst_check_status, Tone.Warning)
+            draft.lookupStatus?.let { Detail(R.string.gst_status, it) }
+        }
     }
 }
 
@@ -323,7 +310,7 @@ private fun CustomerIdentityCard(
     val alsoSupplier = isOwner && draft.alsoAddAsSupplier && !isUin
     SectionCard {
         PartyCardHeader(R.string.customer_form_title, R.string.party_gst_find) {
-            onAction(PartyAction.EditCustomer(draft.copy(step = PartyGstStep.Lookup, lookupGstin = draft.gstin)))
+            onAction(PartyAction.EditCustomer(draft.copy(step = PartyGstStep.Lookup, registeredChoice = true, lookupGstin = draft.gstin)))
         }
         Input(R.string.customer_name, draft.name, tag = "customer-name") { onAction(PartyAction.EditCustomer(draft.copy(name = it))) }
         Input(R.string.customer_phone, draft.phoneNumber, KeyboardType.Phone, tag = "customer-phone") {
@@ -333,15 +320,23 @@ private fun CustomerIdentityCard(
             onAction(PartyAction.EditCustomer(draft.copy(address = it)))
         }
         Input(if (isUin) R.string.customer_uin else R.string.customer_gstin_opt, draft.gstin, tag = "customer-gstin") { value ->
-            val normalized = value.trim().uppercase()
-            val inferredState = if (draft.stateCode.isEmpty() && normalized.length >= 2) normalized.take(2) else draft.stateCode
-            onAction(PartyAction.EditCustomer(draft.copy(gstin = normalized, stateCode = inferredState)))
+            onAction(PartyAction.EditCustomer(draft.withTaxNumber(value)))
         }
         if (draft.gstin.isNotBlank()) {
-            val regTypes = CustomerRegType.entries
+            val regTypes = CustomerRegType.entries.filter { draft.registeredChoice != true || it != CustomerRegType.Auto }
             Text(stringResource(R.string.customer_gst_type), style = MaterialTheme.typography.labelLarge, color = LocalBrand.current.ink2)
             ChoiceChips(regTypes.map { stringResource(it.label) }, regTypes.indexOf(draft.registrationType)) { index ->
-                onAction(PartyAction.EditCustomer(draft.copy(registrationType = regTypes[index])))
+                onAction(
+                    PartyAction.EditCustomer(
+                        draft.copy(
+                            registrationType = regTypes[index],
+                            lookupId = null,
+                            lookupStatus = null,
+                            lookupExpired = false,
+                            alsoAddAsSupplier = draft.alsoAddAsSupplier && regTypes[index] != CustomerRegType.Uin,
+                        ),
+                    ),
+                )
             }
         }
         PartyStatePicker(

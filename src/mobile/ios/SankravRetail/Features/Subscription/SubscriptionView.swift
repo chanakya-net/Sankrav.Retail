@@ -28,6 +28,13 @@ struct SubscriptionView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .task(id: state.authority) {
+            guard let end = SubscriptionFormat.parseISO(state.authority?.validUntil) else { return }
+            let wait = end.timeIntervalSinceNow
+            guard wait > 0 else { return }
+            try? await Task.sleep(for: .seconds(wait))
+            if !Task.isCancelled { onRefresh() }
+        }
     }
 
     private var header: some View {
@@ -175,7 +182,7 @@ struct SubscriptionView: View {
                 detailColumn(caption: "sub_valid_until", value: endDate)
             }
             if status.state == "PendingActivation" {
-                Notice(key: isOwner ? "sub_no_plan_owner" : "sub_no_plan_member", tone: .information)
+                Notice(key: isOwner ? "sub_renew_web" : "sub_no_plan_member", tone: .information)
             }
             if let progress {
                 termProgressBar(fraction: progress)
@@ -288,7 +295,10 @@ struct SubscriptionView: View {
             Text("sub_zone")
                 .font(DashboardTypeScale.micro)
                 .foregroundStyle(brand.muted)
-            if let authority = state.authority {
+            if let authority = state.authority,
+                let verified = SubscriptionFormat.parseISO(authority.authorityVerifiedAt),
+                let end = SubscriptionFormat.parseISO(authority.validUntil), verified <= .now, end > .now
+            {
                 Notice(key: authority.enforced ? "sub_enforced" : "sub_observe_only", tone: .success)
                 let until = SubscriptionFormat.formatISTDateTime(authority.validUntil)
                 if !until.isEmpty {
@@ -296,6 +306,7 @@ struct SubscriptionView: View {
                 }
             } else {
                 Notice(key: state.authorityErrorKey ?? "sub_authority_unavailable", tone: .attention)
+                if state.denialEnforced == false { Notice(key: "sub_observe_only") }
             }
         }
     }

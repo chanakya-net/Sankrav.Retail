@@ -21,6 +21,7 @@ internal sealed interface DashboardLoadResult {
 
     data class Failed(
         val problem: Problem,
+        val accessDenied: Boolean = false,
     ) : DashboardLoadResult
 
     data class Expired(
@@ -40,7 +41,9 @@ internal class DashboardClient(
         to: LocalDate,
     ): DashboardOverviewDto {
         val path = "dashboard?from=$from&to=$to"
-        return sessions.read(account) { token -> api.get(path, token) }
+        val result = sessions.read(account) { token -> api.get<DashboardOverviewDto>(path, token) }
+        if (result.startDate != from.toString() || result.endDate != to.toString()) throw ProtocolFailure()
+        return result.copy(zone = account.activeShop?.zone ?: throw ProtocolFailure())
     }
 
     suspend fun fetch(
@@ -51,7 +54,11 @@ internal class DashboardClient(
         try {
             DashboardLoadResult.Loaded(load(account, from, to))
         } catch (error: ApiFailure) {
-            if (error.status == 401) DashboardLoadResult.Expired() else DashboardLoadResult.Failed(error.safeProblem())
+            if (error.status == 401) {
+                DashboardLoadResult.Expired()
+            } else {
+                DashboardLoadResult.Failed(error.safeProblem(), accessDenied = error.status == 403)
+            }
         } catch (_: SessionExpired) {
             DashboardLoadResult.Expired()
         } catch (_: ScopeChanged) {
@@ -75,8 +82,10 @@ internal fun beginDashboardLoad(
     today: LocalDate,
 ): Pair<DashboardState, DashboardRange?> {
     if (!isDashboardRoleAllowed(role)) return DashboardState(restricted = true) to null
-    val range = resolveDateRange(current.period, today, current.customFrom, current.customTo) ?: return current to null
-    return current.copy(loading = true, restricted = false, error = null) to range
+    val range =
+        resolveDateRange(current.period, today, current.customFrom, current.customTo)
+            ?: return current.copy(loading = false, overview = null) to null
+    return current.copy(loading = true, restricted = false, error = null, overview = current.overviewFor(range)) to range
 }
 
 internal fun applyDashboardLoad(
@@ -84,7 +93,15 @@ internal fun applyDashboardLoad(
     result: DashboardLoadResult,
 ): DashboardState =
     when (result) {
-        is DashboardLoadResult.Loaded -> current.copy(loading = false, error = null, overview = result.overview, alertsPage = 1)
-        is DashboardLoadResult.Failed -> current.copy(loading = false, error = result.problem)
-        is DashboardLoadResult.Expired, DashboardLoadResult.ScopeDropped -> current.copy(loading = false)
+        is DashboardLoadResult.Loaded -> {
+            current.copy(loading = false, error = null, overview = result.overview, alertsPage = 1)
+        }
+
+        is DashboardLoadResult.Failed -> {
+            current.copy(loading = false, error = result.problem, overview = current.overview.takeUnless { result.accessDenied })
+        }
+
+        is DashboardLoadResult.Expired, DashboardLoadResult.ScopeDropped -> {
+            current.copy(loading = false, overview = null)
+        }
     }

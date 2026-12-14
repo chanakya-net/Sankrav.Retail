@@ -5,7 +5,31 @@ struct IdentityView: View {
     @Environment(\.brand) private var brand
 
     var body: some View {
+        if model.logoutIncomplete {
+            Notice(key: "logout_incomplete", tone: .error)
+            MainAction("retry", action: model.logout)
+        } else {
+            identityForm
+        }
+    }
+
+    @ViewBuilder private var identityForm: some View {
         Heading(model.identity.step.title)
+        if model.phoneUnavailable {
+            VStack(alignment: .leading, spacing: Measure.small) {
+                if model.notice != "phone_unavailable" {
+                    Text("phone_unavailable")
+                        .font(.subheadline)
+                        .foregroundStyle(brand.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Button("retry", action: model.loadAvailability)
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .accessibilityHint(Text("retry_phone"))
+                    .accessibilityIdentifier("retry_phone")
+            }
+        }
         switch model.identity.step {
         case .login: login
         case .mail(let purpose): email(purpose)
@@ -57,6 +81,8 @@ struct IdentityView: View {
     @ViewBuilder private func inbox(_ purpose: EmailPurpose) -> some View {
         Notice(key: purpose == .registration ? "verification_sent" : "reset_sent", tone: .success)
         GroupedSection {
+            Text(verbatim: model.identity.maskedEmail)
+                .privacySensitive()
             Text("browser_handoff")
                 .foregroundStyle(brand.ink2)
                 .fixedSize(horizontal: false, vertical: true)

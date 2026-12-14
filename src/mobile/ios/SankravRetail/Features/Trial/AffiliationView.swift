@@ -23,6 +23,7 @@ struct AffiliationView: View {
             consent(detail)
         case .interrupted(let intent):
             Notice(key: "affiliation_pending", tone: .attention)
+            retryDetails(intent.action)
             MainAction("retry") { model.link(intent.action) }
         case .awaitingConsentRead: Notice(key: "affiliation_pending", tone: .attention)
         case .review:
@@ -31,6 +32,23 @@ struct AffiliationView: View {
             Notice(key: "affiliation_applied", tone: .success)
         }
         LinkAction("affiliation_refresh", action: model.refreshTrial)
+    }
+
+    @ViewBuilder private func retryDetails(_ action: BillingAction) -> some View {
+        switch action {
+        case .create(let name):
+            Fact(key: "billing_create") { Text(verbatim: name) }
+        case .request(let account):
+            Fact(key: "affiliation_request") { Text(verbatim: account.name) }
+        case .decide(let request, let decision):
+            let label =
+                switch decision {
+                case .grant: "affiliation_grant"
+                case .accept: "affiliation_accept"
+                case .revoke: "affiliation_revoke"
+                }
+            Fact(key: label) { Text(verbatim: request.accountName) }
+        }
     }
 
     @ViewBuilder private func choices(_ accounts: [BillingAccount]) -> some View {

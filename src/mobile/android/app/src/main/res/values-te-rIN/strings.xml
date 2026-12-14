@@ -201,15 +201,9 @@
     <string name="dashboard_chart_tab_trend">ట్రెండ్</string>
     <string name="dashboard_chart_gross">స్థూల అమ్మకాలు</string>
     <string name="dashboard_chart_revenue">రాబడి</string>
-    <string name="dashboard_action_new_sale">కొత్త అమ్మకం</string>
-    <string name="dashboard_action_add_stock">జాబితాను జోడించండి</string>
     <string name="dashboard_action_expenses">ఖర్చులు</string>
-    <string name="dashboard_action_po">కొనుగోలు ఆర్డర్లు</string>
-    <string name="dashboard_action_pnl">లాభం &amp; నష్టం</string>
-    <string name="dashboard_view_sales">అన్ని విక్రయాలను వీక్షించండి</string>
     <string name="dashboard_sales_empty_title">ఇటీవలి అమ్మకాలు లేవు</string>
     <string name="dashboard_sales_empty_body">తాజా యాక్టివ్-షాప్ విక్రయాలు ఇక్కడ కనిపిస్తాయి.</string>
-    <string name="dashboard_alert_view">చూడండి</string>
     <string name="dashboard_alerts_empty">ప్రస్తుతం దేనికీ శ్రద్ధ అవసరం లేదు.</string>
     <string name="dashboard_load_failed">డాష్‌బోర్డ్‌ను లోడ్ చేయడం సాధ్యపడలేదు.</string>
     <string name="dashboard_prev">మునుపటి</string>
@@ -262,7 +256,6 @@
     <string name="sub_expired_heading">సబ్‌స్క్రిప్షన్ ముగిసింది</string>
     <string name="sub_grace_heading">రెన్యువల్ గ్రేస్ పీరియడ్‌లో ఉంది</string>
     <string name="sub_suspended_heading">షాప్ యాక్సెస్ సస్పెండ్ చేయబడింది</string>
-    <string name="sub_no_plan_owner">ఉచిత ట్రయల్ లేదా పెయిడ్ ప్లాన్ ప్రారంభించడానికి దశలు 1 నుండి 3 పూర్తి చేయండి.</string>
     <string name="sub_no_plan_member">ఉచిత ట్రయల్ లేదా పెయిడ్ ప్లాన్ ప్రారంభించమని షాప్ యజమానిని అడగండి.</string>
     <string name="sub_authority_heading">స్థానిక వ్యాపార అనుమతి</string>
     <string name="sub_authority_expired">ఈ దుకాణం వ్యాపార అనుమతి ముగిసింది.</string>
@@ -284,7 +277,6 @@
     <string name="sub_timeline_today">ఈరోజు</string>
     <string name="sub_timeline_next_step">తదుపరి దశ</string>
     <string name="sub_timeline_what_works">ఇంకా ఏమి పనిచేస్తాయి</string>
-    <string name="sub_timeline_active_today">అంతా ఎప్పటిలాగే పనిచేస్తుంది. అమ్మకాలు చేయండి, స్టాక్ కొనండి మరియు నివేదికలు చూడండి.</string>
     <string name="sub_timeline_paid_by">అంతరాయం లేకుండా షాప్ నడపడానికి ఈ తేదీకి ముందే రెన్యూ చేయండి.</string>
     <string name="sub_timeline_paid_after">రెన్యూ చేసే వరకు కొత్త అమ్మకాలు మరియు స్టాక్ మార్పులు ఆగుతాయి. పాత రికార్డులు చూడవచ్చు మరియు ఎప్పుడైనా రెన్యూ చేయవచ్చు.</string>
     <string name="sub_timeline_trial_by">కొనసాగడానికి ఒక ప్లాన్ కొనండి. ట్రయల్ సమయంలో కొనుగోలు చేస్తే పెయిడ్ వ్యవధి వెంటనే ప్రారంభమవుతుంది మరియు మిగిలిన ట్రయల్ రోజులు కలపబడవు.</string>
@@ -292,7 +284,6 @@
     <string name="sub_timeline_grace_by">కొత్త అమ్మకాలు మరియు స్టాక్ మార్పులు ఆగకుండా ఉండటానికి ఈ తేదీకి ముందే రెన్యూ చేయండి. కొత్త వ్యవధి మునుపటి ముగింపు తేదీ నుండి ప్రారంభమవుతుంది.</string>
     <string name="sub_timeline_grace_after">రెన్యూ చేసే వరకు కొత్త అమ్మకాలు మరియు స్టాక్ మార్పులు ఆగుతాయి. పాత రికార్డులు చూడవచ్చు మరియు తెరిచిన టిల్స్ మూసివేయడం లేదా బకాయిలు పరిష్కరించడం చేయవచ్చు.</string>
     <string name="sub_timeline_expired_works">మీరు పాత బిల్లులు మరియు నివేదికలు చూడవచ్చు, తెరిచిన టిల్స్ మూసివేయవచ్చు మరియు ఉన్న బకాయిలను పరిష్కరించవచ్చు. మీ నమోదు చేసిన డేటా భద్రంగా ఉంటుంది.</string>
-    <string name="sub_timeline_expired_owner">పూర్తి యాక్సెస్ పునరుద్ధరించడానికి ట్రయల్ &amp; ప్లాన్లు ట్యాబ్‌లో పెయిడ్ ప్లాన్ ఎంచుకోండి.</string>
     <string name="sub_timeline_expired_member">పూర్తి యాక్సెస్ పునరుద్ధరించడానికి రెన్యూ చేయమని లేదా ప్లాన్ ఎంచుకోమని షాప్ యజమానిని అడగండి.</string>
     <string name="sub_timeline_pending_today">ఈ షాప్‌కు ఇంకా యాక్టివ్ ట్రయల్ లేదా ప్లాన్ లేదు. యాక్టివేట్ చేసే వరకు కొత్త అమ్మకాలు మరియు స్టాక్ మార్పులు నిలిపివేయబడతాయి.</string>
     <string name="sub_timeline_pending_works">సబ్‌స్క్రిప్షన్ సెటప్ చేసేటప్పుడు మీరు ప్రాథమిక షాప్ సెటప్ పూర్తి చేయవచ్చు మరియు ఉన్న రికార్డులను చూడవచ్చు.</string>
@@ -363,6 +354,11 @@
     <string name="supplier_gst_choose_state">రాష్ట్రాన్ని ఎంచుకోండి</string>
     <string name="supplier_gst_pan">పాన్ (ఐచ్ఛికం)</string>
     <string name="supplier_gst_legal_name">చట్టబద్ధమైన పేరు (ఐచ్ఛికం)</string>
+    <string name="alert_stock">ప్రస్తుత నిల్వ</string>
+    <string name="alert_reorder">క్రమాన్ని మార్చండి</string>
+    <string name="alert_expiry">గడువు తేదీ</string>
+    <string name="alert_pending_order">పెండింగ్‌లో ఉన్న కొనుగోలు ఆర్డర్‌లు</string>
+    <string name="alert_part_received">పాక్షికంగా స్వీకరించబడింది</string>
     <string name="browser_handoff">బ్రౌజర్‌లో లింక్ తెరిచి ప్రక్రియ పూర్తి చేయండి. ఆపై సైన్ ఇన్ చేయడానికి ఇక్కడికి తిరిగి రండి.</string>
     <string name="trial_start">ట్రయల్ ప్రారంభించండి</string>
     <string name="trial_ineligible">ఈ దుకాణం ట్రయల్‌కు అర్హం కాదు.</string>
@@ -376,4 +372,15 @@
     <string name="offline_session">ఈ సెషన్‌లోనే బిల్లు నంబర్లను రిజర్వ్ చేయాలి.</string>
     <string name="storage_unavailable">సురక్షిత నిల్వ అందుబాటులో లేదు.</string>
     <string name="invalid_code">కోడ్ తప్పు, గడువు ముగిసింది లేదా ఇప్పటికే వాడబడింది.</string>
+    <string name="logout_incomplete">లాగౌట్ పూర్తి కాలేదు. పరికరాన్ని పంచుకునే ముందు మళ్లీ ప్రయత్నించండి.</string>
+    <string name="retry_phone">ఫోన్ సైన్ ఇన్ మళ్లీ తనిఖీ చేయండి</string>
+    <string name="gst_check_status">క్రియాశీల GST నమోదు నిర్ధారణ కాలేదు. వివరాలు తనిఖీ చేయండి.</string>
+    <string name="sub_renew_web">వ్యాపారి వెబ్‌సైట్‌లో ప్లాన్‌లను చూడండి.</string>
+    <string name="range_reversed">ప్రారంభ తేదీ ముగింపు తేదీ తర్వాత ఉండకూడదు.</string>
+    <string name="party_save_unknown">సేవ్ అయిందో తెలియదు. మళ్లీ జోడించే ముందు జాబితా చూడండి.</string>
+    <string name="party_found">సేవ్ చేసిన రికార్డు కనిపించింది</string>
+    <string name="party_review_retry">కనిపించలేదు. చిత్తుప్రతి చూడండి</string>
+    <string name="alert_expires_today">ఈరోజు గడువు ముగుస్తుంది</string>
+    <string name="alert_batch">బ్యాచ్</string>
+    <string name="alert_supplier">సరఫరాదారు</string>
 </resources>

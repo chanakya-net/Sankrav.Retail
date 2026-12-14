@@ -1,44 +1,43 @@
 package com.sankrav.retail.features.dashboard
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import com.sankrav.retail.R
+import com.sankrav.retail.core.ui.SegmentedChoice
 import com.sankrav.retail.theme.DashboardType
 import com.sankrav.retail.theme.LocalBrand
 import com.sankrav.retail.theme.LocalChartExpense
 import com.sankrav.retail.theme.Scale
 import java.math.BigDecimal
-import java.math.RoundingMode
+import kotlin.math.roundToInt
 
-private const val MAX_INLINE_BARS = 10
-
-private data class ChartPoint(
+internal data class ChartPoint(
     val dayLabel: String,
     val primary: BigDecimal,
     val secondary: BigDecimal?,
@@ -59,7 +58,7 @@ internal fun DashboardChartCard(
         } else {
             R.string.dashboard_chart_sales
         }
-    val points = buildChartPoints(overview, mode)
+    val points = remember(overview, mode) { buildChartPoints(overview, mode) }
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("dashboard-chart-card"),
         shape = Scale.card,
@@ -70,32 +69,11 @@ internal fun DashboardChartCard(
             modifier = Modifier.fillMaxWidth().padding(Scale.cardPad),
             verticalArrangement = Arrangement.spacedBy(Scale.tilePad),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Scale.sm),
-            ) {
-                Text(
-                    text = stringResource(titleRes),
-                    style = DashboardType.sectionTitle,
-                    color = colors.ink,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                CompactPillToggle(
-                    options =
-                        listOf(
-                            stringResource(R.string.dashboard_chart_tab_compare),
-                            stringResource(R.string.dashboard_chart_tab_trend),
-                        ),
-                    selectedIndex = if (mode == DashboardChartMode.Compare) 0 else 1,
-                    onSelect = { idx ->
-                        onModeChange(if (idx == 0) DashboardChartMode.Compare else DashboardChartMode.Sales)
-                    },
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            Text(stringResource(titleRes), style = DashboardType.sectionTitle, color = colors.ink)
+            SegmentedChoice(
+                listOf(stringResource(R.string.dashboard_chart_tab_compare), stringResource(R.string.dashboard_chart_tab_trend)),
+                DashboardChartMode.entries.indexOf(mode),
+            ) { onModeChange(DashboardChartMode.entries[it]) }
             if (points.isEmpty()) {
                 Text(
                     text = stringResource(R.string.dashboard_sales_empty_body),
@@ -104,9 +82,8 @@ internal fun DashboardChartCard(
                 )
             } else {
                 val activeIndex = (selectedIndex ?: points.lastIndex).coerceIn(0, points.lastIndex)
-                ChartReadoutStrip(points[activeIndex], mode)
-                ChartBarsRow(points, activeIndex, onSelectBar)
-                ChartLegendRow(mode)
+                ChartSummary(points[activeIndex])
+                ChartPlot(points, activeIndex, onSelectBar)
             }
         }
     }
@@ -120,223 +97,129 @@ private fun buildChartPoints(
         overview.revenueVsExpenses.orEmpty().map { point ->
             ChartPoint(
                 dayLabel = formatShortDay(point.date),
-                primary = point.revenue.max(BigDecimal.ZERO),
-                secondary = point.expenses.max(BigDecimal.ZERO),
+                primary = point.revenue,
+                secondary = point.expenses,
             )
         }
     } else {
         overview.salesTrendSeries.orEmpty().map { point ->
             ChartPoint(
                 dayLabel = formatShortDay(point.date),
-                primary = point.amount.max(BigDecimal.ZERO),
+                primary = point.amount,
                 secondary = null,
             )
         }
     }
 
 @Composable
-private fun ChartReadoutStrip(
-    point: ChartPoint,
-    mode: DashboardChartMode,
-) {
-    val colors = LocalBrand.current
-    val summary =
-        if (mode == DashboardChartMode.Compare) {
-            "${stringResource(R.string.dashboard_chart_revenue)} ${formatInr(point.primary)} · " +
-                "${stringResource(R.string.dashboard_action_expenses)} ${formatInr(point.secondary)}"
-        } else {
-            "${stringResource(R.string.dashboard_chart_gross)} ${formatInr(point.primary)}"
-        }
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = Scale.chip,
-        color = colors.surface2,
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = Scale.tilePad, vertical = Scale.sm),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(point.dayLabel, style = DashboardType.bodyStrong, color = colors.ink)
-            Text(
-                text = summary,
-                style = DashboardType.microStrong,
-                color = colors.ink2,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ChartBarsRow(
-    points: List<ChartPoint>,
-    activeIndex: Int,
-    onSelect: (Int) -> Unit,
-) {
-    val maxAmount =
-        points
-            .flatMap { listOfNotNull(it.primary, it.secondary) }
-            .fold(BigDecimal.ONE) { acc, value -> acc.max(value) }
-    val colors = LocalBrand.current
-    val expenseColor = LocalChartExpense.current
-    val inlineFit = points.size <= MAX_INLINE_BARS
-    val scroll = rememberScrollState()
-    LaunchedEffect(points.size) {
-        if (!inlineFit) {
-            scroll.scrollTo(scroll.maxValue)
-        }
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(Scale.xs)) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            ChartGridBackdrop(colors.border)
-            if (inlineFit) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Scale.pillPad),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    points.forEachIndexed { index, point ->
-                        ChartBarColumn(
-                            point = point,
-                            maxAmount = maxAmount,
-                            selected = index == activeIndex,
-                            expenseColor = expenseColor,
-                            modifier = Modifier.weight(1f),
-                            onClick = { onSelect(index) },
-                        )
-                    }
-                }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(scroll),
-                    horizontalArrangement = Arrangement.spacedBy(Scale.xs),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    points.forEachIndexed { index, point ->
-                        ChartBarColumn(
-                            point = point,
-                            maxAmount = maxAmount,
-                            selected = index == activeIndex,
-                            expenseColor = expenseColor,
-                            modifier = Modifier.widthIn(min = Scale.target),
-                            onClick = { onSelect(index) },
-                        )
-                    }
-                }
-            }
-        }
-        HorizontalDivider(color = colors.border)
-    }
-}
-
-@Composable
-private fun ChartGridBackdrop(lineColor: Color) {
-    Column(
-        modifier = Modifier.fillMaxWidth().height(Scale.barHeight),
-        verticalArrangement = Arrangement.SpaceEvenly,
-    ) {
-        HorizontalDivider(color = lineColor)
-        HorizontalDivider(color = lineColor)
-    }
-}
-
-@Composable
-private fun ChartBarColumn(
-    point: ChartPoint,
-    maxAmount: BigDecimal,
-    selected: Boolean,
-    expenseColor: Color,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    val colors = LocalBrand.current
-    val primaryRatio = barRatio(point.primary, maxAmount)
-    val secondaryRatio = point.secondary?.let { barRatio(it, maxAmount) }
-    Column(
-        modifier =
-            modifier
-                .clip(Scale.chip)
-                .background(if (selected) colors.primarySoft else colors.surface)
-                .clickable(role = Role.Button, onClick = onClick)
-                .padding(horizontal = Scale.pillPad, vertical = Scale.xs),
-        horizontalAlignment = Alignment.CenterHorizontally,
+private fun ChartSummary(point: ChartPoint) {
+    val heading = if (point.secondary == null) R.string.dashboard_chart_gross else R.string.dashboard_chart_revenue
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().testTag("dashboard-chart-summary"),
+        horizontalArrangement = Arrangement.spacedBy(Scale.field),
         verticalArrangement = Arrangement.spacedBy(Scale.xs),
     ) {
-        Row(
-            modifier = Modifier.height(Scale.barHeight),
-            horizontalArrangement = Arrangement.spacedBy(Scale.pillPad),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            Box(
-                modifier =
-                    Modifier
-                        .width(Scale.barWidth)
-                        .height((Scale.barHeight * primaryRatio).coerceAtLeast(Scale.barMin))
-                        .clip(Scale.barShape)
-                        .background(colors.primary),
-            )
-            if (secondaryRatio != null) {
-                Box(
-                    modifier =
-                        Modifier
-                            .width(Scale.barWidth)
-                            .height((Scale.barHeight * secondaryRatio).coerceAtLeast(Scale.barMin))
-                            .clip(Scale.barShape)
-                            .background(expenseColor),
+        Text(point.dayLabel, style = DashboardType.sectionTitle, color = LocalBrand.current.ink)
+        SeriesAmount(stringResource(heading), point.primary, LocalBrand.current.primary)
+        point.secondary?.let { SeriesAmount(stringResource(R.string.dashboard_action_expenses), it, LocalChartExpense.current) }
+    }
+}
+
+@Composable
+private fun SeriesAmount(
+    label: String,
+    value: BigDecimal,
+    color: Color,
+) {
+    Column {
+        Row(horizontalArrangement = Arrangement.spacedBy(Scale.xs), verticalAlignment = Alignment.CenterVertically) {
+            Surface(modifier = Modifier.size(Scale.chartSwatch), color = color, shape = Scale.pill) {}
+            Text(label, style = DashboardType.label, color = LocalBrand.current.ink2)
+        }
+        Text(formatInr(value, 2), style = DashboardType.sectionTitle, color = LocalBrand.current.ink)
+    }
+}
+
+@Composable
+private fun ChartPlot(
+    points: List<ChartPoint>,
+    active: Int,
+    select: (Int) -> Unit,
+) {
+    val colors = LocalBrand.current
+    val expense = LocalChartExpense.current
+    val range = remember(points) { chartRange(points) }
+    Row(horizontalArrangement = Arrangement.spacedBy(Scale.sm)) {
+        val spacing = if (range.high == range.low) Arrangement.Bottom else Arrangement.SpaceBetween
+        Column(modifier = Modifier.height(Scale.barHeight), verticalArrangement = spacing) {
+            if (range.high != range.low) Text(range.high.axisLabel(), style = DashboardType.micro, color = colors.muted)
+            Text(range.low.axisLabel(), style = DashboardType.micro, color = colors.muted)
+        }
+        BoxWithConstraints(Modifier.weight(1f)) {
+            val width = maxWidth
+            val palette = PlotColors(colors.primary, expense, colors.border, colors.muted, colors.primarySoft)
+            val plot =
+                remember(points, active, width, palette) {
+                    chartImage(points, range, active, width, palette)
+                }
+            Column {
+                Image(
+                    imageVector = plot,
+                    contentDescription = null,
+                    contentScale = ContentScale.FillBounds,
+                    modifier = Modifier.fillMaxWidth().height(Scale.barHeight).testTag("dashboard-chart-plot"),
                 )
+                if (points.size > 1) DaySlider(points, active, select)
             }
         }
-        Text(
-            text = point.dayLabel,
-            style = if (selected) DashboardType.microStrong else DashboardType.micro,
-            color = if (selected) colors.primaryInk else colors.muted,
-            maxLines = 1,
-            overflow = TextOverflow.Clip,
-        )
     }
 }
 
-private fun barRatio(
-    value: BigDecimal,
-    maxAmount: BigDecimal,
-): Float {
-    if (value <= BigDecimal.ZERO || maxAmount <= BigDecimal.ZERO) return 0f
-    return value
-        .divide(maxAmount, 4, RoundingMode.HALF_UP)
-        .toFloat()
-        .coerceIn(0f, 1f)
-}
+private fun BigDecimal.axisLabel() = formatInr(this, if (stripTrailingZeros().scale() <= 0) 0 else 2)
 
 @Composable
-private fun ChartLegendRow(mode: DashboardChartMode) {
+private fun DaySlider(
+    points: List<ChartPoint>,
+    active: Int,
+    select: (Int) -> Unit,
+) {
+    val spoken = points[active].spokenAmount()
     val colors = LocalBrand.current
-    val expenseColor = LocalChartExpense.current
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Scale.gap, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (mode == DashboardChartMode.Compare) {
-            LegendItem(colors.primary, stringResource(R.string.dashboard_chart_revenue))
-            LegendItem(expenseColor, stringResource(R.string.dashboard_action_expenses))
-        } else {
-            LegendItem(colors.primary, stringResource(R.string.dashboard_chart_gross))
+    val slider = remember(points.size) { SliderState(active.toFloat(), points.size - 2, 0f..points.lastIndex.toFloat()) }
+    LaunchedEffect(active, slider) { slider.value = active.toFloat() }
+    Column {
+        Slider(
+            state = slider,
+            colors =
+                SliderDefaults.colors(
+                    thumbColor = colors.primary,
+                    activeTrackColor = colors.primarySoft,
+                    inactiveTrackColor = colors.surface2,
+                    activeTickColor = colors.primaryInk,
+                    inactiveTickColor = colors.muted,
+                ),
+            onValueChange = { value ->
+                slider.value = value
+                select(value.roundToInt().coerceIn(points.indices))
+            },
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = Scale.target)
+                    .testTag("dashboard-chart-day")
+                    .semantics { stateDescription = spoken },
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(points.first().dayLabel, style = DashboardType.label, color = LocalBrand.current.muted)
+            Text(points.last().dayLabel, style = DashboardType.label, color = LocalBrand.current.muted)
         }
     }
 }
 
 @Composable
-private fun LegendItem(
-    swatch: Color,
-    label: String,
-) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Scale.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(modifier = Modifier.size(Scale.chartSwatch).clip(Scale.chip).background(swatch))
-        Text(label, style = DashboardType.micro, color = LocalBrand.current.ink2)
-    }
+private fun ChartPoint.spokenAmount(): String {
+    val heading = if (secondary == null) R.string.dashboard_chart_gross else R.string.dashboard_chart_revenue
+    val first = stringResource(heading) + " " + formatInr(primary, 2)
+    val second = secondary?.let { ", " + stringResource(R.string.dashboard_action_expenses) + " " + formatInr(it, 2) }.orEmpty()
+    return "$dayLabel, $first$second"
 }

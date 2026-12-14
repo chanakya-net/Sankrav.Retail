@@ -136,6 +136,14 @@ internal fun visibleMenuGroups(role: String?): List<MenuGroupSpec> {
     }
 }
 
+internal fun availableMenuGroups(role: String?): List<MenuGroupSpec> {
+    val available = setOf(R.string.nav_customers, R.string.nav_suppliers, R.string.nav_subscription)
+    return visibleMenuGroups(role).mapNotNull { group ->
+        val items = group.items.filter { it.label in available }
+        if (items.isEmpty()) null else group.copy(items = items)
+    }
+}
+
 internal fun menuIconFor(
     @StringRes destination: Int,
 ): Int =
@@ -169,7 +177,7 @@ internal fun DashboardMenu(
     close: (() -> Unit)?,
 ) {
     val colors = LocalBrand.current
-    val groups = visibleMenuGroups(state.account?.activeShop?.role)
+    val groups = availableMenuGroups(state.account?.activeShop?.role)
     Column(Modifier.fillMaxSize().background(colors.rail)) {
         MenuHeader(state.account?.activeShop?.shopName, close, chrome.onCollapse)
         HorizontalDivider(color = colors.border)

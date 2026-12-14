@@ -26,6 +26,9 @@ a fold, and vendor suspension behavior require hardware verification in addition
   requires online sign-in. Never replay the original credential.
 - Scope responses to the current sign-in and shop. Reject stale work after logout or a scope change. Keep the
   original user's unresolved operations separate, even when another merchant signs in on that device.
+- Hide the workspace as soon as sign-out begins. If credential removal fails, record the local sign-out
+  separately and require another cleanup attempt. A replacement token arriving after sign-out must never
+  reopen the workspace.
 - Email setup and password reset remain web handoffs. A browser session cannot sign in the native client.
   Expose SMS only when enabled by the deployment. Use localized messages keyed by safe problem codes and
   respect server retry timing. Never display raw error bodies or log links, account details or tokens.
@@ -44,6 +47,22 @@ end before collecting consent. Save the operation key and exact policy reference
 uncertain operation under the same user and shop. Reuse the original acceptance only where the API permits it.
 A changed policy needs new consent. Confirm the active term and applied entitlement separately before reporting
 an active trial. Treat unknown outcomes conservatively.
+
+An applied trial operation settles the historical request. Use the current verified term to decide workspace
+access, including when paid coverage has replaced the trial. Evaluate the ability to trade separately, against
+fresh authority for the selected shop. An active term alone cannot grant permission to trade.
+
+## Drafts and customer or supplier creation
+
+Keep editable business drafts in device-protected storage, separate from credentials. Restore only for the same
+user, shop and authorized role. Revalidate lookup evidence after a session change. Scope a first-shop draft to the
+user until a shop exists. Never restore a draft by submitting it.
+
+Before creating a customer or supplier, persist the draft as pending. A missing reply may follow a successful
+commit. Preserve the pending record through restarts and prevent automatic retries or unrelated edits from
+overwriting it. Show the matching directory pages and let the merchant confirm the result or explicitly return to
+editing after checking the last page. A directory search cannot guarantee uniqueness across devices. Only the
+merchant service can provide that guarantee.
 
 ## Offline boundary
 

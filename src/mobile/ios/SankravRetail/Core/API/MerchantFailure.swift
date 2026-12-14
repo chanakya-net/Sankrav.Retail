@@ -1,7 +1,7 @@
 import Foundation
 
 enum MerchantFailure: Error, Equatable {
-    case rejected(status: Int, code: String?, retryAfter: Date?)
+    case rejected(status: Int, code: String?, retryAfter: Date?, enforced: Bool? = nil)
     case expired
     case offline
     case invalidResponse
@@ -9,11 +9,12 @@ enum MerchantFailure: Error, Equatable {
     case unconfigured
     case superseded
     case invalidInput
+    case partyUncertain
     case shopUncertain
     case trialUncertain
 
     var retryAt: Date? {
-        if case .rejected(_, _, let retry) = self { return retry }
+        if case .rejected(_, _, let retry, _) = self { return retry }
         return nil
     }
 
@@ -22,10 +23,11 @@ enum MerchantFailure: Error, Equatable {
         case .expired: "session_expired"
         case .offline: "offline"
         case .storage: "storage_unavailable"
+        case .partyUncertain: "party_save_unknown"
         case .shopUncertain: "shop_unknown"
         case .trialUncertain: "trial_unknown"
         case .invalidInput: "validation_failed"
-        case .rejected(let status, let code, _): Self.rejection(status, code)
+        case .rejected(let status, let code, _, _): Self.rejection(status, code)
         case .unconfigured, .invalidResponse, .superseded: "error_generic"
         }
     }

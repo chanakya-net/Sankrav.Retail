@@ -10,15 +10,11 @@ struct NativeBottomTabItem: Identifiable {
 
 enum BottomTabCatalog {
     static func tabs(role: String?, attention: AttentionLevel) -> [NativeBottomTabItem] {
-        let normalized = role?.trimmed.lowercased() ?? "owner"
+        let normalized = role?.trimmed.lowercased() ?? "staff"
         let isOwner = normalized == "owner"
         let isManager = isOwner || normalized == "manager"
         let second =
-            if isManager {
-                NativeBottomTabItem(id: "nav_customers", symbol: "person.2", destination: "nav_customers")
-            } else {
-                NativeBottomTabItem(id: "nav_sales_history", symbol: "receipt", destination: "nav_sales_history")
-            }
+            isManager ? NativeBottomTabItem(id: "nav_customers", symbol: "person.2", destination: "nav_customers") : nil
         let third =
             if isOwner {
                 NativeBottomTabItem(id: "nav_suppliers", symbol: "truck.box", destination: "nav_suppliers")
@@ -42,6 +38,7 @@ enum BottomTabCatalog {
                 accessibilityId: "dashboard-menu"
             ),
         ]
+        .compactMap { $0 }
     }
 }
 
@@ -50,26 +47,14 @@ struct DashboardSlimRailView: View {
     let role: String?
     let selection: String
     let attention: AttentionLevel
-    let onNewSale: () -> Void
     let onSelectDestination: (String) -> Void
     let onExpandGroup: (String) -> Void
 
     var body: some View {
         let activeGroup = DashboardNavigation.groupID(for: selection)
-        let groups = DashboardNavigation.visibleSections(for: role)
+        let groups = DashboardNavigation.availableSections(for: role)
         ScrollView {
             VStack(spacing: Measure.small) {
-                Button(action: onNewSale) {
-                    Image(systemName: "plus")
-                        .font(TypeScale.title3)
-                        .foregroundStyle(brand.primaryFg)
-                        .frame(width: Measure.railFab, height: Measure.railFab)
-                        .background(brand.primary, in: .rect(cornerRadius: Measure.controlRadius))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("dashboard_action_new_sale"))
-                .accessibilityIdentifier("dashboard-new-sale")
-
                 railItem(
                     key: "dashboard_title",
                     symbol: "square.grid.2x2",
@@ -226,17 +211,10 @@ struct DashboardMoreListView: View {
     private var isOwner: Bool { shop.role == "Owner" }
 
     var body: some View {
-        let groups = DashboardNavigation.visibleSections(for: shop.role)
+        let groups = DashboardNavigation.availableSections(for: shop.role)
         NavigationStack {
             List {
                 Section {
-                    Button {
-                        withAnimation(motion) { navigation.select("dashboard_action_new_sale") }
-                    } label: {
-                        Label("dashboard_action_new_sale", systemImage: "plus.circle.fill")
-                            .font(TypeScale.headline)
-                            .foregroundStyle(brand.primary)
-                    }
                     if isOwner {
                         Button {
                             withAnimation(motion) { navigation.select("nav_subscription") }

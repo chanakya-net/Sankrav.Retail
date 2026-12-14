@@ -26,6 +26,7 @@ import com.sankrav.retail.theme.StepProgressBar
 @Composable
 internal fun BillingScreen(
     state: BillingState,
+    shop: String?,
     send: (BillingAction) -> Unit,
 ) {
     val step = state.draft.step
@@ -40,8 +41,8 @@ internal fun BillingScreen(
         val facts =
             buildList {
                 add(R.string.billing_account to state.draft.name)
+                (state.consent?.shopName ?: shop)?.let { add(R.string.shop_name to it) }
                 state.consent?.let {
-                    add(R.string.shop_name to it.shopName)
                     add(R.string.affiliation_consent to it.ownerName)
                 }
             }

@@ -87,17 +87,22 @@ struct SubscriptionViewState: Equatable, Sendable {
     var billingAccountName: String?
     var errorKey: String?
     var authorityErrorKey: String?
+    var denialEnforced: Bool?
     var detailsExpanded = false
 
     var needsAttention: Bool {
+        if authorityErrorKey != nil || errorKey != nil { return true }
         guard let status else { return false }
-        let flagged = ["Grace", "Expired", "Suspended", "PendingActivation", "NeedsReview"]
+        if let sync = status.entitlementSynchronization, ["Pending", "NeedsReview"].contains(sync) { return true }
+        if status.closedAt != nil { return true }
+        let flagged = ["Grace", "Expired", "Suspended", "PendingActivation", "NeedsReview", "EvidenceIncomplete"]
         return flagged.contains(status.state) || status.enforcedSuspensionMode != nil
     }
 
     var isCritical: Bool {
         guard let status else { return false }
-        return ["Expired", "Suspended", "NeedsReview"].contains(status.state)
+        return denialEnforced == true || status.closedAt != nil
+            || ["Expired", "Suspended", "NeedsReview"].contains(status.state)
             || status.enforcedSuspensionMode != nil
     }
 
@@ -122,7 +127,7 @@ enum SubscriptionFormat {
     static func formatISTDate(_ raw: String?) -> String {
         guard let date = parseISO(raw) else { return "" }
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_IN")
+        formatter.locale = .retailDisplay
         formatter.timeZone = istZone
         formatter.dateFormat = "dd MMM yyyy"
         return formatter.string(from: date)
@@ -131,7 +136,7 @@ enum SubscriptionFormat {
     static func formatISTDateTime(_ raw: String?) -> String {
         guard let date = parseISO(raw) else { return "" }
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_IN")
+        formatter.locale = .retailDisplay
         formatter.timeZone = istZone
         formatter.dateFormat = "dd MMM yyyy, hh:mm a 'IST'"
         return formatter.string(from: date)
@@ -169,7 +174,7 @@ enum SubscriptionFormat {
         guard let paise = commercial?.pricePaise else { return "" }
         let rupees = Decimal(paise) / Decimal(100)
         let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: "en_IN")
+        formatter.locale = .retailDisplay
         formatter.numberStyle = .currency
         formatter.currencyCode = commercial?.currency?.nonempty ?? "INR"
         formatter.maximumFractionDigits = (paise % 100 == 0) ? 0 : 2
@@ -245,7 +250,7 @@ enum SubscriptionFormat {
         case "Active":
             let isTrial = status.term?.basis == "Trial"
             return [
-                TimelineStep(heading: "sub_timeline_today", body: "sub_timeline_active_today", active: true),
+                TimelineStep(heading: "sub_timeline_today", body: "sub_state_active", active: true),
                 TimelineStep(
                     heading: "sub_valid_until",
                     body: isTrial ? "sub_timeline_trial_by" : "sub_timeline_paid_by",
@@ -267,7 +272,7 @@ enum SubscriptionFormat {
                 TimelineStep(heading: "sub_timeline_what_works", body: "sub_timeline_expired_works", active: true),
                 TimelineStep(
                     heading: "sub_timeline_next_step",
-                    body: isOwner ? "sub_timeline_expired_owner" : "sub_timeline_expired_member",
+                    body: isOwner ? "sub_renew_web" : "sub_timeline_expired_member",
                     active: false
                 ),
             ]

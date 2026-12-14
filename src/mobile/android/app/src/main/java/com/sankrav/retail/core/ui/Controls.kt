@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -46,7 +47,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.rememberTextMeasurer
 import com.sankrav.retail.R
 import com.sankrav.retail.theme.LocalBrand
 import com.sankrav.retail.theme.Scale
@@ -174,11 +175,14 @@ internal fun SegmentedChoice(
     onSelect: (Int) -> Unit,
 ) {
     val colors = LocalBrand.current
-    val fontScale = LocalDensity.current.fontScale
-    val minWidth = (if (options.size == 2) Scale.segmentedTwoMin else Scale.segmentedMin) * fontScale.coerceAtLeast(1f)
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    val longest = options.maxOfOrNull { measurer.measure(it, style, softWrap = false).size.width } ?: 0
+    // Leave room for the selected icon and both insets in every segment, even before it is selected.
+    val cell = with(density) { longest.toDp() } + Scale.iconLg + Scale.sm * 2
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val compactSegments = options.size in 2..3 && fontScale <= SEGMENTED_MAX_FONT_SCALE && maxWidth >= minWidth
-        if (compactSegments) {
+        if (options.size in 2..3 && density.fontScale <= SEGMENTED_MAX_FONT_SCALE && maxWidth >= cell * options.size) {
             SingleChoiceSegmentedButtonRow(
                 modifier = Modifier.fillMaxWidth(),
                 space = Scale.none,
@@ -189,6 +193,7 @@ internal fun SegmentedChoice(
                         selected = selected,
                         onClick = { onSelect(index) },
                         shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                        contentPadding = PaddingValues(horizontal = Scale.xs, vertical = Scale.sm),
                         enabled = !LocalBusy.current,
                         modifier = Modifier.heightIn(min = Scale.target),
                         colors =
@@ -201,7 +206,7 @@ internal fun SegmentedChoice(
                                 inactiveBorderColor = colors.border,
                             ),
                     ) {
-                        Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(label, style = style)
                     }
                 }
             }
@@ -235,6 +240,7 @@ internal fun ChoiceChips(
         options.forEachIndexed { index, label ->
             val selected = index == selectedIndex
             FilterChip(
+                modifier = Modifier.heightIn(min = Scale.target),
                 selected = selected,
                 onClick = { onSelect(index) },
                 enabled = !LocalBusy.current,

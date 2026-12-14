@@ -53,6 +53,7 @@ internal fun ShopScreen(
     state: ShopState,
     send: (ShopAction) -> Unit,
 ) {
+    if (state.busyRefusal) Notice(R.string.sub_authority_busy, Tone.Warning)
     when (state.step) {
         ShopStep.Picker -> Picker(state.choices, send)
         ShopStep.Kind -> Kind(send)
@@ -164,7 +165,11 @@ private fun Details(
         StepProgressBar(current = stepIndex, total = total)
         Heading(R.string.first_shop)
         if (draft.lookupId != null) {
-            Notice(R.string.gst_fetched, Tone.Success)
+            if (draft.status.equals("Active", ignoreCase = true)) {
+                Notice(R.string.gst_fetched, Tone.Success)
+            } else {
+                Notice(R.string.gst_check_status, Tone.Warning)
+            }
             draft.status?.let { Detail(R.string.gst_status, it) }
             Text(stringResource(R.string.review_shop), style = MaterialTheme.typography.bodyMedium, color = LocalBrand.current.ink2)
         }
