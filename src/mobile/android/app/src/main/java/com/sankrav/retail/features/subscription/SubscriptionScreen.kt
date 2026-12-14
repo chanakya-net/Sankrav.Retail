@@ -224,7 +224,7 @@ private fun SummaryCard(
     val now = Instant.now()
     val progress = if (status.state == "Active") termProgressFraction(status.term, now) else null
     val remaining = if (status.state == "Active") daysRemaining(status, now) else null
-    val endDate = formatIstDate(status.term?.accessEndsAt ?: status.term?.paidThrough)
+    val endDate = formatIstDate(paidEndIso(status.term))
     SectionCard {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Scale.sm), verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
             StatusPill(subscriptionStateLabel(status.state), subscriptionStateTone(status.state))
@@ -270,7 +270,7 @@ private fun SummaryFactsRow(
         if (isOwner) {
             billingAccountName ?: notRecorded
         } else {
-            formatIstDate(status.term?.accessEndsAt ?: status.term?.paidThrough).ifBlank { notRecorded }
+            formatIstDate(paidEndIso(status.term)).ifBlank { notRecorded }
         }
     val fontScale = LocalDensity.current.fontScale
     HorizontalDivider(color = LocalBrand.current.border)
@@ -291,7 +291,7 @@ private fun SummaryFactsRow(
         }
     }
     if (remainingDays != null && remainingDays > 0L) {
-        Detail(R.string.sub_paid_through, formatIstDateTime(status.term?.accessEndsAt ?: status.term?.paidThrough))
+        Detail(R.string.sub_paid_through, formatIstDateTime(paidEndIso(status.term)))
     }
 }
 
@@ -357,7 +357,7 @@ private fun TermDatesCard(status: ShopSubscriptionStatusDto) {
         FactList(
             listOf(
                 R.string.sub_starts_at to formatIstDateTime(term?.startsAt).ifBlank { notRecorded },
-                endLabel to formatIstDateTime(term?.accessEndsAt ?: term?.paidThrough).ifBlank { notRecorded },
+                endLabel to formatIstDateTime(paidEndIso(term)).ifBlank { notRecorded },
                 R.string.sub_grace_ends to grace,
                 R.string.sub_price to price,
                 R.string.sub_timezone to stringResource(R.string.sub_zone),

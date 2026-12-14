@@ -152,7 +152,7 @@ struct SubscriptionView: View {
     private func summaryCard(_ status: ShopSubscriptionStatusDTO) -> some View {
         let progress = status.state == "Active" ? SubscriptionFormat.termProgress(status.term) : nil
         let remaining = status.state == "Active" ? SubscriptionFormat.daysRemaining(status) : nil
-        let endDate = SubscriptionFormat.formatISTDate(status.term?.accessEndsAt ?? status.term?.paidThrough)
+        let endDate = SubscriptionFormat.formatISTDate(SubscriptionFormat.paidEndISO(status.term))
         let observe = status.observeOnly ?? false
         return GroupedSection {
             WrappingChipLayout(spacing: Measure.small) {
@@ -197,7 +197,7 @@ struct SubscriptionView: View {
         let thirdValue =
             isOwner
             ? state.billingAccountName
-            : SubscriptionFormat.formatISTDate(status.term?.accessEndsAt ?? status.term?.paidThrough).nonempty
+            : SubscriptionFormat.formatISTDate(SubscriptionFormat.paidEndISO(status.term)).nonempty
         SectionDivider()
         let threeMin = Measure.factsThreeColMin * textSize.approximateScale
         ViewThatFits(in: .horizontal) {
@@ -217,7 +217,7 @@ struct SubscriptionView: View {
             }
         }
         if let remaining, remaining > 0 {
-            let paid = SubscriptionFormat.formatISTDateTime(status.term?.accessEndsAt ?? status.term?.paidThrough)
+            let paid = SubscriptionFormat.formatISTDateTime(SubscriptionFormat.paidEndISO(status.term))
             if !paid.isEmpty {
                 detailColumn(caption: "sub_paid_through", value: paid)
             }
@@ -309,7 +309,7 @@ struct SubscriptionView: View {
             default: "sub_paid_through"
             }
         let starts = SubscriptionFormat.formatISTDateTime(term?.startsAt)
-        let ends = SubscriptionFormat.formatISTDateTime(term?.accessEndsAt ?? term?.paidThrough)
+        let ends = SubscriptionFormat.formatISTDateTime(SubscriptionFormat.paidEndISO(term))
         let grace = SubscriptionFormat.formatISTDateTime(term?.graceEndsAt)
         let price = SubscriptionFormat.formatPaisePrice(term?.commercial)
         return GroupedSection {
