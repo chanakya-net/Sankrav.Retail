@@ -35,8 +35,10 @@ import com.sankrav.retail.features.subscription.subscriptionTimelineSteps
 import com.sankrav.retail.features.subscription.summaryEndIso
 import com.sankrav.retail.features.subscription.termProgressFraction
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import mockwebserver3.MockResponse
@@ -340,19 +342,13 @@ internal class WorkspaceFeaturesTest {
     fun staleCustomerLookupDoesNotOverwriteNewDraft() =
         runBlocking {
             MerchantHarness().use { harness ->
-                val services = RetailServices(harness.api, harness.secrets, harness.clock)
-                val shop = checkNotNull(harness.login.shops).single().copy(role = "Owner")
-                val account = services.sessions.signIn(harness.login.copy(shops = listOf(shop)))
+                val (services, account) = ownerServices(harness)
                 var state = RetailState(stage = Stage.Dashboard, account = account)
                 val controller = WorkspaceController(this, { state }, { state = it }, { services }, {})
-                harness.server.enqueue(
-                    MockResponse
-                        .Builder()
-                        .code(200)
-                        .bodyDelay(150, TimeUnit.MILLISECONDS)
-                        .body(
-                            """{"gstin":"$validGstin","lookupId":"22222222-2222-2222-2222-222222222222","tradeName":"Stale Corp"}""",
-                        ).build(),
+                enqueueDelayed(
+                    harness,
+                    """{"gstin":"$validGstin","lookupId":"22222222-2222-2222-2222-222222222222","tradeName":"Stale Corp"}""",
+                    150,
                 )
                 controller.onParty(PartyAction.OpenAddCustomer)
                 controller.onParty(PartyAction.EditCustomer(state.parties.customerDraft.copy(lookupGstin = validGstin)))
@@ -370,21 +366,15 @@ internal class WorkspaceFeaturesTest {
     fun editedGstinAndPreviousSaveDoNotClobberActiveCustomerDraft() =
         runBlocking {
             MerchantHarness().use { harness ->
-                val services = RetailServices(harness.api, harness.secrets, harness.clock)
-                val shop = checkNotNull(harness.login.shops).single().copy(role = "Owner")
-                val account = services.sessions.signIn(harness.login.copy(shops = listOf(shop)))
+                val (services, account) = ownerServices(harness)
                 var state = RetailState(stage = Stage.Dashboard, account = account)
                 val controller = WorkspaceController(this, { state }, { state = it }, { services }, {})
                 val otherGstin = makeValidGstin("27AAACF7412K1Z")
 
-                harness.server.enqueue(
-                    MockResponse
-                        .Builder()
-                        .code(200)
-                        .bodyDelay(150, TimeUnit.MILLISECONDS)
-                        .body(
-                            """{"gstin":"$validGstin","lookupId":"22222222-2222-2222-2222-222222222222","tradeName":"Wrong Business"}""",
-                        ).build(),
+                enqueueDelayed(
+                    harness,
+                    """{"gstin":"$validGstin","lookupId":"22222222-2222-2222-2222-222222222222","tradeName":"Wrong Business"}""",
+                    150,
                 )
                 controller.onParty(PartyAction.OpenAddCustomer)
                 controller.onParty(PartyAction.EditCustomer(state.parties.customerDraft.copy(lookupGstin = validGstin)))
@@ -395,13 +385,10 @@ internal class WorkspaceFeaturesTest {
                 assertEquals("", state.parties.customerDraft.name)
                 assertEquals(otherGstin, state.parties.customerDraft.lookupGstin)
 
-                harness.server.enqueue(
-                    MockResponse
-                        .Builder()
-                        .code(200)
-                        .bodyDelay(150, TimeUnit.MILLISECONDS)
-                        .body("""{"customerId":"cust-1","name":"First Customer","phoneNumber":"9876543210","isActive":true}""")
-                        .build(),
+                enqueueDelayed(
+                    harness,
+                    """{"customerId":"cust-1","name":"First Customer","phoneNumber":"9876543210","isActive":true}""",
+                    150,
                 )
                 controller.onParty(PartyAction.EditCustomer(CustomerDraft(name = "First Customer", phoneNumber = "9876543210")))
                 controller.onParty(PartyAction.SubmitCustomer)
@@ -420,35 +407,21 @@ internal class WorkspaceFeaturesTest {
     fun concurrentSavesAndDelayedRefreshKeepCreatedCustomers() =
         runBlocking {
             MerchantHarness().use { harness ->
-                val services = RetailServices(harness.api, harness.secrets, harness.clock)
-                val shop = checkNotNull(harness.login.shops).single().copy(role = "Owner")
-                val account = services.sessions.signIn(harness.login.copy(shops = listOf(shop)))
+                val (services, account) = ownerServices(harness)
                 var state = RetailState(stage = Stage.Dashboard, account = account)
                 val controller = WorkspaceController(this, { state }, { state = it }, { services }, {})
 
-                harness.server.enqueue(
-                    MockResponse
-                        .Builder()
-                        .code(200)
-                        .bodyDelay(250, TimeUnit.MILLISECONDS)
-                        .body("""[{"customerId":"existing-1","name":"Existing","phoneNumber":"9000000001","isActive":true}]""")
-                        .build(),
+                enqueueDelayed(
+                    harness,
+                    """[{"customerId":"existing-1","name":"Existing","phoneNumber":"9000000001","isActive":true}]""",
+                    250,
                 )
-                harness.server.enqueue(
-                    MockResponse
-                        .Builder()
-                        .code(200)
-                        .bodyDelay(120, TimeUnit.MILLISECONDS)
-                        .body("""{"customerId":"cust-1","name":"First","phoneNumber":"9876543210","isActive":true}""")
-                        .build(),
+                enqueueDelayed(
+                    harness,
+                    """{"customerId":"cust-1","name":"First","phoneNumber":"9876543210","isActive":true}""",
+                    120,
                 )
-                harness.server.enqueue(
-                    MockResponse
-                        .Builder()
-                        .code(200)
-                        .body("""{"customerId":"cust-2","name":"Second","phoneNumber":"9876543211","isActive":true}""")
-                        .build(),
-                )
+                harness.enqueue("""{"customerId":"cust-2","name":"Second","phoneNumber":"9876543211","isActive":true}""")
                 val reloadedList =
                     """[{"customerId":"existing-1","name":"Existing","phoneNumber":"9000000001","isActive":true},""" +
                         """{"customerId":"cust-2","name":"Second","phoneNumber":"9876543211","isActive":true}]"""
@@ -470,6 +443,46 @@ internal class WorkspaceFeaturesTest {
                 assertEquals(setOf("existing-1", "cust-1", "cust-2"), ids)
             }
         }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun invalidCustomerAndSupplierSubmissionsFailCleanlyWithoutCrashing() =
+        runTest(UnconfinedTestDispatcher()) {
+            MerchantHarness().use { harness ->
+                val (services, account) = ownerServices(harness)
+                var state = RetailState(stage = Stage.Dashboard, account = account)
+                val controller = WorkspaceController(this, { state }, { state = it }, { services }, {})
+                controller.onParty(PartyAction.OpenAddCustomer)
+                controller.onParty(PartyAction.SubmitCustomer)
+                assertNotNull(state.parties.error)
+                assertFalse(state.parties.submitting)
+                controller.onParty(PartyAction.OpenAddSupplier)
+                controller.onParty(PartyAction.SubmitSupplier)
+                assertNotNull(state.parties.error)
+                assertFalse(state.parties.submitting)
+            }
+        }
+
+    private suspend fun ownerServices(harness: MerchantHarness): Pair<RetailServices, com.sankrav.retail.core.session.Account> {
+        val services = RetailServices(harness.api, harness.secrets, harness.clock)
+        val shop = checkNotNull(harness.login.shops).single().copy(role = "Owner")
+        return services to services.sessions.signIn(harness.login.copy(shops = listOf(shop)))
+    }
+
+    private fun enqueueDelayed(
+        harness: MerchantHarness,
+        body: String,
+        delayMs: Long,
+    ) {
+        harness.server.enqueue(
+            MockResponse
+                .Builder()
+                .code(200)
+                .bodyDelay(delayMs, TimeUnit.MILLISECONDS)
+                .body(body)
+                .build(),
+        )
+    }
 
     private fun makeValidGstin(prefix14: String): String {
         val alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
