@@ -42,11 +42,23 @@ struct RetailRootView: View {
         } message: {
             Text("deletion_warning")
         }
+        .alert("delete_account", isPresented: deletionResult) {
+            Button("done", action: model.dismissDeletionNotice)
+        } message: {
+            Text(LocalizedStringKey(model.deletionNotice ?? "loading"))
+        }
         .overlay {
             if phase != .active {
                 brand.bg.ignoresSafeArea().overlay { BrandMark(size: Measure.markSize) }
             }
         }
+    }
+
+    private var deletionResult: Binding<Bool> {
+        Binding(
+            get: { model.deletionNotice != nil && model.deletionNotice != "loading" },
+            set: { if !$0 { model.dismissDeletionNotice() } }
+        )
     }
 
     private func taskPane(compact: Bool) -> some View {

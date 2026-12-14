@@ -235,6 +235,7 @@ internal fun ChoiceChips(
         options.forEachIndexed { index, label ->
             val selected = index == selectedIndex
             FilterChip(
+                modifier = Modifier.heightIn(min = Scale.target),
                 selected = selected,
                 onClick = { onSelect(index) },
                 enabled = !LocalBusy.current,

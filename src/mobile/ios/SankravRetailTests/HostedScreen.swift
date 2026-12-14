@@ -34,6 +34,31 @@ final class HostedScreen {
         .environment(\.colorScheme, dark ? .dark : .light)
         .environment(\.scenePhase, .active)
         controller = UIHostingController(rootView: AnyView(screen))
+        attach()
+    }
+
+    init(subscription model: RetailModel) {
+        self.model = model
+        let screen = GeometryReader { geometry in
+            SubscriptionView(
+                state: model.subscription,
+                isOwner: true,
+                wideBody: geometry.size.width >= Measure.twoPaneMin,
+                onRefresh: model.refreshSubscription,
+                onToggleDetails: model.toggleSubscriptionDetails
+            )
+        }
+        .environment(\.locale, Locale(identifier: "kn-IN"))
+        .modifier(MerchantStyle(palette: "ib-default"))
+        controller = UIHostingController(rootView: AnyView(screen))
+        attach()
+    }
+
+    func verticalContentHeight() throws -> CGFloat {
+        try XCTUnwrap(scrollViews(controller.view).map(\.contentSize.height).max())
+    }
+
+    private func attach() {
         controller.loadViewIfNeeded()
         if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
             let container = UIViewController()

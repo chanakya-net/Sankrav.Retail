@@ -6,7 +6,6 @@ struct DashboardLedgerBodyView: View {
     let shopName: String
     let compact: Bool
     let wideBody: Bool
-    let onNavigate: (String) -> Void
 
     var body: some View {
         if model.dashboard.restricted {
@@ -16,18 +15,17 @@ struct DashboardLedgerBodyView: View {
                 }
                 .padding(Measure.medium)
             }
-        } else if wideBody {
-            wideTwoPaneDashboard
+        } else if let overview = model.dashboard.overview, wideBody {
+            wideTwoPaneDashboard(overview)
         } else {
             ZStack(alignment: .bottomTrailing) {
                 compactSingleColumnDashboard(showPeriodToggle: compact || !wideBody)
-                compactFab
+
             }
         }
     }
 
-    private var wideTwoPaneDashboard: some View {
-        let overview = model.dashboard.overview ?? DashboardOverviewDTO()
+    private func wideTwoPaneDashboard(_ overview: DashboardOverviewDTO) -> some View {
         return VStack(spacing: Measure.none) {
             statusBanners
             GeometryReader { geo in
@@ -58,7 +56,7 @@ struct DashboardLedgerBodyView: View {
                     overview: overview,
                     detailsExpanded: model.dashboard.detailsExpanded
                 ) { model.toggleDashboardDetails() }
-                QuickActionsStripView(gridLayout: true, onSelect: onNavigate)
+
                 SecondaryKpiGridView(overview: overview)
             }
             .padding(.vertical, Measure.medium)
@@ -79,12 +77,9 @@ struct DashboardLedgerBodyView: View {
                 NeedsAttentionCardView(
                     alerts: overview.alerts,
                     page: model.dashboard.alertsPage,
-                    onPageChange: { model.setDashboardAlertsPage($0) },
-                    onOpenDestination: onNavigate
+                    onPageChange: { model.setDashboardAlertsPage($0) }
                 )
-                LatestSalesCardView(sales: overview.latestSales) {
-                    onNavigate("nav_sales_history")
-                }
+                LatestSalesCardView(sales: overview.latestSales)
             }
             .padding(.vertical, Measure.medium)
         }
@@ -92,8 +87,7 @@ struct DashboardLedgerBodyView: View {
     }
 
     private func compactSingleColumnDashboard(showPeriodToggle: Bool) -> some View {
-        let overview = model.dashboard.overview ?? DashboardOverviewDTO()
-        return ScrollView {
+        ScrollView {
             VStack(alignment: .leading, spacing: Measure.medium) {
                 statusBanners
                 if showPeriodToggle {
@@ -104,28 +98,27 @@ struct DashboardLedgerBodyView: View {
                         model.selectDashboardCustomDates(from: from, to: to)
                     }
                 }
-                HeroEarningsCardView(
-                    shopName: shopName,
-                    overview: overview,
-                    detailsExpanded: model.dashboard.detailsExpanded
-                ) { model.toggleDashboardDetails() }
-                QuickActionsStripView(gridLayout: false, onSelect: onNavigate)
-                SecondaryKpiGridView(overview: overview)
-                DashboardChartCardView(
-                    overview: overview,
-                    mode: model.dashboard.chartMode,
-                    selectedIndex: model.dashboard.selectedBarIndex,
-                    onModeChange: { model.selectDashboardChartMode($0) },
-                    onSelectBar: { model.selectDashboardBar($0) }
-                )
-                NeedsAttentionCardView(
-                    alerts: overview.alerts,
-                    page: model.dashboard.alertsPage,
-                    onPageChange: { model.setDashboardAlertsPage($0) },
-                    onOpenDestination: onNavigate
-                )
-                LatestSalesCardView(sales: overview.latestSales) {
-                    onNavigate("nav_sales_history")
+                if let overview = model.dashboard.overview {
+                    HeroEarningsCardView(
+                        shopName: shopName,
+                        overview: overview,
+                        detailsExpanded: model.dashboard.detailsExpanded
+                    ) { model.toggleDashboardDetails() }
+
+                    SecondaryKpiGridView(overview: overview)
+                    DashboardChartCardView(
+                        overview: overview,
+                        mode: model.dashboard.chartMode,
+                        selectedIndex: model.dashboard.selectedBarIndex,
+                        onModeChange: { model.selectDashboardChartMode($0) },
+                        onSelectBar: { model.selectDashboardBar($0) }
+                    )
+                    NeedsAttentionCardView(
+                        alerts: overview.alerts,
+                        page: model.dashboard.alertsPage,
+                        onPageChange: { model.setDashboardAlertsPage($0) }
+                    )
+                    LatestSalesCardView(sales: overview.latestSales)
                 }
             }
             .padding(.horizontal, Measure.medium)
@@ -133,26 +126,6 @@ struct DashboardLedgerBodyView: View {
             .padding(.bottom, Measure.fabClearance)
         }
         .refreshable { model.refreshDashboard() }
-    }
-
-    private var compactFab: some View {
-        Button {
-            onNavigate("dashboard_action_new_sale")
-        } label: {
-            HStack(spacing: Measure.compact) {
-                Image(systemName: "receipt")
-                    .font(DashboardTypeScale.bodyStrong)
-                Text("dashboard_action_new_sale")
-                    .font(DashboardTypeScale.bodyStrong)
-            }
-            .foregroundStyle(brand.primaryFg)
-            .padding(.horizontal, Measure.regular)
-            .frame(minHeight: Measure.touch)
-            .background(brand.primary, in: .rect(cornerRadius: Measure.regular))
-        }
-        .buttonStyle(.plain)
-        .padding(Measure.regular)
-        .accessibilityIdentifier("dashboard-new-sale")
     }
 
     @ViewBuilder private var statusBanners: some View {

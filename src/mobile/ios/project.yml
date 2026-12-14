@@ -31,6 +31,21 @@ targets:
   SankravRetail:
     type: application
     platform: iOS
+    preBuildScripts:
+      - name: Verify archive environment
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/../verification/distribution.py
+        script: |
+          set -eu
+          if [ "$ACTION" = install ]; then
+            case "$CONFIGURATION" in
+              Staging) environment=staging ;;
+              Release) environment=production ;;
+              *) echo "Archive requires a distribution configuration" >&2; exit 1 ;;
+            esac
+            python3 "$SCRIPT_INPUT_FILE_0" "$environment"
+          fi
     sources:
       - path: SankravRetail
     settings:
@@ -60,6 +75,9 @@ targets:
     platform: iOS
     sources:
       - path: SankravRetailTests
+      - path: ../verification/fixtures
+        type: folder
+        buildPhase: resources
       - path: ../../../tests/contracts
         type: folder
         buildPhase: resources

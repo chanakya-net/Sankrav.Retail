@@ -2,11 +2,8 @@ package com.sankrav.retail.features.dashboard
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,17 +22,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import com.sankrav.retail.R
 import com.sankrav.retail.core.ui.Notice
+import com.sankrav.retail.core.ui.SegmentedChoice
 import com.sankrav.retail.core.ui.Tone
 import com.sankrav.retail.theme.DashboardType
 import com.sankrav.retail.theme.LocalBrand
@@ -43,51 +36,6 @@ import com.sankrav.retail.theme.Scale
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-
-@Composable
-internal fun CompactPillToggle(
-    options: List<String>,
-    selectedIndex: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = LocalBrand.current
-    Row(
-        modifier =
-            modifier
-                .clip(Scale.corner)
-                .background(colors.surface2)
-                .border(Scale.stroke, colors.border, Scale.corner)
-                .padding(Scale.pillPad),
-        horizontalArrangement = Arrangement.spacedBy(Scale.pillPad),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        options.forEachIndexed { index, label ->
-            val isSelected = index == selectedIndex
-            Box(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .heightIn(min = Scale.segmentHeight)
-                        .clip(Scale.chip)
-                        .background(if (isSelected) colors.surface else colors.surface2)
-                        .semantics { selected = isSelected }
-                        .clickable(role = Role.Tab) { onSelect(index) }
-                        .padding(horizontal = Scale.xs, vertical = Scale.xs),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = label,
-                    style = if (isSelected) DashboardType.bodyStrong else DashboardType.label,
-                    color = if (isSelected) colors.ink else colors.ink2,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}
 
 @Composable
 internal fun PeriodTogglePill(
@@ -101,26 +49,9 @@ internal fun PeriodTogglePill(
             stringResource(R.string.dashboard_range_last30),
             stringResource(R.string.dashboard_range_custom),
         )
-    val selected =
-        when (period) {
-            DashboardPeriod.Last7 -> 0
-            DashboardPeriod.Last30 -> 1
-            DashboardPeriod.Custom -> 2
-        }
-    CompactPillToggle(
-        options = options,
-        selectedIndex = selected,
-        onSelect = { index ->
-            val next =
-                when (index) {
-                    0 -> DashboardPeriod.Last7
-                    1 -> DashboardPeriod.Last30
-                    else -> DashboardPeriod.Custom
-                }
-            onSelect(next)
-        },
-        modifier = modifier,
-    )
+    Column(modifier) {
+        SegmentedChoice(options, DashboardPeriod.entries.indexOf(period)) { onSelect(DashboardPeriod.entries[it]) }
+    }
 }
 
 @Composable
@@ -178,6 +109,7 @@ private fun CustomDateRangeRow(
                     onClick = { pickingTo = true },
                 )
             }
+            if (dashboard.reversedRange) Notice(R.string.range_reversed, Tone.Warning)
             if (dashboard.customRangeTooLong) {
                 Notice(R.string.dashboard_range_too_long, Tone.Warning)
             }

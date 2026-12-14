@@ -1,11 +1,9 @@
 package com.sankrav.retail.features.dashboard
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -35,21 +32,6 @@ import com.sankrav.retail.theme.Scale
 import java.math.BigDecimal
 
 private const val COMPACT_GRID_MAX_FONT_SCALE = 1.35f
-
-internal data class QuickActionItem(
-    @param:StringRes val label: Int,
-    @param:DrawableRes val icon: Int,
-    @param:StringRes val destination: Int,
-    val tag: String,
-)
-
-internal val dashboardQuickActions =
-    listOf(
-        QuickActionItem(R.string.dashboard_action_add_stock, R.drawable.ic_add, R.string.nav_stock_batches, "quick-add-stock"),
-        QuickActionItem(R.string.dashboard_action_expenses, R.drawable.ic_finance, R.string.nav_expenses, "quick-expenses"),
-        QuickActionItem(R.string.dashboard_action_po, R.drawable.ic_purchasing, R.string.nav_purchase_orders, "quick-po"),
-        QuickActionItem(R.string.dashboard_action_pnl, R.drawable.ic_trending_up, R.string.nav_profit_loss, "quick-pnl"),
-    )
 
 @Composable
 internal fun HeroEarningsCard(
@@ -302,74 +284,6 @@ private fun EconomicsDisclosure(
             }
         } else {
             Text(headerText, style = DashboardType.micro, color = colors.ink2)
-        }
-    }
-}
-
-@Composable
-internal fun QuickActionsStrip(
-    gridLayout: Boolean,
-    onSelect: (Int) -> Unit,
-) {
-    val stacked = LocalDensity.current.fontScale > COMPACT_GRID_MAX_FONT_SCALE
-    if (gridLayout && !stacked) {
-        Column(verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
-            dashboardQuickActions.chunked(2).forEach { pair ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Scale.sm),
-                ) {
-                    pair.forEach { item ->
-                        QuickActionChip(item, Modifier.weight(1f)) { onSelect(item.destination) }
-                    }
-                }
-            }
-        }
-    } else {
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(Scale.sm),
-        ) {
-            dashboardQuickActions.forEach { item ->
-                QuickActionChip(item, Modifier) { onSelect(item.destination) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun QuickActionChip(
-    item: QuickActionItem,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    val colors = LocalBrand.current
-    Surface(
-        modifier = modifier.heightIn(min = Scale.target).testTag(item.tag),
-        shape = Scale.tile,
-        color = colors.surface,
-        contentColor = colors.ink,
-        border = BorderStroke(Scale.stroke, colors.border),
-        onClick = onClick,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = Scale.tilePad, vertical = Scale.sm),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Scale.sm),
-        ) {
-            Icon(
-                painter = painterResource(item.icon),
-                contentDescription = null,
-                modifier = Modifier.size(Scale.iconSm),
-                tint = colors.primaryInk,
-            )
-            Text(
-                text = stringResource(item.label),
-                style = DashboardType.bodyStrong,
-                color = colors.ink,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }

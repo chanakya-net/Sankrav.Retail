@@ -40,7 +40,9 @@ internal class DashboardClient(
         to: LocalDate,
     ): DashboardOverviewDto {
         val path = "dashboard?from=$from&to=$to"
-        return sessions.read(account) { token -> api.get(path, token) }
+        val result = sessions.read(account) { token -> api.get<DashboardOverviewDto>(path, token) }
+        if (result.startDate != from.toString() || result.endDate != to.toString()) throw ProtocolFailure()
+        return result.copy(zone = account.activeShop?.zone ?: throw ProtocolFailure())
     }
 
     suspend fun fetch(
@@ -75,8 +77,10 @@ internal fun beginDashboardLoad(
     today: LocalDate,
 ): Pair<DashboardState, DashboardRange?> {
     if (!isDashboardRoleAllowed(role)) return DashboardState(restricted = true) to null
-    val range = resolveDateRange(current.period, today, current.customFrom, current.customTo) ?: return current to null
-    return current.copy(loading = true, restricted = false, error = null) to range
+    val range =
+        resolveDateRange(current.period, today, current.customFrom, current.customTo)
+            ?: return current.copy(loading = false, overview = null) to null
+    return current.copy(loading = true, restricted = false, error = null, overview = null) to range
 }
 
 internal fun applyDashboardLoad(

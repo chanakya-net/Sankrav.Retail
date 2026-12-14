@@ -33,10 +33,16 @@ struct IdentityForm: Equatable {
     mutating func move(to destination: IdentityStep) {
         password = ""
         code = ""
-        if case .mail = destination, identifier.contains("@") { email = identifier }
+        if step == .login, case .mail = destination, identifier.contains("@") { email = identifier }
         if case .inbox = step, destination == .login { identifier = email.trimmed }
-        if case .phone = destination, !identifier.contains("@") { phone = identifier }
+        if step == .login, case .phone = destination, !identifier.contains("@") { phone = identifier }
         step = destination
+    }
+
+    var maskedEmail: String {
+        let parts = email.trimmed.split(separator: "@")
+        guard parts.count == 2 else { return "" }
+        return String(parts[0].prefix(1)) + "•••@" + String(parts[1])
     }
 
     var validEmail: Bool {

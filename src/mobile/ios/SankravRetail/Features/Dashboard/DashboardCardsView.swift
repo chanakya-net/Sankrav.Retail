@@ -1,41 +1,5 @@
 import SwiftUI
 
-struct DashboardQuickAction: Identifiable {
-    let id: String
-    let labelKey: String
-    let symbol: String
-    let destination: String
-}
-
-enum DashboardQuickActions {
-    static let all = [
-        DashboardQuickAction(
-            id: "quick-add-stock",
-            labelKey: "dashboard_action_add_stock",
-            symbol: "plus",
-            destination: "nav_stock_batches"
-        ),
-        DashboardQuickAction(
-            id: "quick-expenses",
-            labelKey: "dashboard_action_expenses",
-            symbol: "building.columns",
-            destination: "nav_expenses"
-        ),
-        DashboardQuickAction(
-            id: "quick-po",
-            labelKey: "dashboard_action_po",
-            symbol: "cart",
-            destination: "nav_purchase_orders"
-        ),
-        DashboardQuickAction(
-            id: "quick-pnl",
-            labelKey: "dashboard_action_pnl",
-            symbol: "chart.line.uptrend.xyaxis",
-            destination: "nav_profit_loss"
-        ),
-    ]
-}
-
 struct HeroEarningsCardView: View {
     @Environment(\.brand) private var brand
     @Environment(\.dynamicTypeSize) private var textSize
@@ -256,63 +220,6 @@ private struct HeroMetricTile: View {
                 .foregroundStyle(subtitleColor)
                 .lineLimit(2)
         }
-    }
-}
-
-struct QuickActionsStripView: View {
-    @Environment(\.brand) private var brand
-    @Environment(\.dynamicTypeSize) private var textSize
-    let gridLayout: Bool
-    let onSelect: (String) -> Void
-
-    var body: some View {
-        if gridLayout && !textSize.isAccessibilitySize {
-            VStack(spacing: Measure.small) {
-                HStack(spacing: Measure.small) {
-                    chip(DashboardQuickActions.all[0], expand: true)
-                    chip(DashboardQuickActions.all[1], expand: true)
-                }
-                HStack(spacing: Measure.small) {
-                    chip(DashboardQuickActions.all[2], expand: true)
-                    chip(DashboardQuickActions.all[3], expand: true)
-                }
-            }
-        } else {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Measure.small) {
-                    ForEach(DashboardQuickActions.all) { item in
-                        chip(item, expand: false)
-                    }
-                }
-            }
-        }
-    }
-
-    private func chip(_ item: DashboardQuickAction, expand: Bool) -> some View {
-        Button {
-            onSelect(item.destination)
-        } label: {
-            HStack(spacing: Measure.small) {
-                Image(systemName: item.symbol)
-                    .font(DashboardTypeScale.bodyStrong)
-                    .foregroundStyle(brand.primaryInk)
-                Text(LocalizedStringKey(item.labelKey))
-                    .font(DashboardTypeScale.bodyStrong)
-                    .foregroundStyle(brand.ink)
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, Measure.tilePadding)
-            .padding(.vertical, Measure.small)
-            .frame(maxWidth: expand ? .infinity : nil, minHeight: Measure.touch, alignment: .leading)
-            .background(brand.surface, in: .rect(cornerRadius: Measure.controlRadius))
-            .overlay {
-                RoundedRectangle(cornerRadius: Measure.controlRadius)
-                    .stroke(brand.border, lineWidth: Measure.hairline)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(item.id)
     }
 }
 

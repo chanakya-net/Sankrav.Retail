@@ -1,18 +1,13 @@
 package com.sankrav.retail.features.parties
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -20,17 +15,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.sankrav.retail.R
@@ -52,6 +46,7 @@ internal data class PartyGstStepProps(
     val lookupGstin: String,
     val lookupExpired: Boolean,
     val submitting: Boolean,
+    val coolingDown: Boolean,
 )
 
 internal data class PartyGstCallbacks(
@@ -78,19 +73,11 @@ internal fun PartyGstStartSection(
             verticalArrangement = Arrangement.spacedBy(Scale.field),
         ) {
             errorRes?.let { Notice(it, Tone.Error) }
-            if (wideBody) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Scale.hingeGap),
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        if (isChoice) PartyGstChoiceCard(props, callbacks) else PartyGstLookupCard(props, callbacks)
-                    }
-                    Column(Modifier.weight(1f)) { PartyGstGuideCard(isChoice) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Scale.hingeGap)) {
+                Column(Modifier.weight(1f)) {
+                    if (isChoice) PartyGstChoiceCard(props, callbacks) else PartyGstLookupCard(props, callbacks)
                 }
-            } else {
-                if (isChoice) PartyGstChoiceCard(props, callbacks) else PartyGstLookupCard(props, callbacks)
+                if (wideBody) Column(Modifier.weight(1f)) { PartyGstGuideCard(isChoice) }
             }
         }
         PartyStepFooterBar(isChoice, props, callbacks)
@@ -106,59 +93,18 @@ private fun PartyGstChoiceCard(
         Heading(R.string.party_gst_title)
         Text(stringResource(R.string.party_gst_hint), style = MaterialTheme.typography.bodyMedium, color = LocalBrand.current.muted)
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
-            GstChoiceTile(
-                icon = R.drawable.ic_file_text,
-                title = R.string.party_gst_registered,
-                hint = R.string.party_gst_registered_hint,
-                selected = props.registeredChoice == true,
-            ) { callbacks.onSelectChoice(true) }
-            GstChoiceTile(
-                icon = R.drawable.ic_shop_settings,
-                title = R.string.party_gst_unregistered,
-                hint = R.string.party_gst_unregistered_hint,
-                selected = props.registeredChoice == false,
-            ) { callbacks.onSelectChoice(false) }
-        }
-    }
-}
-
-@Composable
-private fun GstChoiceTile(
-    @DrawableRes icon: Int,
-    @StringRes title: Int,
-    @StringRes hint: Int,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = LocalBrand.current
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = Scale.corner,
-        color = if (selected) colors.primarySoft else colors.surface,
-        border = BorderStroke(if (selected) Scale.strokeStrong else Scale.stroke, if (selected) colors.primary else colors.border),
-    ) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .selectable(selected, !LocalBusy.current, Role.RadioButton, onClick = onClick)
-                    .heightIn(min = Scale.control)
-                    .padding(Scale.field),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Scale.field),
-        ) {
-            Box(
-                modifier = Modifier.size(Scale.badge).clip(Scale.tile).background(if (selected) colors.primary else colors.primarySoft),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(painterResource(icon), null, Modifier.size(Scale.icon), if (selected) colors.primaryFg else colors.primaryInk)
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Scale.xs)) {
-                Text(stringResource(title), style = DashboardType.bodyStrong, color = if (selected) colors.primaryInk else colors.ink)
-                Text(stringResource(hint), style = DashboardType.micro, color = colors.muted)
-            }
-            if (selected) {
-                Icon(painterResource(R.drawable.ic_check_circle), null, Modifier.size(Scale.icon), colors.primaryInk)
+            for (registered in listOf(true, false)) {
+                val title = if (registered) R.string.party_gst_registered else R.string.party_gst_unregistered
+                val hint = if (registered) R.string.party_gst_registered_hint else R.string.party_gst_unregistered_hint
+                val selected = props.registeredChoice == registered
+                ListItem(
+                    modifier =
+                        Modifier.selectable(selected, !LocalBusy.current, Role.RadioButton) {
+                            callbacks.onSelectChoice(registered)
+                        },
+                    leadingContent = { RadioButton(selected, onClick = null) },
+                    supportingContent = { Text(stringResource(hint)) },
+                ) { Text(stringResource(title)) }
             }
         }
     }
@@ -209,7 +155,7 @@ private fun PartyStepFooterBar(
     val secondaryLabel = if (isChoice) R.string.cancel else R.string.back
     val primaryLabel = if (isChoice) R.string.next else R.string.party_gst_find
     val primaryTag = if (isChoice) "party-gst-next" else "party-gst-find"
-    val primaryEnabled = !props.submitting && !LocalBusy.current && (!isChoice || props.registeredChoice != null)
+    val primaryEnabled = !props.submitting && !LocalBusy.current && if (isChoice) props.registeredChoice != null else !props.coolingDown
     Column {
         HorizontalDivider(color = colors.border)
         Surface(color = colors.surface) {

@@ -11,6 +11,8 @@ cd "$(dirname "$0")"
     exit 2
 }
 
+python3 -B ../verification/test_distribution.py
+
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 project=SankravRetail.xcodeproj

@@ -46,8 +46,8 @@ private fun StatusCard(
     SectionCard {
         when (state) {
             is TrialState.Active -> {
-                Notice(R.string.trial_applied, Tone.Success)
-                Detail(R.string.trial_deadline, date(state.deadline))
+                Notice(R.string.sub_state_active, Tone.Success)
+                Detail(R.string.sub_valid_until, date(state.deadline))
             }
 
             TrialState.Unknown -> {

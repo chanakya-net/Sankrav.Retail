@@ -201,15 +201,9 @@
     <string name="dashboard_chart_tab_trend">ട്രെൻഡ്</string>
     <string name="dashboard_chart_gross">മൊത്ത വിൽപ്പന</string>
     <string name="dashboard_chart_revenue">വരുമാനം</string>
-    <string name="dashboard_action_new_sale">പുതിയ വിൽപ്പന</string>
-    <string name="dashboard_action_add_stock">ഇൻവെൻ്ററി ചേർക്കുക</string>
     <string name="dashboard_action_expenses">ചെലവുകൾ</string>
-    <string name="dashboard_action_po">പർച്ചേസ് ഓർഡറുകൾ</string>
-    <string name="dashboard_action_pnl">ലാഭവും നഷ്ടവും</string>
-    <string name="dashboard_view_sales">എല്ലാ വിൽപ്പനയും കാണുക</string>
     <string name="dashboard_sales_empty_title">സമീപകാല വിൽപ്പനകളൊന്നുമില്ല</string>
     <string name="dashboard_sales_empty_body">ഏറ്റവും പുതിയ സജീവ-ഷോപ്പ് വിൽപ്പന ഇവിടെ ദൃശ്യമാകും.</string>
-    <string name="dashboard_alert_view">കാണുക</string>
     <string name="dashboard_alerts_empty">ഇപ്പോൾ ഒന്നും ശ്രദ്ധിക്കേണ്ടതില്ല.</string>
     <string name="dashboard_load_failed">ഡാഷ്‌ബോർഡ് ലോഡുചെയ്യാനായില്ല.</string>
     <string name="dashboard_prev">മുമ്പത്തെ</string>
@@ -262,7 +256,6 @@
     <string name="sub_expired_heading">സബ്സ്ക്രിപ്ഷൻ അവസാനിച്ചു</string>
     <string name="sub_grace_heading">പുതുക്കൽ ഗ്രേസ് പിരീഡിലാണ്</string>
     <string name="sub_suspended_heading">കടയുടെ ആക്സസ് താൽക്കാലികമായി നിർത്തിയിരിക്കുന്നു</string>
-    <string name="sub_no_plan_owner">സൗജന്യ ട്രയലോ പെയ്ഡ് പ്ലാനോ തുടങ്ങാൻ ഘട്ടം 1 മുതൽ 3 വരെ പൂർത്തിയാക്കുക.</string>
     <string name="sub_no_plan_member">സൗജന്യ ട്രയലോ പെയ്ഡ് പ്ലാനോ തുടങ്ങാൻ കടയുടമയോട് ആവശ്യപ്പെടുക.</string>
     <string name="sub_authority_heading">പ്രാദേശിക വ്യാപാര അനുമതി</string>
     <string name="sub_authority_expired">ഈ കടയുടെ വ്യാപാര അനുമതി അവസാനിച്ചു.</string>
@@ -284,7 +277,6 @@
     <string name="sub_timeline_today">ഇന്ന്</string>
     <string name="sub_timeline_next_step">അടുത്ത ഘട്ടം</string>
     <string name="sub_timeline_what_works">ഇപ്പോഴും പ്രവർത്തിക്കുന്നവ</string>
-    <string name="sub_timeline_active_today">എല്ലാം പതിവുപോലെ പ്രവർത്തിക്കുന്നു. സാധാരണ പോലെ വിൽപ്പന നടത്തുക, സ്റ്റോക്ക് വാങ്ങുക, റിപ്പോർട്ടുകൾ കാണുക.</string>
     <string name="sub_timeline_paid_by">തടസ്സമില്ലാതെ കട നടത്താൻ ഈ തീയതിക്ക് മുമ്പ് പുതുക്കുക.</string>
     <string name="sub_timeline_paid_after">പുതുക്കുന്നതുവരെ പുതിയ വിൽപ്പനയും സ്റ്റോക്ക് മാറ്റങ്ങളും നിർത്തിവയ്ക്കും. പഴയ രേഖകൾ കാണാൻ കഴിയും, എപ്പോൾ വേണമെങ്കിലും പുതുക്കാം.</string>
     <string name="sub_timeline_trial_by">തുടരാൻ ഒരു പ്ലാൻ വാങ്ങുക. ട്രയൽ സമയത്ത് പ്ലാൻ വാങ്ങിയാൽ പെയ്ഡ് കാലാവധി ഉടൻ തുടങ്ങും, ബാക്കി ട്രയൽ ദിവസങ്ങൾ ചേർക്കില്ല.</string>
@@ -292,7 +284,6 @@
     <string name="sub_timeline_grace_by">പുതിയ വിൽപ്പനയും സ്റ്റോക്ക് മാറ്റങ്ങളും തടസ്സപ്പെടാതിരിക്കാൻ ഈ തീയതിക്ക് മുമ്പ് പുതുക്കുക. പുതിയ കാലാവധി മുൻ അവസാന തീയതി മുതൽ തുടങ്ങും.</string>
     <string name="sub_timeline_grace_after">പുതുക്കുന്നതുവരെ പുതിയ വിൽപ്പനയും സ്റ്റോക്ക് മാറ്റങ്ങളും നിർത്തിവയ്ക്കും. പഴയ രേഖകൾ കാണാനും തുറന്ന ടിൽ അടയ്ക്കാനും കുടിശ്ശിക തീർക്കാനും കഴിയും.</string>
     <string name="sub_timeline_expired_works">പഴയ ബില്ലുകളും റിപ്പോർട്ടുകളും കാണാനും തുറന്ന ടിൽ അടയ്ക്കാനും കുടിശ്ശിക തീർക്കാനും കഴിയും. നിങ്ങളുടെ രേഖപ്പെടുത്തിയ ഡാറ്റ സുരക്ഷിതമായിരിക്കും.</string>
-    <string name="sub_timeline_expired_owner">പൂർണ്ണ ആക്സസ് പുനഃസ്ഥാപിക്കാൻ ട്രയലും പ്ലാനുകളും ടാബിൽ നിന്ന് പെയ്ഡ് പ്ലാൻ തിരഞ്ഞെടുക്കുക.</string>
     <string name="sub_timeline_expired_member">പൂർണ്ണ ആക്സസ് പുനഃസ്ഥാപിക്കാൻ പുതുക്കാനോ പ്ലാൻ തിരഞ്ഞെടുക്കാനോ കടയുടമയോട് ആവശ്യപ്പെടുക.</string>
     <string name="sub_timeline_pending_today">ഈ കടയ്ക്ക് ഇതുവരെ സജീവ ട്രയലോ പ്ലാനോ ഇല്ല. സജീവമാക്കുന്നത് വരെ പുതിയ വിൽപ്പനയും സ്റ്റോക്ക് മാറ്റങ്ങളും നിർത്തിവച്ചിരിക്കും.</string>
     <string name="sub_timeline_pending_works">സബ്സ്ക്രിപ്ഷൻ സജ്ജീകരിക്കുമ്പോൾ കടയുടെ അടിസ്ഥാന സജ്ജീകരണം പൂർത്തിയാക്കാനും നിലവിലുള്ള രേഖകൾ കാണാനും കഴിയും.</string>
@@ -363,6 +354,11 @@
     <string name="supplier_gst_choose_state">സംസ്ഥാനം തിരഞ്ഞെടുക്കുക</string>
     <string name="supplier_gst_pan">പാൻ (ഓപ്ഷണൽ)</string>
     <string name="supplier_gst_legal_name">നിയമപരമായ പേര് (ഓപ്ഷണൽ)</string>
+    <string name="alert_stock">നിലവിലെ സ്റ്റോക്ക്</string>
+    <string name="alert_reorder">പുനഃക്രമീകരിക്കുക</string>
+    <string name="alert_expiry">കാലഹരണ തീയതി</string>
+    <string name="alert_pending_order">വാങ്ങൽ ഓർഡറുകൾ തീർച്ചപ്പെടുത്തിയിട്ടില്ല</string>
+    <string name="alert_part_received">ഭാഗികമായി ലഭിച്ചു</string>
     <string name="browser_handoff">ബ്രൗസറിൽ ലിങ്ക് തുറന്ന് നടപടികൾ പൂർത്തിയാക്കുക. തുടർന്ന് സൈൻ ഇൻ ചെയ്യാൻ ഇവിടെ തിരിച്ചെത്തുക.</string>
     <string name="trial_start">ട്രയൽ ആരംഭിക്കുക</string>
     <string name="trial_ineligible">ഈ കടയ്ക്ക് ട്രയലിന് അർഹതയില്ല.</string>
@@ -376,4 +372,15 @@
     <string name="offline_session">ഈ സെഷനിൽ ബിൽ നമ്പറുകൾ റിസർവ് ചെയ്യണം.</string>
     <string name="storage_unavailable">സുരക്ഷിത സ്റ്റോറേജ് ലഭ്യമല്ല.</string>
     <string name="invalid_code">കോഡ് തെറ്റാണ്, കാലഹരണപ്പെട്ടു അല്ലെങ്കിൽ ഉപയോഗിച്ചു കഴിഞ്ഞു.</string>
+    <string name="logout_incomplete">ലോഗൗട്ട് പൂർത്തിയായില്ല. ഉപകരണം കൈമാറും മുമ്പ് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="retry_phone">ഫോൺ സൈൻ ഇൻ വീണ്ടും പരിശോധിക്കുക</string>
+    <string name="gst_check_status">സജീവ GST രജിസ്ട്രേഷൻ സ്ഥിരീകരിച്ചിട്ടില്ല. വിവരങ്ങൾ പരിശോധിക്കുക.</string>
+    <string name="sub_renew_web">വ്യാപാരി വെബ്സൈറ്റിൽ പ്ലാനുകൾ കാണുക.</string>
+    <string name="range_reversed">ആരംഭ തീയതി അവസാന തീയതിക്ക് ശേഷമാകരുത്.</string>
+    <string name="party_save_unknown">സേവ് ചെയ്തതായി ഉറപ്പില്ല. വീണ്ടും ചേർക്കും മുമ്പ് പട്ടിക പരിശോധിക്കുക.</string>
+    <string name="party_found">സേവ് ചെയ്ത രേഖ കണ്ടെത്തി</string>
+    <string name="party_review_retry">കണ്ടെത്തിയില്ല. കരട് പരിശോധിക്കുക</string>
+    <string name="alert_expires_today">ഇന്ന് കാലാവധി തീരും</string>
+    <string name="alert_batch">ബാച്ച്</string>
+    <string name="alert_supplier">വിതരണക്കാരൻ</string>
 </resources>

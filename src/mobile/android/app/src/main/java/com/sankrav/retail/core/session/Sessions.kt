@@ -7,8 +7,12 @@ import com.sankrav.retail.core.storage.SecretStore
 import com.sankrav.retail.core.storage.StorageFailure
 import com.sankrav.retail.core.storage.load
 import com.sankrav.retail.core.storage.save
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.io.IOException
@@ -36,7 +40,7 @@ internal class Sessions(
 
     suspend fun restore(): Account? =
         rotation.withLock {
-            if (detached) return null
+            if (detached || !store.read(SIGNED_OUT).isNullOrEmpty()) return null
             current?.let { return it.account }
             val saved = store.load<Credential>(KEY) ?: return null
             rotate(saved, null).account
@@ -59,6 +63,13 @@ internal class Sessions(
                     store.write(KEY, "")
                 } catch (failure: StorageFailure) {
                     localFailure = failure
+                    // A separate marker prevents a surviving credential from restoring on restart.
+                    try {
+                        store.write(SIGNED_OUT, "1")
+                    } catch (_: StorageFailure) {
+                        // The UI stays locked until cleanup succeeds, even if storage is entirely unavailable.
+                        detached = true
+                    }
                 }
                 departing
             }
@@ -108,6 +119,7 @@ internal class Sessions(
         query: suspend (String) -> T,
     ): T {
         val original = ticket(account)
+        currentCoroutineContext().ensureActive()
         return authoritative(account) {
             try {
                 query(original.token)
@@ -118,6 +130,7 @@ internal class Sessions(
                         val live = verify(account)
                         if (live === original) rotate(live.credential, account) else live
                     }
+                currentCoroutineContext().ensureActive()
                 query(successor.token)
             }
         }
@@ -128,6 +141,7 @@ internal class Sessions(
         command: suspend (String) -> T,
     ): T {
         val original = ticket(account)
+        currentCoroutineContext().ensureActive()
         return authoritative(account) { command(original.token) }
     }
 
@@ -171,6 +185,16 @@ internal class Sessions(
     }
 
     private suspend fun rotate(
+        old: Credential,
+        scope: Account?,
+    ): Live {
+        // The mutex belongs to the session. Cancelling a screen must not interrupt the bounded
+        // one-use exchange between writing the pending marker and committing the successor.
+        currentCoroutineContext().ensureActive()
+        return withContext(NonCancellable) { exchange(old, scope) }
+    }
+
+    private suspend fun exchange(
         old: Credential,
         scope: Account?,
     ): Live {
@@ -224,6 +248,7 @@ internal class Sessions(
         val credential = Credential(userId, sessionId, response.activeShopId, response.refreshTokenExpiresAt, response.refreshToken)
         val account = Account(userId, sessionId, response.activeShopId, shops, previous?.epoch ?: ++epoch)
         store.save(KEY, credential)
+        if (previous == null && !store.read(SIGNED_OUT).isNullOrEmpty()) store.write(SIGNED_OUT, "")
         detached = false
         return Live(account, response.accessToken, accessEnd, credential).also { current = it }
     }
@@ -232,5 +257,6 @@ internal class Sessions(
 
     private companion object {
         const val KEY = "session-v1"
+        const val SIGNED_OUT = "session-logout-v1"
     }
 }

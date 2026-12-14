@@ -10,8 +10,8 @@ final class OnboardingTests: XCTestCase {
     func testGSTChecksumExpiryAndManualEntry() async throws {
         let device = setup()
         let account = try await device.authenticated(ownsShop: false)
-        var shop = device.draft
-        shop.registered = true
+        var shop = ShopDraft()
+        shop.chooseRegistration(true)
         shop.gstin = "27AAPFU0939F1ZV"
         let result = RegistrationLookup(
             lookupId: UUID(),
@@ -19,7 +19,8 @@ final class OnboardingTests: XCTestCase {
             legalName: "Authorized name",
             tradeName: nil,
             taxpayerType: "Regular",
-            address: nil
+            address: nil,
+            status: "Active"
         )
         shop.acceptLookup(result)
         XCTAssertEqual(shop.step, .details)

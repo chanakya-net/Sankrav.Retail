@@ -27,6 +27,12 @@ internal class Affiliations(
         return readConsent(account, saved)
     }
 
+    suspend fun clearApplied(account: Account) {
+        if (account.activeShop?.role != "Owner") return
+        val location = key(account)
+        if (store.load<BillingDraft>(location)?.step == LinkStep.Applied) store.write(location, "")
+    }
+
     suspend fun submit(
         account: Account,
         state: BillingState,
@@ -59,7 +65,10 @@ internal class Affiliations(
                 else -> throw ProtocolFailure()
             }
         } catch (failure: ApiFailure) {
-            if (failure.status in setOf(400, 409) && command.requestId == null && store.load<BillingDraft>(key(account)) == command) {
+            if (failure.status in setOf(400, 403, 409) &&
+                command.requestId == null &&
+                store.load<BillingDraft>(key(account)) == command
+            ) {
                 store.write(key(account), "")
             }
             throw failure
@@ -174,7 +183,7 @@ internal class Affiliations(
                 else -> throw ProtocolFailure()
             }
         val next = draft.transition(step)
-        if (step in setOf(LinkStep.Applied, LinkStep.Review)) {
+        if (step == LinkStep.Review) {
             store.write(key(account), "")
         } else {
             store.save(key(account), next)

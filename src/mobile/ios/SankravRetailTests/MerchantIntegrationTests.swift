@@ -34,6 +34,7 @@ final class MerchantIntegrationTests: XCTestCase {
         let state = try await restarted.trial(for: current)
         guard case .active(let end) = state else { return XCTFail("Expected confirmed trial after restart") }
         XCTAssertEqual(end, confirmed)
+        try await verifyDirectory(restarted, current, interrupted: input.recoverLostResponses == true)
         try await restarted.signOut()
         let signedOut = try await restarted.restore()
         XCTAssertNil(signedOut)
@@ -175,5 +176,41 @@ final class MerchantIntegrationTests: XCTestCase {
         case .consent, .applied, .awaitingConsentRead: break
         default: throw MerchantFailure.invalidResponse
         }
+    }
+
+    private func verifyDirectory(_ session: MerchantSession, _ owner: Account, interrupted: Bool) async throws {
+        let customer = CustomerDraft(name: "Sample Customer", phoneNumber: "1234567", creditTermsDays: "0")
+        do {
+            _ = try await session.addCustomer(customer, for: owner)
+            XCTAssertFalse(interrupted)
+        } catch MerchantFailure.partyUncertain where interrupted {
+            let saved = try await session.restoreEdits(for: owner)
+            XCTAssertEqual(saved.pending, .customer)
+        }
+        let customers = try await session.loadCustomers(for: owner, query: DirectoryQuery(search: customer.phoneNumber))
+        XCTAssertEqual(customers.totalCount, 1)
+        XCTAssertEqual(customers.items.first?.creditTermsDays, 0)
+        if interrupted { _ = try await session.resolveEdit(for: owner, resume: false) }
+
+        let supplier = SupplierDraft(
+            name: "Sample Supplier",
+            address: "Road",
+            city: "Bengaluru",
+            stateCode: "29",
+            pin: "560001"
+        )
+        do {
+            _ = try await session.addSupplier(supplier, for: owner)
+            XCTAssertFalse(interrupted)
+        } catch MerchantFailure.partyUncertain where interrupted {
+            let saved = try await session.restoreEdits(for: owner)
+            XCTAssertEqual(saved.pending, .supplier)
+        }
+        let suppliers = try await session.loadSuppliers(for: owner, query: DirectoryQuery(search: supplier.name))
+        XCTAssertEqual(suppliers.totalCount, 1)
+        XCTAssertEqual(suppliers.items.first?.name, supplier.name)
+        if interrupted { _ = try await session.resolveEdit(for: owner, resume: false) }
+        let state = try await session.restoreEdits(for: owner)
+        XCTAssertNil(state.pending)
     }
 }

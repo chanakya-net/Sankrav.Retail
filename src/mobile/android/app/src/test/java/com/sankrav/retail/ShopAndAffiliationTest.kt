@@ -186,7 +186,16 @@ internal class ShopAndAffiliationTest {
                         .draft.step,
                 )
                 test.expect("GET", consentPath)
-                assertEquals(7, test.server.requestCount)
+                test.billing.clearApplied(owner)
+                test.enqueue("""{"accounts":[]}""")
+                assertEquals(
+                    LinkStep.Choose,
+                    test.billing
+                        .open(owner)
+                        .draft.step,
+                )
+                test.expect("GET", accounts)
+                assertEquals(8, test.server.requestCount)
             }
         }
 

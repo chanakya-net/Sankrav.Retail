@@ -5,6 +5,8 @@ struct Membership: Codable, Equatable, Identifiable {
     let shopName: String
     let role: String
     let city: String?
+    var businessTimeZoneId: String?
+    var businessZone: TimeZone { TimeZone(identifier: businessTimeZoneId ?? "Asia/Kolkata") ?? .gmt }
     var id: UUID { shopId }
 }
 
@@ -14,6 +16,7 @@ extension Array where Element == Membership {
             && allSatisfy {
                 $0.shopId != .zeroValue && !$0.shopName.trimmed.isEmpty
                     && ["Owner", "Manager", "Staff"].contains($0.role)
+                    && TimeZone(identifier: $0.businessTimeZoneId ?? "Asia/Kolkata") != nil
             }
     }
 }

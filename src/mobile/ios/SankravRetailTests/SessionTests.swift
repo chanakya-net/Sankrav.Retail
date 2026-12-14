@@ -120,12 +120,12 @@ final class SessionTests: XCTestCase {
             .reply(device.reply(#"{"enabled":false}"#)),
             .reply(device.reply(#"{"enabled":true}"#))
         )
-        let failed = await device.session.phoneEnabled()
-        let unavailable = await device.session.phoneEnabled()
-        let available = await device.session.phoneEnabled()
-        XCTAssertFalse(failed)
-        XCTAssertFalse(unavailable)
-        XCTAssertTrue(available)
+        let failed = await device.session.phoneAvailability()
+        let unavailable = await device.session.phoneAvailability()
+        let available = await device.session.phoneAvailability()
+        XCTAssertNil(failed)
+        XCTAssertEqual(unavailable, false)
+        XCTAssertEqual(available, true)
         let expired = PhoneChallenge(
             challengeId: UUID(),
             maskedDestination: "***",

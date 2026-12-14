@@ -16,9 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DrawerState
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -83,7 +80,7 @@ private val railItems =
     )
 
 internal data class RailCallbacks(
-    val onNewSale: () -> Unit,
+    val role: String?,
     val onHome: () -> Unit,
     val onExpandGroup: (Int) -> Unit,
     val onShell: (ShellAction) -> Unit,
@@ -97,6 +94,7 @@ internal fun DashboardNavigationRail(
 ) {
     val colors = LocalBrand.current
     val activeGroup = groupForDestination(destination)
+    val groups = availableMenuGroups(callbacks.role).map { it.title }
     val itemColors =
         NavigationRailItemDefaults.colors(
             selectedIconColor = colors.primaryInk,
@@ -109,28 +107,12 @@ internal fun DashboardNavigationRail(
         modifier = Modifier.fillMaxSize(),
         containerColor = colors.rail,
         windowInsets = WindowInsets(0),
-        header = {
-            FloatingActionButton(
-                onClick = callbacks.onNewSale,
-                modifier = Modifier.padding(top = Scale.sm).size(Scale.railFab).testTag("dashboard-new-sale"),
-                shape = Scale.tile,
-                containerColor = colors.primary,
-                contentColor = colors.primaryFg,
-                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = Scale.none),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_add),
-                    contentDescription = stringResource(R.string.dashboard_action_new_sale),
-                    modifier = Modifier.size(Scale.iconLg),
-                )
-            }
-        },
     ) {
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            railItems.forEach { item ->
+            railItems.filter { it.group == null || it.group == 0 || it.group in groups }.forEach { item ->
                 val selected = item.group != null && item.group == activeGroup
                 val dot = if (item.group == R.string.nav_shop_settings) attention else AttentionLevel.None
                 NavigationRailItem(
@@ -217,18 +199,6 @@ internal fun CompactDashboard(
                     )
                 }
             },
-            floatingActionButton = {
-                if (showDashboardBar) {
-                    ExtendedFloatingActionButton(
-                        onClick = { onNavigate(R.string.dashboard_action_new_sale) },
-                        modifier = Modifier.testTag("dashboard-new-sale"),
-                        containerColor = colors.primary,
-                        contentColor = colors.primaryFg,
-                        icon = { Icon(painterResource(R.drawable.ic_sales), null, Modifier.size(Scale.icon)) },
-                        text = { Text(stringResource(R.string.dashboard_action_new_sale), style = DashboardType.bodyStrong) },
-                    )
-                }
-            },
         ) { innerPadding ->
             Column(Modifier.fillMaxSize().padding(innerPadding)) {
                 content()
@@ -251,22 +221,10 @@ private fun bottomNavTabs(
 ): List<BottomNavTab> {
     val isOwner = role.equals("Owner", ignoreCase = true)
     val isManager = isOwner || role.equals("Manager", ignoreCase = true)
-    val second =
-        if (isManager) {
-            BottomNavTab(R.string.nav_customers, R.drawable.ic_users, R.string.nav_customers)
-        } else {
-            BottomNavTab(R.string.nav_sales_history, R.drawable.ic_sales, R.string.nav_sales_history)
-        }
-    val third =
-        if (isOwner) {
-            BottomNavTab(R.string.nav_suppliers, R.drawable.ic_truck, R.string.nav_suppliers)
-        } else {
-            BottomNavTab(R.string.nav_tills, R.drawable.ic_banknote, R.string.nav_tills)
-        }
-    return listOf(
+    return listOfNotNull(
         BottomNavTab(R.string.dashboard_title, R.drawable.ic_dashboard, R.string.dashboard_title),
-        second,
-        third,
+        if (isManager) BottomNavTab(R.string.nav_customers, R.drawable.ic_users, R.string.nav_customers) else null,
+        if (isOwner) BottomNavTab(R.string.nav_suppliers, R.drawable.ic_truck, R.string.nav_suppliers) else null,
         BottomNavTab(R.string.nav_subscription, R.drawable.ic_credit_card, R.string.nav_subscription, attention),
         BottomNavTab(R.string.nav_more, R.drawable.ic_menu, null, tag = "dashboard-menu"),
     )

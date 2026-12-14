@@ -201,15 +201,9 @@
     <string name="dashboard_chart_tab_trend">कल</string>
     <string name="dashboard_chart_gross">एकूण विक्री</string>
     <string name="dashboard_chart_revenue">महसूल</string>
-    <string name="dashboard_action_new_sale">नवीन विक्री</string>
-    <string name="dashboard_action_add_stock">यादी जोडा</string>
     <string name="dashboard_action_expenses">खर्च</string>
-    <string name="dashboard_action_po">खरेदी ऑर्डर</string>
-    <string name="dashboard_action_pnl">नफा आणि तोटा</string>
-    <string name="dashboard_view_sales">सर्व विक्री पहा</string>
     <string name="dashboard_sales_empty_title">अलीकडील विक्री नाही</string>
     <string name="dashboard_sales_empty_body">नवीनतम सक्रिय-शॉप विक्री येथे दिसून येईल.</string>
-    <string name="dashboard_alert_view">पहा</string>
     <string name="dashboard_alerts_empty">सध्या कोणत्याही गोष्टीकडे लक्ष देण्याची गरज नाही.</string>
     <string name="dashboard_load_failed">डॅशबोर्ड लोड करण्यात अक्षम.</string>
     <string name="dashboard_prev">मागे</string>
@@ -262,7 +256,6 @@
     <string name="sub_expired_heading">सदस्यत्व संपले आहे</string>
     <string name="sub_grace_heading">नूतनीकरण ग्रेस कालावधीत</string>
     <string name="sub_suspended_heading">दुकानाचा प्रवेश निलंबित आहे</string>
-    <string name="sub_no_plan_owner">मोफत चाचणी किंवा पेड प्लॅन सुरू करण्यासाठी टप्पा १ ते ३ पूर्ण करा.</string>
     <string name="sub_no_plan_member">मोफत चाचणी किंवा पेड प्लॅन सुरू करण्यासाठी दुकान मालकाला सांगा.</string>
     <string name="sub_authority_heading">स्थानिक व्यापार परवानगी</string>
     <string name="sub_authority_expired">या दुकानाची व्यापार परवानगी संपली आहे.</string>
@@ -284,7 +277,6 @@
     <string name="sub_timeline_today">आज</string>
     <string name="sub_timeline_next_step">पुढील पाऊल</string>
     <string name="sub_timeline_what_works">अजून काय सुरू आहे</string>
-    <string name="sub_timeline_active_today">सर्व काही नेहमीप्रमाणे चालते. विक्री करा, स्टॉक खरेदी करा आणि अहवाल पहा.</string>
     <string name="sub_timeline_paid_by">कोणताही अडथळा न येता दुकान सुरू ठेवण्यासाठी या तारखेपूर्वी नूतनीकरण करा.</string>
     <string name="sub_timeline_paid_after">नूतनीकरण होईपर्यंत नवीन विक्री आणि स्टॉक बदल थांबतात. जुन्या नोंदी पाहता येतात आणि तुम्ही कधीही नूतनीकरण करू शकता.</string>
     <string name="sub_timeline_trial_by">सुरू ठेवण्यासाठी प्लॅन खरेदी करा. चाचणीदरम्यान खरेदी केल्यास पेड कालावधी लगेच सुरू होतो आणि उरलेले चाचणी दिवस जोडले जात नाहीत.</string>
@@ -292,7 +284,6 @@
     <string name="sub_timeline_grace_by">नवीन विक्री आणि स्टॉक बदल थांबू नयेत म्हणून या तारखेपूर्वी नूतनीकरण करा. नवीन कालावधी मागील समाप्ती तारखेपासून सुरू होतो.</string>
     <string name="sub_timeline_grace_after">नूतनीकरणापर्यंत नवीन विक्री आणि स्टॉक बदल थांबतात. जुन्या नोंदी पाहता येतात आणि उघडे टिल बंद किंवा थकबाकी पूर्ण करता येते.</string>
     <string name="sub_timeline_expired_works">तुम्ही जुनी बिले व अहवाल पाहू शकता, उघडे टिल बंद करू शकता आणि विद्यमान थकबाकी पूर्ण करू शकता. तुमचा नोंदवलेला डेटा सुरक्षित राहतो.</string>
-    <string name="sub_timeline_expired_owner">पूर्ण प्रवेश परत मिळवण्यासाठी चाचणी व प्लॅन टॅबमधून पेड प्लॅन निवडा.</string>
     <string name="sub_timeline_expired_member">पूर्ण प्रवेश परत मिळवण्यासाठी दुकान मालकाला नूतनीकरण किंवा प्लॅन निवडण्यास सांगा.</string>
     <string name="sub_timeline_pending_today">या दुकानावर अद्याप सक्रिय चाचणी किंवा प्लॅन नाही. सक्रिय होईपर्यंत नवीन विक्री व स्टॉक बदल थांबलेले राहतात.</string>
     <string name="sub_timeline_pending_works">सदस्यत्व सेट करताना तुम्ही दुकानाचा मूलभूत सेटअप पूर्ण करू शकता आणि विद्यमान नोंदी पाहू शकता.</string>
@@ -363,6 +354,11 @@
     <string name="supplier_gst_choose_state">राज्य निवडा</string>
     <string name="supplier_gst_pan">पॅन (ऐच्छिक)</string>
     <string name="supplier_gst_legal_name">कायदेशीर नाव (ऐच्छिक)</string>
+    <string name="alert_stock">सध्याचा स्टॉक</string>
+    <string name="alert_reorder">पुनर्क्रमित करा</string>
+    <string name="alert_expiry">मुदत समाप्ती तारीख</string>
+    <string name="alert_pending_order">प्रलंबित खरेदी ऑर्डर</string>
+    <string name="alert_part_received">अंशतः प्राप्त झाले</string>
     <string name="browser_handoff">ब्राउझरमध्ये लिंक उघडून प्रक्रिया पूर्ण करा. नंतर साइन इन करण्यासाठी इथे परत या.</string>
     <string name="trial_start">चाचणी सुरू करा</string>
     <string name="trial_ineligible">हे दुकान चाचणीसाठी पात्र नाही.</string>
@@ -376,4 +372,15 @@
     <string name="offline_session">याच सत्रात बिल क्रमांक राखीव ठेवावे लागतील.</string>
     <string name="storage_unavailable">सुरक्षित स्टोरेज उपलब्ध नाही.</string>
     <string name="invalid_code">कोड चुकीचा आहे, कालबाह्य झाला आहे किंवा आधीच वापरला आहे.</string>
+    <string name="logout_incomplete">लॉगआउट अपूर्ण आहे. डिव्हाइस देण्यापूर्वी पुन्हा प्रयत्न करा.</string>
+    <string name="retry_phone">फोन साइन इन पुन्हा तपासा</string>
+    <string name="gst_check_status">सक्रिय GST नोंदणीची पुष्टी नाही. तपशील तपासा.</string>
+    <string name="sub_renew_web">व्यापारी वेबसाइटवर योजना पाहा.</string>
+    <string name="range_reversed">आरंभ तारीख शेवटच्या तारखेनंतर असू शकत नाही.</string>
+    <string name="party_save_unknown">जतन झाल्याची खात्री नाही. पुन्हा जोडण्याआधी यादी तपासा.</string>
+    <string name="party_found">जतन केलेली नोंद सापडली</string>
+    <string name="party_review_retry">सापडले नाही. मसुदा पाहा</string>
+    <string name="alert_expires_today">आज मुदत संपते</string>
+    <string name="alert_batch">बॅच</string>
+    <string name="alert_supplier">पुरवठादार</string>
 </resources>

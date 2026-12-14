@@ -5,71 +5,10 @@ import XCTest
 
 @MainActor
 final class DashboardTests: XCTestCase {
-    private let sampleJSON =
-        """
-        {
-          "generatedAt":"2026-12-14T08:30:00Z",
-          "startDate":"2026-12-08",
-          "endDate":"2026-12-14",
-          "salesCount":148,
-          "salesRevenue":482450,
-          "hasNoSalesActivity":false,
-          "customerCreditDue":34600,
-          "netSalesBooked":482450,
-          "netProfit":114920,
-          "netProfitChangePercent":12.4,
-          "netExpense":28580,
-          "supplierPayables":61200,
-          "lowStockItemCount":7,
-          "stockValue":642800,
-          "grossTradingProfitChangePercent":12.4,
-          "cancellationAmount":4200,
-          "cancellationCount":3,
-          "economics":{
-            "grossTradingProfit":114920,
-            "operatingProfit":86340.50,
-            "operatingProfitStatus":"Complete",
-            "limitations":["historical-cost-snapshots-preserved","purchase-tax-recoverability-unmodeled"]
-          },
-          "alerts":[
-            {
-              "alertType":"PendingPurchaseOrder","priority":1,"title":"Pending purchase order",
-              "message":"PO-94 pending","actionLabel":"Review","actionRoute":"/inventory/purchase-orders"
-            },
-            {
-              "alertType":"ExpiringBatch","priority":0,"title":"Expiring batch",
-              "message":"Butter expires today","actionLabel":"Review","actionRoute":"/inventory/batches"
-            },
-            {
-              "alertType":"LowStock","priority":2,"title":"Low stock",
-              "message":"Atta running low","actionLabel":"Manage","actionRoute":"/inventory"
-            }
-          ],
-          "salesTrendSeries":[
-            {"date":"2026-12-13","amount":86900,"netAmount":85400,"cancellationAmount":1500}
-          ],
-          "revenueVsExpenses":[
-            {"date":"2026-12-13","revenue":85400,"expenses":5380}
-          ],
-          "latestSales":[
-            {
-              "saleId":"s-1",
-              "invoiceNumber":"INV-2026-1480",
-              "customerDisplayName":"Meera Nair",
-              "soldAt":"2026-12-14T06:18:00Z",
-              "totalAmount":1420,
-              "status":"Cancelled",
-              "cancellationReference":"CN-014",
-              "cancelledAt":"2026-12-14T07:00:00Z"
-            }
-          ]
-        }
-        """
-
     func testSessionLoadsDashboardOverviewWithQueryParametersAndExactDecimals() async throws {
         let device = TestDevice()
         let owner = try await device.authenticated()
-        await device.api.add(.reply(device.reply(sampleJSON)))
+        await device.api.add(.reply(device.reply(try device.dashboardFixture())))
 
         let overview = try await device.session.dashboard(from: "2026-12-08", to: "2026-12-14", for: owner)
         let requests = await device.api.requests
@@ -80,12 +19,43 @@ final class DashboardTests: XCTestCase {
             [URLQueryItem(name: "from", value: "2026-12-08"), URLQueryItem(name: "to", value: "2026-12-14")]
         )
         XCTAssertEqual(overview.salesCount, 148)
+        XCTAssertNil(overview.profitChangePercent)
+        XCTAssertEqual(overview.revenueVsExpenses.first?.revenue, Decimal(string: "-50.25"))
         XCTAssertEqual(overview.salesRevenue, Decimal(string: "482450"))
         XCTAssertEqual(overview.tradingProfit, Decimal(string: "114920"))
         XCTAssertEqual(overview.economics?.operatingProfit, Decimal(string: "86340.50"))
         XCTAssertEqual(overview.latestSales.first?.cancellationReference, "CN-014")
         let ordered = DashboardFormat.prioritizedAlerts(overview.alerts)
-        XCTAssertEqual(ordered.map(\.alertType), ["LowStock", "ExpiringBatch", "PendingPurchaseOrder"])
+        XCTAssertEqual(ordered.map(\.alertType), ["ExpiringBatch", "PendingPurchaseOrder", "LowStock"])
+    }
+
+    func testKnownAlertsTranslateWithoutChangingMerchantNamesOrUnknownMessages() throws {
+        let device = TestDevice()
+        let overview = try device.reply(device.dashboardFixture()).decode(DashboardOverviewDTO.self)
+        for language in ["bn", "en", "gu", "hi", "kn", "ml", "mr", "ta", "te"] {
+            let locale = Locale(identifier: language + "-IN")
+            let order = try XCTUnwrap(overview.alerts.first { $0.alertType == "PendingPurchaseOrder" })
+            let batch = try XCTUnwrap(overview.alerts.first { $0.alertType == "ExpiringBatch" })
+            let stock = try XCTUnwrap(overview.alerts.first { $0.alertType == "LowStock" })
+            XCTAssertEqual(
+                order.displayMessage(locale: locale),
+                "PO-94 · " + locale.catalogValue("alert_pending_order")
+            )
+            XCTAssertTrue(batch.displayMessage(locale: locale).contains(locale.catalogValue("alert_expires_today")))
+            XCTAssertEqual(
+                stock.displayMessage(locale: locale),
+                "Atta · \(locale.catalogValue("alert_stock")) 2 · \(locale.catalogValue("alert_reorder")) 5"
+            )
+        }
+        let unusual = DashboardAlertDTO(
+            alertType: "LowStock",
+            priority: 0,
+            title: "",
+            message: "Custom owner message",
+            actionLabel: "",
+            actionRoute: ""
+        )
+        XCTAssertEqual(unusual.displayMessage(locale: Locale(identifier: "hi-IN")), unusual.message)
     }
 
     func testDateRangesFormattingAndRolesMatchWebContract() throws {
@@ -125,7 +95,8 @@ final class DashboardTests: XCTestCase {
             {"shopId":"\(device.shop)","eligible":false,"reason":"CoverageExists","prospectiveEnd":"2027-02-24T00:00:00Z"}
             """
         )
-        await device.api.add(.reply(covered), .reply(device.subscription), .reply(device.reply(sampleJSON)))
+        await device.api.add(.reply(covered))
+        try await device.stubWorkspace()
         let model = RetailModel(session: device.session)
         let screen = HostedScreen(model)
         defer { screen.close() }
@@ -151,6 +122,10 @@ final class DashboardTests: XCTestCase {
             XCTAssertEqual(model.dashboard.chartMode, .sales)
             XCTAssertTrue(model.dashboard.detailsExpanded)
             XCTAssertEqual(model.dashboard.alertsPage, 2)
+            model.selectDashboardChartMode(.compare)
+            try await screen.resize(size)
+            XCTAssertEqual(model.dashboard.overview?.revenueVsExpenses.count, 1)
+            model.selectDashboardChartMode(.sales)
         }
     }
 }

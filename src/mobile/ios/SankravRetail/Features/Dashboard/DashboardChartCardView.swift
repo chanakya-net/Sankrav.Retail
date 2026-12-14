@@ -1,3 +1,4 @@
+import Charts
 import SwiftUI
 
 private struct ChartPointItem: Identifiable {
@@ -16,7 +17,7 @@ struct DashboardChartCardView: View {
     let onModeChange: (DashboardChartMode) -> Void
     let onSelectBar: (Int) -> Void
 
-    private static let maxInlineBars = 10
+    @Environment(\.locale) private var locale
 
     private var points: [ChartPointItem] {
         if mode == .compare {
@@ -25,8 +26,8 @@ struct DashboardChartCardView: View {
                     ChartPointItem(
                         id: index,
                         dayLabel: DashboardFormat.formatShortDay(point.date),
-                        primary: max(.zero, point.revenue),
-                        secondary: max(.zero, point.expenses)
+                        primary: point.revenue,
+                        secondary: point.expenses
                     )
                 }
         }
@@ -35,7 +36,7 @@ struct DashboardChartCardView: View {
                 ChartPointItem(
                     id: index,
                     dayLabel: DashboardFormat.formatShortDay(point.date),
-                    primary: max(.zero, point.amount),
+                    primary: point.amount,
                     secondary: nil
                 )
             }
@@ -53,7 +54,6 @@ struct DashboardChartCardView: View {
                 let active = min(max(0, selectedIndex ?? (items.count - 1)), items.count - 1)
                 readoutStrip(items[active])
                 barsArea(items, activeIndex: active)
-                legendRow
             }
         }
         .padding(Measure.cardCompact)
@@ -67,174 +67,84 @@ struct DashboardChartCardView: View {
     }
 
     private var headerRow: some View {
-        HStack(spacing: Measure.small) {
+        VStack(alignment: .leading) {
             Text(LocalizedStringKey(mode == .compare ? "dashboard_chart_compare" : "dashboard_chart_sales"))
                 .font(DashboardTypeScale.sectionTitle)
-                .foregroundStyle(brand.ink)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            CompactPillToggle(
-                options: ["dashboard_chart_tab_compare", "dashboard_chart_tab_trend"],
-                selectedIndex: mode == .compare ? 0 : 1
-            ) { idx in
-                onModeChange(idx == 0 ? .compare : .sales)
+            Picker("dashboard_chart_compare", selection: Binding(get: { mode }, set: { onModeChange($0) })) {
+                Text("dashboard_chart_tab_compare").tag(DashboardChartMode.compare)
+                Text("dashboard_chart_tab_trend").tag(DashboardChartMode.sales)
             }
-            .frame(maxWidth: .infinity)
+            .pickerStyle(.segmented)
+            .frame(minHeight: Measure.touch)
         }
     }
 
     private func readoutStrip(_ point: ChartPointItem) -> some View {
-        HStack(spacing: Measure.small) {
-            Text(verbatim: point.dayLabel)
-                .font(DashboardTypeScale.bodyStrong)
-                .foregroundStyle(brand.ink)
-            Spacer(minLength: Measure.none)
-            if mode == .compare {
-                HStack(spacing: Measure.micro) {
-                    Text("dashboard_chart_revenue")
-                    Text("\(DashboardFormat.formatINR(point.primary)) ·")
-                    Text("dashboard_action_expenses")
-                    Text(verbatim: DashboardFormat.formatINR(point.secondary))
+        VStack(alignment: .leading) {
+            LabeledContent(LocalizedStringKey(mode == .compare ? "dashboard_chart_revenue" : "dashboard_chart_gross")) {
+                Text(verbatim: DashboardFormat.formatINR(point.primary, decimals: 2))
+            }
+            if let expenses = point.secondary {
+                LabeledContent("dashboard_action_expenses") {
+                    Text(verbatim: DashboardFormat.formatINR(expenses, decimals: 2))
                 }
-                .font(DashboardTypeScale.microStrong)
-                .foregroundStyle(brand.ink2)
-                .lineLimit(1)
-            } else {
-                HStack(spacing: Measure.micro) {
-                    Text("dashboard_chart_gross")
-                    Text(verbatim: DashboardFormat.formatINR(point.primary))
-                }
-                .font(DashboardTypeScale.microStrong)
-                .foregroundStyle(brand.ink2)
-                .lineLimit(1)
             }
         }
-        .padding(.horizontal, Measure.tilePadding)
-        .padding(.vertical, Measure.small)
-        .background(brand.surface2, in: .rect(cornerRadius: Measure.pillRadius))
+        .monospacedDigit()
     }
 
     private func barsArea(_ items: [ChartPointItem], activeIndex: Int) -> some View {
-        let maxValue = items.reduce(Decimal(1)) { best, item in
-            max(best, max(item.primary, item.secondary ?? .zero))
-        }
-        return VStack(spacing: Measure.micro) {
-            ZStack(alignment: .bottom) {
-                gridBackdrop
-                if items.count <= Self.maxInlineBars {
-                    HStack(alignment: .bottom, spacing: Measure.pillInset) {
-                        ForEach(items) { point in
-                            barColumn(point, maxValue: maxValue, selected: point.id == activeIndex, expand: true)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                } else {
-                    ScrollViewReader { proxy in
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(alignment: .bottom, spacing: Measure.micro) {
-                                ForEach(items) { point in
-                                    barColumn(
-                                        point,
-                                        maxValue: maxValue,
-                                        selected: point.id == activeIndex,
-                                        expand: false
-                                    )
-                                    .id(point.id)
-                                }
-                            }
-                        }
-                        .onAppear { proxy.scrollTo(activeIndex, anchor: .trailing) }
-                        .onChange(of: items.count) { _, count in
-                            if count > 0 { proxy.scrollTo(count - 1, anchor: .trailing) }
-                        }
-                    }
+        let dayAxis = locale.catalogValue("dashboard_range_from")
+        let series = locale.catalogValue("dashboard_chart_compare")
+        let primary = locale.catalogValue(mode == .compare ? "dashboard_chart_revenue" : "dashboard_chart_gross")
+        let expense = locale.catalogValue("dashboard_action_expenses")
+        let date = Binding(
+            get: { items[activeIndex].dayLabel },
+            set: { day in
+                if let index = items.firstIndex(where: { $0.dayLabel == day }) { onSelectBar(index) }
+            }
+        )
+        return VStack {
+            Picker("dashboard_chart_sales", selection: date) {
+                ForEach(items) { point in
+                    Text(verbatim: point.dayLabel).tag(point.dayLabel)
                 }
             }
-            SectionDivider()
-        }
-    }
-
-    private var gridBackdrop: some View {
-        VStack {
-            Spacer(minLength: Measure.none)
-            SectionDivider()
-            Spacer(minLength: Measure.none)
-            SectionDivider()
-            Spacer(minLength: Measure.none)
-        }
-        .frame(height: Measure.chartBarHeight)
-        .padding(.bottom, Measure.regular)
-    }
-
-    private func barColumn(
-        _ point: ChartPointItem,
-        maxValue: Decimal,
-        selected: Bool,
-        expand: Bool
-    ) -> some View {
-        let primaryHeight = barHeight(for: point.primary, maxValue: maxValue)
-        let secondaryHeight = point.secondary.map { barHeight(for: $0, maxValue: maxValue) }
-        return Button {
-            onSelectBar(point.id)
-        } label: {
-            VStack(spacing: Measure.micro) {
-                HStack(alignment: .bottom, spacing: Measure.pillInset) {
-                    RoundedRectangle(cornerRadius: Measure.barCorner)
-                        .fill(brand.primary)
-                        .frame(width: Measure.chartBarWidth, height: primaryHeight)
-                    if let secondaryHeight {
-                        RoundedRectangle(cornerRadius: Measure.barCorner)
-                            .fill(expenseColor)
-                            .frame(width: Measure.chartBarWidth, height: secondaryHeight)
+            .pickerStyle(.menu)
+            .frame(minHeight: Measure.touch)
+            ScrollView(.horizontal) {
+                Chart(items) { point in
+                    BarMark(
+                        x: .value(dayAxis, point.dayLabel),
+                        y: .value(primary, NSDecimalNumber(decimal: point.primary).doubleValue),
+                        width: .fixed(Measure.chartBarWidth)
+                    )
+                    .position(by: .value(series, primary))
+                    .foregroundStyle(brand.primary)
+                    .accessibilityLabel(Text(verbatim: "\(point.dayLabel), \(primary)"))
+                    .accessibilityValue(Text(verbatim: DashboardFormat.formatINR(point.primary, decimals: 2)))
+                    if let other = point.secondary {
+                        BarMark(
+                            x: .value(dayAxis, point.dayLabel),
+                            y: .value(expense, NSDecimalNumber(decimal: other).doubleValue),
+                            width: .fixed(Measure.chartBarWidth)
+                        )
+                        .position(by: .value(series, expense))
+                        .foregroundStyle(expenseColor)
+                        .accessibilityLabel(Text(verbatim: "\(point.dayLabel), \(expense)"))
+                        .accessibilityValue(Text(verbatim: DashboardFormat.formatINR(other, decimals: 2)))
+                    }
+                    if activeIndex == point.id {
+                        RuleMark(x: .value(dayAxis, point.dayLabel)).foregroundStyle(brand.muted)
                     }
                 }
-                .frame(height: Measure.chartBarHeight, alignment: .bottom)
-                Text(verbatim: point.dayLabel)
-                    .font(selected ? DashboardTypeScale.microStrong : DashboardTypeScale.micro)
-                    .foregroundStyle(selected ? brand.primaryInk : brand.muted)
-                    .lineLimit(1)
+                .chartXSelection(
+                    value: Binding(get: { date.wrappedValue }, set: { if let value = $0 { date.wrappedValue = value } })
+                )
+                .frame(minWidth: CGFloat(items.count) * Measure.touch)
+                .frame(height: Measure.chartBarHeight + Measure.touch)
             }
-            .padding(.horizontal, Measure.pillInset)
-            .padding(.vertical, Measure.micro)
-            .frame(maxWidth: expand ? .infinity : nil)
-            .frame(minWidth: expand ? nil : Measure.touch)
-            .background(
-                selected ? brand.primarySoft : brand.surface,
-                in: .rect(cornerRadius: Measure.pillRadius)
-            )
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func barHeight(for value: Decimal, maxValue: Decimal) -> CGFloat {
-        guard value > .zero, maxValue > .zero else { return Measure.chartBarMin }
-        let ratio = NSDecimalNumber(decimal: value).doubleValue / NSDecimalNumber(decimal: maxValue).doubleValue
-        let clamped = min(max(ratio, 0), 1)
-        return max(Measure.chartBarMin, Measure.chartBarHeight * CGFloat(clamped))
-    }
-
-    private var legendRow: some View {
-        HStack(spacing: Measure.regular) {
-            Spacer(minLength: Measure.none)
-            if mode == .compare {
-                legendItem(color: brand.primary, key: "dashboard_chart_revenue")
-                legendItem(color: expenseColor, key: "dashboard_action_expenses")
-            } else {
-                legendItem(color: brand.primary, key: "dashboard_chart_gross")
-            }
-            Spacer(minLength: Measure.none)
-        }
-    }
-
-    private func legendItem(color: Color, key: String) -> some View {
-        HStack(spacing: Measure.micro) {
-            RoundedRectangle(cornerRadius: Measure.pillInset)
-                .fill(color)
-                .frame(width: Measure.chartSwatch, height: Measure.chartSwatch)
-            Text(LocalizedStringKey(key))
-                .font(DashboardTypeScale.micro)
-                .foregroundStyle(brand.ink2)
+            .defaultScrollAnchor(.trailing)
         }
     }
 }

@@ -70,7 +70,8 @@ final class MilestoneSnapshotTests: XCTestCase {
             let list = device.reply(#"{"accounts":[],"nextCursor":null}"#)
             await device.api.add(.reply(preview(device, reason: "AffiliationRequired")), .reply(list))
         case .active:
-            await device.api.add(.reply(preview(device, reason: "AlreadyUsed")), .reply(device.subscription))
+            await device.api.add(.reply(preview(device, reason: "AlreadyUsed")))
+            try await device.stubWorkspace()
         case .passwordRecovery: break
         }
         model.start()
@@ -87,6 +88,8 @@ final class MilestoneSnapshotTests: XCTestCase {
             guard case .eligible = model.trial else { throw MerchantFailure.invalidResponse }
             XCTAssertFalse(model.consent)
         case .active:
+            await model.dashboardTask?.value
+            XCTAssertEqual(model.dashboard.overview?.salesCount, 148)
             guard case .active = model.trial else { throw MerchantFailure.invalidResponse }
         case .passwordRecovery:
             model.navigate(.inbox(.reset))

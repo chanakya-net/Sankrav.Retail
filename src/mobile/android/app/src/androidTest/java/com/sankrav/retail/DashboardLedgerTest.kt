@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.sankrav.retail.core.session.Account
 import com.sankrav.retail.core.session.Shop
-import com.sankrav.retail.features.dashboard.DashboardAction
 import com.sankrav.retail.features.dashboard.DashboardAlertDto
 import com.sankrav.retail.features.dashboard.DashboardChartMode
 import com.sankrav.retail.features.dashboard.DashboardEconomicsDto
@@ -74,6 +73,7 @@ internal class DashboardLedgerTest {
                 (1..6).map { idx ->
                     DashboardAlertDto(
                         alertType = if (idx <= 3) "LowStock" else "ExpiringBatch",
+                        priority = if (idx <= 3) 2 else 0,
                         title = if (idx <= 3) "Low stock" else "Expiring batch",
                         message = "Alert item $idx needs review.",
                         actionRoute = "/inventory",
@@ -114,7 +114,7 @@ internal class DashboardLedgerTest {
                 setup = {},
                 trial = {},
                 billing = {},
-                dashboard = { action -> dashboard = reduceDashboard(dashboard, action, today).first },
+                dashboard = { action -> dashboard = reduceDashboard(dashboard, action, today).first.copy(overview = sampleOverview()) },
             )
         compose.setContent {
             val config = DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.Locales(LocaleList("en-IN"))
@@ -158,8 +158,9 @@ internal class DashboardLedgerTest {
         compose.waitForIdle()
         compose.onNodeWithTag("dashboard-sales-card").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("INV-2026-1480").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Alert item 6 needs review.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Next").performScrollTo().performClick()
         assertEquals(2, dashboard.alertsPage)
-        compose.onNodeWithText("Alert item 6 needs review.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Alert item 3 needs review.").performScrollTo().assertIsDisplayed()
     }
 }

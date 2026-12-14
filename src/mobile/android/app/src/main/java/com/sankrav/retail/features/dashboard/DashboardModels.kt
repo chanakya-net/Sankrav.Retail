@@ -1,15 +1,10 @@
 package com.sankrav.retail.features.dashboard
 
 import com.sankrav.retail.R
+import com.sankrav.retail.core.MoneyDecimal
 import com.sankrav.retail.core.ui.Problem
-import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Required
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.descriptors.PrimitiveKind
-import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
-import kotlinx.serialization.encoding.Decoder
-import kotlinx.serialization.encoding.Encoder
-import kotlinx.serialization.json.JsonDecoder
-import kotlinx.serialization.json.JsonPrimitive
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
@@ -20,37 +15,12 @@ import java.time.format.DateTimeParseException
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-private val indianLocale: Locale = Locale.forLanguageTag("en-IN")
-private val shortDateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM", indianLocale)
-private val fullDateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", indianLocale)
-private val saleTimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("dd MMM, h:mm a", indianLocale)
+private val indianLocale: Locale get() = Locale.getDefault()
+private val shortDateFormat: DateTimeFormatter get() = DateTimeFormatter.ofPattern("d MMM", indianLocale)
+private val fullDateFormat: DateTimeFormatter get() = DateTimeFormatter.ofPattern("d MMM yyyy", indianLocale)
+private val saleTimeFormat: DateTimeFormatter get() = DateTimeFormatter.ofPattern("dd MMM, h:mm a", indianLocale)
 internal const val MAX_RANGE_DAYS = 90L
 internal const val ALERTS_PAGE_SIZE = 5
-
-internal object DecimalSerializer : KSerializer<BigDecimal> {
-    override val descriptor = PrimitiveSerialDescriptor("BigDecimal", PrimitiveKind.STRING)
-
-    override fun serialize(
-        encoder: Encoder,
-        value: BigDecimal,
-    ) {
-        encoder.encodeString(value.toPlainString())
-    }
-
-    override fun deserialize(decoder: Decoder): BigDecimal {
-        val raw =
-            if (decoder is JsonDecoder) {
-                (decoder.decodeJsonElement() as? JsonPrimitive)?.content.orEmpty()
-            } else {
-                decoder.decodeString()
-            }
-        return raw.trim().toBigDecimalOrNull() ?: BigDecimal.ZERO
-    }
-}
-
-internal typealias MoneyDecimal =
-    @Serializable(with = DecimalSerializer::class)
-    BigDecimal
 
 @Serializable
 internal data class DashboardEconomicsDto(
@@ -62,36 +32,36 @@ internal data class DashboardEconomicsDto(
 
 @Serializable
 internal data class DashboardAlertDto(
-    val alertType: String = "",
-    val priority: Int = 0,
+    @Required val alertType: String = "",
+    @Required val priority: Int = 0,
     val title: String = "",
-    val message: String = "",
+    @Required val message: String = "",
     val actionLabel: String = "",
     val actionRoute: String = "",
 )
 
 @Serializable
 internal data class SalesTrendPointDto(
-    val date: String = "",
-    val amount: MoneyDecimal = BigDecimal.ZERO,
-    val netAmount: MoneyDecimal = BigDecimal.ZERO,
-    val cancellationAmount: MoneyDecimal = BigDecimal.ZERO,
+    @Required val date: String = "",
+    @Required val amount: MoneyDecimal = BigDecimal.ZERO,
+    @Required val netAmount: MoneyDecimal = BigDecimal.ZERO,
+    @Required val cancellationAmount: MoneyDecimal = BigDecimal.ZERO,
 )
 
 @Serializable
 internal data class RevenueVsExpensesPointDto(
-    val date: String = "",
-    val revenue: MoneyDecimal = BigDecimal.ZERO,
-    val expenses: MoneyDecimal = BigDecimal.ZERO,
+    @Required val date: String = "",
+    @Required val revenue: MoneyDecimal = BigDecimal.ZERO,
+    @Required val expenses: MoneyDecimal = BigDecimal.ZERO,
 )
 
 @Serializable
 internal data class DashboardLatestSaleDto(
-    val saleId: String = "",
-    val invoiceNumber: String = "",
-    val customerDisplayName: String = "",
-    val soldAt: String = "",
-    val totalAmount: MoneyDecimal = BigDecimal.ZERO,
+    @Required val saleId: String = "",
+    @Required val invoiceNumber: String = "",
+    @Required val customerDisplayName: String = "",
+    @Required val soldAt: String = "",
+    @Required val totalAmount: MoneyDecimal = BigDecimal.ZERO,
     val status: String? = null,
     val cancellationReference: String? = null,
     val cancelledAt: String? = null,
@@ -99,34 +69,35 @@ internal data class DashboardLatestSaleDto(
 
 @Serializable
 internal data class DashboardOverviewDto(
+    @kotlinx.serialization.Transient val zone: ZoneId = ZoneId.of("Asia/Kolkata"),
     val generatedAt: String = "",
-    val startDate: String = "",
-    val endDate: String = "",
-    val salesCount: Int = 0,
+    @Required val startDate: String = "",
+    @Required val endDate: String = "",
+    @Required val salesCount: Int = 0,
     val salesRevenue: MoneyDecimal? = null,
     val hasNoSalesActivity: Boolean = false,
-    val customerCreditDue: MoneyDecimal = BigDecimal.ZERO,
+    @Required val customerCreditDue: MoneyDecimal = BigDecimal.ZERO,
     val netSalesBooked: MoneyDecimal? = null,
     val netProfit: MoneyDecimal? = null,
     val netProfitChangePercent: MoneyDecimal? = null,
     val netExpense: MoneyDecimal? = null,
-    val supplierPayables: MoneyDecimal = BigDecimal.ZERO,
-    val lowStockItemCount: Int = 0,
-    val alerts: List<DashboardAlertDto> = emptyList(),
+    @Required val supplierPayables: MoneyDecimal = BigDecimal.ZERO,
+    @Required val lowStockItemCount: Int = 0,
+    @Required val alerts: List<DashboardAlertDto> = emptyList(),
     val salesTrendSeries: List<SalesTrendPointDto>? = null,
     val revenueVsExpenses: List<RevenueVsExpensesPointDto>? = null,
-    val latestSales: List<DashboardLatestSaleDto> = emptyList(),
+    @Required val latestSales: List<DashboardLatestSaleDto> = emptyList(),
     val stockValue: MoneyDecimal? = null,
     val economics: DashboardEconomicsDto? = null,
     val grossTradingProfitChangePercent: MoneyDecimal? = null,
-    val cancellationAmount: MoneyDecimal = BigDecimal.ZERO,
-    val cancellationCount: Int = 0,
+    @Required val cancellationAmount: MoneyDecimal = BigDecimal.ZERO,
+    @Required val cancellationCount: Int = 0,
 ) {
-    val tradingProfit: BigDecimal
-        get() = economics?.grossTradingProfit ?: netProfit ?: BigDecimal.ZERO
+    val tradingProfit: BigDecimal?
+        get() = economics?.grossTradingProfit
 
     val profitChangePercent: BigDecimal?
-        get() = grossTradingProfitChangePercent ?: netProfitChangePercent
+        get() = if (tradingProfit != null) grossTradingProfitChangePercent else null
 }
 
 internal enum class DashboardPeriod {
@@ -158,6 +129,9 @@ internal data class DashboardState(
     val error: Problem? = null,
     val overview: DashboardOverviewDto? = null,
 ) {
+    val reversedRange: Boolean
+        get() = period == DashboardPeriod.Custom && customFrom != null && customTo != null && customFrom > customTo
+
     val customRangeTooLong: Boolean
         get() =
             period == DashboardPeriod.Custom &&
@@ -222,18 +196,19 @@ internal fun resolveDateRange(
         }
     }
 
-internal fun prioritizedAlerts(alerts: List<DashboardAlertDto>): List<DashboardAlertDto> {
-    val lowStock = alerts.filter { it.alertType == "LowStock" }
-    val expiring = alerts.filter { it.alertType == "ExpiringBatch" }
-    val pendingPo = alerts.filter { it.alertType == "PendingPurchaseOrder" }
-    return lowStock + expiring + pendingPo
+internal fun prioritizedAlerts(alerts: List<DashboardAlertDto>): List<DashboardAlertDto> =
+    alerts.sortedWith(compareBy({ it.priority }, { it.alertType }, { it.message }))
+
+private fun DashboardState.withValidatedRange(today: LocalDate): Pair<DashboardState, Boolean> {
+    val valid = resolveDateRange(period, today, customFrom, customTo) != null
+    return copy(loading = false, overview = null) to valid
 }
 
 internal fun formatInr(
     amount: BigDecimal?,
     decimals: Int = 0,
 ): String {
-    val scaled = (amount ?: BigDecimal.ZERO).setScale(decimals, RoundingMode.HALF_UP)
+    val scaled = (amount ?: return "—").setScale(decimals, RoundingMode.HALF_UP)
     val sign = if (scaled < BigDecimal.ZERO) "-" else ""
     val plain = scaled.abs().toPlainString()
     val parts = plain.split('.')
@@ -283,17 +258,23 @@ internal fun formatShortDay(date: String): String = parseLocalDate(date)?.format
 
 internal fun formatLocalDate(date: LocalDate?): String = date?.format(fullDateFormat) ?: "—"
 
-internal fun formatSaleTimestamp(iso: String): String =
+internal fun formatSaleTimestamp(
+    iso: String,
+    zone: ZoneId,
+): String =
     try {
-        OffsetDateTime.parse(iso).atZoneSameInstant(ZoneId.systemDefault()).format(saleTimeFormat)
+        OffsetDateTime.parse(iso).atZoneSameInstant(zone).format(saleTimeFormat)
     } catch (_: DateTimeParseException) {
         iso
     }
 
-internal fun formatIsoDate(iso: String?): String {
+internal fun formatIsoDate(
+    iso: String?,
+    zone: ZoneId,
+): String {
     if (iso.isNullOrBlank()) return ""
     return try {
-        OffsetDateTime.parse(iso).atZoneSameInstant(ZoneId.systemDefault()).format(fullDateFormat)
+        OffsetDateTime.parse(iso).atZoneSameInstant(zone).format(fullDateFormat)
     } catch (_: DateTimeParseException) {
         parseLocalDate(iso)?.format(fullDateFormat) ?: iso
     }
@@ -346,7 +327,7 @@ internal fun reduceDashboard(
                     selectedBarIndex = null,
                     error = null,
                 )
-            next to (resolveDateRange(next.period, today, next.customFrom, next.customTo) != null)
+            next.withValidatedRange(today)
         }
 
         is DashboardAction.SelectCustomDates -> {
@@ -359,7 +340,7 @@ internal fun reduceDashboard(
                     selectedBarIndex = null,
                     error = null,
                 )
-            next to (resolveDateRange(next.period, today, next.customFrom, next.customTo) != null)
+            next.withValidatedRange(today)
         }
 
         is DashboardAction.SelectChartMode -> {
@@ -377,15 +358,4 @@ internal fun reduceDashboard(
         DashboardAction.ToggleDetails -> {
             current.copy(detailsExpanded = !current.detailsExpanded) to false
         }
-    }
-
-internal fun alertDestination(route: String): Int =
-    when {
-        route.startsWith("/inventory/purchase-orders") -> R.string.nav_purchase_orders
-        route.startsWith("/inventory/batches") -> R.string.nav_stock_batches
-        route.startsWith("/inventory") -> R.string.nav_stock_batches
-        route.startsWith("/expenses") -> R.string.nav_expenses
-        route.startsWith("/sales/profit-loss") -> R.string.nav_profit_loss
-        route.startsWith("/sales") -> R.string.nav_sales_history
-        else -> R.string.dashboard_title
     }

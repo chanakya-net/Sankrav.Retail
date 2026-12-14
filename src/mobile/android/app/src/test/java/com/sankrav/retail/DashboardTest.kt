@@ -1,13 +1,17 @@
 package com.sankrav.retail
 
+import com.sankrav.retail.core.api.merchantJson
 import com.sankrav.retail.features.dashboard.DashboardAction
 import com.sankrav.retail.features.dashboard.DashboardAlertDto
 import com.sankrav.retail.features.dashboard.DashboardChartMode
 import com.sankrav.retail.features.dashboard.DashboardClient
 import com.sankrav.retail.features.dashboard.DashboardLoadResult
+import com.sankrav.retail.features.dashboard.DashboardOverviewDto
 import com.sankrav.retail.features.dashboard.DashboardPeriod
 import com.sankrav.retail.features.dashboard.DashboardState
+import com.sankrav.retail.features.dashboard.allowedDestination
 import com.sankrav.retail.features.dashboard.applyDashboardLoad
+import com.sankrav.retail.features.dashboard.displayMessage
 import com.sankrav.retail.features.dashboard.formatInr
 import com.sankrav.retail.features.dashboard.formatSignedPercent
 import com.sankrav.retail.features.dashboard.isDashboardRoleAllowed
@@ -25,66 +29,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 internal class DashboardTest {
-    private val samplePayload =
-        """
-        {
-          "generatedAt":"2026-12-14T08:30:00Z",
-          "startDate":"2026-12-08",
-          "endDate":"2026-12-14",
-          "salesCount":148,
-          "salesRevenue":482450,
-          "hasNoSalesActivity":false,
-          "customerCreditDue":34600,
-          "netSalesBooked":482450,
-          "netProfit":114920,
-          "netProfitChangePercent":12.4,
-          "netExpense":28580,
-          "supplierPayables":61200,
-          "lowStockItemCount":7,
-          "stockValue":642800,
-          "grossTradingProfitChangePercent":12.4,
-          "cancellationAmount":4200,
-          "cancellationCount":3,
-          "economics":{
-            "grossTradingProfit":114920,
-            "operatingProfit":86340.50,
-            "operatingProfitStatus":"Complete",
-            "limitations":["historical-cost-snapshots-preserved","purchase-tax-recoverability-unmodeled"]
-          },
-          "alerts":[
-            {
-              "alertType":"PendingPurchaseOrder","priority":1,"title":"Pending purchase order",
-              "message":"PO-94 pending","actionLabel":"Review","actionRoute":"/inventory/purchase-orders"
-            },
-            {
-              "alertType":"ExpiringBatch","priority":0,"title":"Expiring batch",
-              "message":"Butter expires today","actionLabel":"Review","actionRoute":"/inventory/batches"
-            },
-            {
-              "alertType":"LowStock","priority":2,"title":"Low stock",
-              "message":"Atta running low","actionLabel":"Manage","actionRoute":"/inventory"
-            }
-          ],
-          "salesTrendSeries":[
-            {"date":"2026-12-13","amount":86900,"netAmount":85400,"cancellationAmount":1500}
-          ],
-          "revenueVsExpenses":[
-            {"date":"2026-12-13","revenue":85400,"expenses":5380}
-          ],
-          "latestSales":[
-            {
-              "saleId":"s-1",
-              "invoiceNumber":"INV-2026-1480",
-              "customerDisplayName":"Meera Nair",
-              "soldAt":"2026-12-14T06:18:00Z",
-              "totalAmount":1420,
-              "status":"Cancelled",
-              "cancellationReference":"CN-014",
-              "cancelledAt":"2026-12-14T07:00:00Z"
-            }
-          ]
-        }
-        """.trimIndent()
+    private val samplePayload = contract("dashboard-v1.json").toString()
 
     @Test
     fun clientLoadsFullDashboardOverviewWithExactDecimals() =
@@ -100,12 +45,14 @@ internal class DashboardTest {
                 assertTrue(result is DashboardLoadResult.Loaded)
                 val overview = (result as DashboardLoadResult.Loaded).overview
                 assertEquals(148, overview.salesCount)
+                assertNull(overview.profitChangePercent)
+                assertEquals(BigDecimal("-50.25"), overview.revenueVsExpenses?.single()?.revenue)
                 assertEquals(BigDecimal("482450"), overview.salesRevenue)
                 assertEquals(BigDecimal("114920"), overview.tradingProfit)
                 assertEquals(BigDecimal("86340.50"), overview.economics?.operatingProfit)
                 assertEquals("CN-014", overview.latestSales.single().cancellationReference)
                 val ordered = prioritizedAlerts(overview.alerts)
-                assertEquals(listOf("LowStock", "ExpiringBatch", "PendingPurchaseOrder"), ordered.map { it.alertType })
+                assertEquals(listOf("ExpiringBatch", "PendingPurchaseOrder", "LowStock"), ordered.map { it.alertType })
             }
         }
 
@@ -184,5 +131,36 @@ internal class DashboardTest {
         assertEquals("-2.1%", formatSignedPercent(BigDecimal("-2.1")))
         assertTrue(formatInr(BigDecimal("482450")).contains("4,82,450"))
         assertFalse(applyDashboardLoad(DashboardState(loading = true), DashboardLoadResult.ScopeDropped).loading)
+    }
+
+    @Test
+    fun knownMessagesKeepMerchantNamesAndLocalizedLabelsWhileUnknownTextSurvives() {
+        val overview = merchantJson.decodeFromString<DashboardOverviewDto>(samplePayload)
+        val alerts = overview.alerts.associateBy { it.alertType }
+        val labels: (Int) -> String = { it.toString() }
+        val stock = alerts.getValue("LowStock")
+        assertEquals(
+            "Atta · ${R.string.alert_stock} 2 · ${R.string.alert_reorder} 5",
+            stock.displayMessage(labels),
+        )
+        assertEquals(
+            "PO-94 · ${R.string.alert_pending_order}",
+            alerts.getValue("PendingPurchaseOrder").displayMessage(labels),
+        )
+        assertEquals(
+            "Butter · ${R.string.alert_batch} B2 · ${R.string.alert_expires_today}",
+            alerts.getValue("ExpiringBatch").displayMessage(labels),
+        )
+        val unusual = stock.copy(message = "Custom owner message")
+        assertEquals(unusual.message, unusual.displayMessage(labels))
+    }
+
+    @Test
+    fun aRestoredDestinationMustBeAvailableForTheCurrentRole() {
+        assertEquals(R.string.dashboard_title, allowedDestination(R.string.nav_customers, "Staff"))
+        assertEquals(R.string.nav_customers, allowedDestination(R.string.nav_customers, "Manager"))
+        assertEquals(R.string.dashboard_title, allowedDestination(R.string.nav_suppliers, "Manager"))
+        assertEquals(R.string.nav_suppliers, allowedDestination(R.string.nav_suppliers, "Owner"))
+        assertEquals(R.string.dashboard_title, allowedDestination(R.string.nav_products, "Owner"))
     }
 }

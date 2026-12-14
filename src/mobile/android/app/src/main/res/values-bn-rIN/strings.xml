@@ -201,15 +201,9 @@
     <string name="dashboard_chart_tab_trend">প্রবণতা</string>
     <string name="dashboard_chart_gross">মোট বিক্রয়</string>
     <string name="dashboard_chart_revenue">রাজস্ব</string>
-    <string name="dashboard_action_new_sale">নতুন বিক্রয়</string>
-    <string name="dashboard_action_add_stock">ইনভেন্টরি যোগ করুন</string>
     <string name="dashboard_action_expenses">খরচ</string>
-    <string name="dashboard_action_po">ক্রয় আদেশ</string>
-    <string name="dashboard_action_pnl">লাভ ও ক্ষতি</string>
-    <string name="dashboard_view_sales">সমস্ত বিক্রয় দেখুন</string>
     <string name="dashboard_sales_empty_title">কোন সাম্প্রতিক বিক্রয়</string>
     <string name="dashboard_sales_empty_body">সর্বশেষ সক্রিয় দোকান বিক্রয় এখানে প্রদর্শিত হবে.</string>
-    <string name="dashboard_alert_view">দেখুন</string>
     <string name="dashboard_alerts_empty">এখন কোন কিছুতেই মনোযোগের প্রয়োজন নেই।</string>
     <string name="dashboard_load_failed">ড্যাশবোর্ড লোড করতে অক্ষম৷</string>
     <string name="dashboard_prev">পূর্ববর্তী</string>
@@ -262,7 +256,6 @@
     <string name="sub_expired_heading">সাবস্ক্রিপশন শেষ হয়েছে</string>
     <string name="sub_grace_heading">নবায়ন গ্রেস পিরিয়ডে আছে</string>
     <string name="sub_suspended_heading">দোকানের অ্যাক্সেস স্থগিত আছে</string>
-    <string name="sub_no_plan_owner">ফ্রি ট্রায়াল বা পেইড প্ল্যান চালু করতে ধাপ ১ থেকে ৩ সম্পন্ন করুন।</string>
     <string name="sub_no_plan_member">ফ্রি ট্রায়াল বা পেইড প্ল্যান চালু করতে দোকানের মালিককে বলুন।</string>
     <string name="sub_authority_heading">স্থানীয় বাণিজ্যের অনুমতি</string>
     <string name="sub_authority_expired">এই দোকানের বাণিজ্যের অনুমতির মেয়াদ শেষ হয়েছে।</string>
@@ -284,7 +277,6 @@
     <string name="sub_timeline_today">আজ</string>
     <string name="sub_timeline_next_step">পরবর্তী ধাপ</string>
     <string name="sub_timeline_what_works">এখনো যা চালু আছে</string>
-    <string name="sub_timeline_active_today">সবকিছু স্বাভাবিকভাবে কাজ করছে। আগের মতোই বিক্রি করুন, স্টক কিনুন এবং রিপোর্ট দেখুন।</string>
     <string name="sub_timeline_paid_by">কোনো বিরতি ছাড়া দোকান চালু রাখতে এই তারিখের আগে নবায়ন করুন।</string>
     <string name="sub_timeline_paid_after">নবায়ন না করা পর্যন্ত নতুন বিক্রয় ও স্টক পরিবর্তন বন্ধ থাকে। পুরোনো রেকর্ড দেখা যায় এবং যেকোনো সময় নবায়ন করা যায়।</string>
     <string name="sub_timeline_trial_by">চালিয়ে যেতে একটি প্ল্যান কিনুন। ট্রায়াল চলাকালে প্ল্যান কিনলে পেইড মেয়াদ সঙ্গে সঙ্গে শুরু হয় এবং বাকি ট্রায়াল দিন যোগ হয় না।</string>
@@ -292,7 +284,6 @@
     <string name="sub_timeline_grace_by">নতুন বিক্রয় ও স্টক পরিবর্তন যাতে বন্ধ না হয় সেজন্য এই তারিখের আগে নবায়ন করুন। নতুন মেয়াদ আগের শেষ তারিখ থেকে শুরু হয়।</string>
     <string name="sub_timeline_grace_after">নবায়ন না করা পর্যন্ত নতুন বিক্রয় ও স্টক পরিবর্তন বন্ধ থাকে। পুরোনো রেকর্ড দেখা যায় এবং খোলা টিল বন্ধ বা বকেয়া নিষ্পত্তি করা যায়।</string>
     <string name="sub_timeline_expired_works">আপনি এখনো পুরোনো বিল ও রিপোর্ট দেখতে, খোলা টিল বন্ধ করতে এবং বকেয়া নিষ্পত্তি করতে পারবেন। আপনার সংরক্ষিত ডেটা অক্ষুণ্ণ থাকে।</string>
-    <string name="sub_timeline_expired_owner">পূর্ণ অ্যাক্সেস ফিরে পেতে ট্রায়াল ও প্ল্যান ট্যাব থেকে পেইড প্ল্যান বেছে নিন।</string>
     <string name="sub_timeline_expired_member">পূর্ণ অ্যাক্সেস ফিরে পেতে দোকানের মালিককে নবায়ন বা প্ল্যান বেছে নিতে বলুন।</string>
     <string name="sub_timeline_pending_today">এই দোকানের এখনো কোনো সক্রিয় ট্রায়াল বা প্ল্যান নেই। সক্রিয় না হওয়া পর্যন্ত নতুন বিক্রয় ও স্টক পরিবর্তন বন্ধ থাকে।</string>
     <string name="sub_timeline_pending_works">সাবস্ক্রিপশন সেটআপ করার সময় আপনি দোকানের প্রাথমিক সেটআপ সম্পন্ন করতে এবং বিদ্যমান রেকর্ড দেখতে পারবেন।</string>
@@ -363,6 +354,11 @@
     <string name="supplier_gst_choose_state">রাজ্য বেছে নিন</string>
     <string name="supplier_gst_pan">প্যান (ঐচ্ছিক)</string>
     <string name="supplier_gst_legal_name">আইনি নাম (ঐচ্ছিক)</string>
+    <string name="alert_stock">বর্তমান স্টক</string>
+    <string name="alert_reorder">পুনরায় সাজান</string>
+    <string name="alert_expiry">মেয়াদ শেষের তারিখ</string>
+    <string name="alert_pending_order">মুলতুবি ক্রয় আদেশ</string>
+    <string name="alert_part_received">আংশিকভাবে প্রাপ্ত</string>
     <string name="browser_handoff">ব্রাউজারে লিঙ্কটি খুলে কাজটি শেষ করুন। তারপর সাইন ইন করতে এখানে ফিরুন।</string>
     <string name="trial_start">ট্রায়াল শুরু করুন</string>
     <string name="trial_ineligible">এই দোকানটি ট্রায়ালের জন্য যোগ্য নয়।</string>
@@ -376,4 +372,15 @@
     <string name="offline_session">এই সেশনে বিল নম্বর সংরক্ষণ করা আবশ্যক।</string>
     <string name="storage_unavailable">সুরক্ষিত স্টোরেজ উপলব্ধ নেই।</string>
     <string name="invalid_code">কোডটি ভুল, মেয়াদোত্তীর্ণ বা ইতিমধ্যে ব্যবহৃত।</string>
+    <string name="logout_incomplete">লগআউট অসম্পূর্ণ। ডিভাইসটি দেওয়ার আগে আবার চেষ্টা করুন।</string>
+    <string name="retry_phone">ফোনে সাইন-ইন আবার দেখুন</string>
+    <string name="gst_check_status">সক্রিয় GST নিবন্ধন নিশ্চিত নয়। বিবরণ দেখুন।</string>
+    <string name="sub_renew_web">মার্চেন্ট ওয়েবসাইটে প্ল্যান দেখুন।</string>
+    <string name="range_reversed">শুরুর তারিখ শেষ তারিখের পরে হতে পারে না।</string>
+    <string name="party_save_unknown">সংরক্ষণ নিশ্চিত নয়। আবার যোগ করার আগে তালিকা দেখুন।</string>
+    <string name="party_found">সংরক্ষিত রেকর্ড পেয়েছি</string>
+    <string name="party_review_retry">পাইনি। খসড়া দেখুন</string>
+    <string name="alert_expires_today">আজ মেয়াদ শেষ</string>
+    <string name="alert_batch">ব্যাচ</string>
+    <string name="alert_supplier">সরবরাহকারী</string>
 </resources>

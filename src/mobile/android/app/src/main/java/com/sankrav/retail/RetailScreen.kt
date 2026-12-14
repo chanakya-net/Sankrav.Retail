@@ -56,6 +56,7 @@ import com.sankrav.retail.core.ui.LocalThrottle
 import com.sankrav.retail.core.ui.Notice
 import com.sankrav.retail.core.ui.Style
 import com.sankrav.retail.core.ui.Tone
+import com.sankrav.retail.features.auth.AuthAction
 import com.sankrav.retail.features.auth.AuthScreen
 import com.sankrav.retail.features.dashboard.AttentionLevel
 import com.sankrav.retail.features.dashboard.DashboardScreen
@@ -63,6 +64,7 @@ import com.sankrav.retail.features.dashboard.DashboardShellOptions
 import com.sankrav.retail.features.offline.offlineRestriction
 import com.sankrav.retail.features.parties.CustomersScreen
 import com.sankrav.retail.features.parties.PartyAction
+import com.sankrav.retail.features.parties.PartyKind
 import com.sankrav.retail.features.parties.SuppliersScreen
 import com.sankrav.retail.features.shops.ShopScreen
 import com.sankrav.retail.features.subscription.SubscriptionAction
@@ -178,8 +180,14 @@ private fun DashboardWorkspace(
     val role = state.account?.activeShop?.role
     val isOwner = role.equals("Owner", ignoreCase = true)
     val canManageCredit = isOwner || role.equals("Manager", ignoreCase = true)
-    val isFocusedForm: (Int) -> Boolean = { destination -> isFocusedPartyDestination(destination, state, isOwner) }
-    DashboardScreen(state, events, fold, DashboardShellOptions(attention, isFocusedForm)) { destination, wideBody ->
+    val isFocusedForm: (Int) -> Boolean = { destination -> isFocusedPartyDestination(destination, state) }
+    val initial =
+        when (state.parties.resumeKind) {
+            PartyKind.Customer -> R.string.nav_customers
+            PartyKind.Supplier -> R.string.nav_suppliers
+            null -> R.string.dashboard_title
+        }
+    DashboardScreen(state, events, fold, DashboardShellOptions(attention, isFocusedForm, initial)) { destination, wideBody ->
         when (destination) {
             R.string.nav_subscription -> {
                 LaunchedEffect(Unit) {
@@ -215,10 +223,9 @@ private fun DashboardWorkspace(
 private fun isFocusedPartyDestination(
     destination: Int,
     state: RetailState,
-    isOwner: Boolean,
 ): Boolean =
     (destination == R.string.nav_customers && state.parties.addingCustomer) ||
-        (destination == R.string.nav_suppliers && state.parties.addingSupplier && isOwner)
+        (destination == R.string.nav_suppliers && state.parties.addingSupplier)
 
 @Composable
 private fun Companion(
@@ -272,7 +279,7 @@ private fun Form(
 ) {
     val key =
         when (val stage = state.stage) {
-            is Stage.Auth -> stage.form.step
+            is Stage.Auth -> stage.form.step to stage.form.challenge?.id
             is Stage.Setup -> stage.form.step
             is Stage.Billing -> stage.state.draft.step
             is Stage.Trial -> stage.state.javaClass.simpleName
@@ -433,7 +440,15 @@ private fun Workflow(
         Stage.Dashboard -> {}
 
         is Stage.Auth -> {
-            AuthScreen(stage.form, state.phoneAvailable, events.authentication)
+            if (state.logoutIncomplete) {
+                Notice(R.string.logout_incomplete, Tone.Error)
+                Action(R.string.retry) { events.shell(ShellAction.Logout) }
+            } else {
+                if (state.phoneUnavailable) {
+                    Action(R.string.retry_phone, Style.Link) { events.authentication(AuthAction.CheckPhone) }
+                }
+                AuthScreen(stage.form, state.phoneAvailable, events.authentication)
+            }
         }
 
         is Stage.Setup -> {
@@ -441,7 +456,7 @@ private fun Workflow(
         }
 
         is Stage.Billing -> {
-            BillingScreen(stage.state, events.billing)
+            BillingScreen(stage.state, state.account?.activeShop?.shopName, events.billing)
         }
 
         is Stage.Trial -> {
