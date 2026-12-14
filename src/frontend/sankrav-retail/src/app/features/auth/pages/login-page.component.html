@@ -139,6 +139,9 @@
           <span>{{ 'auth.notMember' | transloco }}</span>
           <a routerLink="/register" class="ib-auth-link">{{ 'auth.signupNow' | transloco }}</a>
         </footer>
+        <div class="ib-auth-footer">
+          <a routerLink="/account-deletion" class="ib-auth-link">{{ 'identity.requestDeletion' | transloco }}</a>
+        </div>
 
         @if (isHttpLoading()) {
           <div class="ib-auth-form-overlay" aria-live="polite">

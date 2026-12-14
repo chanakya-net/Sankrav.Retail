@@ -1,6 +1,7 @@
 # kind	methods	path	authorization	anonymous	name	order	extra
 business	GET	/api/audit/events	schemes=(default);requirements=authenticated,claim:active_shop_role=Owner	-	-	-	licence=History;suspension=request
 business	POST	/api/audit/tables/rebuild	schemes=(default);requirements=authenticated,claim:active_shop_role=Owner	-	-	-	licence=History;suspension=request
+business	POST	/api/auth/account-deletion-requests	schemes=(default);requirements=authenticated	-	-	-	licence=Authentication;suspension=request
 business	POST	/api/auth/email-change/confirm	schemes=(default);requirements=authenticated	-	-	-	licence=Authentication;suspension=request
 business	POST	/api/auth/email-change/request	schemes=(default);requirements=authenticated	-	-	-	licence=Authentication;suspension=request
 business	POST	/api/auth/enrollment/email/confirm	-	-	-	-	licence=Authentication;suspension=request

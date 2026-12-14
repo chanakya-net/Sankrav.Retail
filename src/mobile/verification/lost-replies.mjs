@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { createServer, request } from 'node:http';
+import { once } from 'node:events';
+
+// Only the native test process connects here. Wait for each upstream commit,
+// then close its client connection before any response headers are delivered.
+export async function loseCommittedReplies(port, run) {
+  const attempts = { shop: 0, trial: 0 };
+  const dropped = new Set();
+  const server = createServer((incoming, outgoing) => {
+    const path = incoming.url;
+    if (!path.startsWith('/api/') || !['GET', 'POST'].includes(incoming.method)) {
+      outgoing.writeHead(404).end();
+      return;
+    }
+    const action = committedAction(incoming.method, path);
+    if (action && ++attempts[action] > 1) {
+      // Detect the replay without letting the duplicate reach the API.
+      outgoing.writeHead(409).end();
+      return;
+    }
+    const upstream = request({
+      host: '127.0.0.1', port, path, method: incoming.method,
+      headers: { ...incoming.headers, host: 'localhost:' + port, connection: 'close' },
+    }, reply => {
+      if (action && reply.statusCode >= 200 && reply.statusCode < 300) {
+        reply.on('end', () => {
+          dropped.add(action);
+          outgoing.destroy();
+        });
+        reply.resume();
+        return;
+      }
+      outgoing.writeHead(reply.statusCode, reply.headers);
+      reply.pipe(outgoing);
+    });
+    upstream.on('error', () => outgoing.destroy());
+    incoming.pipe(upstream);
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  try {
+    await run(server.address().port);
+    assert.deepEqual([...dropped], ['shop', 'trial']);
+    assert.deepEqual(attempts, { shop: 1, trial: 1 });
+    console.log('Recovered both lost acknowledgements with one shop POST and one trial POST.');
+  } finally {
+    server.close();
+    console.log('Observed shop and trial submissions', attempts);
+  }
+}
+
+function committedAction(method, path) {
+  if (method !== 'POST') return;
+  if (path === '/api/shops') return 'shop';
+  if (/^\/api\/licensing\/shops\/[a-f0-9-]+\/trial$/i.test(path)) return 'trial';
+}

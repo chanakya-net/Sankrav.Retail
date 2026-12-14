@@ -9,6 +9,10 @@
   ],
   "scripts": {
     "audit:quality": "node scripts/quality/audit.mjs",
+    "check:mobile": "node --test scripts/quality/mobile/*.test.mjs && bun run check:mobile-assets",
+    "check:mobile-assets": "bun test scripts/quality/mobile-assets.test.mjs && bun scripts/quality/mobile-assets.mjs --check",
+    "check:android": "node scripts/quality/mobile/check.mjs android",
+    "check:ios": "node scripts/quality/mobile/check.mjs ios",
     "lint": "node scripts/quality/lint-frontend.mjs && tsc -p src/frontend/sankrav-retail/tsconfig.browser.json"
   },
   "devDependencies": {
