@@ -5,38 +5,57 @@ using SkiaSharp;
 
 namespace Sankrav.Retail.Infrastructure.Services.Storage;
 
-public sealed class SkiaShopLogoProcessor : IShopLogoProcessor
+public sealed class SkiaShopLogoProcessor : IShopLogoProcessor, IDisposable
 {
     public const int MaxWidthPx = 512;
     public const int MaxHeightPx = 256;
+    public const int MaxSourceDimensionPx = 4096;
+    public const long MaxSourcePixels = 6_000_000;
+    public const int MaxConcurrentDecodes = 2;
 
-    private const int MaxSourceDimensionPx = 8192;
-    private const long MaxSourcePixels = 32_000_000;
     private const int LossyQuality = 85;
 
-    public ErrorOr<ProcessedShopLogo> Process(byte[] content, string validatedContentType)
+    private readonly SemaphoreSlim _decodeGate = new(MaxConcurrentDecodes, MaxConcurrentDecodes);
+
+    public async Task<ErrorOr<ProcessedShopLogo>> ProcessAsync(
+        byte[] content,
+        string validatedContentType,
+        CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentException.ThrowIfNullOrWhiteSpace(validatedContentType);
 
         using var inputStream = new MemoryStream(content, writable: false);
         using var codec = SKCodec.Create(inputStream);
-        if (codec is null)
+        if (codec is null || !HasValidSourceDimensions(codec.Info))
         {
             return Errors.InvoiceFormatSettings.LogoUnsupportedFormat;
         }
 
-        var info = codec.Info;
-        if (info.Width <= 0
-            || info.Height <= 0
-            || info.Width > MaxSourceDimensionPx
-            || info.Height > MaxSourceDimensionPx
-            || (long)info.Width * info.Height > MaxSourcePixels)
+        await _decodeGate.WaitAsync(ct).ConfigureAwait(false);
+        try
         {
-            return Errors.InvoiceFormatSettings.LogoUnsupportedFormat;
+            return DecodeAndProcess(codec, validatedContentType);
         }
+        finally
+        {
+            _decodeGate.Release();
+        }
+    }
 
-        using var decoded = SKBitmap.Decode(codec);
+    public void Dispose() => _decodeGate.Dispose();
+
+    private static bool HasValidSourceDimensions(SKImageInfo info) =>
+        info.Width > 0
+        && info.Height > 0
+        && info.Width <= MaxSourceDimensionPx
+        && info.Height <= MaxSourceDimensionPx
+        && (long)info.Width * info.Height <= MaxSourcePixels;
+
+    private static ErrorOr<ProcessedShopLogo> DecodeAndProcess(SKCodec codec, string validatedContentType)
+    {
+        var decodeInfo = ResolveDecodeInfo(codec);
+        using var decoded = SKBitmap.Decode(codec, decodeInfo);
         if (decoded is null || decoded.Width <= 0 || decoded.Height <= 0)
         {
             return Errors.InvoiceFormatSettings.LogoUnsupportedFormat;
@@ -76,6 +95,40 @@ public sealed class SkiaShopLogoProcessor : IShopLogoProcessor
         }
     }
 
+    private static SKImageInfo ResolveDecodeInfo(SKCodec codec)
+    {
+        var info = codec.Info;
+        var swapAxes = SwapsAxes(codec.EncodedOrigin);
+        var orientedWidth = swapAxes ? info.Height : info.Width;
+        var orientedHeight = swapAxes ? info.Width : info.Height;
+        var (targetWidth, targetHeight) = ComputeTargetDimensions(orientedWidth, orientedHeight);
+
+        if (targetWidth < orientedWidth || targetHeight < orientedHeight)
+        {
+            var desiredScale = (float)Math.Min((double)targetWidth / orientedWidth, (double)targetHeight / orientedHeight);
+            var scaled = codec.GetScaledDimensions(desiredScale);
+            var scaledOrientedWidth = swapAxes ? scaled.Height : scaled.Width;
+            var scaledOrientedHeight = swapAxes ? scaled.Width : scaled.Height;
+            if (scaled.Width > 0
+                && scaled.Height > 0
+                && scaled.Width <= info.Width
+                && scaled.Height <= info.Height
+                && scaledOrientedWidth >= targetWidth
+                && scaledOrientedHeight >= targetHeight)
+            {
+                return new SKImageInfo(scaled.Width, scaled.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
+            }
+        }
+
+        return new SKImageInfo(info.Width, info.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
+    }
+
+    private static bool SwapsAxes(SKEncodedOrigin origin) =>
+        origin is SKEncodedOrigin.LeftTop
+            or SKEncodedOrigin.RightTop
+            or SKEncodedOrigin.RightBottom
+            or SKEncodedOrigin.LeftBottom;
+
     private static (int Width, int Height) ComputeTargetDimensions(int width, int height)
     {
         if (width <= MaxWidthPx && height <= MaxHeightPx)
@@ -110,10 +163,7 @@ public sealed class SkiaShopLogoProcessor : IShopLogoProcessor
             return null;
         }
 
-        var swapAxes = origin is SKEncodedOrigin.LeftTop
-            or SKEncodedOrigin.RightTop
-            or SKEncodedOrigin.RightBottom
-            or SKEncodedOrigin.LeftBottom;
+        var swapAxes = SwapsAxes(origin);
         var width = swapAxes ? bitmap.Height : bitmap.Width;
         var height = swapAxes ? bitmap.Width : bitmap.Height;
 

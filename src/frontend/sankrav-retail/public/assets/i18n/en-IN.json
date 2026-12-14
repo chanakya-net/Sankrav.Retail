@@ -1733,6 +1733,7 @@
         "logoRequired": "Select an image file to upload.",
         "logoTooLarge": "Logo image must be 2 MB or smaller.",
         "logoUnsupported": "Upload a valid PNG, JPEG, or WebP image.",
+        "logoResizeFailed": "Could not resize the logo under 190 KB. Choose a smaller or simpler image.",
         "logoSaveFailed": "Could not update shop logo.",
         "postCreateFormatFailed": "Shop created, but your invoice format could not be saved. You can update it in Shop Settings.",
         "postCreateLogoFailed": "Shop created, but your shop logo could not be uploaded. You can upload it in Shop Settings.",

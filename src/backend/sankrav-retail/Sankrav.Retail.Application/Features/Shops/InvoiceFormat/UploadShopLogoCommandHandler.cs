@@ -38,7 +38,7 @@ public sealed partial class UploadShopLogoCommandHandler(
             return accessError;
         }
 
-        var processed = logoProcessor.Process(command.Content, validatedContentType.Value);
+        var processed = await logoProcessor.ProcessAsync(command.Content, validatedContentType.Value, ct);
         if (processed.IsError)
         {
             return processed.Errors;

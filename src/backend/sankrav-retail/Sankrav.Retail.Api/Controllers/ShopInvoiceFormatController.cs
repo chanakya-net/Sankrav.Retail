@@ -17,7 +17,7 @@ namespace Sankrav.Retail.Api.Controllers;
 [Authorize]
 public sealed class ShopInvoiceFormatController(IMessageBus bus) : AuthenticatedControllerBase(bus)
 {
-    private const long MaxMultipartBodyBytes = 3 * 1024 * 1024;
+    private const long MaxMultipartBodyBytes = 256 * 1024;
 
     [HttpGet]
     [LicenceAction(LicenceAction.History)]

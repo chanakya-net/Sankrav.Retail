@@ -43,6 +43,7 @@ import {
   type ThermalInvoiceTemplate,
 } from '../../services/shop-invoice-format.models';
 import { ShopInvoiceFormatService } from '../../services/shop-invoice-format.service';
+import { ShopLogoResizerService } from '../../services/shop-logo-resizer.service';
 import { shopLicenceRefusal, type ShopLicenceRefusal } from '../../services/shop-setup-access';
 import type { ShopDetails } from '../../services/shop.service';
 import { buildPreviewInvoiceDocument, type PreviewShopIdentity } from './shop-invoice-format-preview.util';
@@ -70,6 +71,7 @@ import { buildPreviewInvoiceDocument, type PreviewShopIdentity } from './shop-in
 })
 export class ShopInvoiceFormatEditorComponent {
   private readonly service = inject(ShopInvoiceFormatService);
+  private readonly logoResizer = inject(ShopLogoResizerService);
   private readonly context = inject(ShopContextService);
   private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
@@ -78,6 +80,7 @@ export class ShopInvoiceFormatEditorComponent {
   private activeLogoRead?: Subscription;
   private logoObjectUrl: string | null = null;
   private loadedShopId: string | null = null;
+  private destroyed = false;
 
   readonly shopId = input<string>('');
   readonly shopDetails = input<ShopDetails | PreviewShopIdentity | null>(null);
@@ -151,6 +154,7 @@ export class ShopInvoiceFormatEditorComponent {
 
   constructor() {
     this.destroyRef.onDestroy(() => {
+      this.destroyed = true;
       this.cancelReads();
       this.revokeLogoUrl();
     });
@@ -255,64 +259,59 @@ export class ShopInvoiceFormatEditorComponent {
     if (!this.isReadOnly()) this.patchDraft({ [field]: value || null });
   }
 
-  onLogoFileSelected(event: Event): void {
-    if (this.isReadOnly() || this.uploadingLogo()) {
-      return;
-    }
+  async onLogoFileSelected(event: Event): Promise<void> {
+    if (this.isReadOnly() || this.uploadingLogo()) return;
     const inputEl = event.target as HTMLInputElement;
     const file = inputEl.files?.[0];
     inputEl.value = '';
-    if (!file) {
-      return;
-    }
-
-    const validationKey = this.service.validateLogoFile(file);
-    if (validationKey) {
-      this.logoErrorKey.set(validationKey);
-      return;
-    }
-
-    const localPreviewUrl =
-      typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : null;
-
-    if (this.draftMode()) {
-      this.logoErrorKey.set(null);
-      this.setLogoUrl(localPreviewUrl);
-      this.patchDraft({ hasLogo: true, showLogo: true });
-      this.logoFileChange.emit(file);
-      return;
-    }
-
-    const scope = this.context.scope();
-    const targetShopId = this.shopId();
-    if (!scope?.shopId || !targetShopId) {
-      return;
-    }
+    if (!file) return;
 
     this.logoErrorKey.set(null);
     this.errorKey.set(null);
     this.uploadingLogo.set(true);
+    const prepared = await this.logoResizer.prepareForUpload(file);
+    if (this.destroyed) return;
+    if (!prepared.ok) {
+      this.uploadingLogo.set(false);
+      this.logoErrorKey.set(prepared.errorKey);
+      return;
+    }
+
+    const resizedFile = prepared.file;
+    const localPreviewUrl = typeof URL.createObjectURL === 'function' ? URL.createObjectURL(resizedFile) : null;
+    if (this.draftMode()) {
+      this.uploadingLogo.set(false);
+      this.setLogoUrl(localPreviewUrl);
+      this.patchDraft({ hasLogo: true, showLogo: true });
+      this.logoFileChange.emit(resizedFile);
+      return;
+    }
+
+    this.uploadResizedLogo(resizedFile, localPreviewUrl);
+  }
+
+  private uploadResizedLogo(resizedFile: File, localPreviewUrl: string | null): void {
+    const scope = this.context.scope();
+    const targetShopId = this.shopId();
+    if (!scope?.shopId || !targetShopId) {
+      if (localPreviewUrl && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(localPreviewUrl);
+      this.uploadingLogo.set(false);
+      return;
+    }
+
     this.service
-      .uploadLogo(scope, targetShopId, file, this.savedSettings()?.version)
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.uploadingLogo.set(false)),
-      )
+      .uploadLogo(scope, targetShopId, resizedFile, this.savedSettings()?.version)
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.uploadingLogo.set(false)))
       .subscribe({
         next: (updated) => {
           this.applyServerLogoMetadata(updated);
-          if (localPreviewUrl) {
-            this.setLogoUrl(localPreviewUrl);
-          } else {
-            this.loadLogoBlob(scope, targetShopId);
-          }
+          if (localPreviewUrl) this.setLogoUrl(localPreviewUrl);
+          else this.loadLogoBlob(scope, targetShopId);
           this.saved.set(true);
           this.formatSaved.emit(updated);
         },
         error: (err: { status?: number; error?: unknown }) => {
-          if (localPreviewUrl && typeof URL.revokeObjectURL === 'function') {
-            URL.revokeObjectURL(localPreviewUrl);
-          }
+          if (localPreviewUrl && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(localPreviewUrl);
           this.handleMutationError(err, true);
         },
       });

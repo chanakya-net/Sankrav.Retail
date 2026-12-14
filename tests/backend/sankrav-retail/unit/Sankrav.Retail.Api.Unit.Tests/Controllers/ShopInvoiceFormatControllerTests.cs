@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Security.Claims;
 using ErrorOr;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using Sankrav.Retail.Api.Controllers;
@@ -38,15 +39,38 @@ public sealed class ShopInvoiceFormatControllerTests
     }
 
     [Fact]
-    public void UploadLogo_HasTightEndpointRateLimit()
+    public void UploadLogo_HasTightEndpointRateLimitAndRequestSizeLimit()
     {
         var method = typeof(ShopInvoiceFormatController).GetMethod(nameof(ShopInvoiceFormatController.UploadLogo));
         var rateLimit = method?.GetCustomAttribute<RateLimitAttribute>();
+        IRequestSizeLimitMetadata? sizeLimit = method?.GetCustomAttribute<RequestSizeLimitAttribute>();
 
         Assert.NotNull(rateLimit);
         Assert.Equal(10, rateLimit.Limit);
         Assert.Equal(15, rateLimit.PeriodInMinutes);
         Assert.Equal(15, rateLimit.BackoffMinutes);
+        Assert.NotNull(sizeLimit);
+        Assert.Equal(256 * 1024, sizeLimit.MaxRequestBodySize);
+    }
+
+    [Fact]
+    public async Task UploadLogo_WhenFileExceeds190Kb_ReturnsValidationProblemWithoutInvokingBus()
+    {
+        var controller = CreateSut(Guid.NewGuid());
+        var oversized = new byte[ShopLogoValidator.MaxLogoSizeBytes + 1];
+        await using var stream = new MemoryStream(oversized);
+        IFormFile file = new FormFile(stream, 0, oversized.Length, "file", "logo.png")
+        {
+            Headers = new HeaderDictionary(),
+            ContentType = "image/png",
+        };
+
+        var result = await controller.UploadLogo(Guid.NewGuid(), file, 0, CancellationToken.None);
+
+        var objectResult = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(StatusCodes.Status400BadRequest, objectResult.StatusCode);
+        await _bus.DidNotReceive().InvokeAsync<ErrorOr<ShopInvoiceFormatSettingsDto>>(
+            Arg.Any<object>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]

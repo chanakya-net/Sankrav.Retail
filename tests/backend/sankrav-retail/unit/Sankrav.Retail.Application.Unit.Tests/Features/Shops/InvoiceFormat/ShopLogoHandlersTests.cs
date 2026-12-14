@@ -26,8 +26,9 @@ public sealed class ShopLogoHandlersTests
 
     public ShopLogoHandlersTests()
     {
-        _processor.Process(Arg.Any<byte[]>(), Arg.Any<string>())
-            .Returns(call => new ProcessedShopLogo(ResizedPng, call.ArgAt<string>(1)));
+        _processor.ProcessAsync(Arg.Any<byte[]>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(call => Task.FromResult<ErrorOr<ProcessedShopLogo>>(
+                new ProcessedShopLogo(ResizedPng, call.ArgAt<string>(1))));
         _fileStore.ListCategoryAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(Array.Empty<TenantFileListEntry>());
     }
@@ -144,7 +145,8 @@ public sealed class ShopLogoHandlersTests
 
         Assert.True(result.IsError);
         Assert.Equal(Errors.Shop.UserIsNotOwner.Code, result.FirstError.Code);
-        _processor.DidNotReceive().Process(Arg.Any<byte[]>(), Arg.Any<string>());
+        await _processor.DidNotReceive().ProcessAsync(
+            Arg.Any<byte[]>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
         await _fileStore.DidNotReceive().WriteAsync(
             Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<Stream>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
     }

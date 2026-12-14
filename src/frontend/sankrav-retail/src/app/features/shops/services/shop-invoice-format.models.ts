@@ -71,6 +71,12 @@ export interface InvoiceAccentOption {
 }
 
 export const MAX_SHOP_LOGO_BYTES = 2 * 1024 * 1024;
+/** Maximum resized upload size enforced by both the client resizer and the API (190 KB). */
+export const MAX_SHOP_LOGO_UPLOAD_BYTES = 190 * 1024;
+/** 3x print resolution for the largest displayed invoice logo (170x68 CSS px on A4/A5); matches server cap. */
+export const SHOP_LOGO_MAX_WIDTH_PX = 512;
+export const SHOP_LOGO_MAX_HEIGHT_PX = 256;
+export const SHOP_LOGO_RESIZE_QUALITY = 0.85;
 export const ALLOWED_SHOP_LOGO_MIME_TYPES: readonly string[] = [
   'image/png',
   'image/jpeg',

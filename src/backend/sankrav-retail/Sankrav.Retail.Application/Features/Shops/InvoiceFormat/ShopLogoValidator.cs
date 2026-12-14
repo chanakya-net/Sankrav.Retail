@@ -5,7 +5,7 @@ namespace Sankrav.Retail.Application.Features.Shops.InvoiceFormat;
 
 public static class ShopLogoValidator
 {
-    public const int MaxLogoSizeBytes = 2 * 1024 * 1024;
+    public const int MaxLogoSizeBytes = 190 * 1024;
 
     private static readonly byte[] PngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 

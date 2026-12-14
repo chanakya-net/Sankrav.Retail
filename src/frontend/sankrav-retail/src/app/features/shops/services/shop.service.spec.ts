@@ -6,7 +6,7 @@ import { SHOP_ENDPOINTS } from '../../../core/auth/auth.constants';
 import type { AccessScopeResult } from '../../../core/auth/auth.models';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { ShopDetails } from './shop.service';
-import { ShopService } from './shop.service';
+import { POST_CREATE_WRITE_TIMEOUT_MS, ShopService } from './shop.service';
 import { ScopeMismatchError } from '../../../core/context/scoped-request';
 import { EXPLICIT_ACCESS_TOKEN } from '../../../core/interceptors/auth.interceptor';
 import {
@@ -305,6 +305,7 @@ describe('ShopService', () => {
     const { service, http } = setup();
     const formatService = TestBed.inject(ShopInvoiceFormatService);
     const recordWarning = vi.spyOn(formatService, 'recordPostCreateWarning');
+    const clearWarning = vi.spyOn(formatService, 'clearPostCreateWarning');
     const events: string[] = [];
     authService.applyAccessScope.mockImplementation(() => {
       events.push('applyAccessScope');
@@ -344,6 +345,11 @@ describe('ShopService', () => {
     });
 
     expect(authService.applyAccessScope).not.toHaveBeenCalled();
+    expect(recordWarning).toHaveBeenCalledWith(
+      'user-1',
+      'shop-new',
+      'shops.invoiceFormat.errors.postCreateBothFailed',
+    );
 
     const formatReq = http.expectOne(SHOP_ENDPOINTS.invoiceFormat('shop-new'));
     expect(formatReq.request.method).toBe('PUT');
@@ -352,6 +358,11 @@ describe('ShopService', () => {
     formatReq.flush({ ...defaultShopInvoiceFormat('shop-new'), version: 1, normalTemplate: 'ModernA4' });
 
     expect(authService.applyAccessScope).not.toHaveBeenCalled();
+    expect(recordWarning).toHaveBeenLastCalledWith(
+      'user-1',
+      'shop-new',
+      'shops.invoiceFormat.errors.postCreateLogoFailed',
+    );
 
     const logoReq = http.expectOne(SHOP_ENDPOINTS.invoiceFormatLogo('shop-new'));
     expect(logoReq.request.method).toBe('POST');
@@ -361,15 +372,16 @@ describe('ShopService', () => {
     logoReq.flush({ ...defaultShopInvoiceFormat('shop-new'), version: 2, hasLogo: true });
 
     expect(events).toEqual(['formatPut', 'logoPost', 'applyAccessScope']);
-    expect(recordWarning).not.toHaveBeenCalled();
+    expect(clearWarning).toHaveBeenCalledWith('user-1', 'shop-new');
     expect(completed).toBe(true);
     http.verify();
   });
 
-  it('records a post-create warning when logo upload fails during shop creation', () => {
+  it('records a post-create warning before uploading and keeps it when logo upload fails', () => {
     const { service, http } = setup();
     const formatService = TestBed.inject(ShopInvoiceFormatService);
     const recordWarning = vi.spyOn(formatService, 'recordPostCreateWarning');
+    const clearWarning = vi.spyOn(formatService, 'clearPostCreateWarning');
     const logoFile = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'logo.png', {
       type: 'image/png',
     });
@@ -396,15 +408,69 @@ describe('ShopService', () => {
       shops: [],
     });
 
-    const logoReq = http.expectOne(SHOP_ENDPOINTS.invoiceFormatLogo('shop-new'));
-    logoReq.flush({ title: 'ServerError' }, { status: 500, statusText: 'Server Error' });
-
     expect(recordWarning).toHaveBeenCalledWith(
       'user-1',
       'shop-new',
       'shops.invoiceFormat.errors.postCreateLogoFailed',
     );
+
+    const logoReq = http.expectOne(SHOP_ENDPOINTS.invoiceFormatLogo('shop-new'));
+    logoReq.flush({ title: 'ServerError' }, { status: 500, statusText: 'Server Error' });
+
+    expect(clearWarning).not.toHaveBeenCalled();
     expect(authService.applyAccessScope).toHaveBeenCalledTimes(1);
     http.verify();
+  });
+
+  it('times out a stalled post-create logo upload, keeps the warning, and still switches into the shop', () => {
+    vi.useFakeTimers();
+    try {
+      const { service, http } = setup();
+      const formatService = TestBed.inject(ShopInvoiceFormatService);
+      const recordWarning = vi.spyOn(formatService, 'recordPostCreateWarning');
+      const clearWarning = vi.spyOn(formatService, 'clearPostCreateWarning');
+      const logoFile = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'logo.png', {
+        type: 'image/png',
+      });
+
+      let completed = false;
+      service
+        .createShop(
+          {
+            name: 'Main',
+            address: '42 MG Road',
+            city: 'Pune',
+            state: 'Maharashtra',
+            pincode: '411001',
+          },
+          undefined,
+          logoFile,
+        )
+        .subscribe({ complete: () => (completed = true) });
+
+      http.expectOne(SHOP_ENDPOINTS.create).flush({
+        accessToken: 'new-shop-token',
+        accessTokenExpiresAt: new Date(Date.now() + 60_000).toISOString(),
+        activeShopId: 'shop-new',
+        scopeVersion: 2,
+        shops: [],
+      });
+
+      const logoReq = http.expectOne(SHOP_ENDPOINTS.invoiceFormatLogo('shop-new'));
+      vi.advanceTimersByTime(POST_CREATE_WRITE_TIMEOUT_MS + 10);
+
+      expect(logoReq.cancelled).toBe(true);
+      expect(recordWarning).toHaveBeenCalledWith(
+        'user-1',
+        'shop-new',
+        'shops.invoiceFormat.errors.postCreateLogoFailed',
+      );
+      expect(clearWarning).not.toHaveBeenCalled();
+      expect(authService.applyAccessScope).toHaveBeenCalledTimes(1);
+      expect(completed).toBe(true);
+      http.verify();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
