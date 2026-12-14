@@ -91,13 +91,9 @@
       </div>
 
       <div class="sale-confirmation-print-actions">
-        <button type="button" ibButton variant="outline" (click)="onPrintA4()">
-          <svg lucideFileText [size]="16" aria-hidden="true" />
-          <span>{{ printA4ButtonLabel | transloco }}</span>
-        </button>
-        <button type="button" ibButton variant="outline" (click)="onPrintThermal()">
+        <button type="button" ibButton variant="primary" (click)="onPrintSaved()">
           <svg lucidePrinter [size]="16" aria-hidden="true" />
-          <span>{{ printThermalButtonLabel | transloco }}</span>
+          <span>{{ printSavedButtonLabel | transloco }}</span>
         </button>
       </div>
 
@@ -120,7 +116,7 @@
     <button
       type="button"
       ibButton
-      variant="primary"
+      variant="secondary"
       class="sale-confirmation__done"
       (click)="onClose()"
     >

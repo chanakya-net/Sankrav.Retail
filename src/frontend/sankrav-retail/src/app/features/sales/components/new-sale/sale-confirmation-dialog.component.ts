@@ -16,7 +16,6 @@ import {
   LucideCheck,
   LucideCircleCheck,
   LucideClock,
-  LucideFileText,
   LucidePrinter,
 } from '@lucide/angular';
 
@@ -51,7 +50,6 @@ export interface CreateSaleResponse {
     LucideCheck,
     LucideCircleCheck,
     LucideClock,
-    LucideFileText,
     LucidePrinter,
     SalesDialogFocusDirective,
     TranslocoPipe,
@@ -75,8 +73,7 @@ export class SaleConfirmationDialogComponent {
   @Input() titleKey = 'sales.newSale.confirmation.title';
   @Input() saleTypeLabel = 'sales.invoice.invoiceNumber';
   @Input() doneButtonLabel = 'sales.invoice.done';
-  @Input() printA4ButtonLabel = 'sales.invoice.printA4';
-  @Input() printThermalButtonLabel = 'sales.invoice.printThermal';
+  @Input() printSavedButtonLabel = 'shops.invoiceFormat.print.printSaved';
   private readonly blockedPrintUrlSignal = signal<string | null>(null);
 
   /** A print view the browser refused to open in a new window; offered as a link instead. */
@@ -89,8 +86,7 @@ export class SaleConfirmationDialogComponent {
   }
 
   @Output() readonly closed = new EventEmitter<void>();
-  @Output() readonly printA4Requested = new EventEmitter<void>();
-  @Output() readonly printThermalRequested = new EventEmitter<void>();
+  @Output() readonly printSavedRequested = new EventEmitter<void>();
 
   constructor() {
     const onKeydown = (event: KeyboardEvent): void => {
@@ -108,11 +104,7 @@ export class SaleConfirmationDialogComponent {
     this.closed.emit();
   }
 
-  onPrintA4(): void {
-    this.printA4Requested.emit();
-  }
-
-  onPrintThermal(): void {
-    this.printThermalRequested.emit();
+  onPrintSaved(): void {
+    this.printSavedRequested.emit();
   }
 }

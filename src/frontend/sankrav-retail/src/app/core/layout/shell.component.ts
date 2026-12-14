@@ -9,6 +9,7 @@ import {
   IbShortcutsDialogComponent,
   IbThemeToggleComponent,
   IbToastHostComponent,
+  IbToastService,
 } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
@@ -34,6 +35,7 @@ import {
   offlineEnablementErrorKeyForReason,
   offlineEnablementProgressKey,
 } from '../../features/shops/components/manage-shop/manage-shop-offline.helper';
+import { ShopInvoiceFormatService } from '../../features/shops/services/shop-invoice-format.service';
 import { ShopOverlayTriggersService } from '../../features/shops/services/shop-overlay-triggers.service';
 import { ShopsActions } from '../../features/shops/state/shops.actions';
 import { selectShopDetailsEntities, selectShops, selectShopsSubmitting } from '../../features/shops/state/shops.selectors';
@@ -118,6 +120,8 @@ export class ShellComponent {
   private readonly shopContext = inject(ShopContextService);
   private readonly cacheSafety = inject(ProtectedCacheSafetyService);
   private readonly shellShortcuts = inject(ShellShortcutsService);
+  private readonly invoiceFormatService = inject(ShopInvoiceFormatService);
+  private readonly toast = inject(IbToastService);
 
   readonly shortcutsRegistry = inject(IbShortcutRegistryService);
   readonly menuService = inject(ShellMenuService);
@@ -263,8 +267,12 @@ export class ShellComponent {
 
     effect(() => {
       const shopId = this.activeShopId();
+      const userId = this.session()?.user?.id ?? null;
       this.offlineDeviceSettings.set(shopId ? this.offlineDeviceSettingsStorage.loadSettings(shopId) : null);
       this.offlineSalesToggleErrorKey.set('');
+      if (this.isScopeTransitioning() || !userId || !shopId) return;
+      const warningKey = this.invoiceFormatService.consumePostCreateWarning(userId, shopId);
+      if (warningKey) untracked(() => this.toast.show('warn', this.localizationService.translate(warningKey)));
     });
 
     this.store.dispatch(ShopsActions.loadShopsRequested());

@@ -97,30 +97,17 @@ export abstract class NewSalePageCartSelectionService extends NewSalePageSearchC
     void this.onSubmit();
   }
 
-  onOnlineConfirmationPrintA4Requested(): void {
+  onOnlineConfirmationPrintSavedRequested(): void {
     const sale = this.saleConfirmationResult();
     if (!sale) {
       return;
     }
 
-    this.printA4(sale.saleId);
+    this.printSaved(sale.saleId);
   }
 
-  onOnlineConfirmationPrintThermalRequested(): void {
-    const sale = this.saleConfirmationResult();
-    if (!sale) {
-      return;
-    }
-
-    this.printThermal(sale.saleId);
-  }
-
-  onOfflineConfirmationPrintA4Requested(): void {
-    this.printOfflineA4();
-  }
-
-  onOfflineConfirmationPrintThermalRequested(): void {
-    this.printOfflineThermal();
+  onOfflineConfirmationPrintSavedRequested(): void {
+    this.printOfflineSaved();
   }
 
   getPaymentMethodLabel(paymentMethod: number): PaymentMethod {

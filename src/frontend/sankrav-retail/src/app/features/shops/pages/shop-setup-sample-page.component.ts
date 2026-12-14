@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { IbButtonDirective, IbErrorBannerComponent } from '@sankrav.retail/ui';
@@ -14,6 +14,13 @@ import { SaleInvoiceThermalComponent } from '../../sales/components/sale-invoice
 import { SHOP_SECURITY_SUSPENDED_KEY, isSecuritySuspension, setupLicenceError } from '../services/shop-setup-access';
 import { setupReasonKey } from '../services/shop-setup-reason';
 import { ShopSetupSecurityEvents } from '../services/shop-setup-security-events';
+import {
+  defaultShopInvoiceFormat,
+  isThermalDefaultFormat,
+  resolveThermalWidth,
+  type ShopInvoiceFormatSettingsDto,
+} from '../services/shop-invoice-format.models';
+import { ShopInvoiceFormatService } from '../services/shop-invoice-format.service';
 import type { ShopSetupPreferences, ShopSetupSample } from '../services/shop-setup.models';
 import { ShopSetupService } from '../services/shop-setup.service';
 import { PageSkeletonComponent } from '../../../shared/components/page-skeleton/page-skeleton.component';
@@ -43,14 +50,30 @@ import { UiKitStylesComponent } from '../../../shared/styles/ui-kit/ui-kit-style
 export class ShopSetupSamplePageComponent {
   private readonly printCurrent = injectScopedPrint();
   private readonly service = inject(ShopSetupService);
+  private readonly formatService = inject(ShopInvoiceFormatService);
   private readonly context = inject(ShopContextService);
   private readonly destroyRef = inject(DestroyRef);
   private reads: Subscription[] = [];
   private acknowledgement?: Subscription;
   private readGeneration = 0;
+  private logoObjectUrl: string | null = null;
 
   readonly sample = signal<ShopSetupSample | null>(null);
   readonly format = signal<'a4' | 'thermal'>('a4');
+  readonly savedFormat = signal<ShopInvoiceFormatSettingsDto | null>(null);
+  readonly logoUrl = signal<string | null>(null);
+  readonly effectiveFormat = computed<ShopInvoiceFormatSettingsDto>(() => {
+    const base = this.savedFormat() ?? defaultShopInvoiceFormat('');
+    if (this.format() === 'thermal') {
+      return {
+        ...base,
+        template: 'ThermalPos',
+        thermalWidthMm: resolveThermalWidth(base.thermalTemplate),
+      };
+    }
+    return { ...base, template: base.normalTemplate };
+  });
+  readonly isThermalPreview = computed(() => this.format() === 'thermal');
   readonly preferences = signal<ShopSetupPreferences | null>(null);
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -59,9 +82,13 @@ export class ShopSetupSamplePageComponent {
   readonly saveError = signal<string | null>(null);
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.revokeLogoUrl());
     this.destroyRef.onDestroy(
       this.context.onDetach(() => {
         this.cancelReads();
+        this.revokeLogoUrl();
+        this.logoUrl.set(null);
+        this.savedFormat.set(null);
         this.sample.set(null);
         this.preferences.set(null);
         this.failureKey.set(null);
@@ -127,6 +154,7 @@ export class ShopSetupSamplePageComponent {
     this.reads.push(read);
     if (generation === this.readGeneration) {
       this.loadPreferences(scope);
+      this.loadSavedFormat(scope);
     }
   }
 
@@ -171,6 +199,51 @@ export class ShopSetupSamplePageComponent {
     if (this.sample()) {
       this.printCurrent();
     }
+  }
+
+  private loadSavedFormat(scope: ShopScope): void {
+    const read = this.formatService
+      .get(scope)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (settings) => {
+          if (!this.isCurrent(scope)) {
+            return;
+          }
+          this.savedFormat.set(settings);
+          this.format.set(isThermalDefaultFormat(settings) ? 'thermal' : 'a4');
+          if (settings.hasLogo && settings.showLogo) {
+            const logoRead = this.formatService
+              .fetchLogoObjectUrl(scope.shopId, scope)
+              .pipe(takeUntilDestroyed(this.destroyRef))
+              .subscribe((url) => {
+                if (this.isCurrent(scope)) {
+                  this.setLogoUrl(url);
+                }
+              });
+            this.reads.push(logoRead);
+          } else {
+            this.setLogoUrl(null);
+          }
+        },
+        error: () => {
+          // Keep default format preview if settings fail to load.
+        },
+      });
+    this.reads.push(read);
+  }
+
+  private setLogoUrl(url: string | null): void {
+    this.revokeLogoUrl();
+    this.logoObjectUrl = url;
+    this.logoUrl.set(url);
+  }
+
+  private revokeLogoUrl(): void {
+    if (this.logoObjectUrl && typeof URL.revokeObjectURL === 'function') {
+      URL.revokeObjectURL(this.logoObjectUrl);
+    }
+    this.logoObjectUrl = null;
   }
 
   private loadPreferences(scope: ShopScope): void {

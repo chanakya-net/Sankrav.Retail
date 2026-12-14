@@ -166,6 +166,7 @@ public static class DependencyInjection
         services.AddScoped<IMembershipAuthorityRepository, MembershipAuthorityRepository>();
         services.AddScoped<IShopSetupPreferencesRepository, ShopSetupPreferencesRepository>();
         services.AddScoped<IShopTallySettingsRepository, ShopTallySettingsRepository>();
+        services.AddScoped<IShopInvoiceFormatSettingsRepository, ShopInvoiceFormatSettingsRepository>();
         services.AddScoped<ITallyProfileStore, TallyProfileStore>();
         services.AddScoped<ITallyExports, TallyExports>();
         services.AddScoped<TallyExportCatalog>();

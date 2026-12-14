@@ -137,6 +137,20 @@
         </li>
       }
     </ol>
+
+    @if (activeShopId(); as currentShopId) {
+      <ib-card
+        [title]="'shops.invoiceFormat.title' | transloco"
+        [subtitle]="'shops.invoiceFormat.description' | transloco"
+      >
+        <app-shop-invoice-format-editor
+          [shopId]="currentShopId"
+          [shopDetails]="activeShopPreview()"
+          [canEdit]="setup.permissions.canEditShop"
+          [disabled]="loading() || saving()"
+        />
+      </ib-card>
+    }
   }
 
   @if (saveError(); as error) {

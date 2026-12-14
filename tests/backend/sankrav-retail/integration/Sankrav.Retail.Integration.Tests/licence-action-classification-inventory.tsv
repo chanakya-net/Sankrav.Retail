@@ -155,6 +155,11 @@ handler	Sankrav.Retail.Application.Features.Shops.GstCataloguePreparation.StartG
 handler	Sankrav.Retail.Application.Features.Shops.GstFilingProfile.DeclareGstFilingProfileCommandHandler.HandleAsync	BasicShopSetup	basic-shop-setup	-
 handler	Sankrav.Retail.Application.Features.Shops.GstFilingProfile.GetGstFilingProfileQueryHandler.HandleAsync	History	history	-
 handler	Sankrav.Retail.Application.Features.Shops.GstLookup.PrepareShopGstLookupHandler.HandleAsync	OperationalCapacity	operational-capacity	-
+handler	Sankrav.Retail.Application.Features.Shops.InvoiceFormat.GetShopInvoiceFormatQueryHandler.HandleAsync	History	history	-
+handler	Sankrav.Retail.Application.Features.Shops.InvoiceFormat.GetShopLogoQueryHandler.HandleAsync	History	history	-
+handler	Sankrav.Retail.Application.Features.Shops.InvoiceFormat.RemoveShopLogoCommandHandler.HandleAsync	BasicShopSetup	basic-shop-setup	-
+handler	Sankrav.Retail.Application.Features.Shops.InvoiceFormat.UpdateShopInvoiceFormatCommandHandler.HandleAsync	BasicShopSetup	basic-shop-setup	-
+handler	Sankrav.Retail.Application.Features.Shops.InvoiceFormat.UploadShopLogoCommandHandler.HandleAsync	BasicShopSetup	basic-shop-setup	-
 handler	Sankrav.Retail.Application.Features.Shops.OfflineCutover.CancelOfflineCutoverCommandHandler.HandleAsync	BasicShopSetup	basic-shop-setup	-
 handler	Sankrav.Retail.Application.Features.Shops.OfflineCutover.GetOfflineCutoverStatusQueryHandler.HandleAsync	BasicShopSetup	basic-shop-setup	-
 handler	Sankrav.Retail.Application.Features.Shops.OfflineCutover.StartOfflineCutoverCommandHandler.HandleAsync	BasicShopSetup	basic-shop-setup	-
@@ -221,6 +226,7 @@ route	* /hubs/shop-updates/negotiate	History	history	protected/request
 route	DELETE /api/bank-accounts/{id:guid}	OperationalCapacity	operational-capacity	protected/source
 route	DELETE /api/purchase-orders/{purchaseOrderId:guid}	SourceCorrection	source-correction	protected/request
 route	DELETE /api/shops/{shopId:guid}/invitations/{invitationId:guid}	MemberRemoval	billing-and-member-removal	protected/request
+route	DELETE /api/shops/{shopId:guid}/invoice-format/logo	BasicShopSetup	basic-shop-setup	protected/source
 route	DELETE /api/shops/{shopId:guid}/tax-profile/offline-cutover	BasicShopSetup	basic-shop-setup	protected/source
 route	DELETE /api/suppliers/{supplierId:guid}	SourceCorrection	source-correction	protected/request
 route	DELETE /api/users/me/sessions/{sessionId:guid}	Authentication	authentication	protected/request
@@ -359,6 +365,8 @@ route	GET /api/shops/{shopId:guid}/gst-catalogue-preparation/scans/latest	BasicS
 route	GET /api/shops/{shopId:guid}/gst-catalogue-preparation/scans/{scanId:guid}	BasicShopSetup	basic-shop-setup	protected/request
 route	GET /api/shops/{shopId:guid}/gst-filing-profile	History	history	protected/request
 route	GET /api/shops/{shopId:guid}/invitations	History	history	protected/request
+route	GET /api/shops/{shopId:guid}/invoice-format	History	history	protected/request
+route	GET /api/shops/{shopId:guid}/invoice-format/logo	History	history	protected/request
 route	GET /api/shops/{shopId:guid}/setup	History	history	protected/request
 route	GET /api/shops/{shopId:guid}/setup/preferences	History	history	protected/request
 route	GET /api/shops/{shopId:guid}/setup/sample	History	history	protected/request
@@ -529,6 +537,7 @@ route	POST /api/shops/{shopId:guid}/gst-catalogue-preparation/scans/{scanId:guid
 route	POST /api/shops/{shopId:guid}/gst-catalogue-preparation/scans/{scanId:guid}/preview-apply	BasicShopSetup	basic-shop-setup	protected/request
 route	POST /api/shops/{shopId:guid}/gst-catalogue-preparation/scans/{scanId:guid}/retry	BasicShopSetup	basic-shop-setup	protected/source
 route	POST /api/shops/{shopId:guid}/invitations	OperationalCapacity	operational-capacity	protected/request
+route	POST /api/shops/{shopId:guid}/invoice-format/logo	BasicShopSetup	basic-shop-setup	protected/source
 route	POST /api/shops/{shopId:guid}/tax-profile/offline-cutover	BasicShopSetup	basic-shop-setup	protected/source
 route	POST /api/supplier-bills	NewTrading	new-trading	protected/recover-then-source
 route	POST /api/supplier-bills/preview	NewTrading	new-trading	protected/request
@@ -571,6 +580,7 @@ route	PUT /api/shops/current/supplier-payable-basis	OperationalCapacity	operatio
 route	PUT /api/shops/{shopId:guid}	BasicShopSetup	basic-shop-setup	protected/source
 route	PUT /api/shops/{shopId:guid}/bank-details	OperationalCapacity	operational-capacity	protected/source
 route	PUT /api/shops/{shopId:guid}/gst-filing-profile	BasicShopSetup	basic-shop-setup	protected/source
+route	PUT /api/shops/{shopId:guid}/invoice-format	BasicShopSetup	basic-shop-setup	protected/source
 route	PUT /api/shops/{shopId:guid}/setup/preferences	BasicShopSetup	basic-shop-setup	protected/source
 route	PUT /api/shops/{shopId:guid}/tally-profile	BasicShopSetup	basic-shop-setup	protected/source
 route	PUT /api/shops/{shopId:guid}/tally-profile/ledger-mappings	BasicShopSetup	basic-shop-setup	protected/source

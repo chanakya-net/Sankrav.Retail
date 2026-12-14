@@ -37,6 +37,7 @@ import {
 } from '../components/manage-shop/manage-shop-form.helper';
 import { ShopPurchaseBasisComponent } from '../components/manage-shop/shop-purchase-basis.component';
 import { ShopBasicInfoFormComponent } from '../components/manage-shop/shop-basic-info-form.component';
+import { ShopInvoiceFormatEditorComponent } from '../components/invoice-format/shop-invoice-format-editor.component';
 import { ShopGstFilingProfileComponent } from '../components/manage-shop/shop-gst-filing-profile.component';
 import { ShopLogoUploadComponent } from '../components/manage-shop/shop-logo-upload.component';
 import { ShopMembersTableComponent } from '../components/manage-shop/shop-members-table.component';
@@ -78,6 +79,7 @@ import {
     ExpiryPolicyFormComponent,
     ShopPurchaseBasisComponent,
     ShopBasicInfoFormComponent,
+    ShopInvoiceFormatEditorComponent,
     ShopGstFilingProfileComponent,
     ShopLogoUploadComponent,
     ShopMembersTableComponent,

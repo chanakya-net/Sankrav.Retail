@@ -1,7 +1,7 @@
 .shop-settings-page {
   display: grid;
   gap: 1.25rem;
-  max-width: 72rem;
+  max-width: 86rem;
 }
 
 .shop-switcher-field {
@@ -106,6 +106,10 @@
   color: var(--ib-success-fg);
   font-size: 0.875rem;
   font-weight: 600;
+}
+
+.settings-row-card--stacked {
+  grid-template-columns: 1fr;
 }
 
 @media (max-width: 860px) {

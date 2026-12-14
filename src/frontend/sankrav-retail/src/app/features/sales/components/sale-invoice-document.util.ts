@@ -54,8 +54,57 @@ export function isUnregisteredReceipt(document: InvoiceDocument): boolean {
   return document.documentType === 'Receipt' && document.seller.taxRegime === 'Unregistered';
 }
 
+const HIGH_VALUE_B2C_THRESHOLD = 50_000;
+
+/**
+ * CGST Rule 46(d)/(e) & Rule 49(e): recipient address, state and GSTIN cannot be hidden on B2B GST
+ * documents or high-value B2C tax invoices (>= INR 50,000).
+ */
+export function requiresBuyerTaxDetails(document: InvoiceDocument): boolean {
+  if (isUnregisteredReceipt(document)) {
+    return false;
+  }
+
+  if (document.buyer.gstin?.trim()) {
+    return true;
+  }
+
+  const isTaxableDocument =
+    document.documentType === 'TaxInvoice' || document.documentType === 'InvoiceCumBillOfSupply';
+  return isTaxableDocument && document.totals.invoiceTotal >= HIGH_VALUE_B2C_THRESHOLD;
+}
+
+/**
+ * CGST Rule 46(m)/(n): tax invoices must print the CGST/SGST/UTGST/IGST/Cess breakup whenever tax
+ * components exist on the document.
+ */
+export function requiresTaxBreakupSummary(document: InvoiceDocument): boolean {
+  if (isUnregisteredReceipt(document)) {
+    return false;
+  }
+
+  const isTaxableDocument =
+    document.documentType === 'TaxInvoice' || document.documentType === 'InvoiceCumBillOfSupply';
+  return isTaxableDocument && document.totals.components.length > 0;
+}
+
+/** HSN/SAC is statutorily required on B2B GST tax invoices. */
+export function requiresHsnDetails(document: InvoiceDocument): boolean {
+  if (isUnregisteredReceipt(document)) {
+    return false;
+  }
+
+  const isTaxableDocument =
+    document.documentType === 'TaxInvoice' || document.documentType === 'InvoiceCumBillOfSupply';
+  return isTaxableDocument && Boolean(document.buyer.gstin?.trim());
+}
+
 export function declarationKey(declaration: InvoiceDeclaration): string {
   return DECLARATION_KEYS[declaration] ?? 'shops.unknown';
+}
+
+export function visibleDeclarations(document: InvoiceDocument): readonly InvoiceDeclaration[] {
+  return document.declarations.filter((declaration) => declaration !== 'NotRegisteredUnderGst');
 }
 
 export function hasDistinctSellerTradeName(seller: InvoiceDocumentSeller): boolean {

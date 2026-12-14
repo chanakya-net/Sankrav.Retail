@@ -1,20 +1,32 @@
-<header class="invoice__header">
-  <div class="invoice__shop-info">
-    <h1 class="invoice__shop-name">{{ seller().legalName }}</h1>
-    @if (showTradeName()) {
-      <p class="invoice__shop-trade-name">{{ seller().tradeName }}</p>
+<header [class]="headerClass()">
+  <div class="invoice__shop-brand">
+    @if (logoUrl(); as src) {
+      <img
+        [class]="logoClass()"
+        [src]="src"
+        [alt]="seller().legalName"
+      />
     }
-    @if (seller().address) {
-      <p class="invoice__shop-address">{{ seller().address }}</p>
-    }
-    @if (seller().gstin) {
-      <p class="invoice__shop-gst">
-        {{ 'sales.invoice.gstin' | transloco }}: {{ seller().gstin }}
+    <div class="invoice__shop-info">
+      <h1 class="invoice__shop-name">{{ seller().legalName }}</h1>
+      @if (showTradeName()) {
+        <p class="invoice__shop-trade-name">{{ seller().tradeName }}</p>
+      }
+      @if (shopTagline(); as tagline) {
+        <p class="invoice__shop-tagline">{{ tagline }}</p>
+      }
+      @if (seller().address) {
+        <p class="invoice__shop-address">{{ seller().address }}</p>
+      }
+      @if (seller().gstin) {
+        <p class="invoice__shop-gst">
+          {{ 'sales.invoice.gstin' | transloco }}: {{ seller().gstin }}
+        </p>
+      }
+      <p class="invoice__shop-address">
+        {{ 'sales.invoice.state' | transloco }}: {{ seller().stateName }} ({{ seller().stateCode }})
       </p>
-    }
-    <p class="invoice__shop-address">
-      {{ 'sales.invoice.state' | transloco }}: {{ seller().stateName }} ({{ seller().stateCode }})
-    </p>
+    </div>
   </div>
 
   <div class="invoice__meta">
@@ -43,25 +55,27 @@
   </div>
 </header>
 
-<section class="invoice__customer">
+<section class="invoice__customer" [class.invoice__customer--compact]="template() === 'CompactA5'">
   <div class="invoice__customer-label">{{ 'sales.invoice.billTo' | transloco }}:</div>
   <div class="invoice__customer-info">
     <span>{{ buyer().name || ('sales.history.walkIn' | transloco) }}</span>
     @if (buyer().phone) {
       <span class="invoice__customer-phone">{{ buyer().phone }}</span>
     }
-    @if (buyer().address) {
-      <span>{{ buyer().address }}</span>
-    }
-    @if (buyer().gstin) {
-      <span>{{ 'sales.invoice.gstin' | transloco }}: {{ buyer().gstin }}</span>
-    }
-    @if (buyer().stateCode) {
-      <span
-        >{{ 'sales.invoice.state' | transloco }}: {{ buyer().stateName }} ({{
-          buyer().stateCode
-        }})</span
-      >
+    @if (showBuyerDetails()) {
+      @if (buyer().address) {
+        <span>{{ buyer().address }}</span>
+      }
+      @if (buyer().gstin) {
+        <span>{{ 'sales.invoice.gstin' | transloco }}: {{ buyer().gstin }}</span>
+      }
+      @if (buyer().stateCode) {
+        <span
+          >{{ 'sales.invoice.state' | transloco }}: {{ buyer().stateName }} ({{
+            buyer().stateCode
+          }})</span
+        >
+      }
     }
   </div>
 </section>

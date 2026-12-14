@@ -106,6 +106,28 @@ internal sealed class AzureBlobTenantFileStore : ITenantFileStore, IDisposable
             cancellationToken: cancellationToken);
     }
 
+    public async Task<IReadOnlyList<TenantFileListEntry>> ListCategoryAsync(
+        Guid shopId,
+        string category,
+        CancellationToken cancellationToken = default)
+    {
+        var prefix = TenantFileKeys.CategoryPrefix(shopId, category);
+        await EnsureContainerAsync(cancellationToken);
+
+        var entries = new List<TenantFileListEntry>();
+        await foreach (var blob in _containerClient.GetBlobsAsync(
+            traits: BlobTraits.None,
+            states: BlobStates.None,
+            prefix: prefix,
+            cancellationToken: cancellationToken))
+        {
+            var lastModified = blob.Properties.LastModified ?? DateTimeOffset.UtcNow;
+            entries.Add(new TenantFileListEntry(blob.Name, lastModified));
+        }
+
+        return entries;
+    }
+
     public void Dispose() => _containerInitLock.Dispose();
 
     private async Task EnsureContainerAsync(CancellationToken cancellationToken)

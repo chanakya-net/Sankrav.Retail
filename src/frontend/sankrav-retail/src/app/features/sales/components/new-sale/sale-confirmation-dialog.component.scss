@@ -119,10 +119,12 @@
 }
 
 .sale-confirmation-print-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
+  display: flex;
   width: 100%;
+
+  button {
+    width: 100%;
+  }
 }
 
 .sale-confirmation__print-blocked {
@@ -139,10 +141,4 @@
 
 .sale-confirmation__done {
   width: 100%;
-}
-
-@media (max-width: 400px) {
-  .sale-confirmation-print-actions {
-    grid-template-columns: 1fr;
-  }
 }

@@ -213,23 +213,13 @@ describe('SaleDetailOverlayComponent', () => {
     expect(error?.textContent).toContain('Close');
   });
 
-  it('opens A4 print page when printA4 is called', async () => {
+  it('opens saved invoice print page when printSavedFormat is called', async () => {
     const { component } = await setup();
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
 
-    component.printA4();
+    component.printSavedFormat();
 
-    expect(openSpy).toHaveBeenCalledWith('/sales/sale-1/print?template=a4', '_blank');
-    openSpy.mockRestore();
-  });
-
-  it('opens thermal print page when printThermal is called', async () => {
-    const { component } = await setup();
-    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
-
-    component.printThermal();
-
-    expect(openSpy).toHaveBeenCalledWith('/sales/sale-1/print?template=thermal', '_blank');
+    expect(openSpy).toHaveBeenCalledWith('/sales/sale-1/print', '_blank');
     openSpy.mockRestore();
   });
 
@@ -237,8 +227,7 @@ describe('SaleDetailOverlayComponent', () => {
     const { component } = await setup(null);
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
 
-    component.printA4();
-    component.printThermal();
+    component.printSavedFormat();
 
     expect(openSpy).not.toHaveBeenCalled();
     openSpy.mockRestore();

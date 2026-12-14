@@ -15,6 +15,14 @@
     min-width: 0;
   }
 
+  &__legacy-logo {
+    display: block;
+    height: 48px;
+    max-width: 160px;
+    object-fit: contain;
+    margin-bottom: 6px;
+  }
+
   &__shop-name {
     font-size: 18pt;
     font-weight: 700;
@@ -81,6 +89,12 @@
     padding: 6px 8px;
   }
 
+  &__col-item {
+    width: auto;
+    min-width: 9rem;
+  }
+
+  &__col-hsn,
   &__col-qty,
   &__col-price,
   &__col-discount,
@@ -88,28 +102,9 @@
   &__col-tax,
   &__col-tax-amt,
   &__col-total {
+    width: 1%;
     text-align: right;
-  }
-
-  &__col-item {
-    width: 25%;
-  }
-
-  &__col-hsn {
-    width: 8%;
-  }
-
-  &__col-qty {
-    width: 7%;
-  }
-
-  &__col-price,
-  &__col-discount,
-  &__col-taxable,
-  &__col-tax,
-  &__col-tax-amt,
-  &__col-total {
-    width: 10%;
+    white-space: nowrap;
   }
 
   &__header,

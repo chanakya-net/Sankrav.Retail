@@ -1356,9 +1356,7 @@ describe('SaleInvoiceA4Component', () => {
       );
       expect(fixture.nativeElement.querySelector('.invoice__col-hsn')).toBeNull();
       expect(fixture.nativeElement.querySelector('.invoice__col-tax')).toBeNull();
-      expect(fixture.nativeElement.querySelector('.invoice__declarations')?.textContent).toContain(
-        'not registered under GST',
-      );
+      expect(fixture.nativeElement.querySelector('.invoice__declarations')).toBeNull();
     });
 
     it('prints place of supply and reverse charge', () => {
@@ -1736,5 +1734,104 @@ describe('SaleInvoiceA4Component', () => {
     const text = fixture.nativeElement.querySelector('.sale-cancellation-record')?.textContent;
     expect(text).toContain('Commercial cancellation record — not a GST credit note.');
     expect(text).not.toContain('Cash refund is recorded');
+  });
+
+  it('keeps statutory B2B buyer GSTIN and CGST/SGST tax breakup visible even when toggles are off', () => {
+    const b2bDocument = makeDocument({
+      documentType: 'TaxInvoice',
+      buyer: {
+        name: 'Bharat Stores',
+        phone: '9876543210',
+        address: '100 Feet Road, Pune',
+        gstin: '27AADCB2230M1Z2',
+        stateCode: '27',
+        stateName: 'Maharashtra',
+      },
+    });
+    component.sale = makeSale({ document: b2bDocument, isLegacyDocument: false });
+    component.shop = makeShop();
+    component.formatSettings = {
+      shopId: 'shop-1',
+      version: 1,
+      template: 'ClassicA4',
+      normalTemplate: 'ClassicA4',
+      thermalTemplate: 'ThermalClassic80',
+      defaultPrintMode: 'Normal',
+      accentColor: '#c2410c',
+      thermalWidthMm: 80,
+      showLogo: false,
+      logoSize: 'Medium',
+      logoAlignment: 'Left',
+      thermalMonochromeLogo: true,
+      showHsnSummary: false,
+      showBuyerDetails: false,
+      showPaymentDetails: true,
+      showSignatory: true,
+      shopTagline: null,
+      upiId: null,
+      footerNote: null,
+      hasLogo: false,
+      logoUpdatedAt: null,
+      updatedAt: null,
+    };
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent ?? '';
+    expect(text).toContain('27AADCB2230M1Z2');
+    expect(text).toContain('100 Feet Road, Pune');
+    expect(fixture.nativeElement.querySelector('app-gst-document-tax-summary')).not.toBeNull();
+    expect(text).toContain('CGST');
+    expect(text).toContain('SGST');
+  });
+
+  it('allows hiding buyer address on low-value B2C invoices while enforcing it at 50,000 and above', () => {
+    const baseB2c = makeDocument({
+      documentType: 'TaxInvoice',
+      buyer: {
+        name: 'Retail Customer',
+        phone: '9876543210',
+        address: '100 Feet Road, Pune',
+        gstin: null,
+        stateCode: '27',
+        stateName: 'Maharashtra',
+      },
+    });
+    component.shop = makeShop();
+    component.formatSettings = {
+      shopId: 'shop-1',
+      version: 1,
+      template: 'ClassicA4',
+      normalTemplate: 'ClassicA4',
+      thermalTemplate: 'ThermalClassic80',
+      defaultPrintMode: 'Normal',
+      accentColor: '#c2410c',
+      thermalWidthMm: 80,
+      showLogo: false,
+      logoSize: 'Medium',
+      logoAlignment: 'Left',
+      thermalMonochromeLogo: true,
+      showHsnSummary: true,
+      showBuyerDetails: false,
+      showPaymentDetails: true,
+      showSignatory: true,
+      shopTagline: null,
+      upiId: null,
+      footerNote: null,
+      hasLogo: false,
+      logoUpdatedAt: null,
+      updatedAt: null,
+    };
+
+    component.sale = makeSale({ document: baseB2c, isLegacyDocument: false });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent ?? '').not.toContain('100 Feet Road, Pune');
+
+    const highValueB2c = {
+      ...baseB2c,
+      totals: { ...baseB2c.totals, invoiceTotal: 50_000 },
+    };
+    fixture.componentRef.setInput('sale', makeSale({ document: highValueB2c, isLegacyDocument: false }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent ?? '').toContain('100 Feet Road, Pune');
   });
 });

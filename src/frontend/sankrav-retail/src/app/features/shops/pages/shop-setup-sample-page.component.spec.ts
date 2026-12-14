@@ -6,6 +6,8 @@ import { of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ShopContextService } from '../../../core/context/shop-context.service';
+import { defaultShopInvoiceFormat } from '../services/shop-invoice-format.models';
+import { ShopInvoiceFormatService } from '../services/shop-invoice-format.service';
 import { ShopSetupSecurityEvents } from '../services/shop-setup-security-events';
 import type { ShopSetupPreferences, ShopSetupSample } from '../services/shop-setup.models';
 import { ShopSetupService } from '../services/shop-setup.service';
@@ -27,6 +29,13 @@ describe(ShopSetupSamplePageComponent.name, () => {
       providers: [
         provideRouter([]),
         { provide: ShopSetupService, useValue: service },
+        {
+          provide: ShopInvoiceFormatService,
+          useValue: {
+            get: vi.fn(() => of(defaultShopInvoiceFormat(scope.shopId))),
+            fetchLogoObjectUrl: vi.fn(() => of(null)),
+          },
+        },
         { provide: ShopContextService, useValue: {
           scope: signal(scope), epoch: signal(1), isCurrent: () => true, onDetach: () => () => undefined,
         } },
