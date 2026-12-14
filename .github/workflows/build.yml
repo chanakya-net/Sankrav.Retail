@@ -89,7 +89,8 @@ concurrency:
       format('pr-{0}', github.event.pull_request.number) ||
       'main'
     }}
-  cancel-in-progress: false
+  # A new push makes the pull request's older run obsolete. Main runs publish images and always finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Every job below runs only for the projects a change can affect. The mapping
@@ -162,11 +163,46 @@ jobs:
       - name: Test delivery helpers and workflow contracts
         run: bash .github/scripts/test-delivery-contracts.sh
 
+  # The analyzers take most of a backend compile. This job enforces them once for the whole solution,
+  # so the test jobs and image builds set RunAnalyzers=false instead of repeating the same analysis.
+  backend_analysis:
+    name: Analyze backend code
+    needs: changes
+    if: ${{ needs.changes.outputs.backend_suites != '[]' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore cached NuGet packages
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.nuget/packages
+          key: >-
+            nuget-${{ runner.os }}-${{ runner.arch }}-backend-${{
+              hashFiles('global.json', '**/Directory.Packages.props', '**/Directory.Build.props', '**/*.csproj', '**/NuGet.Config')
+            }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-backend-
+
+      - name: Build backends with analyzers
+        run: dotnet build Sankrav.Retail.slnx --configuration Release
+
   backend:
     name: Test ${{ matrix.suite.name }} backend
     needs: changes
     if: ${{ needs.changes.outputs.backend_suites != '[]' }}
     runs-on: ubuntu-latest
+    env:
+      RunAnalyzers: "false"
     strategy:
       fail-fast: false
       matrix:
@@ -214,7 +250,13 @@ jobs:
             --no-launch-profile --no-restore --configuration Release -- codegen write
 
       - name: Build backends
+        if: ${{ matrix.suite.name != 'hsn-finder' }}
         run: dotnet build Sankrav.Retail.slnx --configuration Release --no-restore
+
+      # No other project references the HSN Finder, so its suite needs only its own two projects.
+      - name: Build HSN Finder
+        if: ${{ matrix.suite.name == 'hsn-finder' }}
+        run: dotnet build tests/backend/hsn-finder-ai/HsnFinder.Api.Tests --configuration Release --no-restore
 
       - name: Test backend
         env:
@@ -261,6 +303,8 @@ jobs:
     needs: changes
     if: ${{ needs.changes.outputs.licensing_backend == 'true' }}
     runs-on: ubuntu-latest
+    env:
+      RunAnalyzers: "false"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -272,17 +316,17 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Cache NuGet packages
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      # The backend job saves these packages. A second copy would only crowd the repository's cache quota.
+      - name: Restore cached NuGet packages
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/.nuget/packages
           key: >-
-            nuget-${{ runner.os }}-${{ runner.arch }}-licensing-startup-${{
+            nuget-${{ runner.os }}-${{ runner.arch }}-backend-${{
               hashFiles('global.json', '**/Directory.Packages.props', '**/Directory.Build.props', '**/*.csproj', '**/NuGet.Config')
             }}
           restore-keys: |
-            nuget-${{ runner.os }}-${{ runner.arch }}-licensing-startup-
-            nuget-${{ runner.os }}-${{ runner.arch }}-
+            nuget-${{ runner.os }}-${{ runner.arch }}-backend-
 
       - name: Test licensing startup without generated handlers
         run: bash .github/scripts/test-licensing-startup-without-handlers.sh
@@ -323,8 +367,7 @@ jobs:
         working-directory: src/frontend/sankrav-retail
         run: |
           set -euo pipefail
-          rm -rf coverage
-          CI=true FORCE_COLOR=0 bun run test --watch=false --coverage
+          CI=true FORCE_COLOR=0 bun run test --watch=false
 
   admin_web:
     name: Build and test admin web
@@ -407,6 +450,7 @@ jobs:
     needs:
       - changes
       - contracts
+      - backend_analysis
       - backend
       - licensing_startup
       - merchant_web
@@ -421,6 +465,7 @@ jobs:
           CHANGES_RESULT: ${{ needs.changes.result }}
           CONTRACTS_RESULT: ${{ needs.contracts.result }}
           PROJECT_RESULTS: >-
+            ${{ needs.backend_analysis.result }}
             ${{ needs.backend.result }}
             ${{ needs.licensing_startup.result }}
             ${{ needs.merchant_web.result }}
@@ -480,6 +525,8 @@ jobs:
           IMAGE_NAME: ${{ matrix.image.name }}
         run: echo "path=ghcr.io/${GITHUB_REPOSITORY,,}/$IMAGE_NAME" >>"$GITHUB_OUTPUT"
 
+      # No layer cache: every source change rebuilds the expensive layers, and moving the unchanged
+      # ones through the Actions cache took longer than building the image from scratch.
       - name: Build and push image
         id: image
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
@@ -492,8 +539,6 @@ jobs:
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-          cache-from: type=gha,scope=${{ matrix.image.name }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.image.name }}
           provenance: mode=max
           sbom: true
 

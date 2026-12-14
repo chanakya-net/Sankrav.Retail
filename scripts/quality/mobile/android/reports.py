@@ -60,6 +60,11 @@ def read_lint(path, tool):
 def verify_counts(root, path):
     cases = list(root.iter("testcase"))
     require(int(root.attrib["tests"]) == len(cases), f"Incomplete suite {path}")
+    failed = [
+        f"{case.get('classname')}.{case.get('name')}: {(problem.get('message') or problem.text or '').strip()[:500]}"
+        for case in cases for problem in case if problem.tag in {"failure", "error", "skipped"}
+    ]
+    require(not failed, f"Non-passing tests in {path}:\n" + "\n".join(failed))
     for attribute in ["failures", "errors", "skipped"]:
         require(int(root.get(attribute, "0")) == 0, f"Non-passing suite in {path}: {attribute}")
     return cases
