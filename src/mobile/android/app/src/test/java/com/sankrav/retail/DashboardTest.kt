@@ -1,6 +1,7 @@
 package com.sankrav.retail
 
 import com.sankrav.retail.core.api.merchantJson
+import com.sankrav.retail.features.dashboard.ChartPoint
 import com.sankrav.retail.features.dashboard.DashboardAction
 import com.sankrav.retail.features.dashboard.DashboardAlertDto
 import com.sankrav.retail.features.dashboard.DashboardChartMode
@@ -11,6 +12,7 @@ import com.sankrav.retail.features.dashboard.DashboardPeriod
 import com.sankrav.retail.features.dashboard.DashboardState
 import com.sankrav.retail.features.dashboard.allowedDestination
 import com.sankrav.retail.features.dashboard.applyDashboardLoad
+import com.sankrav.retail.features.dashboard.chartRange
 import com.sankrav.retail.features.dashboard.displayMessage
 import com.sankrav.retail.features.dashboard.formatInr
 import com.sankrav.retail.features.dashboard.formatSignedPercent
@@ -131,6 +133,22 @@ internal class DashboardTest {
         assertEquals("-2.1%", formatSignedPercent(BigDecimal("-2.1")))
         assertTrue(formatInr(BigDecimal("482450")).contains("4,82,450"))
         assertFalse(applyDashboardLoad(DashboardState(loading = true), DashboardLoadResult.ScopeDropped).loading)
+    }
+
+    @Test
+    fun chartKeepsLossesBelowZeroAndScalesEachSeriesTogether() {
+        val loss = ChartPoint("1", BigDecimal("-70.01"), BigDecimal.TEN)
+        val gain = ChartPoint("2", BigDecimal("40.00"), BigDecimal("80"))
+        val mixed = chartRange(listOf(loss, gain))
+        assertEquals(loss.primary, mixed.low)
+        assertEquals(gain.secondary, mixed.high)
+        assertTrue(mixed.y(loss.primary) > mixed.y(BigDecimal.ZERO))
+        assertTrue(mixed.y(gain.primary) < mixed.y(BigDecimal.ZERO))
+        val negative = chartRange(listOf(loss.copy(secondary = null)))
+        assertEquals(BigDecimal.ZERO, negative.high)
+        assertTrue(negative.y(loss.primary) > negative.y(BigDecimal.ZERO))
+        val zero = chartRange(listOf(ChartPoint("1", BigDecimal.ZERO, null)))
+        assertTrue(zero.y(BigDecimal.ZERO).isFinite())
     }
 
     @Test
