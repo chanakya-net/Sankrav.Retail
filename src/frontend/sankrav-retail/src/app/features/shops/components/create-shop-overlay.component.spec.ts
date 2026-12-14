@@ -611,4 +611,39 @@ describe('CreateShopOverlayComponent', () => {
       revokeObjectURL.mockRestore();
     }
   });
+
+  it('blocks create-shop submission while a logo is being resized', () => {
+    const { component, fixture } = setup(true);
+    component.startBasics({ kind: 'unregistered' });
+    component.shopForm.patchValue({
+      name: 'Main Shop',
+      address: '42 MG Road',
+      city: 'Pune',
+      state: 'Maharashtra',
+      pincode: '411001',
+      stateCode: '27',
+    });
+    component.continueToTax();
+    component.continueToInvoiceFormat();
+    fixture.detectChanges();
+    store.dispatch.mockClear();
+
+    component.onLogoBusyChange(true);
+    fixture.detectChanges();
+
+    const submitButton = document.querySelector<HTMLButtonElement>('[role="dialog"] button[type="submit"]');
+    expect(submitButton?.disabled).toBe(true);
+    component.submit();
+    expect(store.dispatch).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: ShopsActions.createShopRequested.type }),
+    );
+
+    component.onLogoBusyChange(false);
+    fixture.detectChanges();
+    expect(submitButton?.disabled).toBe(false);
+    component.submit();
+    expect(store.dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ type: ShopsActions.createShopRequested.type }),
+    );
+  });
 });

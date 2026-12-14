@@ -15,7 +15,7 @@ public sealed partial class UploadShopLogoCommandHandler(
     IShopRepository shops,
     IShopInvoiceFormatSettingsRepository repository,
     ITenantFileStore fileStore,
-    IShopLogoProcessor logoProcessor,
+    IShopLogoDimensionValidator logoDimensionValidator,
     TimeProvider timeProvider,
     ILogger<UploadShopLogoCommandHandler> logger)
 {
@@ -38,15 +38,15 @@ public sealed partial class UploadShopLogoCommandHandler(
             return accessError;
         }
 
-        var processed = await logoProcessor.ProcessAsync(command.Content, validatedContentType.Value, ct);
-        if (processed.IsError)
+        var dimensions = logoDimensionValidator.ValidateDimensions(command.Content);
+        if (dimensions.IsError)
         {
-            return processed.Errors;
+            return dimensions.Errors;
         }
 
-        // Write resized blob outside the database transaction; clean up on commit failure.
+        // Write validated bytes unchanged outside the database transaction; clean up on commit failure.
         var newStorageKey = TenantFileKeys.ShopLogo(command.ShopId, Guid.NewGuid());
-        await WriteLogoBlobAsync(command.ShopId, newStorageKey, processed.Value, ct);
+        await WriteLogoBlobAsync(command.ShopId, newStorageKey, command.Content, validatedContentType.Value, ct);
 
         string? previousStorageKey = null;
         DateTimeOffset committedAt = default;
@@ -64,7 +64,7 @@ public sealed partial class UploadShopLogoCommandHandler(
                         command,
                         lease,
                         newStorageKey,
-                        processed.Value.ContentType,
+                        validatedContentType.Value,
                         token);
                     if (persist.IsError)
                     {
@@ -103,11 +103,12 @@ public sealed partial class UploadShopLogoCommandHandler(
     private async Task WriteLogoBlobAsync(
         Guid shopId,
         string storageKey,
-        ProcessedShopLogo logo,
+        byte[] content,
+        string contentType,
         CancellationToken ct)
     {
-        await using var contentStream = new MemoryStream(logo.Content, writable: false);
-        await fileStore.WriteAsync(shopId, storageKey, contentStream, logo.ContentType, ct);
+        await using var contentStream = new MemoryStream(content, writable: false);
+        await fileStore.WriteAsync(shopId, storageKey, contentStream, contentType, ct);
     }
 
     private async Task<Error?> PreCheckOwnerAccessAsync(UploadShopLogoCommand command, CancellationToken ct)

@@ -30,6 +30,10 @@ public static partial class Errors
             code: "InvoiceFormatSettings.LogoTooLarge",
             description: "Shop logo image cannot exceed 190 KB.");
 
+        public static Error LogoDimensionsTooLarge => Error.Validation(
+            code: "InvoiceFormatSettings.LogoDimensionsTooLarge",
+            description: "Shop logo image cannot exceed 512x256 pixels.");
+
         public static Error LogoUnsupportedFormat => Error.Validation(
             code: "InvoiceFormatSettings.LogoUnsupportedFormat",
             description: "Shop logo must be a valid PNG, JPEG, or WebP image.");
