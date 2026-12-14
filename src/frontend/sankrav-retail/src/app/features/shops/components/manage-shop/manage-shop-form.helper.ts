@@ -144,10 +144,11 @@ export function isAnotherShop(change: SimpleChange): boolean {
   return previous?.shopId !== current?.shopId;
 }
 
-export type ShopSettingsTab = 'general' | 'tax' | 'bank' | 'operations' | 'accounting' | 'offline-team';
+export type ShopSettingsTab = 'general' | 'invoice' | 'tax' | 'bank' | 'operations' | 'accounting' | 'offline-team';
 
 export const SHOP_SETTINGS_TABS: readonly { readonly id: ShopSettingsTab; readonly labelKey: string }[] = [
   { id: 'general', labelKey: 'shops.settings.tabs.general' },
+  { id: 'invoice', labelKey: 'shops.settings.tabs.invoice' },
   { id: 'tax', labelKey: 'shops.settings.tabs.tax' },
   { id: 'bank', labelKey: 'shops.settings.tabs.bank' },
   { id: 'operations', labelKey: 'shops.settings.tabs.operations' },

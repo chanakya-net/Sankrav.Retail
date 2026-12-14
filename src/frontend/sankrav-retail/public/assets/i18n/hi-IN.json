@@ -1470,7 +1470,10 @@
       "stepTaxHint": "कर स्थिति और चालान संख्यांकन",
       "continueToTax": "GST चरण पर जाएँ",
       "afterCreationHint": "बैंक विवरण, लोगो और टिल दुकान बनाने के बाद सेट किए जा सकते हैं।",
-      "stepsLabel": "दुकान बनाने के चरण"
+      "stepsLabel": "दुकान बनाने के चरण",
+      "stepInvoice": "इनवॉइस और लोगो",
+      "stepInvoiceHint": "प्रारूप और दुकान का लोगो",
+      "continueToInvoice": "इनवॉइस प्रारूप पर आगे बढ़ें"
     },
     "settings": {
       "title": "दुकान सेटिंग्स",
@@ -1482,7 +1485,8 @@
         "bank": "बैंक खाता",
         "operations": "टिल और समाप्ति",
         "accounting": "लेखा और निर्यात",
-        "offlineTeam": "ऑफ़लाइन और टीम"
+        "offlineTeam": "ऑफ़लाइन और टीम",
+        "invoice": "इनवॉइस और प्रिंट"
       },
       "sections": {
         "profileTitle": "व्यवसाय प्रोफ़ाइल",
@@ -1648,6 +1652,99 @@
         "appliedCount": "अनुमोदित",
         "failedCount": "विफल"
       }
+    },
+    "invoiceFormat": {
+      "title": "इनवॉइस प्रारूप और दुकान का लोगो",
+      "description": "चुनें कि इस दुकान के बिल और टैक्स रसीद कैसे प्रिंट हों। लोगो वैकल्पिक है और अपलोड करने पर ही दिखता है।",
+      "accentTone": "मुख्य रंग",
+      "logoHeading": "दुकान का लोगो (वैकल्पिक)",
+      "showLogoOnBill": "बिल पर दिखाएं",
+      "logoHint": "2 एमबी तक PNG, JPG या WebP अपलोड करें। बिना लोगो के प्रिंट करने के लिए खाली छोड़ें।",
+      "uploadLogo": "लोगो अपलोड करें",
+      "logoSize": "लोगो आकार",
+      "logoAlignment": "हेडर संरेखण",
+      "thermalMonochrome": "थर्मल प्रिंटर के लिए लोगो को ब्लैक एंड व्हाइट में बदलें",
+      "customizationHeading": "इनवॉइस कस्टमाइज़ेशन",
+      "taglineLabel": "दुकान की टैगलाइन (वैकल्पिक)",
+      "upiLabel": "भुगतान के लिए यूपीआई आईडी (वैकल्पिक)",
+      "footerNoteLabel": "फुटर नोट (वैकल्पिक)",
+      "showHsnSummary": "एचएसएन / एसएसी कर विवरण दिखाएं",
+      "showBuyerDetails": "ग्राहक का पता और जीएसटीआईएन दिखाएं",
+      "showPaymentDetails": "यूपीआई भुगतान विवरण दिखाएं",
+      "showSignatory": "अधिकृत हस्ताक्षरकर्ता अनुभाग दिखाएं",
+      "saveButton": "इनवॉइस प्रारूप सहेजें",
+      "savedStatus": "इस दुकान के लिए प्रारूप सहेजा गया",
+      "templates": {
+        "classicA4": {
+          "name": "क्लासिक जीएसटी लेजर",
+          "paper": "A4 पोर्ट्रेट"
+        },
+        "modernA4": {
+          "name": "मॉडर्न मिनिमल",
+          "paper": "A4 पोर्ट्रेट"
+        },
+        "compactA5": {
+          "name": "कॉम्पैक्ट हाफ-पेज",
+          "paper": "A5 लैंडस्केप"
+        },
+        "thermalClassic80": {
+          "name": "क्लासिक 80 मिमी",
+          "paper": "80 मिमी पीओएस रोल"
+        },
+        "thermalModern80": {
+          "name": "मॉडर्न 80 मिमी",
+          "paper": "80 मिमी क्लीन हेडर"
+        },
+        "thermalCompact58": {
+          "name": "कॉम्पैक्ट 58 मिमी",
+          "paper": "58 मिमी मिनी रोल"
+        }
+      },
+      "accents": {
+        "terracotta": "टेराकोटा",
+        "slate": "इंक स्लेट",
+        "forest": "फ़ॉरेस्ट",
+        "indigo": "इंडिगो"
+      },
+      "sizes": {
+        "small": "छोटा",
+        "medium": "मध्यम",
+        "large": "बड़ा"
+      },
+      "alignments": {
+        "left": "बाएं",
+        "center": "केंद्र",
+        "right": "दाएं"
+      },
+      "print": {
+        "printSaved": "प्रिंट करें",
+        "upiLabel": "यूपीआई"
+      },
+      "preview": {
+        "defaultShopName": "आपकी दुकान का नाम",
+        "sampleBuyer": "नमूना ग्राहक",
+        "sampleItemOne": "खुदरा उत्पाद ए",
+        "sampleItemTwo": "खुदरा उत्पाद बी"
+      },
+      "errors": {
+        "loadFailed": "इनवॉइस प्रारूप सेटिंग्स लोड नहीं हो सकीं।",
+        "saveFailed": "इनवॉइस प्रारूप सेटिंग्स सहेजी नहीं जा सकीं।",
+        "conflict": "इनवॉइस प्रारूप सेटिंग्स कहीं और बदल गईं। नवीनतम सेटिंग्स लोड की गईं।",
+        "logoRequired": "अपलोड करने के लिए एक छवि फ़ाइल चुनें।",
+        "logoTooLarge": "लोगो छवि 2 एमबी या उससे छोटी होनी चाहिए।",
+        "logoUnsupported": "कृपया मान्य PNG, JPEG या WebP छवि अपलोड करें।",
+        "logoSaveFailed": "दुकान का लोगो अपडेट नहीं हो सका।"
+      },
+      "chooseNormalHeading": "सामान्य इनवॉइस प्रारूप",
+      "chooseNormalHint": "A4 / A5 पूर्ण बिल और जीएसटी इनवॉइस के लिए",
+      "chooseThermalHeading": "थर्मल रसीद प्रारूप",
+      "chooseThermalHint": "पीओएस रोल थर्मल प्रिंटर के लिए",
+      "defaultPrintModeLabel": "प्रिंट पर क्लिक करने पर डिफ़ॉल्ट",
+      "defaultPrintModeHint": "आप कभी भी सामान्य और थर्मल के बीच बदल सकते हैं।",
+      "modeNormal": "सामान्य इनवॉइस",
+      "modeThermal": "थर्मल रसीद",
+      "previewSwitchLabel": "पूर्वावलोकन प्रारूप",
+      "expandPreview": "पूर्ण आकार पूर्वावलोकन"
     }
   },
   "notFound": {
@@ -2513,7 +2610,7 @@
       "documentTypes": {
         "taxInvoice": "कर चालान",
         "invoiceCumBillOfSupply": "कर चालान सह आपूर्ति बिल",
-        "billOfSupply": "आपूर्ति बिल",
+        "billOfSupply": "चालान",
         "receipt": "रसीद"
       },
       "declarations": {

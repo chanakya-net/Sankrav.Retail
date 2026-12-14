@@ -4,13 +4,17 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { provideMockStore } from '@ngrx/store/testing';
 import { readFileSync } from 'node:fs';
+import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SHOP_ENDPOINTS } from '../../../core/auth/auth.constants';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ShopContextService } from '../../../core/context/shop-context.service';
 import { AppReloadService } from '../../../core/services/app-reload.service';
+import { defaultShopInvoiceFormat } from '../services/shop-invoice-format.models';
+import { ShopInvoiceFormatService } from '../services/shop-invoice-format.service';
 import { ShopSetupSecurityEvents } from '../services/shop-setup-security-events';
 import type { ShopSetupStatus } from '../services/shop-setup.models';
 import { ShopSetupPageComponent } from './shop-setup-page.component';
@@ -52,8 +56,16 @@ describe(ShopSetupPageComponent.name, () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideMockStore(),
         { provide: AppReloadService, useValue: { restartAtAppRoot: vi.fn() } },
         { provide: AuthService, useValue: { session: signal(null) } },
+        {
+          provide: ShopInvoiceFormatService,
+          useValue: {
+            get: vi.fn(() => of(defaultShopInvoiceFormat(scope.shopId))),
+            fetchLogoObjectUrl: vi.fn(() => of(null)),
+          },
+        },
       ],
     });
     TestBed.inject(ShopContextService).initialize(scope);

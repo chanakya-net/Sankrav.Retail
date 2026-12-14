@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
-import { type Observable, map } from 'rxjs';
+import { type Observable, catchError, map, of, switchMap } from 'rxjs';
 
 import { SHOP_ENDPOINTS } from '../../../core/auth/auth.constants';
 import type { AccessScopeResult, ShopPreferenceResult, UserShop } from '../../../core/auth/auth.models';
@@ -9,6 +9,11 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { ScopeMismatchError } from '../../../core/context/scoped-request';
 
 import type { ShopGstLookupReply } from './shop-gst-lookup.models';
+import type {
+  ShopInvoiceFormatSettingsDto,
+  UpdateShopInvoiceFormatRequest,
+} from './shop-invoice-format.models';
+import { ShopInvoiceFormatService } from './shop-invoice-format.service';
 import type { ShopSetupAccess } from './shop-setup-access';
 
 export interface UpdateShopRequest {
@@ -107,6 +112,7 @@ export interface ShopDetails {
   readonly ifscCode: string | null;
   readonly accountHolderName: string | null;
   readonly setupAccess?: ShopSetupAccess | null;
+  readonly invoiceFormat?: ShopInvoiceFormatSettingsDto | null;
   readonly logoUrl?: string | null;
   readonly members?: readonly ShopMemberDto[] | null;
   /** Absent only from responses that predate tax profiles. */
@@ -140,6 +146,7 @@ interface SwitchActiveShopRequest {
 export class ShopService {
   private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
+  private readonly invoiceFormatService = inject(ShopInvoiceFormatService);
 
   getMyShops(): Observable<readonly UserShop[]> {
     return this.http.get<readonly UserShop[]>(SHOP_ENDPOINTS.me);
@@ -153,12 +160,67 @@ export class ShopService {
     return this.http.post<ShopGstLookupReply>(SHOP_ENDPOINTS.gstLookup, { gstin });
   }
 
-  createShop(payload: CreateShopRequest): Observable<void> {
+  createShop(
+    payload: CreateShopRequest,
+    invoiceFormat?: UpdateShopInvoiceFormatRequest,
+    logoFile?: File | null,
+  ): Observable<void> {
     // A created shop moves this device into it and reissues only its access token: creating a shop
     // is not a sign-in, so it hands out no new refresh credential.
-    return this.http
-      .post<AccessScopeResult>(SHOP_ENDPOINTS.create, payload)
-      .pipe(this.adoptScope());
+    return this.http.post<AccessScopeResult>(SHOP_ENDPOINTS.create, payload).pipe(
+      this.adoptScope(),
+      switchMap(() => this.persistInitialInvoiceFormat(invoiceFormat, logoFile)),
+    );
+  }
+
+  private persistInitialInvoiceFormat(
+    invoiceFormat?: UpdateShopInvoiceFormatRequest,
+    logoFile?: File | null,
+  ): Observable<void> {
+    if (!invoiceFormat && !logoFile) {
+      return of(undefined);
+    }
+
+    const session = this.authService.session();
+    const shopId = session?.activeShopId;
+    if (!shopId) {
+      return of(undefined);
+    }
+
+    const userId = session?.user.id ?? null;
+    const saveFormat$ = invoiceFormat
+      ? this.http
+          .put<ShopInvoiceFormatSettingsDto>(SHOP_ENDPOINTS.invoiceFormat(shopId), invoiceFormat)
+          .pipe(
+            map((saved) => {
+              this.invoiceFormatService.cacheFormat(userId, shopId, saved);
+              return saved;
+            }),
+            catchError(() => of(null)),
+          )
+      : of(null);
+
+    return saveFormat$.pipe(
+      switchMap((saved) => {
+        if (!logoFile) {
+          return of(undefined);
+        }
+        const formData = new FormData();
+        formData.append('file', logoFile, logoFile.name);
+        if (saved) {
+          formData.append('expectedVersion', String(saved.version));
+        }
+        return this.http
+          .post<ShopInvoiceFormatSettingsDto>(SHOP_ENDPOINTS.invoiceFormatLogo(shopId), formData)
+          .pipe(
+            map((withLogo) => {
+              this.invoiceFormatService.cacheFormat(userId, shopId, withLogo);
+              return undefined;
+            }),
+            catchError(() => of(undefined)),
+          );
+      }),
+    );
   }
 
   /**

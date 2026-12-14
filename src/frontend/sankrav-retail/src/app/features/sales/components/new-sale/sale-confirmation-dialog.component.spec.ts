@@ -127,20 +127,16 @@ describe('SaleConfirmationDialogComponent', () => {
     const component = fixture.componentInstance;
 
     const closeSpy = vi.fn();
-    const printA4Spy = vi.fn();
-    const printThermalSpy = vi.fn();
+    const printSavedSpy = vi.fn();
 
     component.closed.subscribe(closeSpy);
-    component.printA4Requested.subscribe(printA4Spy);
-    component.printThermalRequested.subscribe(printThermalSpy);
+    component.printSavedRequested.subscribe(printSavedSpy);
 
     component.onClose();
-    component.onPrintA4();
-    component.onPrintThermal();
+    component.onPrintSaved();
 
     expect(closeSpy).toHaveBeenCalled();
-    expect(printA4Spy).toHaveBeenCalled();
-    expect(printThermalSpy).toHaveBeenCalled();
+    expect(printSavedSpy).toHaveBeenCalled();
   });
 
   it('renders offline queued state copy and icon', () => {

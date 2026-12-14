@@ -6,10 +6,72 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 16px;
   margin-bottom: 20px;
-  border-bottom: 2px solid var(--p-ink);
-  padding-bottom: 10px;
+  border-bottom: 2px solid var(--p-accent, var(--p-ink));
+  padding-bottom: 12px;
   break-inside: avoid;
+}
+
+.invoice__header--modern {
+  border-bottom: 1px solid var(--p-border);
+  padding-bottom: 16px;
+}
+
+.invoice__header--compact {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--p-border);
+}
+
+.invoice__header--align-center {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.invoice__header--align-center .invoice__shop-brand {
+  flex-direction: column;
+  align-items: center;
+}
+
+.invoice__header--align-center .invoice__meta {
+  text-align: center;
+}
+
+.invoice__header--align-right {
+  flex-direction: row-reverse;
+}
+
+.invoice__header--align-right .invoice__meta {
+  text-align: left;
+}
+
+.invoice__shop-brand {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.invoice__shop-logo {
+  display: block;
+  object-fit: contain;
+  max-width: 170px;
+  flex-shrink: 0;
+}
+
+.invoice__shop-logo--sm {
+  height: 36px;
+}
+
+.invoice__shop-logo--md {
+  height: 52px;
+}
+
+.invoice__shop-logo--lg {
+  height: 68px;
 }
 
 .invoice__shop-info {
@@ -21,7 +83,18 @@
   font-family: var(--ib-font-display);
   font-size: 18pt;
   font-weight: 700;
-  margin: 0 0 5px;
+  color: var(--p-ink);
+  margin: 0 0 4px;
+}
+
+.invoice__header--compact .invoice__shop-name {
+  font-size: 14pt;
+}
+
+.invoice__shop-tagline {
+  margin: 0 0 3px;
+  font-size: 9.5pt;
+  color: var(--p-ink-2);
 }
 
 .invoice__shop-address,
@@ -29,6 +102,12 @@
 .invoice__shop-trade-name {
   margin: 2px 0;
   font-size: 10pt;
+  color: var(--p-ink);
+}
+
+.invoice__header--compact .invoice__shop-address,
+.invoice__header--compact .invoice__shop-gst {
+  font-size: 8.5pt;
 }
 
 .invoice__shop-trade-name,
@@ -43,6 +122,24 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  color: var(--p-accent, var(--p-ink));
+}
+
+.invoice__header--modern .invoice__document-title {
+  font-size: 17pt;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.invoice__header--compact .invoice__document-title {
+  font-size: 11.5pt;
+  margin-bottom: 4px;
+}
+
+.invoice__customer--compact {
+  margin: 8px 0;
+  padding: 6px 10px;
+  font-size: 9pt;
 }
 
 .invoice__meta {

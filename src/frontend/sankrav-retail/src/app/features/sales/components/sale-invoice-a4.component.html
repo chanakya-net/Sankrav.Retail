@@ -1,4 +1,13 @@
-<article class="invoice">
+<article
+  class="invoice"
+  [class.invoice--classic]="activeTemplate === 'ClassicA4'"
+  [class.invoice--modern]="activeTemplate === 'ModernA4'"
+  [class.invoice--compact]="activeTemplate === 'CompactA5'"
+  [style.--p-accent]="accentColor"
+>
+  @if (activeTemplate === 'ModernA4') {
+    <div class="invoice__accent-bar" aria-hidden="true"></div>
+  }
   @if (sampleDocument) {
     <div class="invoice__sample">
       <strong>{{ 'shopSetup.sample.banner' | transloco }}</strong>
@@ -20,10 +29,19 @@
       [placeOfSupplyStateCode]="doc.placeOfSupplyStateCode"
       [placeOfSupplyStateName]="doc.placeOfSupplyStateName"
       [reverseCharge]="doc.reverseCharge"
+      [template]="activeTemplate"
+      [logoUrl]="effectiveLogoUrl"
+      [logoSize]="logoSize"
+      [logoAlignment]="logoAlignment"
+      [shopTagline]="shopTagline"
+      [showBuyerDetails]="showBuyerDetails"
     />
   } @else {
     <header class="invoice__header">
       <div class="invoice__shop-info">
+        @if (effectiveLogoUrl; as logoSrc) {
+          <img class="invoice__legacy-logo" [src]="logoSrc" [alt]="shop.name" />
+        }
         <h1 class="invoice__shop-name">{{ shop.name }}</h1>
         @if (shopAddress) {
           <p class="invoice__shop-address">{{ shopAddress }}</p>
@@ -283,7 +301,7 @@
   </div>
 
   @if (document; as doc) {
-    @if (showGstDetails) {
+    @if (showGstDetails && showHsnSummary) {
       <app-gst-document-tax-summary [components]="doc.totals.components" />
     }
   }
@@ -456,16 +474,22 @@
   </section>
 
   @if (document; as doc) {
-    @if (doc.declarations.length) {
+    @if (visibleDeclarations(doc).length) {
       <section class="invoice__declarations">
-        @for (declaration of doc.declarations; track declaration) {
+        @for (declaration of visibleDeclarations(doc); track declaration) {
           <p class="invoice__declaration">
             {{ declarationKey(declaration) | transloco }}
           </p>
         }
       </section>
     }
-    @if (!sampleDocument) {
+    @if (showPaymentDetails && upiId; as upi) {
+      <p class="invoice__upi-note">
+        <strong>{{ 'shops.invoiceFormat.print.upiLabel' | transloco }}:</strong> {{ upi }}
+      </p>
+    }
+
+    @if (!sampleDocument && showSignatory) {
       <footer class="invoice__signatory">
         <p class="invoice__signatory-for">
           {{ 'sales.invoice.signatoryFor' | transloco: { legalName: doc.seller.legalName } }}
@@ -475,6 +499,10 @@
         </p>
       </footer>
     }
+  }
+
+  @if (footerNote; as note) {
+    <p class="invoice__custom-footer">{{ note }}</p>
   }
 
   @if (!sampleDocument && missingDocumentNoteKey(); as noteKey) {

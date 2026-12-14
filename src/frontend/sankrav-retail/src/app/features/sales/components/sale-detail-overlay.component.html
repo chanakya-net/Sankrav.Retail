@@ -206,18 +206,9 @@
         <span>{{ 'sales.invoice.returnItems' | transloco }}</span>
       </button>
     }
-    <button type="button" ibButton variant="outline" (click)="printA4()">
+    <button type="button" ibButton variant="primary" (click)="printSavedFormat()">
       <svg lucidePrinter [size]="15" aria-hidden="true" />
-      <span>{{ 'sales.invoice.printA4' | transloco }}</span>
-    </button>
-    <button
-      type="button"
-      ibButton
-      variant="outline"
-      (click)="printThermal()"
-    >
-      <svg lucidePrinter [size]="15" aria-hidden="true" />
-      <span>{{ 'sales.invoice.printThermal' | transloco }}</span>
+      <span>{{ 'shops.invoiceFormat.print.printSaved' | transloco }}</span>
     </button>
     <button type="button" ibButton variant="secondary" (click)="onClose()">
       {{ 'sales.invoice.close' | transloco }}

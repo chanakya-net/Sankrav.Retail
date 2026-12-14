@@ -1,6 +1,6 @@
 <ib-dialog
   [open]="true"
-  size="xl"
+  [size]="activeStep() === 3 ? 'full' : 'xl'"
   panelClass="create-shop-dialog"
   [flushBody]="true"
   [eyebrow]="'shops.workspaceSetup' | transloco"
@@ -82,6 +82,24 @@
           <span class="create-step-copy">
             <span class="create-step-title">{{ 'shops.createFlow.stepTax' | transloco }}</span>
             <span class="create-step-hint">{{ 'shops.createFlow.stepTaxHint' | transloco }}</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="create-step-item"
+          [class.create-step-item--active]="activeStep() === 3"
+          [attr.aria-current]="activeStep() === 3 ? 'step' : null"
+          [disabled]="activeStep() === 0"
+          data-testid="create-step-invoice"
+          (click)="selectStep(3)"
+        >
+          <span class="create-step-badge" aria-hidden="true">
+            <svg lucidePrinter [size]="14" />
+          </span>
+          <span class="create-step-copy">
+            <span class="create-step-title">{{ 'shops.createFlow.stepInvoice' | transloco }}</span>
+            <span class="create-step-hint">{{ 'shops.createFlow.stepInvoiceHint' | transloco }}</span>
           </span>
         </button>
       </nav>
@@ -335,6 +353,18 @@
               [eInvoiceIndicator]="matchingLookup()?.eInvoiceEnabled ?? null"
               (regimeSelected)="selectRegime($event)"
             />
+
+            @if (activeStep() === 3) {
+              <app-shop-invoice-format-editor
+                [draftMode]="true"
+                [initialDraft]="invoiceFormatDraft()"
+                [shopDetails]="previewShopIdentity"
+                [canEdit]="canCreate()"
+                [disabled]="isSubmitting()"
+                (draftChange)="onInvoiceFormatDraftChange($event)"
+                (logoFileChange)="onLogoFileChange($event)"
+              />
+            }
           </form>
         </div>
 
@@ -355,13 +385,35 @@
               <span>{{ 'shops.createFlow.continueToTax' | transloco }}</span>
               <svg lucideArrowRight [size]="15" />
             </button>
-          } @else {
+          } @else if (activeStep() === 2) {
             <button
               ibButton
               variant="secondary"
               type="button"
               [disabled]="isSubmitting()"
               (click)="selectStep(1)"
+            >
+              <svg lucideArrowLeft [size]="15" />
+              <span>{{ 'shops.previousStep' | transloco }}</span>
+            </button>
+            <button
+              ibButton
+              variant="primary"
+              type="button"
+              data-testid="create-continue-invoice"
+              [disabled]="isSubmitting() || !canCreate() || gstLookupExpired()"
+              (click)="continueToInvoiceFormat()"
+            >
+              <span>{{ 'shops.createFlow.continueToInvoice' | transloco }}</span>
+              <svg lucideArrowRight [size]="15" />
+            </button>
+          } @else {
+            <button
+              ibButton
+              variant="secondary"
+              type="button"
+              [disabled]="isSubmitting()"
+              (click)="selectStep(2)"
             >
               <svg lucideArrowLeft [size]="15" />
               <span>{{ 'shops.previousStep' | transloco }}</span>

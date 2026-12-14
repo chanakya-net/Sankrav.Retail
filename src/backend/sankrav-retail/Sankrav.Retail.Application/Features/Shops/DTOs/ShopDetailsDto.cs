@@ -1,5 +1,6 @@
 using Sankrav.Retail.Application.Features.GstReturns;
 using Sankrav.Retail.Application.Features.Sales.Services;
+using Sankrav.Retail.Application.Features.Shops.InvoiceFormat;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.Enums;
 
@@ -35,7 +36,13 @@ public sealed record ShopDetailsDto(
 
     public DateTimeOffset? OfflineCutoverDrainStartedAt { get; init; }
 
-    internal static ShopDetailsDto From(Shop shop, BankAccount? account, ShopSetupAccessDto setupAccess) =>
+    public ShopInvoiceFormatSettingsDto? InvoiceFormat { get; init; }
+
+    internal static ShopDetailsDto From(
+        Shop shop,
+        BankAccount? account,
+        ShopSetupAccessDto setupAccess,
+        ShopInvoiceFormatSettings? invoiceFormat = null) =>
         new(shop.Id, shop.Name, shop.Address, shop.City, shop.State, shop.Pincode, shop.ContactPerson,
             shop.MobileNumber, shop.GstNumber, account?.BankName, account?.AccountNumber, account?.AccountType?.ToString(),
             account?.IfscCode, account?.AccountHolderName)
@@ -49,6 +56,7 @@ public sealed record ShopDetailsDto(
             OfflineCutoverDrainStartedAt = shop.OfflineCutoverDrainStartedAt,
             BusinessTimeZoneId = shop.BusinessTimeZoneId,
             SetupAccess = setupAccess,
+            InvoiceFormat = ShopInvoiceFormatSettingsDto.From(shop.Id, invoiceFormat),
         };
 
     public ShopTaxProfileDto TaxProfile { get; init; } = ShopTaxProfileDto.Undeclared;

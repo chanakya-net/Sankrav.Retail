@@ -88,11 +88,11 @@ export class ShopsEffects {
   readonly createShop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ShopsActions.createShopRequested),
-      switchMap(({ payload }) =>
+      switchMap(({ payload, invoiceFormat, logoFile }) =>
         from(this.shopContext.prepareToLeave()).pipe(
           switchMap((readiness) =>
             readiness.ok
-              ? this.shopService.createShop(payload).pipe(
+              ? this.shopService.createShop(payload, invoiceFormat, logoFile).pipe(
                   map(() => ShopsActions.createShopSucceeded()),
                   catchError((error: { error?: ApiErrorPayload }) =>
                     of(

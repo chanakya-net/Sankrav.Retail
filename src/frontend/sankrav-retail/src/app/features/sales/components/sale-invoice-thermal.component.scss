@@ -17,6 +17,77 @@
   overflow-wrap: anywhere;
 }
 
+.thermal-invoice--58 {
+  width: 58mm;
+  font-size: 9px;
+}
+
+.thermal-invoice--modern {
+  font-family: var(--ib-font-body, Arial, sans-serif);
+  font-size: 10.5px;
+  line-height: 1.38;
+}
+
+.thermal-invoice--modern .thermal-invoice__shop-name {
+  font-family: var(--ib-font-display, Arial, sans-serif);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+.thermal-invoice--modern .thermal-invoice__document-title {
+  padding: 3px 0;
+  border-top: 1.5px solid #111111;
+  border-bottom: 1.5px solid #111111;
+}
+
+.thermal-invoice--modern .thermal-invoice__section {
+  border-bottom: 1px solid #d4d1c9;
+}
+
+.thermal-invoice--modern .thermal-invoice__summary-row--total {
+  border-top: 2px solid #111111;
+  font-size: 12px;
+  padding-top: 4px;
+}
+
+.thermal-invoice__logo-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.thermal-invoice__logo {
+  display: block;
+  object-fit: contain;
+  max-width: 90%;
+}
+
+.thermal-invoice__logo--sm {
+  height: 26px;
+}
+
+.thermal-invoice__logo--md {
+  height: 38px;
+}
+
+.thermal-invoice__logo--lg {
+  height: 50px;
+}
+
+.thermal-invoice__logo--mono {
+  filter: grayscale(100%) contrast(175%);
+}
+
+.thermal-invoice__upi,
+.thermal-invoice__footer-note {
+  text-align: center;
+}
+
+.thermal-invoice__footer-note {
+  margin: 6px 0 0;
+  font-size: 9px;
+}
+
 .thermal-invoice__group-header {
   font-weight: 700;
   font-size: 9px;

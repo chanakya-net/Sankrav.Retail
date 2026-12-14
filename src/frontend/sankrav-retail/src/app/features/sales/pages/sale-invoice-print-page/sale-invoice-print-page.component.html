@@ -1,6 +1,32 @@
 <app-ui-kit-styles />
 <main class="invoice-print-page" [class.invoice-print-page--thermal]="template() === 'thermal'">
   <div class="screen-controls" [attr.aria-label]="'sales.invoice.printControls' | transloco">
+    @if (!isLoading() && !errorMessage() && sale() && shop()) {
+      <div
+        class="screen-controls__switch"
+        role="group"
+        [attr.aria-label]="'shops.invoiceFormat.previewSwitchLabel' | transloco"
+      >
+        <button
+          type="button"
+          class="screen-controls__pill"
+          [class.screen-controls__pill--active]="template() === 'a4'"
+          [attr.aria-pressed]="template() === 'a4'"
+          (click)="switchPrintMode('a4')"
+        >
+          {{ 'shops.invoiceFormat.modeNormal' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="screen-controls__pill"
+          [class.screen-controls__pill--active]="template() === 'thermal'"
+          [attr.aria-pressed]="template() === 'thermal'"
+          (click)="switchPrintMode('thermal')"
+        >
+          {{ 'shops.invoiceFormat.modeThermal' | transloco }}
+        </button>
+      </div>
+    }
     <button
       type="button"
       ibButton
@@ -58,12 +84,17 @@
       <article
         class="invoice-document"
         [class.invoice-document--thermal]="template() === 'thermal'"
+        [class.invoice-document--thermal-58]="
+          template() === 'thermal' && (formatSettings()?.thermalWidthMm ?? 80) === 58
+        "
       >
         @if (template() === 'a4') {
           <app-sale-invoice-a4
             [sale]="loadedSale"
             [shop]="loadedShop"
             [pendingSync]="pendingSync()"
+            [formatSettings]="formatSettings()"
+            [logoUrl]="logoUrl()"
           ></app-sale-invoice-a4>
         }
         @if (template() === 'thermal') {
@@ -71,6 +102,8 @@
             [sale]="loadedSale"
             [shop]="loadedShop"
             [pendingSync]="pendingSync()"
+            [formatSettings]="formatSettings()"
+            [logoUrl]="logoUrl()"
           ></app-sale-invoice-thermal>
         }
       </article>

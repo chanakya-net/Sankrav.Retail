@@ -1470,7 +1470,10 @@
       "stepTaxHint": "ತೆರಿಗೆ ಸ್ಥಿತಿ ಮತ್ತು ಇನ್‌ವಾಯ್ಸ್ ಸಂಖ್ಯಾಕ್ರಮ",
       "continueToTax": "GST ಹಂತಕ್ಕೆ ಮುಂದುವರಿಯಿರಿ",
       "afterCreationHint": "ಬ್ಯಾಂಕ್ ವಿವರಗಳು, ಲೋಗೋ ಮತ್ತು ಟಿಲ್‌ಗಳನ್ನು ನಂತರ ಹೊಂದಿಸಬಹುದು.",
-      "stepsLabel": "ಅಂಗಡಿ ರಚನೆ ಹಂತಗಳು"
+      "stepsLabel": "ಅಂಗಡಿ ರಚನೆ ಹಂತಗಳು",
+      "stepInvoice": "ಇನ್‌ವಾಯ್ಸ್ ಮತ್ತು ಲೋಗೋ",
+      "stepInvoiceHint": "ಸ್ವರೂಪ ಮತ್ತು ಅಂಗಡಿ ಲೋಗೋ",
+      "continueToInvoice": "ಇನ್‌ವಾಯ್ಸ್ ಸ್ವರೂಪಕ್ಕೆ ಮುಂದುವರಿಸಿ"
     },
     "settings": {
       "title": "ಅಂಗಡಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
@@ -1482,7 +1485,8 @@
         "bank": "ಬ್ಯಾಂಕ್ ಖಾತೆ",
         "operations": "ಟಿಲ್ ಮತ್ತು ಅವಧಿ",
         "accounting": "ಲೆಕ್ಕಪತ್ರ ಮತ್ತು ರಫ್ತು",
-        "offlineTeam": "ಆಫ್‌ಲೈನ್ ಮತ್ತು ತಂಡ"
+        "offlineTeam": "ಆಫ್‌ಲೈನ್ ಮತ್ತು ತಂಡ",
+        "invoice": "ಇನ್‌ವಾಯ್ಸ್ ಮತ್ತು ಪ್ರಿಂಟ್"
       },
       "sections": {
         "profileTitle": "ವ್ಯಾಪಾರ ಪ್ರೊಫೈಲ್",
@@ -1648,6 +1652,99 @@
         "appliedCount": "ಅನುಮೋದಿತ",
         "failedCount": "ವಿಫಲ"
       }
+    },
+    "invoiceFormat": {
+      "title": "ಇನ್‌ವಾಯ್ಸ್ ಸ್ವರೂಪ ಮತ್ತು ಅಂಗಡಿ ಲೋಗೋ",
+      "description": "ಈ ಅಂಗಡಿಯ ಬಿಲ್‌ಗಳು ಮತ್ತು ತೆರಿಗೆ ರಸೀದಿಗಳು ಹೇಗೆ ಪ್ರಿಂಟ್ ಆಗಬೇಕೆಂದು ಆಯ್ಕೆಮಾಡಿ. ಲೋಗೋ ಐಚ್ಛಿಕ.",
+      "accentTone": "ಮುಖ್ಯ ಬಣ್ಣ",
+      "logoHeading": "ಅಂಗಡಿ ಲೋಗೋ (ಐಚ್ಛಿಕ)",
+      "showLogoOnBill": "ಬಿಲ್‌ನಲ್ಲಿ ತೋರಿಸಿ",
+      "logoHint": "2 ಎಂಬಿ ವರೆಗೆ PNG, JPG ಅಥವಾ WebP ಅಪ್‌ಲೋಡ್ ಮಾಡಿ. ಲೋಗೋ ಇಲ್ಲದೆ ಪ್ರಿಂಟ್ ಮಾಡಲು ಖಾಲಿ ಬಿಡಿ.",
+      "uploadLogo": "ಲೋಗೋ ಅಪ್‌ಲೋಡ್",
+      "logoSize": "ಲೋಗೋ ಗಾತ್ರ",
+      "logoAlignment": "ಹೆಡರ್ ಜೋಡಣೆ",
+      "thermalMonochrome": "ಥರ್ಮಲ್ ಪ್ರಿಂಟರ್‌ಗಾಗಿ ಲೋಗೋವನ್ನು ಕಪ್ಪು-ಬಿಳುಪು ಮಾಡಿ",
+      "customizationHeading": "ಇನ್‌ವಾಯ್ಸ್ ಕಸ್ಟಮೈಸೇಶನ್",
+      "taglineLabel": "ಅಂಗಡಿ ಟ್ಯಾಗ್‌ಲೈನ್ (ಐಚ್ಛಿಕ)",
+      "upiLabel": "ಪಾವತಿ ಯುಪಿಐ ಐಡಿ (ಐಚ್ಛಿಕ)",
+      "footerNoteLabel": "ಫುಟರ್ ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)",
+      "showHsnSummary": "ಎಚ್‌ಎಸ್‌ಎನ್ / ಎಸ್‌ಎಸಿ ತೆರಿಗೆ ವಿವರ ತೋರಿಸಿ",
+      "showBuyerDetails": "ಗ್ರಾಹಕರ ವಿಳಾಸ ಮತ್ತು ಜಿಎಸ್‌ಟಿಐಎನ್ ತೋರಿಸಿ",
+      "showPaymentDetails": "ಯುಪಿಐ ಪಾವತಿ ವಿವರ ತೋರಿಸಿ",
+      "showSignatory": "ಅಧಿಕೃತ ಸಹಿ ವಿಭಾಗ ತೋರಿಸಿ",
+      "saveButton": "ಇನ್‌ವಾಯ್ಸ್ ಸ್ವರೂಪ ಉಳಿಸಿ",
+      "savedStatus": "ಈ ಅಂಗಡಿಗಾಗಿ ಸ್ವರೂಪ ಉಳಿಸಲಾಗಿದೆ",
+      "templates": {
+        "classicA4": {
+          "name": "ಕ್ಲಾಸಿಕ್ ಜಿಎಸ್‌ಟಿ ಲೆಡ್ಜರ್",
+          "paper": "A4 ಪೋರ್ಟ್ರೇಟ್"
+        },
+        "modernA4": {
+          "name": "ಮಾಡರ್ನ್ ಮಿನಿಮಲ್",
+          "paper": "A4 ಪೋರ್ಟ್ರೇಟ್"
+        },
+        "compactA5": {
+          "name": "ಕಾಂಪ್ಯಾಕ್ಟ್ ಹಾಫ್-ಪೇಜ್",
+          "paper": "A5 ಲ್ಯಾಂಡ್‌ಸ್ಕೇಪ್"
+        },
+        "thermalClassic80": {
+          "name": "ಕ್ಲಾಸಿಕ್ 80 ಮಿ.ಮೀ.",
+          "paper": "80 ಮಿ.ಮೀ. ಪಿಒಎಸ್ ರೋಲ್"
+        },
+        "thermalModern80": {
+          "name": "ಮಾಡರ್ನ್ 80 ಮಿ.ಮೀ.",
+          "paper": "80 ಮಿ.ಮೀ. ಕ್ಲೀನ್ ಹೆಡರ್"
+        },
+        "thermalCompact58": {
+          "name": "ಕಾಂಪ್ಯಾಕ್ಟ್ 58 ಮಿ.ಮೀ.",
+          "paper": "58 ಮಿ.ಮೀ. ಮಿನಿ ರೋಲ್"
+        }
+      },
+      "accents": {
+        "terracotta": "ಟೆರಾಕೋಟಾ",
+        "slate": "ಇಂಕ್ ಸ್ಲೇಟ್",
+        "forest": "ಫಾರೆಸ್ಟ್",
+        "indigo": "ಇಂಡಿಗೋ"
+      },
+      "sizes": {
+        "small": "ಚಿಕ್ಕದು",
+        "medium": "ಮಧ್ಯಮ",
+        "large": "ದೊಡ್ಡದು"
+      },
+      "alignments": {
+        "left": "ಎಡ",
+        "center": "ಮಧ್ಯ",
+        "right": "ಬಲ"
+      },
+      "print": {
+        "printSaved": "ಪ್ರಿಂಟ್",
+        "upiLabel": "ಯುಪಿಐ"
+      },
+      "preview": {
+        "defaultShopName": "ನಿಮ್ಮ ಅಂಗಡಿಯ ಹೆಸರು",
+        "sampleBuyer": "ಮಾದರಿ ಗ್ರಾಹಕ",
+        "sampleItemOne": "ಚಿಲ್ಲರೆ ಉತ್ಪನ್ನ A",
+        "sampleItemTwo": "ಚಿಲ್ಲರೆ ಉತ್ಪನ್ನ B"
+      },
+      "errors": {
+        "loadFailed": "ಇನ್‌ವಾಯ್ಸ್ ಸ್ವರೂಪ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+        "saveFailed": "ಇನ್‌ವಾಯ್ಸ್ ಸ್ವರೂಪ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ.",
+        "conflict": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಬೇರೆಡೆ ಬದಲಾಗಿವೆ. ಇತ್ತೀಚಿನ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಿದೆ.",
+        "logoRequired": "ಅಪ್‌ಲೋಡ್ ಮಾಡಲು ಚಿತ್ರದ ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ.",
+        "logoTooLarge": "ಲೋಗೋ ಚಿತ್ರ 2 ಎಂಬಿ ಅಥವಾ ಕಡಿಮೆ ಇರಬೇಕು.",
+        "logoUnsupported": "ಮಾನ್ಯವಾದ PNG, JPEG ಅಥವಾ WebP ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
+        "logoSaveFailed": "ಅಂಗಡಿ ಲೋಗೋ ನವೀಕರಿಸಲಾಗಲಿಲ್ಲ."
+      },
+      "chooseNormalHeading": "ಸಾಮಾನ್ಯ ಇನ್‌ವಾಯ್ಸ್ ಸ್ವರೂಪ",
+      "chooseNormalHint": "A4 / A5 ಪೂರ್ಣ ಬಿಲ್‌ಗಳು ಮತ್ತು ಜಿಎಸ್‌ಟಿ ಇನ್‌ವಾಯ್ಸ್‌ಗಳಿಗೆ",
+      "chooseThermalHeading": "ಥರ್ಮಲ್ ರಸೀದಿ ಸ್ವರೂಪ",
+      "chooseThermalHint": "ಪಿಒಎಸ್ ರೋಲ್ ಥರ್ಮಲ್ ಪ್ರಿಂಟರ್‌ಗಳಿಗೆ",
+      "defaultPrintModeLabel": "ಪ್ರಿಂಟ್ ಕ್ಲಿಕ್ ಮಾಡಿದಾಗ ಡೀಫಾಲ್ಟ್",
+      "defaultPrintModeHint": "ನೀವು ಯಾವಾಗ ಬೇಕಾದರೂ ಸಾಮಾನ್ಯ ಮತ್ತು ಥರ್ಮಲ್ ನಡುವೆ ಬದಲಾಯಿಸಬಹುದು.",
+      "modeNormal": "ಸಾಮಾನ್ಯ ಇನ್‌ವಾಯ್ಸ್",
+      "modeThermal": "ಥರ್ಮಲ್ ರಸೀದಿ",
+      "previewSwitchLabel": "ಪೂರ್ವವೀಕ್ಷಣೆ ಸ್ವರೂಪ",
+      "expandPreview": "ಪೂರ್ಣ ಗಾತ್ರದ ಪೂರ್ವವೀಕ್ಷಣೆ"
     }
   },
   "notFound": {
@@ -2513,7 +2610,7 @@
       "documentTypes": {
         "taxInvoice": "ತೆರಿಗೆ ಸರಕುಪಟ್ಟಿ",
         "invoiceCumBillOfSupply": "ತೆರಿಗೆ ಸರಕುಪಟ್ಟಿ ಮತ್ತು ಪೂರೈಕೆ ಬಿಲ್",
-        "billOfSupply": "ಪೂರೈಕೆ ಬಿಲ್",
+        "billOfSupply": "ಸರಕುಪಟ್ಟಿ",
         "receipt": "ರಸೀದಿ"
       },
       "declarations": {

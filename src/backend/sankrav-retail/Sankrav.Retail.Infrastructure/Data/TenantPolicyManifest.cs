@@ -210,6 +210,7 @@ public static class TenantPolicyManifest
         Tenant("shop_till_settings"),
         Tenant("shop_till_setting_events"),
         Tenant("shop_tally_settings"),
+        Tenant("shop_invoice_format_settings"),
         Tenant("tally_export_batches"),
         Tenant("tally_export_items"),
         Tenant("tally_ledger_mappings"),

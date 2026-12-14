@@ -503,8 +503,7 @@
   [saleResult]="vm.saleConfirmationResult()"
   [titleKey]="'sales.newSale.confirmation.title'"
   (closed)="vm.onDone()"
-  (printA4Requested)="vm.onOnlineConfirmationPrintA4Requested()"
-  (printThermalRequested)="vm.onOnlineConfirmationPrintThermalRequested()"
+  (printSavedRequested)="vm.onOnlineConfirmationPrintSavedRequested()"
 />
 
 <app-sale-confirmation-dialog
@@ -514,9 +513,6 @@
   [blockedPrintUrl]="vm.blockedOfflinePrintUrl()"
   [saleTypeLabel]="'sales.invoice.invoiceNumber'"
   [doneButtonLabel]="'common.done'"
-  [printA4ButtonLabel]="'sales.invoice.printA4'"
-  [printThermalButtonLabel]="'sales.invoice.printThermal'"
   (closed)="vm.onOfflineDone()"
-  (printA4Requested)="vm.onOfflineConfirmationPrintA4Requested()"
-  (printThermalRequested)="vm.onOfflineConfirmationPrintThermalRequested()"
+  (printSavedRequested)="vm.onOfflineConfirmationPrintSavedRequested()"
 />

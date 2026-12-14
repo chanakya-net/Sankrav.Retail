@@ -6,6 +6,7 @@ import { SaleCancellationRecordComponent } from './sale-cancellation-record.comp
 import { CommonModule } from '@angular/common';
 import {
   type AfterViewInit,
+  type OnChanges,
   type OnDestroy,
   ChangeDetectionStrategy,
   Component,
@@ -24,6 +25,11 @@ import type {
   SaleDto,
   SaleItemDto,
 } from '../services/sale.models';
+import type {
+  InvoiceLogoSize,
+  ShopInvoiceFormatSettingsDto,
+  ThermalPaperWidth,
+} from '../../shops/services/shop-invoice-format.models';
 import type { ShopDetails } from '../../shops/services/shop.service';
 import {
   type TaxSummaryRow,
@@ -36,6 +42,7 @@ import {
   missingDocumentNoteKey,
   paymentStatusKey,
   redeemedCreditNoteCodes,
+  visibleDeclarations,
 } from './sale-invoice-document.util';
 
 const THERMAL_PAGE_WIDTH_MM = 80;
@@ -65,7 +72,7 @@ const PX_TO_MM = 25.4 / 96;
   styleUrl: './sale-invoice-thermal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SaleInvoiceThermalComponent implements AfterViewInit, OnDestroy {
+export class SaleInvoiceThermalComponent implements AfterViewInit, OnChanges, OnDestroy {
   private readonly transloco = inject(TranslocoService);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly renderer = inject(Renderer2);
@@ -80,6 +87,67 @@ export class SaleInvoiceThermalComponent implements AfterViewInit, OnDestroy {
   @Input() pendingSync = false;
   /** Saved document facts for a nonfiscal preview, without a posted sale. */
   @Input() sampleDocument: InvoiceDocument | null = null;
+  @Input() formatSettings: ShopInvoiceFormatSettingsDto | null = null;
+  @Input() logoUrl: string | null = null;
+
+  get thermalWidthMm(): ThermalPaperWidth {
+    if (this.formatSettings?.thermalTemplate === 'ThermalCompact58') {
+      return 58;
+    }
+    return this.formatSettings?.thermalWidthMm === 58 ? 58 : THERMAL_PAGE_WIDTH_MM;
+  }
+
+  get isModernThermal(): boolean {
+    return this.formatSettings?.thermalTemplate === 'ThermalModern80';
+  }
+
+  get effectiveLogoUrl(): string | null {
+    if (!this.logoUrl) {
+      return null;
+    }
+    if (this.formatSettings && (!this.formatSettings.hasLogo || !this.formatSettings.showLogo)) {
+      return null;
+    }
+    return this.logoUrl;
+  }
+
+  get logoSize(): InvoiceLogoSize {
+    return this.formatSettings?.logoSize ?? 'Medium';
+  }
+
+  get monochromeLogo(): boolean {
+    return this.formatSettings?.thermalMonochromeLogo ?? true;
+  }
+
+  get showBuyerDetails(): boolean {
+    return this.formatSettings?.showBuyerDetails ?? true;
+  }
+
+  get showPaymentDetails(): boolean {
+    return this.formatSettings?.showPaymentDetails ?? true;
+  }
+
+  get showSignatory(): boolean {
+    return this.formatSettings?.showSignatory ?? true;
+  }
+
+  get shopTagline(): string | null {
+    return this.formatSettings?.shopTagline ?? null;
+  }
+
+  get upiId(): string | null {
+    return this.formatSettings?.upiId ?? null;
+  }
+
+  get footerNote(): string | null {
+    return this.formatSettings?.footerNote ?? null;
+  }
+
+  ngOnChanges(): void {
+    if (this.pageSizeStyleElement) {
+      this.applyContentFittedPageSize();
+    }
+  }
 
   get document(): InvoiceDocument | null {
     return this.sampleDocument ?? this.sale?.document ?? null;
@@ -138,7 +206,7 @@ export class SaleInvoiceThermalComponent implements AfterViewInit, OnDestroy {
       this.pageSizeStyleElement = style;
     }
     this.pageSizeStyleElement.textContent =
-      `@page { size: ${THERMAL_PAGE_WIDTH_MM}mm ${pageHeightMm}mm; margin: 0; }`;
+      `@page { size: ${this.thermalWidthMm}mm ${pageHeightMm}mm; margin: 0; }`;
   }
 
   getCreditNoteSettlementCodes(): string[] {
@@ -199,6 +267,10 @@ export class SaleInvoiceThermalComponent implements AfterViewInit, OnDestroy {
 
   declarationKey(declaration: InvoiceDeclaration): string {
     return declarationKey(declaration);
+  }
+
+  visibleDeclarations(document: InvoiceDocument): readonly InvoiceDeclaration[] {
+    return visibleDeclarations(document);
   }
 
   taxSummary(document: InvoiceDocument): TaxSummaryRow[] {
