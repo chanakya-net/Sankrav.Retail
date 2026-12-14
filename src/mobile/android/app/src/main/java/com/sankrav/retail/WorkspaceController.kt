@@ -13,6 +13,7 @@ import com.sankrav.retail.features.subscription.SubscriptionAction
 import com.sankrav.retail.features.subscription.SubscriptionLoadResult
 import com.sankrav.retail.features.subscription.applySubscriptionLoad
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -447,7 +448,7 @@ internal class WorkspaceController(
     private fun trackPartyWrite(block: suspend () -> Unit) {
         lateinit var job: Job
         job =
-            scope.launch {
+            scope.launch(start = CoroutineStart.LAZY) {
                 try {
                     block()
                 } finally {
@@ -455,6 +456,7 @@ internal class WorkspaceController(
                 }
             }
         partyWriteJobs.add(job)
+        job.start()
     }
 
     private fun sameScope(active: Account): Boolean {
