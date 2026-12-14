@@ -12,6 +12,7 @@ public static partial class AuditActions
     public const string TallyProfileUpdated = "TallyProfile.Updated";
     public const string ShopTillSettingUpdated = "ShopTillSetting.Updated";
     public const string ShopSetupPreferencesUpdated = "ShopSetupPreferences.Updated";
+    public const string ShopInvoiceFormatSettingsUpdated = "ShopInvoiceFormatSettings.Updated";
 
     public const string GstFilingProfileRevised = "GstFilingProfile.Revised";
     public const string PurchaseBasisChanged = "PurchaseBasis.Changed";

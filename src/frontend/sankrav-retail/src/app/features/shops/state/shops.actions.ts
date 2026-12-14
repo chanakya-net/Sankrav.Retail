@@ -1,6 +1,7 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 
 import type { UserShop } from '../../../core/auth/auth.models';
+import type { UpdateShopInvoiceFormatRequest } from '../services/shop-invoice-format.models';
 import type {
   CreateShopRequest,
   ShopDetails,
@@ -35,7 +36,11 @@ export const ShopsActions = createActionGroup({
       securitySuspended?: boolean;
     }>(),
 
-    'Create Shop Requested': props<{ payload: CreateShopRequest }>(),
+    'Create Shop Requested': props<{
+      payload: CreateShopRequest;
+      invoiceFormat?: UpdateShopInvoiceFormatRequest;
+      logoFile?: File | null;
+    }>(),
     'Create Shop Succeeded': emptyProps(),
     'Create Shop Failed': props<{ errorMessage: string }>(),
 

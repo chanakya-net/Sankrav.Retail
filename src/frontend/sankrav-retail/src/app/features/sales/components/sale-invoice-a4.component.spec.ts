@@ -1285,7 +1285,7 @@ describe('SaleInvoiceA4Component', () => {
     it.each([
       ['TaxInvoice', 'Tax Invoice'],
       ['InvoiceCumBillOfSupply', 'Tax Invoice cum Bill of Supply'],
-      ['BillOfSupply', 'Bill of Supply'],
+      ['BillOfSupply', 'Invoice'],
       ['Receipt', 'Receipt'],
     ] as const)('titles a %s document', (documentType, title) => {
       render(makeDocument({ documentType }));
@@ -1356,9 +1356,7 @@ describe('SaleInvoiceA4Component', () => {
       );
       expect(fixture.nativeElement.querySelector('.invoice__col-hsn')).toBeNull();
       expect(fixture.nativeElement.querySelector('.invoice__col-tax')).toBeNull();
-      expect(fixture.nativeElement.querySelector('.invoice__declarations')?.textContent).toContain(
-        'not registered under GST',
-      );
+      expect(fixture.nativeElement.querySelector('.invoice__declarations')).toBeNull();
     });
 
     it('prints place of supply and reverse charge', () => {

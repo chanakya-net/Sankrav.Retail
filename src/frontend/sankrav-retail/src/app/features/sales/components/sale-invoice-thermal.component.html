@@ -1,4 +1,8 @@
-<article class="thermal-invoice">
+<article
+  class="thermal-invoice"
+  [class.thermal-invoice--58]="thermalWidthMm === 58"
+  [class.thermal-invoice--modern]="isModernThermal"
+>
   @if (sampleDocument) {
     <div class="thermal-invoice__sample">
       <strong>{{ 'shopSetup.sample.banner' | transloco }}</strong>
@@ -9,11 +13,27 @@
   }
   @if (document; as doc) {
     <header class="thermal-invoice__section thermal-invoice__header">
+      @if (effectiveLogoUrl; as logoSrc) {
+        <div class="thermal-invoice__logo-wrap">
+          <img
+            class="thermal-invoice__logo"
+            [class.thermal-invoice__logo--sm]="logoSize === 'Small'"
+            [class.thermal-invoice__logo--md]="logoSize === 'Medium'"
+            [class.thermal-invoice__logo--lg]="logoSize === 'Large'"
+            [class.thermal-invoice__logo--mono]="monochromeLogo"
+            [src]="logoSrc"
+            [alt]="doc.seller.legalName"
+          />
+        </div>
+      }
       <p class="thermal-invoice__shop-name">{{ doc.seller.legalName }}</p>
       @if (hasDistinctTradeName(doc)) {
         <p class="thermal-invoice__line">
           {{ doc.seller.tradeName }}
         </p>
+      }
+      @if (shopTagline; as tagline) {
+        <p class="thermal-invoice__line">{{ tagline }}</p>
       }
       @if (doc.seller.address) {
         <p class="thermal-invoice__line">{{ doc.seller.address }}</p>
@@ -34,6 +54,19 @@
     </header>
   } @else {
     <header class="thermal-invoice__section thermal-invoice__header">
+      @if (effectiveLogoUrl; as logoSrc) {
+        <div class="thermal-invoice__logo-wrap">
+          <img
+            class="thermal-invoice__logo"
+            [class.thermal-invoice__logo--sm]="logoSize === 'Small'"
+            [class.thermal-invoice__logo--md]="logoSize === 'Medium'"
+            [class.thermal-invoice__logo--lg]="logoSize === 'Large'"
+            [class.thermal-invoice__logo--mono]="monochromeLogo"
+            [src]="logoSrc"
+            [alt]="shop.name"
+          />
+        </div>
+      }
       <p class="thermal-invoice__shop-name">{{ shop.name }}</p>
       @if (shopAddress) {
         <p class="thermal-invoice__line">{{ shopAddress }}</p>
@@ -82,6 +115,7 @@
         @if (doc.buyer.phone) {
           <p class="thermal-invoice__line">{{ doc.buyer.phone }}</p>
         }
+      @if (showBuyerDetails) {
         @if (doc.buyer.address) {
           <p class="thermal-invoice__line">{{ doc.buyer.address }}</p>
         }
@@ -97,6 +131,7 @@
             }})
           </p>
         }
+      }
       </div>
     </section>
   } @else {
@@ -386,24 +421,36 @@
     </section>
   }
 
-  @if (document; as doc) {
-    <section class="thermal-invoice__section thermal-invoice__signatory">
-      @for (declaration of doc.declarations; track declaration) {
-        <p class="thermal-invoice__line">
-          {{ declarationKey(declaration) | transloco }}
-        </p>
-      }
-      @if (!sampleDocument) {
-        <p class="thermal-invoice__signatory-for">
-          {{ 'sales.invoice.signatoryFor' | transloco: { legalName: doc.seller.legalName } }}
-        </p>
-      }
-      @if (!sampleDocument) {
-        <p class="thermal-invoice__line">
-          {{ 'sales.invoice.authorisedSignatory' | transloco }}
-        </p>
-      }
+  @if (showPaymentDetails && upiId; as upi) {
+    <section class="thermal-invoice__section thermal-invoice__upi">
+      <p class="thermal-invoice__line">
+        {{ 'shops.invoiceFormat.print.upiLabel' | transloco }}: {{ upi }}
+      </p>
     </section>
+  }
+
+  @if (document; as doc) {
+    @if (visibleDeclarations(doc).length || (!sampleDocument && showSignatory)) {
+      <section class="thermal-invoice__section thermal-invoice__signatory">
+        @for (declaration of visibleDeclarations(doc); track declaration) {
+          <p class="thermal-invoice__line">
+            {{ declarationKey(declaration) | transloco }}
+          </p>
+        }
+        @if (!sampleDocument && showSignatory) {
+          <p class="thermal-invoice__signatory-for">
+            {{ 'sales.invoice.signatoryFor' | transloco: { legalName: doc.seller.legalName } }}
+          </p>
+          <p class="thermal-invoice__line">
+            {{ 'sales.invoice.authorisedSignatory' | transloco }}
+          </p>
+        }
+      </section>
+    }
+  }
+
+  @if (footerNote; as note) {
+    <p class="thermal-invoice__footer-note">{{ note }}</p>
   }
 
   @if (!sampleDocument && missingDocumentNoteKey(); as noteKey) {

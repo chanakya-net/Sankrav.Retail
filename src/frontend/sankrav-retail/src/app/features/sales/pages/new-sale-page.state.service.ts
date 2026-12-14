@@ -759,10 +759,8 @@ export abstract class NewSalePageStateService {
   abstract searchOfflineCatalog(term: string): Promise<void>;
   abstract refreshOfflinePreview(cart: readonly CartItem[]): Promise<void>;
   abstract onOfflineSubmit(): Promise<void>;
-  abstract printA4(saleId: string): void;
-  abstract printThermal(saleId: string): void;
-  abstract printOfflineA4(): void;
-  abstract printOfflineThermal(): void;
+  abstract printSaved(saleId: string): void;
+  abstract printOfflineSaved(): void;
 
   protected buildCreditNoteRedemptions(): CreditNoteRedemptionRequest[] {
     return this.appliedCreditNotes()

@@ -23,6 +23,7 @@ import {
   LucideCheck,
   LucideCreditCard,
   LucideFileText,
+  LucidePrinter,
   LucideRefreshCw,
   LucideShield,
   LucideStore,
@@ -41,19 +42,27 @@ import {
   shopSetupStatusKey,
 } from '../services/shop-setup-access';
 import type { ShopGstLookupResult, ShopGstSetupChoice } from '../services/shop-gst-lookup.models';
+import {
+  defaultShopInvoiceFormat,
+  resolveThermalWidth,
+  type ShopInvoiceFormatSettingsDto,
+  type UpdateShopInvoiceFormatRequest,
+} from '../services/shop-invoice-format.models';
 import { type DeclarableTaxRegime, ShopService } from '../services/shop.service';
 import { ShopsActions } from '../state/shops.actions';
 import { selectShopsErrorMessage, selectShopsSubmitting } from '../state/shops.selectors';
 import { createShopForm, createShopPayload, discardGstPrefill, isShopTaxComplete, prefillShopFromGst } from './create-shop-form';
 import { CreateShopGstStartComponent } from './create-shop-gst-start.component';
 import { CreateShopTaxFieldsComponent } from './create-shop-tax-fields.component';
+import { ShopInvoiceFormatEditorComponent } from './invoice-format/shop-invoice-format-editor.component';
+import type { PreviewShopIdentity } from './invoice-format/shop-invoice-format-preview.util';
 import {
   applyTaxRegimeChoice,
   matchGstStateCode,
   toOptionalGstin,
 } from './manage-shop/shop-tax-profile-form.helper';
 
-export type CreateShopStep = 0 | 1 | 2;
+export type CreateShopStep = 0 | 1 | 2 | 3;
 
 @Component({
   selector: 'app-create-shop-overlay',
@@ -61,6 +70,7 @@ export type CreateShopStep = 0 | 1 | 2;
   imports: [
     CreateShopGstStartComponent,
     CreateShopTaxFieldsComponent,
+    ShopInvoiceFormatEditorComponent,
     ReactiveFormsModule,
     TranslocoPipe,
     IbButtonDirective,
@@ -71,6 +81,7 @@ export type CreateShopStep = 0 | 1 | 2;
     LucideCheck,
     LucideCreditCard,
     LucideFileText,
+    LucidePrinter,
     LucideRefreshCw,
     LucideShield,
     LucideStore,
@@ -91,6 +102,9 @@ export class CreateShopOverlayComponent implements OnInit {
   readonly lookupStartGstin = signal('');
   private readonly lookup = signal<ShopGstLookupResult | null>(null);
   readonly activeStep = signal<CreateShopStep>(0);
+  readonly invoiceFormatDraft = signal<ShopInvoiceFormatSettingsDto>(defaultShopInvoiceFormat(''));
+  readonly invoiceFormatCustomized = signal(false);
+  readonly logoFile = signal<File | null>(null);
   readonly isSubmitting = this.store.selectSignal(selectShopsSubmitting);
   readonly serverError = this.store.selectSignal(selectShopsErrorMessage);
 
@@ -208,6 +222,38 @@ export class CreateShopOverlayComponent implements OnInit {
     this.activeStep.set(2);
   }
 
+  continueToInvoiceFormat(): void {
+    if (!this.isBasicsComplete()) {
+      this.continueToTax();
+      return;
+    }
+    if (!this.isTaxComplete()) {
+      this.shopForm.markAllAsTouched();
+      return;
+    }
+    this.activeStep.set(3);
+  }
+
+  onInvoiceFormatDraftChange(draft: ShopInvoiceFormatSettingsDto): void {
+    this.invoiceFormatDraft.set(draft);
+    this.invoiceFormatCustomized.set(true);
+  }
+
+  onLogoFileChange(file: File | null): void {
+    this.logoFile.set(file);
+  }
+
+  get previewShopIdentity(): PreviewShopIdentity {
+    const raw = this.shopForm.getRawValue();
+    return {
+      name: raw.name.trim(),
+      address: [raw.address, raw.city, raw.state, raw.pincode].map((p) => p.trim()).filter(Boolean).join(', '),
+      gstNumber: toOptionalGstin(raw.gstNumber),
+      state: raw.state.trim() || null,
+      stateCode: raw.stateCode.trim() || null,
+    };
+  }
+
   selectRegime(regime: DeclarableTaxRegime): void {
     if (!this.canCreate() || this.isSubmitting()) {
       return;
@@ -277,6 +323,15 @@ export class CreateShopOverlayComponent implements OnInit {
     this.store.dispatch(ShopsActions.clearMutationStatus());
 
     const payload = createShopPayload(this.shopForm, this.matchingLookup());
+    const invoiceFormat = this.invoiceFormatCustomized()
+      ? toInitialInvoiceFormatRequest(this.invoiceFormatDraft())
+      : undefined;
+    const logoFile = this.logoFile();
+
+    if (invoiceFormat || logoFile) {
+      this.store.dispatch(ShopsActions.createShopRequested({ payload, invoiceFormat, logoFile }));
+      return;
+    }
     this.store.dispatch(ShopsActions.createShopRequested({ payload }));
   }
 
@@ -289,4 +344,29 @@ export class CreateShopOverlayComponent implements OnInit {
       this.shopForm.controls.stateCode.setValue(matched, { emitEvent: false });
     }
   }
+}
+
+function toInitialInvoiceFormatRequest(
+  draft: ShopInvoiceFormatSettingsDto,
+): UpdateShopInvoiceFormatRequest {
+  return {
+    template: draft.defaultPrintMode === 'Thermal' ? 'ThermalPos' : draft.normalTemplate,
+    normalTemplate: draft.normalTemplate,
+    thermalTemplate: draft.thermalTemplate,
+    defaultPrintMode: draft.defaultPrintMode,
+    accentColor: draft.accentColor,
+    thermalWidthMm: resolveThermalWidth(draft.thermalTemplate),
+    showLogo: draft.showLogo,
+    logoSize: draft.logoSize,
+    logoAlignment: draft.logoAlignment,
+    thermalMonochromeLogo: draft.thermalMonochromeLogo,
+    showHsnSummary: draft.showHsnSummary,
+    showBuyerDetails: draft.showBuyerDetails,
+    showPaymentDetails: draft.showPaymentDetails,
+    showSignatory: draft.showSignatory,
+    shopTagline: draft.shopTagline,
+    upiId: draft.upiId,
+    footerNote: draft.footerNote,
+    expectedVersion: 0,
+  };
 }

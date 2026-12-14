@@ -701,7 +701,7 @@ describe('SaleInvoiceThermalComponent', () => {
     it.each([
       ['TaxInvoice', 'Tax Invoice'],
       ['InvoiceCumBillOfSupply', 'Tax Invoice cum Bill of Supply'],
-      ['BillOfSupply', 'Bill of Supply'],
+      ['BillOfSupply', 'Invoice'],
       ['Receipt', 'Receipt'],
     ] as const)('titles a %s document', (documentType, title) => {
       render(makeDocument({ documentType }));
@@ -803,7 +803,7 @@ describe('SaleInvoiceThermalComponent', () => {
             roundingAdjustment: 0,
             invoiceTotal: 200,
           },
-          declarations: ['NotRegisteredUnderGst'],
+          declarations: ['NotRegisteredUnderGst', 'CompositionTaxablePerson'],
         }),
       );
 
@@ -813,7 +813,8 @@ describe('SaleInvoiceThermalComponent', () => {
       expect(text).toContain('Rounding Adjustment');
       expect(text).toContain('Invoice Total');
       expect(text).toContain('₹200.00');
-      expect(text).toContain('not registered under GST');
+      expect(text).not.toContain('not registered under GST');
+      expect(text).toContain('Composition taxable person');
       expect(text).toContain('For Acme Traders Private Limited');
       expect(text).toContain('Authorised Signatory');
       expect(fixture.nativeElement.querySelector('.thermal-invoice__tax-row')).toBeNull();

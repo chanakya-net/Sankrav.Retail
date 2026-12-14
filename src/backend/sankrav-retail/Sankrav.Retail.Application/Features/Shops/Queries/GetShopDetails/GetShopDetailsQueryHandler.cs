@@ -8,7 +8,11 @@ using Sankrav.Retail.Domain.Interfaces.Repositories;
 
 namespace Sankrav.Retail.Application.Features.Shops.Queries.GetShopDetails;
 
-public sealed class GetShopDetailsQueryHandler(ShopSetupAccess access, IShopRepository shops, IBankAccountRepository banks)
+public sealed class GetShopDetailsQueryHandler(
+    ShopSetupAccess access,
+    IShopRepository shops,
+    IBankAccountRepository banks,
+    IShopInvoiceFormatSettingsRepository invoiceFormats)
 {
 #pragma warning disable CA1062 // An early guard on query would change handler failure order.
     [LicenceAction(LicenceAction.History)]
@@ -22,9 +26,10 @@ public sealed class GetShopDetailsQueryHandler(ShopSetupAccess access, IShopRepo
             }
 
             var accounts = await banks.FindAsync(x => x.ShopId == query.ShopId, token);
-            return new Facts(shop, accounts.Count > 0 ? accounts[0] : null);
-        }, (facts, hint) => ShopDetailsDto.From(facts.Shop, facts.Account, hint), ct);
+            var invoiceFormat = await invoiceFormats.GetAsync(query.ShopId, token);
+            return new Facts(shop, accounts.Count > 0 ? accounts[0] : null, invoiceFormat);
+        }, (facts, hint) => ShopDetailsDto.From(facts.Shop, facts.Account, hint, facts.InvoiceFormat), ct);
 #pragma warning restore CA1062
 
-    private sealed record Facts(Shop Shop, BankAccount? Account);
+    private sealed record Facts(Shop Shop, BankAccount? Account, ShopInvoiceFormatSettings? InvoiceFormat);
 }

@@ -161,10 +161,8 @@ class TestNewSalePageSearchCustomerService extends NewSalePageSearchCustomerServ
   override async searchOfflineCatalog(): Promise<void> {}
   override async refreshOfflinePreview(): Promise<void> {}
   override async onOfflineSubmit(): Promise<void> {}
-  override printA4(): void {}
-  override printThermal(): void {}
-  override printOfflineA4(): void {}
-  override printOfflineThermal(): void {}
+  override printSaved(): void {}
+  override printOfflineSaved(): void {}
 }
 
 // eslint-disable-next-line max-lines-per-function -- Keep Vitest registration order and the shared suite scope intact.

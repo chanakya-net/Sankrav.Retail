@@ -30,6 +30,13 @@ public static partial class TenantFileKeys
         return $"gstr2b-imports/{shopId:N}/{importId:N}";
     }
 
+    public static string ShopLogo(Guid shopId, Guid logoId)
+    {
+        EnsureNonEmpty(shopId, nameof(shopId));
+        EnsureNonEmpty(logoId, nameof(logoId));
+        return $"shop-logos/{shopId:N}/{logoId:N}";
+    }
+
     public static void Validate(Guid shopId, string key)
     {
         EnsureNonEmpty(shopId, nameof(shopId));
@@ -61,7 +68,7 @@ public static partial class TenantFileKeys
     }
 
     [GeneratedRegex(
-        @"^(exports|tally-batches|gstr2b-imports)/(?<shop>[0-9a-f]{32})/[0-9a-f]{32}$",
+        @"^(exports|tally-batches|gstr2b-imports|shop-logos)/(?<shop>[0-9a-f]{32})/[0-9a-f]{32}$",
         RegexOptions.CultureInvariant)]
     private static partial Regex KeyPattern();
 }

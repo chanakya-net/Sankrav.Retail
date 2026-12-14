@@ -29,6 +29,7 @@ import { setupReasonKey } from '../services/shop-setup-reason';
 import { ShopSetupSecurityEvents } from '../services/shop-setup-security-events';
 import type { ShopSetupStatus } from '../services/shop-setup.models';
 import { ShopSetupService } from '../services/shop-setup.service';
+import { ShopInvoiceFormatEditorComponent } from '../components/invoice-format/shop-invoice-format-editor.component';
 import { PageSkeletonComponent } from '../../../shared/components/page-skeleton/page-skeleton.component';
 
 @Component({
@@ -46,6 +47,7 @@ import { PageSkeletonComponent } from '../../../shared/components/page-skeleton/
     LucideRefreshCw,
     PageSkeletonComponent,
     RouterLink,
+    ShopInvoiceFormatEditorComponent,
     TranslocoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,6 +78,11 @@ export class ShopSetupPageComponent {
   readonly activeShops = computed(
     () => this.auth.session()?.shops.filter((shop) => shop.shopId === this.context.scope()?.shopId) ?? [],
   );
+  readonly activeShopId = computed(() => this.context.scope()?.shopId ?? null);
+  readonly activeShopPreview = computed(() => {
+    const active = this.activeShops()[0];
+    return active ? { name: active.shopName } : null;
+  });
   readonly reasonKey = setupReasonKey;
   readonly setupAccess = computed(() => shopSetupAccessFor(this.context.scope()?.shopId ?? null, this.status()?.setupAccess));
   readonly licenceStatusKey = computed(() => shopSetupStatusKey(this.setupAccess()));

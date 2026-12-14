@@ -1470,7 +1470,10 @@
       "stepTaxHint": "Tax status and invoice numbering",
       "continueToTax": "Continue to GST",
       "afterCreationHint": "Bank details, logo and tills can be configured after creation.",
-      "stepsLabel": "Shop creation steps"
+      "stepsLabel": "Shop creation steps",
+      "stepInvoice": "Invoice & Logo",
+      "stepInvoiceHint": "Format and shop branding",
+      "continueToInvoice": "Continue to invoice format"
     },
     "settings": {
       "title": "Shop Settings",
@@ -1482,7 +1485,8 @@
         "bank": "Bank Account",
         "operations": "Tills & Expiry",
         "accounting": "Accounting & Export",
-        "offlineTeam": "Offline & Team"
+        "offlineTeam": "Offline & Team",
+        "invoice": "Invoice & Print"
       },
       "sections": {
         "profileTitle": "Business Profile",
@@ -1648,6 +1652,99 @@
         "appliedCount": "Approved",
         "failedCount": "Failed"
       }
+    },
+    "invoiceFormat": {
+      "title": "Invoice format and shop logo",
+      "description": "Choose how bills and tax receipts are printed for this shop. Logo is optional and only shown if uploaded.",
+      "accentTone": "Accent tone",
+      "logoHeading": "Shop logo (optional)",
+      "showLogoOnBill": "Show on bill",
+      "logoHint": "Upload PNG, JPG, or WebP up to 2 MB. Leave empty to print without a logo.",
+      "uploadLogo": "Upload logo",
+      "logoSize": "Logo size",
+      "logoAlignment": "Header alignment",
+      "thermalMonochrome": "Convert logo to black and white for thermal printers",
+      "customizationHeading": "Invoice customization",
+      "taglineLabel": "Shop tagline (optional)",
+      "upiLabel": "UPI ID for payment note (optional)",
+      "footerNoteLabel": "Footer note (optional)",
+      "showHsnSummary": "Show HSN / SAC tax breakup",
+      "showBuyerDetails": "Show customer address and GSTIN",
+      "showPaymentDetails": "Show UPI payment details",
+      "showSignatory": "Show authorised signatory block",
+      "saveButton": "Save invoice format",
+      "savedStatus": "Format saved for this shop",
+      "templates": {
+        "classicA4": {
+          "name": "Classic GST Ledger",
+          "paper": "A4 portrait"
+        },
+        "modernA4": {
+          "name": "Modern Minimal",
+          "paper": "A4 portrait"
+        },
+        "compactA5": {
+          "name": "Compact Half-Page",
+          "paper": "A5 landscape"
+        },
+        "thermalClassic80": {
+          "name": "Classic 80 mm",
+          "paper": "80 mm POS roll"
+        },
+        "thermalModern80": {
+          "name": "Modern 80 mm",
+          "paper": "80 mm clean header"
+        },
+        "thermalCompact58": {
+          "name": "Compact 58 mm",
+          "paper": "58 mm mini roll"
+        }
+      },
+      "accents": {
+        "terracotta": "Terracotta",
+        "slate": "Ink Slate",
+        "forest": "Forest",
+        "indigo": "Indigo"
+      },
+      "sizes": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large"
+      },
+      "alignments": {
+        "left": "Left",
+        "center": "Center",
+        "right": "Right"
+      },
+      "print": {
+        "printSaved": "Print",
+        "upiLabel": "UPI"
+      },
+      "preview": {
+        "defaultShopName": "Your Shop Name",
+        "sampleBuyer": "Sample Customer",
+        "sampleItemOne": "Retail Product A",
+        "sampleItemTwo": "Retail Product B"
+      },
+      "errors": {
+        "loadFailed": "Could not load invoice format settings.",
+        "saveFailed": "Could not save invoice format settings.",
+        "conflict": "Invoice format settings changed elsewhere. Reloaded latest settings.",
+        "logoRequired": "Select an image file to upload.",
+        "logoTooLarge": "Logo image must be 2 MB or smaller.",
+        "logoUnsupported": "Upload a valid PNG, JPEG, or WebP image.",
+        "logoSaveFailed": "Could not update shop logo."
+      },
+      "chooseNormalHeading": "Normal invoice format",
+      "chooseNormalHint": "Used for A4 / A5 full bills and GST invoices",
+      "chooseThermalHeading": "Thermal receipt format",
+      "chooseThermalHint": "Used for POS roll thermal printers",
+      "defaultPrintModeLabel": "Default when clicking Print",
+      "defaultPrintModeHint": "You can still switch between normal and thermal anytime.",
+      "modeNormal": "Normal invoice",
+      "modeThermal": "Thermal receipt",
+      "previewSwitchLabel": "Preview format",
+      "expandPreview": "Full-size preview"
     }
   },
   "notFound": {
@@ -2513,7 +2610,7 @@
       "documentTypes": {
         "taxInvoice": "Tax Invoice",
         "invoiceCumBillOfSupply": "Tax Invoice cum Bill of Supply",
-        "billOfSupply": "Bill of Supply",
+        "billOfSupply": "Invoice",
         "receipt": "Receipt"
       },
       "declarations": {

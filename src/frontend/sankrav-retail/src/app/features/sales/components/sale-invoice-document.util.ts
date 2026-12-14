@@ -58,6 +58,10 @@ export function declarationKey(declaration: InvoiceDeclaration): string {
   return DECLARATION_KEYS[declaration] ?? 'shops.unknown';
 }
 
+export function visibleDeclarations(document: InvoiceDocument): readonly InvoiceDeclaration[] {
+  return document.declarations.filter((declaration) => declaration !== 'NotRegisteredUnderGst');
+}
+
 export function hasDistinctSellerTradeName(seller: InvoiceDocumentSeller): boolean {
   const tradeName = seller.tradeName?.trim() ?? '';
   return tradeName.length > 0 && tradeName !== seller.legalName.trim();

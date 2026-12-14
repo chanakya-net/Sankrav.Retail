@@ -163,17 +163,10 @@ export class SaleDetailOverlayComponent {
     this.selectedReturnToVoid.set(null);
   }
 
-  printA4(): void {
+  printSavedFormat(): void {
     const saleId = this.sale()?.saleId;
     if (saleId) {
-      openDetachedPrintWindow(`/sales/${saleId}/print?template=a4`);
-    }
-  }
-
-  printThermal(): void {
-    const saleId = this.sale()?.saleId;
-    if (saleId) {
-      openDetachedPrintWindow(`/sales/${saleId}/print?template=thermal`);
+      openDetachedPrintWindow(`/sales/${saleId}/print`);
     }
   }
 

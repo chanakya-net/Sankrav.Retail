@@ -16,9 +16,17 @@ import { ActivatedRoute } from '@angular/router';
 import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucidePrinter, LucideX } from '@lucide/angular';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of, switchMap } from 'rxjs';
 
 import { AuthService } from '../../../../core/auth/auth.service';
+import {
+  defaultShopInvoiceFormat,
+  isThermalDefaultFormat,
+  resolveThermalWidth,
+  type NormalInvoiceTemplate,
+  type ShopInvoiceFormatSettingsDto,
+} from '../../../shops/services/shop-invoice-format.models';
+import { ShopInvoiceFormatService } from '../../../shops/services/shop-invoice-format.service';
 import { type ShopDetails, ShopService } from '../../../shops/services/shop.service';
 import { SaleService } from '../../services/sale.service';
 import type { SaleDto } from '../../services/sale.models';
@@ -72,11 +80,13 @@ export class SaleInvoicePrintPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly saleService = inject(SaleService);
   private readonly shopService = inject(ShopService);
+  private readonly invoiceFormatService = inject(ShopInvoiceFormatService);
   private readonly authService = inject(AuthService);
   private readonly offlineInvoiceAccess = inject(OfflineInvoiceAccessService);
   private readonly transloco = inject(TranslocoService);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
+  private logoObjectUrl: string | null = null;
 
   readonly isLoading = signal(false);
   private readonly apiErrors = inject(ApiErrorMessageService);
@@ -84,7 +94,9 @@ export class SaleInvoicePrintPageComponent {
   readonly errorMessage = signal('');
   readonly sale = signal<SaleDto | null>(null);
   readonly shop = signal<ShopDetails | null>(null);
-  readonly template = signal<InvoiceTemplate>(this.resolveTemplate());
+  readonly formatSettings = signal<ShopInvoiceFormatSettingsDto | null>(null);
+  readonly logoUrl = signal<string | null>(null);
+  readonly template = signal<InvoiceTemplate>(this.resolveInitialTemplate());
   readonly pendingSync = signal(false);
   readonly deliveryStatusKey = signal<string | null>(null);
   readonly isLegacyOfflineInvoice = computed(
@@ -92,11 +104,30 @@ export class SaleInvoicePrintPageComponent {
   );
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.revokeLogoUrl());
     this.loadInvoice();
   }
 
   onPrintAgain(): void {
     this.print();
+  }
+
+  switchPrintMode(mode: InvoiceTemplate): void {
+    const saved = this.formatSettings();
+    if (!saved || this.template() === mode) {
+      return;
+    }
+
+    const normalTemplate: NormalInvoiceTemplate =
+      saved.normalTemplate ?? (saved.template === 'ThermalPos' ? 'ClassicA4' : saved.template);
+    const thermalWidthMm = resolveThermalWidth(saved.thermalTemplate);
+
+    this.formatSettings.set(
+      mode === 'thermal'
+        ? { ...saved, template: 'ThermalPos', thermalWidthMm }
+        : { ...saved, template: normalTemplate },
+    );
+    this.template.set(mode);
   }
 
   onClose(): void {
@@ -132,23 +163,46 @@ export class SaleInvoicePrintPageComponent {
       sale: this.saleService.getSaleById(saleId),
       shop: this.shopService.getShopDetails(activeShopId),
     })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        switchMap(({ sale, shop }) => {
+          const userId = this.authService.session()?.user.id ?? null;
+          const savedFormat = shop.invoiceFormat ?? defaultShopInvoiceFormat(shop.shopId);
+          this.invoiceFormatService.cacheFormat(userId, shop.shopId, savedFormat);
+
+          const logo$ =
+            savedFormat.hasLogo && savedFormat.showLogo
+              ? this.invoiceFormatService.fetchLogoObjectUrl(shop.shopId)
+              : of(null);
+
+          return forkJoin({
+            sale: of(sale),
+            shop: of(shop),
+            format: of(savedFormat),
+            logoUrl: logo$,
+          });
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
-      next: ({ sale, shop }) => {
-        this.sale.set(sale);
-        this.shop.set(shop);
-        this.isLoading.set(false);
-        this.printOnceRendered();
-      },
-      error: (error) => {
-        const localized = this.apiErrors.resolve(error, {
-          fallbackKey: 'sales.invoice.errors.loadFailed',
-        });
-        this.localizedError.set(localized);
-        this.errorMessage.set(localized.messageKey);
-        this.isLoading.set(false);
-      },
-    });
+        next: ({ sale, shop, format, logoUrl }) => {
+          const { effectiveFormat, mode } = this.applyQueryTemplateOverride(format);
+          this.sale.set(sale);
+          this.shop.set(shop);
+          this.formatSettings.set(effectiveFormat);
+          this.setLogoUrl(logoUrl);
+          this.template.set(mode);
+          this.isLoading.set(false);
+          this.printOnceRendered();
+        },
+        error: (error) => {
+          const localized = this.apiErrors.resolve(error, {
+            fallbackKey: 'sales.invoice.errors.loadFailed',
+          });
+          this.localizedError.set(localized);
+          this.errorMessage.set(localized.messageKey);
+          this.isLoading.set(false);
+        },
+      });
   }
 
   /** Nothing from the queue reaches page state until the access check has granted this very invoice. */
@@ -165,8 +219,15 @@ export class SaleInvoicePrintPageComponent {
         return;
       }
 
+      const userId = this.authService.session()?.user.id ?? null;
+      const cached = this.invoiceFormatService.readCachedFormat(userId, shopId);
+      const { effectiveFormat, mode } = this.applyQueryTemplateOverride(
+        cached ?? defaultShopInvoiceFormat(shopId),
+      );
       this.sale.set(mapOfflineQueuedSaleToSaleDto(access.record.payload));
       this.shop.set(this.buildOfflineShopDetails(shopId));
+      this.formatSettings.set(effectiveFormat);
+      this.template.set(mode);
       this.deliveryStatusKey.set(DELIVERY_STATUS_KEYS[access.record.status] ?? null);
       this.isLoading.set(false);
       this.printOnceRendered();
@@ -195,10 +256,57 @@ export class SaleInvoicePrintPageComponent {
     this.print();
   }
 
-  private resolveTemplate(): InvoiceTemplate {
-    const template = this.route.snapshot.queryParamMap.get('template')?.toLowerCase();
+  private resolveInitialTemplate(): InvoiceTemplate {
+    const queryTemplate = this.route.snapshot.queryParamMap.get('template')?.toLowerCase();
+    return queryTemplate === 'thermal' ? 'thermal' : 'a4';
+  }
 
-    return template === 'thermal' ? 'thermal' : 'a4';
+  private applyQueryTemplateOverride(
+    saved: ShopInvoiceFormatSettingsDto,
+  ): { readonly effectiveFormat: ShopInvoiceFormatSettingsDto; readonly mode: InvoiceTemplate } {
+    const queryTemplate = this.route.snapshot.queryParamMap.get('template')?.toLowerCase();
+    const normalTemplate: NormalInvoiceTemplate =
+      saved.normalTemplate ?? (saved.template === 'ThermalPos' ? 'ClassicA4' : saved.template);
+    const thermalWidthMm = resolveThermalWidth(saved.thermalTemplate);
+
+    if (queryTemplate === 'thermal') {
+      return {
+        effectiveFormat: { ...saved, template: 'ThermalPos', thermalWidthMm },
+        mode: 'thermal',
+      };
+    }
+
+    if (queryTemplate === 'a4') {
+      return {
+        effectiveFormat: { ...saved, template: normalTemplate },
+        mode: 'a4',
+      };
+    }
+
+    if (isThermalDefaultFormat(saved)) {
+      return {
+        effectiveFormat: { ...saved, template: 'ThermalPos', thermalWidthMm },
+        mode: 'thermal',
+      };
+    }
+
+    return {
+      effectiveFormat: { ...saved, template: normalTemplate },
+      mode: 'a4',
+    };
+  }
+
+  private setLogoUrl(url: string | null): void {
+    this.revokeLogoUrl();
+    this.logoObjectUrl = url;
+    this.logoUrl.set(url);
+  }
+
+  private revokeLogoUrl(): void {
+    if (this.logoObjectUrl && typeof URL.revokeObjectURL === 'function') {
+      URL.revokeObjectURL(this.logoObjectUrl);
+    }
+    this.logoObjectUrl = null;
   }
 
   private isOfflineInvoice(): boolean {

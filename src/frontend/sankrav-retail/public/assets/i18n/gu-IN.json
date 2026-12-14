@@ -1470,7 +1470,10 @@
       "stepTaxHint": "કર સ્થિતિ અને ઇન્વૉઇસ નંબરિંગ",
       "continueToTax": "GST તબક્કા પર જાઓ",
       "afterCreationHint": "બૅન્ક વિગતો, લોગો અને ટિલ્સ બનાવ્યા પછી સેટ કરી શકાય છે.",
-      "stepsLabel": "દુકાન બનાવવાના તબક્કા"
+      "stepsLabel": "દુકાન બનાવવાના તબક્કા",
+      "stepInvoice": "ઇનવોઇસ અને લોગો",
+      "stepInvoiceHint": "ફોર્મેટ અને દુકાનનો લોગો",
+      "continueToInvoice": "ઇનવોઇસ ફોર્મેટ પર આગળ વધો"
     },
     "settings": {
       "title": "દુકાન સેટિંગ્સ",
@@ -1482,7 +1485,8 @@
         "bank": "બૅન્ક ખાતું",
         "operations": "ટિલ્સ અને એક્સપાયરી",
         "accounting": "હિસાબ અને નિકાસ",
-        "offlineTeam": "ઑફલાઇન અને ટીમ"
+        "offlineTeam": "ઑફલાઇન અને ટીમ",
+        "invoice": "ઇનવોઇસ અને પ્રિન્ટ"
       },
       "sections": {
         "profileTitle": "વ્યવસાય પ્રોફાઇલ",
@@ -1648,6 +1652,99 @@
         "appliedCount": "મંજૂર",
         "failedCount": "નિષ્ફળ"
       }
+    },
+    "invoiceFormat": {
+      "title": "ઇનવોઇસ ફોર્મેટ અને દુકાનનો લોગો",
+      "description": "આ દુકાનના બિલ અને ટેક્સ રસીદ કેવી રીતે પ્રિન્ટ થશે તે પસંદ કરો. લોગો વૈકલ્પિક છે.",
+      "accentTone": "મુખ્ય રંગ",
+      "logoHeading": "દુકાનનો લોગો (વૈકલ્પિક)",
+      "showLogoOnBill": "બિલ પર બતાવો",
+      "logoHint": "2 એમબી સુધી PNG, JPG અથવા WebP અપલોડ કરો. લોગો વગર પ્રિન્ટ કરવા ખાલી રાખો.",
+      "uploadLogo": "લોગો અપલોડ કરો",
+      "logoSize": "લોગોનું કદ",
+      "logoAlignment": "હેડર ગોઠવણી",
+      "thermalMonochrome": "થર્મલ પ્રિન્ટર માટે લોગો બ્લેક એન્ડ વ્હાઇટ કરો",
+      "customizationHeading": "ઇનવોઇસ કસ્ટમાઇઝેશન",
+      "taglineLabel": "દુકાનની ટેગલાઇન (વૈકલ્પિક)",
+      "upiLabel": "ચુકવણી યુપીઆઈ આઈડી (વૈકલ્પિક)",
+      "footerNoteLabel": "ફૂટર નોંધ (વૈકલ્પિક)",
+      "showHsnSummary": "એચએસએન / એસએસી કર વિગત બતાવો",
+      "showBuyerDetails": "ગ્રાહકનું સરનામું અને જીએસટીઆઈએન બતાવો",
+      "showPaymentDetails": "યુપીઆઈ ચુકવણી વિગતો બતાવો",
+      "showSignatory": "અધિકૃત સહી વિભાગ બતાવો",
+      "saveButton": "ઇનવોઇસ ફોર્મેટ સાચવો",
+      "savedStatus": "આ દુકાન માટે ફોર્મેટ સાચવાયું",
+      "templates": {
+        "classicA4": {
+          "name": "ક્લાસિક જીએસટી લેજર",
+          "paper": "A4 પોર્ટ્રેટ"
+        },
+        "modernA4": {
+          "name": "મોડર્ન મિનિમલ",
+          "paper": "A4 પોર્ટ્રેટ"
+        },
+        "compactA5": {
+          "name": "કોમ્પેક્ટ હાફ-પેજ",
+          "paper": "A5 લેન્ડસ્કેપ"
+        },
+        "thermalClassic80": {
+          "name": "ક્લાસિક 80 મિમી",
+          "paper": "80 મિમી પીઓએસ રોલ"
+        },
+        "thermalModern80": {
+          "name": "મોડર્ન 80 મિમી",
+          "paper": "80 મિમી ક્લીન હેડર"
+        },
+        "thermalCompact58": {
+          "name": "કોમ્પેક્ટ 58 મિમી",
+          "paper": "58 મિમી મિની રોલ"
+        }
+      },
+      "accents": {
+        "terracotta": "ટેરાકોટા",
+        "slate": "ઇન્ક સ્લેટ",
+        "forest": "ફોરેસ્ટ",
+        "indigo": "ઇન્ડિગો"
+      },
+      "sizes": {
+        "small": "નાનું",
+        "medium": "મધ્યમ",
+        "large": "મોટું"
+      },
+      "alignments": {
+        "left": "ડાબે",
+        "center": "મધ્યમાં",
+        "right": "જમણે"
+      },
+      "print": {
+        "printSaved": "પ્રિન્ટ કરો",
+        "upiLabel": "યુપીઆઈ"
+      },
+      "preview": {
+        "defaultShopName": "તમારી દુકાનનું નામ",
+        "sampleBuyer": "નમૂના ગ્રાહક",
+        "sampleItemOne": "રિટેલ ઉત્પાદન અ",
+        "sampleItemTwo": "રિટેલ ઉત્પાદન બ"
+      },
+      "errors": {
+        "loadFailed": "ઇનવોઇસ ફોર્મેટ સેટિંગ્સ લોડ કરી શકાઈ નથી.",
+        "saveFailed": "ઇનવોઇસ ફોર્મેટ સેટિંગ્સ સાચવી શકાઈ નથી.",
+        "conflict": "સેટિંગ્સ અન્યત્ર બદલાઈ ગઈ છે. નવીનતમ સેટિંગ્સ લોડ થઈ.",
+        "logoRequired": "અપલોડ કરવા માટે છબી ફાઇલ પસંદ કરો.",
+        "logoTooLarge": "લોગો છબી 2 એમબી અથવા તેનાથી નાની હોવી જોઈએ.",
+        "logoUnsupported": "માન્ય PNG, JPEG અથવા WebP છબી અપલોડ કરો.",
+        "logoSaveFailed": "દુકાનનો લોગો અપડેટ કરી શકાયો નથી."
+      },
+      "chooseNormalHeading": "સામાન્ય ઇનવોઇસ ફોર્મેટ",
+      "chooseNormalHint": "A4 / A5 સંપૂર્ણ બિલ અને જીએસટી ઇનવોઇસ માટે",
+      "chooseThermalHeading": "થર્મલ રસીદ ફોર્મેટ",
+      "chooseThermalHint": "પીઓએસ રોલ થર્મલ પ્રિન્ટર માટે",
+      "defaultPrintModeLabel": "પ્રિન્ટ ક્લિક કરતી વખતે ડિફોલ્ટ",
+      "defaultPrintModeHint": "તમે ગમે ત્યારે સામાન્ય અને થર્મલ વચ્ચે બદલી શકો છો.",
+      "modeNormal": "સામાન્ય ઇનવોઇસ",
+      "modeThermal": "થર્મલ રસીદ",
+      "previewSwitchLabel": "પૂર્વાવલોકન ફોર્મેટ",
+      "expandPreview": "પૂર્ણ કદનું પૂર્વાવલોકન"
     }
   },
   "notFound": {
@@ -2513,7 +2610,7 @@
       "documentTypes": {
         "taxInvoice": "કર ભરતિયું",
         "invoiceCumBillOfSupply": "કર ભરતિયું તથા પુરવઠા બિલ",
-        "billOfSupply": "પુરવઠા બિલ",
+        "billOfSupply": "ભરતિયું",
         "receipt": "રસીદ"
       },
       "declarations": {

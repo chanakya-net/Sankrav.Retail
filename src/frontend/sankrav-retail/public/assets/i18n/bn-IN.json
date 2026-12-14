@@ -1470,7 +1470,10 @@
       "stepTaxHint": "কর অবস্থা ও ইনভয়েস নম্বর",
       "continueToTax": "GST ধাপে যান",
       "afterCreationHint": "দোকান তৈরির পর ব্যাংক তথ্য, লোগো ও টিল সেট করা যাবে।",
-      "stepsLabel": "দোকান তৈরির ধাপ"
+      "stepsLabel": "দোকান তৈরির ধাপ",
+      "stepInvoice": "ইনভয়েস ও লোগো",
+      "stepInvoiceHint": "ফরম্যাট এবং দোকানের লোগো",
+      "continueToInvoice": "ইনভয়েস ফরম্যাটে এগিয়ে যান"
     },
     "settings": {
       "title": "দোকান সেটিংস",
@@ -1482,7 +1485,8 @@
         "bank": "ব্যাংক অ্যাকাউন্ট",
         "operations": "টিল ও মেয়াদ",
         "accounting": "হিসাব ও এক্সপোর্ট",
-        "offlineTeam": "অফলাইন ও টিম"
+        "offlineTeam": "অফলাইন ও টিম",
+        "invoice": "ইনভয়েস ও প্রিন্ট"
       },
       "sections": {
         "profileTitle": "ব্যবসার প্রোফাইল",
@@ -1648,6 +1652,99 @@
         "appliedCount": "অনুমোদিত",
         "failedCount": "ব্যর্থ"
       }
+    },
+    "invoiceFormat": {
+      "title": "ইনভয়েস ফরম্যাট এবং দোকানের লোগো",
+      "description": "এই দোকানের বিল ও ট্যাক্স রসিদ কীভাবে প্রিন্ট হবে তা নির্বাচন করুন। লোগো ঐচ্ছিক।",
+      "accentTone": "মূল রঙ",
+      "logoHeading": "দোকানের লোগো (ঐচ্ছিক)",
+      "showLogoOnBill": "বিলে দেখান",
+      "logoHint": "সর্বোচ্চ 2 এমবি PNG, JPG বা WebP আপলোড করুন। লোগো ছাড়া প্রিন্ট করতে খালি রাখুন।",
+      "uploadLogo": "লোগো আপলোড করুন",
+      "logoSize": "লোগোর আকার",
+      "logoAlignment": "হেডার বিন্যাস",
+      "thermalMonochrome": "থার্মাল প্রিন্টারের জন্য লোগো সাদা-কালো করুন",
+      "customizationHeading": "ইনভয়েস কাস্টমাইজেশন",
+      "taglineLabel": "দোকানের ট্যাগলাইন (ঐচ্ছিক)",
+      "upiLabel": "পেমেন্ট ইউপিআই আইডি (ঐচ্ছিক)",
+      "footerNoteLabel": "ফুটার নোট (ঐচ্ছিক)",
+      "showHsnSummary": "এইচএসএন / এসএসি কর বিভাজন দেখান",
+      "showBuyerDetails": "গ্রাহকের ঠিকানা ও জিএসটিআইএন দেখান",
+      "showPaymentDetails": "ইউপিআই পেমেন্ট বিবরণ দেখান",
+      "showSignatory": "অনুমোদিত স্বাক্ষরের অংশ দেখান",
+      "saveButton": "ইনভয়েস ফরম্যাট সংরক্ষণ করুন",
+      "savedStatus": "এই দোকানের ফরম্যাট সংরক্ষিত হয়েছে",
+      "templates": {
+        "classicA4": {
+          "name": "ক্লাসিক জিএসটি লেজার",
+          "paper": "A4 পোর্ট্রেট"
+        },
+        "modernA4": {
+          "name": "মডার্ন মিনিমাল",
+          "paper": "A4 পোর্ট্রেট"
+        },
+        "compactA5": {
+          "name": "কমপ্যাক্ট হাফ-পেজ",
+          "paper": "A5 ল্যান্ডস্কেপ"
+        },
+        "thermalClassic80": {
+          "name": "ক্লাসিক 80 মিমি",
+          "paper": "80 মিমি পিওএস রোল"
+        },
+        "thermalModern80": {
+          "name": "মডার্ন 80 মিমি",
+          "paper": "80 মিমি ক্লিন হেডার"
+        },
+        "thermalCompact58": {
+          "name": "কমপ্যাক্ট 58 মিমি",
+          "paper": "58 মিমি মিনি রোল"
+        }
+      },
+      "accents": {
+        "terracotta": "টেরাকোটা",
+        "slate": "ইঙ্ক স্লেট",
+        "forest": "ফরেস্ট",
+        "indigo": "ইন্ডিগো"
+      },
+      "sizes": {
+        "small": "ছোট",
+        "medium": "মাঝারি",
+        "large": "বড়"
+      },
+      "alignments": {
+        "left": "বাম",
+        "center": "মাঝখান",
+        "right": "ডান"
+      },
+      "print": {
+        "printSaved": "প্রিন্ট",
+        "upiLabel": "ইউপিআই"
+      },
+      "preview": {
+        "defaultShopName": "আপনার দোকানের নাম",
+        "sampleBuyer": "নমুনা গ্রাহক",
+        "sampleItemOne": "খুচরা পণ্য ক",
+        "sampleItemTwo": "খুচরা পণ্য খ"
+      },
+      "errors": {
+        "loadFailed": "ইনভয়েস ফরম্যাট সেটিংস লোড করা যায়নি।",
+        "saveFailed": "ইনভয়েস ফরম্যাট সেটিংস সংরক্ষণ করা যায়নি।",
+        "conflict": "সেটিংস অন্য কোথাও পরিবর্তিত হয়েছে। সর্বশেষ সেটিংস লোড করা হয়েছে।",
+        "logoRequired": "আপলোড করার জন্য একটি ছবির ফাইল নির্বাচন করুন।",
+        "logoTooLarge": "লোগো ছবির আকার 2 এমবি বা তার কম হতে হবে।",
+        "logoUnsupported": "বৈধ PNG, JPEG বা WebP ছবি আপলোড করুন।",
+        "logoSaveFailed": "দোকানের লোগো আপডেট করা যায়নি।"
+      },
+      "chooseNormalHeading": "সাধারণ ইনভয়েস ফরম্যাট",
+      "chooseNormalHint": "A4 / A5 সম্পূর্ণ বিল এবং জিএসটি ইনভয়েসের জন্য",
+      "chooseThermalHeading": "থার্মাল রসিদ ফরম্যাট",
+      "chooseThermalHint": "পিওএস রোল থার্মাল প্রিন্টারের জন্য",
+      "defaultPrintModeLabel": "প্রিন্ট ক্লিক করলে ডিফল্ট",
+      "defaultPrintModeHint": "আপনি যেকোনো সময় সাধারণ ও থার্মালের মধ্যে পরিবর্তন করতে পারেন।",
+      "modeNormal": "সাধারণ ইনভয়েস",
+      "modeThermal": "থার্মাল রসিদ",
+      "previewSwitchLabel": "প্রিভিউ ফরম্যাট",
+      "expandPreview": "পূর্ণ আকারের প্রিভিউ"
     }
   },
   "notFound": {
@@ -2513,7 +2610,7 @@
       "documentTypes": {
         "taxInvoice": "কর চালান",
         "invoiceCumBillOfSupply": "কর চালান তথা সরবরাহ বিল",
-        "billOfSupply": "সরবরাহ বিল",
+        "billOfSupply": "চালান",
         "receipt": "রসিদ"
       },
       "declarations": {

@@ -141,10 +141,8 @@ class TestCartSubmitService extends NewSalePageCartSubmitService {
     this.offlineSubmitCalls++;
   }
   offlineSubmitCalls = 0;
-  override printA4(): void {}
-  override printThermal(): void {}
-  override printOfflineA4(): void {}
-  override printOfflineThermal(): void {}
+  override printSaved(): void {}
+  override printOfflineSaved(): void {}
 }
 
 function buildService() {
