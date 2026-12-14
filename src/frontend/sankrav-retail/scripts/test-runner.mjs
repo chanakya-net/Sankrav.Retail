@@ -8,7 +8,7 @@ const runIndex = args.indexOf('--run');
 let commandArgs = ['test'];
 let command = 'ng';
 // The whole suite, not one file or pattern: then the Bun script specs run too, whatever flags were
-// forwarded (CI passes --watch=false --coverage).
+// forwarded (CI passes --watch=false).
 let runsFullSuite = false;
 
 if (runIndex !== -1) {

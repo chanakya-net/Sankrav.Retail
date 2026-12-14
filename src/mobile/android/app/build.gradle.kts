@@ -34,9 +34,11 @@ android {
         create("development") {
             dimension = "environment"
             applicationIdSuffix = ".dev"
+            val host = providers.gradleProperty("development.merchantHost").orElse("10.0.2.2").get()
+            require(host in setOf("10.0.2.2", "127.0.0.1")) { "Invalid development.merchantHost. Use 10.0.2.2 or 127.0.0.1." }
             val port = providers.gradleProperty("development.merchantPort").orElse("5277").get().toInt()
             require(port in 1..65535) { "Invalid development.merchantPort" }
-            buildConfigField("String", "MERCHANT_API", "\"http://127.0.0.1:$port/api/\"")
+            buildConfigField("String", "MERCHANT_API", "\"http://$host:$port/api/\"")
         }
         create("staging") {
             dimension = "environment"

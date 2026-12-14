@@ -73,19 +73,29 @@ actor MerchantSession {
         guard response.status == 202 else { throw MerchantFailure.invalidResponse }
     }
 
-    func read(_ route: String, for account: Account, after: UUID? = nil) async throws -> Response {
+    func read(
+        _ route: String,
+        for account: Account,
+        after: UUID? = nil,
+        query: [URLQueryItem] = []
+    ) async throws -> Response {
         let current = try await authorized(account)
         let epoch = generation
-        let response = try await transport.send(.get(route, bearer: current.token, after: after))
+        let response = try await transport.send(.get(route, bearer: current.token, after: after, query: query))
         try await verifyResponse(for: account, epoch: epoch)
         if response.status != 401 { return try response.validated() }
         if active?.token == current.token {
             _ = try await rotate(current.credential)
         }
         let renewed = try await authorized(account)
-        let retried = try await transport.send(.get(route, bearer: renewed.token, after: after))
+        let retried = try await transport.send(.get(route, bearer: renewed.token, after: after, query: query))
         try await verifyResponse(for: account, epoch: epoch)
         return try validate(retried)
+    }
+
+    func dashboard(from: String, to: String, for account: Account) async throws -> DashboardOverviewDTO {
+        let items = [URLQueryItem(name: "from", value: from), URLQueryItem(name: "to", value: to)]
+        return try await read("dashboard", for: account, query: items).decode(DashboardOverviewDTO.self)
     }
 
     // A write may already be committed when the response fails. Recovery belongs to the operation.

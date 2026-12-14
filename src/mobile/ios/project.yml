@@ -45,7 +45,7 @@ targets:
       configs:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: com.sankrav.retail.dev
-          MERCHANT_API_URL: "http://localhost:5277/api"
+          MERCHANT_API_URL: "http://127.0.0.1:5277/api"
           DEVELOPMENT_TEAM: "$(DEV_SIGNING_TEAM)"
         Staging:
           PRODUCT_BUNDLE_IDENTIFIER: com.sankrav.retail.staging

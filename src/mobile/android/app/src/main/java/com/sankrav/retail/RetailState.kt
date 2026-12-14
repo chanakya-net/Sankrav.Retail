@@ -5,6 +5,8 @@ import com.sankrav.retail.core.ui.Problem
 import com.sankrav.retail.features.auth.AuthAction
 import com.sankrav.retail.features.auth.AuthState
 import com.sankrav.retail.features.auth.AuthStep
+import com.sankrav.retail.features.dashboard.DashboardAction
+import com.sankrav.retail.features.dashboard.DashboardState
 import com.sankrav.retail.features.shops.ShopAction
 import com.sankrav.retail.features.shops.ShopState
 import com.sankrav.retail.features.shops.ShopStep
@@ -52,6 +54,7 @@ internal data class RetailState(
     val busy: Boolean = false,
     val problem: Problem? = null,
     val coolingDown: Boolean = false,
+    val dashboard: DashboardState = DashboardState(),
 ) {
     val canGoBack: Boolean
         get() =
@@ -99,4 +102,5 @@ internal class RetailEvents(
     val setup: (ShopAction) -> Unit,
     val trial: (TrialAction) -> Unit,
     val billing: (BillingAction) -> Unit,
+    val dashboard: (DashboardAction) -> Unit = {},
 )

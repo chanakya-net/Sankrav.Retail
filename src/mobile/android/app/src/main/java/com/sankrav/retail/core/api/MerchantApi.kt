@@ -131,7 +131,12 @@ internal class MerchantApi(
     ): String =
         withContext(Dispatchers.IO) {
             // Never resolve a server-returned URL, even if a future caller forgets to validate an ID.
-            require(path.matches(Regex("[A-Za-z0-9-]+(?:/[A-Za-z0-9-]+)*(?:[?]after=[a-fA-F0-9-]{36})?"))) { "Invalid relative path" }
+            val allowed =
+                Regex(
+                    "[A-Za-z0-9-]+(?:/[A-Za-z0-9-]+)*" +
+                        "(?:[?](?:after=[a-fA-F0-9-]{36}|from=\\d{4}-\\d{2}-\\d{2}&to=\\d{4}-\\d{2}-\\d{2}))?",
+                )
+            require(path.matches(allowed)) { "Invalid relative path" }
             val bearer = token?.let { "Bearer $it" }
             val response =
                 if (payload == null) {

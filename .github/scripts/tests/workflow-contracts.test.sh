@@ -241,7 +241,7 @@ assert(!build_jobs.fetch("publish_manifest").key?("environment"), "Publishing ca
 # Validation is scoped: each project is built and tested by its own job, and
 # only when a change can affect it. detect-changed-projects.sh owns the mapping
 # from changed paths to projects (its own test covers the mapping itself).
-validation_job_names = %w[changes contracts backend licensing_startup merchant_web admin_web images]
+validation_job_names = %w[changes contracts backend_analysis backend licensing_startup merchant_web admin_web images]
 validation_job_names.each do |job_name|
   assert(build_jobs.key?(job_name), "#{job_name} validation job missing")
 end
@@ -261,7 +261,7 @@ gate_commands = commands(validation_job)
     "the validation gate ignores #{job_name}",
   )
 end
-%w[backend licensing_startup merchant_web admin_web images].each do |job_name|
+%w[backend_analysis backend licensing_startup merchant_web admin_web images].each do |job_name|
   assert(
     gate_commands.include?("needs.#{job_name}.result"),
     "the validation gate ignores #{job_name}",
@@ -326,11 +326,25 @@ end
   assert(commands(job).include?("bun run check:#{script}"), "Mobile CI must reuse check:#{script}")
 end
 android = mobile_jobs.fetch("android")
+android_devices = mobile_jobs.fetch("android_devices")
 ios = mobile_jobs.fetch("ios")
-assert(android.fetch("runs-on").start_with?("ubuntu-"), "Android builds run on Linux")
-assert(android.dig("strategy", "matrix", "include").map { |item| item.fetch("api") }.sort == ["33", "37.2"],
+assert(android_devices.fetch("needs") == "changes" && android_devices.fetch("if") == android.fetch("if"),
+       "Each Android change needs the device tests")
+assert(android_devices.dig("strategy", "matrix", "include").map { |item| item.fetch("api") }.sort == ["33", "37.2"],
        "Android must test the minimum and current OS")
-assert(commands(android).include?("android/emulator.sh"), "Missing Android transitions")
+assert(commands(android_devices).include?("android/emulator.sh"), "Missing Android transitions")
+{"checks" => android, "devices" => android_devices}.each do |scope, job|
+  assert(job.fetch("runs-on").start_with?("ubuntu-"), "Android builds run on Linux")
+  steps = job.fetch("steps")
+  wrapper = steps.index { |step| step.fetch("uses", "").start_with?("gradle/actions/wrapper-validation@") }
+  cache = steps.index { |step| step.fetch("uses", "").start_with?("actions/cache@") }
+  assert(wrapper && cache && wrapper < cache, "Validate the Gradle wrapper before restoring its cached distribution")
+  key = steps[cache].dig("with", "key")
+  assert(key.include?("-#{scope}-"), "The #{scope} job resolves its own dependency set and needs its own Gradle cache")
+  %w[*.gradle.kts *.lockfile gradle/**].each do |input|
+    assert(key.include?(input), "Include #{input} in the Gradle cache fingerprint")
+  end
+end
 assert(ios.fetch("runs-on").start_with?("xcode-"), "iOS builds need an Xcode runner")
 pin = File.read(File.join(root, "src/mobile/ios/.xcode-version")).strip
 assert(ios.dig("env", "DEVELOPER_DIR") == "/Applications/Xcode_#{pin}.app/Contents/Developer", "Xcode pin drifted")
@@ -345,8 +359,6 @@ assert(review && review.dig("with", "allow-licenses").split(/,\s*/).include?("AG
 scan = steps.find { |step| step.fetch("uses", "").start_with?("aquasecurity/trivy-action@") }
 assert(scan && scan.dig("with", "list-all-pkgs") == true && commands(shared_mobile).include?("reports.py vulnerabilities"),
        "Missing Gradle package vulnerability or coverage check")
-assert(android.fetch("steps").any? { |step| step.fetch("uses", "").start_with?("gradle/actions/wrapper-validation@") },
-       "The Gradle wrapper must be validated before building")
 mobile_jobs.each_value do |job|
   job.fetch("steps").each do |step|
     next unless step.key?("uses")
@@ -354,11 +366,12 @@ mobile_jobs.each_value do |job|
   end
 end
 gate = mobile_jobs.fetch("validate")
-assert(gate.fetch("needs") == %w[changes checks android ios ios_18] && gate.fetch("if") == "always()", "Incomplete mobile gate")
+assert(gate.fetch("needs") == %w[changes checks android android_devices ios ios_18] && gate.fetch("if") == "always()", "Incomplete mobile gate")
 assert(gate.fetch("name") == "Mobile validation", "The mobile branch protection context must remain stable")
 Tempfile.create("mobile-summary") do |summary|
   state = { "GITHUB_STEP_SUMMARY" => summary.path, "DETECTION" => "success" }
-  state["IOS_18_RESULT"] = "skipped"
+  companions = {"ANDROID" => "ANDROID_DEVICES_RESULT", "IOS" => "IOS_18_RESULT"}
+  companions.each_value { |result| state[result] = "skipped" }
   %w[CHECKS ANDROID IOS].each do |key|
     state["#{key}_SELECTED"] = "false"
     state["#{key}_RESULT"] = "skipped"
@@ -372,9 +385,9 @@ Tempfile.create("mobile-summary") do |summary|
       assert(!run.call("#{key}_RESULT" => result), "Selected #{key} job cannot finish with #{result}")
     end
     state["#{key}_RESULT"] = "success"
-    if key == "IOS"
-      assert(!run.call({}), "Missing iOS 18 compatibility result must block validation")
-      state["IOS_18_RESULT"] = "success"
+    if (companion = companions[key])
+      assert(!run.call({}), "A skipped #{companion} must block validation")
+      state[companion] = "success"
     end
     assert(run.call({}), "Mobile gate rejected a selected successful job")
   end
@@ -419,15 +432,16 @@ assert(backend_run.include?('filter_args=()') && backend_run.include?('filter_ar
 assert(backend_run.include?("mapfile -d ''") && backend_run.include?('"${#shard_args[@]}" -eq 0'),
        "Read exact NUL-delimited arguments and refuse empty shard filters")
 
-cache_scopes = {"backend" => "backend", "licensing_startup" => "licensing-startup"}
-cache_scopes.each do |job_name, scope|
+# One job saves the package set and the others only restore it, so the quota holds a single copy.
+cache_actions = {"backend" => "actions/cache@", "backend_analysis" => "actions/cache/restore@", "licensing_startup" => "actions/cache/restore@"}
+cache_actions.each do |job_name, action|
   steps = build_jobs.fetch(job_name).fetch("steps")
-  cache = steps.find { |step| step.fetch("uses", "").start_with?("actions/cache@") }
+  cache = steps.find { |step| step.fetch("uses", "").start_with?(action) }
   assert(cache && cache.fetch("uses").match?(/@\h{40}\z/), "Pin the NuGet cache action to a full commit SHA")
   assert(cache.dig("with", "path") == "~/.nuget/packages", "Cache package contents, not generated build assets")
   key = cache.dig("with", "key")
-  assert(key.include?("runner.os") && key.include?("runner.arch") && key.include?("-#{scope}-"),
-         "Use platform-specific exact keys and separate startup/backend package sets")
+  assert(key.include?("runner.os") && key.include?("runner.arch") && key.include?("-backend-"),
+         "Use the platform-specific exact key of the shared backend package set")
   %w[global.json **/Directory.Packages.props **/Directory.Build.props **/*.csproj **/NuGet.Config].each do |input|
     assert(key.include?(input), "Include #{input} in the package-cache fingerprint")
   end
@@ -439,6 +453,16 @@ cache_index = backend_job.fetch("steps").index { |step| step.fetch("uses", "").s
 restore_index = backend_job.fetch("steps").index { |step| step["name"] == "Restore backends" }
 assert(cache_index < restore_index && backend_job.fetch("steps")[restore_index]["run"] == "dotnet restore Sankrav.Retail.slnx",
        "Package caching must precede, not skip, normal restore and vulnerability auditing")
+
+# Analysis is slow, so it runs once. Nothing may skip it unless the analysis job covers the whole solution.
+analysis_job = build_jobs.fetch("backend_analysis")
+assert(commands(analysis_job).include?("dotnet build Sankrav.Retail.slnx") && !analysis_job.to_s.include?("RunAnalyzers"),
+       "One job must build the whole solution with its analyzers enabled")
+assert(analysis_job.fetch("if") == backend_job.fetch("if"), "Every tested backend change must also be analyzed")
+assert(!build.fetch("env", {}).key?("RunAnalyzers"), "A workflow-wide setting would disable the analysis job")
+%w[backend licensing_startup].each do |job_name|
+  assert(build_jobs.fetch(job_name).dig("env", "RunAnalyzers") == "false", "#{job_name} must not repeat the analysis")
+end
 
 # Production loads only pre-generated Wolverine handlers, and the integration tests load them the same way. Both
 # API hosts are generated before the one solution build, so it compiles them in, and both images generate their own
@@ -669,7 +693,8 @@ assert(triggers(build).key?("workflow_dispatch") && triggers(build)["workflow_di
 build_group = build.dig("concurrency", "group").to_s
 assert(build_group.include?("build-") && build_group.include?("github.event.pull_request.number"),
        "build concurrency missing")
-assert(build.dig("concurrency", "cancel-in-progress") == false, "main publication must not cancel in progress")
+assert(build.dig("concurrency", "cancel-in-progress") == "${{ github.event_name == 'pull_request' }}",
+       "Only an obsolete pull-request run may be cancelled, never a main publication")
 deploy_jobs = deploy.fetch("jobs")
 assert(triggers(deploy).keys == ["workflow_dispatch"], "Dev deployment must run only by hand")
 assert(deploy_jobs.keys == %w[contracts prepare_dev infra dev], "Deployment must only check, verify and deploy")

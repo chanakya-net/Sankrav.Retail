@@ -7,8 +7,15 @@ export ANDROID_AVD_HOME
 ANDROID_AVD_HOME="$(mktemp -d "$RUNNER_TEMP/avd.XXXXXX")"
 image="system-images;android-${1:?};${2:?};x86_64"
 export PATH="$ANDROID_HOME/cmdline-tools/${MOBILE_ANDROID_TOOLS:-latest}/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+
+# Build while the system image downloads, but finish before the emulator boots so they never compete for the CPU.
+build_log="$ANDROID_AVD_HOME/build.log"
+(cd src/mobile/android && ./gradlew :app:assembleDevelopmentDebug :app:assembleDevelopmentDebugAndroidTest) >"$build_log" 2>&1 &
+build=$!
 sdkmanager --install emulator "$image"
 printf 'no\n' | avdmanager create avd --name retail --package "$image" --device pixel_6
+wait "$build" || { cat "$build_log"; exit 1; }
+
 if [[ ! -w /dev/kvm ]]; then sudo chown "$(id -u)" /dev/kvm; fi
 emulator -avd retail -no-window -no-snapshot -no-boot-anim -no-audio -gpu software -camera-back none &
 pid=$!
@@ -18,9 +25,11 @@ for _ in {1..120}; do
   kill -0 "$pid"
   if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; then
     adb shell input keyevent 82
-    (cd src/mobile/android && ./gradlew :app:connectedDevelopmentDebugAndroidTest)
+    status=0
+    (cd src/mobile/android && ./gradlew :app:connectedDevelopmentDebugAndroidTest) || status=$?
+    # Gradle prints only a path to its report, so this also runs after a failure to name the failing tests.
     python3 scripts/quality/mobile/android/reports.py connected
-    exit 0
+    exit "$status"
   fi
   sleep 2
 done

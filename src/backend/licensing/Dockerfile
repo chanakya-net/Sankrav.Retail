@@ -29,6 +29,9 @@ RUN dotnet restore -r "$(cat /tmp/rid)" "src/backend/licensing/Sankrav.Retail.Ad
 COPY ["src/backend/licensing/", "src/backend/licensing/"]
 COPY ["src/backend/shared/", "src/backend/shared/"]
 
+# CI analyzes the whole solution in its own job, so image builds skip the slow analyzers.
+ENV RunAnalyzers=false
+
 # Production loads only pre-generated Wolverine handlers, so generate them before publishing, as the merchant
 # image does. The output is compiled into the published assembly and never committed.
 WORKDIR "/app/src/backend/licensing/Sankrav.Retail.Admin.Api"
