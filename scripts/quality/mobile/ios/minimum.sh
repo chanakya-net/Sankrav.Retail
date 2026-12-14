@@ -14,8 +14,6 @@ for runtime, entries in sorted(devices.items()):
             sys.exit(0)
 sys.exit("An available iOS 18 iPhone 16 simulator is required.")
 ')"
-# A hosted runner's first boot takes minutes. Start it now so it overlaps the build.
-xcrun simctl boot "$device"
 bundle="$(mktemp -d)/Compatibility.xcresult"
 # MerchantIntegrationTests needs a private disposable account and the live local stack.
 xcodebuild -project src/mobile/ios/SankravRetail.xcodeproj -scheme SankravRetail \
