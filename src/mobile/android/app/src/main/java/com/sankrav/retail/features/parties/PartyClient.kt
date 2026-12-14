@@ -121,27 +121,31 @@ internal class PartyClient(
         draft: PartyEdit,
         command: suspend (String) -> T,
     ): PartyCallResult<T> {
-        var dispatched = false
+        var submitted: PartyEdit? = null
         val result =
             guarded {
                 val created =
                     sessions.send(account) { token ->
-                        edits.save(account, draft.copy(pending = true))
-                        dispatched = true
+                        submitted = edits.save(account, draft.copy(pending = true))
                         try {
                             command(token)
                         } catch (error: ApiFailure) {
-                            if (error.status in setOf(400, 403, 409, 422, 429)) {
-                                edits.resolve(account, resume = true)
-                                dispatched = false
+                            if (error.status in setOf(400, 401, 403, 409, 422, 429)) {
+                                try {
+                                    edits.resolve(account, resume = true, submitted = submitted)
+                                } catch (failure: StorageFailure) {
+                                    // Preserve the 401 so the session is invalidated even if the draft store fails.
+                                    if (error.status != 401) throw failure
+                                }
+                                submitted = null
                             }
                             throw error
                         }
                     }
-                edits.resolve(account, resume = false)
+                edits.resolve(account, resume = false, submitted = submitted)
                 created
             }
-        return if (result is PartyCallResult.Failed && dispatched) result.copy(uncertain = true) else result
+        return if (result is PartyCallResult.Failed && submitted != null) result.copy(uncertain = true) else result
     }
 
     private suspend fun <T> guarded(block: suspend () -> T): PartyCallResult<T> =

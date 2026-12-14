@@ -1,14 +1,18 @@
 package com.sankrav.retail
 
+import com.sankrav.retail.core.storage.StorageFailure
 import com.sankrav.retail.features.parties.CustomerDraft
 import com.sankrav.retail.features.parties.PartyAction
+import com.sankrav.retail.features.parties.PartyCallResult
 import com.sankrav.retail.features.parties.PartyDraftStore
 import com.sankrav.retail.features.parties.PartyEdit
 import com.sankrav.retail.features.parties.PartyKind
 import com.sankrav.retail.features.parties.SupplierDraft
 import com.sankrav.retail.features.parties.canResolve
+import com.sankrav.retail.features.parties.validateSupplierDraft
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -249,6 +253,143 @@ internal class PartyEditorTest {
                 harness.expect("POST", "customers")
                 harness.expect("GET", "customers/directory?pageNumber=1&pageSize=20&search=%2B919876543210")
                 assertEquals(2, harness.server.requestCount)
+            }
+        }
+
+    @Test
+    fun unauthorizedCreateLeavesAnEditableDraftAndInvalidatesTheSession() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val (services, account) = ownerServices(harness)
+                val draft = CustomerDraft(name = "Check", phoneNumber = "+919876543210")
+                harness.fail("Auth.SessionInvalidated", 401)
+                val result = services.parties.addCustomer(account, draft, isOwner = true, canManageCredit = true)
+                assertTrue(result is PartyCallResult.Expired)
+                assertFalse(services.sessions.hasSession())
+                val restored = services.edits.restore(account.copy(sessionId = OTHER_ID))
+                assertNull(restored.pending)
+                assertTrue(restored.addingCustomer)
+                assertEquals(draft, restored.customerDraft)
+                harness.expect("POST", "customers")
+                assertEquals(1, harness.server.requestCount)
+            }
+        }
+
+    @Test
+    fun unreadableEditDoesNotBlockOpeningTheWorkspaceOrAllowOverwritingAnUnknownSave() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val (services, account) = ownerServices(harness)
+                val key = "party-v1-" + account.userId + "-" + account.activeShopId
+                harness.secrets.write(key, "{broken")
+                val state = services.edits.restore(account)
+                assertNull(state.pending)
+                assertFalse(state.addingCustomer || state.addingSupplier)
+                expectFailure<StorageFailure> { services.edits.close(account, PartyKind.Customer) }
+                assertEquals("{broken", harness.secrets.read(key))
+            }
+        }
+
+    @Test
+    fun managerCanSaveCustomerWithoutSeeingOrErasingEarlierOwnerSupplierSave() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val (services, owner) = ownerServices(harness)
+                val supplier = SupplierDraft(name = "Owner draft")
+                services.edits.save(owner, PartyEdit(owner.sessionId, supplier = supplier, pending = true))
+                val managerShop = checkNotNull(owner.activeShop).copy(role = "Manager")
+                val manager = services.sessions.signIn(harness.login.copy(shops = listOf(managerShop)))
+                val state = services.edits.restore(manager)
+                assertNull(state.pending)
+                assertEquals("", state.supplierDraft.name)
+                val customer = CustomerDraft(name = "Allowed", phoneNumber = "9876543210")
+                services.edits.save(manager, PartyEdit(manager.sessionId, customer = customer))
+                assertEquals(customer, services.edits.restore(manager).customerDraft)
+                harness.enqueue("""{"customerId":"new","name":"Allowed","phoneNumber":"9876543210"}""")
+                val result = services.parties.addCustomer(manager, customer, isOwner = false, canManageCredit = true)
+                assertTrue(result is PartyCallResult.Success)
+                assertNull(services.edits.restore(manager).pending)
+                val returned = PartyDraftStore(harness.secrets).restore(owner)
+                assertEquals(PartyKind.Supplier, returned.pending)
+                assertEquals(supplier, returned.supplierDraft)
+                harness.expect("POST", "customers")
+                assertEquals(1, harness.server.requestCount)
+            }
+        }
+
+    @Test
+    fun aLateSupplierRefusalCannotSettleANewerManagerCustomerSave() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val (services, owner) = ownerServices(harness)
+                val supplier = SupplierDraft(name = "Earlier", address = "Road", city = "City", pin = "400001", stateCode = "27")
+                val earlier = async { services.parties.addSupplier(owner, supplier) }
+                withContext(Dispatchers.IO) { harness.expect("POST", "suppliers") }
+                val managerShop = checkNotNull(owner.activeShop).copy(role = "Manager")
+                val manager = services.sessions.signIn(harness.login.copy(sessionId = OTHER_ID, shops = listOf(managerShop)))
+                val customer = CustomerDraft(name = "Current", phoneNumber = "9876543210")
+                services.edits.save(manager, PartyEdit(manager.sessionId, customer = customer, pending = true))
+                harness.fail("Auth.SessionInvalidated", 401)
+                assertEquals(PartyCallResult.ScopeDropped, earlier.await())
+                val restored = services.edits.restore(manager)
+                assertEquals(PartyKind.Customer, restored.pending)
+                assertEquals(customer, restored.customerDraft)
+                assertTrue(services.sessions.hasSession())
+            }
+        }
+
+    @Test
+    fun ownerRegainingAccessCanResolveBothLostSavesInOrder() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val (services, owner) = ownerServices(harness)
+                val supplier = SupplierDraft(name = "Owner draft")
+                services.edits.save(owner, PartyEdit(owner.sessionId, supplier = supplier, pending = true))
+                val managerShop = checkNotNull(owner.activeShop).copy(role = "Manager")
+                val manager = services.sessions.signIn(harness.login.copy(shops = listOf(managerShop)))
+                expectFailure<StorageFailure> { services.edits.resolve(manager, resume = false) }
+                val customer = CustomerDraft(name = "Check", phoneNumber = "9876543210")
+                harness.drop()
+                val result = services.parties.addCustomer(manager, customer, isOwner = false, canManageCredit = true)
+                assertTrue(result is PartyCallResult.Failed && result.uncertain)
+                val returned = services.sessions.signIn(harness.login.copy(shops = owner.shops))
+                val first = services.edits.restore(returned)
+                assertEquals(PartyKind.Customer, first.pending)
+                var state = RetailState(stage = Stage.Dashboard, account = returned, parties = first.copy(customersLoaded = true))
+                val controller = WorkspaceController(this, { state }, { state = it }, { services }, {})
+                harness.enqueue(page("[]", 0))
+                controller.onParty(PartyAction.Resolve(PartyKind.Customer, resume = false))
+                awaitCondition { state.parties.canResolve(PartyKind.Supplier) }
+                assertEquals(supplier, state.parties.supplierDraft)
+                controller.onParty(PartyAction.Resolve(PartyKind.Supplier, resume = false))
+                awaitCondition { state.parties.pending == null }
+                assertNull(services.edits.restore(returned).pending)
+                harness.expect("POST", "customers")
+                harness.expect("GET", "suppliers/directory?pageNumber=1&pageSize=20&search=Owner%20draft")
+                assertEquals(2, harness.server.requestCount)
+            }
+        }
+
+    @Test
+    fun supplierNameLimitCountsUtf16AndExistingOversizedPendingNamesRemainSearchable() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val (services, account) = ownerServices(harness)
+                val base = "a".repeat(178) + "🚚"
+                val draft = SupplierDraft(name = base, address = "Road", city = "City", pin = "400001", stateCode = "27")
+                assertNull(validateSupplierDraft(draft))
+                val long = draft.copy(name = base + "b")
+                assertEquals(R.string.validation_failed, validateSupplierDraft(long))
+                harness.fail("Invalid", 400)
+                assertTrue(services.parties.addSupplier(account, long) is PartyCallResult.Failed)
+                assertEquals(0, harness.server.requestCount)
+                val legacy = draft.copy(name = "a" + "🚚".repeat(105))
+                services.edits.save(account, PartyEdit(account.sessionId, supplier = legacy, pending = true))
+                val restored = services.edits.restore(account)
+                assertEquals(legacy, restored.supplierDraft)
+                assertTrue(restored.supplierSearch.length in 1..200)
+                assertFalse(restored.supplierSearch.last().isHighSurrogate())
+                assertTrue(restored.copy(suppliersLoaded = true).canResolve(PartyKind.Supplier))
             }
         }
 

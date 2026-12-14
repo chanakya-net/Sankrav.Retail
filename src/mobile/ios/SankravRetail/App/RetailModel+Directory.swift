@@ -6,7 +6,7 @@ extension RetailModel {
     }
 
     func browseCustomers(page: Int, search: String? = nil, preserving created: CustomerDTO? = nil) {
-        guard page > 0, (search?.utf16.count ?? 0) <= 200 else { return }
+        guard page > 0, (search?.utf16.count ?? 0) <= PartyConstants.maxSearchLength else { return }
         guard let active = account, dashboardShop != nil else { return }
         workspaceTasks.customers?.cancel()
         workspaceTasks.customersListRevision &+= 1
@@ -53,7 +53,7 @@ extension RetailModel {
     }
 
     func browseSuppliers(page: Int, search: String? = nil, preserving created: SupplierDTO? = nil) {
-        guard page > 0, (search?.utf16.count ?? 0) <= 200 else { return }
+        guard page > 0, (search?.utf16.count ?? 0) <= PartyConstants.maxSearchLength else { return }
         guard let active = account, dashboardShop != nil else { return }
         workspaceTasks.suppliers?.cancel()
         workspaceTasks.suppliersListRevision &+= 1

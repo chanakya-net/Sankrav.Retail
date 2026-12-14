@@ -361,7 +361,7 @@ private fun SupplierGstCard(
             PartyStatePicker(R.string.supplier_state, draft.stateCode, R.string.supplier_gst_choose_state) {
                 onAction(PartyAction.EditSupplier(draft.copy(stateCode = it)))
             }
-            key(draft.gstin.take(12)) {
+            key(draft.registrationType, draft.gstin.take(12)) {
                 Input(R.string.supplier_gst_pan, draft.pan, tag = "supplier-pan") {
                     onAction(PartyAction.EditSupplier(draft.copy(pan = it.trim().uppercase())))
                 }

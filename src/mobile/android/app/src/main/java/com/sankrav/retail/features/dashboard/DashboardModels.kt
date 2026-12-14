@@ -199,9 +199,12 @@ internal fun resolveDateRange(
 internal fun prioritizedAlerts(alerts: List<DashboardAlertDto>): List<DashboardAlertDto> =
     alerts.sortedWith(compareBy({ it.priority }, { it.alertType }, { it.message }))
 
+internal fun DashboardState.overviewFor(range: DashboardRange?): DashboardOverviewDto? =
+    overview?.takeIf { range != null && it.startDate == range.from.toString() && it.endDate == range.to.toString() }
+
 private fun DashboardState.withValidatedRange(today: LocalDate): Pair<DashboardState, Boolean> {
-    val valid = resolveDateRange(period, today, customFrom, customTo) != null
-    return copy(loading = false, overview = null) to valid
+    val range = resolveDateRange(period, today, customFrom, customTo)
+    return copy(loading = false, overview = overviewFor(range)) to (range != null)
 }
 
 internal fun formatInr(

@@ -97,17 +97,17 @@ internal fun PartiesState.canResolve(kind: PartyKind): Boolean =
     pending == kind && !writing && error == null &&
         when (kind) {
             PartyKind.Customer -> customersLoaded && !customersLoading && customerSearch == customerDraft.phoneNumber.trim()
-            PartyKind.Supplier -> suppliersLoaded && !suppliersLoading && supplierSearch == supplierDraft.name.trim()
+            PartyKind.Supplier -> suppliersLoaded && !suppliersLoading && supplierSearch == supplierDraft.recoverySearch
         }
 
-internal fun PartiesState.resolved(resume: Boolean): PartiesState =
+internal fun PartiesState.resolved(restored: PartiesState): PartiesState =
     copy(
-        addingCustomer = pending == PartyKind.Customer && resume,
-        addingSupplier = pending == PartyKind.Supplier && resume,
-        customerDraft = if (resume) customerDraft else CustomerDraft(),
-        supplierDraft = if (resume) supplierDraft else SupplierDraft(),
+        addingCustomer = restored.addingCustomer,
+        addingSupplier = restored.addingSupplier,
+        customerDraft = restored.customerDraft,
+        supplierDraft = restored.supplierDraft,
         writing = false,
-        pending = null,
+        pending = restored.pending,
         error = null,
     )
 

@@ -200,6 +200,46 @@ internal class ShopAndAffiliationTest {
         }
 
     @Test
+    fun appliedAffiliationStillChecksForRevocationWhileTrialRequiresALink() =
+        runBlocking {
+            setup().use { test ->
+                val owner = test.owner()
+                val selected = BillingState(BillingDraft.begin(LinkStep.Request, "Demo", OTHER_ID))
+                test.enqueue(request, 201)
+                test.enqueue(consent("Applied"))
+                val initial = test.billing.submit(owner, selected)
+                assertEquals(LinkStep.Applied, initial.draft.step)
+                test.enqueue(consent("Applied"))
+                val unchanged = test.billing.open(owner)
+                assertEquals(LinkStep.Applied, unchanged.draft.step)
+                test.enqueue(consent("Revoked"))
+                val revoked = test.billing.open(owner)
+                assertEquals(LinkStep.Review, revoked.draft.step)
+                test.enqueue("""{"accounts":[]}""")
+                val reset = test.billing.open(owner)
+                assertEquals(LinkStep.Choose, reset.draft.step)
+                test.expect("POST", linkPath)
+                repeat(3) { test.expect("GET", consentPath) }
+                test.expect("GET", accounts)
+                assertEquals(5, test.server.requestCount)
+            }
+        }
+
+    @Test
+    fun unreadableLinkDoesNotBlockCleanupAfterConfirmedCoverageOrPermitAnotherRequest() =
+        runBlocking {
+            setup().use { test ->
+                val owner = test.owner()
+                val key = "affiliation-v1-${owner.userId}-$SHOP_ID"
+                test.secrets.write(key, "{broken")
+                test.billing.clearApplied(owner)
+                assertEquals("{broken", test.secrets.read(key))
+                expectFailure<StorageFailure> { test.billing.open(owner) }
+                assertEquals(0, test.server.requestCount)
+            }
+        }
+
+    @Test
     fun malformedPersistedCommandNeverGeneratesReplacementIdentity() =
         runBlocking {
             setup().use { test ->

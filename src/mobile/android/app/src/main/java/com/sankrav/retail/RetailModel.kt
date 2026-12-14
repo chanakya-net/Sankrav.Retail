@@ -143,9 +143,12 @@ internal class RetailModel(
                 ui = ui.copy(coolingDown = false)
                 perform {
                     signOut()
-                    ui = ui.copy(logoutIncomplete = true)
-                    services.sessions.logout()
-                    ui = ui.copy(logoutIncomplete = false)
+                    try {
+                        services.sessions.logout()
+                    } catch (failure: StorageFailure) {
+                        ui = ui.copy(logoutIncomplete = true)
+                        throw failure
+                    }
                 }
             }
 
@@ -355,9 +358,7 @@ internal class RetailModel(
             dashboard.refresh()
             workspace.loadSubscription()
         } else if (result is TrialState.Offer && result.preview.reason == "AffiliationRequired") {
-            val prior = ui.stage as? Stage.Billing
-            if (prior?.state?.draft?.step == LinkStep.Applied) return
-            show(Stage.Trial(result))
+            // Re-read the saved consent while the preview still requires a link. It may have been revoked.
             show(Stage.Billing(services.billing.open(account())))
         } else {
             show(Stage.Trial(result))

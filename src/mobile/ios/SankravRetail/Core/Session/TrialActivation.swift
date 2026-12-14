@@ -26,10 +26,16 @@ extension MerchantSession {
             if preview.reason == "AffiliationRequired" {
                 return try await .affiliation(loadAffiliation(scope))
             }
-            if let state = try await entitlement(scope) { return state }
+            if preview.reason == "CoverageExists" || preview.reason == "AlreadyUsed",
+                let state = try await entitlement(scope)
+            {
+                if case .active = state { try clearAppliedAffiliation(scope) }
+                return state
+            }
             return .ineligible(preview.reason)
         }
         guard preview.validOffer, let policy = preview.policy else { throw MerchantFailure.invalidResponse }
+        try clearAppliedAffiliation(scope)
         return .eligible(preview, policy)
     }
 

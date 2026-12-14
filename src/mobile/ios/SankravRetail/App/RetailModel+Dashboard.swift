@@ -54,7 +54,6 @@ extension RetailModel {
         guard let active = account, dashboardShop != nil else { return }
         dashboardTask?.cancel()
         dashboard.loading = false
-        dashboard.overview = nil
         guard DashboardFormat.isRoleAllowed(active.shop?.role) else {
             dashboard = DashboardState(restricted: true)
             return
@@ -66,7 +65,13 @@ extension RetailModel {
                 customFrom: dashboard.customFrom,
                 customTo: dashboard.customTo
             )
-        else { return }
+        else {
+            dashboard.overview = nil
+            return
+        }
+        if dashboard.overview?.startDate != range.from || dashboard.overview?.endDate != range.to {
+            dashboard.overview = nil
+        }
         dashboard.loading = true
         dashboard.restricted = false
         dashboard.errorKey = nil
@@ -94,6 +99,9 @@ extension RetailModel {
         switch failure {
         case .expired, .superseded:
             expireSessionFromWorkspace()
+        case .rejected(403, _, _, _):
+            dashboard.overview = nil
+            dashboard.errorKey = failure.message
         default:
             dashboard.errorKey = failure.message
         }

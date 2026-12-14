@@ -2,6 +2,8 @@ import Foundation
 
 enum PartyConstants {
     static let maxCreditTermsDays = 365
+    static let maxNameLength = 180
+    static let maxSearchLength = 200
     static let rupeePrefix = "\u{20B9}"
 }
 
@@ -178,6 +180,20 @@ struct SupplierDraft: Codable, Equatable, Sendable {
     var prefillVersion = 0
 }
 
+extension SupplierDraft {
+    // A pending draft from an older app may exceed the directory's search limit.
+    var recoverySearch: String {
+        let value = name.trimmed
+        guard value.utf16.count > PartyConstants.maxSearchLength else { return value }
+        var prefix = ""
+        for character in value {
+            if prefix.utf16.count + character.utf16.count > PartyConstants.maxSearchLength { break }
+            prefix.append(character)
+        }
+        return prefix.trimmed
+    }
+}
+
 struct PartiesState: Equatable, Sendable {
     var customerPage = 1
     var customerHasNext = false
@@ -245,7 +261,9 @@ struct PartyGstLookupRequest: Encodable, Sendable {
 
 enum PartyLogic {
     static func validateCustomer(_ draft: CustomerDraft, isOwner: Bool, canManageCredit: Bool) -> String? {
-        if draft.name.trimmed.isEmpty || !GSTRegistration.validPhone(draft.phoneNumber) {
+        if !(1...PartyConstants.maxNameLength).contains(draft.name.trimmed.utf16.count)
+            || !GSTRegistration.validPhone(draft.phoneNumber)
+        {
             return "validation_failed"
         }
         if let taxError = validateCustomerTax(draft) { return taxError }
@@ -289,7 +307,8 @@ enum PartyLogic {
 
     static func validateSupplier(_ draft: SupplierDraft) -> String? {
         let basicsMissing =
-            draft.name.trimmed.isEmpty || draft.address.trimmed.isEmpty
+            !(1...PartyConstants.maxNameLength).contains(draft.name.trimmed.utf16.count)
+            || draft.address.trimmed.isEmpty
             || draft.city.trimmed.isEmpty || draft.pin.trimmed.isEmpty
         if basicsMissing || draft.registrationType == .choose { return "validation_failed" }
         let isOverseas = draft.registrationType == .overseas
