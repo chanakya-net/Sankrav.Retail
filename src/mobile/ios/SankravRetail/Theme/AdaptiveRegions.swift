@@ -9,12 +9,12 @@ struct AdaptiveRegions: Equatable {
         let window = CGRect(origin: .zero, size: size)
         let divisions = reserved.filter { $0.intersects(window) }
         if !divisions.isEmpty {
-            let panels =
-                divisions.reduce([window]) { available, obstacle in
-                    available.flatMap { Self.partition($0, around: obstacle) }
-                }
-                .filter { $0.width > 0 && $0.height > 0 }
-                .sorted { $0.area > $1.area }
+            var panels: [CGRect] = [window]
+            for obstacle in divisions {
+                panels = panels.flatMap { Self.partition($0, around: obstacle) }
+            }
+            panels.removeAll { $0.width <= 0 || $0.height <= 0 }
+            panels.sort { $0.area > $1.area }
             form = panels.first ?? window
             aside = panels.dropFirst().first { $0.width >= Measure.paneMinimum && $0.height >= Measure.expandedHeight }
         } else if size.width >= (dashboard ? Measure.navigationWidth + Measure.paneMinimum : Measure.expandedWidth),

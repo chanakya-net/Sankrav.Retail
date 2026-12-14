@@ -119,8 +119,8 @@ test('wrapper, Android lockfiles and Swift package pins are present and verifiab
 });
 
 function checkMobileEndpoints(file, source) {
-  const deployment = /\b[\w-]+(?:\.[\w-]+)*\.(?:azurecontainerapps\.io|azurewebsites\.net)\b/i;
-  const hostedApi = /https?:\/\/(?!localhost\b|127\.0\.0\.1\b)(?:[\w.-]+\.)+[a-z]{2,}(?::\d+)?\/api\b/ig;
+  const deployment = /\.(?:azurecontainerapps\.io|azurewebsites\.net)\b/i;
+  const hostedApi = /https?:\/\/(?:[\w-]+\.)+[a-z]{2,}(?::\d+)?\/api\b/ig;
   const configuredHost = /\b(?:staging|production)\.merchantHost\s*=\s*["']?[\w-]+\.[\w.-]+/i;
   const urls = source.match(hostedApi) ?? [];
   if (deployment.test(source) || configuredHost.test(source) ||
@@ -138,10 +138,20 @@ test('hosted API addresses stay out of mobile source, build settings and documen
 
 test('endpoint checks reject deployment hosts without echoing their values', () => {
   const hostname = ['sample', 'example', 'org'].join('.');
-  const settings = ['MERCHANT_API_URL = "https://' + hostname + '/api"', 'staging.merchantHost=' + hostname];
+  const settings = [
+    'MERCHANT_API_URL = "https://' + hostname + '/api"',
+    'https://sub-domain.' + hostname + ':8443/api/v1',
+    'staging.merchantHost=' + hostname,
+    ['sample', 'azurewebsites', 'net'].join('.'),
+  ];
   for (const source of settings) {
     assert.throws(() => checkMobileEndpoints('config', source), {
       message: 'Use private build settings for the merchant endpoint in config',
     });
   }
+});
+
+test('endpoint checks handle long non-API hosts and allow local and reserved test addresses', () => {
+  checkMobileEndpoints('config', 'https://' + '-.'.repeat(10000) + 'org/status');
+  checkMobileEndpoints('config', 'http://localhost:5000/api http://127.0.0.1/api https://shop.test/api');
 });
