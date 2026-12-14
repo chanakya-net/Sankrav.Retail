@@ -161,6 +161,15 @@ jobs:
         if: matrix.api == '37.2'
       - name: Run all transition tests
         run: bash scripts/quality/mobile/android/emulator.sh "${{ matrix.api }}" "${{ matrix.image }}"
+      - name: Upload Android test results on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-test-results-${{ matrix.api }}
+          path: |
+            src/mobile/android/app/build/outputs/androidTest-results/connected/
+            src/mobile/android/app/build/reports/androidTests/connected/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && matrix.api == '37.2' }}
         with:
