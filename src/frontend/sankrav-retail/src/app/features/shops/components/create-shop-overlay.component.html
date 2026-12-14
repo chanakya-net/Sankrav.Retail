@@ -364,6 +364,7 @@
                 [disabled]="isSubmitting()"
                 (draftChange)="onInvoiceFormatDraftChange($event)"
                 (logoFileChange)="onLogoFileChange($event)"
+                (logoBusyChange)="onLogoBusyChange($event)"
               />
             }
           </form>
@@ -425,7 +426,7 @@
               type="submit"
               form="create-shop-form"
               [loading]="isSubmitting()"
-              [disabled]="shopForm.invalid || isSubmitting() || !canCreate() || gstLookupExpired()"
+              [disabled]="shopForm.invalid || isSubmitting() || isLogoBusy() || !canCreate() || gstLookupExpired()"
             >
               <span>{{ (isSubmitting() ? 'shops.creatingShop' : 'shops.createShop') | transloco }}</span>
               <svg lucideArrowRight [size]="15" />

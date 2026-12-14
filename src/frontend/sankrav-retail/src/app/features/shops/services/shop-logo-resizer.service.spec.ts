@@ -91,6 +91,19 @@ describe('ShopLogoResizerService (rejection paths)', () => {
   beforeEach(() => compressorCreateMock.mockReset());
   afterEach(() => TestBed.resetTestingModule());
 
+  it('treats result === file from compressorjs as a failure and never returns the original file', async () => {
+    const service = setupResizer();
+    const source = new File([new Uint8Array(1024)], 'brand.png', { type: 'image/png' });
+    compressorCreateMock.mockImplementation((file, options) => {
+      options?.success?.call({} as Compressor, file as File);
+      return {};
+    });
+
+    const result = await service.prepareForUpload(source);
+
+    expect(result).toEqual({ ok: false, errorKey: 'shops.invoiceFormat.errors.logoResizeFailed' });
+  });
+
   it('returns logoResizeFailed when the image cannot be reduced within 190 KB', async () => {
     const service = setupResizer();
     const source = new File([new Uint8Array(500_000)], 'dense.jpg', { type: 'image/jpeg' });
@@ -101,7 +114,7 @@ describe('ShopLogoResizerService (rejection paths)', () => {
     expect(result).toEqual({ ok: false, errorKey: 'shops.invoiceFormat.errors.logoResizeFailed' });
   });
 
-  it('rejects files over the 2 MB UI limit without invoking the compressor', async () => {
+  it('rejects files over the 10 MB UI limit without invoking the compressor', async () => {
     const service = setupResizer();
     const oversized = new File([new Uint8Array(MAX_SHOP_LOGO_BYTES + 1)], 'huge.png', { type: 'image/png' });
 

@@ -73,7 +73,7 @@ export class ShopLogoResizerService {
     const attempts = buildCompressionAttempts(file.type.toLowerCase());
 
     for (const attempt of attempts) {
-      let candidate: File;
+      let candidate: File | null;
       try {
         candidate = await this.compressOnce(CompressorCtor, file, attempt);
       } catch {
@@ -81,6 +81,7 @@ export class ShopLogoResizerService {
       }
 
       if (
+        candidate !== null &&
         candidate.size > 0 &&
         candidate.size <= MAX_SHOP_LOGO_UPLOAD_BYTES &&
         ALLOWED_SHOP_LOGO_MIME_TYPES.includes(candidate.type.toLowerCase())
@@ -96,8 +97,8 @@ export class ShopLogoResizerService {
     CompressorCtor: typeof Compressor,
     file: File,
     attempt: CompressionAttempt,
-  ): Promise<File> {
-    return new Promise<File>((resolve, reject) => {
+  ): Promise<File | null> {
+    return new Promise<File | null>((resolve, reject) => {
       CompressorCtor.create(file, {
         strict: false,
         checkOrientation: true,
@@ -108,6 +109,10 @@ export class ShopLogoResizerService {
         mimeType: attempt.mimeType,
         convertSize: Infinity,
         success: (result) => {
+          if (result === file) {
+            resolve(null);
+            return;
+          }
           const blob: Blob = result;
           const outputMime = (blob.type || attempt.mimeType).toLowerCase();
           const outputName = renameForMimeType(file.name, outputMime);

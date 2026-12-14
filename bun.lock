@@ -16,42 +16,6 @@
         "typescript-eslint": "^8.75.0",
       },
     },
-    "src/frontend/licensing": {
-      "name": "sankrav.retail.admin",
-      "version": "0.0.0",
-      "dependencies": {
-        "@angular/animations": "^22.3.0",
-        "@angular/cdk": "^22.3.0",
-        "@angular/common": "^22.3.0",
-        "@angular/compiler": "^22.3.0",
-        "@angular/core": "^22.3.0",
-        "@angular/forms": "^22.3.0",
-        "@angular/platform-browser": "^22.3.0",
-        "@angular/router": "^22.3.0",
-        "@jsverse/transloco": "^8.4.0",
-        "@lucide/angular": "^1.84.0",
-        "@lucide/icons": "1.84.0",
-        "@microsoft/signalr": "^10.0.0",
-        "@sankrav.retail/api": "workspace:*",
-        "@sankrav.retail/ui": "workspace:*",
-        "@spartan-ng/brain": "^1.11.0",
-        "@tailwindcss/postcss": "^4.3.5",
-        "postcss": "^8.5.8",
-        "rxjs": "~7.8.0",
-        "tailwindcss": "^4.3.5",
-        "tslib": "^2.9.1",
-      },
-      "devDependencies": {
-        "@angular/build": "^22.3.0",
-        "@angular/cli": "^22.3.0",
-        "@angular/compiler-cli": "^22.3.0",
-        "@playwright/test": "1.62.0",
-        "@types/node": "^25.6.0",
-        "jsdom": "^28.0.0",
-        "typescript": "~6.0.3",
-        "vitest": "^4.0.8",
-      },
-    },
     "src/frontend/sankrav-retail": {
       "name": "sankrav.retail",
       "version": "0.0.0",
@@ -66,6 +30,8 @@
         "@angular/router": "^22.3.0",
         "@angular/service-worker": "^22.3.0",
         "@hono/node-server": "^1.19.13",
+        "@sankrav.retail/api": "workspace:*",
+        "@sankrav.retail/ui": "workspace:*",
         "@jsverse/transloco": "^8.4.0",
         "@lucide/angular": "^1.84.0",
         "@microsoft/signalr": "^10.0.0",
@@ -73,8 +39,6 @@
         "@ngrx/entity": "^22.0.1",
         "@ngrx/store": "^22.0.1",
         "@ngrx/store-devtools": "^22.0.1",
-        "@sankrav.retail/api": "workspace:*",
-        "@sankrav.retail/ui": "workspace:*",
         "@spartan-ng/brain": "^1.11.0",
         "@tailwindcss/postcss": "^4.3.5",
         "@zxing/browser": "^0.1.5",
@@ -106,6 +70,42 @@
         "postcss-scss": "^4.0.9",
         "postcss-selector-parser": "^7.1.4",
         "prettier": "^3.8.1",
+        "typescript": "~6.0.3",
+        "vitest": "^4.0.8",
+      },
+    },
+    "src/frontend/licensing": {
+      "name": "sankrav.retail.admin",
+      "version": "0.0.0",
+      "dependencies": {
+        "@angular/animations": "^22.3.0",
+        "@angular/cdk": "^22.3.0",
+        "@angular/common": "^22.3.0",
+        "@angular/compiler": "^22.3.0",
+        "@angular/core": "^22.3.0",
+        "@angular/forms": "^22.3.0",
+        "@angular/platform-browser": "^22.3.0",
+        "@angular/router": "^22.3.0",
+        "@sankrav.retail/api": "workspace:*",
+        "@sankrav.retail/ui": "workspace:*",
+        "@jsverse/transloco": "^8.4.0",
+        "@lucide/angular": "^1.84.0",
+        "@lucide/icons": "1.84.0",
+        "@microsoft/signalr": "^10.0.0",
+        "@spartan-ng/brain": "^1.11.0",
+        "@tailwindcss/postcss": "^4.3.5",
+        "postcss": "^8.5.8",
+        "rxjs": "~7.8.0",
+        "tailwindcss": "^4.3.5",
+        "tslib": "^2.9.1",
+      },
+      "devDependencies": {
+        "@angular/build": "^22.3.0",
+        "@angular/cli": "^22.3.0",
+        "@angular/compiler-cli": "^22.3.0",
+        "@playwright/test": "1.62.0",
+        "@types/node": "^25.6.0",
+        "jsdom": "^28.0.0",
         "typescript": "~6.0.3",
         "vitest": "^4.0.8",
       },
@@ -368,6 +368,10 @@
 
     "@inquirer/type": ["@inquirer/type@4.3.0", "", { "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-/IA8q2nyjgyl0NGSjqiRXB8gh3We7Pzx9C0c+6Zoolu905jFc79anerrUG7+n65+qs310DRK43yi2WDI8nY59A=="],
 
+    "@sankrav.retail/api": ["@sankrav.retail/api@workspace:src/frontend/shared/api"],
+
+    "@sankrav.retail/ui": ["@sankrav.retail/ui@workspace:src/frontend/shared/ui"],
+
     "@isaacs/nonrecursive-glob-match": ["@isaacs/nonrecursive-glob-match@1.1.0", "", {}, "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
@@ -579,10 +583,6 @@
     "@rolldown/binding-win32-x64-msvc": ["@rolldown/binding-win32-x64-msvc@1.3.1", "", { "os": "win32", "cpu": "x64" }, "sha512-9mPxCYnOQ/Cu+YW/P18Ldxu9rmLFhRIxr8kSHjYwolgpUlzfAHoe+ykHP1WupPRR11+R9erOdxG7LIE8gd9YpA=="],
 
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.1.1", "", {}, "sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA=="],
-
-    "@sankrav.retail/api": ["@sankrav.retail/api@workspace:src/frontend/shared/api"],
-
-    "@sankrav.retail/ui": ["@sankrav.retail/ui@workspace:src/frontend/shared/ui"],
 
     "@schematics/angular": ["@schematics/angular@22.3.0", "", { "dependencies": { "@angular-devkit/core": "22.3.0", "@angular-devkit/schematics": "22.3.0", "jsonc-parser": "3.3.1", "oxc-parser": "0.158.0", "typescript": "6.0.3" } }, "sha512-SqnAJfBfDHuoUMDrhMIpkIYQiDI8mgJuQC8YcEzynbWG+eIsmuS17CgYKj69J7o/9ndEQU9lIi9nAEOYDlLVKQ=="],
 
@@ -1026,6 +1026,10 @@
 
     "inherits": ["inherits@2.0.4", "", {}, "sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ=="],
 
+    "sankrav.retail.admin": ["sankrav.retail.admin@workspace:src/frontend/licensing"],
+
+    "sankrav.retail": ["sankrav.retail@workspace:src/frontend/sankrav-retail"],
+
     "ipaddr.js": ["ipaddr.js@1.9.1", "", {}, "sha512-0KI/607xoxSToH7GjN1FfSbLoU0+btTicjsQSWQlh/hZykN8KpmMf7uYwPW3R+akZ6R/w18ZlXSHBYXiYUPO3g=="],
 
     "is-arrayish": ["is-arrayish@0.2.1", "", {}, "sha512-zz06S8t0ozoDXMG+ube26zeCTNXcKIPJZJi8hBrF4idCLms4CG9QtK7qBl1boi5ODzFpjswb5JPmHCbMpjaYzg=="],
@@ -1285,10 +1289,6 @@
     "rxjs": ["rxjs@7.8.2", "", { "dependencies": { "tslib": "^2.1.0" } }, "sha512-dhKf903U/PQZY6boNNtAGdWbG85WAbjT/1xYoZIC7FAY0yWapOBQVsVrDl58W86//e1VpMNBtRV4MaXfdMySFA=="],
 
     "safer-buffer": ["safer-buffer@2.1.2", "", {}, "sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg=="],
-
-    "sankrav.retail": ["sankrav.retail@workspace:src/frontend/sankrav-retail"],
-
-    "sankrav.retail.admin": ["sankrav.retail.admin@workspace:src/frontend/licensing"],
 
     "sass": ["sass@1.108.2", "", { "dependencies": { "chokidar": "^5.0.0", "immutable": "^5.1.5", "source-map-js": ">=0.6.2 <2.0.0" }, "optionalDependencies": { "@parcel/watcher": "^2.4.1" }, "bin": { "sass": "sass.js" } }, "sha512-kugK8djotnG9HQRPTOf36asKYlxg8rWWsNLYHOgWDIVOiZQqlRfKBgF4XXM6kfw146kIDMvm57B4GIkvDSyTzA=="],
 
@@ -1564,9 +1564,9 @@
 
     "@lucide/angular/tslib": ["tslib@2.8.1", "", {}, "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="],
 
-    "@napi-rs/wasm-runtime/@emnapi/core": ["@emnapi/core@2.0.0-beta.2", "", { "dependencies": { "@emnapi/wasi-threads": "2.2.0", "tslib": "^2.4.0" } }, "sha512-MzCVoWtcg4Pm2B3je5mMvYMvj3MmBKw+fU7vbsJc9/iT8ip6/eYIHo/Dsm/mr+wsHB6SEyJDuxB09Yy6r/8+4A=="],
+    "@napi-rs/wasm-runtime/@emnapi/core": ["@emnapi/core@1.11.3", "", { "dependencies": { "@emnapi/wasi-threads": "1.2.3", "tslib": "^2.4.0" } }, "sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg=="],
 
-    "@napi-rs/wasm-runtime/@emnapi/runtime": ["@emnapi/runtime@2.0.0-beta.2", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-JcrSPzPvZuNZvJqPTF9Fw25LbOJ8avzFVlaf2grmH4Cku0oGP47tRgqPZadcfj3YoZMHkFVnCYFbQM8I+i5QEw=="],
+    "@napi-rs/wasm-runtime/@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
 
     "@parcel/watcher/node-addon-api": ["node-addon-api@7.1.1", "", {}, "sha512-5m3bsyrjFWE1xf7nz7YXdN4udnVtXK6/Yfgn5qnahL6bCkf2yKt4k3nuTKAtT4r3IG8JNR2ncsIMdZuAzJjHQQ=="],
 
@@ -1689,6 +1689,12 @@
     "@angular/compiler-cli/yargs/string-width": ["string-width@7.2.0", "", { "dependencies": { "emoji-regex": "^10.3.0", "get-east-asian-width": "^1.0.0", "strip-ansi": "^7.1.0" } }, "sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ=="],
 
     "@jsverse/transloco-utils/cosmiconfig/js-yaml": ["js-yaml@4.1.1", "", { "dependencies": { "argparse": "^2.0.1" }, "bin": { "js-yaml": "bin/js-yaml.js" } }, "sha512-qQKT4zQxXl8lLwBtHMWwaTcGfFOZviOJet3Oy/xmGk2gZH677CJM9EvtfdSkgWcATZhj/55JZ0rmy3myCT5lsA=="],
+
+    "@napi-rs/wasm-runtime/@emnapi/core/@emnapi/wasi-threads": ["@emnapi/wasi-threads@1.2.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-ELEBe8PsLvvJ6QMr0zLt8ffvOHW/dc1m3CEzNMg7aJUv3bMaoDtw2TXyDAwkYBuroxxuHEwhRTLJSe5sya547g=="],
+
+    "@napi-rs/wasm-runtime/@emnapi/core/tslib": ["tslib@2.8.1", "", {}, "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="],
+
+    "@napi-rs/wasm-runtime/@emnapi/runtime/tslib": ["tslib@2.8.1", "", {}, "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="],
 
     "@tailwindcss/oxide-wasm32-wasi/@tybys/wasm-util/tslib": ["tslib@2.9.1", "", {}, "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA=="],
 

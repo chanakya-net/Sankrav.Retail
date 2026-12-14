@@ -70,7 +70,8 @@ export interface InvoiceAccentOption {
   readonly labelKey: string;
 }
 
-export const MAX_SHOP_LOGO_BYTES = 2 * 1024 * 1024;
+/** Maximum selectable raw logo file size before client-side resizing (10 MB). */
+export const MAX_SHOP_LOGO_BYTES = 10 * 1024 * 1024;
 /** Maximum resized upload size enforced by both the client resizer and the API (190 KB). */
 export const MAX_SHOP_LOGO_UPLOAD_BYTES = 190 * 1024;
 /** 3x print resolution for the largest displayed invoice logo (170x68 CSS px on A4/A5); matches server cap. */

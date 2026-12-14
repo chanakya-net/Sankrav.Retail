@@ -16,19 +16,16 @@ public sealed class ShopLogoHandlersTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 14, 12, 0, 0, TimeSpan.Zero);
     private static readonly byte[] ValidPng = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x01, 0x02, 0x03, 0x04];
-    private static readonly byte[] ResizedPng = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x09, 0x08];
 
     private readonly ShopSetupAccessFixture _setup = new();
     private readonly IShopInvoiceFormatSettingsRepository _repository = Substitute.For<IShopInvoiceFormatSettingsRepository>();
     private readonly ITenantFileStore _fileStore = Substitute.For<ITenantFileStore>();
-    private readonly IShopLogoProcessor _processor = Substitute.For<IShopLogoProcessor>();
+    private readonly IShopLogoDimensionValidator _dimensionValidator = Substitute.For<IShopLogoDimensionValidator>();
     private readonly FixedTimeProvider _clock = new(Now);
 
     public ShopLogoHandlersTests()
     {
-        _processor.ProcessAsync(Arg.Any<byte[]>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(call => Task.FromResult<ErrorOr<ProcessedShopLogo>>(
-                new ProcessedShopLogo(ResizedPng, call.ArgAt<string>(1))));
+        _dimensionValidator.ValidateDimensions(Arg.Any<byte[]>()).Returns(Result.Success);
         _fileStore.ListCategoryAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(Array.Empty<TenantFileListEntry>());
     }
@@ -39,7 +36,7 @@ public sealed class ShopLogoHandlersTests
             _setup.Shops,
             _repository,
             _fileStore,
-            _processor,
+            _dimensionValidator,
             _clock,
             NullLogger<UploadShopLogoCommandHandler>.Instance);
 
@@ -55,7 +52,7 @@ public sealed class ShopLogoHandlersTests
         new(_setup.Access, _repository, _fileStore);
 
     [Fact]
-    public async Task Upload_ProcessesResizesAndCommitsNewLogo()
+    public async Task Upload_ValidatesAndStoresUploadedBytesUnchanged()
     {
         var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
         var shop = Shop.Create("Main Shop", "1 Road", "Bengaluru", "Karnataka", "560001", null, null, null);
@@ -78,8 +75,27 @@ public sealed class ShopLogoHandlersTests
         Assert.True(result.Value.HasLogo);
         Assert.True(result.Value.ShowLogo);
         Assert.Equal(1, result.Value.Version);
-        Assert.Equal(ResizedPng, writtenBytes);
+        Assert.Equal(ValidPng, writtenBytes);
         _repository.Received(1).Add(Arg.Is<ShopInvoiceFormatSettings>(s => s.ShopId == shop.Id && s.HasLogo));
+    }
+
+    [Fact]
+    public async Task Upload_WhenDimensionsExceedLimit_RejectsWithoutWritingBlob()
+    {
+        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var shop = Shop.Create("Main Shop", "1 Road", "Bengaluru", "Karnataka", "560001", null, null, null);
+        var session = _setup.Member(shop.Id, owner, ShopRole.Owner, shop);
+        _dimensionValidator.ValidateDimensions(ValidPng)
+            .Returns(Errors.InvoiceFormatSettings.LogoDimensionsTooLarge);
+
+        var result = await CreateUploadSut().HandleAsync(
+            new UploadShopLogoCommand(shop.Id, owner.Id, ValidPng, "image/png", 0) { Session = session },
+            CancellationToken.None);
+
+        Assert.True(result.IsError);
+        Assert.Equal(Errors.InvoiceFormatSettings.LogoDimensionsTooLarge.Code, result.FirstError.Code);
+        await _fileStore.DidNotReceive().WriteAsync(
+            Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<Stream>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -145,8 +161,7 @@ public sealed class ShopLogoHandlersTests
 
         Assert.True(result.IsError);
         Assert.Equal(Errors.Shop.UserIsNotOwner.Code, result.FirstError.Code);
-        await _processor.DidNotReceive().ProcessAsync(
-            Arg.Any<byte[]>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+        _dimensionValidator.DidNotReceive().ValidateDimensions(Arg.Any<byte[]>());
         await _fileStore.DidNotReceive().WriteAsync(
             Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<Stream>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
     }

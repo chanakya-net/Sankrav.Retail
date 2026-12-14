@@ -104,6 +104,7 @@ export class CreateShopOverlayComponent implements OnInit {
   readonly invoiceFormatDraft = signal<ShopInvoiceFormatSettingsDto>(defaultShopInvoiceFormat(''));
   readonly invoiceFormatCustomized = signal(false);
   readonly logoFile = signal<File | null>(null);
+  readonly isLogoBusy = signal(false);
   readonly isSubmitting = this.store.selectSignal(selectShopsSubmitting);
   readonly serverError = this.store.selectSignal(selectShopsErrorMessage);
 
@@ -171,6 +172,9 @@ export class CreateShopOverlayComponent implements OnInit {
     }
     if (step === 2) {
       this.syncStateToGstIfEmpty();
+    }
+    if (step !== 3) {
+      this.isLogoBusy.set(false);
     }
     this.activeStep.set(step);
   }
@@ -242,6 +246,10 @@ export class CreateShopOverlayComponent implements OnInit {
     this.logoFile.set(file);
   }
 
+  onLogoBusyChange(busy: boolean): void {
+    this.isLogoBusy.set(busy);
+  }
+
   get previewShopIdentity(): PreviewShopIdentity {
     const raw = this.shopForm.getRawValue();
     return {
@@ -310,7 +318,13 @@ export class CreateShopOverlayComponent implements OnInit {
   }
 
   submit(): void {
-    if (this.isSubmitting() || !this.canCreate() || this.activeStep() === 0 || this.gstLookupExpired()) {
+    if (
+      this.isSubmitting() ||
+      this.isLogoBusy() ||
+      !this.canCreate() ||
+      this.activeStep() === 0 ||
+      this.gstLookupExpired()
+    ) {
       return;
     }
     if (this.shopForm.invalid) {

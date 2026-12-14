@@ -39,7 +39,7 @@ internal static class StorageAndExportJobRegistration
                 ? new AzureBlobTenantFileStore(options)
                 : new LocalFilesystemTenantFileStore(options);
         });
-        services.AddSingleton<IShopLogoProcessor, SkiaShopLogoProcessor>();
+        services.AddSingleton<IShopLogoDimensionValidator, SkiaShopLogoDimensionValidator>();
 
         services.AddScoped<IWorkerSessionScope, WorkerSessionScope>();
         services.AddScoped<IExportJobRepository, ExportJobRepository>();
