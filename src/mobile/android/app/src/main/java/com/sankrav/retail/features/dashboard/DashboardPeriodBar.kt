@@ -25,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import com.sankrav.retail.R
 import com.sankrav.retail.core.ui.Notice
 import com.sankrav.retail.core.ui.SegmentedChoice
@@ -156,7 +155,7 @@ private fun DateFieldButton(
             verticalArrangement = Arrangement.spacedBy(Scale.pillPad),
         ) {
             Text(stringResource(label), style = DashboardType.micro, color = colors.muted)
-            Text(value, style = DashboardType.bodyStrong, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(value, style = DashboardType.bodyStrong, color = colors.ink)
         }
     }
 }

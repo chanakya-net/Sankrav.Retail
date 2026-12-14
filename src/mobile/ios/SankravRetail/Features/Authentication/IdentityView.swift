@@ -16,7 +16,19 @@ struct IdentityView: View {
     @ViewBuilder private var identityForm: some View {
         Heading(model.identity.step.title)
         if model.phoneUnavailable {
-            LinkAction("retry_phone", action: model.loadAvailability)
+            VStack(alignment: .leading, spacing: Measure.small) {
+                if model.notice != "phone_unavailable" {
+                    Text("phone_unavailable")
+                        .font(.subheadline)
+                        .foregroundStyle(brand.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Button("retry", action: model.loadAvailability)
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .accessibilityHint(Text("retry_phone"))
+                    .accessibilityIdentifier("retry_phone")
+            }
         }
         switch model.identity.step {
         case .login: login

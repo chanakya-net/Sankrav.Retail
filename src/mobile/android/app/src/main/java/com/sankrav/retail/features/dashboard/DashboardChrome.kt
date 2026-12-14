@@ -361,7 +361,7 @@ internal fun ExpandedDashboardBar(
                     PeriodTogglePill(
                         period = dashboard.period,
                         onSelect = onPeriod,
-                        modifier = Modifier.width(Scale.periodBarWidth),
+                        modifier = Modifier.weight(2f),
                     )
                 }
                 IconButton(
