@@ -22,6 +22,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -67,16 +68,22 @@ private fun dashboardSubtitle(overview: DashboardOverviewDto?): String =
     }
 
 private fun isSlimRailMode(
-    destination: Int,
     expanded: Int,
     fold: Fold?,
-): Boolean = destination == R.string.dashboard_title && expanded == 0 && fold == null
+): Boolean = expanded == 0 && fold == null
+
+internal data class DashboardShellOptions(
+    val attention: AttentionLevel = AttentionLevel.None,
+    val isFocusedForm: (Int) -> Boolean = { false },
+)
 
 @Composable
 internal fun DashboardScreen(
     state: RetailState,
     events: RetailEvents,
     fold: Fold?,
+    options: DashboardShellOptions = DashboardShellOptions(),
+    destinationContent: @Composable (Int, Boolean) -> Boolean = { _, _ -> false },
 ) {
     var destination by rememberSaveable { mutableIntStateOf(R.string.dashboard_title) }
     val expanded = rememberSaveable { mutableIntStateOf(0) }
@@ -87,20 +94,24 @@ internal fun DashboardScreen(
         destination = R.string.dashboard_title
         expanded.intValue = 0
     }
+    val focusedForm = options.isFocusedForm(destination)
+    LaunchedEffect(focusedForm, destination) {
+        if (focusedForm) expanded.intValue = 0
+    }
     val fontScale = LocalDensity.current.fontScale
-    val useSlimRail = isSlimRailMode(destination, expanded.intValue, fold)
+    val useSlimRail = isSlimRailMode(expanded.intValue, fold)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val panels = dashboardPanels(DpSize(maxWidth, maxHeight), fold, fontScale, slimRail = useSlimRail)
         val side = panels.companion
         val drawer = key(side == null) { rememberDrawerState(DrawerValue.Closed) }
         val scope = rememberCoroutineScope()
         val close: () -> Unit = { scope.launch { drawer.close() } }
-        BackHandler(enabled = destination != R.string.dashboard_title && !drawer.isOpen, onBack = home)
+        val collapseSidebar = collapseAction(side != null, fold) { expanded.intValue = 0 }
+        BackHandler(enabled = canReturnHome(destination, drawer.isOpen, focusedForm), onBack = home)
         val menu = @Composable {
             DashboardMenu(
                 state = state,
-                destination = destination,
-                expanded = expanded,
+                chrome = MenuChrome(destination, expanded, options.attention, collapseSidebar),
                 select = {
                     destination = it
                     if (it == R.string.dashboard_title) expanded.intValue = 0
@@ -115,44 +126,130 @@ internal fun DashboardScreen(
                 close = if (side == null) close else null,
             )
         }
-        val formWidth = panels.form.right - panels.form.left
-        val wideBody = side != null && formWidth >= Scale.twoColumnMin && fontScale <= 1.35f
-        val periodInHeader = side != null && destination == R.string.dashboard_title && wideBody
-        val pageContext = PageContext(state, shop, destination, scroll, wideBody, !periodInHeader)
-        val content = @Composable { DashboardPage(pageContext, { destination = it }, events.dashboard) }
+        val pageContext = buildPageContext(state, shop, destination, scroll, panels, fontScale)
+        val content = @Composable { DashboardPage(pageContext, { destination = it }, events.dashboard, destinationContent) }
         if (side != null) {
-            DashboardSidePane(
-                useSlimRail = useSlimRail && side.right - side.left <= Scale.railSlim,
-                modifier = Modifier.pane(side),
-                menu = menu,
-                onNewSale = { destination = R.string.dashboard_action_new_sale },
-                onExpandGroup = { expanded.intValue = it },
-                onShell = events.shell,
-            )
+            val callbacks =
+                RailCallbacks(
+                    onNewSale = { destination = R.string.dashboard_action_new_sale },
+                    onHome = home,
+                    onExpandGroup = { expanded.intValue = it },
+                    onShell = events.shell,
+                )
+            val slim = useSlimRail && side.right - side.left <= Scale.railSlimWide
+            DashboardSidePane(SidePaneConfig(slim, destination, options.attention, callbacks), Modifier.pane(side), menu)
         }
-        Box(Modifier.pane(panels.form)) {
-            if (side == null) {
-                val chrome = CompactChrome(drawer, formWidth, shop, dateSubtitle, destination, state.dashboard.loading)
-                CompactDashboard(chrome, menu, { events.dashboard(DashboardAction.Refresh) }, { destination = it }, content)
-            } else {
-                ExpandedDashboardPane(shop, dateSubtitle, destination, state.dashboard, events.dashboard, content)
-            }
+        val formArgs =
+            FormPaneArgs(
+                bounds = panels.form,
+                compact = side == null,
+                drawer = drawer,
+                context = pageContext,
+                options = options,
+                onDashboard = events.dashboard,
+                onNavigate = { destination = it },
+            )
+        DashboardFormPane(formArgs, menu, content)
+    }
+}
+
+private fun collapseAction(
+    hasSide: Boolean,
+    fold: Fold?,
+    collapse: () -> Unit,
+): (() -> Unit)? = if (hasSide && fold == null) collapse else null
+
+private fun canReturnHome(
+    @StringRes destination: Int,
+    drawerOpen: Boolean,
+    focusedForm: Boolean,
+): Boolean = destination != R.string.dashboard_title && !drawerOpen && !focusedForm
+
+private fun buildPageContext(
+    state: RetailState,
+    shop: String,
+    @StringRes destination: Int,
+    scroll: ScrollState,
+    panels: com.sankrav.retail.theme.PaneLayout,
+    fontScale: Float,
+): PageContext {
+    val hasSide = panels.companion != null
+    val formWidth = panels.form.right - panels.form.left
+    val wideBody = formWidth >= Scale.twoColumnMin * fontScale.coerceAtLeast(1f) && fontScale <= 1.4f
+    val periodInHeader = hasSide && destination == R.string.dashboard_title && wideBody
+    return PageContext(state, shop, destination, scroll, wideBody, !periodInHeader)
+}
+
+private data class FormPaneArgs(
+    val bounds: androidx.compose.ui.unit.DpRect,
+    val compact: Boolean,
+    val drawer: androidx.compose.material3.DrawerState,
+    val context: PageContext,
+    val options: DashboardShellOptions,
+    val onDashboard: (DashboardAction) -> Unit,
+    val onNavigate: (Int) -> Unit,
+)
+
+@Composable
+private fun DashboardFormPane(
+    args: FormPaneArgs,
+    menu: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val formWidth = args.bounds.right - args.bounds.left
+    val subtitle = dashboardSubtitle(args.context.state.dashboard.overview)
+    Box(Modifier.pane(args.bounds)) {
+        if (args.compact) {
+            val chrome = buildCompactChrome(args.drawer, formWidth, args.context, args.options)
+            CompactDashboard(chrome, menu, { args.onDashboard(DashboardAction.Refresh) }, args.onNavigate, content)
+        } else {
+            ExpandedDashboardPane(
+                context = args.context,
+                subtitle = subtitle,
+                onAction = args.onDashboard,
+                content = content,
+            )
         }
     }
 }
 
 @Composable
+private fun buildCompactChrome(
+    drawer: androidx.compose.material3.DrawerState,
+    width: androidx.compose.ui.unit.Dp,
+    context: PageContext,
+    options: DashboardShellOptions,
+): CompactChrome {
+    val shop = context.state.account?.activeShop
+    return CompactChrome(
+        drawer = drawer,
+        width = width,
+        shop = context.shop,
+        subtitle = dashboardSubtitle(context.state.dashboard.overview),
+        destination = context.destination,
+        loading = context.state.dashboard.loading,
+        role = shop?.role,
+        attention = options.attention,
+        hideBottomBar = options.isFocusedForm(context.destination),
+    )
+}
+
+private class SidePaneConfig(
+    val useSlimRail: Boolean,
+    @param:StringRes val destination: Int,
+    val attention: AttentionLevel,
+    val railCallbacks: RailCallbacks,
+)
+
+@Composable
 private fun DashboardSidePane(
-    useSlimRail: Boolean,
+    config: SidePaneConfig,
     modifier: Modifier,
     menu: @Composable () -> Unit,
-    onNewSale: () -> Unit,
-    onExpandGroup: (Int) -> Unit,
-    onShell: (com.sankrav.retail.ShellAction) -> Unit,
 ) {
     Box(modifier) {
-        if (useSlimRail) {
-            DashboardNavigationRail(onNewSale, onExpandGroup, onShell)
+        if (config.useSlimRail) {
+            DashboardNavigationRail(config.destination, config.attention, config.railCallbacks)
         } else {
             menu()
         }
@@ -162,20 +259,18 @@ private fun DashboardSidePane(
 
 @Composable
 private fun ExpandedDashboardPane(
-    shop: String,
+    context: PageContext,
     subtitle: String,
-    @StringRes destination: Int,
-    dashboard: DashboardState,
     onAction: (DashboardAction) -> Unit,
     content: @Composable () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
-        if (destination == R.string.dashboard_title) {
+        if (context.destination == R.string.dashboard_title) {
             ExpandedDashboardBar(
-                shop = shop,
+                shop = context.shop,
                 subtitle = subtitle,
-                period = dashboard.period,
-                loading = dashboard.loading,
+                dashboard = context.state.dashboard,
+                showPeriod = !context.showInlinePeriodBar,
                 onPeriod = { onAction(DashboardAction.SelectPeriod(it)) },
                 onRefresh = { onAction(DashboardAction.Refresh) },
             )
@@ -190,8 +285,10 @@ private fun DashboardPage(
     context: PageContext,
     onNavigate: (Int) -> Unit,
     onAction: (DashboardAction) -> Unit,
+    destinationContent: @Composable (Int, Boolean) -> Boolean,
 ) {
     if (context.destination != R.string.dashboard_title) {
+        if (destinationContent(context.destination, context.wideBody)) return
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Scale.field),
             verticalArrangement = Arrangement.spacedBy(Scale.field),

@@ -6,6 +6,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -17,6 +19,8 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +46,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import com.sankrav.retail.R
 import com.sankrav.retail.theme.LocalBrand
 import com.sankrav.retail.theme.Scale
@@ -170,8 +175,9 @@ internal fun SegmentedChoice(
 ) {
     val colors = LocalBrand.current
     val fontScale = LocalDensity.current.fontScale
+    val minWidth = (if (options.size == 2) Scale.segmentedTwoMin else Scale.segmentedMin) * fontScale.coerceAtLeast(1f)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val compactSegments = options.size in 2..3 && fontScale <= SEGMENTED_MAX_FONT_SCALE && maxWidth >= Scale.segmentedMin
+        val compactSegments = options.size in 2..3 && fontScale <= SEGMENTED_MAX_FONT_SCALE && maxWidth >= minWidth
         if (compactSegments) {
             SingleChoiceSegmentedButtonRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -195,16 +201,62 @@ internal fun SegmentedChoice(
                                 inactiveBorderColor = colors.border,
                             ),
                     ) {
-                        Text(label, style = MaterialTheme.typography.labelLarge)
+                        Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
         } else {
-            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
-                options.forEachIndexed { index, label ->
-                    Option(label, index == selectedIndex) { onSelect(index) }
-                }
-            }
+            ChoiceChips(options, selectedIndex, onSelect)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ChoiceChips(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+) {
+    val colors = LocalBrand.current
+    val chipColors =
+        FilterChipDefaults.filterChipColors(
+            containerColor = colors.surface,
+            labelColor = colors.ink,
+            selectedContainerColor = colors.primarySoft,
+            selectedLabelColor = colors.primaryInk,
+            selectedLeadingIconColor = colors.primaryInk,
+        )
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(Scale.sm),
+        verticalArrangement = Arrangement.spacedBy(Scale.sm),
+    ) {
+        options.forEachIndexed { index, label ->
+            val selected = index == selectedIndex
+            FilterChip(
+                selected = selected,
+                onClick = { onSelect(index) },
+                enabled = !LocalBusy.current,
+                shape = Scale.pill,
+                colors = chipColors,
+                border =
+                    FilterChipDefaults.filterChipBorder(
+                        enabled = !LocalBusy.current,
+                        selected = selected,
+                        borderColor = colors.border,
+                        selectedBorderColor = colors.primary,
+                        borderWidth = Scale.stroke,
+                        selectedBorderWidth = Scale.strokeStrong,
+                    ),
+                leadingIcon =
+                    if (selected) {
+                        { Icon(painterResource(R.drawable.ic_check_circle), null, Modifier.size(Scale.iconSm)) }
+                    } else {
+                        null
+                    },
+                label = { Text(label, style = MaterialTheme.typography.labelLarge) },
+            )
         }
     }
 }

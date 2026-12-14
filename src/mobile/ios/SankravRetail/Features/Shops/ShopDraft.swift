@@ -160,24 +160,3 @@ struct ShopDraft: Equatable {
                 }
     }
 }
-
-enum GSTRegistration {
-    static func known(_ code: String) -> Bool {
-        GstStates.all.contains { $0.code == code }
-    }
-
-    static func valid(_ number: String) -> Bool {
-        let shape = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$"
-        guard number.count == 15, number.range(of: shape, options: .regularExpression) != nil,
-            known(String(number.prefix(2)))
-        else { return false }
-        let alphabet = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-        var sum = 0
-        for (index, character) in number.dropLast().enumerated() {
-            guard let value = alphabet.firstIndex(of: character) else { return false }
-            let product = value * (index.isMultiple(of: 2) ? 1 : 2)
-            sum += product / alphabet.count + product % alphabet.count
-        }
-        return number.last == alphabet[(alphabet.count - sum % alphabet.count) % alphabet.count]
-    }
-}

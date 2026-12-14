@@ -8,6 +8,7 @@ import com.sankrav.retail.core.session.Account
 import com.sankrav.retail.core.session.ScopeChanged
 import com.sankrav.retail.core.session.SessionExpired
 import com.sankrav.retail.core.session.Sessions
+import com.sankrav.retail.core.storage.StorageFailure
 import com.sankrav.retail.core.ui.Problem
 import com.sankrav.retail.core.ui.safeProblem
 import java.io.IOException
@@ -22,7 +23,9 @@ internal sealed interface DashboardLoadResult {
         val problem: Problem,
     ) : DashboardLoadResult
 
-    data object Expired : DashboardLoadResult
+    data class Expired(
+        val problem: Problem = Problem(R.string.session_expired),
+    ) : DashboardLoadResult
 
     data object ScopeDropped : DashboardLoadResult
 }
@@ -48,11 +51,17 @@ internal class DashboardClient(
         try {
             DashboardLoadResult.Loaded(load(account, from, to))
         } catch (error: ApiFailure) {
-            if (error.status == 401) DashboardLoadResult.Expired else DashboardLoadResult.Failed(error.safeProblem())
+            if (error.status == 401) DashboardLoadResult.Expired() else DashboardLoadResult.Failed(error.safeProblem())
         } catch (_: SessionExpired) {
-            DashboardLoadResult.Expired
+            DashboardLoadResult.Expired()
         } catch (_: ScopeChanged) {
             DashboardLoadResult.ScopeDropped
+        } catch (_: StorageFailure) {
+            if (!sessions.hasSession()) {
+                DashboardLoadResult.Expired(Problem(R.string.storage_unavailable))
+            } else {
+                DashboardLoadResult.Failed(Problem(R.string.storage_unavailable))
+            }
         } catch (_: ProtocolFailure) {
             DashboardLoadResult.Failed(Problem(R.string.dashboard_load_failed))
         } catch (_: IOException) {
@@ -77,5 +86,5 @@ internal fun applyDashboardLoad(
     when (result) {
         is DashboardLoadResult.Loaded -> current.copy(loading = false, error = null, overview = result.overview, alertsPage = 1)
         is DashboardLoadResult.Failed -> current.copy(loading = false, error = result.problem)
-        DashboardLoadResult.Expired, DashboardLoadResult.ScopeDropped -> current.copy(loading = false)
+        is DashboardLoadResult.Expired, DashboardLoadResult.ScopeDropped -> current.copy(loading = false)
     }

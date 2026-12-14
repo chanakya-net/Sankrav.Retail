@@ -5,7 +5,14 @@ struct AdaptiveRegions: Equatable {
     let form: CGRect
     let aside: CGRect?
 
-    init(size: CGSize, reserved: [CGRect], largeText: Bool, dashboard: Bool = false, slimRail: Bool = false) {
+    init(
+        size: CGSize,
+        reserved: [CGRect],
+        largeText: Bool,
+        dashboard: Bool = false,
+        slimRail: Bool = false,
+        wideRail: Bool = false
+    ) {
         let window = CGRect(origin: .zero, size: size)
         let divisions = reserved.filter { $0.intersects(window) }
         if !divisions.isEmpty {
@@ -20,9 +27,10 @@ struct AdaptiveRegions: Equatable {
         } else if size.width >= (dashboard ? Measure.navigationWidth + Measure.paneMinimum : Measure.expandedWidth),
             size.height >= Measure.expandedHeight, !largeText
         {
+            let slimWidth = wideRail ? Measure.railSlimWide : Measure.railSlim
             let split: CGFloat =
                 if dashboard {
-                    slimRail ? Measure.railSlim : Measure.navigationWidth
+                    slimRail ? slimWidth : Measure.navigationWidth
                 } else {
                     min(size.width * Measure.sidebarRatio, Measure.sidebarWidth)
                 }
@@ -57,7 +65,8 @@ struct AdaptiveRegions: Equatable {
             reserved: obstacles,
             largeText: text.isAccessibilitySize,
             dashboard: dashboard,
-            slimRail: slimRail
+            slimRail: slimRail,
+            wideRail: text.prefersWideRail
         )
     }
 

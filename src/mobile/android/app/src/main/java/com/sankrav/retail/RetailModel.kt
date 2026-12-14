@@ -19,10 +19,12 @@ import com.sankrav.retail.features.dashboard.DashboardState
 import com.sankrav.retail.features.dashboard.applyDashboardLoad
 import com.sankrav.retail.features.dashboard.beginDashboardLoad
 import com.sankrav.retail.features.dashboard.reduceDashboard
+import com.sankrav.retail.features.parties.PartiesState
 import com.sankrav.retail.features.shops.Destination
 import com.sankrav.retail.features.shops.ShopAction
 import com.sankrav.retail.features.shops.ShopState
 import com.sankrav.retail.features.shops.ShopStep
+import com.sankrav.retail.features.subscription.SubscriptionState
 import com.sankrav.retail.features.trial.BillingAction
 import com.sankrav.retail.features.trial.BillingDraft
 import com.sankrav.retail.features.trial.BillingState
@@ -48,8 +50,19 @@ internal class RetailModel(
 ) : ViewModel() {
     private val mutable = MutableStateFlow(RetailState())
     val state = mutable.asStateFlow()
-    val events = RetailEvents(::shell, ::authentication, ::shop, ::trial, ::billing, ::dashboard)
     private lateinit var services: RetailServices
+    private val workspace = WorkspaceController(viewModelScope, { ui }, { ui = it }, { services }, ::signOut)
+    val events =
+        RetailEvents(
+            ::shell,
+            ::authentication,
+            ::shop,
+            ::trial,
+            ::billing,
+            ::dashboard,
+            workspace::onSubscription,
+            workspace::onParty,
+        )
     private var poll: Job? = null
     private var autosave: Job? = null
     private var retry: Job? = null
@@ -225,53 +238,32 @@ internal class RetailModel(
         val form = (ui.stage as? Stage.Setup)?.form ?: return
         if (ui.busy) return
         when (action) {
-            is ShopAction.Edit -> {
-                draft(form.copy(draft = action.draft))
-            }
-
-            is ShopAction.Select -> {
-                perform {
-                    if (form.choices.none { it.shopId == action.id }) throw ProtocolFailure()
-                    follow(services.shops.select(account(), action.id))
-                }
-            }
-
-            ShopAction.Registered -> {
-                draft(form.chooseRegistration(registered = true))
-            }
-
-            ShopAction.Unregistered -> {
-                draft(form.chooseRegistration(registered = false))
-            }
-
-            ShopAction.EditDetails -> {
-                draft(form.copy(step = ShopStep.Details))
-            }
-
-            ShopAction.Next -> {
-                edit { form.next() }
-            }
-
-            ShopAction.Manual -> {
-                edit { form.manual() }
-            }
-
-            ShopAction.Lookup -> {
-                perform { draft(services.lookup.retrieve(account(), form.draft)) }
-            }
-
-            ShopAction.Submit -> {
-                perform {
-                    autosave?.cancel()
-                    follow(services.shops.create(account(), form))
-                }
-            }
-
-            ShopAction.Refresh -> {
-                perform { follow(services.shops.reconcile(account())) }
-            }
+            is ShopAction.Edit -> draft(form.copy(draft = action.draft))
+            is ShopAction.Select -> selectShop(form, action.id)
+            ShopAction.Registered -> draft(form.chooseRegistration(registered = true))
+            ShopAction.Unregistered -> draft(form.chooseRegistration(registered = false))
+            ShopAction.EditDetails -> draft(form.copy(step = ShopStep.Details))
+            ShopAction.Next -> edit { form.next() }
+            ShopAction.Manual -> edit { form.manual() }
+            ShopAction.Lookup -> perform { draft(services.lookup.retrieve(account(), form.draft)) }
+            ShopAction.Submit -> submitShop(form)
+            ShopAction.Refresh -> perform { follow(services.shops.reconcile(account())) }
         }
     }
+
+    private fun selectShop(
+        form: ShopState,
+        id: String,
+    ) = perform {
+        if (form.choices.none { it.shopId == id }) throw ProtocolFailure()
+        follow(services.shops.select(account(), id))
+    }
+
+    private fun submitShop(form: ShopState) =
+        perform {
+            autosave?.cancel()
+            follow(services.shops.create(account(), form))
+        }
 
     private fun edit(change: () -> ShopState) {
         try {
@@ -331,9 +323,10 @@ internal class RetailModel(
 
     private suspend fun presentTrial(result: TrialState) {
         if (result is TrialState.Active) {
-            ui = ui.copy(dashboard = DashboardState())
+            ui = ui.copy(dashboard = DashboardState(), subscription = SubscriptionState(), parties = PartiesState())
             show(Stage.Dashboard)
             loadDashboard()
+            workspace.loadSubscription()
         } else if (result is TrialState.Offer && result.preview.reason == "AffiliationRequired") {
             show(Stage.Trial(result))
             show(Stage.Billing(services.billing.open(account())))
@@ -394,8 +387,8 @@ internal class RetailModel(
             viewModelScope.launch {
                 val result = services.dashboard.fetch(active, range.from, range.to)
                 if (ui.account?.epoch != active.epoch || ui.account?.activeShopId != active.activeShopId) return@launch
-                if (result == DashboardLoadResult.Expired) {
-                    signOut(Problem(R.string.session_expired))
+                if (result is DashboardLoadResult.Expired) {
+                    signOut(result.problem)
                 } else {
                     ui = ui.copy(dashboard = applyDashboardLoad(ui.dashboard, result))
                 }
@@ -433,6 +426,7 @@ internal class RetailModel(
         retry?.cancel()
         poll?.cancel()
         dashboardJob?.cancel()
+        workspace.cancelAll()
         previous = null
         ui =
             RetailState(
