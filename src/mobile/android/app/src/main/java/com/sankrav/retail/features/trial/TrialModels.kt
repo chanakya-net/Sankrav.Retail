@@ -125,9 +125,20 @@ internal data class Subscription(
                 lastSynchronizedAt?.instant() != null
     }
 
-    fun trialDeadline(shop: String): Instant? {
+    fun trialDeadline(shop: String): Instant? = accessDeadline(shop, allowedBases = setOf("Trial"), allowGrace = false)
+
+    fun activeAccessDeadline(shop: String): Instant? =
+        accessDeadline(shop, allowedBases = setOf("Trial", "Paid", "Complimentary", "Temporary"), allowGrace = true)
+
+    private fun accessDeadline(
+        shop: String,
+        allowedBases: Set<String>,
+        allowGrace: Boolean,
+    ): Instant? {
         if (schemaVersion != 1 || shopId != shop) throw ProtocolFailure()
-        if (state != "Active" || term == null || term.state != "Active" || term.basis != "Trial") return null
+        val stateAllowed = state == "Active" || (allowGrace && state == "Grace")
+        val basis = term?.basis
+        if (!stateAllowed || term == null || term.state != state || basis !in allowedBases) return null
         if (term.evidenceState != "Complete" || entitlementSynchronization != "Applied") return null
         if (synchronization?.acknowledged() != true) return null
         val now = evaluatedAt.instant()

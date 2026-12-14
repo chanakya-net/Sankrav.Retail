@@ -103,7 +103,13 @@ final class WorkspaceFeaturesTests: XCTestCase {
         XCTAssertFalse(GSTRegistration.valid("29AAACF7412K1Z0"))
         XCTAssertTrue(GSTRegistration.validPAN("AAACF7412K"))
         XCTAssertFalse(GSTRegistration.validPAN("BADPAN"))
+        XCTAssertEqual(GSTRegistration.parseCreditLimitPaise("0"), 0)
+        XCTAssertEqual(GSTRegistration.parseCreditLimitPaise("15000.5"), 1_500_050)
         XCTAssertEqual(GSTRegistration.parseCreditLimitPaise("15000.50"), 1_500_050)
+        XCTAssertNil(GSTRegistration.parseCreditLimitPaise(""))
+        XCTAssertNil(GSTRegistration.parseCreditLimitPaise("12,50"))
+        XCTAssertNil(GSTRegistration.parseCreditLimitPaise("1.2.3"))
+        XCTAssertNil(GSTRegistration.parseCreditLimitPaise("12abc"))
         XCTAssertNil(GSTRegistration.parseCreditLimitPaise("-10"))
         XCTAssertNil(GSTRegistration.parseCreditLimitPaise("10.123"))
 
@@ -209,6 +215,161 @@ final class WorkspaceFeaturesTests: XCTestCase {
         XCTAssertEqual(suppliers.count, 1)
         XCTAssertEqual(suppliers.first?.name, "System Supplier")
         XCTAssertNil(suppliers.first?.address)
+    }
+
+    func testGstClassificationAndTimelineHideUnderEnforcedSuspension() {
+        let comp = PartyGstLookupDTO(
+            gstin: validGstin,
+            lookupId: "1",
+            legalName: nil,
+            tradeName: "Comp Co",
+            status: "Active",
+            taxpayerType: "Composition Scheme",
+            address: nil,
+            retryAfterSeconds: nil
+        )
+        let sez = PartyGstLookupDTO(
+            gstin: validGstin,
+            lookupId: "2",
+            legalName: nil,
+            tradeName: "SEZ Co",
+            status: "Active",
+            taxpayerType: "SEZ Unit",
+            address: nil,
+            retryAfterSeconds: nil
+        )
+        XCTAssertEqual(PartyLogic.applyLookup(comp, to: CustomerDraft()).registrationType, .composition)
+        XCTAssertEqual(PartyLogic.applyLookup(sez, to: CustomerDraft()).registrationType, .sez)
+        XCTAssertEqual(PartyLogic.applyLookup(comp, to: SupplierDraft()).registrationType, .composition)
+        XCTAssertEqual(PartyLogic.applyLookup(sez, to: SupplierDraft()).registrationType, .sez)
+
+        let activeTerm = SubscriptionTermDTO(
+            termId: nil,
+            state: "Active",
+            evidenceState: "Complete",
+            basis: "Paid",
+            billingPeriod: nil,
+            timeZone: nil,
+            startsAt: nil,
+            paidThrough: nil,
+            graceEndsAt: nil,
+            accessEndsAt: nil,
+            nextDeadline: nil,
+            nextPeriodEndsAt: nil,
+            coverageMode: nil,
+            purchasedCapacity: nil,
+            memberAllowance: nil,
+            commercial: nil
+        )
+        let enforced = ShopSubscriptionStatusDTO(
+            schemaVersion: 1,
+            shopId: nil,
+            evaluatedAt: nil,
+            state: "Active",
+            term: activeTerm,
+            accountId: nil,
+            closedAt: nil,
+            observeOnly: false,
+            enforcedSuspensionMode: "Trading",
+            suspension: SubscriptionSuspensionDTO(mode: "Trading", effectiveAt: nil, customerExplanation: "Hold"),
+            entitlementSynchronization: "Applied",
+            synchronization: nil
+        )
+        XCTAssertTrue(SubscriptionFormat.timelineSteps(enforced, isOwner: true).isEmpty)
+
+        let recordedOnly = ShopSubscriptionStatusDTO(
+            schemaVersion: 1,
+            shopId: nil,
+            evaluatedAt: nil,
+            state: "Active",
+            term: activeTerm,
+            accountId: nil,
+            closedAt: nil,
+            observeOnly: true,
+            enforcedSuspensionMode: nil,
+            suspension: SubscriptionSuspensionDTO(mode: "Trading", effectiveAt: nil, customerExplanation: "Saved"),
+            entitlementSynchronization: "Applied",
+            synchronization: nil
+        )
+        XCTAssertFalse(SubscriptionFormat.timelineSteps(recordedOnly, isOwner: true).isEmpty)
+    }
+
+    func testBillingAccountsExpiryPropagatesInsteadOfBeingSwallowed() async throws {
+        let device = TestDevice()
+        let owner = try await device.authenticated()
+        let shopId = try XCTUnwrap(owner.activeShopID).uuidString.lowercased()
+        let accountId = UUID().uuidString.lowercased()
+        let statusJSON =
+            """
+            {"schemaVersion":1,"shopId":"\(shopId)","evaluatedAt":"2026-12-14T10:00:00Z",
+            "state":"Active","accountId":"\(accountId)","observeOnly":false,"entitlementSynchronization":"Applied"}
+            """
+        let authorityJSON =
+            """
+            {"schemaVersion":1,"shopId":"\(shopId)","authorityVerifiedAt":"2026-12-14T10:00:00Z",
+            "validUntil":"2026-12-15T18:29:00Z","enforced":true}
+            """
+        await device.api.add(
+            .reply(device.reply(statusJSON)),
+            .reply(device.reply(authorityJSON)),
+            .reply(device.reply(#"{"code":"Auth.Expired"}"#, status: 401)),
+            .reply(device.reply(#"{"code":"Auth.InvalidRefresh"}"#, status: 401))
+        )
+        do {
+            _ = try await device.session.loadSubscriptionSnapshot(for: owner)
+            XCTFail("Expected MerchantFailure.expired")
+        } catch let failure as MerchantFailure {
+            XCTAssertEqual(failure, .expired)
+        }
+    }
+
+    func testStaleCustomerLookupDoesNotOverwriteReopenedDraft() async throws {
+        let device = TestDevice()
+        let model = RetailModel(session: device.session)
+        let previewJSON =
+            """
+            {"shopId":"\(device.shop)","eligible":false,"reason":"CoverageExists","prospectiveEnd":"2027-02-24T00:00:00Z"}
+            """
+        let dashboardJSON =
+            """
+            {"summary":{"totalSales":0,"saleCount":0,"averageOrderValue":0,"totalPurchases":0,"purchaseCount":0,
+            "customerOutstanding":0,"supplierPayables":0,"lowStockCount":0,"nearExpiryCount":0,"expiredCount":0},
+            "salesTrend":[],"topProducts":[],"alerts":[],"latestSales":[]}
+            """
+        let paidStatus = String(decoding: device.subscription.data, as: UTF8.self)
+            .replacingOccurrences(of: "\"Trial\"", with: "\"Paid\"")
+        await device.api.add(
+            .reply(device.login()),
+            .reply(device.reply(previewJSON)),
+            .reply(device.reply(paidStatus)),
+            .reply(device.reply(dashboardJSON)),
+            .reply(device.reply(paidStatus)),
+            .reply(device.reply(#"{"schemaVersion":1,"shopId":"\#(device.shop)","enforced":false}"#))
+        )
+        model.identity.identifier = "owner@example.test"
+        model.identity.password = "sample"
+        model.login()
+        for _ in 0..<40 where model.dashboardShop == nil {
+            await Task.yield()
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        XCTAssertNotNil(model.dashboardShop)
+
+        let lookupJSON =
+            """
+            {"gstin":"\(validGstin)","lookupId":"22222222-2222-2222-2222-222222222222","tradeName":"Stale Corp"}
+            """
+        await device.api.add(.delayed(device.reply(lookupJSON)))
+        model.openAddCustomer()
+        model.parties.customerDraft.lookupGstin = validGstin
+        model.lookupCustomerGST()
+        await device.api.awaitPending()
+        model.closeAddCustomer()
+        model.openAddCustomer()
+        await device.api.complete()
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertEqual(model.parties.customerDraft.name, "")
+        XCTAssertFalse(model.parties.submitting)
     }
 
     private func makeValidGstin(_ prefix14: String) -> String {

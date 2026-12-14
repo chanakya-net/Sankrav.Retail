@@ -185,14 +185,32 @@ private fun WideSubscriptionBody(
 
 @Composable
 private fun SuspensionSection(status: ShopSubscriptionStatusDto) {
-    val mode = status.enforcedSuspensionMode ?: status.suspension?.mode?.ifBlank { null } ?: return
-    val messageRes =
-        if (mode.equals("Security", ignoreCase = true)) {
-            R.string.sub_suspension_security
+    val enforcedMode = status.enforcedSuspensionMode?.ifBlank { null }
+    if (enforcedMode != null) {
+        val messageRes =
+            if (enforcedMode.equals("Security", ignoreCase = true)) {
+                R.string.sub_suspension_security
+            } else {
+                R.string.sub_suspension_trading
+            }
+        Notice(messageRes, Tone.Error)
+    }
+    val recorded = status.suspension ?: return
+    val recordedMode = recorded.mode.ifBlank { return }
+    val titleRes =
+        if (recordedMode.equals("Security", ignoreCase = true)) {
+            R.string.sub_suspension_saved_security
         } else {
-            R.string.sub_suspension_trading
+            R.string.sub_suspension_saved_trading
         }
-    Notice(messageRes, Tone.Error)
+    SectionCard(title = titleRes) {
+        recorded.customerExplanation?.ifBlank { null }?.let { explanation ->
+            Text(explanation, style = DashboardType.body, color = LocalBrand.current.ink)
+        }
+        formatIstDateTime(recorded.effectiveAt).ifBlank { null }?.let { time ->
+            Detail(R.string.sub_starts_at, time)
+        }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -277,58 +295,14 @@ private fun SummaryFactsRow(
     }
 }
 
-private data class TimelineStep(
-    @param:StringRes val heading: Int,
-    @param:StringRes val body: Int,
-    val active: Boolean = false,
-)
-
-private fun subscriptionTimeline(
-    status: ShopSubscriptionStatusDto,
-    isOwner: Boolean,
-): List<TimelineStep> =
-    when (status.state) {
-        "Active" -> {
-            val isTrial = status.term?.basis == "Trial"
-            listOf(
-                TimelineStep(R.string.sub_timeline_today, R.string.sub_timeline_active_today, active = true),
-                TimelineStep(R.string.sub_valid_until, if (isTrial) R.string.sub_timeline_trial_by else R.string.sub_timeline_paid_by),
-                TimelineStep(R.string.sub_grace_ends, if (isTrial) R.string.sub_timeline_trial_after else R.string.sub_timeline_paid_after),
-            )
-        }
-
-        "Grace" -> {
-            listOf(
-                TimelineStep(R.string.sub_timeline_today, R.string.sub_timeline_grace_by, active = true),
-                TimelineStep(R.string.sub_grace_ends, R.string.sub_timeline_grace_after),
-            )
-        }
-
-        "Expired" -> {
-            listOf(
-                TimelineStep(R.string.sub_timeline_what_works, R.string.sub_timeline_expired_works, active = true),
-                TimelineStep(
-                    R.string.sub_timeline_next_step,
-                    if (isOwner) R.string.sub_timeline_expired_owner else R.string.sub_timeline_expired_member,
-                ),
-            )
-        }
-
-        else -> {
-            listOf(
-                TimelineStep(R.string.sub_timeline_today, R.string.sub_timeline_pending_today, active = true),
-                TimelineStep(R.string.sub_timeline_what_works, R.string.sub_timeline_pending_works),
-            )
-        }
-    }
-
 @Composable
 private fun TimelineCard(
     status: ShopSubscriptionStatusDto,
     isOwner: Boolean,
 ) {
+    val steps = subscriptionTimelineSteps(status, isOwner)
+    if (steps.isEmpty()) return
     val colors = LocalBrand.current
-    val steps = subscriptionTimeline(status, isOwner)
     SectionCard(title = R.string.sub_timeline_heading) {
         steps.forEach { step ->
             Row(

@@ -272,6 +272,8 @@
     <string name="sub_authority_unavailable">Trading access could not be verified. Check again shortly or contact support if this continues.</string>
     <string name="sub_suspension_trading">Trading suspension is enforced for this shop.</string>
     <string name="sub_suspension_security">Security suspension is enforced for this shop.</string>
+    <string name="sub_suspension_saved_trading">Trading suspension saved</string>
+    <string name="sub_suspension_saved_security">Security suspension saved</string>
     <string name="sub_sync_heading">Technical sync details</string>
     <string name="sub_sync_pending">Saved, waiting for confirmation</string>
     <string name="sub_sync_applied">Applied</string>

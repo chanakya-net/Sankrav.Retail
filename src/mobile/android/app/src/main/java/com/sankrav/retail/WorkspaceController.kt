@@ -26,13 +26,19 @@ internal class WorkspaceController(
     private var subscriptionJob: Job? = null
     private var customersJob: Job? = null
     private var suppliersJob: Job? = null
+    private var partyLookupJob: Job? = null
     private var partyWriteJob: Job? = null
+    private var customerDraftGeneration = 0L
+    private var supplierDraftGeneration = 0L
 
     fun cancelAll() {
         subscriptionJob?.cancel()
         customersJob?.cancel()
         suppliersJob?.cancel()
+        partyLookupJob?.cancel()
         partyWriteJob?.cancel()
+        customerDraftGeneration++
+        supplierDraftGeneration++
     }
 
     fun onSubscription(action: SubscriptionAction) {
@@ -59,8 +65,8 @@ internal class WorkspaceController(
             scope.launch {
                 val result = services().subscription.fetch(active)
                 if (!sameScope(active)) return@launch
-                if (result == SubscriptionLoadResult.Expired) {
-                    onSessionExpired(Problem(R.string.session_expired))
+                if (result is SubscriptionLoadResult.Expired) {
+                    onSessionExpired(result.problem)
                 } else {
                     val latest = readState()
                     writeState(latest.copy(subscription = applySubscriptionLoad(latest.subscription, result)))
@@ -76,17 +82,36 @@ internal class WorkspaceController(
             PartyAction.RefreshSuppliers -> loadSuppliers()
             is PartyAction.SearchCustomers -> writeParties { copy(customerSearch = action.query) }
             is PartyAction.SearchSuppliers -> writeParties { copy(supplierSearch = action.query) }
-            PartyAction.OpenAddCustomer -> writeParties { copy(addingCustomer = true, customerDraft = CustomerDraft(), error = null) }
-            PartyAction.CloseAddCustomer -> writeParties { copy(addingCustomer = false, error = null) }
+            PartyAction.OpenAddCustomer -> openAddCustomer()
+            PartyAction.CloseAddCustomer -> closeAddCustomer()
             is PartyAction.EditCustomer -> writeParties { copy(customerDraft = action.draft, error = null) }
             PartyAction.LookupCustomerGst -> lookupCustomerGst()
             PartyAction.SubmitCustomer -> submitCustomer()
             PartyAction.OpenAddSupplier -> openAddSupplier()
-            PartyAction.CloseAddSupplier -> writeParties { copy(addingSupplier = false, error = null) }
+            PartyAction.CloseAddSupplier -> closeAddSupplier()
             is PartyAction.EditSupplier -> writeParties { copy(supplierDraft = action.draft, error = null) }
             PartyAction.LookupSupplierGst -> lookupSupplierGst()
             PartyAction.SubmitSupplier -> submitSupplier()
         }
+    }
+
+    private fun openAddCustomer() {
+        partyLookupJob?.cancel()
+        customerDraftGeneration++
+        writeParties {
+            copy(
+                addingCustomer = true,
+                customerDraft = CustomerDraft(),
+                submitting = partyWriteJob?.isActive == true,
+                error = null,
+            )
+        }
+    }
+
+    private fun closeAddCustomer() {
+        partyLookupJob?.cancel()
+        customerDraftGeneration++
+        writeParties { copy(addingCustomer = false, submitting = partyWriteJob?.isActive == true, error = null) }
     }
 
     private fun openAddSupplier() {
@@ -95,7 +120,22 @@ internal class WorkspaceController(
             writeParties { copy(error = Problem(R.string.access_denied)) }
             return
         }
-        writeParties { copy(addingSupplier = true, supplierDraft = SupplierDraft(), error = null) }
+        partyLookupJob?.cancel()
+        supplierDraftGeneration++
+        writeParties {
+            copy(
+                addingSupplier = true,
+                supplierDraft = SupplierDraft(),
+                submitting = partyWriteJob?.isActive == true,
+                error = null,
+            )
+        }
+    }
+
+    private fun closeAddSupplier() {
+        partyLookupJob?.cancel()
+        supplierDraftGeneration++
+        writeParties { copy(addingSupplier = false, submitting = partyWriteJob?.isActive == true, error = null) }
     }
 
     private fun loadCustomers() {
@@ -115,8 +155,8 @@ internal class WorkspaceController(
                         if (sameScope(active)) writeParties { copy(customersLoading = false, error = result.problem) }
                     }
 
-                    PartyCallResult.Expired -> {
-                        if (sameScope(active)) onSessionExpired(Problem(R.string.session_expired))
+                    is PartyCallResult.Expired -> {
+                        if (sameScope(active)) onSessionExpired(result.problem)
                     }
 
                     PartyCallResult.ScopeDropped -> {
@@ -143,8 +183,8 @@ internal class WorkspaceController(
                         if (sameScope(active)) writeParties { copy(suppliersLoading = false, error = result.problem) }
                     }
 
-                    PartyCallResult.Expired -> {
-                        if (sameScope(active)) onSessionExpired(Problem(R.string.session_expired))
+                    is PartyCallResult.Expired -> {
+                        if (sameScope(active)) onSessionExpired(result.problem)
                     }
 
                     PartyCallResult.ScopeDropped -> {
@@ -158,27 +198,30 @@ internal class WorkspaceController(
         val active = readState().account ?: return
         val draft = readState().parties.customerDraft
         if (readState().parties.submitting) return
-        partyWriteJob?.cancel()
+        val generation = customerDraftGeneration
+        partyLookupJob?.cancel()
         writeParties { copy(submitting = true, error = null) }
-        partyWriteJob =
+        partyLookupJob =
             scope.launch {
-                when (val result = services().parties.lookupGst(active, draft.lookupGstin, "customer")) {
+                val result = services().parties.lookupGst(active, draft.lookupGstin, "customer")
+                if (!sameScope(active) || generation != customerDraftGeneration || !readState().parties.addingCustomer) {
+                    return@launch
+                }
+                when (result) {
                     is PartyCallResult.Success -> {
-                        if (sameScope(active)) {
-                            writeParties { copy(submitting = false, customerDraft = applyCustomerLookup(customerDraft, result.value)) }
-                        }
+                        writeParties { copy(submitting = false, customerDraft = applyCustomerLookup(customerDraft, result.value)) }
                     }
 
                     is PartyCallResult.Failed -> {
-                        if (sameScope(active)) writeParties { copy(submitting = false, error = result.problem) }
+                        writeParties { copy(submitting = false, error = result.problem) }
                     }
 
-                    PartyCallResult.Expired -> {
-                        if (sameScope(active)) onSessionExpired(Problem(R.string.session_expired))
+                    is PartyCallResult.Expired -> {
+                        onSessionExpired(result.problem)
                     }
 
                     PartyCallResult.ScopeDropped -> {
-                        if (sameScope(active)) writeParties { copy(submitting = false) }
+                        writeParties { copy(submitting = false) }
                     }
                 }
             }
@@ -227,8 +270,8 @@ internal class WorkspaceController(
                         }
                     }
 
-                    PartyCallResult.Expired -> {
-                        if (sameScope(active)) onSessionExpired(Problem(R.string.session_expired))
+                    is PartyCallResult.Expired -> {
+                        if (sameScope(active)) onSessionExpired(result.problem)
                     }
 
                     PartyCallResult.ScopeDropped -> {
@@ -242,27 +285,30 @@ internal class WorkspaceController(
         val active = readState().account ?: return
         val draft = readState().parties.supplierDraft
         if (readState().parties.submitting) return
-        partyWriteJob?.cancel()
+        val generation = supplierDraftGeneration
+        partyLookupJob?.cancel()
         writeParties { copy(submitting = true, error = null) }
-        partyWriteJob =
+        partyLookupJob =
             scope.launch {
-                when (val result = services().parties.lookupGst(active, draft.lookupGstin, "supplier")) {
+                val result = services().parties.lookupGst(active, draft.lookupGstin, "supplier")
+                if (!sameScope(active) || generation != supplierDraftGeneration || !readState().parties.addingSupplier) {
+                    return@launch
+                }
+                when (result) {
                     is PartyCallResult.Success -> {
-                        if (sameScope(active)) {
-                            writeParties { copy(submitting = false, supplierDraft = applySupplierLookup(supplierDraft, result.value)) }
-                        }
+                        writeParties { copy(submitting = false, supplierDraft = applySupplierLookup(supplierDraft, result.value)) }
                     }
 
                     is PartyCallResult.Failed -> {
-                        if (sameScope(active)) writeParties { copy(submitting = false, error = result.problem) }
+                        writeParties { copy(submitting = false, error = result.problem) }
                     }
 
-                    PartyCallResult.Expired -> {
-                        if (sameScope(active)) onSessionExpired(Problem(R.string.session_expired))
+                    is PartyCallResult.Expired -> {
+                        onSessionExpired(result.problem)
                     }
 
                     PartyCallResult.ScopeDropped -> {
-                        if (sameScope(active)) writeParties { copy(submitting = false) }
+                        writeParties { copy(submitting = false) }
                     }
                 }
             }
@@ -308,8 +354,8 @@ internal class WorkspaceController(
                         }
                     }
 
-                    PartyCallResult.Expired -> {
-                        if (sameScope(active)) onSessionExpired(Problem(R.string.session_expired))
+                    is PartyCallResult.Expired -> {
+                        if (sameScope(active)) onSessionExpired(result.problem)
                     }
 
                     PartyCallResult.ScopeDropped -> {

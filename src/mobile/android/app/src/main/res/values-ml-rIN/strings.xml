@@ -272,6 +272,8 @@
     <string name="sub_authority_unavailable">വ്യാപാര അനുമതി സ്ഥിരീകരിക്കാനായില്ല. അൽപ്പസമയത്തിനുശേഷം വീണ്ടും പരിശോധിക്കുക അല്ലെങ്കിൽ പ്രശ്നം തുടരുകയാണെങ്കിൽ സഹായകേന്ദ്രവുമായി ബന്ധപ്പെടുക.</string>
     <string name="sub_suspension_trading">ഈ കടയിൽ വ്യാപാര സസ്‌പെൻഷൻ പ്രാബല്യത്തിലാണ്.</string>
     <string name="sub_suspension_security">ഈ കടയിൽ സുരക്ഷാ സസ്‌പെൻഷൻ പ്രാബല്യത്തിലാണ്.</string>
+    <string name="sub_suspension_saved_trading">വ്യാപാര നിയന്ത്രണം രേഖപ്പെടുത്തി</string>
+    <string name="sub_suspension_saved_security">സുരക്ഷാ നിയന്ത്രണം രേഖപ്പെടുത്തി</string>
     <string name="sub_sync_heading">സാങ്കേതിക സിങ്ക് വിവരങ്ങൾ</string>
     <string name="sub_sync_pending">സേവ് ചെയ്തു, സ്ഥിരീകരണം കാത്തിരിക്കുന്നു</string>
     <string name="sub_sync_applied">പ്രയോഗിച്ചു</string>

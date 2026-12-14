@@ -5,7 +5,12 @@ extension RetailModel {
         subscriptionTask?.cancel()
         customersTask?.cancel()
         suppliersTask?.cancel()
+        partyLookupTask?.cancel()
         partyWriteTask?.cancel()
+        partyLookupTask = nil
+        partyWriteTask = nil
+        customerDraftGeneration &+= 1
+        supplierDraftGeneration &+= 1
         subscription = SubscriptionViewState()
         parties = PartiesState()
     }
@@ -81,13 +86,21 @@ extension RetailModel {
     }
 
     func openAddCustomer() {
+        partyLookupTask?.cancel()
+        partyLookupTask = nil
+        customerDraftGeneration &+= 1
         parties.addingCustomer = true
         parties.customerDraft = CustomerDraft()
+        parties.submitting = partyWriteTask != nil
         parties.errorKey = nil
     }
 
     func closeAddCustomer() {
+        partyLookupTask?.cancel()
+        partyLookupTask = nil
+        customerDraftGeneration &+= 1
         parties.addingCustomer = false
+        parties.submitting = partyWriteTask != nil
         parties.errorKey = nil
     }
 
@@ -96,30 +109,46 @@ extension RetailModel {
             parties.errorKey = "access_denied"
             return
         }
+        partyLookupTask?.cancel()
+        partyLookupTask = nil
+        supplierDraftGeneration &+= 1
         parties.addingSupplier = true
         parties.supplierDraft = SupplierDraft()
+        parties.submitting = partyWriteTask != nil
         parties.errorKey = nil
     }
 
     func closeAddSupplier() {
+        partyLookupTask?.cancel()
+        partyLookupTask = nil
+        supplierDraftGeneration &+= 1
         parties.addingSupplier = false
+        parties.submitting = partyWriteTask != nil
         parties.errorKey = nil
     }
 
     func lookupCustomerGST() {
         guard let active = account, !parties.submitting else { return }
         let gstin = parties.customerDraft.lookupGstin
+        let generation = customerDraftGeneration
+        partyLookupTask?.cancel()
         parties.submitting = true
         parties.errorKey = nil
         let service = sessionService
-        partyWriteTask = Task { [weak self] in
+        partyLookupTask = Task { [weak self] in
             do {
                 let dto = try await service.lookupPartyGST(gstin: gstin, partyType: "customer", for: active)
-                guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
+                guard let self, !Task.isCancelled, self.matchesActiveScope(active),
+                    self.customerDraftGeneration == generation, self.parties.addingCustomer
+                else { return }
+                self.partyLookupTask = nil
                 self.parties.submitting = false
                 self.parties.customerDraft = PartyLogic.applyLookup(dto, to: self.parties.customerDraft)
             } catch {
-                guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
+                guard let self, !Task.isCancelled, self.matchesActiveScope(active),
+                    self.customerDraftGeneration == generation, self.parties.addingCustomer
+                else { return }
+                self.partyLookupTask = nil
                 self.parties.submitting = false
                 self.handlePartyError(error, forCustomer: true)
             }
@@ -129,17 +158,25 @@ extension RetailModel {
     func lookupSupplierGST() {
         guard let active = account, !parties.submitting else { return }
         let gstin = parties.supplierDraft.lookupGstin
+        let generation = supplierDraftGeneration
+        partyLookupTask?.cancel()
         parties.submitting = true
         parties.errorKey = nil
         let service = sessionService
-        partyWriteTask = Task { [weak self] in
+        partyLookupTask = Task { [weak self] in
             do {
                 let dto = try await service.lookupPartyGST(gstin: gstin, partyType: "supplier", for: active)
-                guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
+                guard let self, !Task.isCancelled, self.matchesActiveScope(active),
+                    self.supplierDraftGeneration == generation, self.parties.addingSupplier
+                else { return }
+                self.partyLookupTask = nil
                 self.parties.submitting = false
                 self.parties.supplierDraft = PartyLogic.applyLookup(dto, to: self.parties.supplierDraft)
             } catch {
-                guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
+                guard let self, !Task.isCancelled, self.matchesActiveScope(active),
+                    self.supplierDraftGeneration == generation, self.parties.addingSupplier
+                else { return }
+                self.partyLookupTask = nil
                 self.parties.submitting = false
                 self.handlePartyError(error, forCustomer: false)
             }
@@ -171,6 +208,7 @@ extension RetailModel {
             do {
                 let created = try await service.addCustomer(payload, for: active)
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
+                self.partyWriteTask = nil
                 self.parties.submitting = false
                 self.parties.addingCustomer = false
                 self.parties.customerDraft = CustomerDraft()
@@ -179,6 +217,7 @@ extension RetailModel {
                 self.parties.suppliersLoaded = false
             } catch {
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
+                self.partyWriteTask = nil
                 self.parties.submitting = false
                 self.handlePartyError(error, forCustomer: true)
             }
@@ -203,6 +242,7 @@ extension RetailModel {
             do {
                 let created = try await service.addSupplier(payload, for: active)
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
+                self.partyWriteTask = nil
                 self.parties.submitting = false
                 self.parties.addingSupplier = false
                 self.parties.supplierDraft = SupplierDraft()
@@ -211,6 +251,7 @@ extension RetailModel {
                 self.parties.customersLoaded = false
             } catch {
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
+                self.partyWriteTask = nil
                 self.parties.submitting = false
                 self.handlePartyError(error, forCustomer: false)
             }

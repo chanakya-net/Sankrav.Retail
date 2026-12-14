@@ -270,6 +270,8 @@
   "sub_authority_unavailable": "billing.status.tradingAuthority.unavailable",
   "sub_suspension_trading": "billing.status.suspension.enforcedTrading",
   "sub_suspension_security": "billing.status.suspension.enforcedSecurity",
+  "sub_suspension_saved_trading": "billing.status.suspension.Trading",
+  "sub_suspension_saved_security": "billing.status.suspension.Security",
   "sub_sync_heading": "billing.hub.technical.summaryMember",
   "sub_sync_pending": "billing.status.sync.states.Pending",
   "sub_sync_applied": "billing.status.sync.states.Applied",

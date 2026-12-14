@@ -28,6 +28,15 @@ internal fun String.isValidPan(): Boolean = trim().uppercase().matches(panShape)
 
 internal fun String.isValidPhone(): Boolean = trim().matches(phoneShape)
 
+internal enum class PartyTaxpayerKind { Regular, Composition, Sez }
+
+internal fun classifyTaxpayerType(label: String?): PartyTaxpayerKind =
+    when (label?.trim()?.lowercase()) {
+        "composition", "composition scheme", "composition taxpayer" -> PartyTaxpayerKind.Composition
+        "sez", "sez unit", "sez developer" -> PartyTaxpayerKind.Sez
+        else -> PartyTaxpayerKind.Regular
+    }
+
 internal fun parseCreditLimitPaise(raw: String): Long? {
     val trimmed = raw.trim()
     if (trimmed.isEmpty()) return null

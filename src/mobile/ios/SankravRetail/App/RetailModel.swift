@@ -34,7 +34,10 @@ final class RetailModel {
     @ObservationIgnored var subscriptionTask: Task<Void, Never>?
     @ObservationIgnored var customersTask: Task<Void, Never>?
     @ObservationIgnored var suppliersTask: Task<Void, Never>?
+    @ObservationIgnored var partyLookupTask: Task<Void, Never>?
     @ObservationIgnored var partyWriteTask: Task<Void, Never>?
+    @ObservationIgnored var customerDraftGeneration: UInt64 = 0
+    @ObservationIgnored var supplierDraftGeneration: UInt64 = 0
     @ObservationIgnored private var attempts = 0
     @ObservationIgnored private var inForeground = true
 

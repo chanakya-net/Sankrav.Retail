@@ -272,6 +272,8 @@
     <string name="sub_authority_unavailable">వ్యాపార అనుమతిని ధృవీకరించలేకపోయాం. కాసేపటి తర్వాత మళ్లీ తనిఖీ చేయండి లేదా సమస్య కొనసాగితే సహాయ కేంద్రాన్ని సంప్రదించండి.</string>
     <string name="sub_suspension_trading">ఈ దుకాణానికి వ్యాపార నిలిపివేత అమలులో ఉంది.</string>
     <string name="sub_suspension_security">ఈ దుకాణానికి భద్రతా నిలిపివేత అమలులో ఉంది.</string>
+    <string name="sub_suspension_saved_trading">వ్యాపార నిలుపుదల నమోదైంది</string>
+    <string name="sub_suspension_saved_security">భద్రతా నిలుపుదల నమోదైంది</string>
     <string name="sub_sync_heading">సాంకేతిక సింక్ వివరాలు</string>
     <string name="sub_sync_pending">సేవ్ అయింది, నిర్ధారణ కోసం వేచి ఉంది</string>
     <string name="sub_sync_applied">వర్తింపజేశారు</string>

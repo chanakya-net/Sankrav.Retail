@@ -358,9 +358,12 @@ enum PartyLogic {
     static func applyLookup(_ lookup: PartyGstLookupDTO, to draft: CustomerDraft) -> CustomerDraft {
         let gst = (lookup.gstin ?? draft.lookupGstin).trimmed.uppercased()
         let state = gst.count >= 2 ? String(gst.prefix(2)) : draft.stateCode
-        let payer = lookup.taxpayerType?.lowercased() ?? ""
         let reg: CustomerRegType =
-            if payer.contains("composition") { .composition } else if payer.contains("sez") { .sez } else { .regular }
+            switch GSTRegistration.classifyTaxpayerType(lookup.taxpayerType) {
+            case .composition: .composition
+            case .sez: .sez
+            case .regular: .regular
+            }
         var next = draft
         next.step = .form
         next.lookupGstin = gst
@@ -381,9 +384,12 @@ enum PartyLogic {
         let gst = (lookup.gstin ?? draft.lookupGstin).trimmed.uppercased()
         let state = gst.count >= 2 ? String(gst.prefix(2)) : draft.stateCode
         let pan = gst.count >= 12 ? String(gst.dropFirst(2).prefix(10)) : draft.pan
-        let payer = lookup.taxpayerType?.lowercased() ?? ""
         let reg: SupplierRegType =
-            if payer.contains("composition") { .composition } else if payer.contains("sez") { .sez } else { .regular }
+            switch GSTRegistration.classifyTaxpayerType(lookup.taxpayerType) {
+            case .composition: .composition
+            case .sez: .sez
+            case .regular: .regular
+            }
         var next = draft
         next.step = .form
         next.lookupGstin = gst

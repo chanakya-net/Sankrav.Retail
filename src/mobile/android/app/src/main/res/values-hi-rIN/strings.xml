@@ -272,6 +272,8 @@
     <string name="sub_authority_unavailable">व्यापार की अनुमति सत्यापित नहीं हो सकी। थोड़ी देर में फिर जाँचें या समस्या बनी रहे तो सहायता से संपर्क करें।</string>
     <string name="sub_suspension_trading">इस दुकान पर व्यापार निलंबन लागू है।</string>
     <string name="sub_suspension_security">इस दुकान पर सुरक्षा निलंबन लागू है।</string>
+    <string name="sub_suspension_saved_trading">व्यापार निलंबन दर्ज किया गया</string>
+    <string name="sub_suspension_saved_security">सुरक्षा निलंबन दर्ज किया गया</string>
     <string name="sub_sync_heading">तकनीकी सिंक विवरण</string>
     <string name="sub_sync_pending">सहेजा गया, पुष्टि की प्रतीक्षा है</string>
     <string name="sub_sync_applied">लागू</string>
