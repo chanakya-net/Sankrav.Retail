@@ -21,12 +21,14 @@ final class RetailModel {
     private(set) var notice: String?
     private(set) var retryAt: Date?
     private(set) var trial = TrialState.loading
+    private(set) var dashboard = DashboardState()
     private(set) var deletionRequested = false
     var identity = IdentityForm()
     var shop = ShopDraft()
     var consent = false
     var billingName = ""
     @ObservationIgnored private var poll: Task<Void, Never>?
+    @ObservationIgnored private var dashboardTask: Task<Void, Never>?
     @ObservationIgnored private var attempts = 0
     @ObservationIgnored private var inForeground = true
 
@@ -247,6 +249,110 @@ final class RetailModel {
         }
     }
 
+    func refreshDashboard() {
+        loadDashboard()
+    }
+
+    func selectDashboardPeriod(_ period: DashboardPeriod) {
+        let cal = Calendar(identifier: .gregorian)
+        let today = cal.startOfDay(for: .now)
+        var next = dashboard
+        next.period = period
+        if period == .custom && next.customFrom == nil {
+            next.customFrom = cal.date(byAdding: .day, value: -6, to: today)
+            next.customTo = today
+        }
+        next.alertsPage = 1
+        next.selectedBarIndex = nil
+        next.errorKey = nil
+        dashboard = next
+        loadDashboard()
+    }
+
+    func selectDashboardCustomDates(from: Date, to: Date) {
+        var next = dashboard
+        next.period = .custom
+        next.customFrom = from
+        next.customTo = to
+        next.alertsPage = 1
+        next.selectedBarIndex = nil
+        next.errorKey = nil
+        dashboard = next
+        loadDashboard()
+    }
+
+    func selectDashboardChartMode(_ mode: DashboardChartMode) {
+        dashboard.chartMode = mode
+        dashboard.selectedBarIndex = nil
+    }
+
+    func selectDashboardBar(_ index: Int) {
+        dashboard.selectedBarIndex = index
+    }
+
+    func setDashboardAlertsPage(_ page: Int) {
+        dashboard.alertsPage = max(1, page)
+    }
+
+    func toggleDashboardDetails() {
+        dashboard.detailsExpanded.toggle()
+    }
+
+    private func loadDashboard() {
+        guard let active = account, dashboardShop != nil else { return }
+        dashboardTask?.cancel()
+        guard DashboardFormat.isRoleAllowed(active.shop?.role) else {
+            dashboard = DashboardState(restricted: true)
+            return
+        }
+        guard
+            let range = DashboardFormat.resolveRange(
+                period: dashboard.period,
+                customFrom: dashboard.customFrom,
+                customTo: dashboard.customTo
+            )
+        else { return }
+        dashboard.loading = true
+        dashboard.restricted = false
+        dashboard.errorKey = nil
+        dashboardTask = Task { [weak self, session] in
+            do {
+                let overview = try await session.dashboard(from: range.from, to: range.to, for: active)
+                guard let self, !Task.isCancelled, self.matchesScope(active) else { return }
+                self.dashboard.loading = false
+                self.dashboard.errorKey = nil
+                self.dashboard.overview = overview
+                self.dashboard.alertsPage = 1
+            } catch {
+                guard let self, !Task.isCancelled, self.matchesScope(active) else { return }
+                self.handleDashboardError(error)
+            }
+        }
+    }
+
+    private func matchesScope(_ expected: Account) -> Bool {
+        account?.userID == expected.userID
+            && account?.sessionID == expected.sessionID
+            && account?.activeShopID == expected.activeShopID
+    }
+
+    private func handleDashboardError(_ error: Error) {
+        dashboard.loading = false
+        guard let failure = error as? MerchantFailure else {
+            dashboard.errorKey = "dashboard_load_failed"
+            return
+        }
+        switch failure {
+        case .expired:
+            resetIdentity()
+            notice = "session_expired"
+        case .superseded:
+            return
+        default:
+            dashboard.errorKey = failure.message
+        }
+    }
+
     private func open(_ account: Account) async throws {
         self.account = account
         identity = IdentityForm()
@@ -276,6 +382,11 @@ final class RetailModel {
     private func present(_ result: TrialState) {
         poll?.cancel()
         trial = result
+        if case .active = result {
+            dashboard = DashboardState()
+            loadDashboard()
+            return
+        }
         guard inForeground, attempts < 20 else { return }
         switch result {
         case .pending, .affiliation(.applied): break
@@ -300,6 +411,8 @@ final class RetailModel {
 
     private func resetTrial() {
         poll?.cancel()
+        dashboardTask?.cancel()
+        dashboard = DashboardState()
         attempts = 0
         billingName = ""
         trial = .loading

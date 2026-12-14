@@ -23,7 +23,7 @@ bun run test --watch=false           # all unit specs (Vitest)
 bun run test --run <path-fragment>   # some specs
 ```
 
-CI (`.github/workflows/build.yml`) runs `bun run build` and `bun run test --watch=false --coverage`.
+CI (`.github/workflows/build.yml`) runs `bun run build` and `bun run test --watch=false`.
 
 ## Configuration
 

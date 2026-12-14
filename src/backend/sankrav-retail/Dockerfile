@@ -35,6 +35,8 @@ COPY ["src/backend/sankrav-retail/", "src/backend/sankrav-retail/"]
 COPY ["src/backend/shared/", "src/backend/shared/"]
 
 # Build and publish the API project
+# CI analyzes the whole solution in its own job, so image builds skip the slow analyzers.
+ENV RunAnalyzers=false
 WORKDIR "/app/src/backend/sankrav-retail/Sankrav.Retail.Api"
 RUN dotnet run --no-launch-profile --no-restore -c Release -- codegen write \
     && dotnet publish "Sankrav.Retail.Api.csproj" --no-restore -c Release -r "$(cat /tmp/rid)" \

@@ -23,6 +23,8 @@ RUN dotnet restore -r "$(cat /tmp/rid)" "src/backend/hsn-finder-ai/Sankrav.Retai
 
 COPY ["src/backend/hsn-finder-ai/", "src/backend/hsn-finder-ai/"]
 
+# CI analyzes the whole solution in its own job, so image builds skip the slow analyzers.
+ENV RunAnalyzers=false
 WORKDIR "/app/src/backend/hsn-finder-ai/Sankrav.Retail.HsnFinder.Api"
 RUN dotnet publish "HsnFinder.Api.csproj" --no-restore -c Release -r "$(cat /tmp/rid)" \
         -o /app/publish -p:UseAppHost=false -p:SatelliteResourceLanguages=en

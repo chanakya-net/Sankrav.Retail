@@ -10031,6 +10031,2602 @@
         }
       }
     },
+    "dashboard_range_last7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 7 days"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "গত ৭ দিন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "છેલ્લા 7 દિવસ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पिछले 7 दिन"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಕಳೆದ 7 ದಿನಗಳು"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "കഴിഞ്ഞ 7 ദിവസം"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शेवटचे ७ दिवस"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கடந்த 7 நாட்கள்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "గత 7 రోజులు"
+          }
+        }
+      }
+    },
+    "dashboard_range_last30": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 30 days"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "গত 30 দিন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "છેલ્લા 30 દિવસ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पिछले 30 दिन"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಕಳೆದ 30 ದಿನಗಳು"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "കഴിഞ്ഞ 30 ദിവസം"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शेवटचे ३० दिवस"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கடந்த 30 நாட்கள்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "గత 30 రోజులు"
+          }
+        }
+      }
+    },
+    "dashboard_range_custom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কাস্টম"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "કસ્ટમ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कस्टम"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಕಸ್ಟಮ್"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "കസ്റ്റം"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सानुकूल"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "தனிப்பயன்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కస్టమ్"
+          }
+        }
+      }
+    },
+    "dashboard_range_from": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "থেকে"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "થી"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "से"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಇಂದ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിന്ന്"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पासून"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இருந்து"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "నుండి"
+          }
+        }
+      }
+    },
+    "dashboard_range_to": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রতি"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "થી"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "को"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಗೆ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ലേക്ക്"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ला"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "செய்ய"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కు"
+          }
+        }
+      }
+    },
+    "dashboard_range_too_long": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a range of no more than 90 days."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সর্বাধিক ৯০ দিনের সময়সীমা বেছে নিন।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "વધુમાં વધુ 90 દિવસનો સમયગાળો પસંદ કરો."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अधिकतम 90 दिनों की अवधि चुनें।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಗರಿಷ್ಠ 90 ದಿನಗಳ ಅವಧಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "പരമാവധി 90 ദിവസത്തെ കാലയളവ് തിരഞ്ഞെടുക്കുക."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कमाल ९० दिवसांचा कालावधी निवडा."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "அதிகபட்சம் 90 நாட்கள் வரையிலான காலத்தைத் தேர்ந்தெடுக்கவும்."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "గరిష్టంగా 90 రోజుల వ్యవధిని ఎంచుకోండి."
+          }
+        }
+      }
+    },
+    "dashboard_stock_value": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stock value at cost"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ক্রয়মূল্যে স্টক মূল্য"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ખરીદ કિંમતે સ્ટોક મૂલ્ય"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लागत पर स्टॉक मूल्य"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ವೆಚ್ಚದ ದರದಲ್ಲಿ ಸ್ಟಾಕ್ ಮೌಲ್ಯ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ചെലവ് നിരക്കിലെ സ്റ്റോക്ക് മൂല്യം"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खरेदी किमतीवर स्टॉक मूल्य"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "செலவு விலையில் பங்கு மதிப்பு"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కొనుగోలు ధర వద్ద స్టాక్ విలువ"
+          }
+        }
+      }
+    },
+    "dashboard_customer_due": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customer Credit Due"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "গ্রাহক ক্রেডিট বকেয়া"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ગ્રાહક ક્રેડિટ બાકી"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ग्राहक ऋण देय"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಗ್ರಾಹಕರ ಕ್ರೆಡಿಟ್ ಬಾಕಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "കസ്റ്റമർ ക്രെഡിറ്റ് ഡ്യൂ"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ग्राहक क्रेडिट देय"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கஸ்டமர் கிரெடிட்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కస్టమర్ క్రెడిట్ బకాయి"
+          }
+        }
+      }
+    },
+    "dashboard_supplier_payables": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supplier Payables"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সরবরাহকারী প্রদেয়"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સપ્લાયર ચૂકવવાપાત્ર"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपूर्तिकर्ता देय"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಪೂರೈಕೆದಾರರ ಪಾವತಿಗಳು"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "വിതരണക്കാരൻ നൽകേണ്ട തുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पुरवठादार देय"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சப்ளையர் செலுத்த வேண்டியவை"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సరఫరాదారు చెల్లించవలసినవి"
+          }
+        }
+      }
+    },
+    "dashboard_expenses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recorded expenses / outflows"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নথিভুক্ত খরচ / বহির্গমন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "નોંધાયેલ ખર્ચ / ચુકવણી"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दर्ज खर्च / भुगतान"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ದಾಖಲಿತ ವೆಚ್ಚ / ಪಾವತಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "രേഖപ്പെടുത്തിയ ചെലവ് / പണമൊഴുക്ക്"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नोंदवलेले खर्च / देयके"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பதிவான செலவு / பணவெளியேற்றம்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "నమోదైన ఖర్చు / నగదు బయటకు"
+          }
+        }
+      }
+    },
+    "dashboard_calc_details": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculation details"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "হিসাবের বিবরণ"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ગણતરીની વિગતો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "गणना का विवरण"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಲೆಕ್ಕಾಚಾರದ ವಿವರಗಳು"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "കണക്കുകൂട്ടൽ വിശദാംശങ്ങൾ"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "गणनेचा तपशील"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கணக்கீட்டு விவரங்கள்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "గణన వివరాలు"
+          }
+        }
+      }
+    },
+    "dashboard_vs_previous": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vs previous period"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পূর্ববর্তী সময়ের বনাম"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "અગાઉના સમયગાળા વિ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बनाम पिछली अवधि"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಹಿಂದಿನ ಅವಧಿ ವಿರುದ್ಧ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "മുൻ കാലയളവിനെതിരെ"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मागील कालावधी वि"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "முந்தைய காலத்திற்கு எதிராக"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vs మునుపటి కాలం"
+          }
+        }
+      }
+    },
+    "dashboard_gross_profit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gross trading profit"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "মোট বাণিজ্য লাভ"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "કુલ વેપારી નફો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सकल व्यापार लाभ"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಒಟ್ಟು ವ್ಯಾಪಾರ ಲಾಭ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "മൊത്ത വ്യാപാര ലാഭം"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एकूण व्यापार नफा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "மொத்த வர்த்தக லாபம்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "స్థూల వ్యాపార లాభం"
+          }
+        }
+      }
+    },
+    "dashboard_operating_profit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operating profit"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পরিচালন লাভ"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સંચાલન નફો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "परिचालन लाभ"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನಿರ್ವಹಣಾ ಲಾಭ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "പ്രവർത്തന ലാഭം"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "परिचालन नफा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இயக்க லாபம்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "నిర్వహణ లాభం"
+          }
+        }
+      }
+    },
+    "dashboard_cost_basis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uses recorded goods costs."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নথিভুক্ত পণ্যের খরচ ব্যবহৃত হয়।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "નોંધાયેલ માલની કિંમત વપરાય છે."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दर्ज वस्तु लागत का उपयोग होता है।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ದಾಖಲಿತ ಸರಕು ವೆಚ್ಚ ಬಳಸಲಾಗುತ್ತದೆ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "രേഖപ്പെടുത്തിയ സാധനച്ചെലവ് ഉപയോഗിക്കുന്നു."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नोंदवलेली मालाची किंमत वापरली जाते."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பதிவான பொருட்செலவு பயன்படுத்தப்படுகிறது."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "నమోదైన వస్తు ఖర్చులు వాడబడతాయి."
+          }
+        }
+      }
+    },
+    "dashboard_status_complete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full-period classified operating profit"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সমগ্র সময়ের শ্রেণিবদ্ধ পরিচালন লাভ"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આખા સમયગાળાનો વર્ગીકૃત સંચાલન નફો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पूरी अवधि का वर्गीकृत परिचालन लाभ"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಪೂರ್ಣ ಅವಧಿಯ ವರ್ಗೀಕೃತ ನಿರ್ವಹಣಾ ಲಾಭ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "മുഴുവൻ കാലയളവിന്റെ വർഗീകരിച്ച പ്രവർത്തന ലാഭം"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "संपूर्ण कालावधीचा वर्गीकृत परिचालन नफा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "முழுக் காலத்தின் வகைப்படுத்திய இயக்க லாபம்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "పూర్తి కాలపు వర్గీకృత నిర్వహణ లాభం"
+          }
+        }
+      }
+    },
+    "dashboard_status_filtered": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtered activity: operating profit is unavailable"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ফিল্টার করা কার্যকলাপ: পরিচালন লাভ পাওয়া যায় না"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ફિલ્ટર કરેલી પ્રવૃત્તિ: સંચાલન નફો ઉપલબ્ધ નથી"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़िल्टर की गई गतिविधि: परिचालन लाभ उपलब्ध नहीं"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಫಿಲ್ಟರ್ ಮಾಡಿದ ಚಟುವಟಿಕೆ: ನಿರ್ವಹಣಾ ಲಾಭ ಲಭ್ಯವಿಲ್ಲ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഫിൽറ്റർ ചെയ്ത പ്രവർത്തനം: പ്രവർത്തന ലാഭം ലഭ്യമല്ല"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फिल्टर केलेली हालचाल: परिचालन नफा उपलब्ध नाही"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "வடிகட்டிய செயல்பாடு: இயக்க லாபம் கிடைக்கவில்லை"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఫిల్టర్ చేసిన కార్యకలాపం: నిర్వహణ లాభం అందుబాటులో లేదు"
+          }
+        }
+      }
+    },
+    "dashboard_status_unclassified": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classify remaining expenses to see operating profit"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পরিচালন লাভ দেখতে বাকি খরচ শ্রেণিবদ্ধ করুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સંચાલન નફા માટે બાકીના ખર્ચ વર્ગીકૃત કરો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "परिचालन लाभ के लिए शेष खर्च वर्गीकृत करें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಲಾಭ ನೋಡಲು ಉಳಿದ ವೆಚ್ಚ ವರ್ಗೀಕರಿಸಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ലാഭം കാണാൻ ശേഷിക്കുന്ന ചെലവുകൾ വർഗീകരിക്കുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "परिचालन नफ्यासाठी उर्वरित खर्च वर्गीकृत करा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இயக்க லாபம் காண மீதிச் செலவுகளை வகைப்படுத்தவும்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "లాభం చూడటానికి మిగిలిన ఖర్చులు వర్గీకరించండి"
+          }
+        }
+      }
+    },
+    "dashboard_limit_tax": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase-tax recoverability is not modeled."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ক্রয়কর ফেরতের মডেল নেই।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ખરીદી કરની વસૂલાતનું મોડેલ નથી."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खरीद कर की वसूली का मॉडल नहीं है।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಖರೀದಿ ತೆರಿಗೆ ಮರುಪಡೆಯುವಿಕೆ ಮಾದರಿಯಾಗಿಲ್ಲ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "വാങ്ങൽ നികുതി വീണ്ടെടുക്കൽ മാതൃകയിലില്ല."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खरेदीकर वसुलीचे मॉडेल नाही."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கொள்முதல் வரி மீட்பு மாதிரியில் இல்லை."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కొనుగోలు పన్ను రికవరీకి నమూనా లేదు."
+          }
+        }
+      }
+    },
+    "dashboard_limit_cost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historical cost snapshots are preserved."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পুরোনো খরচের তথ্য সংরক্ষিত।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ઐતિહાસિક કિંમતની નોંધો જાળવાય છે."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऐतिहासिक लागत सुरक्षित रहती है।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಹಳೆಯ ವೆಚ್ಚ ದಾಖಲೆಗಳು ಉಳಿದಿವೆ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ചരിത്ര ചെലവ് രേഖകൾ സംരക്ഷിച്ചിരിക്കുന്നു."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जुन्या किंमतीच्या नोंदी जतन केल्या आहेत."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "முந்தைய செலவுப் பதிவுகள் பாதுகாக்கப்பட்டுள்ளன."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "చారిత్రక ఖర్చు రికార్డులు భద్రపరచబడ్డాయి."
+          }
+        }
+      }
+    },
+    "dashboard_limit_reval": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later receipt cost corrections do not revalue COGS."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পরবর্তী ক্রয় খরচ সংশোধন বিক্রীত পণ্যের খরচ বদলায় না।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "પછીના ખરીદી ખર્ચ સુધારા વેચાયેલ માલની કિંમત બદલતા નથી."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बाद के खरीद लागत सुधार बेचे माल की लागत नहीं बदलते।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನಂತರದ ಖರೀದಿ ವೆಚ್ಚ ತಿದ್ದುಪಡಿ ಮಾರಾಟವಾದ ಸರಕು ವೆಚ್ಚ ಬದಲಿಸುವುದಿಲ್ಲ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "പിന്നീടുള്ള വാങ്ങൽ ചെലവ് തിരുത്തൽ വിറ്റ സാധനച്ചെലവ് മാറ്റില്ല."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नंतरची खरेदी खर्च दुरुस्ती विकलेल्या मालाची किंमत बदलत नाही."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பிந்தைய கொள்முதல் செலவுத் திருத்தம் விற்ற பொருட்செலவை மாற்றாது."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "తరువాతి కొనుగోలు ఖర్చు సవరణ అమ్మిన వస్తు ఖర్చును మార్చదు."
+          }
+        }
+      }
+    },
+    "dashboard_limit_filtered": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activity filters exclude shop-wide operating figures."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ফিল্টারে দোকানের সামগ্রিক পরিচালন পরিসংখ্যান বাদ থাকে।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ફિલ્ટરમાં આખી દુકાનના સંચાલન આંકડા બાકાત છે."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "गतिविधि फ़िल्टर में दुकान के पूरे परिचालन आंकड़े नहीं हैं।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಫಿಲ್ಟರ್‌ನಲ್ಲಿ ಅಂಗಡಿಯ ಒಟ್ಟು ನಿರ್ವಹಣಾ ಅಂಕಿಗಳು ಇರುವುದಿಲ್ಲ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഫിൽറ്ററിൽ കടയുടെ മുഴുവൻ പ്രവർത്തന കണക്കുകളില്ല."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फिल्टरमध्ये दुकानभरचे परिचालन आकडे समाविष्ट नाहीत."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "வடிகட்டலில் கடையின் முழு இயக்கக் கணக்குகள் இல்லை."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఫిల్టర్‌లో మొత్తం దుకాణ నిర్వహణ గణాంకాలు ఉండవు."
+          }
+        }
+      }
+    },
+    "dashboard_limit_unclassified": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some period expenses remain unclassified."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কিছু খরচ অশ্রেণিবদ্ধ।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "કેટલાક ખર્ચ અવર્ગીકૃત છે."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुछ खर्च अभी अवर्गीकृत हैं।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಕೆಲವು ವೆಚ್ಚ ವರ್ಗೀಕರಿಸಿಲ್ಲ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ചില ചെലവുകൾ വർഗീകരിച്ചിട്ടില്ല."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "काही खर्च अवर्गीकृत आहेत."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சில செலவுகள் வகைப்படுத்தப்படவில்லை."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కొన్ని ఖర్చులు వర్గీకరించలేదు."
+          }
+        }
+      }
+    },
+    "dashboard_cancellations": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sale cancellations (amount · count)"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বিক্রয় বাতিল (টাকা · সংখ্যা)"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "વેચાણ રદીકરણ (રકમ · સંખ્યા)"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिक्री रद्दीकरण (राशि · संख्या)"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಮಾರಾಟ ರದ್ದತಿಗಳು (ಮೊತ್ತ · ಸಂಖ್ಯೆ)"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "വിൽപ്പന റദ്ദാക്കലുകൾ (തുക · എണ്ണം)"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रद्द विक्री (रक्कम · संख्या)"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "விற்பனை ரத்துகள் (தொகை · எண்ணிக்கை)"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "అమ్మకం రద్దులు (మొత్తం · సంఖ్య)"
+          }
+        }
+      }
+    },
+    "dashboard_cancelled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelled"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বাতিল"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "રદ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रद्द"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ರದ್ದಾಗಿದೆ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "റദ്ദാക്കി"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रद्द"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ரத்துசெய்யப்பட்டது"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "రద్దయింది"
+          }
+        }
+      }
+    },
+    "dashboard_chart_compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenue vs Expenses"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আয় বনাম ব্যয়"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આવક વિ ખર્ચ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "राजस्व बनाम व्यय"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಆದಾಯ ಮತ್ತು ವೆಚ್ಚಗಳು"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "വരുമാനവും ചെലവുകളും"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "महसूल वि खर्च"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "வருவாய் மற்றும் செலவுகள்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఆదాయం vs ఖర్చులు"
+          }
+        }
+      }
+    },
+    "dashboard_chart_sales": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sales Trend"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বিক্রয় প্রবণতা"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "વેચાણ વલણ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिक्री की प्रवृत्ति"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಮಾರಾಟದ ಪ್ರವೃತ್ತಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "വിൽപ്പന പ്രവണത"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विक्री कल"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "விற்பனை போக்கு"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సేల్స్ ట్రెండ్"
+          }
+        }
+      }
+    },
+    "dashboard_chart_tab_compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparison"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "তুলনা"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સરખામણી"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुलना"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಹೋಲಿಕೆ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "താരതമ്യം"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुलना"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ஒப்பீடு"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "పోలిక"
+          }
+        }
+      }
+    },
+    "dashboard_chart_tab_trend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trend"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রবণতা"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "વલણ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रुझान"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಪ್ರವೃತ್ತಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ട്രെൻഡ്"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कल"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "போக்கு"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ట్రెండ్"
+          }
+        }
+      }
+    },
+    "dashboard_chart_gross": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gross Sales"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "মোট বিক্রয়"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "કુલ વેચાણ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सकल बिक्री"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಒಟ್ಟು ಮಾರಾಟ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "മൊത്ത വിൽപ്പന"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एकूण विक्री"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "மொத்த விற்பனை"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "స్థూల అమ్మకాలు"
+          }
+        }
+      }
+    },
+    "dashboard_chart_revenue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenue"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "রাজস্ব"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આવક"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "राजस्व"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಆದಾಯ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "വരുമാനം"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "महसूल"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "வருவாய்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "రాబడి"
+          }
+        }
+      }
+    },
+    "dashboard_action_new_sale": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New sale"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নতুন বিক্রয়"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "નવું વેચાણ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नई बिक्री"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಹೊಸ ಮಾರಾಟ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "പുതിയ വിൽപ്പന"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नवीन विक्री"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "புதிய விற்பனை"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కొత్త అమ్మకం"
+          }
+        }
+      }
+    },
+    "dashboard_action_add_stock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add inventory"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ইনভেন্টরি যোগ করুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ઇન્વેન્ટરી ઉમેરો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इन्वेंट्री जोड़ें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ದಾಸ್ತಾನು ಸೇರಿಸಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഇൻവെൻ്ററി ചേർക്കുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यादी जोडा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சரக்குகளைச் சேர்க்கவும்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "జాబితాను జోడించండి"
+          }
+        }
+      }
+    },
+    "dashboard_action_expenses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "খরচ"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ખર્ચ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "व्यय"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ವೆಚ್ಚಗಳು"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ചെലവുകൾ"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खर्च"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "செலவுகள்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఖర్చులు"
+          }
+        }
+      }
+    },
+    "dashboard_action_po": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase Orders"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ক্রয় আদেশ"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ખરીદીના ઓર્ડર"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खरीद आदेश"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಖರೀದಿ ಆದೇಶಗಳು"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "പർച്ചേസ് ഓർഡറുകൾ"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खरेदी ऑर्डर"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கொள்முதல் ஆர்டர்கள்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కొనుగోలు ఆర్డర్లు"
+          }
+        }
+      }
+    },
+    "dashboard_action_pnl": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profit & Loss"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "লাভ ও ক্ষতি"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "નફો અને નુકસાન"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लाभ और हानि"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಲಾಭ ಮತ್ತು ನಷ್ಟ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ലാഭവും നഷ്ടവും"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नफा आणि तोटा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "லாபம் மற்றும் இழப்பு"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "లాభం & నష్టం"
+          }
+        }
+      }
+    },
+    "dashboard_view_sales": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View all sales"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সমস্ত বিক্রয় দেখুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "બધા વેચાણ જુઓ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सभी बिक्री देखें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಎಲ್ಲಾ ಮಾರಾಟಗಳನ್ನು ವೀಕ್ಷಿಸಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "എല്ലാ വിൽപ്പനയും കാണുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्व विक्री पहा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "அனைத்து விற்பனையையும் பார்க்கவும்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "అన్ని విక్రయాలను వీక్షించండి"
+          }
+        }
+      }
+    },
+    "dashboard_sales_empty_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recent sales"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কোন সাম্প্রতিক বিক্রয়"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "કોઈ તાજેતરનું વેચાણ નથી"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोई हालिया बिक्री नहीं"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಇತ್ತೀಚಿನ ಮಾರಾಟವಿಲ್ಲ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സമീപകാല വിൽപ്പനകളൊന്നുമില്ല"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अलीकडील विक्री नाही"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சமீபத்திய விற்பனை இல்லை"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఇటీవలి అమ్మకాలు లేవు"
+          }
+        }
+      }
+    },
+    "dashboard_sales_empty_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The latest active-shop sales will appear here."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সর্বশেষ সক্রিয় দোকান বিক্রয় এখানে প্রদর্শিত হবে."
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "નવીનતમ સક્રિય-શોપ વેચાણ અહીં દેખાશે."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नवीनतम सक्रिय-दुकान बिक्री यहां दिखाई देगी।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಇತ್ತೀಚಿನ ಸಕ್ರಿಯ-ಅಂಗಡಿ ಮಾರಾಟಗಳು ಇಲ್ಲಿ ಗೋಚರಿಸುತ್ತವೆ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഏറ്റവും പുതിയ സജീവ-ഷോപ്പ് വിൽപ്പന ഇവിടെ ദൃശ്യമാകും."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नवीनतम सक्रिय-शॉप विक्री येथे दिसून येईल."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சமீபத்திய செயலில் உள்ள கடை விற்பனைகள் இங்கே தோன்றும்."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "తాజా యాక్టివ్-షాప్ విక్రయాలు ఇక్కడ కనిపిస్తాయి."
+          }
+        }
+      }
+    },
+    "dashboard_alert_view": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দেখুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "જુઓ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "देखें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ವೀಕ್ಷಿಸಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "കാണുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पहा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "காண்க"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "చూడండి"
+          }
+        }
+      }
+    },
+    "dashboard_alerts_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing needs attention right now."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখন কোন কিছুতেই মনোযোগের প্রয়োজন নেই।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "અત્યારે કંઈપણ ધ્યાન આપવાની જરૂર નથી."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अभी किसी भी चीज़ पर ध्यान देने की ज़रूरत नहीं है."
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸದ್ಯಕ್ಕೆ ಯಾವುದಕ್ಕೂ ಗಮನ ಕೊಡುವ ಅಗತ್ಯವಿಲ್ಲ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഇപ്പോൾ ഒന്നും ശ്രദ്ധിക്കേണ്ടതില്ല."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सध्या कोणत्याही गोष्टीकडे लक्ष देण्याची गरज नाही."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இப்போது எதிலும் கவனம் தேவை இல்லை."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ప్రస్తుతం దేనికీ శ్రద్ధ అవసరం లేదు."
+          }
+        }
+      }
+    },
+    "dashboard_load_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unable to load dashboard."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ড্যাশবোর্ড লোড করতে অক্ষম৷"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ડેશબોર્ડ લોડ કરવામાં અસમર્થ."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डैशबोर्ड लोड करने में असमर्थ."
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಅನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഡാഷ്‌ബോർഡ് ലോഡുചെയ്യാനായില്ല."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डॅशबोर्ड लोड करण्यात अक्षम."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "டாஷ்போர்டை ஏற்ற முடியவில்லை."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "డాష్‌బోర్డ్‌ను లోడ్ చేయడం సాధ్యపడలేదు."
+          }
+        }
+      }
+    },
+    "dashboard_prev": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পূর্ববর্তী"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "પાછળ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पिछला"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಹಿಂದಿನದು"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "മുമ്പത്തെ"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मागे"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "முந்தையது"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మునుపటి"
+          }
+        }
+      }
+    },
+    "dashboard_next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পরবর্তী"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આગળ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगला"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಮುಂದೆ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "അടുത്തത്"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पुढे"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "அடுத்து"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "తదుపరి"
+          }
+        }
+      }
+    },
     "browser_handoff": {
       "extractionState": "manual",
       "localizations": {

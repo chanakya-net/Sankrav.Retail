@@ -5,7 +5,7 @@ struct AdaptiveRegions: Equatable {
     let form: CGRect
     let aside: CGRect?
 
-    init(size: CGSize, reserved: [CGRect], largeText: Bool, dashboard: Bool = false) {
+    init(size: CGSize, reserved: [CGRect], largeText: Bool, dashboard: Bool = false, slimRail: Bool = false) {
         let window = CGRect(origin: .zero, size: size)
         let divisions = reserved.filter { $0.intersects(window) }
         if !divisions.isEmpty {
@@ -20,8 +20,12 @@ struct AdaptiveRegions: Equatable {
         } else if size.width >= (dashboard ? Measure.navigationWidth + Measure.paneMinimum : Measure.expandedWidth),
             size.height >= Measure.expandedHeight, !largeText
         {
-            let split =
-                dashboard ? Measure.navigationWidth : min(size.width * Measure.sidebarRatio, Measure.sidebarWidth)
+            let split: CGFloat =
+                if dashboard {
+                    slimRail ? Measure.railSlim : Measure.navigationWidth
+                } else {
+                    min(size.width * Measure.sidebarRatio, Measure.sidebarWidth)
+                }
             aside = CGRect(x: 0, y: 0, width: split, height: size.height)
             form = CGRect(x: split, y: 0, width: size.width - split, height: size.height)
         } else {
@@ -30,7 +34,7 @@ struct AdaptiveRegions: Equatable {
         }
     }
 
-    init(_ proxy: GeometryProxy, text: DynamicTypeSize, dashboard: Bool = false) {
+    init(_ proxy: GeometryProxy, text: DynamicTypeSize, dashboard: Bool = false, slimRail: Bool = false) {
         #if compiler(>=6.4)
             var obstacles: [CGRect] = []
             if #available(iOS 27.1, *) {
@@ -48,7 +52,13 @@ struct AdaptiveRegions: Equatable {
         #else
             let obstacles: [CGRect] = []
         #endif
-        self.init(size: proxy.size, reserved: obstacles, largeText: text.isAccessibilitySize, dashboard: dashboard)
+        self.init(
+            size: proxy.size,
+            reserved: obstacles,
+            largeText: text.isAccessibilitySize,
+            dashboard: dashboard,
+            slimRail: slimRail
+        )
     }
 
     private static func partition(_ panel: CGRect, around obstacle: CGRect) -> [CGRect] {

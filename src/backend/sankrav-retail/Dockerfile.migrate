@@ -30,6 +30,9 @@ ENV Database__Host=localhost \
     Database__Username=intelibill_build \
     Database__UseEntraAuth=true
 
+# CI analyzes the whole solution in its own job, so image builds skip the slow analyzers.
+ENV RunAnalyzers=false
+
 ARG TARGETARCH
 RUN dotnet tool install --tool-path /tools dotnet-ef --version 11.0.0 \
     && case "${TARGETARCH}" in \

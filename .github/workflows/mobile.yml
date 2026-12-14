@@ -122,26 +122,30 @@ jobs:
       - run: bun run check:mobile
 
   android:
-    name: Android ${{ matrix.api }}
+    name: Android checks
     needs: changes
     if: ${{ needs.changes.outputs.mobile_android == 'true' }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 60
+    timeout-minutes: 30
     env:
       MOBILE_ANDROID_TOOLS: "24.0"
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - api: "33"
-            image: google_apis
-          - api: "37.2"
-            image: google_apis_ps16k
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Cache Gradle distribution and dependencies
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: >-
+            gradle-${{ runner.os }}-${{ runner.arch }}-checks-${{
+              hashFiles('src/mobile/android/**/*.gradle.kts', 'src/mobile/android/**/*.lockfile', 'src/mobile/android/gradle/**')
+            }}
+          restore-keys: |
+            gradle-${{ runner.os }}-${{ runner.arch }}-checks-
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: src/frontend/sankrav-retail/package.json
@@ -158,15 +162,65 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmdline-tools;$MOBILE_ANDROID_TOOLS"
           echo "$ANDROID_HOME/cmdline-tools/$MOBILE_ANDROID_TOOLS/bin" >>"$GITHUB_PATH"
       - run: bun run check:android
-        if: matrix.api == '37.2'
-      - name: Run all transition tests
-        run: bash scripts/quality/mobile/android/emulator.sh "${{ matrix.api }}" "${{ matrix.image }}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() && matrix.api == '37.2' }}
+        if: ${{ !cancelled() }}
         with:
           name: android-diagnostics
           path: artifacts/mobile/android.json
           if-no-files-found: error
+
+  android_devices:
+    name: Android ${{ matrix.api }}
+    needs: changes
+    if: ${{ needs.changes.outputs.mobile_android == 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    env:
+      MOBILE_ANDROID_TOOLS: "24.0"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: "33"
+            image: google_apis
+          - api: "37.2"
+            image: google_apis_ps16k
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Cache Gradle distribution and dependencies
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: >-
+            gradle-${{ runner.os }}-${{ runner.arch }}-devices-${{
+              hashFiles('src/mobile/android/**/*.gradle.kts', 'src/mobile/android/**/*.lockfile', 'src/mobile/android/gradle/**')
+            }}
+          restore-keys: |
+            gradle-${{ runner.os }}-${{ runner.arch }}-devices-
+      - name: Use JDK 21
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >>"$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >>"$GITHUB_PATH"
+      - name: Select Android command-line tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmdline-tools;$MOBILE_ANDROID_TOOLS"
+          echo "$ANDROID_HOME/cmdline-tools/$MOBILE_ANDROID_TOOLS/bin" >>"$GITHUB_PATH"
+      - name: Run all transition tests
+        run: bash scripts/quality/mobile/android/emulator.sh "${{ matrix.api }}" "${{ matrix.image }}"
+      - name: Upload Android test results on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-test-results-${{ matrix.api }}
+          path: |
+            src/mobile/android/app/build/outputs/androidTest-results/connected/
+            src/mobile/android/app/build/reports/androidTests/connected/
+          if-no-files-found: ignore
 
   ios:
     name: iOS and iPadOS
@@ -188,6 +242,8 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bash scripts/quality/mobile/ios/tools.sh
+      # A hosted runner's first simulator boot takes minutes. Let it overlap the analysis and builds.
+      - run: bash scripts/quality/mobile/ios/boot.sh "iPhone 17" "$(cat src/mobile/ios/.xcode-version)"
       - run: bun run check:ios
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
@@ -215,7 +271,7 @@ jobs:
   validate:
     name: Mobile validation
     if: always()
-    needs: [changes, checks, android, ios, ios_18]
+    needs: [changes, checks, android, android_devices, ios, ios_18]
     runs-on: ubuntu-26.04
     steps:
       - name: Reject failed, cancelled or unexpectedly skipped jobs
@@ -225,6 +281,7 @@ jobs:
           CHECKS_RESULT: ${{ needs.checks.result }}
           ANDROID_SELECTED: ${{ needs.changes.outputs.mobile_android }}
           ANDROID_RESULT: ${{ needs.android.result }}
+          ANDROID_DEVICES_RESULT: ${{ needs.android_devices.result }}
           IOS_SELECTED: ${{ needs.changes.outputs.mobile_ios }}
           IOS_RESULT: ${{ needs.ios.result }}
           IOS_18_RESULT: ${{ needs.ios_18.result }}
@@ -237,5 +294,6 @@ jobs:
           }
           require_result checks "$CHECKS_SELECTED" "$CHECKS_RESULT"
           require_result Android "$ANDROID_SELECTED" "$ANDROID_RESULT"
+          require_result AndroidDevices "$ANDROID_SELECTED" "$ANDROID_DEVICES_RESULT"
           require_result iOS "$IOS_SELECTED" "$IOS_RESULT"
           require_result iOS18 "$IOS_SELECTED" "$IOS_18_RESULT"
