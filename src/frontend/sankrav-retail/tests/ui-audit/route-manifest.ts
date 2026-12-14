@@ -49,6 +49,7 @@ export const ROUTE_MANIFEST: readonly RouteManifestEntry[] = [
   publicRoute('invitations/accept', 'form'),
   publicRoute('login', 'form'),
   publicRoute('forgot-password', 'form'),
+  publicRoute('account-deletion', 'form'),
   publicRoute('register', 'form'),
   publicRoute('reset-password', 'form'),
   printRoute('sales/:saleId/print', 'sale-invoice', () => ({ saleId: 'sale-001' })),

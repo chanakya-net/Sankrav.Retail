@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   IbButtonDirective,
   IbCardComponent,
@@ -51,6 +51,7 @@ import {
   standalone: true,
   imports: [
     DatePipe,
+    RouterLink,
     ReactiveFormsModule,
     TranslocoPipe,
     IbButtonDirective,

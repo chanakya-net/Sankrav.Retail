@@ -1,0 +1,35 @@
+# swift-format owns source layout. The repository gate measures lexical limits in tests and app code.
+only_rules:
+  - class_delegate_protocol
+  - cyclomatic_complexity
+  - discarded_notification_center_observer
+  - duplicate_imports
+  - empty_count
+  - fatal_error_message
+  - force_cast
+  - force_try
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - orphaned_doc_comment
+  - unneeded_break_in_switch
+  - unowned_variable_capture
+  - unused_closure_parameter
+  - unused_control_flow_label
+  - unused_enumerated
+  - unused_optional_binding
+  - unused_setter_value
+  - weak_delegate
+  - empty_xctest_method
+  - identical_operands
+  - legacy_hashing
+  - prohibited_super_call
+  - unneeded_override
+  - void_function_in_ternary
+  - blanket_disable_command
+  - superfluous_disable_command
+cyclomatic_complexity:
+  warning: 12
+  error: 12
+  ignores_case_statements: true
+excluded:
+  - SankravRetail/Theme/BrandTokens.generated.swift

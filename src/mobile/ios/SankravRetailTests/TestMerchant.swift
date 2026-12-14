@@ -1,0 +1,180 @@
+import Foundation
+import Synchronization
+import XCTest
+
+@testable import SankravRetail
+
+final class TestVault: SecureVault {
+    private let values = Mutex([VaultKey: Data]())
+    private let failure = Mutex<VaultKey?>(nil)
+
+    func failWrites(to key: VaultKey?) {
+        failure.withLock { $0 = key }
+    }
+
+    func read(_ key: VaultKey) throws -> Data? {
+        values.withLock { $0[key] }
+    }
+
+    func replace(_ data: Data?, for key: VaultKey) throws {
+        if failure.withLock({ $0 }) == key { throw MerchantFailure.storage }
+        values.withLock { $0[key] = data }
+    }
+}
+
+actor TestMerchant: MerchantTransport {
+    enum Delivery {
+        case reply(Response)
+        case dropped
+        case delayed(Response)
+    }
+
+    private var queue: [Delivery] = []
+    private(set) var requests: [Request] = []
+    private var pending: CheckedContinuation<Void, Never>?
+    private var arrival: CheckedContinuation<Void, Never>?
+
+    func add(_ replies: Delivery...) {
+        queue += replies
+    }
+
+    func send(_ request: Request) async throws -> Response {
+        requests.append(request)
+        guard !queue.isEmpty else { throw MerchantFailure.invalidResponse }
+        switch queue.removeFirst() {
+        case .reply(let response): return response
+        case .dropped: throw MerchantFailure.offline
+        case .delayed(let response):
+            await withCheckedContinuation { continuation in
+                pending = continuation
+                arrival?.resume()
+                arrival = nil
+            }
+            return response
+        }
+    }
+
+    func awaitPending() async {
+        if pending == nil { await withCheckedContinuation { arrival = $0 } }
+    }
+
+    func complete() {
+        pending?.resume()
+        pending = nil
+    }
+
+    func writes(to route: String) -> Int {
+        requests.filter { $0.route == route && $0.body != nil }.count
+    }
+}
+
+struct TestDevice: Sendable {
+    let api: TestMerchant
+    let vault: TestVault
+    let session: MerchantSession
+    let user = UUID()
+    let shop = UUID()
+    let sessionID = UUID()
+    let policyID = UUID()
+    let accountID = UUID()
+    let requestID = UUID()
+
+    init() {
+        let api = TestMerchant()
+        let vault = TestVault()
+        self.api = api
+        self.vault = vault
+        session = MerchantSession(transport: api, vault: vault)
+    }
+
+    var restarted: MerchantSession { MerchantSession(transport: api, vault: vault) }
+
+    var memberships: String {
+        #"[{"shopId":"\#(shop)","shopName":"Sample Store","role":"Owner"}]"#
+    }
+
+    var trialPath: String { "licensing/shops/\(shop)/trial".lowercased() }
+    var trialKey: VaultKey { .trial(user, shop) }
+
+    func reply(_ json: String, status: Int = 200) -> Response {
+        Response(status: status, data: Data(json.utf8))
+    }
+
+    func login(ownsShop: Bool = true, secret: String = "initial") -> Response {
+        let active = ownsShop ? "\"\(shop)\"" : "null"
+        let shops = ownsShop ? memberships : "[]"
+        return reply(
+            """
+            {"user":{"id":"\(user)"},"sessionId":"\(sessionID)","activeShopId":\(active),
+            "shops":\(shops),"accessToken":"access-\(secret)","refreshToken":"refresh-\(secret)",
+            "accessTokenExpiresAt":"2099-02-09T14:21:00.789013+00:00","refreshTokenExpiresAt":"2099-02-28T00:00:00Z"}
+            """
+        )
+    }
+
+    func authenticated(ownsShop: Bool = true) async throws -> Account {
+        await api.add(.reply(login(ownsShop: ownsShop)))
+        return try await session.passwordLogin(identifier: "sample@example.test", password: "fixture")
+    }
+
+    var switched: Response {
+        reply(
+            """
+            {"accessToken":"scoped","accessTokenExpiresAt":"2099-02-09T14:21:00Z","activeShopId":"\(shop)","shops":\(memberships)}
+            """
+        )
+    }
+
+    var preview: TrialPreview {
+        let policy = TrialPolicy(
+            policyId: policyID,
+            policyRevision: 2,
+            termsVersion: "test-v1",
+            memberCap: 4,
+            accountTrialCap: 1,
+            developmentFixture: true
+        )
+        return TrialPreview(
+            shopId: shop,
+            eligible: true,
+            reason: nil,
+            policy: policy,
+            prospectiveEnd: Date(timeIntervalSince1970: 2_000_000_000),
+            activeMembers: 1
+        )
+    }
+
+    func receipt(_ status: String, key: UUID, reason: String? = nil) -> Response {
+        let reasonField = reason.map { "\"\($0)\"" } ?? "null"
+        return reply(
+            """
+            {"operationKey":"\(key)","status":"\(status)","reason":\(reasonField),
+            "acceptedAt":"2027-02-10T00:00:00Z","endsAt":"2027-02-24T00:00:00Z"}
+            """
+        )
+    }
+
+    var subscription: Response {
+        reply(
+            """
+            {"schemaVersion":1,"shopId":"\(shop)","state":"Active","evaluatedAt":"2027-02-11T00:00:00Z",
+            "entitlementSynchronization":"Applied","synchronization":{"state":"Applied","delivery":"Acknowledged",
+            "savedAccountRevision":1,"savedShopRevision":2,"appliedAccountRevision":1,"appliedShopRevision":2,
+            "lastSynchronizedAt":"2027-02-10T00:00:15Z"},"term":{"basis":"Trial","state":"Active","evidenceState":"Complete",
+            "startsAt":"2027-02-10T00:00:00Z","paidThrough":"2027-02-24T00:00:00Z","accessEndsAt":"2027-02-24T00:00:00Z"}}
+            """
+        )
+    }
+
+    var draft: ShopDraft {
+        var shop = ShopDraft()
+        shop.chooseRegistration(false)
+        shop.name = "Sample Store"
+        shop.city = "Bengaluru"
+        shop.state = "Karnataka"
+        shop.address = "Market road"
+        shop.pincode = "560001"
+        shop.stateCode = "29"
+        return shop
+    }
+}

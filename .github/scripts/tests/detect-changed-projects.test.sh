@@ -37,7 +37,7 @@ merchant_and_licensing_suites="[${merchant_suite},${licensing_only_suite}]"
 all_suites="[${merchant_suite},${licensing_only_suite},${hsn_suite}]"
 all_images="[${api_image},${migrate_image},${licensing_api_image},${licensing_migrate_image},${web_image},${admin_image},${hsn_image}]"
 
-# A merchant API change runs the merchant suite and nothing else.
+# A merchant API change selects just the merchant backend among the servers.
 merchant_change=src/backend/sankrav-retail/Sankrav.Retail.Api/Program.cs
 expect 'merchant API' backend_suites "[${merchant_suite}]" "${merchant_change}"
 expect 'merchant API' images "[${api_image},${migrate_image}]" "${merchant_change}"
@@ -72,6 +72,47 @@ expect 'merchant contracts' backend_suites "[${merchant_suite}]" \
   tests/contracts/gst-outward-lines-v1.json
 expect 'merchant contracts' merchant_web true tests/contracts/offline-invoice-document-v3.json
 expect 'merchant contracts' admin_web false tests/contracts/offline-invoice-document-v3.json
+
+# Mobile jobs are independent of image publication. Each runs the full transition suite.
+android_change=src/mobile/android/app/src/main/java/com/sankrav/retail/MainActivity.kt
+ios_change=src/mobile/ios/SankravRetail/App.swift
+for native in "${android_change}" "${ios_change}"; do
+  expect 'native code runs repository checks' mobile_checks true "$native"
+  expect 'native code does not build backends' backend_suites '[]' "$native"
+  expect 'native code does not build web apps' images '[]' "$native"
+  expect 'native code cannot publish services' release_images '[]' "$native"
+done
+expect 'android selects itself' mobile_android true "$android_change"
+expect 'android skips iOS' mobile_ios false "$android_change"
+expect 'iOS selects itself' mobile_ios true "$ios_change"
+expect 'iOS skips Android' mobile_android false "$ios_change"
+expect 'ignore change selects repository checks' mobile_checks true .gitignore
+expect 'nested ignore change selects repository checks' mobile_checks true src/mobile/ios/.gitignore
+expect 'ignore change skips iOS' mobile_ios false .gitignore
+expect 'ignore change skips Android' mobile_android false .gitignore
+expect 'licensing private API skips mobile' mobile_checks false "$licensing_change"
+expect 'unrelated licensing contracts' mobile_checks false tests/contracts/licensing/refund-request-v1.json
+for input in "$merchant_change" src/backend/shared/Sankrav.Retail.Shared.Web/SafeErrorFactory.cs \
+  tests/contracts/licensing/shop-trial-v1.json tests/contracts/licensing/offline-permit-v1.json \
+  tests/contracts/licensing/offline-permit-delivery-v1.json tests/contracts/quantity-units-v1.json \
+  tests/contracts/offline-invoice-arithmetic-v1.json tests/contracts/mobile/onboarding-v1.json \
+  src/frontend/shared/ui/styles/tokens.css src/frontend/sankrav-retail/public/assets/i18n/hi-IN.json \
+  src/frontend/sankrav-retail/public/icons/install-icon-maskable.svg src/frontend/sankrav-retail/public/icons/icon-512x512.png \
+  src/mobile/theme.json scripts/quality/mobile-assets.mjs \
+  scripts/quality/mobile/security.mjs .github/workflows/mobile.yml .github/scripts/detect-changed-projects.sh; do
+  expect "$input" mobile_android true "$input"
+  expect "$input" mobile_ios true "$input"
+  expect "$input" mobile_checks true "$input"
+done
+expect 'ignore rules and native changes combine' mobile_ios true "$ios_change" .gitignore
+expect 'ignore rules do not add Android' mobile_android false "$ios_change" .gitignore
+expect 'both platforms changed' mobile_ios true "$android_change" "$ios_change"
+expect 'both platforms changed' mobile_android true "$android_change" "$ios_change"
+expect 'brand tokens still select merchant web' merchant_web true src/frontend/shared/ui/styles/tokens.css
+expect 'brand tokens still select admin web' admin_web true src/frontend/shared/ui/styles/tokens.css
+expect 'receipt icon still selects web' merchant_web true src/frontend/sankrav-retail/public/icons/icon-512x512.png
+expect 'unrelated web logo' mobile_checks false src/frontend/sankrav-retail/public/brand/symbol.svg
+expect 'trial contracts retain licensing tests' backend_suites "[${licensing_suite}]" tests/contracts/licensing/shop-trial-v1.json
 
 expect 'linked observability capture' backend_suites "${merchant_and_licensing_suites}" \
   tests/backend/shared/CapturingSpans.cs
@@ -155,7 +196,8 @@ for path in .github/workflows/build.yml .github/scripts/detect-changed-projects.
 done
 
 # Documentation selects nothing, wherever it lives.
-for path in README.md docs/licensing-rollout.md src/backend/sankrav-retail/README.md \
+for path in README.md docs/licensing-rollout.md src/backend/sankrav-retail/README.md src/mobile/PLAN.md \
+  src/mobile/architecture_doc/architecture.md src/mobile/ios/README.md src/mobile/android/README.md \
   src/frontend/sankrav-retail/architecture_doc/architecture.md \
   .tofu/architecture_doc/architecture.md; do
   expect "${path}" backend_suites '[]' "${path}"
@@ -163,6 +205,7 @@ for path in README.md docs/licensing-rollout.md src/backend/sankrav-retail/READM
   expect "${path}" merchant_web false "${path}"
   expect "${path}" admin_web false "${path}"
   expect "${path}" licensing_backend false "${path}"
+  expect "${path}" mobile_checks false "${path}"
 done
 
 # The deployment workflow builds nothing; the contracts job still checks it.
@@ -190,7 +233,8 @@ done
 
 # --all ignores the changed paths.
 all_outputs="$("${script}" --all </dev/null)"
-for line in "backend_suites=${all_suites}" "images=${all_images}" merchant_web=true admin_web=true licensing_backend=true; do
+for line in "backend_suites=${all_suites}" "images=${all_images}" merchant_web=true admin_web=true licensing_backend=true \
+  mobile_checks=true mobile_android=true mobile_ios=true; do
   if ! grep -Fqx -- "${line}" <<<"${all_outputs}"; then
     printf 'FAIL: --all\n  missing: %s\n' "${line}" >&2
     failures=$((failures + 1))
@@ -199,7 +243,8 @@ done
 
 # No changed paths at all is valid and selects nothing.
 empty_outputs="$("${script}" </dev/null)"
-for line in 'backend_suites=[]' 'images=[]' 'release_images=[]' merchant_web=false admin_web=false licensing_backend=false; do
+for line in 'backend_suites=[]' 'images=[]' 'release_images=[]' merchant_web=false admin_web=false licensing_backend=false \
+  mobile_checks=false mobile_android=false mobile_ios=false; do
   if ! grep -Fqx -- "${line}" <<<"${empty_outputs}"; then
     printf 'FAIL: no changes\n  missing: %s\n' "${line}" >&2
     failures=$((failures + 1))

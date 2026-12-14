@@ -1,0 +1,65 @@
+# Native merchant clients
+
+## Ownership and navigation
+
+Android owns a Kotlin and Compose application. iOS and iPadOS use Swift and SwiftUI. The shared inputs are data
+contracts, localization, typography and design tokens. No native feature imports the other app's implementation.
+Both clients use the merchant API. Licensing decisions, billing roles and shop authorization remain server-owned.
+
+One lifecycle-aware model owns the active task above the adaptive view. A width, posture, keyboard or text-size
+change may add or remove supporting material without creating a second model. Keep the narrow layout on the user's
+active form. Preserve edits, selection, validation and visible dialogs. Give hardware hinges and system bars
+priority over decoration. Navigation, backgrounding and layout changes must never submit a form or mint a
+new operation key. Views render state and send events. Services own I/O, storage and retry decisions.
+
+The screen must remain usable when an expanded window narrows, and when a compact window expands and shrinks
+again. Test both directions during editing and submission. An actual display transfer, accessibility focus after
+a fold, and vendor suspension behavior require hardware verification in addition to simulated resizing.
+
+## Authentication and recovery
+
+- Keep access credentials in memory. The durable credential belongs to one installation and device session.
+  Use Android Keystore-backed authenticated encryption outside backups or iOS Keychain items restricted to the
+  unlocked device. Never persist passwords or verification codes. A reinstall cannot rely on surviving credentials.
+- Write a pending marker before rotating the one-use refresh credential. Coalesce simultaneous refreshes.
+  Save a validated successor before publishing the new access token. A lost response or unreadable successor
+  requires online sign-in. Never replay the original credential.
+- Scope responses to the current sign-in and shop. Reject stale work after logout or a scope change. Keep the
+  original user's unresolved operations separate, even when another merchant signs in on that device.
+- Email setup and password reset remain web handoffs. A browser session cannot sign in the native client.
+  Expose SMS only when enabled by the deployment. Use localized messages keyed by safe problem codes and
+  respect server retry timing. Never display raw error bodies or log links, account details or tokens.
+
+## First shop and trial
+
+Offer first-shop creation only when the account has no current membership. A shop can commit before its session
+switch. Save the pending attempt before submission. On a lost response, expired GST lookup or existing-shop
+conflict, inspect memberships before considering further action. Select a recovered shop or ask the owner to
+resolve uncertainty. Do not automatically repeat creation, even after refreshing credentials. Adding another
+shop remains outside this milestone.
+
+An owner may need to create or select a billing account and explicitly request, grant and accept affiliation.
+Affiliation without coverage does not start a trial. Show the merchant's current policy, terms and prospective
+end before collecting consent. Save the operation key and exact policy reference before submission. Resolve an
+uncertain operation under the same user and shop. Reuse the original acceptance only where the API permits it.
+A changed policy needs new consent. Confirm the active term and applied entitlement separately before reporting
+an active trial. Treat unknown outcomes conservatively.
+
+## Offline boundary
+
+Offline issuance is disabled. The initial implementation checks scaled decimal units and explains restrictions.
+Only the reserving owner or manager in the original user, shop and session may be considered for future offline
+issuance. Neither a matching role nor a locally remembered session grants permission. Independent staff issuance,
+provisioning, signed permit checks, transactional catalogue and lease storage, checkout, PDF sharing and
+synchronization remain deferred. Keep the original signed type identifiers and contract bytes when implementing them.
+
+## Identity review
+
+A user with a live session can request deletion from either app or the merchant web account-deletion page.
+No shop or billing role is needed. Explicit confirmation records the first request time on the authenticated
+identity. The API accepts no target user identifier. Repeated requests leave the original time intact.
+This request does not close a shop, cancel a subscription, remove an identity or erase sales.
+
+Before release, the operator must establish the review and confirmation process, decide how pending invoices
+and statutory records will be handled, verify identity removal and retention, and publish the external page.
+No automated erasure job or outbound confirmation is enabled by this implementation.
