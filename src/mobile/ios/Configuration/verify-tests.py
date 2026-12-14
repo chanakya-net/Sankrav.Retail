@@ -20,10 +20,26 @@ def result(section):
     return json.loads(subprocess.check_output(["xcrun", "xcresulttool", "get", "test-results", section, "--path", sys.argv[1]]))
 
 
+def has_runtime_warnings(summary):
+    if "runtimeWarnings" in summary:
+        return bool(summary["runtimeWarnings"])
+
+    # Older xcresulttool summaries omit runtime warnings. Inspect the test action directly.
+    command = ["xcrun", "xcresulttool", "get", "object", "--legacy", "--format", "json", "--path", sys.argv[1]]
+    actions = json.loads(subprocess.check_output(command))["actions"]["_values"]
+    if not actions:
+        raise SystemExit("Missing test actions in Xcode result")
+    for action in actions:
+        issues = action["actionResult"]["issues"]
+        if issues["warningSummaries"].get("_values") or issues.get("testWarningSummaries", {}).get("_values"):
+            return True
+    return False
+
+
 summary = result("summary")
 if (
     summary["result"] != "Passed"
-    or summary["runtimeWarnings"]
+    or has_runtime_warnings(summary)
     or summary["skippedTests"]
     or not summary["passedTests"]
     or summary["totalTestCount"] != summary["passedTests"]
