@@ -131,7 +131,14 @@ final class DashboardTests: XCTestCase {
         defer { screen.close() }
         model.start()
         try await screen.awaitReady()
-        try await Task.sleep(for: .milliseconds(150))
+        let timeout = ContinuousClock.now.advanced(by: .seconds(45))
+        while model.dashboard.loading {
+            guard ContinuousClock.now < timeout else {
+                XCTFail("Dashboard did not finish loading")
+                return
+            }
+            try await Task.sleep(for: .milliseconds(15))
+        }
 
         XCTAssertEqual(model.dashboard.overview?.salesCount, 148)
         model.selectDashboardChartMode(.sales)
