@@ -267,6 +267,22 @@ export class ShopInvoiceFormatService {
     }
   }
 
+  clearPostCreateWarning(
+    userId: string | null | undefined,
+    shopId: string,
+  ): void {
+    const key = this.postCreateWarningKey(userId, shopId);
+    if (!key) {
+      return;
+    }
+
+    try {
+      sessionStorage.removeItem(key);
+    } catch {
+      // Ignore restricted sessionStorage environments.
+    }
+  }
+
   consumePostCreateWarning(
     userId: string | null | undefined,
     shopId: string,

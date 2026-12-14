@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 
-import { type Observable, catchError, map, of, switchMap } from 'rxjs';
+import { type Observable, catchError, map, of, switchMap, timeout } from 'rxjs';
 
 import { SHOP_ENDPOINTS } from '../../../core/auth/auth.constants';
 import type { AccessScopeResult, ShopPreferenceResult, UserShop } from '../../../core/auth/auth.models';
@@ -144,6 +144,8 @@ interface SwitchActiveShopRequest {
   readonly shopId: string;
 }
 
+export const POST_CREATE_WRITE_TIMEOUT_MS = 15_000;
+
 @Injectable({ providedIn: 'root' })
 export class ShopService {
   private readonly http = inject(HttpClient);
@@ -204,8 +206,18 @@ export class ShopService {
     }
 
     const userId = requestedFrom?.userId ?? currentIdentity?.userId ?? null;
+    const initialWarningKey =
+      invoiceFormat && logoFile
+        ? 'shops.invoiceFormat.errors.postCreateBothFailed'
+        : logoFile
+          ? 'shops.invoiceFormat.errors.postCreateLogoFailed'
+          : 'shops.invoiceFormat.errors.postCreateFormatFailed';
+    // Persist the warning before starting follow-up writes so a background 401 refresh/reload
+    // mid-upload still informs the merchant on the reloaded page.
+    this.invoiceFormatService.recordPostCreateWarning(userId, shopId, initialWarningKey);
+
     const context = new HttpContext().set(EXPLICIT_ACCESS_TOKEN, accessToken);
-    const saveFormat$ = this.saveInitialFormat(userId, shopId, context, invoiceFormat);
+    const saveFormat$ = this.saveInitialFormat(userId, shopId, context, invoiceFormat, !!logoFile);
 
     return saveFormat$.pipe(
       switchMap(({ saved, failed: formatFailed }) =>
@@ -226,7 +238,8 @@ export class ShopService {
     userId: string | null,
     shopId: string,
     context: HttpContext,
-    invoiceFormat?: UpdateShopInvoiceFormatRequest,
+    invoiceFormat: UpdateShopInvoiceFormatRequest | undefined,
+    hasLogoFile: boolean,
   ): Observable<{ readonly saved: ShopInvoiceFormatSettingsDto | null; readonly failed: boolean }> {
     if (!invoiceFormat) {
       return of({ saved: null, failed: false });
@@ -235,8 +248,18 @@ export class ShopService {
     return this.http
       .put<ShopInvoiceFormatSettingsDto>(SHOP_ENDPOINTS.invoiceFormat(shopId), invoiceFormat, { context })
       .pipe(
+        timeout(POST_CREATE_WRITE_TIMEOUT_MS),
         map((saved) => {
           this.invoiceFormatService.cacheFormat(userId, shopId, saved);
+          if (hasLogoFile) {
+            this.invoiceFormatService.recordPostCreateWarning(
+              userId,
+              shopId,
+              'shops.invoiceFormat.errors.postCreateLogoFailed',
+            );
+          } else {
+            this.invoiceFormatService.clearPostCreateWarning(userId, shopId);
+          }
           return { saved, failed: false };
         }),
         catchError(() => of({ saved: null, failed: true })),
@@ -252,13 +275,6 @@ export class ShopService {
     logoFile?: File | null,
   ): Observable<void> {
     if (!logoFile) {
-      if (formatFailed) {
-        this.invoiceFormatService.recordPostCreateWarning(
-          userId,
-          shopId,
-          'shops.invoiceFormat.errors.postCreateFormatFailed',
-        );
-      }
       return of(undefined);
     }
 
@@ -271,6 +287,7 @@ export class ShopService {
     return this.http
       .post<ShopInvoiceFormatSettingsDto>(SHOP_ENDPOINTS.invoiceFormatLogo(shopId), formData, { context })
       .pipe(
+        timeout(POST_CREATE_WRITE_TIMEOUT_MS),
         map((withLogo) => {
           this.invoiceFormatService.cacheFormat(userId, shopId, withLogo);
           if (formatFailed) {
@@ -279,16 +296,12 @@ export class ShopService {
               shopId,
               'shops.invoiceFormat.errors.postCreateFormatFailed',
             );
+          } else {
+            this.invoiceFormatService.clearPostCreateWarning(userId, shopId);
           }
           return undefined;
         }),
-        catchError(() => {
-          const warningKey = formatFailed
-            ? 'shops.invoiceFormat.errors.postCreateBothFailed'
-            : 'shops.invoiceFormat.errors.postCreateLogoFailed';
-          this.invoiceFormatService.recordPostCreateWarning(userId, shopId, warningKey);
-          return of(undefined);
-        }),
+        catchError(() => of(undefined)),
       );
   }
 

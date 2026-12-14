@@ -270,7 +270,8 @@ export class ShellComponent {
       const userId = this.session()?.user?.id ?? null;
       this.offlineDeviceSettings.set(shopId ? this.offlineDeviceSettingsStorage.loadSettings(shopId) : null);
       this.offlineSalesToggleErrorKey.set('');
-      const warningKey = userId && shopId ? this.invoiceFormatService.consumePostCreateWarning(userId, shopId) : null;
+      if (this.isScopeTransitioning() || !userId || !shopId) return;
+      const warningKey = this.invoiceFormatService.consumePostCreateWarning(userId, shopId);
       if (warningKey) untracked(() => this.toast.show('warn', this.localizationService.translate(warningKey)));
     });
 

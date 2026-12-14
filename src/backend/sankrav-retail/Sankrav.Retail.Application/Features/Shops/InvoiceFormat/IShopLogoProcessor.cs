@@ -6,5 +6,8 @@ public sealed record ProcessedShopLogo(byte[] Content, string ContentType);
 
 public interface IShopLogoProcessor
 {
-    ErrorOr<ProcessedShopLogo> Process(byte[] content, string validatedContentType);
+    Task<ErrorOr<ProcessedShopLogo>> ProcessAsync(
+        byte[] content,
+        string validatedContentType,
+        CancellationToken ct = default);
 }
