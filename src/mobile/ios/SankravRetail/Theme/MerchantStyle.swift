@@ -2,21 +2,39 @@ import SwiftUI
 
 extension EnvironmentValues {
     @Entry var brand = BrandTokens.resolve(palette: "ib-default", dark: false)
+    @Entry var chartExpense = Color(red: 4 / 255, green: 120 / 255, blue: 87 / 255)
     @Entry var isExpandedLayout = false
 }
 
 enum Measure {
     static let none: CGFloat = 0
+    static let pillInset: CGFloat = 3
     static let micro: CGFloat = 4
     static let compact: CGFloat = 6
     static let small: CGFloat = 10
+    static let tilePadding: CGFloat = 11
     static let medium: CGFloat = 12
+    static let cardCompact: CGFloat = 14
     static let regular: CGFloat = 16
     static let cardPadding: CGFloat = 18
     static let section: CGFloat = 24
+    static let hingeGap: CGFloat = 24
     static let wide: CGFloat = 32
+    static let segmentHeight: CGFloat = 36
     static let touch: CGFloat = 44
     static let action: CGFloat = 50
+    static let railSlim: CGFloat = 76
+    static let railFab: CGFloat = 46
+    static let railPillWidth: CGFloat = 48
+    static let railPillHeight: CGFloat = 28
+    static let periodBarWidth: CGFloat = 304
+    static let chartBarHeight: CGFloat = 112
+    static let chartBarWidth: CGFloat = 12
+    static let chartBarMin: CGFloat = 6
+    static let chartSwatch: CGFloat = 9
+    static let barCorner: CGFloat = 4
+    static let twoPaneMin: CGFloat = 560
+    static let fabClearance: CGFloat = 84
     static let formWidth: CGFloat = 500
     static let wideFormWidth: CGFloat = 820
     static let navigationWidth: CGFloat = 272
@@ -52,6 +70,45 @@ enum TypeScale {
     static let subheadline = Font.custom("IBMPlexSans-Regular", size: 15, relativeTo: .subheadline).weight(.medium)
     static let label = Font.custom("IBMPlexSans-Regular", size: 15, relativeTo: .subheadline).weight(.medium)
     static let footnote = Font.custom("IBMPlexSans-Regular", size: 13, relativeTo: .footnote).weight(.medium)
+}
+
+enum DashboardTypeScale {
+    static let heroValue = Font.custom("PlusJakartaSans-Regular", size: 19, relativeTo: .title3).bold()
+        .monospacedDigit()
+    static let kpiValue = Font.custom("PlusJakartaSans-Regular", size: 16, relativeTo: .headline).bold()
+        .monospacedDigit()
+    static let econValue = Font.custom("PlusJakartaSans-Regular", size: 13.5, relativeTo: .subheadline).bold()
+        .monospacedDigit()
+    static let sectionTitle = Font.custom("PlusJakartaSans-Regular", size: 14.5, relativeTo: .headline).bold()
+    static let body = Font.custom("IBMPlexSans-Regular", size: 12.5, relativeTo: .footnote)
+    static let bodyStrong = Font.custom("IBMPlexSans-Regular", size: 12.5, relativeTo: .footnote).weight(.semibold)
+        .monospacedDigit()
+    static let label = Font.custom("IBMPlexSans-Regular", size: 12, relativeTo: .caption).weight(.medium)
+    static let micro = Font.custom("IBMPlexSans-Regular", size: 11, relativeTo: .caption2).weight(.medium)
+        .monospacedDigit()
+    static let microStrong = Font.custom("IBMPlexSans-Regular", size: 11, relativeTo: .caption2).weight(.semibold)
+        .monospacedDigit()
+}
+
+private func chartExpenseColor(palette: String, dark: Bool) -> Color {
+    switch palette {
+    case "indigo-ink", "graphite":
+        return dark
+            ? Color(red: 94 / 255, green: 234 / 255, blue: 212 / 255)
+            : Color(red: 13 / 255, green: 148 / 255, blue: 136 / 255)
+    case "cobalt":
+        return dark
+            ? Color(red: 94 / 255, green: 234 / 255, blue: 212 / 255)
+            : Color(red: 15 / 255, green: 118 / 255, blue: 110 / 255)
+    case "lagoon":
+        return dark
+            ? Color(red: 251 / 255, green: 191 / 255, blue: 36 / 255)
+            : Color(red: 217 / 255, green: 119 / 255, blue: 6 / 255)
+    default:
+        return dark
+            ? Color(red: 110 / 255, green: 231 / 255, blue: 183 / 255)
+            : Color(red: 4 / 255, green: 120 / 255, blue: 87 / 255)
+    }
 }
 
 struct NoticeAppearance: Sendable {
@@ -113,9 +170,12 @@ struct MerchantStyle: ViewModifier {
     let palette: String
 
     func body(content: Content) -> some View {
-        let brand = BrandTokens.resolve(palette: palette, dark: scheme == .dark)
+        let dark = scheme == .dark
+        let brand = BrandTokens.resolve(palette: palette, dark: dark)
+        let expense = chartExpenseColor(palette: palette, dark: dark)
         content
             .environment(\.brand, brand)
+            .environment(\.chartExpense, expense)
             .font(TypeScale.body)
             .foregroundStyle(brand.ink)
             .tint(brand.primary)

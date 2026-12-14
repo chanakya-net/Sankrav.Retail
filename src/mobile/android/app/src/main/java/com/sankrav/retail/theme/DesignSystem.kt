@@ -26,6 +26,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import com.sankrav.retail.R
 
 private const val MULTI_COLUMN_MAX_FONT_SCALE = 1.35f
@@ -108,6 +109,7 @@ internal fun AdaptiveColumns(
     modifier: Modifier = Modifier,
     firstWeight: Float = 1f,
     secondWeight: Float = 1f,
+    gap: Dp = Scale.gap,
     first: @Composable ColumnScope.() -> Unit,
     second: @Composable ColumnScope.() -> Unit,
 ) {
@@ -122,7 +124,7 @@ internal fun AdaptiveColumns(
         val maxWidth = constraints.maxWidth
         val wide = maxWidth >= Scale.twoColumnMin.roundToPx() && fontScale <= MULTI_COLUMN_MAX_FONT_SCALE
         if (wide && measurables.size == 2) {
-            val gapPx = Scale.gap.roundToPx()
+            val gapPx = gap.roundToPx()
             val available = (maxWidth - gapPx).coerceAtLeast(0)
             val total = firstWeight + secondWeight
             val firstWidth = (available * (firstWeight / total)).toInt()
