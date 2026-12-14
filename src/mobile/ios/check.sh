@@ -41,11 +41,7 @@ derived=${IOS_DERIVED_DATA:-.build}
 destination=${IOS_DESTINATION:-platform=iOS Simulator,name=iPhone 17,OS=27.2}
 build=(-project "$project" -scheme SankravRetail -derivedDataPath "$derived")
 mkdir -p "$derived/Checks"
-bundle="$derived/Checks/Onboarding-$(uuidgen).xcresult"
-xcodebuild "${build[@]}" -configuration Debug -destination "$destination" -resultBundlePath "$bundle" \
-    -parallel-testing-enabled NO -skip-testing:SankravRetailTests/MerchantIntegrationTests test
-python3 Configuration/verify-tests.py "$bundle"
-
+# Build for devices first. CI boots the simulator in the background, so the tests then wait less for it.
 for configuration in Staging Release; do
     xcodebuild "${build[@]}" -configuration "$configuration" -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
     app="$derived/Build/Products/$configuration-iphoneos/SankravRetail.app"
@@ -64,3 +60,8 @@ done
     /usr/bin/zip -rqX "$work/arm64.zip" SankravRetail.app
     printf 'Unsigned release arm64 ZIP, excluding store processing and signing, %s bytes\n' "$(stat -f %z "$work/arm64.zip")"
 )
+
+bundle="$derived/Checks/Onboarding-$(uuidgen).xcresult"
+xcodebuild "${build[@]}" -configuration Debug -destination "$destination" -resultBundlePath "$bundle" \
+    -parallel-testing-enabled NO -skip-testing:SankravRetailTests/MerchantIntegrationTests test
+python3 Configuration/verify-tests.py "$bundle"

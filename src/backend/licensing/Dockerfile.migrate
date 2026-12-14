@@ -31,6 +31,9 @@ ENV LicensingMigrationDatabase__Host=localhost \
     LicensingMigrationDatabase__Database=intelibill_licensing_build \
     LicensingMigrationDatabase__Username=intelibill_licensing_build
 
+# CI analyzes the whole solution in its own job, so image builds skip the slow analyzers.
+ENV RunAnalyzers=false
+
 ARG TARGETARCH
 RUN dotnet tool install --tool-path /tools dotnet-ef --version 11.0.0 \
     && case "${TARGETARCH}" in \
