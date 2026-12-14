@@ -22,6 +22,8 @@ final class RetailModel {
     private(set) var retryAt: Date?
     private(set) var trial = TrialState.loading
     private(set) var dashboard = DashboardState()
+    var subscription = SubscriptionViewState()
+    var parties = PartiesState()
     private(set) var deletionRequested = false
     var identity = IdentityForm()
     var shop = ShopDraft()
@@ -29,8 +31,14 @@ final class RetailModel {
     var billingName = ""
     @ObservationIgnored private var poll: Task<Void, Never>?
     @ObservationIgnored private var dashboardTask: Task<Void, Never>?
+    @ObservationIgnored var subscriptionTask: Task<Void, Never>?
+    @ObservationIgnored var customersTask: Task<Void, Never>?
+    @ObservationIgnored var suppliersTask: Task<Void, Never>?
+    @ObservationIgnored var partyWriteTask: Task<Void, Never>?
     @ObservationIgnored private var attempts = 0
     @ObservationIgnored private var inForeground = true
+
+    var sessionService: MerchantSession { session }
 
     init(session: MerchantSession) {
         self.session = session
@@ -330,10 +338,19 @@ final class RetailModel {
         }
     }
 
-    private func matchesScope(_ expected: Account) -> Bool {
+    func matchesActiveScope(_ expected: Account) -> Bool {
         account?.userID == expected.userID
             && account?.sessionID == expected.sessionID
             && account?.activeShopID == expected.activeShopID
+    }
+
+    func expireSessionFromWorkspace() {
+        resetIdentity()
+        notice = "session_expired"
+    }
+
+    private func matchesScope(_ expected: Account) -> Bool {
+        matchesActiveScope(expected)
     }
 
     private func handleDashboardError(_ error: Error) {
@@ -385,6 +402,7 @@ final class RetailModel {
         if case .active = result {
             dashboard = DashboardState()
             loadDashboard()
+            refreshSubscription()
             return
         }
         guard inForeground, attempts < 20 else { return }
@@ -412,6 +430,7 @@ final class RetailModel {
     private func resetTrial() {
         poll?.cancel()
         dashboardTask?.cancel()
+        resetWorkspace()
         dashboard = DashboardState()
         attempts = 0
         billingName = ""

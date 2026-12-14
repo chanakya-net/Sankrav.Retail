@@ -138,6 +138,31 @@ internal fun Input(
 }
 
 @Composable
+internal fun PrefixedInput(
+    @StringRes label: Int,
+    text: String,
+    prefix: String,
+    kind: KeyboardType = KeyboardType.Decimal,
+    tag: String? = null,
+    change: (String) -> Unit,
+) {
+    val caption = stringResource(label)
+    val binding = rememberInputBinding(caption, text, tag, change)
+    val muted = LocalBrand.current.muted
+    OutlinedTextField(
+        state = binding.state,
+        modifier = binding.modifier.fillMaxWidth(),
+        enabled = !LocalBusy.current,
+        label = { Text(caption, modifier = Modifier.clearAndSetSemantics {}) },
+        prefix = { Text(prefix, color = muted) },
+        shape = Scale.corner,
+        colors = fieldColors(),
+        lineLimits = TextFieldLineLimits.SingleLine,
+        keyboardOptions = KeyboardOptions(keyboardType = kind, imeAction = ImeAction.Next),
+    )
+}
+
+@Composable
 internal fun PasswordInput(
     @StringRes label: Int,
     text: String,

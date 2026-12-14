@@ -7,9 +7,13 @@ import com.sankrav.retail.features.auth.AuthState
 import com.sankrav.retail.features.auth.AuthStep
 import com.sankrav.retail.features.dashboard.DashboardAction
 import com.sankrav.retail.features.dashboard.DashboardState
+import com.sankrav.retail.features.parties.PartiesState
+import com.sankrav.retail.features.parties.PartyAction
 import com.sankrav.retail.features.shops.ShopAction
 import com.sankrav.retail.features.shops.ShopState
 import com.sankrav.retail.features.shops.ShopStep
+import com.sankrav.retail.features.subscription.SubscriptionAction
+import com.sankrav.retail.features.subscription.SubscriptionState
 import com.sankrav.retail.features.trial.BillingAction
 import com.sankrav.retail.features.trial.BillingState
 import com.sankrav.retail.features.trial.TrialAction
@@ -55,6 +59,8 @@ internal data class RetailState(
     val problem: Problem? = null,
     val coolingDown: Boolean = false,
     val dashboard: DashboardState = DashboardState(),
+    val subscription: SubscriptionState = SubscriptionState(),
+    val parties: PartiesState = PartiesState(),
 ) {
     val canGoBack: Boolean
         get() =
@@ -96,11 +102,13 @@ internal sealed interface ShellAction {
     ) : ShellAction
 }
 
-internal class RetailEvents(
+internal data class RetailEvents(
     val shell: (ShellAction) -> Unit,
     val authentication: (AuthAction) -> Unit,
     val setup: (ShopAction) -> Unit,
     val trial: (TrialAction) -> Unit,
     val billing: (BillingAction) -> Unit,
     val dashboard: (DashboardAction) -> Unit = {},
+    val subscription: (SubscriptionAction) -> Unit = {},
+    val parties: (PartyAction) -> Unit = {},
 )
