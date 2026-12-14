@@ -39,11 +39,12 @@ bun run check:android
 python3 scripts/quality/mobile/android/reports.py connected
 ```
 
-For a USB-connected device or emulator, forward the API port with `adb reverse tcp:5277 tcp:5277`
-before launching the app. Development uses loopback and needs no local network permission. Override the port with
-`-Pdevelopment.merchantPort=25277` for a separate development stack. Set `staging.merchantHost` or
-`production.merchantHost` to the corresponding HTTPS DNS name in private Gradle settings before packaging.
-Unconfigured hosts deliberately cannot connect. Release builds are unsigned until distribution signing is supplied.
+On an Android emulator, the development flavor connects to the host Docker merchant API at `http://10.0.2.2:5277/api/`
+with no port forwarding. For a USB-connected device, pass `-Pdevelopment.merchantHost=127.0.0.1` and forward the port
+with `adb reverse tcp:5277 tcp:5277` before launching the app. Override the port with `-Pdevelopment.merchantPort=25277`
+for a separate development stack. Set `staging.merchantHost` or `production.merchantHost` to the corresponding HTTPS
+DNS name in private Gradle settings before packaging. Unconfigured hosts deliberately cannot connect. Release builds
+are unsigned until distribution signing is supplied.
 
 ### iOS and iPadOS
 
@@ -58,9 +59,10 @@ xcodebuild -project src/mobile/ios/SankravRetail.xcodeproj -scheme SankravRetail
 bun run check:ios
 ```
 
-Debug uses the host loopback address. Override `MERCHANT_API_URL` for a disposable local API. For distribution set
-`STAGING_MERCHANT_API_URL` and `PRODUCTION_MERCHANT_API_URL` to the respective HTTPS API roots including `/api`.
-Supply the environment's signing team outside Git. Simulator checks do not require a distribution certificate.
+Debug targets the host Docker merchant API at `http://127.0.0.1:5277/api` from the simulator. Override
+`MERCHANT_API_URL` for a disposable local API. For distribution set `STAGING_MERCHANT_API_URL` and
+`PRODUCTION_MERCHANT_API_URL` to the respective HTTPS API roots including `/api`. Supply the environment's signing team
+outside Git. Simulator checks do not require a distribution certificate.
 
 ## Regenerate assets
 

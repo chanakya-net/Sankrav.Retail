@@ -5,9 +5,15 @@ struct Request: Sendable {
     let body: Data?
     let bearer: String?
     var after: UUID?
+    var query: [URLQueryItem] = []
 
-    static func get(_ route: String, bearer: String? = nil, after: UUID? = nil) -> Request {
-        Request(route: route, body: nil, bearer: bearer, after: after)
+    static func get(
+        _ route: String,
+        bearer: String? = nil,
+        after: UUID? = nil,
+        query: [URLQueryItem] = []
+    ) -> Request {
+        Request(route: route, body: nil, bearer: bearer, after: after, query: query)
     }
 
     static func post(_ route: String, _ message: some Encodable, bearer: String? = nil) throws -> Request {
@@ -94,8 +100,12 @@ final class MerchantHTTP: MerchantTransport {
     func send(_ request: Request) async throws -> Response {
         guard let base else { throw MerchantFailure.unconfigured }
         var target = base.appending(path: request.route)
+        var items = request.query
         if let cursor = request.after {
-            target = target.appending(queryItems: [URLQueryItem(name: "after", value: cursor.uuidString.lowercased())])
+            items.append(URLQueryItem(name: "after", value: cursor.uuidString.lowercased()))
+        }
+        if !items.isEmpty {
+            target = target.appending(queryItems: items)
         }
         var outgoing = URLRequest(url: target)
         outgoing.httpMethod = request.body == nil ? "GET" : "POST"

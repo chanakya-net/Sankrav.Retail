@@ -68,6 +68,8 @@ private fun selectPanels(
 internal fun dashboardPanels(
     size: DpSize,
     fold: Fold?,
+    fontScale: Float = 1f,
+    slimRail: Boolean = false,
 ): PaneLayout {
     val all = DpRect(Scale.none, Scale.none, size.width, size.height)
     if (fold != null) {
@@ -75,7 +77,12 @@ internal fun dashboardPanels(
         return if (fold.vertical) panes else PaneLayout(panes.form)
     }
     if (size.width < Scale.form + Scale.railWidth || size.height < Scale.short) return PaneLayout(all)
-    val width = Scale.segmentedMin
+    val width =
+        when {
+            slimRail && fontScale <= 1.25f -> Scale.railSlim
+            fontScale <= 1.25f && size.width >= Scale.twoColumnMin + Scale.railWidth -> Scale.railWidth
+            else -> Scale.segmentedMin
+        }
     return PaneLayout(
         form = DpRect(width, Scale.none, size.width, size.height),
         companion = DpRect(Scale.none, Scale.none, width, size.height),

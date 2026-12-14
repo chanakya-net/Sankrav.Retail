@@ -13,6 +13,12 @@ import com.sankrav.retail.core.ui.safeProblem
 import com.sankrav.retail.features.auth.AuthAction
 import com.sankrav.retail.features.auth.AuthState
 import com.sankrav.retail.features.auth.AuthStep
+import com.sankrav.retail.features.dashboard.DashboardAction
+import com.sankrav.retail.features.dashboard.DashboardLoadResult
+import com.sankrav.retail.features.dashboard.DashboardState
+import com.sankrav.retail.features.dashboard.applyDashboardLoad
+import com.sankrav.retail.features.dashboard.beginDashboardLoad
+import com.sankrav.retail.features.dashboard.reduceDashboard
 import com.sankrav.retail.features.shops.Destination
 import com.sankrav.retail.features.shops.ShopAction
 import com.sankrav.retail.features.shops.ShopState
@@ -34,6 +40,7 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 
 internal class RetailModel(
     private val settings: AppearanceStore,
@@ -41,11 +48,12 @@ internal class RetailModel(
 ) : ViewModel() {
     private val mutable = MutableStateFlow(RetailState())
     val state = mutable.asStateFlow()
-    val events = RetailEvents(::shell, ::authentication, ::shop, ::trial, ::billing)
+    val events = RetailEvents(::shell, ::authentication, ::shop, ::trial, ::billing, ::dashboard)
     private lateinit var services: RetailServices
     private var poll: Job? = null
     private var autosave: Job? = null
     private var retry: Job? = null
+    private var dashboardJob: Job? = null
     private var previous: Stage? = null
     private var pollsRemaining = 10
     private var ui: RetailState
@@ -323,7 +331,9 @@ internal class RetailModel(
 
     private suspend fun presentTrial(result: TrialState) {
         if (result is TrialState.Active) {
+            ui = ui.copy(dashboard = DashboardState())
             show(Stage.Dashboard)
+            loadDashboard()
         } else if (result is TrialState.Offer && result.preview.reason == "AffiliationRequired") {
             show(Stage.Trial(result))
             show(Stage.Billing(services.billing.open(account())))
@@ -367,6 +377,31 @@ internal class RetailModel(
         if (result.draft.step == LinkStep.Applied) loadTrial()
     }
 
+    private fun dashboard(action: DashboardAction) {
+        if (ui.stage != Stage.Dashboard) return
+        val (next, shouldLoad) = reduceDashboard(ui.dashboard, action, LocalDate.now())
+        ui = ui.copy(dashboard = next)
+        if (shouldLoad) loadDashboard()
+    }
+
+    private fun loadDashboard() {
+        val active = ui.account ?: return
+        dashboardJob?.cancel()
+        val (next, range) = beginDashboardLoad(active.activeShop?.role, ui.dashboard, LocalDate.now())
+        ui = ui.copy(dashboard = next)
+        if (range == null) return
+        dashboardJob =
+            viewModelScope.launch {
+                val result = services.dashboard.fetch(active, range.from, range.to)
+                if (ui.account?.epoch != active.epoch || ui.account?.activeShopId != active.activeShopId) return@launch
+                if (result == DashboardLoadResult.Expired) {
+                    signOut(Problem(R.string.session_expired))
+                } else {
+                    ui = ui.copy(dashboard = applyDashboardLoad(ui.dashboard, result))
+                }
+            }
+    }
+
     private fun scheduleRefresh() {
         val stage = ui.stage
         val pendingTrial = stage is Stage.Trial && stage.state == TrialState.Pending
@@ -397,6 +432,7 @@ internal class RetailModel(
         autosave?.cancel()
         retry?.cancel()
         poll?.cancel()
+        dashboardJob?.cancel()
         previous = null
         ui =
             RetailState(
