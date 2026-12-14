@@ -30,7 +30,9 @@ import com.sankrav.retail.features.subscription.SubscriptionTermDto
 import com.sankrav.retail.features.subscription.applySubscriptionLoad
 import com.sankrav.retail.features.subscription.daysRemaining
 import com.sankrav.retail.features.subscription.formatPaisePrice
+import com.sankrav.retail.features.subscription.paidEndIso
 import com.sankrav.retail.features.subscription.subscriptionTimelineSteps
+import com.sankrav.retail.features.subscription.summaryEndIso
 import com.sankrav.retail.features.subscription.termProgressFraction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -312,6 +314,9 @@ internal class WorkspaceFeaturesTest {
             )
         assertEquals(1L, daysRemaining(paidWithGrace, now))
         assertTrue((termProgressFraction(paidWithGrace.term, now) ?: 0f) > 0.9f)
+        val inGrace = paidWithGrace.copy(state = "Grace")
+        assertEquals("2026-12-17T12:00:00Z", summaryEndIso(inGrace))
+        assertEquals("2026-12-10T12:00:00Z", paidEndIso(inGrace.term))
     }
 
     @Test
@@ -408,6 +413,56 @@ internal class WorkspaceFeaturesTest {
                 assertTrue(state.parties.addingCustomer)
                 assertEquals("Second Draft", state.parties.customerDraft.name)
                 assertEquals(1, state.parties.customers.size)
+            }
+        }
+
+    @Test
+    fun concurrentSavesAndDelayedRefreshKeepCreatedCustomers() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val services = RetailServices(harness.api, harness.secrets, harness.clock)
+                val shop = checkNotNull(harness.login.shops).single().copy(role = "Owner")
+                val account = services.sessions.signIn(harness.login.copy(shops = listOf(shop)))
+                var state = RetailState(stage = Stage.Dashboard, account = account)
+                val controller = WorkspaceController(this, { state }, { state = it }, { services }, {})
+
+                harness.server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .code(200)
+                        .bodyDelay(250, TimeUnit.MILLISECONDS)
+                        .body("[]")
+                        .build(),
+                )
+                harness.server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .code(200)
+                        .bodyDelay(120, TimeUnit.MILLISECONDS)
+                        .body("""{"customerId":"cust-1","name":"First","phoneNumber":"9876543210","isActive":true}""")
+                        .build(),
+                )
+                harness.server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .code(200)
+                        .body("""{"customerId":"cust-2","name":"Second","phoneNumber":"9876543211","isActive":true}""")
+                        .build(),
+                )
+                controller.onParty(PartyAction.RefreshCustomers)
+                assertNotNull(withContext(Dispatchers.IO) { harness.server.takeRequest(2, TimeUnit.SECONDS) })
+                controller.onParty(PartyAction.OpenAddCustomer)
+                controller.onParty(PartyAction.EditCustomer(CustomerDraft(name = "First", phoneNumber = "9876543210")))
+                controller.onParty(PartyAction.SubmitCustomer)
+                assertNotNull(withContext(Dispatchers.IO) { harness.server.takeRequest(2, TimeUnit.SECONDS) })
+                controller.onParty(PartyAction.CloseAddCustomer)
+                controller.onParty(PartyAction.OpenAddCustomer)
+                controller.onParty(PartyAction.EditCustomer(CustomerDraft(name = "Second", phoneNumber = "9876543211")))
+                controller.onParty(PartyAction.SubmitCustomer)
+                assertNotNull(withContext(Dispatchers.IO) { harness.server.takeRequest(2, TimeUnit.SECONDS) })
+                delay(350)
+                val ids = state.parties.customers.mapTo(mutableSetOf()) { it.customerId }
+                assertEquals(setOf("cust-1", "cust-2"), ids)
             }
         }
 

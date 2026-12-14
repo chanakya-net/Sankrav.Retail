@@ -1,27 +1,44 @@
 import Foundation
 
+struct WorkspaceTasks {
+    var subscription: Task<Void, Never>?
+    var customers: Task<Void, Never>?
+    var suppliers: Task<Void, Never>?
+    var partyLookup: Task<Void, Never>?
+    var partyWrites: [UUID: Task<Void, Never>] = [:]
+    var customerDraftGeneration: UInt64 = 0
+    var supplierDraftGeneration: UInt64 = 0
+    var customersListRevision: UInt64 = 0
+    var suppliersListRevision: UInt64 = 0
+}
+
 extension RetailModel {
     func resetWorkspace() {
-        subscriptionTask?.cancel()
-        customersTask?.cancel()
-        suppliersTask?.cancel()
-        partyLookupTask?.cancel()
-        partyWriteTask?.cancel()
-        partyLookupTask = nil
-        partyWriteTask = nil
-        customerDraftGeneration &+= 1
-        supplierDraftGeneration &+= 1
+        workspaceTasks.subscription?.cancel()
+        workspaceTasks.customers?.cancel()
+        workspaceTasks.suppliers?.cancel()
+        workspaceTasks.partyLookup?.cancel()
+        for task in workspaceTasks.partyWrites.values { task.cancel() }
+        workspaceTasks.subscription = nil
+        workspaceTasks.customers = nil
+        workspaceTasks.suppliers = nil
+        workspaceTasks.partyLookup = nil
+        workspaceTasks.partyWrites.removeAll()
+        workspaceTasks.customerDraftGeneration &+= 1
+        workspaceTasks.supplierDraftGeneration &+= 1
+        workspaceTasks.customersListRevision &+= 1
+        workspaceTasks.suppliersListRevision &+= 1
         subscription = SubscriptionViewState()
         parties = PartiesState()
     }
 
     func refreshSubscription() {
         guard let active = account, dashboardShop != nil else { return }
-        subscriptionTask?.cancel()
+        workspaceTasks.subscription?.cancel()
         subscription.loading = true
         subscription.errorKey = nil
         let service = sessionService
-        subscriptionTask = Task { [weak self] in
+        workspaceTasks.subscription = Task { [weak self] in
             do {
                 let snapshot = try await service.loadSubscriptionSnapshot(for: active)
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
@@ -45,19 +62,25 @@ extension RetailModel {
 
     func refreshCustomers() {
         guard let active = account, dashboardShop != nil else { return }
-        customersTask?.cancel()
+        workspaceTasks.customers?.cancel()
+        workspaceTasks.customersListRevision &+= 1
+        let revision = workspaceTasks.customersListRevision
         parties.customersLoading = true
         parties.errorKey = nil
         let service = sessionService
-        customersTask = Task { [weak self] in
+        workspaceTasks.customers = Task { [weak self] in
             do {
                 let list = try await service.loadCustomers(for: active)
-                guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
+                guard let self, !Task.isCancelled, self.matchesActiveScope(active),
+                    self.workspaceTasks.customersListRevision == revision
+                else { return }
                 self.parties.customersLoading = false
                 self.parties.customersLoaded = true
                 self.parties.customers = list
             } catch {
-                guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
+                guard let self, !Task.isCancelled, self.matchesActiveScope(active),
+                    self.workspaceTasks.customersListRevision == revision
+                else { return }
                 self.parties.customersLoading = false
                 self.handlePartyError(error, forCustomer: true)
             }
@@ -66,19 +89,25 @@ extension RetailModel {
 
     func refreshSuppliers() {
         guard let active = account, dashboardShop != nil else { return }
-        suppliersTask?.cancel()
+        workspaceTasks.suppliers?.cancel()
+        workspaceTasks.suppliersListRevision &+= 1
+        let revision = workspaceTasks.suppliersListRevision
         parties.suppliersLoading = true
         parties.errorKey = nil
         let service = sessionService
-        suppliersTask = Task { [weak self] in
+        workspaceTasks.suppliers = Task { [weak self] in
             do {
                 let list = try await service.loadSuppliers(for: active)
-                guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
+                guard let self, !Task.isCancelled, self.matchesActiveScope(active),
+                    self.workspaceTasks.suppliersListRevision == revision
+                else { return }
                 self.parties.suppliersLoading = false
                 self.parties.suppliersLoaded = true
                 self.parties.suppliers = list
             } catch {
-                guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
+                guard let self, !Task.isCancelled, self.matchesActiveScope(active),
+                    self.workspaceTasks.suppliersListRevision == revision
+                else { return }
                 self.parties.suppliersLoading = false
                 self.handlePartyError(error, forCustomer: false)
             }
@@ -86,9 +115,9 @@ extension RetailModel {
     }
 
     func openAddCustomer() {
-        partyLookupTask?.cancel()
-        partyLookupTask = nil
-        customerDraftGeneration &+= 1
+        workspaceTasks.partyLookup?.cancel()
+        workspaceTasks.partyLookup = nil
+        workspaceTasks.customerDraftGeneration &+= 1
         parties.addingCustomer = true
         parties.customerDraft = CustomerDraft()
         parties.submitting = false
@@ -96,19 +125,19 @@ extension RetailModel {
     }
 
     func closeAddCustomer() {
-        partyLookupTask?.cancel()
-        partyLookupTask = nil
-        customerDraftGeneration &+= 1
+        workspaceTasks.partyLookup?.cancel()
+        workspaceTasks.partyLookup = nil
+        workspaceTasks.customerDraftGeneration &+= 1
         parties.addingCustomer = false
         parties.submitting = false
         parties.errorKey = nil
     }
 
     func invalidateCustomerLookup() {
-        guard partyLookupTask != nil else { return }
-        partyLookupTask?.cancel()
-        partyLookupTask = nil
-        customerDraftGeneration &+= 1
+        guard workspaceTasks.partyLookup != nil else { return }
+        workspaceTasks.partyLookup?.cancel()
+        workspaceTasks.partyLookup = nil
+        workspaceTasks.customerDraftGeneration &+= 1
         parties.submitting = false
     }
 
@@ -117,9 +146,9 @@ extension RetailModel {
             parties.errorKey = "access_denied"
             return
         }
-        partyLookupTask?.cancel()
-        partyLookupTask = nil
-        supplierDraftGeneration &+= 1
+        workspaceTasks.partyLookup?.cancel()
+        workspaceTasks.partyLookup = nil
+        workspaceTasks.supplierDraftGeneration &+= 1
         parties.addingSupplier = true
         parties.supplierDraft = SupplierDraft()
         parties.submitting = false
@@ -127,19 +156,19 @@ extension RetailModel {
     }
 
     func closeAddSupplier() {
-        partyLookupTask?.cancel()
-        partyLookupTask = nil
-        supplierDraftGeneration &+= 1
+        workspaceTasks.partyLookup?.cancel()
+        workspaceTasks.partyLookup = nil
+        workspaceTasks.supplierDraftGeneration &+= 1
         parties.addingSupplier = false
         parties.submitting = false
         parties.errorKey = nil
     }
 
     func invalidateSupplierLookup() {
-        guard partyLookupTask != nil else { return }
-        partyLookupTask?.cancel()
-        partyLookupTask = nil
-        supplierDraftGeneration &+= 1
+        guard workspaceTasks.partyLookup != nil else { return }
+        workspaceTasks.partyLookup?.cancel()
+        workspaceTasks.partyLookup = nil
+        workspaceTasks.supplierDraftGeneration &+= 1
         parties.submitting = false
     }
 
@@ -147,32 +176,32 @@ extension RetailModel {
         guard let active = account, !parties.submitting else { return }
         let gstin = parties.customerDraft.lookupGstin
         let requestedGstin = gstin.trimmed.uppercased()
-        let generation = customerDraftGeneration
-        partyLookupTask?.cancel()
+        let generation = workspaceTasks.customerDraftGeneration
+        workspaceTasks.partyLookup?.cancel()
         parties.submitting = true
         parties.errorKey = nil
         let service = sessionService
-        partyLookupTask = Task { [weak self] in
+        workspaceTasks.partyLookup = Task { [weak self] in
             do {
                 let dto = try await service.lookupPartyGST(gstin: gstin, partyType: "customer", for: active)
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
                 let sameDraft =
-                    self.customerDraftGeneration == generation && self.parties.addingCustomer
+                    self.workspaceTasks.customerDraftGeneration == generation && self.parties.addingCustomer
                     && self.parties.customerDraft.lookupGstin.trimmed.uppercased() == requestedGstin
                 guard sameDraft else {
-                    self.partyLookupTask = nil
-                    if self.customerDraftGeneration == generation { self.parties.submitting = false }
+                    self.workspaceTasks.partyLookup = nil
+                    if self.workspaceTasks.customerDraftGeneration == generation { self.parties.submitting = false }
                     return
                 }
-                self.partyLookupTask = nil
+                self.workspaceTasks.partyLookup = nil
                 self.parties.submitting = false
                 self.parties.customerDraft = PartyLogic.applyLookup(dto, to: self.parties.customerDraft)
             } catch {
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
                 let sameDraft =
-                    self.customerDraftGeneration == generation && self.parties.addingCustomer
+                    self.workspaceTasks.customerDraftGeneration == generation && self.parties.addingCustomer
                     && self.parties.customerDraft.lookupGstin.trimmed.uppercased() == requestedGstin
-                self.partyLookupTask = nil
+                self.workspaceTasks.partyLookup = nil
                 if sameDraft {
                     self.parties.submitting = false
                     self.handlePartyError(error, forCustomer: true)
@@ -187,32 +216,32 @@ extension RetailModel {
         guard let active = account, !parties.submitting else { return }
         let gstin = parties.supplierDraft.lookupGstin
         let requestedGstin = gstin.trimmed.uppercased()
-        let generation = supplierDraftGeneration
-        partyLookupTask?.cancel()
+        let generation = workspaceTasks.supplierDraftGeneration
+        workspaceTasks.partyLookup?.cancel()
         parties.submitting = true
         parties.errorKey = nil
         let service = sessionService
-        partyLookupTask = Task { [weak self] in
+        workspaceTasks.partyLookup = Task { [weak self] in
             do {
                 let dto = try await service.lookupPartyGST(gstin: gstin, partyType: "supplier", for: active)
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
                 let sameDraft =
-                    self.supplierDraftGeneration == generation && self.parties.addingSupplier
+                    self.workspaceTasks.supplierDraftGeneration == generation && self.parties.addingSupplier
                     && self.parties.supplierDraft.lookupGstin.trimmed.uppercased() == requestedGstin
                 guard sameDraft else {
-                    self.partyLookupTask = nil
-                    if self.supplierDraftGeneration == generation { self.parties.submitting = false }
+                    self.workspaceTasks.partyLookup = nil
+                    if self.workspaceTasks.supplierDraftGeneration == generation { self.parties.submitting = false }
                     return
                 }
-                self.partyLookupTask = nil
+                self.workspaceTasks.partyLookup = nil
                 self.parties.submitting = false
                 self.parties.supplierDraft = PartyLogic.applyLookup(dto, to: self.parties.supplierDraft)
             } catch {
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
                 let sameDraft =
-                    self.supplierDraftGeneration == generation && self.parties.addingSupplier
+                    self.workspaceTasks.supplierDraftGeneration == generation && self.parties.addingSupplier
                     && self.parties.supplierDraft.lookupGstin.trimmed.uppercased() == requestedGstin
-                self.partyLookupTask = nil
+                self.workspaceTasks.partyLookup = nil
                 if sameDraft {
                     self.parties.submitting = false
                     self.handlePartyError(error, forCustomer: false)
@@ -242,27 +271,35 @@ extension RetailModel {
             isOwner: isOwner,
             canManageCredit: canManageCredit
         )
-        let generation = customerDraftGeneration
+        let generation = workspaceTasks.customerDraftGeneration
+        let writeID = UUID()
         parties.submitting = true
         parties.errorKey = nil
         let service = sessionService
-        partyWriteTask = Task { [weak self] in
+        workspaceTasks.partyWrites[writeID] = Task { [weak self] in
+            defer { self?.workspaceTasks.partyWrites.removeValue(forKey: writeID) }
             do {
                 let created = try await service.addCustomer(payload, for: active)
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
-                self.partyWriteTask = nil
+                self.workspaceTasks.customers?.cancel()
+                self.workspaceTasks.customersListRevision &+= 1
+                self.parties.customersLoading = false
                 self.parties.customers = [created] + self.parties.customers.filter { $0.id != created.id }
                 self.parties.customersLoaded = true
-                if alsoSupplier { self.parties.suppliersLoaded = false }
-                if self.customerDraftGeneration == generation && self.parties.addingCustomer {
+                if alsoSupplier {
+                    self.workspaceTasks.suppliers?.cancel()
+                    self.workspaceTasks.suppliersListRevision &+= 1
+                    self.parties.suppliersLoading = false
+                    self.parties.suppliersLoaded = false
+                }
+                if self.workspaceTasks.customerDraftGeneration == generation && self.parties.addingCustomer {
                     self.parties.submitting = false
                     self.parties.addingCustomer = false
                     self.parties.customerDraft = CustomerDraft()
                 }
             } catch {
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
-                self.partyWriteTask = nil
-                if self.customerDraftGeneration == generation && self.parties.addingCustomer {
+                if self.workspaceTasks.customerDraftGeneration == generation && self.parties.addingCustomer {
                     self.parties.submitting = false
                     self.handlePartyError(error, forCustomer: true)
                 } else if case MerchantFailure.expired = error {
@@ -284,27 +321,35 @@ extension RetailModel {
         }
         let alsoCustomer = parties.supplierDraft.alsoAddAsCustomer
         let payload = PartyLogic.buildSupplierPayload(parties.supplierDraft)
-        let generation = supplierDraftGeneration
+        let generation = workspaceTasks.supplierDraftGeneration
+        let writeID = UUID()
         parties.submitting = true
         parties.errorKey = nil
         let service = sessionService
-        partyWriteTask = Task { [weak self] in
+        workspaceTasks.partyWrites[writeID] = Task { [weak self] in
+            defer { self?.workspaceTasks.partyWrites.removeValue(forKey: writeID) }
             do {
                 let created = try await service.addSupplier(payload, for: active)
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
-                self.partyWriteTask = nil
+                self.workspaceTasks.suppliers?.cancel()
+                self.workspaceTasks.suppliersListRevision &+= 1
+                self.parties.suppliersLoading = false
                 self.parties.suppliers = [created] + self.parties.suppliers.filter { $0.id != created.id }
                 self.parties.suppliersLoaded = true
-                if alsoCustomer { self.parties.customersLoaded = false }
-                if self.supplierDraftGeneration == generation && self.parties.addingSupplier {
+                if alsoCustomer {
+                    self.workspaceTasks.customers?.cancel()
+                    self.workspaceTasks.customersListRevision &+= 1
+                    self.parties.customersLoading = false
+                    self.parties.customersLoaded = false
+                }
+                if self.workspaceTasks.supplierDraftGeneration == generation && self.parties.addingSupplier {
                     self.parties.submitting = false
                     self.parties.addingSupplier = false
                     self.parties.supplierDraft = SupplierDraft()
                 }
             } catch {
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
-                self.partyWriteTask = nil
-                if self.supplierDraftGeneration == generation && self.parties.addingSupplier {
+                if self.workspaceTasks.supplierDraftGeneration == generation && self.parties.addingSupplier {
                     self.parties.submitting = false
                     self.handlePartyError(error, forCustomer: false)
                 } else if case MerchantFailure.expired = error {

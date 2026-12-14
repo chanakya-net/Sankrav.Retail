@@ -270,35 +270,19 @@ final class WorkspaceFeaturesTests: XCTestCase {
             memberAllowance: nil,
             commercial: nil
         )
-        let enforced = ShopSubscriptionStatusDTO(
-            schemaVersion: 1,
-            shopId: nil,
-            evaluatedAt: nil,
+        let enforced = makeStatus(
             state: "Active",
             term: activeTerm,
-            accountId: nil,
-            closedAt: nil,
-            observeOnly: false,
-            enforcedSuspensionMode: "Trading",
-            suspension: SubscriptionSuspensionDTO(mode: "Trading", effectiveAt: nil, customerExplanation: "Hold"),
-            entitlementSynchronization: "Applied",
-            synchronization: nil
+            enforced: "Trading",
+            suspension: SubscriptionSuspensionDTO(mode: "Trading", effectiveAt: nil, customerExplanation: "Hold")
         )
         XCTAssertTrue(SubscriptionFormat.timelineSteps(enforced, isOwner: true).isEmpty)
 
-        let recordedOnly = ShopSubscriptionStatusDTO(
-            schemaVersion: 1,
-            shopId: nil,
-            evaluatedAt: nil,
+        let recordedOnly = makeStatus(
             state: "Active",
             term: activeTerm,
-            accountId: nil,
-            closedAt: nil,
             observeOnly: true,
-            enforcedSuspensionMode: nil,
-            suspension: SubscriptionSuspensionDTO(mode: "Trading", effectiveAt: nil, customerExplanation: "Saved"),
-            entitlementSynchronization: "Applied",
-            synchronization: nil
+            suspension: SubscriptionSuspensionDTO(mode: "Trading", effectiveAt: nil, customerExplanation: "Saved")
         )
         XCTAssertFalse(SubscriptionFormat.timelineSteps(recordedOnly, isOwner: true).isEmpty)
     }
@@ -323,22 +307,35 @@ final class WorkspaceFeaturesTests: XCTestCase {
             memberAllowance: nil,
             commercial: nil
         )
-        let paidWithGrace = ShopSubscriptionStatusDTO(
+        let paidWithGrace = makeStatus(state: "Active", term: paidWithGraceTerm)
+        XCTAssertEqual(SubscriptionFormat.daysRemaining(paidWithGrace, now: now), 1)
+        XCTAssertGreaterThan(SubscriptionFormat.termProgress(paidWithGraceTerm, now: now) ?? 0, 0.9)
+        let graceStatus = makeStatus(state: "Grace", term: paidWithGraceTerm)
+        XCTAssertEqual(SubscriptionFormat.summaryEndISO(graceStatus), "2026-12-17T12:00:00Z")
+        XCTAssertEqual(SubscriptionFormat.paidEndISO(graceStatus.term), "2026-12-10T12:00:00Z")
+    }
+
+    private func makeStatus(
+        state: String,
+        term: SubscriptionTermDTO,
+        observeOnly: Bool = false,
+        enforced: String? = nil,
+        suspension: SubscriptionSuspensionDTO? = nil
+    ) -> ShopSubscriptionStatusDTO {
+        ShopSubscriptionStatusDTO(
             schemaVersion: 1,
             shopId: nil,
             evaluatedAt: nil,
-            state: "Active",
-            term: paidWithGraceTerm,
+            state: state,
+            term: term,
             accountId: nil,
             closedAt: nil,
-            observeOnly: false,
-            enforcedSuspensionMode: nil,
-            suspension: nil,
+            observeOnly: observeOnly,
+            enforcedSuspensionMode: enforced,
+            suspension: suspension,
             entitlementSynchronization: "Applied",
             synchronization: nil
         )
-        XCTAssertEqual(SubscriptionFormat.daysRemaining(paidWithGrace, now: now), 1)
-        XCTAssertGreaterThan(SubscriptionFormat.termProgress(paidWithGraceTerm, now: now) ?? 0, 0.9)
     }
 
     func testBillingAccountsExpiryPropagatesInsteadOfBeingSwallowed() async throws {
@@ -400,7 +397,7 @@ final class WorkspaceFeaturesTests: XCTestCase {
             try await Task.sleep(nanoseconds: 10_000_000)
         }
         XCTAssertNotNil(model.dashboardShop)
-        await model.subscriptionTask?.value
+        await model.workspaceTasks.subscription?.value
         for _ in 0..<40 {
             if await device.api.requests.count >= 6 { break }
             try await Task.sleep(nanoseconds: 10_000_000)
@@ -419,7 +416,7 @@ final class WorkspaceFeaturesTests: XCTestCase {
         model.openAddCustomer()
         model.parties.customerDraft.lookupGstin = validGstin
         model.lookupCustomerGST()
-        let firstLookup = model.partyLookupTask
+        let firstLookup = model.workspaceTasks.partyLookup
         await device.api.awaitPending()
         model.closeAddCustomer()
         model.openAddCustomer()
@@ -432,7 +429,7 @@ final class WorkspaceFeaturesTests: XCTestCase {
         await device.api.add(.delayed(device.reply(lookupJSON)))
         model.parties.customerDraft.lookupGstin = validGstin
         model.lookupCustomerGST()
-        let secondLookup = model.partyLookupTask
+        let secondLookup = model.workspaceTasks.partyLookup
         await device.api.awaitPending()
         model.parties.customerDraft.lookupGstin = otherGstin
         await device.api.complete()
@@ -448,20 +445,37 @@ final class WorkspaceFeaturesTests: XCTestCase {
             """
             {"customerId":"cust-1","name":"First Customer","phoneNumber":"9876543210","isActive":true,"creditLimit":0}
             """
-        await device.api.add(.delayed(device.reply(savedJSON)))
+        await device.api.add(.delayed(device.reply("[]")), .reply(device.reply(savedJSON)))
+        model.refreshCustomers()
+        let refreshTask = model.workspaceTasks.customers
+        await device.api.awaitPending()
         model.openAddCustomer()
         model.parties.customerDraft = CustomerDraft(step: .form, name: "First Customer", phoneNumber: "9876543210")
         model.submitCustomer()
-        let writeTask = model.partyWriteTask
+        let writeTask = model.workspaceTasks.partyWrites.values.first
+        await writeTask?.value
+        await device.api.complete()
+        await refreshTask?.value
+        XCTAssertEqual(model.parties.customers.first?.id, "cust-1")
+
+        let secondJSON =
+            """
+            {"customerId":"cust-2","name":"Second Customer","phoneNumber":"9876543211","isActive":true,"creditLimit":0}
+            """
+        await device.api.add(.delayed(device.reply(secondJSON)))
+        model.openAddCustomer()
+        model.parties.customerDraft = CustomerDraft(step: .form, name: "Second Customer", phoneNumber: "9876543211")
+        model.submitCustomer()
+        let secondWrite = model.workspaceTasks.partyWrites.values.first
         await device.api.awaitPending()
         model.closeAddCustomer()
         model.openAddCustomer()
-        model.parties.customerDraft.name = "Second Draft"
+        model.parties.customerDraft.name = "Third Draft"
         await device.api.complete()
-        await writeTask?.value
+        await secondWrite?.value
         XCTAssertTrue(model.parties.addingCustomer)
-        XCTAssertEqual(model.parties.customerDraft.name, "Second Draft")
-        XCTAssertEqual(model.parties.customers.first?.id, "cust-1")
+        XCTAssertEqual(model.parties.customerDraft.name, "Third Draft")
+        XCTAssertEqual(Set(model.parties.customers.map(\.id)), ["cust-1", "cust-2"])
     }
 
     private func makeValidGstin(_ prefix14: String) -> String {
