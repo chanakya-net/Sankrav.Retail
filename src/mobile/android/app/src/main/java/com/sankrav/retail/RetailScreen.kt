@@ -35,6 +35,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
@@ -56,9 +57,16 @@ import com.sankrav.retail.core.ui.Notice
 import com.sankrav.retail.core.ui.Style
 import com.sankrav.retail.core.ui.Tone
 import com.sankrav.retail.features.auth.AuthScreen
+import com.sankrav.retail.features.dashboard.AttentionLevel
 import com.sankrav.retail.features.dashboard.DashboardScreen
+import com.sankrav.retail.features.dashboard.DashboardShellOptions
 import com.sankrav.retail.features.offline.offlineRestriction
+import com.sankrav.retail.features.parties.CustomersScreen
+import com.sankrav.retail.features.parties.PartyAction
+import com.sankrav.retail.features.parties.SuppliersScreen
 import com.sankrav.retail.features.shops.ShopScreen
+import com.sankrav.retail.features.subscription.SubscriptionAction
+import com.sankrav.retail.features.subscription.SubscriptionScreen
 import com.sankrav.retail.features.trial.BillingScreen
 import com.sankrav.retail.features.trial.TrialScreen
 import com.sankrav.retail.theme.AdaptiveColumns
@@ -131,7 +139,7 @@ internal fun WindowContent(
             val dashboard = rememberSaveableStateHolder()
             if (state.panel == Panel.Form) {
                 dashboard.SaveableStateProvider("dashboard") {
-                    DashboardScreen(state, events, fold)
+                    DashboardWorkspace(state, events, fold)
                 }
                 return@CompositionLocalProvider
             }
@@ -145,7 +153,8 @@ internal fun WindowContent(
             }
             val formWidth = panels.form.right - panels.form.left
             val wideCanvas = formWidth >= Scale.twoColumnMin
-            Box(Modifier.pane(panels.form).testTag("task"), contentAlignment = Alignment.Center) {
+            val align = if (state.panel == Panel.Settings) Alignment.TopCenter else Alignment.Center
+            Box(Modifier.pane(panels.form).testTag("task"), contentAlignment = align) {
                 Form(state, events, wideCanvas)
             }
         }
@@ -153,6 +162,63 @@ internal fun WindowContent(
 }
 
 internal fun Modifier.pane(rect: DpRect) = offset(rect.left, rect.top).size(rect.right - rect.left, rect.bottom - rect.top)
+
+@Composable
+private fun DashboardWorkspace(
+    state: RetailState,
+    events: RetailEvents,
+    fold: Fold?,
+) {
+    val attention =
+        when {
+            state.subscription.isCritical -> AttentionLevel.Danger
+            state.subscription.needsAttention -> AttentionLevel.Warning
+            else -> AttentionLevel.None
+        }
+    val role = state.account?.activeShop?.role
+    val isOwner = role.equals("Owner", ignoreCase = true)
+    val canManageCredit = isOwner || role.equals("Manager", ignoreCase = true)
+    val isFocusedForm: (Int) -> Boolean = { destination -> isFocusedPartyDestination(destination, state, isOwner) }
+    DashboardScreen(state, events, fold, DashboardShellOptions(attention, isFocusedForm)) { destination, wideBody ->
+        when (destination) {
+            R.string.nav_subscription -> {
+                LaunchedEffect(Unit) {
+                    if (!state.subscription.loaded && !state.subscription.loading) events.subscription(SubscriptionAction.Refresh)
+                }
+                SubscriptionScreen(state.subscription, isOwner, wideBody, events.subscription)
+                true
+            }
+
+            R.string.nav_customers -> {
+                LaunchedEffect(Unit) {
+                    if (!state.parties.customersLoaded && !state.parties.customersLoading) events.parties(PartyAction.RefreshCustomers)
+                }
+                CustomersScreen(state.parties, isOwner, canManageCredit, wideBody, events.parties)
+                true
+            }
+
+            R.string.nav_suppliers -> {
+                LaunchedEffect(Unit) {
+                    if (!state.parties.suppliersLoaded && !state.parties.suppliersLoading) events.parties(PartyAction.RefreshSuppliers)
+                }
+                SuppliersScreen(state.parties, isOwner, wideBody, events.parties)
+                true
+            }
+
+            else -> {
+                false
+            }
+        }
+    }
+}
+
+private fun isFocusedPartyDestination(
+    destination: Int,
+    state: RetailState,
+    isOwner: Boolean,
+): Boolean =
+    (destination == R.string.nav_customers && state.parties.addingCustomer) ||
+        (destination == R.string.nav_suppliers && state.parties.addingSupplier && isOwner)
 
 @Composable
 private fun Companion(

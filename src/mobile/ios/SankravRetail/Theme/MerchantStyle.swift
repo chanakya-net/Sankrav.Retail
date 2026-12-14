@@ -8,22 +8,34 @@ extension EnvironmentValues {
 
 enum Measure {
     static let none: CGFloat = 0
+    static let indicatorWidth: CGFloat = 3
     static let pillInset: CGFloat = 3
     static let micro: CGFloat = 4
     static let compact: CGFloat = 6
+    static let progressHeight: CGFloat = 6
+    static let attentionDot: CGFloat = 7
+    static let iconTileRadius: CGFloat = 7
+    static let timelineDot: CGFloat = 9
     static let small: CGFloat = 10
     static let tilePadding: CGFloat = 11
     static let medium: CGFloat = 12
     static let cardCompact: CGFloat = 14
     static let regular: CGFloat = 16
+    static let treeIndent: CGFloat = 16
     static let cardPadding: CGFloat = 18
+    static let iconSmall: CGFloat = 16
+    static let iconMedium: CGFloat = 20
     static let section: CGFloat = 24
     static let hingeGap: CGFloat = 24
+    static let iconTile: CGFloat = 26
     static let wide: CGFloat = 32
     static let segmentHeight: CGFloat = 36
     static let touch: CGFloat = 44
     static let action: CGFloat = 50
+    static let tabBarHeight: CGFloat = 52
+    static let tabSymbolPointSize: CGFloat = 15.5
     static let railSlim: CGFloat = 76
+    static let railSlimWide: CGFloat = 88
     static let railFab: CGFloat = 46
     static let railPillWidth: CGFloat = 48
     static let railPillHeight: CGFloat = 28
@@ -33,8 +45,13 @@ enum Measure {
     static let chartBarMin: CGFloat = 6
     static let chartSwatch: CGFloat = 9
     static let barCorner: CGFloat = 4
+    static let segmentedTwoMin: CGFloat = 216
+    static let segmentedThreeMin: CGFloat = 300
+    static let factsThreeColMin: CGFloat = 300
     static let twoPaneMin: CGFloat = 560
-    static let fabClearance: CGFloat = 84
+    static let fabClearance: CGFloat = 88
+    static let fabShadowRadius: CGFloat = 10
+    static let fabShadowY: CGFloat = 4
     static let formWidth: CGFloat = 500
     static let wideFormWidth: CGFloat = 820
     static let navigationWidth: CGFloat = 272
@@ -88,6 +105,10 @@ enum DashboardTypeScale {
         .monospacedDigit()
     static let microStrong = Font.custom("IBMPlexSans-Regular", size: 11, relativeTo: .caption2).weight(.semibold)
         .monospacedDigit()
+    static let tabLabel = Font.system(size: 10.5, weight: .medium, design: .default)
+    static let tabLabelActive = Font.system(size: 10.5, weight: .semibold, design: .default)
+    static let tabSymbol = Font.system(size: 21, weight: .regular)
+    static let tabSymbolActive = Font.system(size: 21, weight: .medium)
 }
 
 private func chartExpenseColor(palette: String, dark: Bool) -> Color {
@@ -299,5 +320,128 @@ struct SidebarSurface: ViewModifier {
                     .fill(brand.border)
                     .frame(width: Measure.hairline)
             }
+    }
+}
+
+struct FloatingCapsuleActionStyle: ButtonStyle {
+    @Environment(\.brand) private var brand
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(DashboardTypeScale.bodyStrong)
+            .foregroundStyle(brand.primaryFg)
+            .padding(.horizontal, Measure.regular)
+            .frame(minHeight: Measure.action)
+            .background(
+                configuration.isPressed ? brand.primaryActive : brand.primary,
+                in: Capsule()
+            )
+            .shadow(
+                color: Color.black.opacity(0.18),
+                radius: Measure.fabShadowRadius,
+                x: Measure.none,
+                y: Measure.fabShadowY
+            )
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .contentShape(Capsule())
+    }
+}
+
+struct BottomFooterBarSurface: ViewModifier {
+    @Environment(\.brand) private var brand
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, Measure.regular)
+            .padding(.vertical, Measure.small)
+            .background(.ultraThinMaterial, ignoresSafeAreaEdges: .bottom)
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .fill(brand.border)
+                    .frame(height: Measure.hairline)
+            }
+    }
+}
+
+struct NativePillButtonStyle: ButtonStyle {
+    @Environment(\.brand) private var brand
+    @Environment(\.isEnabled) private var enabled
+    let primary: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(DashboardTypeScale.bodyStrong)
+            .padding(.horizontal, Measure.regular)
+            .frame(minHeight: Measure.touch)
+            .foregroundStyle(foreground)
+            .background(background(pressed: configuration.isPressed), in: .rect(cornerRadius: Measure.controlRadius))
+            .overlay {
+                if !primary {
+                    RoundedRectangle(cornerRadius: Measure.controlRadius)
+                        .stroke(brand.borderStrong, lineWidth: Measure.hairline)
+                }
+            }
+            .contentShape(Rectangle())
+    }
+
+    private var foreground: Color {
+        if primary { return enabled ? brand.primaryFg : brand.muted }
+        return enabled ? brand.ink : brand.muted
+    }
+
+    private func background(pressed: Bool) -> Color {
+        if primary {
+            guard enabled else { return brand.surface3 }
+            return pressed ? brand.primaryActive : brand.primary
+        }
+        return pressed ? brand.surface2 : brand.surface
+    }
+}
+
+struct SubtleSectionCard<Content: View>: View {
+    @Environment(\.brand) private var brand
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Measure.small) {
+            content()
+        }
+        .padding(Measure.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(brand.surface2, in: .rect(cornerRadius: Measure.sectionRadius))
+        .overlay {
+            RoundedRectangle(cornerRadius: Measure.sectionRadius)
+                .stroke(brand.border, lineWidth: Measure.hairline)
+        }
+    }
+}
+
+extension DynamicTypeSize {
+    var approximateScale: CGFloat {
+        switch self {
+        case .xSmall, .small, .medium, .large: 1.0
+        case .xLarge: 1.12
+        case .xxLarge: 1.24
+        case .xxxLarge: 1.35
+        default: 1.55
+        }
+    }
+
+    var prefersWideRail: Bool {
+        self >= .xxLarge
+    }
+}
+
+enum TabSymbol {
+    static func image(named systemName: String, filled: Bool) -> Image {
+        let name = filled ? "\(systemName).fill" : systemName
+        let config = UIImage.SymbolConfiguration(pointSize: Measure.tabSymbolPointSize, weight: .medium)
+        let resolved =
+            UIImage(systemName: name, withConfiguration: config)
+            ?? UIImage(systemName: systemName, withConfiguration: config)
+        if let resolved {
+            return Image(uiImage: resolved).renderingMode(.template)
+        }
+        return Image(systemName: systemName)
     }
 }

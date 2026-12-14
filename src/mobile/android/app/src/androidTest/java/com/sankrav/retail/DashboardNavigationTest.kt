@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sankrav.retail.core.session.Account
 import com.sankrav.retail.core.session.Shop
+import com.sankrav.retail.features.parties.PartiesState
 import com.sankrav.retail.theme.Appearance
 import com.sankrav.retail.theme.Fold
 import com.sankrav.retail.theme.RetailTheme
@@ -43,7 +44,10 @@ internal class DashboardNavigationTest {
     private var panel by mutableStateOf(Panel.Form)
     private val actions = mutableListOf<ShellAction>()
 
-    private fun setup(multiple: Boolean = false) {
+    private fun setup(
+        multiple: Boolean = false,
+        parties: PartiesState = PartiesState(),
+    ) {
         val shop = Shop("shop", "Lakeview Stores", "Owner")
         val shops = if (multiple) listOf(shop, Shop("second", "Hilltop Market", "Owner")) else listOf(shop)
         val account = Account("user", "session", shop.shopId, shops, 1)
@@ -52,7 +56,7 @@ internal class DashboardNavigationTest {
             val config = DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.Locales(LocaleList("en-IN"))
             DeviceConfigurationOverride(config) {
                 RetailTheme {
-                    WindowContent(RetailState(Stage.Dashboard, account, Appearance(), panel), events, fold)
+                    WindowContent(RetailState(Stage.Dashboard, account, Appearance(), panel, parties = parties), events, fold)
                 }
             }
         }
@@ -112,11 +116,11 @@ internal class DashboardNavigationTest {
         setup()
         val sections =
             mapOf(
-                "Sales" to listOf("Sales history", "Credit notes"),
-                "Inventory" to listOf("Stock batches", "Stock adjustments"),
-                "Purchasing" to listOf("Purchase orders", "Suppliers", "Supplier returns"),
-                "Finance" to listOf("Expenses", "Bank accounts", "Profit & loss"),
-                "Shop settings" to listOf("Discount rules", "Subscription"),
+                "Sales" to listOf("Sales history", "Credit notes", "Customers", "Offline sales review"),
+                "Inventory" to listOf("Products", "Services", "Receive stock", "Stock batches", "Stock adjustments"),
+                "Purchasing" to listOf("Purchase orders", "Supplier bills", "Suppliers", "Supplier returns"),
+                "Finance" to listOf("Tills & day close", "Expenses", "Bank accounts", "Profit & loss", "GST Returns", "Tally export"),
+                "Shop settings" to listOf("Discount rules", "Audit log", "Subscription"),
             )
         compose.onNodeWithTag("dashboard-menu").performClick()
         for ((title, labels) in sections) {
@@ -153,5 +157,12 @@ internal class DashboardNavigationTest {
         compose.onNodeWithTag("logout").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals(listOf(ShellAction.Logout), actions)
+    }
+
+    @Test
+    fun compactBottomBarStaysVisibleOnDashboardWhenPartyFormDraftIsOpen() {
+        setup(parties = PartiesState(addingCustomer = true, addingSupplier = true))
+        compose.onNodeWithTag("dashboard-menu").assertIsDisplayed()
+        compose.onNodeWithText("Subscription").assertIsDisplayed()
     }
 }
