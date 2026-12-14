@@ -130,3 +130,20 @@ test('missing, skipped, failed and partial transition suites fail the Android ga
   writeFileSync(path, '<testsuites tests="1" failures="1">' + child + '</testsuites>');
   assert.equal(passes(), false);
 });
+
+test('older Xcode may omit empty warning arrays but must still report test actions', () => {
+  const code = [
+    'import json, runpy, sys',
+    'reports = runpy.run_path("src/mobile/ios/Configuration/verify-tests.py")',
+    'sys.exit(reports["action_warnings"](json.load(sys.stdin)))',
+  ].join('\n');
+  const passes = actions => spawnSync('python3', ['-c', code], { input: JSON.stringify(actions) }).status === 0;
+  const action = issues => ({ actionResult: { issues } });
+  assert.equal(passes([action({})]), true);
+  assert.equal(passes([action({ warningSummaries: { _values: [] } })]), true);
+  assert.equal(passes([]), false);
+  assert.equal(passes([{ actionResult: {} }]), false);
+  for (const key of ['warningSummaries', 'testWarningSummaries']) {
+    assert.equal(passes([action({}), action({ [key]: { _values: [{}] } })]), false);
+  }
+});
