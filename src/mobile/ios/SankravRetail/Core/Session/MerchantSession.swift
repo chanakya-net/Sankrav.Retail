@@ -105,12 +105,20 @@ actor MerchantSession {
     }
 
     // A write may already be committed when the response fails. Recovery belongs to the operation.
-    func post(_ route: String, _ payload: some Encodable & Sendable, for account: Account) async throws -> Response {
+    func post(
+        _ route: String,
+        _ payload: some Encodable & Sendable,
+        for account: Account,
+        beforeSend: () throws -> Void = {},
+        onUnauthorized: () -> Void = {}
+    ) async throws -> Response {
         let current = try await authorized(account)
         let request = try Request.post(route, payload, bearer: current.token)
         let epoch = generation
+        try beforeSend()
         let response = try await transport.send(request)
         try await verifyResponse(for: account, epoch: epoch)
+        if response.status == 401 { onUnauthorized() }
         return try validate(response)
     }
 

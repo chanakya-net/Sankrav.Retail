@@ -8,6 +8,7 @@ import com.sankrav.retail.core.session.Account
 import com.sankrav.retail.core.session.Sessions
 import com.sankrav.retail.core.session.requireId
 import com.sankrav.retail.core.storage.SecretStore
+import com.sankrav.retail.core.storage.StorageFailure
 import com.sankrav.retail.core.storage.load
 import com.sankrav.retail.core.storage.save
 import com.sankrav.retail.core.ui.Problem
@@ -30,7 +31,12 @@ internal class Affiliations(
     suspend fun clearApplied(account: Account) {
         if (account.activeShop?.role != "Owner") return
         val location = key(account)
-        if (store.load<BillingDraft>(location)?.step == LinkStep.Applied) store.write(location, "")
+        try {
+            if (store.load<BillingDraft>(location)?.step == LinkStep.Applied) store.write(location, "")
+        } catch (_: StorageFailure) {
+            // A verified trial decision stands. Leave unreadable evidence for a later cleanup attempt.
+            return
+        }
     }
 
     suspend fun submit(

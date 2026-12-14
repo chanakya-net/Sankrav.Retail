@@ -147,9 +147,13 @@ final class RetailModel {
         guard !busy else { return }
         resetIdentity()
         execute(ignoreBackoff: true) {
-            self.logoutIncomplete = true
-            try await self.session.signOut()
-            self.logoutIncomplete = false
+            do {
+                try await self.session.signOut()
+                self.logoutIncomplete = false
+            } catch MerchantFailure.storage {
+                self.logoutIncomplete = true
+                throw MerchantFailure.storage
+            }
         }
     }
 

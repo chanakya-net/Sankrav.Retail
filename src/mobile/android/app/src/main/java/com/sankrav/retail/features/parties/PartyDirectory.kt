@@ -3,6 +3,15 @@ package com.sankrav.retail.features.parties
 import com.sankrav.retail.core.api.ProtocolFailure
 import kotlinx.serialization.Serializable
 
+internal const val MAX_DIRECTORY_SEARCH_LENGTH = 200
+
+// Older pending supplier drafts can exceed the directory's UTF-16 search limit.
+internal val SupplierDraft.recoverySearch: String
+    get() {
+        val prefix = name.trim().take(MAX_DIRECTORY_SEARCH_LENGTH)
+        return prefix.trimEnd { it.isWhitespace() || it.isHighSurrogate() }
+    }
+
 internal data class DirectoryQuery(
     val search: String = "",
     val page: Int = 1,

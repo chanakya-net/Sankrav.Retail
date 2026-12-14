@@ -109,6 +109,68 @@ final class RecoveryScenarioTests: XCTestCase {
         XCTAssertNil(review.pending)
     }
 
+    func testLogoutOnlyWarnsAfterLocalCleanupFails() async throws {
+        let device = setup()
+        let model = try await workspace(device)
+        let available = device.reply(#"{"enabled":false}"#)
+        await device.api.stubRead("auth/phone/availability", [available, available])
+        await device.api.add(.delayed(device.reply("", status: 204)))
+        model.logout()
+        await device.api.awaitPending()
+        XCTAssertEqual(model.destination, .identity)
+        XCTAssertNil(try device.vault.read(.session))
+        XCTAssertFalse(model.logoutIncomplete)
+        await device.api.complete()
+        while model.busy { await Task.yield() }
+        XCTAssertFalse(model.logoutIncomplete)
+
+        device.vault.failWrites(to: .session)
+        model.logout()
+        while model.busy { await Task.yield() }
+        XCTAssertTrue(model.logoutIncomplete)
+        device.vault.failWrites(to: nil)
+        model.logout()
+        while model.busy { await Task.yield() }
+        XCTAssertFalse(model.logoutIncomplete)
+    }
+
+    func testUnreadableDraftDoesNotBlockWorkspaceOrOverwriteUnconfirmedEvidence() async throws {
+        let device = setup()
+        let key = VaultKey.party(device.user, device.shop)
+        let invalid = Data("{broken".utf8)
+        try device.vault.replace(invalid, for: key)
+        let model = try await workspace(device)
+        XCTAssertEqual(model.dashboardShop?.id, device.shop)
+        XCTAssertNotNil(model.dashboard.overview)
+        XCTAssertNil(model.parties.pending)
+        XCTAssertFalse(model.parties.addingCustomer || model.parties.addingSupplier)
+        let owner = try XCTUnwrap(model.account)
+        do {
+            _ = try await device.session.closeEdit(.customer, for: owner)
+            XCTFail("Unreadable edit was overwritten")
+        } catch MerchantFailure.storage {}
+        XCTAssertEqual(try device.vault.read(key), invalid)
+    }
+
+    func testFailedRefreshRetainsOnlyFiguresForTheSameShopAndRange() async throws {
+        let device = setup()
+        let model = try await workspace(device)
+        let overview = try XCTUnwrap(model.dashboard.overview)
+        model.setDashboardAlertsPage(2)
+        await device.api.add(.dropped, .dropped)
+        model.refreshDashboard()
+        XCTAssertTrue(model.dashboard.loading)
+        XCTAssertEqual(model.dashboard.overview, overview)
+        await model.dashboardTask?.value
+        XCTAssertEqual(model.dashboard.errorKey, "offline")
+        XCTAssertEqual(model.dashboard.overview, overview)
+        XCTAssertEqual(model.dashboard.alertsPage, 2)
+        model.selectDashboardPeriod(.last30)
+        XCTAssertNil(model.dashboard.overview)
+        await model.dashboardTask?.value
+        XCTAssertNil(model.dashboard.overview)
+    }
+
     func testLogoutMarkerBlocksRestartAndLateRefreshIsRevoked() async throws {
         let device = setup()
         _ = try await device.authenticated()

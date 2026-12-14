@@ -21,6 +21,7 @@ import java.text.NumberFormat
 import java.util.Locale
 
 internal const val MAX_CREDIT_TERMS_DAYS = 365
+private const val MAX_NAME_LENGTH = 180
 internal const val RUPEE_PREFIX = "\u20B9"
 
 @Serializable
@@ -278,7 +279,7 @@ internal fun validateCustomerDraft(
     isOwner: Boolean,
     canManageCredit: Boolean,
 ): Int? {
-    if (draft.name.trim().isEmpty() || draft.name.trim().length > 180) return R.string.validation_failed
+    if (draft.name.trim().length !in 1..MAX_NAME_LENGTH) return R.string.validation_failed
     if (!draft.phoneNumber.isValidPhone() || draft.phoneNumber.trim().length > 32) return R.string.invalid_phone
     val gstError = validateCustomerTax(draft)
     if (gstError != null) return gstError
@@ -365,7 +366,7 @@ private fun kotlinx.serialization.json.JsonObjectBuilder.putCustomerTaxFields(
 @StringRes
 internal fun validateSupplierDraft(draft: SupplierDraft): Int? {
     val basicValid =
-        draft.name.trim().isNotEmpty() &&
+        draft.name.trim().length in 1..MAX_NAME_LENGTH &&
             draft.address.trim().isNotEmpty() &&
             draft.city.trim().isNotEmpty() &&
             draft.pin.trim().isNotEmpty()

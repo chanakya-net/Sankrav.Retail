@@ -1,6 +1,7 @@
 package com.sankrav.retail
 
 import com.sankrav.retail.core.api.merchantJson
+import com.sankrav.retail.core.ui.Problem
 import com.sankrav.retail.features.dashboard.ChartPoint
 import com.sankrav.retail.features.dashboard.DashboardAction
 import com.sankrav.retail.features.dashboard.DashboardAlertDto
@@ -12,6 +13,7 @@ import com.sankrav.retail.features.dashboard.DashboardPeriod
 import com.sankrav.retail.features.dashboard.DashboardState
 import com.sankrav.retail.features.dashboard.allowedDestination
 import com.sankrav.retail.features.dashboard.applyDashboardLoad
+import com.sankrav.retail.features.dashboard.beginDashboardLoad
 import com.sankrav.retail.features.dashboard.chartRange
 import com.sankrav.retail.features.dashboard.displayMessage
 import com.sankrav.retail.features.dashboard.formatInr
@@ -69,6 +71,8 @@ internal class DashboardTest {
                 val denied = client.fetch(account, LocalDate.of(2026, 12, 8), LocalDate.of(2026, 12, 14))
                 assertTrue(denied is DashboardLoadResult.Failed)
                 assertEquals(R.string.access_denied, (denied as DashboardLoadResult.Failed).problem.messageId)
+                val cached = DashboardState(overview = merchantJson.decodeFromString<DashboardOverviewDto>(samplePayload))
+                assertNull(applyDashboardLoad(cached, denied).overview)
 
                 harness.enqueue("not-json")
                 val malformed = client.fetch(account, LocalDate.of(2026, 12, 8), LocalDate.of(2026, 12, 14))
@@ -101,6 +105,29 @@ internal class DashboardTest {
         assertTrue(isDashboardRoleAllowed("manager"))
         assertFalse(isDashboardRoleAllowed("Staff"))
         assertFalse(isDashboardRoleAllowed(null))
+    }
+
+    @Test
+    fun failedRefreshKeepsOnlyFiguresMatchingTheRequestedDatesAndRole() {
+        val today = LocalDate.of(2026, 12, 14)
+        val overview = merchantJson.decodeFromString<DashboardOverviewDto>(samplePayload)
+        val initial = DashboardState(overview = overview, alertsPage = 2)
+        val (refresh, _) = beginDashboardLoad("Owner", initial, today)
+        assertTrue(refresh.loading)
+        assertEquals(overview, refresh.overview)
+        val failure = DashboardLoadResult.Failed(Problem(R.string.offline))
+        val failed = applyDashboardLoad(refresh, failure)
+        assertEquals(overview, failed.overview)
+        assertEquals(2, failed.alertsPage)
+        assertEquals(R.string.offline, failed.error?.messageId)
+        val (same, _) = reduceDashboard(failed, DashboardAction.SelectPeriod(DashboardPeriod.Custom), today)
+        assertEquals(overview, same.overview)
+        assertNull(beginDashboardLoad("Owner", failed, today.plusDays(1)).first.overview)
+        assertNull(beginDashboardLoad("Staff", failed, today).first.overview)
+        val (changed, _) = reduceDashboard(failed, DashboardAction.SelectPeriod(DashboardPeriod.Last30), today)
+        assertNull(changed.overview)
+        val (invalid, _) = reduceDashboard(failed, DashboardAction.SelectCustomDates(today, today.minusDays(1)), today)
+        assertNull(invalid.overview)
     }
 
     @Test

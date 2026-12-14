@@ -3,6 +3,7 @@ package com.sankrav.retail
 import com.sankrav.retail.core.ui.Problem
 import com.sankrav.retail.features.parties.CustomerDto
 import com.sankrav.retail.features.parties.DirectoryQuery
+import com.sankrav.retail.features.parties.MAX_DIRECTORY_SEARCH_LENGTH
 import com.sankrav.retail.features.parties.PartiesState
 import com.sankrav.retail.features.parties.PartyCallResult
 import com.sankrav.retail.features.parties.SupplierDto
@@ -26,7 +27,7 @@ internal class PartyDirectories(
     private fun validPage(
         page: Int,
         search: String?,
-    ) = page > 0 && (search?.length ?: 0) <= 200
+    ) = page > 0 && (search?.length ?: 0) <= MAX_DIRECTORY_SEARCH_LENGTH
 
     fun cancelCustomers() {
         customersJob?.cancel()

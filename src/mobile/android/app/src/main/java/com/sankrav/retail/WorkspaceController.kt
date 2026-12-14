@@ -16,6 +16,7 @@ import com.sankrav.retail.features.parties.applySupplierLookup
 import com.sankrav.retail.features.parties.canResolve
 import com.sankrav.retail.features.parties.edit
 import com.sankrav.retail.features.parties.isDirectoryAction
+import com.sankrav.retail.features.parties.recoverySearch
 import com.sankrav.retail.features.parties.resolved
 import com.sankrav.retail.features.subscription.SubscriptionAction
 import com.sankrav.retail.features.subscription.SubscriptionLoadResult
@@ -407,10 +408,7 @@ internal class WorkspaceController(
             }
             directories.loadSuppliers(
                 page = 1,
-                search =
-                    readState()
-                        .parties.supplierDraft.name
-                        .trim(),
+                search = readState().parties.supplierDraft.recoverySearch,
             )
             return
         }
@@ -447,15 +445,24 @@ internal class WorkspaceController(
         createJob =
             scope.launch {
                 try {
-                    services().edits.resolve(owner, action.resume)
-                    if (sameScope(owner)) writeParties { resolved(action.resume) }
+                    val restored = services().edits.resolve(owner, action.resume)
+                    if (sameScope(owner)) applyRestoredEdit(restored)
                 } catch (_: StorageFailure) {
                     if (sameScope(owner)) writeParties { copy(writing = false, error = Problem(R.string.storage_unavailable)) }
                 }
             }
     }
 
-    fun saveEdits() {
+    private fun applyRestoredEdit(restored: PartiesState) {
+        writeParties { resolved(restored) }
+        when (restored.pending) {
+            PartyKind.Supplier -> directories.loadSuppliers(page = 1, search = restored.supplierSearch)
+            PartyKind.Customer -> directories.loadCustomers(page = 1, search = restored.customerSearch)
+            null -> Unit
+        }
+    }
+
+    fun saveEdits(closing: PartyKind? = null) {
         val owner = readState().account ?: return
         val state = readState().parties
         if (state.writing || state.pending != null) return
@@ -464,7 +471,12 @@ internal class WorkspaceController(
         autosave =
             scope.launch {
                 try {
-                    services().edits.save(owner, draft)
+                    if (draft != null) {
+                        services().edits.save(owner, draft)
+                    } else if (closing != null) {
+                        val restored = services().edits.close(owner, closing)
+                        if (sameScope(owner) && restored.resumeKind != null) applyRestoredEdit(restored)
+                    }
                 } catch (_: StorageFailure) {
                     if (sameScope(owner)) writeParties { copy(error = Problem(R.string.storage_unavailable)) }
                 }
@@ -480,6 +492,7 @@ internal class WorkspaceController(
         val latest = readState()
         val changed = latest.parties.transform()
         writeState(latest.copy(parties = changed))
-        if (latest.parties.edit(null) != changed.edit(null) && changed.pending == null && !changed.writing) saveEdits()
+        val previous = latest.parties.edit(null)
+        if (previous != changed.edit(null) && changed.pending == null && !changed.writing) saveEdits(previous?.kind)
     }
 }

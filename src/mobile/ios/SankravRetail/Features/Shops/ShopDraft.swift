@@ -22,11 +22,32 @@ enum ShopStep: Int, CaseIterable, Codable {
     }
 }
 
+private struct LookupFields: Codable, Equatable {
+    var name = ""
+    var legalName = ""
+    var address = ""
+    var city = ""
+    var pincode = ""
+}
+
+extension RegistrationLookup {
+    fileprivate var details: LookupFields {
+        LookupFields(
+            name: String((tradeName?.nonempty ?? legalName ?? "").prefix(120)),
+            legalName: String((legalName ?? "").prefix(200)),
+            address: String((address?.full ?? "").prefix(320)),
+            city: String((address?.city ?? address?.district ?? "").prefix(120)),
+            pincode: String((address?.pincode ?? "").prefix(16))
+        )
+    }
+}
+
 struct ShopDraft: Equatable, Codable {
     var step = ShopStep.registration
     var registered: Bool?
-    var gstin = ""
-    var lookup: RegistrationLookup?
+    private(set) var gstin = ""
+    private(set) var lookup: RegistrationLookup?
+    private var imported: LookupFields?
     var name = ""
     var address = ""
     var city = ""
@@ -49,6 +70,7 @@ struct ShopDraft: Equatable, Codable {
     var normalizedGST: String { gstin.trimmed.uppercased() }
 
     mutating func restore(_ draft: FirstShop) {
+        let prior = normalizedGST == draft.gstNumber ? imported : nil
         self = ShopDraft()
         registered = draft.taxProfile.taxRegime != .unregistered
         regime = draft.taxProfile.taxRegime
@@ -65,6 +87,11 @@ struct ShopDraft: Equatable, Codable {
         gstin = draft.gstNumber ?? ""
         invoiceSeries = draft.taxProfile.invoiceSeriesCode ?? ""
         creditSeries = draft.taxProfile.creditNoteSeriesCode ?? ""
+        imported = prior
+        if imported == nil, draft.gstLookupId != nil {
+            // A recovered submission may have only the payload, without the original lookup.
+            imported = LookupFields(name: name, legalName: legalName, address: address, city: city, pincode: pincode)
+        }
     }
 
     mutating func chooseRegistration(_ value: Bool) {
@@ -74,9 +101,23 @@ struct ShopDraft: Equatable, Codable {
         regime = value ? nil : .unregistered
     }
 
-    private mutating func clearRegistration() {
-        gstin = ""
+    mutating func discardLookupProof() {
+        // Older saved forms retain the lookup but have no separate record of its values.
+        if imported == nil { imported = lookup?.details }
         lookup = nil
+    }
+
+    private mutating func clearRegistration() {
+        discardLookupProof()
+        if let imported {
+            if name.trimmed == imported.name.trimmed { name = "" }
+            if legalName.trimmed == imported.legalName.trimmed { legalName = "" }
+            if address.trimmed == imported.address.trimmed { address = "" }
+            if city.trimmed == imported.city.trimmed { city = "" }
+            if pincode.trimmed == imported.pincode.trimmed { pincode = "" }
+        }
+        imported = nil
+        gstin = ""
         stateCode = ""
         state = ""
         regime = nil
@@ -92,11 +133,29 @@ struct ShopDraft: Equatable, Codable {
 
     mutating func acceptLookup(_ result: RegistrationLookup) {
         guard result.gstin == normalizedGST else { return }
-        if name.trimmed.isEmpty { name = String((result.tradeName?.nonempty ?? result.legalName ?? "").prefix(120)) }
-        if legalName.trimmed.isEmpty { legalName = String((result.legalName ?? "").prefix(200)) }
-        if address.trimmed.isEmpty { address = String((result.address?.full ?? "").prefix(320)) }
-        if city.trimmed.isEmpty { city = String((result.address?.city ?? result.address?.district ?? "").prefix(120)) }
-        if pincode.trimmed.isEmpty { pincode = String((result.address?.pincode ?? "").prefix(16)) }
+        let values = result.details
+        var filled = imported ?? lookup?.details ?? LookupFields()
+        if name.trimmed.isEmpty {
+            name = values.name
+            filled.name = name
+        }
+        if legalName.trimmed.isEmpty {
+            legalName = values.legalName
+            filled.legalName = legalName
+        }
+        if address.trimmed.isEmpty {
+            address = values.address
+            filled.address = address
+        }
+        if city.trimmed.isEmpty {
+            city = values.city
+            filled.city = city
+        }
+        if pincode.trimmed.isEmpty {
+            pincode = values.pincode
+            filled.pincode = pincode
+        }
+        imported = filled
         if regime == nil, result.status?.lowercased() == "active" {
             switch result.taxpayerType?.lowercased() {
             case "composition": regime = .composition
@@ -117,7 +176,7 @@ struct ShopDraft: Equatable, Codable {
             }
             selectState(String(normalizedGST.prefix(2)))
         }
-        lookup = nil
+        discardLookupProof()
         step = .details
     }
 

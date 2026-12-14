@@ -9,12 +9,15 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
 import com.sankrav.retail.features.parties.CustomerDraft
 import com.sankrav.retail.features.parties.CustomersScreen
 import com.sankrav.retail.features.parties.PartiesState
@@ -73,6 +76,19 @@ internal class PartyTransitionTest {
     fun supplierRetainsCursorAcrossBothWidths() {
         setup(customer = false)
         verify("supplier")
+    }
+
+    @Test
+    fun changingRegistrationWithoutAGstinClearsBothPanAndItsDisplayedText() {
+        setup(customer = false)
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.onNodeWithText(app.getString(R.string.supplier_gst_regular)).performScrollTo().performClick()
+        val pan = compose.onNodeWithTag("supplier-pan")
+        pan.performScrollTo().performTextInput("AAACF7412K")
+        pan.assertTextEquals("AAACF7412K")
+        compose.onNodeWithText(app.getString(R.string.supplier_gst_unregistered)).performScrollTo().performClick()
+        compose.runOnIdle { check(state.supplierDraft.pan.isEmpty()) }
+        pan.performScrollTo().assertTextEquals("")
     }
 
     private fun verify(kind: String) {
