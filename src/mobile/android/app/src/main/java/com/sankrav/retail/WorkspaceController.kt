@@ -165,7 +165,7 @@ internal class WorkspaceController(
         }
     }
 
-    private fun loadCustomers() {
+    private fun loadCustomers(preserve: com.sankrav.retail.features.parties.CustomerDto? = null) {
         val active = readState().account ?: return
         customersJob?.cancel()
         val revision = ++customersListRevision
@@ -176,7 +176,13 @@ internal class WorkspaceController(
                 if (!sameScope(active) || revision != customersListRevision) return@launch
                 when (result) {
                     is PartyCallResult.Success -> {
-                        writeParties { copy(customers = result.value, customersLoading = false, customersLoaded = true) }
+                        val merged =
+                            if (preserve != null && result.value.none { it.customerId == preserve.customerId }) {
+                                listOf(preserve) + result.value
+                            } else {
+                                result.value
+                            }
+                        writeParties { copy(customers = merged, customersLoading = false, customersLoaded = true) }
                     }
 
                     is PartyCallResult.Failed -> {
@@ -194,7 +200,7 @@ internal class WorkspaceController(
             }
     }
 
-    private fun loadSuppliers() {
+    private fun loadSuppliers(preserve: com.sankrav.retail.features.parties.SupplierDto? = null) {
         val active = readState().account ?: return
         suppliersJob?.cancel()
         val revision = ++suppliersListRevision
@@ -205,7 +211,13 @@ internal class WorkspaceController(
                 if (!sameScope(active) || revision != suppliersListRevision) return@launch
                 when (result) {
                     is PartyCallResult.Success -> {
-                        writeParties { copy(suppliers = result.value, suppliersLoading = false, suppliersLoaded = true) }
+                        val merged =
+                            if (preserve != null && result.value.none { it.supplierId == preserve.supplierId }) {
+                                listOf(preserve) + result.value
+                            } else {
+                                result.value
+                            }
+                        writeParties { copy(suppliers = merged, suppliersLoading = false, suppliersLoaded = true) }
                     }
 
                     is PartyCallResult.Failed -> {
@@ -296,6 +308,7 @@ internal class WorkspaceController(
         sameDraft: Boolean,
         alsoAddAsSupplier: Boolean,
     ) {
+        val needsReload = !readState().parties.customersLoaded
         customersJob?.cancel()
         customersListRevision++
         if (alsoAddAsSupplier) {
@@ -313,6 +326,7 @@ internal class WorkspaceController(
                 suppliersLoaded = if (alsoAddAsSupplier) false else suppliersLoaded,
             )
         }
+        if (needsReload) loadCustomers(preserve = created)
     }
 
     private fun applyCustomerSubmitError(
@@ -397,6 +411,7 @@ internal class WorkspaceController(
         sameDraft: Boolean,
         alsoAddAsCustomer: Boolean,
     ) {
+        val needsReload = !readState().parties.suppliersLoaded
         suppliersJob?.cancel()
         suppliersListRevision++
         if (alsoAddAsCustomer) {
@@ -414,6 +429,7 @@ internal class WorkspaceController(
                 customersLoaded = if (alsoAddAsCustomer) false else customersLoaded,
             )
         }
+        if (needsReload) loadSuppliers(preserve = created)
     }
 
     private fun applySupplierSubmitError(

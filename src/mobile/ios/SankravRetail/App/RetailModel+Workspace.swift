@@ -61,6 +61,10 @@ extension RetailModel {
     }
 
     func refreshCustomers() {
+        reloadCustomers(preserving: nil)
+    }
+
+    private func reloadCustomers(preserving created: CustomerDTO?) {
         guard let active = account, dashboardShop != nil else { return }
         workspaceTasks.customers?.cancel()
         workspaceTasks.customersListRevision &+= 1
@@ -74,9 +78,15 @@ extension RetailModel {
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active),
                     self.workspaceTasks.customersListRevision == revision
                 else { return }
+                let merged =
+                    if let created, !list.contains(where: { $0.id == created.id }) {
+                        [created] + list
+                    } else {
+                        list
+                    }
                 self.parties.customersLoading = false
                 self.parties.customersLoaded = true
-                self.parties.customers = list
+                self.parties.customers = merged
             } catch {
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active),
                     self.workspaceTasks.customersListRevision == revision
@@ -88,6 +98,10 @@ extension RetailModel {
     }
 
     func refreshSuppliers() {
+        reloadSuppliers(preserving: nil)
+    }
+
+    private func reloadSuppliers(preserving created: SupplierDTO?) {
         guard let active = account, dashboardShop != nil else { return }
         workspaceTasks.suppliers?.cancel()
         workspaceTasks.suppliersListRevision &+= 1
@@ -101,9 +115,15 @@ extension RetailModel {
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active),
                     self.workspaceTasks.suppliersListRevision == revision
                 else { return }
+                let merged =
+                    if let created, !list.contains(where: { $0.id == created.id }) {
+                        [created] + list
+                    } else {
+                        list
+                    }
                 self.parties.suppliersLoading = false
                 self.parties.suppliersLoaded = true
-                self.parties.suppliers = list
+                self.parties.suppliers = merged
             } catch {
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active),
                     self.workspaceTasks.suppliersListRevision == revision
@@ -281,11 +301,11 @@ extension RetailModel {
             do {
                 let created = try await service.addCustomer(payload, for: active)
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
+                let needsReload = !self.parties.customersLoaded
                 self.workspaceTasks.customers?.cancel()
                 self.workspaceTasks.customersListRevision &+= 1
                 self.parties.customersLoading = false
                 self.parties.customers = [created] + self.parties.customers.filter { $0.id != created.id }
-                self.parties.customersLoaded = true
                 if alsoSupplier {
                     self.workspaceTasks.suppliers?.cancel()
                     self.workspaceTasks.suppliersListRevision &+= 1
@@ -297,6 +317,7 @@ extension RetailModel {
                     self.parties.addingCustomer = false
                     self.parties.customerDraft = CustomerDraft()
                 }
+                if needsReload { self.reloadCustomers(preserving: created) }
             } catch {
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
                 if self.workspaceTasks.customerDraftGeneration == generation && self.parties.addingCustomer {
@@ -331,11 +352,11 @@ extension RetailModel {
             do {
                 let created = try await service.addSupplier(payload, for: active)
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
+                let needsReload = !self.parties.suppliersLoaded
                 self.workspaceTasks.suppliers?.cancel()
                 self.workspaceTasks.suppliersListRevision &+= 1
                 self.parties.suppliersLoading = false
                 self.parties.suppliers = [created] + self.parties.suppliers.filter { $0.id != created.id }
-                self.parties.suppliersLoaded = true
                 if alsoCustomer {
                     self.workspaceTasks.customers?.cancel()
                     self.workspaceTasks.customersListRevision &+= 1
@@ -347,6 +368,7 @@ extension RetailModel {
                     self.parties.addingSupplier = false
                     self.parties.supplierDraft = SupplierDraft()
                 }
+                if needsReload { self.reloadSuppliers(preserving: created) }
             } catch {
                 guard let self, !Task.isCancelled, self.matchesActiveScope(active) else { return }
                 if self.workspaceTasks.supplierDraftGeneration == generation && self.parties.addingSupplier {

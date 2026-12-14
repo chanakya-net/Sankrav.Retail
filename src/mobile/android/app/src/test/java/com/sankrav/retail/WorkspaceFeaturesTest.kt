@@ -431,7 +431,7 @@ internal class WorkspaceFeaturesTest {
                         .Builder()
                         .code(200)
                         .bodyDelay(250, TimeUnit.MILLISECONDS)
-                        .body("[]")
+                        .body("""[{"customerId":"existing-1","name":"Existing","phoneNumber":"9000000001","isActive":true}]""")
                         .build(),
                 )
                 harness.server.enqueue(
@@ -449,6 +449,10 @@ internal class WorkspaceFeaturesTest {
                         .body("""{"customerId":"cust-2","name":"Second","phoneNumber":"9876543211","isActive":true}""")
                         .build(),
                 )
+                val reloadedList =
+                    """[{"customerId":"existing-1","name":"Existing","phoneNumber":"9000000001","isActive":true},""" +
+                        """{"customerId":"cust-2","name":"Second","phoneNumber":"9876543211","isActive":true}]"""
+                harness.enqueue(reloadedList)
                 controller.onParty(PartyAction.RefreshCustomers)
                 assertNotNull(withContext(Dispatchers.IO) { harness.server.takeRequest(2, TimeUnit.SECONDS) })
                 controller.onParty(PartyAction.OpenAddCustomer)
@@ -460,9 +464,10 @@ internal class WorkspaceFeaturesTest {
                 controller.onParty(PartyAction.EditCustomer(CustomerDraft(name = "Second", phoneNumber = "9876543211")))
                 controller.onParty(PartyAction.SubmitCustomer)
                 assertNotNull(withContext(Dispatchers.IO) { harness.server.takeRequest(2, TimeUnit.SECONDS) })
+                assertNotNull(withContext(Dispatchers.IO) { harness.server.takeRequest(2, TimeUnit.SECONDS) })
                 delay(350)
                 val ids = state.parties.customers.mapTo(mutableSetOf()) { it.customerId }
-                assertEquals(setOf("cust-1", "cust-2"), ids)
+                assertEquals(setOf("existing-1", "cust-1", "cust-2"), ids)
             }
         }
 

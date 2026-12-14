@@ -441,27 +441,30 @@ final class WorkspaceFeaturesTests: XCTestCase {
     func testPreviousCustomerSaveDoesNotClearNewDraft() async throws {
         let device = TestDevice()
         let model = try await makePaidDashboardModel(device)
+        let existingJSON =
+            #"[{"customerId":"existing-1","name":"Existing","phoneNumber":"9000000001","isActive":true,"creditLimit":0}]"#
         let savedJSON =
-            """
-            {"customerId":"cust-1","name":"First Customer","phoneNumber":"9876543210","isActive":true,"creditLimit":0}
-            """
-        await device.api.add(.delayed(device.reply("[]")), .reply(device.reply(savedJSON)))
+            #"{"customerId":"cust-1","name":"First Customer","phoneNumber":"9876543210","isActive":true,"creditLimit":0}"#
+        await device.api.add(
+            .delayed(device.reply(existingJSON)),
+            .reply(device.reply(savedJSON)),
+            .reply(device.reply(existingJSON))
+        )
         model.refreshCustomers()
-        let refreshTask = model.workspaceTasks.customers
+        let initialRefresh = model.workspaceTasks.customers
         await device.api.awaitPending()
         model.openAddCustomer()
         model.parties.customerDraft = CustomerDraft(step: .form, name: "First Customer", phoneNumber: "9876543210")
         model.submitCustomer()
-        let writeTask = model.workspaceTasks.partyWrites.values.first
-        await writeTask?.value
+        await model.workspaceTasks.partyWrites.values.first?.value
+        await model.workspaceTasks.customers?.value
         await device.api.complete()
-        await refreshTask?.value
-        XCTAssertEqual(model.parties.customers.first?.id, "cust-1")
+        await initialRefresh?.value
+        XCTAssertEqual(Set(model.parties.customers.map(\.id)), ["existing-1", "cust-1"])
+        XCTAssertTrue(model.parties.customersLoaded)
 
         let secondJSON =
-            """
-            {"customerId":"cust-2","name":"Second Customer","phoneNumber":"9876543211","isActive":true,"creditLimit":0}
-            """
+            #"{"customerId":"cust-2","name":"Second Customer","phoneNumber":"9876543211","isActive":true,"creditLimit":0}"#
         await device.api.add(.delayed(device.reply(secondJSON)))
         model.openAddCustomer()
         model.parties.customerDraft = CustomerDraft(step: .form, name: "Second Customer", phoneNumber: "9876543211")
@@ -475,7 +478,7 @@ final class WorkspaceFeaturesTests: XCTestCase {
         await secondWrite?.value
         XCTAssertTrue(model.parties.addingCustomer)
         XCTAssertEqual(model.parties.customerDraft.name, "Third Draft")
-        XCTAssertEqual(Set(model.parties.customers.map(\.id)), ["cust-1", "cust-2"])
+        XCTAssertEqual(Set(model.parties.customers.map(\.id)), ["existing-1", "cust-1", "cust-2"])
     }
 
     private func makeValidGstin(_ prefix14: String) -> String {
