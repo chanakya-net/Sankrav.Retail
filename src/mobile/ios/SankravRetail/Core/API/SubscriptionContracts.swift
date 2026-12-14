@@ -63,6 +63,7 @@ struct ShopSubscriptionStatusDTO: Decodable, Equatable, Sendable {
     let state: String
     let term: SubscriptionTermDTO?
     let accountId: String?
+    let closedAt: String?
     let observeOnly: Bool?
     let enforcedSuspensionMode: String?
     let suspension: SubscriptionSuspensionDTO?
@@ -216,6 +217,57 @@ enum SubscriptionFormat {
         case "Applied": "sub_sync_applied"
         case "NeedsReview": "sub_sync_review"
         default: "sub_sync_pending"
+        }
+    }
+
+    struct TimelineStep: Equatable, Sendable {
+        let heading: String
+        let body: String
+        let active: Bool
+    }
+
+    static func timelineSteps(_ status: ShopSubscriptionStatusDTO, isOwner: Bool) -> [TimelineStep] {
+        if status.closedAt?.nonempty != nil
+            || status.enforcedSuspensionMode?.nonempty != nil
+            || status.state == "Suspended"
+        {
+            return []
+        }
+        switch status.state {
+        case "Active":
+            let isTrial = status.term?.basis == "Trial"
+            return [
+                TimelineStep(heading: "sub_timeline_today", body: "sub_timeline_active_today", active: true),
+                TimelineStep(
+                    heading: "sub_valid_until",
+                    body: isTrial ? "sub_timeline_trial_by" : "sub_timeline_paid_by",
+                    active: false
+                ),
+                TimelineStep(
+                    heading: "sub_grace_ends",
+                    body: isTrial ? "sub_timeline_trial_after" : "sub_timeline_paid_after",
+                    active: false
+                ),
+            ]
+        case "Grace":
+            return [
+                TimelineStep(heading: "sub_timeline_today", body: "sub_timeline_grace_by", active: true),
+                TimelineStep(heading: "sub_grace_ends", body: "sub_timeline_grace_after", active: false),
+            ]
+        case "Expired":
+            return [
+                TimelineStep(heading: "sub_timeline_what_works", body: "sub_timeline_expired_works", active: true),
+                TimelineStep(
+                    heading: "sub_timeline_next_step",
+                    body: isOwner ? "sub_timeline_expired_owner" : "sub_timeline_expired_member",
+                    active: false
+                ),
+            ]
+        default:
+            return [
+                TimelineStep(heading: "sub_timeline_today", body: "sub_timeline_pending_today", active: true),
+                TimelineStep(heading: "sub_timeline_what_works", body: "sub_timeline_pending_works", active: false),
+            ]
         }
     }
 }

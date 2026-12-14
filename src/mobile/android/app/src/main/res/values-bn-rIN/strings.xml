@@ -272,6 +272,8 @@
     <string name="sub_authority_unavailable">বাণিজ্যের অনুমতি যাচাই করা যায়নি। কিছুক্ষণ পরে আবার দেখুন বা সমস্যা চলতে থাকলে সহায়তা কেন্দ্রে যোগাযোগ করুন।</string>
     <string name="sub_suspension_trading">এই দোকানে বাণিজ্য স্থগিতাদেশ কার্যকর।</string>
     <string name="sub_suspension_security">এই দোকানে নিরাপত্তাজনিত স্থগিতাদেশ কার্যকর।</string>
+    <string name="sub_suspension_saved_trading">বাণিজ্য স্থগিতাদেশ নথিভুক্ত হয়েছে</string>
+    <string name="sub_suspension_saved_security">নিরাপত্তাজনিত স্থগিতাদেশ নথিভুক্ত হয়েছে</string>
     <string name="sub_sync_heading">প্রযুক্তিগত সিঙ্ক বিবরণ</string>
     <string name="sub_sync_pending">সংরক্ষিত, নিশ্চিতকরণের অপেক্ষায়</string>
     <string name="sub_sync_applied">প্রয়োগ হয়েছে</string>

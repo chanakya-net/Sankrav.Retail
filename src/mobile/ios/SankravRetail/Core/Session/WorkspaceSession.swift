@@ -20,18 +20,14 @@ extension MerchantSession {
         } catch let failure as MerchantFailure {
             if case .expired = failure { throw failure }
             if case .superseded = failure { throw failure }
+            if case .storage = failure { throw failure }
             authorityError = mapAuthorityError(failure)
         } catch {
             authorityError = "sub_authority_unavailable"
         }
         var billingName: String?
         if shop.role == "Owner", let accountId = status.accountId?.lowercased() {
-            if let page = try? await read("billing/accounts", for: account).decode(BillingPage.self) {
-                billingName =
-                    page.accounts
-                    .first { $0.accountId.uuidString.lowercased() == accountId }?
-                    .name
-            }
+            billingName = try await loadBillingAccountName(accountId: accountId, for: account)
         }
         return SubscriptionSnapshot(
             status: status,
@@ -39,6 +35,30 @@ extension MerchantSession {
             authorityErrorKey: authorityError,
             billingAccountName: billingName
         )
+    }
+
+    private func loadBillingAccountName(accountId: String, for account: Account) async throws -> String? {
+        var cursors: Set<String> = []
+        var path = "billing/accounts"
+        do {
+            while true {
+                let page = try await read(path, for: account).decode(BillingPage.self)
+                if let match = page.accounts.first(where: { $0.accountId.uuidString.lowercased() == accountId }) {
+                    return match.name.nonempty
+                }
+                guard let after = page.nextCursor?.uuidString.lowercased(), cursors.insert(after).inserted else {
+                    return nil
+                }
+                path = "billing/accounts?after=\(after)"
+            }
+        } catch let failure as MerchantFailure {
+            if case .expired = failure { throw failure }
+            if case .superseded = failure { throw failure }
+            if case .storage = failure { throw failure }
+            return nil
+        } catch {
+            return nil
+        }
     }
 
     private func mapAuthorityError(_ failure: MerchantFailure) -> String {

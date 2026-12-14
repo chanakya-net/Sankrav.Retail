@@ -9,6 +9,7 @@ import com.sankrav.retail.core.session.Account
 import com.sankrav.retail.core.session.ScopeChanged
 import com.sankrav.retail.core.session.SessionExpired
 import com.sankrav.retail.core.session.Sessions
+import com.sankrav.retail.core.storage.StorageFailure
 import com.sankrav.retail.core.ui.Problem
 import com.sankrav.retail.core.ui.safeProblem
 import kotlinx.serialization.json.buildJsonObject
@@ -26,7 +27,9 @@ internal sealed interface PartyCallResult<out T> {
         val expiredLookup: Boolean = false,
     ) : PartyCallResult<Nothing>
 
-    data object Expired : PartyCallResult<Nothing>
+    data class Expired(
+        val problem: Problem = Problem(R.string.session_expired),
+    ) : PartyCallResult<Nothing>
 
     data object ScopeDropped : PartyCallResult<Nothing>
 }
@@ -92,14 +95,20 @@ internal class PartyClient(
             PartyCallResult.Failed(problem)
         } catch (error: ApiFailure) {
             if (error.status == 401) {
-                PartyCallResult.Expired
+                PartyCallResult.Expired()
             } else {
                 PartyCallResult.Failed(error.safeProblem(), expiredLookup = error.code == "Shop.GstLookupExpired")
             }
         } catch (_: SessionExpired) {
-            PartyCallResult.Expired
+            PartyCallResult.Expired()
         } catch (_: ScopeChanged) {
             PartyCallResult.ScopeDropped
+        } catch (_: StorageFailure) {
+            if (!sessions.hasSession()) {
+                PartyCallResult.Expired(Problem(R.string.storage_unavailable))
+            } else {
+                PartyCallResult.Failed(Problem(R.string.storage_unavailable))
+            }
         } catch (_: ProtocolFailure) {
             PartyCallResult.Failed(Problem(R.string.error_generic))
         } catch (_: IOException) {

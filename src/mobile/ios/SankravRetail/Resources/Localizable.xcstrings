@@ -16049,6 +16049,124 @@
         }
       }
     },
+    "sub_suspension_saved_trading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trading suspension saved"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বাণিজ্য স্থগিতাদেশ নথিভুক্ত হয়েছে"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "વેપારનું સસ્પેન્શન નોંધાયું"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "व्यापार निलंबन दर्ज किया गया"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ವಹಿವಾಟಿನ ಅಮಾನತು ದಾಖಲಿಸಲಾಗಿದೆ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "വ്യാപാര നിയന്ത്രണം രേഖപ്പെടുത്തി"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "व्यापार निलंबन नोंदवले"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "வர்த்தக இடைநிறுத்தம் பதிவுசெய்யப்பட்டது"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "వ్యాపార నిలుపుదల నమోదైంది"
+          }
+        }
+      }
+    },
+    "sub_suspension_saved_security": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Security suspension saved"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নিরাপত্তাজনিত স্থগিতাদেশ নথিভুক্ত হয়েছে"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સુરક્ષા સસ્પેન્શન નોંધાયું"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुरक्षा निलंबन दर्ज किया गया"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಭದ್ರತಾ ಅಮಾನತು ದಾಖಲಿಸಲಾಗಿದೆ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സുരക്ഷാ നിയന്ത്രണം രേഖപ്പെടുത്തി"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुरक्षा निलंबन नोंदवले"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பாதுகாப்பு இடைநிறுத்தம் பதிவுசெய்யப்பட்டது"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "భద్రతా నిలుపుదల నమోదైంది"
+          }
+        }
+      }
+    },
     "sub_sync_heading": {
       "extractionState": "manual",
       "localizations": {

@@ -70,6 +70,7 @@ internal data class ShopSubscriptionStatusDto(
     val state: String = "PendingActivation",
     val term: SubscriptionTermDto? = null,
     val accountId: String? = null,
+    val closedAt: String? = null,
     val observeOnly: Boolean = false,
     val enforcedSuspensionMode: String? = null,
     val suspension: SubscriptionSuspensionDto? = null,
@@ -94,7 +95,8 @@ internal data class BillingAccountSummaryDto(
 
 @Serializable
 internal data class BillingAccountListDto(
-    val items: List<BillingAccountSummaryDto> = emptyList(),
+    val accounts: List<BillingAccountSummaryDto> = emptyList(),
+    val nextCursor: String? = null,
 )
 
 internal enum class SubscriptionTone { Success, Warning, Danger, Info, Neutral }
@@ -110,10 +112,12 @@ internal data class SubscriptionState(
     val detailsExpanded: Boolean = false,
 ) {
     val needsAttention: Boolean
-        get() = status?.state in setOf("Grace", "Expired", "Suspended", "PendingActivation", "NeedsReview", "EvidenceIncomplete")
+        get() =
+            status?.state in setOf("Grace", "Expired", "Suspended", "PendingActivation", "NeedsReview", "EvidenceIncomplete") ||
+                !status?.enforcedSuspensionMode.isNullOrBlank()
 
     val isCritical: Boolean
-        get() = status?.state in setOf("Expired", "Suspended")
+        get() = status?.state in setOf("Expired", "Suspended") || !status?.enforcedSuspensionMode.isNullOrBlank()
 }
 
 internal sealed interface SubscriptionAction {
@@ -134,7 +138,9 @@ internal sealed interface SubscriptionLoadResult {
         val problem: Problem,
     ) : SubscriptionLoadResult
 
-    data object Expired : SubscriptionLoadResult
+    data class Expired(
+        val problem: Problem = Problem(R.string.session_expired),
+    ) : SubscriptionLoadResult
 
     data object ScopeDropped : SubscriptionLoadResult
 }
@@ -230,3 +236,58 @@ internal fun subscriptionHeadlineLabel(status: ShopSubscriptionStatusDto): Int =
         "Suspended" -> R.string.sub_suspended_heading
         else -> subscriptionBasisLabel(status.term?.basis) ?: R.string.nav_subscription
     }
+
+internal data class SubscriptionTimelineStep(
+    @param:StringRes val heading: Int,
+    @param:StringRes val body: Int,
+    val active: Boolean = false,
+)
+
+internal fun subscriptionTimelineSteps(
+    status: ShopSubscriptionStatusDto,
+    isOwner: Boolean,
+): List<SubscriptionTimelineStep> {
+    if (!status.closedAt.isNullOrBlank() || !status.enforcedSuspensionMode.isNullOrBlank() || status.state == "Suspended") {
+        return emptyList()
+    }
+    return when (status.state) {
+        "Active" -> {
+            val isTrial = status.term?.basis == "Trial"
+            listOf(
+                SubscriptionTimelineStep(R.string.sub_timeline_today, R.string.sub_timeline_active_today, active = true),
+                SubscriptionTimelineStep(
+                    R.string.sub_valid_until,
+                    if (isTrial) R.string.sub_timeline_trial_by else R.string.sub_timeline_paid_by,
+                ),
+                SubscriptionTimelineStep(
+                    R.string.sub_grace_ends,
+                    if (isTrial) R.string.sub_timeline_trial_after else R.string.sub_timeline_paid_after,
+                ),
+            )
+        }
+
+        "Grace" -> {
+            listOf(
+                SubscriptionTimelineStep(R.string.sub_timeline_today, R.string.sub_timeline_grace_by, active = true),
+                SubscriptionTimelineStep(R.string.sub_grace_ends, R.string.sub_timeline_grace_after),
+            )
+        }
+
+        "Expired" -> {
+            listOf(
+                SubscriptionTimelineStep(R.string.sub_timeline_what_works, R.string.sub_timeline_expired_works, active = true),
+                SubscriptionTimelineStep(
+                    R.string.sub_timeline_next_step,
+                    if (isOwner) R.string.sub_timeline_expired_owner else R.string.sub_timeline_expired_member,
+                ),
+            )
+        }
+
+        else -> {
+            listOf(
+                SubscriptionTimelineStep(R.string.sub_timeline_today, R.string.sub_timeline_pending_today, active = true),
+                SubscriptionTimelineStep(R.string.sub_timeline_what_works, R.string.sub_timeline_pending_works),
+            )
+        }
+    }
+}

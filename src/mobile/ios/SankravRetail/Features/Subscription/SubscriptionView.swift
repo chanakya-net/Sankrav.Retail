@@ -119,12 +119,33 @@ struct SubscriptionView: View {
     }
 
     @ViewBuilder private func suspensionNotice(_ status: ShopSubscriptionStatusDTO) -> some View {
-        if let mode = status.enforcedSuspensionMode?.nonempty ?? status.suspension?.mode?.nonempty {
+        if let enforced = status.enforcedSuspensionMode?.nonempty {
             let key =
-                mode.caseInsensitiveCompare("Security") == .orderedSame
+                enforced.caseInsensitiveCompare("Security") == .orderedSame
                 ? "sub_suspension_security"
                 : "sub_suspension_trading"
             Notice(key: key, tone: .error)
+        }
+        if let recorded = status.suspension, let mode = recorded.mode?.nonempty {
+            let titleKey =
+                mode.caseInsensitiveCompare("Security") == .orderedSame
+                ? "sub_suspension_saved_security"
+                : "sub_suspension_saved_trading"
+            let effective = SubscriptionFormat.formatISTDateTime(recorded.effectiveAt)
+            GroupedSection {
+                Text(LocalizedStringKey(titleKey))
+                    .font(DashboardTypeScale.sectionTitle)
+                    .foregroundStyle(brand.ink)
+                if let explanation = recorded.customerExplanation?.nonempty {
+                    Text(verbatim: explanation)
+                        .font(DashboardTypeScale.body)
+                        .foregroundStyle(brand.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if !effective.isEmpty {
+                    detailColumn(caption: "sub_starts_at", value: effective)
+                }
+            }
         }
     }
 
@@ -231,26 +252,28 @@ struct SubscriptionView: View {
         }
     }
 
-    private func timelineCard(_ status: ShopSubscriptionStatusDTO) -> some View {
-        let steps = timelineSteps(status)
-        return GroupedSection {
-            Text("sub_timeline_heading")
-                .font(DashboardTypeScale.sectionTitle)
-                .foregroundStyle(brand.ink)
-            ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
-                HStack(alignment: .top, spacing: Measure.small) {
-                    Circle()
-                        .fill(step.active ? brand.primary : brand.borderStrong)
-                        .frame(width: Measure.timelineDot, height: Measure.timelineDot)
-                        .padding(.top, Measure.micro)
-                    VStack(alignment: .leading, spacing: Measure.micro) {
-                        Text(LocalizedStringKey(step.heading))
-                            .font(DashboardTypeScale.microStrong)
-                            .foregroundStyle(brand.muted)
-                        Text(LocalizedStringKey(step.body))
-                            .font(DashboardTypeScale.body)
-                            .foregroundStyle(brand.ink)
-                            .fixedSize(horizontal: false, vertical: true)
+    @ViewBuilder private func timelineCard(_ status: ShopSubscriptionStatusDTO) -> some View {
+        let steps = SubscriptionFormat.timelineSteps(status, isOwner: isOwner)
+        if !steps.isEmpty {
+            GroupedSection {
+                Text("sub_timeline_heading")
+                    .font(DashboardTypeScale.sectionTitle)
+                    .foregroundStyle(brand.ink)
+                ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
+                    HStack(alignment: .top, spacing: Measure.small) {
+                        Circle()
+                            .fill(step.active ? brand.primary : brand.borderStrong)
+                            .frame(width: Measure.timelineDot, height: Measure.timelineDot)
+                            .padding(.top, Measure.micro)
+                        VStack(alignment: .leading, spacing: Measure.micro) {
+                            Text(LocalizedStringKey(step.heading))
+                                .font(DashboardTypeScale.microStrong)
+                                .foregroundStyle(brand.muted)
+                            Text(LocalizedStringKey(step.body))
+                                .font(DashboardTypeScale.body)
+                                .foregroundStyle(brand.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
             }
@@ -352,36 +375,6 @@ struct SubscriptionView: View {
                 }
             }
             .tint(brand.muted)
-        }
-    }
-
-    private func timelineSteps(_ status: ShopSubscriptionStatusDTO) -> [(heading: String, body: String, active: Bool)] {
-        switch status.state {
-        case "Active":
-            let isTrial = status.term?.basis == "Trial"
-            return [
-                ("sub_timeline_today", "sub_timeline_active_today", true),
-                ("sub_valid_until", isTrial ? "sub_timeline_trial_by" : "sub_timeline_paid_by", false),
-                ("sub_grace_ends", isTrial ? "sub_timeline_trial_after" : "sub_timeline_paid_after", false),
-            ]
-        case "Grace":
-            return [
-                ("sub_timeline_today", "sub_timeline_grace_by", true),
-                ("sub_grace_ends", "sub_timeline_grace_after", false),
-            ]
-        case "Expired":
-            return [
-                ("sub_timeline_what_works", "sub_timeline_expired_works", true),
-                (
-                    "sub_timeline_next_step", isOwner ? "sub_timeline_expired_owner" : "sub_timeline_expired_member",
-                    false
-                ),
-            ]
-        default:
-            return [
-                ("sub_timeline_today", "sub_timeline_pending_today", true),
-                ("sub_timeline_what_works", "sub_timeline_pending_works", false),
-            ]
         }
     }
 }

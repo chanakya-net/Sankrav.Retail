@@ -8,21 +8,34 @@ import com.sankrav.retail.features.dashboard.visibleMenuGroups
 import com.sankrav.retail.features.parties.CreditPolicyMode
 import com.sankrav.retail.features.parties.CustomerDraft
 import com.sankrav.retail.features.parties.CustomerRegType
+import com.sankrav.retail.features.parties.PartyAction
 import com.sankrav.retail.features.parties.PartyCallResult
 import com.sankrav.retail.features.parties.PartyClient
+import com.sankrav.retail.features.parties.PartyGstLookupDto
 import com.sankrav.retail.features.parties.SupplierDraft
 import com.sankrav.retail.features.parties.SupplierRegType
+import com.sankrav.retail.features.parties.applyCustomerLookup
+import com.sankrav.retail.features.parties.applySupplierLookup
 import com.sankrav.retail.features.parties.buildAddCustomerJson
 import com.sankrav.retail.features.parties.buildAddSupplierJson
 import com.sankrav.retail.features.parties.validateCustomerDraft
 import com.sankrav.retail.features.parties.validateSupplierDraft
+import com.sankrav.retail.features.subscription.ShopSubscriptionStatusDto
 import com.sankrav.retail.features.subscription.SubscriptionClient
 import com.sankrav.retail.features.subscription.SubscriptionCommercialDto
 import com.sankrav.retail.features.subscription.SubscriptionLoadResult
 import com.sankrav.retail.features.subscription.SubscriptionState
+import com.sankrav.retail.features.subscription.SubscriptionSuspensionDto
+import com.sankrav.retail.features.subscription.SubscriptionTermDto
 import com.sankrav.retail.features.subscription.applySubscriptionLoad
 import com.sankrav.retail.features.subscription.formatPaisePrice
+import com.sankrav.retail.features.subscription.subscriptionTimelineSteps
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import mockwebserver3.MockResponse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -33,6 +46,7 @@ import org.junit.Test
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import java.util.concurrent.TimeUnit
 
 internal class WorkspaceFeaturesTest {
     private val validGstin = makeValidGstin("29AAACF7412K1Z")
@@ -104,7 +118,7 @@ internal class WorkspaceFeaturesTest {
                     """.trimIndent(),
                 )
                 harness.enqueue(
-                    """{"items":[{"accountId":"11111111-1111-1111-1111-111111111111","name":"Sankrav Billing"}]}""",
+                    """{"accounts":[{"accountId":"11111111-1111-1111-1111-111111111111","name":"Sankrav Billing"}]}""",
                 )
 
                 val client = SubscriptionClient(harness.api, harness.sessions)
@@ -234,6 +248,97 @@ internal class WorkspaceFeaturesTest {
                 assertEquals("System Supplier", (loaded as PartyCallResult.Success).value.single().name)
             } finally {
                 harness.close()
+            }
+        }
+
+    @Test
+    fun gstLookupClassifiesCompositionAndSezVariantsForCustomersAndSuppliers() {
+        val compLookup = PartyGstLookupDto(gstin = validGstin, lookupId = "id-1", taxpayerType = "Composition Scheme")
+        val compTaxpayer = PartyGstLookupDto(gstin = validGstin, lookupId = "id-2", taxpayerType = "Composition Taxpayer")
+        val sezUnit = PartyGstLookupDto(gstin = validGstin, lookupId = "id-3", taxpayerType = "SEZ Unit")
+        val sezDev = PartyGstLookupDto(gstin = validGstin, lookupId = "id-4", taxpayerType = "SEZ Developer")
+
+        assertEquals(CustomerRegType.Composition, applyCustomerLookup(CustomerDraft(), compLookup).registrationType)
+        assertEquals(CustomerRegType.Composition, applyCustomerLookup(CustomerDraft(), compTaxpayer).registrationType)
+        assertEquals(CustomerRegType.Sez, applyCustomerLookup(CustomerDraft(), sezUnit).registrationType)
+        assertEquals(CustomerRegType.Sez, applyCustomerLookup(CustomerDraft(), sezDev).registrationType)
+
+        assertEquals(SupplierRegType.Composition, applySupplierLookup(SupplierDraft(), compLookup).registrationType)
+        assertEquals(SupplierRegType.Sez, applySupplierLookup(SupplierDraft(), sezUnit).registrationType)
+        assertEquals(SupplierRegType.Sez, applySupplierLookup(SupplierDraft(), sezDev).registrationType)
+    }
+
+    @Test
+    fun subscriptionTimelineHidesUnderEnforcedSuspensionOrClosure() {
+        val activeTerm = SubscriptionTermDto(state = "Active", basis = "Paid")
+        val enforced =
+            ShopSubscriptionStatusDto(
+                state = "Active",
+                term = activeTerm,
+                enforcedSuspensionMode = "Trading",
+                suspension = SubscriptionSuspensionDto(mode = "Trading", customerExplanation = "Review"),
+            )
+        assertTrue(subscriptionTimelineSteps(enforced, isOwner = true).isEmpty())
+        assertTrue(SubscriptionState(status = enforced).isCritical)
+
+        val recordedOnly =
+            ShopSubscriptionStatusDto(
+                state = "Active",
+                term = activeTerm,
+                observeOnly = true,
+                suspension = SubscriptionSuspensionDto(mode = "Trading", customerExplanation = "Saved"),
+            )
+        assertFalse(subscriptionTimelineSteps(recordedOnly, isOwner = true).isEmpty())
+        assertFalse(SubscriptionState(status = recordedOnly).isCritical)
+
+        val closed = ShopSubscriptionStatusDto(state = "Active", term = activeTerm, closedAt = "2026-12-14T10:00:00Z")
+        assertTrue(subscriptionTimelineSteps(closed, isOwner = true).isEmpty())
+    }
+
+    @Test
+    fun clientsCatchStorageFailureDuringCredentialRotation() =
+        runTest {
+            MerchantHarness().use { harness ->
+                val account = harness.owner()
+                harness.secrets.failWrite = { true }
+                harness.enqueue("""{"code":"Auth.Expired"}""", status = 401)
+                val subResult = SubscriptionClient(harness.api, harness.sessions).fetch(account)
+                assertTrue(subResult is SubscriptionLoadResult.Failed || subResult is SubscriptionLoadResult.Expired)
+
+                harness.enqueue("""{"code":"Auth.Expired"}""", status = 401)
+                val partyClient = PartyClient(harness.api, harness.sessions, harness.clock)
+                val partyResult = partyClient.loadCustomers(account)
+                assertTrue(partyResult is PartyCallResult.Failed || partyResult is PartyCallResult.Expired)
+            }
+        }
+
+    @Test
+    fun staleCustomerLookupDoesNotOverwriteNewDraft() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val services = RetailServices(harness.api, harness.secrets, harness.clock)
+                val shop = checkNotNull(harness.login.shops).single().copy(role = "Owner")
+                val account = services.sessions.signIn(harness.login.copy(shops = listOf(shop)))
+                var state = RetailState(stage = Stage.Dashboard, account = account)
+                val controller = WorkspaceController(this, { state }, { state = it }, { services }, {})
+                harness.server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .code(200)
+                        .bodyDelay(150, TimeUnit.MILLISECONDS)
+                        .body(
+                            """{"gstin":"$validGstin","lookupId":"22222222-2222-2222-2222-222222222222","tradeName":"Stale Corp"}""",
+                        ).build(),
+                )
+                controller.onParty(PartyAction.OpenAddCustomer)
+                controller.onParty(PartyAction.EditCustomer(state.parties.customerDraft.copy(lookupGstin = validGstin)))
+                controller.onParty(PartyAction.LookupCustomerGst)
+                assertNotNull(withContext(Dispatchers.IO) { harness.server.takeRequest(2, TimeUnit.SECONDS) })
+                controller.onParty(PartyAction.CloseAddCustomer)
+                controller.onParty(PartyAction.OpenAddCustomer)
+                delay(250)
+                assertEquals("", state.parties.customerDraft.name)
+                assertFalse(state.parties.submitting)
             }
         }
 

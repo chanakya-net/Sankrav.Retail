@@ -272,6 +272,8 @@
     <string name="sub_authority_unavailable">ವ್ಯಾಪಾರದ ಅನುಮತಿಯನ್ನು ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ನಂತರ ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಸಮಸ್ಯೆ ಮುಂದುವರಿದರೆ ಬೆಂಬಲವನ್ನು ಸಂಪರ್ಕಿಸಿ.</string>
     <string name="sub_suspension_trading">ಈ ಅಂಗಡಿಗೆ ವ್ಯಾಪಾರ ಅಮಾನತು ಜಾರಿಯಲ್ಲಿದೆ.</string>
     <string name="sub_suspension_security">ಈ ಅಂಗಡಿಗೆ ಭದ್ರತಾ ಅಮಾನತು ಜಾರಿಯಲ್ಲಿದೆ.</string>
+    <string name="sub_suspension_saved_trading">ವಹಿವಾಟಿನ ಅಮಾನತು ದಾಖಲಿಸಲಾಗಿದೆ</string>
+    <string name="sub_suspension_saved_security">ಭದ್ರತಾ ಅಮಾನತು ದಾಖಲಿಸಲಾಗಿದೆ</string>
     <string name="sub_sync_heading">ತಾಂತ್ರಿಕ ಸಿಂಕ್ ವಿವರಗಳು</string>
     <string name="sub_sync_pending">ಉಳಿಸಲಾಗಿದೆ, ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ</string>
     <string name="sub_sync_applied">ಅನ್ವಯಿಸಲಾಗಿದೆ</string>

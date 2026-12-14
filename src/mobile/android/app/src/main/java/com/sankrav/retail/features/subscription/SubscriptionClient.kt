@@ -10,6 +10,7 @@ import com.sankrav.retail.core.session.ScopeChanged
 import com.sankrav.retail.core.session.SessionExpired
 import com.sankrav.retail.core.session.Sessions
 import com.sankrav.retail.core.session.requireId
+import com.sankrav.retail.core.storage.StorageFailure
 import com.sankrav.retail.core.ui.Problem
 import java.io.IOException
 
@@ -36,14 +37,20 @@ internal class SubscriptionClient(
             SubscriptionLoadResult.Loaded(status, authority, authorityErr, accountName)
         } catch (error: ApiFailure) {
             if (error.status == 401) {
-                SubscriptionLoadResult.Expired
+                SubscriptionLoadResult.Expired()
             } else {
                 SubscriptionLoadResult.Failed(Problem(R.string.sub_unavailable, error.retryAt))
             }
         } catch (_: SessionExpired) {
-            SubscriptionLoadResult.Expired
+            SubscriptionLoadResult.Expired()
         } catch (_: ScopeChanged) {
             SubscriptionLoadResult.ScopeDropped
+        } catch (_: StorageFailure) {
+            if (!sessions.hasSession()) {
+                SubscriptionLoadResult.Expired(Problem(R.string.storage_unavailable))
+            } else {
+                SubscriptionLoadResult.Failed(Problem(R.string.storage_unavailable))
+            }
         } catch (_: ProtocolFailure) {
             SubscriptionLoadResult.Failed(Problem(R.string.sub_unavailable))
         } catch (_: IOException) {
@@ -61,6 +68,7 @@ internal class SubscriptionClient(
                 }
             result to null
         } catch (error: ApiFailure) {
+            if (error.status == 401) throw error
             null to mapAuthorityError(error)
         } catch (_: ProtocolFailure) {
             null to R.string.sub_authority_unavailable
@@ -73,15 +81,23 @@ internal class SubscriptionClient(
         accountId: String,
     ): String? =
         try {
-            val list =
-                sessions.read(account) { token ->
-                    api.get<BillingAccountListDto>("billing/accounts", token)
-                }
-            list.items
-                .firstOrNull { it.accountId == accountId }
-                ?.name
-                ?.ifBlank { null }
-        } catch (_: ApiFailure) {
+            val cursors = mutableSetOf<String>()
+            var path = "billing/accounts"
+            var matched: String? = null
+            while (matched == null) {
+                val page = sessions.read(account) { token -> api.get<BillingAccountListDto>(path, token) }
+                matched =
+                    page.accounts
+                        .firstOrNull { it.accountId.equals(accountId, ignoreCase = true) }
+                        ?.name
+                        ?.ifBlank { null }
+                val after = page.nextCursor?.takeIf { it.isNotBlank() } ?: break
+                if (!cursors.add(after)) break
+                path = "billing/accounts?after=${after.requireId()}"
+            }
+            matched
+        } catch (error: ApiFailure) {
+            if (error.status == 401) throw error
             null
         } catch (_: ProtocolFailure) {
             null
@@ -135,7 +151,7 @@ internal fun applySubscriptionLoad(
             current.copy(loading = false, error = result.problem)
         }
 
-        SubscriptionLoadResult.Expired, SubscriptionLoadResult.ScopeDropped -> {
+        is SubscriptionLoadResult.Expired, SubscriptionLoadResult.ScopeDropped -> {
             current.copy(loading = false)
         }
     }

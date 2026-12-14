@@ -272,6 +272,8 @@
     <string name="sub_authority_unavailable">વેપારની પરવાનગી ચકાસી શકાઈ નથી. થોડી વાર પછી ફરી તપાસો અથવા સમસ્યા ચાલુ રહે તો સહાયનો સંપર્ક કરો.</string>
     <string name="sub_suspension_trading">આ દુકાન પર વેપાર સસ્પેન્શન લાગુ છે.</string>
     <string name="sub_suspension_security">આ દુકાન પર સુરક્ષા સસ્પેન્શન લાગુ છે.</string>
+    <string name="sub_suspension_saved_trading">વેપારનું સસ્પેન્શન નોંધાયું</string>
+    <string name="sub_suspension_saved_security">સુરક્ષા સસ્પેન્શન નોંધાયું</string>
     <string name="sub_sync_heading">ટેકનિકલ સિંક વિગતો</string>
     <string name="sub_sync_pending">સાચવ્યું, પુષ્ટિની રાહ છે</string>
     <string name="sub_sync_applied">લાગુ થયું</string>

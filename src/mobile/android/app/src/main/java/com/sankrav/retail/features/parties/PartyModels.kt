@@ -3,6 +3,8 @@ package com.sankrav.retail.features.parties
 import androidx.annotation.StringRes
 import com.sankrav.retail.R
 import com.sankrav.retail.core.GstStates
+import com.sankrav.retail.core.PartyTaxpayerKind
+import com.sankrav.retail.core.classifyTaxpayerType
 import com.sankrav.retail.core.isValidGstin
 import com.sankrav.retail.core.isValidPan
 import com.sankrav.retail.core.isValidPhone
@@ -235,10 +237,10 @@ internal fun applyCustomerLookup(
             .ifBlank { lookup.legalName.orEmpty() }
             .take(180)
     val regType =
-        if (lookup.taxpayerType.equals("Composition", ignoreCase = true)) {
-            CustomerRegType.Composition
-        } else {
-            CustomerRegType.Regular
+        when (classifyTaxpayerType(lookup.taxpayerType)) {
+            PartyTaxpayerKind.Composition -> CustomerRegType.Composition
+            PartyTaxpayerKind.Sez -> CustomerRegType.Sez
+            PartyTaxpayerKind.Regular -> CustomerRegType.Regular
         }
     return draft.copy(
         step = PartyGstStep.Form,
@@ -282,10 +284,10 @@ internal fun applySupplierLookup(
             .ifBlank { lookup.legalName.orEmpty() }
             .take(180)
     val regType =
-        when {
-            lookup.taxpayerType.equals("Composition", ignoreCase = true) -> SupplierRegType.Composition
-            lookup.taxpayerType.equals("Sez", ignoreCase = true) -> SupplierRegType.Sez
-            else -> SupplierRegType.Regular
+        when (classifyTaxpayerType(lookup.taxpayerType)) {
+            PartyTaxpayerKind.Composition -> SupplierRegType.Composition
+            PartyTaxpayerKind.Sez -> SupplierRegType.Sez
+            PartyTaxpayerKind.Regular -> SupplierRegType.Regular
         }
     val derivedPan = if (gstin.length >= 12) gstin.substring(2, 12) else ""
     return draft.copy(

@@ -43,16 +43,33 @@ enum GSTRegistration {
         return (10...15).contains(digits.count)
     }
 
+    enum TaxpayerKind: Equatable, Sendable {
+        case regular
+        case composition
+        case sez
+    }
+
+    static func classifyTaxpayerType(_ label: String?) -> TaxpayerKind {
+        switch label?.trimmed.lowercased() {
+        case "composition", "composition scheme", "composition taxpayer":
+            return .composition
+        case "sez", "sez unit", "sez developer":
+            return .sez
+        default:
+            return .regular
+        }
+    }
+
     static func parseCreditLimitPaise(_ raw: String) -> Int64? {
-        let cleaned = raw.trimmed.replacingOccurrences(of: ",", with: "")
-        if cleaned.isEmpty { return 0 }
-        guard let decimal = Decimal(string: cleaned, locale: Locale(identifier: "en_US_POSIX")),
-            decimal >= 0, decimal <= Decimal(100_000_000)
-        else { return nil }
-        var scaled = decimal * Decimal(100)
-        var rounded = Decimal()
-        NSDecimalRound(&rounded, &scaled, 0, .plain)
-        guard rounded == scaled else { return nil }
-        return NSDecimalNumber(decimal: rounded).int64Value
+        let trimmed = raw.trimmed
+        guard !trimmed.isEmpty else { return nil }
+        let pattern = #"^[0-9]+(?:\.[0-9]{1,2})?$"#
+        guard trimmed.range(of: pattern, options: .regularExpression) != nil else { return nil }
+        let parts = trimmed.split(separator: ".", maxSplits: 1, omittingEmptySubsequences: false)
+        guard let rupees = Int64(parts[0]), rupees <= 99_999_999 else { return nil }
+        let fracRaw = parts.count == 2 ? String(parts[1]) : ""
+        let padded = fracRaw + String(repeating: "0", count: max(0, 2 - fracRaw.count))
+        guard let paise = Int64(padded) else { return nil }
+        return rupees * 100 + paise
     }
 }

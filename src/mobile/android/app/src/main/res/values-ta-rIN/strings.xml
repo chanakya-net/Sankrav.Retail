@@ -272,6 +272,8 @@
     <string name="sub_authority_unavailable">வர்த்தக அனுமதியைச் சரிபார்க்க முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் சரிபார்க்கவும் அல்லது சிக்கல் தொடர்ந்தால் ஆதரவைத் தொடர்புகொள்ளவும்.</string>
     <string name="sub_suspension_trading">இந்தக் கடைக்கு வர்த்தக இடைநீக்கம் அமலில் உள்ளது.</string>
     <string name="sub_suspension_security">இந்தக் கடைக்குப் பாதுகாப்பு இடைநீக்கம் அமலில் உள்ளது.</string>
+    <string name="sub_suspension_saved_trading">வர்த்தக இடைநிறுத்தம் பதிவுசெய்யப்பட்டது</string>
+    <string name="sub_suspension_saved_security">பாதுகாப்பு இடைநிறுத்தம் பதிவுசெய்யப்பட்டது</string>
     <string name="sub_sync_heading">தொழில்நுட்ப ஒத்திசைவு விவரங்கள்</string>
     <string name="sub_sync_pending">சேமிக்கப்பட்டது, உறுதிப்படுத்தல் நிலுவையில்</string>
     <string name="sub_sync_applied">பயன்படுத்தப்பட்டது</string>

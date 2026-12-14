@@ -387,8 +387,8 @@ internal class RetailModel(
             viewModelScope.launch {
                 val result = services.dashboard.fetch(active, range.from, range.to)
                 if (ui.account?.epoch != active.epoch || ui.account?.activeShopId != active.activeShopId) return@launch
-                if (result == DashboardLoadResult.Expired) {
-                    signOut(Problem(R.string.session_expired))
+                if (result is DashboardLoadResult.Expired) {
+                    signOut(result.problem)
                 } else {
                     ui = ui.copy(dashboard = applyDashboardLoad(ui.dashboard, result))
                 }
