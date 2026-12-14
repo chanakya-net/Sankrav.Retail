@@ -1,10 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type Subscription, finalize } from 'rxjs';
 
 import { ShopContextService } from '../../../core/context/shop-context.service';
 import type { ShopScope } from '../../../core/context/shop-scope';
+import type { ShopSubscriptionStatus } from '../status/subscription-status.models';
 import { ShopTrialDrafts } from '../trial/shop-trial-drafts';
 import {
   ShopTrialService,
@@ -27,11 +28,21 @@ export class SubscriptionTrialController {
   readonly busy = signal(false);
   readonly error = signal('');
 
-  private loadedScope: ShopScope | null = null;
+  private readonly loadedScope = signal<ShopScope | null>(null);
   private generation = 0;
   private requestSub?: Subscription;
   private pollTimer?: ReturnType<typeof setTimeout>;
   private onActivated?: () => void;
+
+  readonly hasActiveOperationForCurrentScope = computed(() => {
+    const scope = this.context.scope();
+    const loaded = this.loadedScope();
+    return (
+      !!scope?.shopId &&
+      loaded?.epoch === scope.epoch &&
+      (!!this.draft() || !!this.operation())
+    );
+  });
 
   constructor() {
     this.destroyRef.onDestroy(() => this.cancelPending());
@@ -51,6 +62,7 @@ export class SubscriptionTrialController {
 
   clear(): void {
     this.cancelPending();
+    this.loadedScope.set(null);
     this.preview.set(null);
     this.draft.set(null);
     this.operation.set(null);
@@ -59,9 +71,28 @@ export class SubscriptionTrialController {
     this.busy.set(false);
   }
 
+  pollPendingNow(status: ShopSubscriptionStatus): void {
+    const scope = this.context.scope();
+    const draft = this.draft();
+    if (
+      !scope?.shopId ||
+      this.loadedScope()?.epoch !== scope.epoch ||
+      !this.context.isCurrent(scope) ||
+      this.context.epoch() !== scope.epoch ||
+      status.shopId.toLowerCase() !== scope.shopId.toLowerCase() ||
+      !draft ||
+      this.operation()?.operationKey !== draft.operationKey ||
+      this.operation()?.status !== 'Pending' ||
+      this.busy()
+    ) {
+      return;
+    }
+    this.send(scope, draft, false);
+  }
+
   load(scope: ShopScope): void {
-    this.loadedScope = scope;
     this.clear();
+    this.loadedScope.set(scope);
     try {
       const saved = this.drafts.read(scope);
       this.draft.set(saved);
@@ -87,7 +118,7 @@ export class SubscriptionTrialController {
     const preview = this.preview();
     if (
       !scope?.shopId ||
-      this.loadedScope?.epoch !== scope.epoch ||
+      this.loadedScope()?.epoch !== scope.epoch ||
       preview?.shopId.toLowerCase() !== scope.shopId.toLowerCase() ||
       !preview.eligible ||
       !preview.policy ||
@@ -110,7 +141,7 @@ export class SubscriptionTrialController {
   retry(): void {
     const scope = this.context.scope();
     const draft = this.draft();
-    if (scope?.shopId && this.loadedScope?.epoch === scope.epoch && draft && !this.busy()) {
+    if (scope?.shopId && this.loadedScope()?.epoch === scope.epoch && draft && !this.busy()) {
       this.send(scope, draft, true);
     }
   }

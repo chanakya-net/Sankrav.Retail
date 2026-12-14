@@ -100,7 +100,9 @@ export class SubscriptionHubPageComponent {
   }
 
   protected onPlanActivated(): void {
-    this.hub.reloadStatus(true);
+    if (!this.hub.step3Done()) {
+      this.hub.reloadStatus(true);
+    }
     this.selectTab('status');
   }
 

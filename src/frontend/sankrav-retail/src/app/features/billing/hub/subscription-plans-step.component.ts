@@ -25,6 +25,7 @@ import { BillingPlansService, type PublishedPlan } from '../plans/billing-plans.
 import type { BillingAccount } from '../services/billing-account.models';
 import type { ShopSubscriptionStatus } from '../status/subscription-status.models';
 import { formatFriendlyBillingDate } from './subscription-date.util';
+import { hasActiveSubscriptionTerm } from './subscription-hub.util';
 import { SubscriptionTrialController } from './subscription-trial.controller';
 
 @Component({
@@ -85,6 +86,9 @@ export class SubscriptionPlansStepComponent {
     if (!this.isShopOwner()) {
       return false;
     }
+    if (this.trial.hasActiveOperationForCurrentScope()) {
+      return true;
+    }
     const status = this.shopStatus();
     return !status?.term || status.state === 'PendingActivation';
   });
@@ -136,6 +140,13 @@ export class SubscriptionPlansStepComponent {
         }
       });
       cleanup(() => this.trial.cancelPending());
+    });
+
+    effect(() => {
+      const status = this.shopStatus();
+      if (status && hasActiveSubscriptionTerm(status)) {
+        untracked(() => this.trial.pollPendingNow(status));
+      }
     });
 
     effect(() => {
