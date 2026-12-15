@@ -6,6 +6,11 @@ extension EnvironmentValues {
     @Entry var isExpandedLayout = false
 }
 
+enum FormSurface {
+    static let grouped = Color(uiColor: .systemGroupedBackground)
+    static let transparent = Color.clear
+}
+
 enum Measure {
     static let none: CGFloat = 0
     static let indicatorWidth: CGFloat = 3

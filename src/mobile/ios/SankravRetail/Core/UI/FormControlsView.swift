@@ -246,3 +246,24 @@ struct ChoiceRow: View {
         .accessibilityIdentifier(key)
     }
 }
+
+struct RecoveryActions: View {
+    let matches: Bool
+    let hasNext: Bool
+    let resolve: (Bool) -> Void
+
+    var body: some View {
+        if matches || !hasNext {
+            VStack(spacing: Measure.small) {
+                if matches { MainAction("party_found") { resolve(true) } }
+                if !hasNext {
+                    if matches {
+                        SecondaryAction("party_review_retry") { resolve(false) }
+                    } else {
+                        MainAction("party_review_retry") { resolve(false) }
+                    }
+                }
+            }
+        }
+    }
+}

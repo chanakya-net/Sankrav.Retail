@@ -6,17 +6,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasParent
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.intl.LocaleList
@@ -33,6 +40,7 @@ import com.sankrav.retail.features.shops.ShopAction
 import com.sankrav.retail.features.shops.ShopDraft
 import com.sankrav.retail.features.shops.ShopState
 import com.sankrav.retail.features.shops.ShopStep
+import com.sankrav.retail.features.trial.BillingAccount
 import com.sankrav.retail.features.trial.BillingAction
 import com.sankrav.retail.features.trial.BillingDraft
 import com.sankrav.retail.features.trial.BillingState
@@ -60,6 +68,8 @@ internal class MobileTransitionTest {
     private var fold by mutableStateOf<Fold?>(null)
     private var state by mutableStateOf(RetailState(appearance = Appearance()))
     private var submissions = 0
+    private val trialEvents = mutableListOf<TrialAction>()
+    private val billingEvents = mutableListOf<BillingAction>()
     private val events = RetailEvents({}, ::auth, ::shops, ::trial, ::billing)
 
     private fun setup(
@@ -89,17 +99,30 @@ internal class MobileTransitionTest {
 
     private fun shops(action: ShopAction) {
         val form = (state.stage as Stage.Setup).form
-        if (action is ShopAction.Edit) state = state.copy(stage = Stage.Setup(form.copy(draft = action.draft)))
-        if (action == ShopAction.Submit) submit()
+        val updated =
+            when (action) {
+                is ShopAction.Edit -> form.copy(draft = action.draft)
+                ShopAction.Registered -> form.chooseRegistration(true)
+                ShopAction.Unregistered -> form.chooseRegistration(false)
+                ShopAction.Manual -> form.manual()
+                ShopAction.Next -> form.next()
+                ShopAction.Submit -> return submit()
+                else -> return
+            }
+        state = state.copy(stage = Stage.Setup(updated))
     }
 
     private fun trial(action: TrialAction) {
-        val offer = (state.stage as Stage.Trial).state as TrialState.Offer
-        if (action == TrialAction.Toggle) state = state.copy(stage = Stage.Trial(offer.copy(checked = !offer.checked)))
+        trialEvents.add(action)
+        if (action == TrialAction.Toggle) {
+            val offer = (state.stage as Stage.Trial).state as TrialState.Offer
+            state = state.copy(stage = Stage.Trial(offer.copy(checked = !offer.checked)))
+        }
         if (action == TrialAction.Accept) submit()
     }
 
     private fun billing(action: BillingAction) {
+        billingEvents.add(action)
         val current = (state.stage as Stage.Billing).state
         if (action is BillingAction.Name) {
             state = state.copy(stage = Stage.Billing(current.copy(draft = current.draft.copy(name = action.value))))
@@ -153,6 +176,27 @@ internal class MobileTransitionTest {
     }
 
     @Test
+    fun passwordVisibilityPreservesFocusAndInsertionPoint() {
+        setup(Stage.Auth())
+        val password = field("password")
+        password.performTextInput("ac")
+        password.performTextInputSelection(TextRange(1))
+        compose
+            .onNodeWithContentDescription("Show password")
+            .assert(hasParent(hasTestTag("password")))
+            .performTouchInput { click() }
+        password.assertIsFocused().performTextInput("b")
+        compose.onNodeWithContentDescription("Hide password").performTouchInput { click() }
+        password.assertIsFocused().performTextInput("d")
+        compose.runOnIdle {
+            val form = (state.stage as Stage.Auth).form
+            assertEquals("abdc", form.password)
+            assertEquals(false, form.visiblePassword)
+            assertEquals(0, submissions)
+        }
+    }
+
+    @Test
     fun languageSplitViewAndShortKeyboardWindowKeepEditingTheSameField() {
         setup(Stage.Auth(), large)
         field("identifier").performTextInput("draft")
@@ -167,6 +211,35 @@ internal class MobileTransitionTest {
         resize(small)
         resize(large)
         assertEquals(R.string.invalid_credentials, state.problem?.messageId)
+    }
+
+    @Test
+    fun nonGstShopUsesStateMenuAndKeepsAddressAcrossResize() {
+        setup(Stage.Setup(ShopState()))
+        field("unregistered").performClick()
+        field("shop-name").performTextInput("Market")
+        field("address").performTextInput("Market Road")
+        compose.onNodeWithText("Karnataka (29)").assertDoesNotExist()
+        field("state-picker").performClick()
+        compose.onNodeWithText("Karnataka (29)").performScrollTo().performClick()
+        resize(large)
+        resize(small)
+        field("address").assertTextEquals("Market Road")
+        val draft = (state.stage as Stage.Setup).form.draft
+        assertEquals("29", draft.stateCode)
+        assertEquals("Karnataka", draft.state)
+        assertEquals(false, draft.registered)
+    }
+
+    @Test
+    fun registeredManualEntryKeepsGstinAndUsesItsState() {
+        setup(Stage.Setup(ShopState()))
+        field("registered").performClick()
+        field("gstin").performTextInput("29AAACF7412K1ZI")
+        field("manual-shop").performClick()
+        compose.onNodeWithTag("state-picker").assertDoesNotExist()
+        compose.onNodeWithText("Karnataka (29)").performScrollTo().assertIsDisplayed()
+        assertEquals("29AAACF7412K1ZI", (state.stage as Stage.Setup).form.draft.gstin)
     }
 
     @Test
@@ -202,6 +275,40 @@ internal class MobileTransitionTest {
     }
 
     @Test
+    fun choosingAnExistingAccountKeepsItsIdentityWithoutCreatingOrRequesting() {
+        val owner = BillingAccount("one", "Central", "Owner")
+        val manager = BillingAccount("two", "Market", "Manager")
+        val draft = BillingDraft.begin(LinkStep.Choose, "")
+        setup(Stage.Billing(BillingState(draft, listOf(owner, manager))))
+        compose.onNodeWithText("Manager").performScrollTo().performClick()
+        assertEquals(manager, (billingEvents.single() as BillingAction.Choose).account)
+        assertEquals(0, submissions)
+    }
+
+    @Test
+    fun billingRetryRequiresAnExplicitTapAndRetainsTheOperation() {
+        val draft = BillingDraft.begin(LinkStep.Create, "Market")
+        setup(Stage.Billing(BillingState(draft)))
+        compose.onNodeWithText("Not confirmed yet").performScrollTo().assertIsDisplayed()
+        resize(large)
+        assertEquals(0, submissions)
+        compose.onNodeWithText("Try again").performScrollTo().performClick()
+        resize(small)
+        assertEquals(1, submissions)
+        assertEquals(draft.operationKey, (state.stage as Stage.Billing).state.draft.operationKey)
+    }
+
+    @Test
+    fun revokingGrantedConsentDoesNotSendAnAcceptance() {
+        val draft = BillingDraft.begin(LinkStep.Accept, "Market")
+        setup(Stage.Billing(BillingState(draft)))
+        compose.onNodeWithText("Accept affiliation").performScrollTo().assertIsEnabled()
+        compose.onNodeWithText("Revoke consent").performScrollTo().performClick()
+        assertEquals(BillingAction.Revoke, billingEvents.single())
+        assertEquals(0, submissions)
+    }
+
+    @Test
     fun foldedShopSubmissionCannotRepeat() {
         setup(Stage.Setup(ShopState(ShopStep.Review)))
         field("create-shop").performClick()
@@ -210,6 +317,30 @@ internal class MobileTransitionTest {
         resize(small)
         field("create-shop").assertIsNotEnabled()
         assertEquals(1, submissions)
+    }
+
+    @Test
+    fun trialMemberLimitShowsTheReasonAndPolicyWithoutAnActivationControl() {
+        val policy = TrialPolicy("policy", 2, "terms", 5, 1, false)
+        val preview = Preview("shop-id", policy, false, "MemberCap", "2030-01-01T00:00:00Z", 6)
+        setup(Stage.Trial(TrialState.Offer(preview)))
+        compose.onNodeWithText("The shop exceeds the active member limit.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("6 / 5").performScrollTo().assertIsDisplayed()
+        resize(large)
+        compose.onNodeWithTag("start-trial").assertDoesNotExist()
+        compose.onNodeWithText("I accept these trial terms.").assertDoesNotExist()
+        compose.onNodeWithText("Refresh status").performScrollTo().performClick()
+        assertEquals(listOf(TrialAction.Refresh), trialEvents)
+    }
+
+    @Test
+    fun unconfirmedTrialCanOnlyCheckStatusUntilRetryIsAvailable() {
+        setup(Stage.Trial(TrialState.Unknown))
+        compose.onNodeWithText("Retry the same activation").assertDoesNotExist()
+        compose.onNodeWithText("Refresh status").performScrollTo().performClick()
+        compose.runOnIdle { state = state.copy(stage = Stage.Trial(TrialState.Retry)) }
+        compose.onNodeWithText("Retry the same activation").performScrollTo().performClick()
+        assertEquals(listOf(TrialAction.Refresh, TrialAction.Retry), trialEvents)
     }
 
     @Test

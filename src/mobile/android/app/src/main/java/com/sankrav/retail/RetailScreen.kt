@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
@@ -31,6 +33,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
@@ -50,7 +53,6 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
 import com.sankrav.retail.core.ui.Action
-import com.sankrav.retail.core.ui.Heading
 import com.sankrav.retail.core.ui.LocalBusy
 import com.sankrav.retail.core.ui.LocalThrottle
 import com.sankrav.retail.core.ui.Notice
@@ -58,22 +60,22 @@ import com.sankrav.retail.core.ui.Style
 import com.sankrav.retail.core.ui.Tone
 import com.sankrav.retail.features.auth.AuthAction
 import com.sankrav.retail.features.auth.AuthScreen
+import com.sankrav.retail.features.auth.EntryScreen
 import com.sankrav.retail.features.dashboard.AttentionLevel
 import com.sankrav.retail.features.dashboard.DashboardScreen
 import com.sankrav.retail.features.dashboard.DashboardShellOptions
-import com.sankrav.retail.features.offline.offlineRestriction
 import com.sankrav.retail.features.parties.CustomersScreen
 import com.sankrav.retail.features.parties.PartyAction
 import com.sankrav.retail.features.parties.PartyKind
 import com.sankrav.retail.features.parties.SuppliersScreen
 import com.sankrav.retail.features.products.ProductsScreen
+import com.sankrav.retail.features.shops.ShopOutline
 import com.sankrav.retail.features.shops.ShopScreen
+import com.sankrav.retail.features.shops.ShopStep
 import com.sankrav.retail.features.subscription.SubscriptionAction
 import com.sankrav.retail.features.subscription.SubscriptionScreen
 import com.sankrav.retail.features.trial.BillingScreen
 import com.sankrav.retail.features.trial.TrialScreen
-import com.sankrav.retail.theme.AdaptiveColumns
-import com.sankrav.retail.theme.DialogCard
 import com.sankrav.retail.theme.Fold
 import com.sankrav.retail.theme.LocalBrand
 import com.sankrav.retail.theme.MonogramBadge
@@ -138,14 +140,15 @@ internal fun WindowContent(
     fold: Fold?,
 ) {
     CompositionLocalProvider(LocalBusy provides state.busy, LocalThrottle provides state.coolingDown) {
-        if (state.stage == Stage.Dashboard) {
-            val dashboard = rememberSaveableStateHolder()
-            if (state.panel == Panel.Form) {
-                dashboard.SaveableStateProvider("dashboard") {
-                    DashboardWorkspace(state, events, fold)
-                }
-                return@CompositionLocalProvider
+        val dashboard =
+            key(state.account?.sessionId, state.account?.activeShopId, state.account?.activeShop?.role) {
+                rememberSaveableStateHolder()
             }
+        if (state.stage == Stage.Dashboard && state.panel == Panel.Form) {
+            dashboard.SaveableStateProvider("dashboard") {
+                DashboardWorkspace(state, events, fold)
+            }
+            return@CompositionLocalProvider
         }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val panels = arrange(DpSize(maxWidth, maxHeight), fold, LocalDensity.current.fontScale)
@@ -156,9 +159,15 @@ internal fun WindowContent(
             }
             val formWidth = panels.form.right - panels.form.left
             val wideCanvas = formWidth >= Scale.twoColumnMin
-            val align = if (state.panel == Panel.Settings) Alignment.TopCenter else Alignment.Center
+            val top =
+                state.panel == Panel.Settings || state.stage is Stage.Setup || state.stage is Stage.Billing || state.stage is Stage.Trial
+            val align = if (top) Alignment.TopCenter else Alignment.Center
             Box(Modifier.pane(panels.form).testTag("task"), contentAlignment = align) {
-                Form(state, events, wideCanvas)
+                if (state.panel != Panel.Form) {
+                    FormBody(state, events)
+                } else {
+                    Form(state, events, wideCanvas, panels.companion == null)
+                }
             }
         }
     }
@@ -246,10 +255,11 @@ private fun Companion(
 ) {
     val colors = LocalBrand.current
     val summary =
-        when (state.stage) {
-            is Stage.Trial -> R.string.trial_capabilities
+        when (val stage = state.stage) {
+            is Stage.Auth -> if (stage.form.step.isVerification) null else R.string.welcome
+            is Stage.Trial -> null
             is Stage.Setup -> R.string.shop_setup
-            is Stage.Billing -> R.string.trial_affiliation
+            is Stage.Billing -> R.string.billing_intro
             else -> R.string.welcome
         }
     Box(Modifier.fillMaxSize()) {
@@ -270,9 +280,9 @@ private fun Companion(
                     }
                 }
             }
-            SectionCard(tonal = true) {
-                Text(stringResource(summary), style = MaterialTheme.typography.bodyMedium, color = colors.ink2)
-            }
+            state.shopPhase?.let { return@Column ShopOutline(it) }
+            if (summary == null || state.panel == Panel.Settings || state.stage is Stage.Setup) return@Column
+            SectionCard(tonal = true) { Text(stringResource(summary), style = MaterialTheme.typography.bodyMedium, color = colors.ink2) }
         }
         if (showDivider) {
             VerticalDivider(
@@ -288,6 +298,7 @@ private fun Form(
     state: RetailState,
     events: RetailEvents,
     wideCanvas: Boolean,
+    compact: Boolean,
 ) {
     val key =
         when (val stage = state.stage) {
@@ -299,29 +310,42 @@ private fun Form(
             Stage.Dashboard -> null
         }
     key(state.panel, key) {
-        val scrolling = rememberScrollState()
-        val limit = if (wideCanvas) Scale.expandedForm else Scale.form
-        Column(
-            modifier =
-                Modifier
-                    .widthIn(max = limit)
-                    .fillMaxWidth()
-                    .verticalScroll(scrolling)
-                    .padding(horizontal = Scale.field, vertical = Scale.field),
-            verticalArrangement = Arrangement.spacedBy(Scale.field),
-        ) {
-            BrandHeader(state, events)
-            if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            state.problem?.let { Notice(it.messageId, Tone.Error) }
-            FormBody(state, events)
+        val auth = state.stage as? Stage.Auth
+        if (auth != null && state.panel == Panel.Form && !state.logoutIncomplete) {
+            EntryScreen(auth.form.step, compact, state, events) { Workflow(state, events) }
+        } else {
+            val scrolling = rememberScrollState()
+            val limit = if (wideCanvas && !state.isShopRecovery) Scale.expandedForm else Scale.form
+            Column(
+                modifier =
+                    Modifier
+                        .widthIn(max = limit)
+                        .fillMaxWidth()
+                        .verticalScroll(scrolling)
+                        .padding(horizontal = Scale.field, vertical = Scale.field),
+                verticalArrangement = Arrangement.spacedBy(Scale.field),
+            ) {
+                BrandHeader(state, events, compact)
+                if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                state.problem?.let { Notice(it.messageId, Tone.Error) }
+                FormBody(state, events)
+            }
         }
     }
 }
+
+private val RetailState.isShopRecovery: Boolean
+    get() =
+        when ((stage as? Stage.Setup)?.form?.step) {
+            ShopStep.Reconcile, ShopStep.Support -> true
+            else -> false
+        }
 
 @Composable
 private fun BrandHeader(
     state: RetailState,
     events: RetailEvents,
+    compact: Boolean,
 ) {
     val colors = LocalBrand.current
     Column(verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
@@ -343,13 +367,20 @@ private fun BrandHeader(
                     )
                 }
             }
-            Image(painterResource(R.drawable.brand_symbol), null, Modifier.size(Scale.symbol))
-            Text(
-                text = state.account?.activeShop?.shopName ?: stringResource(R.string.app_name),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium,
-                color = colors.ink,
-            )
+            val picking = (state.stage as? Stage.Setup)?.form?.step == ShopStep.Picker
+            if (picking || (!compact && (state.stage is Stage.Trial || state.isShopRecovery))) {
+                Spacer(Modifier.weight(1f))
+            } else {
+                val creatingShop = state.shopPhase != null && state.panel == Panel.Form
+                if (!creatingShop || !state.canGoBack) Image(painterResource(R.drawable.brand_symbol), null, Modifier.size(Scale.symbol))
+                val title = if (creatingShop) R.string.first_shop else R.string.app_name
+                Text(
+                    text = state.account?.activeShop?.shopName ?: stringResource(title),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.ink,
+                )
+            }
             if (state.panel == Panel.Form) {
                 FilledTonalIconButton(
                     onClick = { events.shell(ShellAction.Settings) },
@@ -362,7 +393,7 @@ private fun BrandHeader(
                             contentColor = colors.ink,
                         ),
                 ) {
-                    Icon(painterResource(R.drawable.preferences), stringResource(R.string.appearance))
+                    Icon(painterResource(R.drawable.preferences), stringResource(R.string.appearance_language))
                 }
             }
         }
@@ -375,66 +406,56 @@ private fun FormBody(
     state: RetailState,
     events: RetailEvents,
 ) {
-    when (state.panel) {
-        Panel.Settings -> {
-            state.appearance?.let { style -> SettingsScreen(style) { events.shell(ShellAction.Style(it)) } }
-            if (state.account != null) {
-                AdaptiveColumns(
-                    first = { Action(R.string.delete_account, Style.Outlined) { events.shell(ShellAction.Delete) } },
-                    second = { Action(R.string.done) { events.shell(ShellAction.Back) } },
-                )
-            } else {
-                Action(R.string.done) { events.shell(ShellAction.Back) }
-            }
-        }
-
-        Panel.Deletion -> {
-            DeletionDialog(events)
-        }
-
-        Panel.Confirmation -> {
-            DialogCard {
-                Notice(R.string.deletion_requested, Tone.Success)
-                Action(R.string.done) { events.shell(ShellAction.Back) }
-            }
-        }
-
-        Panel.Form -> {
-            Workflow(state, events)
-        }
+    if (state.panel == Panel.Form) {
+        Workflow(state, events)
+        return
+    }
+    val dismiss = { events.shell(ShellAction.Back) }
+    SettingsScreen(
+        appearance = state.appearance ?: return,
+        update = { events.shell(ShellAction.Style(it)) },
+        dismiss = dismiss,
+        deleteAccount = if (state.account != null) ({ events.shell(ShellAction.Delete) }) else null,
+    )
+    if (state.panel == Panel.Deletion || state.panel == Panel.Confirmation) {
+        DeletionDialog(state, dismiss) { events.shell(ShellAction.RequestDeletion) }
     }
 }
 
 @Composable
-private fun DeletionDialog(events: RetailEvents) {
+private fun DeletionDialog(
+    state: RetailState,
+    dismiss: () -> Unit,
+    request: () -> Unit,
+) {
+    val received = state.panel == Panel.Confirmation
     val colors = LocalBrand.current
-    DialogCard {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Scale.field),
-        ) {
-            Surface(
-                modifier = Modifier.size(Scale.target),
-                shape = Scale.pill,
-                color = colors.warnBg,
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_warning),
-                        contentDescription = null,
-                        modifier = Modifier.size(Scale.iconLg),
-                        tint = colors.warn,
-                    )
+    AlertDialog(
+        onDismissRequest = { if (!state.busy) dismiss() },
+        title = { Text(stringResource(if (received) R.string.request_received else R.string.delete_account)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Scale.field)) {
+                Text(stringResource(if (received) R.string.deletion_requested else R.string.deletion_warning))
+                if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (!received) state.problem?.let { Notice(it.messageId, Tone.Error) }
+            }
+        },
+        confirmButton = {
+            if (received) {
+                TextButton(onClick = dismiss) { Text(stringResource(R.string.done)) }
+            } else {
+                val enabled = !state.busy && !state.coolingDown
+                TextButton(onClick = request, enabled = enabled, modifier = Modifier.testTag("confirm-deletion")) {
+                    Text(stringResource(R.string.send_request), color = if (enabled) colors.dangerFg else colors.muted)
                 }
             }
-            Heading(R.string.delete_account)
-        }
-        Notice(R.string.deletion_warning, Tone.Warning)
-        AdaptiveColumns(
-            first = { Action(R.string.cancel, Style.Outlined) { events.shell(ShellAction.Back) } },
-            second = { Action(R.string.delete_account, submit = true) { events.shell(ShellAction.RequestDeletion) } },
-        )
-    }
+        },
+        dismissButton = {
+            if (!received) {
+                TextButton(onClick = dismiss, enabled = !state.busy) { Text(stringResource(R.string.cancel)) }
+            }
+        },
+    )
 }
 
 @Composable
@@ -444,9 +465,7 @@ private fun Workflow(
 ) {
     when (val stage = state.stage) {
         Stage.Starting -> {
-            Box(Modifier.fillMaxWidth().padding(Scale.section), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
+            Box(Modifier.fillMaxWidth().padding(Scale.section), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         }
 
         Stage.Dashboard -> {}
@@ -456,15 +475,15 @@ private fun Workflow(
                 Notice(R.string.logout_incomplete, Tone.Error)
                 Action(R.string.retry) { events.shell(ShellAction.Logout) }
             } else {
+                AuthScreen(stage.form, state.phoneAvailable, events.authentication)
                 if (state.phoneUnavailable) {
                     Action(R.string.retry_phone, Style.Link) { events.authentication(AuthAction.CheckPhone) }
                 }
-                AuthScreen(stage.form, state.phoneAvailable, events.authentication)
             }
         }
 
         is Stage.Setup -> {
-            ShopScreen(stage.form, events.setup)
+            ShopScreen(stage.form, events.setup, state.account?.activeShopId)
         }
 
         is Stage.Billing -> {
@@ -475,18 +494,5 @@ private fun Workflow(
             TrialScreen(stage.state, events.trial)
         }
     }
-    state.account?.let { owner ->
-        SectionCard(tonal = true) {
-            val showShopFooter = owner.activeShop != null && state.stage !is Stage.Setup
-            if (showShopFooter) Notice(offlineRestriction(owner))
-            if (showShopFooter && owner.shops.size > 1) {
-                AdaptiveColumns(
-                    first = { Action(R.string.switch_shop, Style.Outlined) { events.shell(ShellAction.Switch) } },
-                    second = { Action(R.string.logout, Style.Link, tag = "logout") { events.shell(ShellAction.Logout) } },
-                )
-            } else {
-                Action(R.string.logout, Style.Link, tag = "logout") { events.shell(ShellAction.Logout) }
-            }
-        }
-    }
+    WorkflowFooter(state, events)
 }

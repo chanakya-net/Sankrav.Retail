@@ -324,14 +324,14 @@ enum DashboardFormat {
         return "\(sign)\(formatted)%"
     }
 
-    static func formatDateRange(start: String, end: String) -> String {
+    static func formatDateRange(start: String, end: String, locale: Locale) -> String {
         guard let from = parseISODate(start), let to = parseISODate(end) else {
             return "\(start) – \(end)"
         }
         let cal = Calendar(identifier: .gregorian)
         let sameYear = cal.component(.year, from: from) == cal.component(.year, from: to)
-        let startText = sameYear ? formatDay(from, pattern: "d MMM") : formatDay(from, pattern: "d MMM yyyy")
-        let endText = formatDay(to, pattern: "d MMM yyyy")
+        let startText = formatDay(from, pattern: sameYear ? "d MMM" : "d MMM yyyy", locale: locale)
+        let endText = formatDay(to, pattern: "d MMM yyyy", locale: locale)
         return "\(startText) – \(endText)"
     }
 
@@ -379,9 +379,14 @@ enum DashboardFormat {
         }
     }
 
-    private static func formatDay(_ date: Date, pattern: String, zone: TimeZone = .current) -> String {
+    private static func formatDay(
+        _ date: Date,
+        pattern: String,
+        zone: TimeZone = .current,
+        locale: Locale = .retailDisplay
+    ) -> String {
         let formatter = DateFormatter()
-        formatter.locale = .retailDisplay
+        formatter.locale = locale
         formatter.timeZone = zone
         formatter.dateFormat = pattern
         return formatter.string(from: date)

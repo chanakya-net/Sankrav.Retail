@@ -18,7 +18,10 @@ final class MilestoneSnapshotTests: XCTestCase {
             case .shopReview:
                 ["gst_review", "shop_name", "address", "gst_unregistered", "credit_series", "create_shop"]
             case .billingLink:
-                ["affiliation_consent", "trial_affiliation", "billing_name", "billing_create", "affiliation_refresh"]
+                [
+                    "billing_create_title", "billing_create_hint", "billing_name", "billing_create",
+                    "affiliation_refresh",
+                ]
             case .trialConsent:
                 ["trial_title", "trial_capabilities", "trial_no_charge", "trial_terms", "trial_accept", "trial_start"]
             case .active:

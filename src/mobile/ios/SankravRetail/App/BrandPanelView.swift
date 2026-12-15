@@ -38,6 +38,8 @@ struct BrandPanelView: View {
 
     @ViewBuilder private var contextContent: some View {
         switch model.destination {
+        case .identity where model.identity.step.isVerification:
+            EmptyView()
         case .shop:
             VStack(alignment: .leading, spacing: Measure.small) {
                 Text("shop_setup")
@@ -47,31 +49,26 @@ struct BrandPanelView: View {
                     sidebarStep(step)
                 }
             }
-        case .trial:
-            HighlightCard {
-                Text("trial_title")
-                    .font(TypeScale.headline)
-                    .foregroundStyle(brand.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("trial_capabilities")
-                    .font(TypeScale.footnote)
+        case .trial where model.trial.isLinkingAccount:
+            VStack(alignment: .leading, spacing: Measure.small) {
+                Text("billing_account").font(TypeScale.headline)
+                Text("billing_intro")
+                    .font(TypeScale.subheadline)
                     .foregroundStyle(brand.ink2)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("trial_no_charge")
-                    .font(TypeScale.footnote)
-                    .foregroundStyle(brand.primaryInk)
-                    .fixedSize(horizontal: false, vertical: true)
             }
-        case .selection:
-            VStack(alignment: .leading, spacing: Measure.compact) {
-                Text("select_shop")
-                    .font(TypeScale.headline)
-                    .foregroundStyle(brand.ink)
-                Text("welcome")
-                    .font(TypeScale.footnote)
-                    .foregroundStyle(brand.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+        case .trial:
+            if let shop = model.account?.shop {
+                HStack(spacing: Measure.small) {
+                    ShopMonogram(name: shop.shopName)
+                    Text(verbatim: shop.shopName)
+                        .font(TypeScale.headline)
+                        .foregroundStyle(brand.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+        case .selection, .recovery, .uncertain:
+            EmptyView()
         default:
             Text("welcome")
                 .font(TypeScale.subheadline)

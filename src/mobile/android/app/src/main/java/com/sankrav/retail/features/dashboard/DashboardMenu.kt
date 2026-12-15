@@ -10,16 +10,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
@@ -27,7 +23,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableIntState
@@ -36,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,7 +39,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import com.sankrav.retail.R
 import com.sankrav.retail.RetailState
 import com.sankrav.retail.ShellAction
@@ -179,12 +174,12 @@ internal fun DashboardMenu(
     val colors = LocalBrand.current
     val groups = availableMenuGroups(state.account?.activeShop?.role)
     Column(Modifier.fillMaxSize().background(colors.rail)) {
-        MenuHeader(state.account?.activeShop?.shopName, close, chrome.onCollapse)
-        HorizontalDivider(color = colors.border)
         Column(
             modifier = Modifier.verticalScroll(rememberScrollState()).padding(Scale.field),
             verticalArrangement = Arrangement.spacedBy(Scale.xs),
         ) {
+            MenuHeader(state.account?.activeShop?.shopName, close, chrome.onCollapse)
+            HorizontalDivider(color = colors.border)
             MenuRow(
                 R.string.dashboard_title,
                 R.drawable.ic_dashboard,
@@ -197,10 +192,16 @@ internal fun DashboardMenu(
                 MenuGroupSection(group, chrome.destination, chrome.expanded, chrome.attention, select)
             }
             HorizontalDivider(Modifier.padding(vertical = Scale.sm), color = colors.border)
-            MenuRow(R.string.appearance, R.drawable.preferences) { shell(ShellAction.Settings) }
             if ((state.account?.shops?.size ?: 0) > 1) {
                 MenuRow(R.string.switch_shop, R.drawable.ic_switch_shop) { shell(ShellAction.Switch) }
             }
+            val language = LocalConfiguration.current.locales[0]
+            MenuRow(
+                R.string.appearance,
+                R.drawable.preferences,
+                rowState = MenuRowState(detail = "${stringResource(R.string.language)} · ${language.getDisplayLanguage(language)}"),
+            ) { shell(ShellAction.Settings) }
+            HorizontalDivider(Modifier.padding(vertical = Scale.sm), color = colors.border)
             MenuRow(R.string.logout, R.drawable.ic_logout, modifier = Modifier.testTag("logout")) { shell(ShellAction.Logout) }
         }
     }
@@ -232,68 +233,16 @@ private fun SubmenuTree(
     attention: AttentionLevel,
     select: (Int) -> Unit,
 ) {
-    val colors = LocalBrand.current
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(start = Scale.treeIndent, top = Scale.xs, bottom = Scale.xs),
-        horizontalArrangement = Arrangement.spacedBy(Scale.sm),
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(start = Scale.treeIndent),
+        verticalArrangement = Arrangement.spacedBy(Scale.xs),
     ) {
-        Box(Modifier.width(Scale.strokeStrong).fillMaxHeight().background(colors.primaryBorder))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Scale.xs)) {
-            items.forEach { item ->
-                val itemDot = if (item.label == R.string.nav_subscription) attention else AttentionLevel.None
-                SubmenuRow(item, selected = destination == item.label, dot = itemDot) { select(item.label) }
+        items.forEach { item ->
+            val dot = if (item.label == R.string.nav_subscription) attention else AttentionLevel.None
+            MenuRow(item.label, item.icon, rowState = MenuRowState(selected = destination == item.label, dot = dot)) {
+                select(item.label)
             }
         }
-    }
-}
-
-@Composable
-private fun SubmenuRow(
-    item: MenuItemSpec,
-    selected: Boolean,
-    dot: AttentionLevel,
-    click: () -> Unit,
-) {
-    val colors = LocalBrand.current
-    val rowBg = if (selected) colors.primarySoft else colors.rail
-    val tileBg = if (selected) colors.primary else colors.primarySoft
-    val tileInk = if (selected) colors.primaryFg else colors.primaryInk
-    val labelColor = if (selected) colors.primaryInk else colors.ink2
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(Scale.corner)
-                .background(rowBg)
-                .selectable(selected, role = Role.Tab, onClick = click)
-                .heightIn(min = Scale.target)
-                .padding(horizontal = Scale.sm, vertical = Scale.xs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Scale.sm),
-    ) {
-        if (selected) {
-            Box(
-                Modifier
-                    .width(Scale.indicatorWidth)
-                    .height(Scale.icon)
-                    .clip(Scale.pill)
-                    .background(colors.navActiveIndicator),
-            )
-        }
-        Surface(modifier = Modifier.size(Scale.iconTile), shape = Scale.iconTileShape, color = tileBg) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(painterResource(item.icon), null, Modifier.size(Scale.iconSm), tileInk)
-            }
-        }
-        Text(
-            text = stringResource(item.label),
-            modifier = Modifier.weight(1f),
-            color = labelColor,
-            style = if (selected) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        AttentionDot(dot)
     }
 }
 
@@ -312,7 +261,7 @@ private fun MenuHeader(
     collapse: (() -> Unit)?,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = Scale.gutter, end = Scale.sm, top = Scale.gap, bottom = Scale.gap),
+        modifier = Modifier.fillMaxWidth().padding(start = Scale.sm, bottom = Scale.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Scale.field),
     ) {
@@ -322,8 +271,6 @@ private fun MenuHeader(
                 text = shop ?: stringResource(R.string.app_name),
                 color = LocalBrand.current.ink,
                 style = MaterialTheme.typography.titleSmall,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
             if (shop != null) {
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.bodySmall, color = LocalBrand.current.ink2)
@@ -350,6 +297,7 @@ private data class MenuRowState(
     val selected: Boolean? = null,
     val open: Boolean? = null,
     val dot: AttentionLevel = AttentionLevel.None,
+    val detail: String? = null,
 )
 
 @Composable
@@ -384,14 +332,16 @@ private fun MenuRow(
         horizontalArrangement = Arrangement.spacedBy(Scale.field),
     ) {
         Icon(painterResource(icon), null, Modifier.size(Scale.iconLg), tint)
-        Text(
-            text = stringResource(label),
-            modifier = Modifier.weight(1f),
-            color = ink,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(label),
+                color = if (label == R.string.logout) colors.dangerFg else ink,
+                style = if (active) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyLarge,
+            )
+            rowState.detail?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = colors.muted)
+            }
+        }
         AttentionDot(rowState.dot)
         if (rowState.open != null) {
             val rotation by animateFloatAsState(if (rowState.open) 90f else 0f)

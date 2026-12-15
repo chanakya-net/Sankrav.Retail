@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SuppliersView: View {
+    @Environment(\.dynamicTypeSize) private var textSize
     @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
     let isOwner: Bool
@@ -16,7 +17,7 @@ struct SuppliersView: View {
 
     private var directoryView: some View {
         NavigationStack {
-            ZStack(alignment: .bottomTrailing) {
+            VStack(alignment: .trailing, spacing: Measure.none) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: Measure.regular) {
                         if model.parties.suppliersLoading {
@@ -26,7 +27,16 @@ struct SuppliersView: View {
                         if !isOwner { Notice(key: "access_denied", tone: .attention) }
                         if let errorKey = model.parties.errorKey { Notice(key: errorKey, tone: .error) }
                         if model.parties.pending != nil {
-                            Text("party_save_unknown")
+                            Notice(key: "party_save_unknown", tone: .attention)
+                            if model.parties.pending == .supplier {
+                                VStack(alignment: .leading, spacing: Measure.micro) {
+                                    Text("recovery_draft").font(.subheadline).foregroundStyle(brand.muted)
+                                    Text(verbatim: model.parties.supplierDraft.name)
+                                        .font(.headline)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                if !model.parties.suppliers.isEmpty { Text("recovery_matches").font(.headline) }
+                            }
                         }
                         if model.parties.suppliers.isEmpty && !model.parties.suppliersLoading
                             && model.parties.errorKey == nil
@@ -35,12 +45,12 @@ struct SuppliersView: View {
                                 Text("supplier_empty")
                                     .font(DashboardTypeScale.sectionTitle)
                                     .foregroundStyle(brand.ink)
-                                Text("supplier_empty_desc")
-                                    .font(TypeScale.subheadline)
-                                    .foregroundStyle(brand.muted)
-                                if isOwner {
-                                    Button("supplier_add", action: model.openAddSupplier)
-                                        .disabled(model.parties.pending != nil)
+                                if model.parties.pending == nil && model.parties.supplierSearch.trimmed.isEmpty
+                                    && model.parties.supplierPage == 1
+                                {
+                                    Text("supplier_empty_desc")
+                                        .font(TypeScale.subheadline)
+                                        .foregroundStyle(brand.muted)
                                 }
                             }
                         } else {
@@ -62,24 +72,27 @@ struct SuppliersView: View {
                             .disabled(model.parties.suppliersLoading)
                         }
                         if model.parties.pending == .supplier {
-                            Text(verbatim: model.parties.supplierDraft.name)
-                            Group {
-                                Button("party_found") { model.resolveParty(.supplier, resume: false) }
-                                Button("party_review_retry") { model.resolveParty(.supplier, resume: true) }
-                                    .disabled(model.parties.supplierHasNext)
+                            RecoveryActions(
+                                matches: !model.parties.suppliers.isEmpty,
+                                hasNext: model.parties.supplierHasNext
+                            ) { found in
+                                model.resolveParty(.supplier, resume: !found)
                             }
-                            .buttonStyle(.bordered)
                             .disabled(!model.parties.canResolve(.supplier))
                         }
                     }
                     .padding(.horizontal, Measure.regular)
                     .padding(.top, Measure.regular)
-                    .padding(.bottom, Measure.fabClearance)
+                    .padding(.bottom, Measure.regular)
                 }
                 .scrollDismissesKeyboard(.interactively)
-                .refreshable { model.refreshSuppliers() }
+                .scrollBounceBehavior(.always)
+                .refreshable {
+                    if !model.parties.suppliersLoading { model.refreshSuppliers() }
+                    await model.workspaceTasks.suppliers?.value
+                }
 
-                if isOwner {
+                if isOwner && model.parties.pending == nil {
                     Button(action: model.openAddSupplier) {
                         HStack(spacing: Measure.compact) {
                             Image(systemName: "plus")
@@ -88,31 +101,25 @@ struct SuppliersView: View {
                         }
                     }
                     .buttonStyle(.borderedProminent)
-                    .disabled(model.parties.pending != nil)
-                    .padding(Measure.regular)
+                    .foregroundStyle(brand.primaryFg)
+                    .controlSize(textSize.isAccessibilitySize ? .regular : .large)
+                    .padding(.horizontal, Measure.regular)
+                    .padding(.vertical, Measure.small)
                     .accessibilityIdentifier("add-supplier-button")
                 }
             }
             .background(brand.bg)
             .navigationTitle(Text("nav_suppliers"))
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(
-                text: Binding(
-                    get: { model.parties.supplierSearch },
-                    set: { if model.parties.pending == nil { model.browseSuppliers(page: 1, search: $0) } }
-                ),
-                prompt: Text("common_search")
+            .modifier(
+                DirectorySearch(
+                    enabled: model.parties.pending == nil,
+                    text: Binding(
+                        get: { model.parties.supplierSearch },
+                        set: { if model.parties.pending == nil { model.browseSuppliers(page: 1, search: $0) } }
+                    )
+                )
             )
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: model.refreshSuppliers) {
-                        Image(systemName: "arrow.clockwise")
-                    }
-                    .disabled(model.parties.suppliersLoading)
-                    .accessibilityLabel(Text("refresh"))
-                    .accessibilityIdentifier("suppliers-refresh")
-                }
-            }
         }
     }
 
@@ -123,51 +130,66 @@ struct SuppliersView: View {
         let taxLabel = supplier.gstin?.nonempty
         let type = SupplierRegType(rawValue: supplier.registrationType ?? "Unregistered")
         return GroupedSection(spacing: Measure.small) {
-            HStack(alignment: .center, spacing: Measure.small) {
-                VStack(alignment: .leading, spacing: Measure.micro) {
-                    Text(verbatim: supplier.name)
-                        .font(DashboardTypeScale.sectionTitle)
-                        .foregroundStyle(brand.ink)
-                    if !location.isEmpty {
-                        Text(verbatim: location)
-                            .font(DashboardTypeScale.body)
-                            .foregroundStyle(brand.muted)
-                    }
+            VStack(alignment: .leading, spacing: Measure.micro) {
+                Text(verbatim: supplier.name)
+                    .font(.headline)
+                    .foregroundStyle(brand.ink)
+                if textSize.isAccessibilitySize { balanceRow(supplier) }
+                if !location.isEmpty {
+                    Text(verbatim: location).font(.subheadline).foregroundStyle(brand.ink2)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if supplier.isPreferred {
-                    PartyBadgeView(key: "supplier_preferred", active: true, primary: true)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Measure.small) { badges(supplier) }.fixedSize()
+                    VStack(alignment: .leading, spacing: Measure.micro) { badges(supplier) }
                 }
-                PartyBadgeView(
-                    key: supplier.isActive ? "common_active" : "common_inactive",
-                    active: supplier.isActive
-                )
-            }
-            HStack {
                 if let taxLabel {
                     Text(verbatim: taxLabel)
-                        .font(DashboardTypeScale.micro)
-                        .foregroundStyle(brand.ink2)
                 } else {
                     Text(LocalizedStringKey(type?.labelKey ?? "sub_not_recorded"))
-                        .font(DashboardTypeScale.micro)
-                        .foregroundStyle(brand.ink2)
-                }
-                Spacer()
-                VStack(alignment: .trailing, spacing: Measure.micro) {
-                    Text("supplier_balance_due")
-                        .font(DashboardTypeScale.micro)
-                        .foregroundStyle(brand.muted)
-                    Text(verbatim: PartyLogic.formatAmount(supplier.balanceDue))
-                        .font(DashboardTypeScale.bodyStrong)
-                        .foregroundStyle(brand.ink)
                 }
             }
+            .font(.footnote)
+            .foregroundStyle(brand.ink2)
+            if !textSize.isAccessibilitySize {
+                SectionDivider()
+                balanceRow(supplier)
+            }
         }
+    }
+
+    private func balanceRow(_ supplier: SupplierDTO) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                Text("supplier_balance_due").fixedSize()
+                Spacer(minLength: Measure.small)
+                balance(supplier).fixedSize()
+            }
+            VStack(alignment: .leading, spacing: Measure.micro) {
+                Text("supplier_balance_due")
+                balance(supplier)
+            }
+        }
+        .font(.subheadline)
+        .foregroundStyle(brand.ink2)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private func badges(_ supplier: SupplierDTO) -> some View {
+        if supplier.isPreferred {
+            PartyBadgeView(key: "supplier_preferred", active: true, primary: true)
+        }
+        PartyBadgeView(key: supplier.isActive ? "common_active" : "common_inactive", active: supplier.isActive)
+    }
+
+    private func balance(_ supplier: SupplierDTO) -> some View {
+        Text(verbatim: PartyLogic.formatAmount(supplier.balanceDue))
+            .font(.headline.monospacedDigit())
+            .foregroundStyle(brand.ink)
     }
 }
 
 private struct AddSupplierView: View {
+    @Environment(\.dynamicTypeSize) private var textSize
     @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
     let wideBody: Bool
@@ -181,7 +203,9 @@ private struct AddSupplierView: View {
                 subtitleKey: "supplier_add_desc",
                 onBack: model.closeAddSupplier
             )
-            PartyStepStripView(onStepTwo: draft.step == .form, stepTwoKey: "supplier_info")
+            if !textSize.isAccessibilitySize {
+                PartyStepStripView(onStepTwo: draft.step == .form, stepTwoKey: "supplier_info")
+            }
             let operation: PartyOperation = draft.step == .lookup ? .supplierLookup : .supplierSave
             if let deadline = model.parties.throttled[operation] {
                 HStack {
@@ -194,46 +218,34 @@ private struct AddSupplierView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, Measure.micro)
             }
-            if draft.step != .form {
+            if draft.step == .form {
+                formStepBody
+            } else {
                 PartyGstStepView(
                     step: draft.step,
-                    registeredChoice: draft.registeredChoice,
                     lookupGstin: $bindable.parties.supplierDraft.lookupGstin,
                     lookupExpired: draft.lookupExpired,
                     submitting: model.parties.submitting,
                     coolingDown: model.parties.throttled.keys.contains(.supplierLookup),
                     errorKey: model.parties.errorKey,
-                    wideBody: wideBody,
-                    onSelectChoice: { choice in
-                        model.parties.supplierDraft.registeredChoice = choice
-                        if !choice { model.parties.supplierDraft.lookupGstin = "" }
+                    onChooseLookup: {
+                        model.parties.supplierDraft.registeredChoice = true
+                        model.parties.supplierDraft.step = .lookup
                     },
-                    onContinueChoice: continueFromChoice,
+                    onChooseManual: {
+                        model.parties.supplierDraft.registeredChoice = false
+                        model.parties.supplierDraft.lookupGstin = ""
+                        model.parties.supplierDraft.useManualEntry()
+                    },
                     onBackToChoice: { model.parties.supplierDraft.step = .choice },
                     onLookup: model.lookupSupplierGST,
-                    onSkipManual: skipToManual,
+                    onSkipManual: { model.parties.supplierDraft.useManualEntry() },
                     onCancel: model.closeAddSupplier
                 )
-                .onChange(of: draft.lookupGstin) {
-                    model.invalidateSupplierLookup()
-                }
-            } else {
-                formStepBody
+                .onChange(of: draft.lookupGstin) { model.invalidateSupplierLookup() }
             }
         }
         .disabled(model.parties.writing)
-    }
-
-    private func continueFromChoice() {
-        if model.parties.supplierDraft.registeredChoice == true {
-            model.parties.supplierDraft.step = .lookup
-        } else {
-            skipToManual()
-        }
-    }
-
-    private func skipToManual() {
-        model.parties.supplierDraft.useManualEntry()
     }
 
     private var formStepBody: some View {
@@ -305,7 +317,7 @@ private struct AddSupplierView: View {
         @Bindable var bindable = model
         let draft = model.parties.supplierDraft
         let isOverseas = draft.registrationType == .overseas
-        let regTypes = SupplierRegType.allCases
+        let regTypes = SupplierRegType.allCases.filter { $0 != .choose || draft.registrationType == .choose }
         return GroupedSection {
             PartyCardHeaderView(titleKey: "supplier_gst_title")
             MenuPickerControl(

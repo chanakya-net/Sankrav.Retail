@@ -11,10 +11,14 @@ internal enum class AuthStep(
     VerifyEmail(R.string.check_inbox),
     Forgot(R.string.reset_password),
     ResetSent(R.string.check_inbox),
-    PhoneLogin(R.string.phone_login),
+    PhoneLogin(R.string.phone_sign_in_title),
     PhoneRegister(R.string.phone_signup),
-    VerifyLogin(R.string.verify_code),
-    VerifyRegister(R.string.verify_code),
+    VerifyLogin(R.string.enter_code),
+    VerifyRegister(R.string.finish_signup),
+    ;
+
+    val isVerification: Boolean
+        get() = this != Login && this != Register && this != Forgot
 }
 
 internal data class Challenge(
@@ -36,6 +40,14 @@ internal data class AuthState(
     val visiblePassword: Boolean = false,
 ) {
     override fun toString() = "AuthState($step)"
+
+    val maskedEmail: String
+        get() {
+            val parts = identifier.trim().split('@')
+            if (parts.size != 2 || parts.any { it.isBlank() }) return ""
+            val name = parts.first()
+            return name.substring(0, name.offsetByCodePoints(0, 1)) + "•••@" + parts.last()
+        }
 
     fun open(page: AuthStep) =
         AuthState(

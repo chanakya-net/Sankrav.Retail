@@ -84,7 +84,15 @@ final class DashboardTests: XCTestCase {
         XCTAssertEqual(DashboardFormat.formatINR(Decimal(string: "-12500")), "-₹12,500")
         XCTAssertEqual(DashboardFormat.formatSignedPercent(try XCTUnwrap(Decimal(string: "12.44"))), "+12.4%")
         XCTAssertEqual(DashboardFormat.formatSignedPercent(try XCTUnwrap(Decimal(string: "-2.1"))), "-2.1%")
-        XCTAssertEqual(DashboardFormat.formatDateRange(start: "2026-11-15", end: "2026-12-14"), "15 Nov – 14 Dec 2026")
+        let english = Locale(identifier: "en-IN")
+        let kannada = Locale(identifier: "kn-IN")
+        XCTAssertEqual(
+            DashboardFormat.formatDateRange(start: "2026-11-15", end: "2026-12-14", locale: english),
+            "15 Nov – 14 Dec 2026"
+        )
+        let localized = DashboardFormat.formatDateRange(start: "2026-11-15", end: "2026-12-14", locale: kannada)
+        XCTAssertTrue(localized.contains("ನವೆಂ"))
+        XCTAssertTrue(localized.contains("ಡಿಸೆಂ"))
     }
 
     func testDashboardStateSurvivesCompactAndUnfoldedResizes() async throws {

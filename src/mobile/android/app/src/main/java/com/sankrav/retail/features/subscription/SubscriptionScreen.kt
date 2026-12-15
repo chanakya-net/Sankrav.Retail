@@ -20,13 +20,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -34,8 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import com.sankrav.retail.R
 import com.sankrav.retail.core.ui.Action
 import com.sankrav.retail.core.ui.Detail
@@ -70,28 +71,42 @@ internal fun SubscriptionScreen(
         }
     }
     Column(Modifier.fillMaxSize()) {
-        SubscriptionHeader(state, onAction)
-        if (state.loading) {
-            LinearProgressIndicator(Modifier.fillMaxWidth())
-        }
         val status = state.status
+        SubscriptionHeader(status)
         if (status == null) {
+            if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             EmptyOrErrorBody(state, onAction)
             return@Column
         }
-        if (wideBody) {
-            WideSubscriptionBody(state, status, isOwner, onAction)
-        } else {
-            CompactSubscriptionBody(state, status, isOwner, onAction)
+        val refreshLabel = stringResource(R.string.sub_refresh)
+        PullToRefreshBox(
+            isRefreshing = state.loading,
+            enabled = !state.loading,
+            onRefresh = { onAction(SubscriptionAction.Refresh) },
+            modifier =
+                Modifier.fillMaxSize().testTag("subscription-content").semantics {
+                    if (!state.loading) {
+                        customActions =
+                            listOf(
+                                CustomAccessibilityAction(refreshLabel) {
+                                    onAction(SubscriptionAction.Refresh)
+                                    true
+                                },
+                            )
+                    }
+                },
+        ) {
+            if (wideBody) {
+                WideSubscriptionBody(state, status, isOwner, onAction)
+            } else {
+                CompactSubscriptionBody(state, status, isOwner, onAction)
+            }
         }
     }
 }
 
 @Composable
-private fun SubscriptionHeader(
-    state: SubscriptionState,
-    onAction: (SubscriptionAction) -> Unit,
-) {
+private fun SubscriptionHeader(status: ShopSubscriptionStatusDto?) {
     val colors = LocalBrand.current
     Column {
         Surface(color = colors.surface) {
@@ -104,15 +119,8 @@ private fun SubscriptionHeader(
                     Heading(R.string.nav_subscription)
                     Text(stringResource(R.string.sub_shop_desc), style = DashboardType.micro, color = colors.muted)
                 }
-                state.status?.let { status ->
+                if (status != null) {
                     StatusPill(subscriptionStateLabel(status.state), subscriptionStateTone(status.state))
-                }
-                IconButton(
-                    onClick = { onAction(SubscriptionAction.Refresh) },
-                    enabled = !state.loading,
-                    modifier = Modifier.size(Scale.target).testTag("subscription-refresh"),
-                ) {
-                    Icon(painterResource(R.drawable.ic_refresh), stringResource(R.string.sub_refresh), tint = colors.ink)
                 }
             }
         }

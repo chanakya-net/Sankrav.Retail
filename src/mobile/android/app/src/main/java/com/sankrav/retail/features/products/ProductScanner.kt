@@ -1,7 +1,11 @@
 package com.sankrav.retail.features.products
 
 import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.compose.CameraXViewfinder
@@ -14,15 +18,20 @@ import androidx.camera.core.Preview
 import androidx.camera.core.SurfaceRequest
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.lifecycle.awaitInstance
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,6 +49,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Observer
@@ -55,6 +66,7 @@ import java.util.concurrent.Executors
 internal fun ScanButton(
     enabled: Boolean,
     send: (ProductAction) -> Unit,
+    manual: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -64,18 +76,22 @@ internal fun ScanButton(
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) open = true else error = R.string.camera_unavailable
         }
-    IconButton(
-        onClick = {
-            if (context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                open = true
-            } else {
-                permission.launch(Manifest.permission.CAMERA)
-            }
-        },
+    val scanLabel = stringResource(R.string.scan_product)
+    val scan = {
+        if (context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            open = true
+        } else {
+            permission.launch(Manifest.permission.CAMERA)
+        }
+    }
+    FilledTonalButton(
+        onClick = scan,
         enabled = enabled,
-        modifier = modifier.testTag("product-scan"),
+        modifier = modifier.heightIn(min = Scale.control).testTag("product-scan").semantics { contentDescription = scanLabel },
+        contentPadding = PaddingValues(horizontal = Scale.field, vertical = Scale.sm),
     ) {
-        Icon(painterResource(R.drawable.ic_scan_barcode), stringResource(R.string.scan_product))
+        Icon(painterResource(R.drawable.ic_scan_barcode), null, Modifier.size(Scale.icon))
+        Text(stringResource(R.string.product_scan_short), modifier = Modifier.padding(start = Scale.sm))
     }
     if (open) {
         ScanDialog(close = { open = false }) { raw ->
@@ -83,19 +99,72 @@ internal fun ScanButton(
             open = false
             val code = raw?.scannedBarcode()
             when {
-                raw == null -> error = R.string.camera_unavailable
+                raw == null -> error = R.string.scanner_unavailable
                 code == null -> error = R.string.scan_invalid
                 else -> send(ProductAction.Scan(code))
             }
         }
     }
-    error?.let {
-        AlertDialog(
-            onDismissRequest = { error = null },
-            text = { Text(stringResource(it)) },
-            confirmButton = { TextButton(onClick = { error = null }) { Text(stringResource(R.string.close)) } },
+    error?.let { reason ->
+        ScanIssue(
+            reason = reason,
+            dismiss = { error = null },
+            manual = manual,
+            retry = scan,
+            settings = {
+                val uri = Uri.fromParts("package", context.packageName, null)
+                try {
+                    context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri))
+                } catch (_: ActivityNotFoundException) {
+                    error = R.string.scanner_unavailable
+                } catch (_: SecurityException) {
+                    error = R.string.scanner_unavailable
+                }
+            },
         )
     }
+}
+
+@Composable
+internal fun ScanIssue(
+    reason: Int,
+    dismiss: () -> Unit,
+    manual: () -> Unit,
+    retry: () -> Unit,
+    settings: () -> Unit,
+) {
+    val denied = reason == R.string.camera_unavailable
+    val unavailable = reason == R.string.scanner_unavailable
+    val primary =
+        when {
+            denied -> R.string.camera_settings
+            unavailable -> R.string.manual_barcode
+            else -> R.string.retry
+        }
+    AlertDialog(
+        onDismissRequest = dismiss,
+        icon = { Icon(painterResource(R.drawable.ic_scan_barcode), null) },
+        title = { Text(stringResource(if (denied) R.string.camera_denied else R.string.scanner_title)) },
+        text = { Text(stringResource(reason)) },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    dismiss()
+                    when {
+                        denied -> settings()
+                        unavailable -> manual()
+                        else -> retry()
+                    }
+                },
+            ) { Text(stringResource(primary)) }
+        },
+        dismissButton = {
+            TextButton(onClick = {
+                dismiss()
+                if (!unavailable) manual()
+            }) { Text(stringResource(if (unavailable) R.string.close else R.string.manual_barcode)) }
+        },
+    )
 }
 
 @Composable
@@ -162,8 +231,23 @@ private fun BarcodeCamera(finish: (String?) -> Unit) {
             complete(null)
         }
     }
-    surface?.let {
-        CameraXViewfinder(surfaceRequest = it, modifier = Modifier.fillMaxSize(), isTapToFocusEnabled = true, isPinchToZoomEnabled = true)
+    val request = surface
+    if (request == null) {
+        Column(
+            Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Scale.gap, Alignment.CenterVertically),
+        ) {
+            CircularProgressIndicator()
+            Text(stringResource(R.string.scanner_starting))
+        }
+    } else {
+        CameraXViewfinder(
+            surfaceRequest = request,
+            modifier = Modifier.fillMaxSize(),
+            isTapToFocusEnabled = true,
+            isPinchToZoomEnabled = true,
+        )
     }
 }
 

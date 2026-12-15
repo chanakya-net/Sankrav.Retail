@@ -19,6 +19,7 @@ import androidx.compose.material3.DrawerState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationBar
@@ -297,17 +298,15 @@ private fun DashboardBar(
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = shop,
-                        style = DashboardType.sectionTitle,
-                        color = colors.ink,
-                        maxLines = 1,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
+                        color = colors.ink,
                     )
                     Text(
                         text = subtitle,
-                        style = DashboardType.micro,
+                        style = MaterialTheme.typography.bodySmall,
                         color = colors.muted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 IconButton(
@@ -344,17 +343,15 @@ internal fun ExpandedDashboardBar(
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = shop,
-                        style = DashboardType.sectionTitle,
-                        color = colors.ink,
-                        maxLines = 1,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
+                        color = colors.ink,
                     )
                     Text(
                         text = subtitle,
-                        style = DashboardType.micro,
+                        style = MaterialTheme.typography.bodySmall,
                         color = colors.muted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 if (showPeriod) {

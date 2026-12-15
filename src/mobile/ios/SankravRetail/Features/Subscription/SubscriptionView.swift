@@ -53,16 +53,6 @@ struct SubscriptionView: View {
                     tone: SubscriptionFormat.stateTone(status.state)
                 )
             }
-            Button(action: onRefresh) {
-                Image(systemName: "arrow.clockwise")
-                    .font(TypeScale.headline)
-                    .foregroundStyle(brand.ink)
-                    .frame(minWidth: Measure.touch, minHeight: Measure.touch)
-                    .contentShape(Rectangle())
-            }
-            .disabled(state.loading)
-            .accessibilityLabel(Text("sub_refresh"))
-            .accessibilityIdentifier("subscription-refresh")
         }
         .modifier(TopBarSurface())
     }
@@ -98,7 +88,8 @@ struct SubscriptionView: View {
             }
             .padding(Measure.regular)
         }
-        .refreshable { onRefresh() }
+        .scrollBounceBehavior(.always, axes: .vertical)
+        .refreshable { if !state.loading { onRefresh() } }
     }
 
     private func wideContent(_ status: ShopSubscriptionStatusDTO) -> some View {
@@ -122,7 +113,8 @@ struct SubscriptionView: View {
             }
             .padding(Measure.regular)
         }
-        .refreshable { onRefresh() }
+        .scrollBounceBehavior(.always, axes: .vertical)
+        .refreshable { if !state.loading { onRefresh() } }
     }
 
     @ViewBuilder private func suspensionNotice(_ status: ShopSubscriptionStatusDTO) -> some View {

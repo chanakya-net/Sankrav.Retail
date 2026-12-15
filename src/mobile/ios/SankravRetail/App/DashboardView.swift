@@ -3,6 +3,7 @@ import SwiftUI
 struct DashboardView: View {
     @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
+    @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let shop: Membership
@@ -23,7 +24,7 @@ struct DashboardView: View {
         guard let overview = model.dashboard.overview, !overview.startDate.isEmpty, !overview.endDate.isEmpty else {
             return nil
         }
-        return DashboardFormat.formatDateRange(start: overview.startDate, end: overview.endDate)
+        return DashboardFormat.formatDateRange(start: overview.startDate, end: overview.endDate, locale: locale)
     }
 
     var body: some View {
@@ -103,7 +104,8 @@ struct DashboardView: View {
                 selection: navigation.selection,
                 attention: model.subscription.attention,
                 onSelectDestination: { key in withAnimation(motion) { navigation.select(key) } },
-                onExpandGroup: { group in withAnimation(motion) { navigation.expanded = group } }
+                onExpandGroup: { group in withAnimation(motion) { navigation.expanded = group } },
+                openPreferences: preferences.open
             )
         } else {
             sidebar(inMoreTab: false)
@@ -148,7 +150,6 @@ struct DashboardView: View {
                 VStack(spacing: Measure.none) {
                     compactDashboardHeader
                     DashboardLedgerBodyView(
-                        shopName: shop.shopName,
                         compact: true,
                         wideBody: wideBody
                     )
@@ -157,16 +158,20 @@ struct DashboardView: View {
                 destinationView(for: destination, compact: true, wideBody: wideBody)
             }
         } else if navigation.selection == "nav_more" {
-            DashboardMoreListView(
-                shop: shop,
-                preferences: preferences,
-                navigation: $navigation,
-                confirmingDeletion: $confirmingDeletion,
-                motion: motion
-            )
+            moreList
         } else {
             moreDetailView(wideBody: wideBody)
         }
+    }
+
+    private var moreList: some View {
+        DashboardMoreListView(
+            shop: shop,
+            preferences: preferences,
+            navigation: $navigation,
+            confirmingDeletion: $confirmingDeletion,
+            motion: motion
+        )
     }
 
     @ViewBuilder private func moreDetailView(wideBody: Bool) -> some View {
@@ -202,10 +207,11 @@ struct DashboardView: View {
 
     private func expandedPage(wideBody: Bool) -> some View {
         VStack(spacing: Measure.none) {
-            if navigation.selection == "dashboard_title" {
+            if navigation.selection == "nav_more" {
+                moreList
+            } else if navigation.selection == "dashboard_title" {
                 expandedHeader(showPeriodInHeader: wideBody)
                 DashboardLedgerBodyView(
-                    shopName: shop.shopName,
                     compact: false,
                     wideBody: wideBody
                 )
@@ -241,7 +247,7 @@ struct DashboardView: View {
 
     private var compactDashboardHeader: some View {
         HStack(spacing: Measure.small) {
-            ShopMonogram(name: shop.shopName)
+            if !textSize.isAccessibilitySize { ShopMonogram(name: shop.shopName) }
             shopTitleBlock
             refreshButton
         }
@@ -250,7 +256,7 @@ struct DashboardView: View {
 
     private func expandedHeader(showPeriodInHeader: Bool) -> some View {
         HStack(spacing: Measure.medium) {
-            ShopMonogram(name: shop.shopName)
+            if !textSize.isAccessibilitySize { ShopMonogram(name: shop.shopName) }
             shopTitleBlock
             if showPeriodInHeader {
                 DashboardPeriodToggle(period: model.dashboard.period) { model.selectDashboardPeriod($0) }
@@ -264,18 +270,18 @@ struct DashboardView: View {
     private var shopTitleBlock: some View {
         VStack(alignment: .leading, spacing: Measure.none) {
             Text(verbatim: shop.shopName)
-                .font(DashboardTypeScale.sectionTitle)
-                .lineLimit(1)
+                .font(.headline)
+                .lineLimit(2)
             if let dateSubtitle {
                 Text(verbatim: dateSubtitle)
-                    .font(DashboardTypeScale.micro)
+                    .font(.footnote)
                     .foregroundStyle(brand.muted)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("dashboard_subtitle")
-                    .font(DashboardTypeScale.micro)
+                    .font(.footnote)
                     .foregroundStyle(brand.muted)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -361,7 +367,7 @@ struct DashboardView: View {
         HStack(spacing: Measure.small) {
             BrandMark(size: Measure.monogramSize)
             Menu {
-                if let account = model.account, account.memberships.count > 1 {
+                if model.canSwitchShop {
                     Button("switch_shop") { model.chooseShop() }
                 }
                 Button("logout") { model.logout() }
