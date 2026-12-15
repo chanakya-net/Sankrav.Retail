@@ -285,7 +285,7 @@ internal fun validateCustomerDraft(
     if (gstError != null) return gstError
     val alsoSupplier = isOwner && draft.alsoAddAsSupplier && draft.registrationType != CustomerRegType.Uin
     if (alsoSupplier && !hasSupplierCrossFields(draft)) return R.string.validation_failed
-    return if (canManageCredit) validateCustomerCredit(draft) else null
+    return if (canManageCredit && draft.creditPolicyMode == CreditPolicyMode.Enforced) validateCustomerCredit(draft) else null
 }
 
 @StringRes
@@ -310,7 +310,7 @@ private fun hasSupplierCrossFields(draft: CustomerDraft): Boolean {
 @StringRes
 private fun validateCustomerCredit(draft: CustomerDraft): Int? {
     val paise = parseCreditLimitPaise(draft.creditLimit) ?: return R.string.validation_failed
-    if (draft.creditPolicyMode == CreditPolicyMode.Enforced && paise <= 0L) return R.string.customer_credit_enforced_err
+    if (paise <= 0L) return R.string.customer_credit_enforced_err
     val termsRaw = draft.creditTermsDays.trim()
     if (termsRaw.isNotEmpty()) {
         val days = termsRaw.toIntOrNull() ?: return R.string.validation_failed
@@ -326,7 +326,8 @@ internal fun buildAddCustomerJson(
 ): JsonObject {
     val isUin = draft.registrationType == CustomerRegType.Uin
     val alsoSupplier = isOwner && draft.alsoAddAsSupplier && !isUin
-    val paise = if (canManageCredit) parseCreditLimitPaise(draft.creditLimit) ?: 0L else 0L
+    val enforced = canManageCredit && draft.creditPolicyMode == CreditPolicyMode.Enforced
+    val paise = if (enforced) parseCreditLimitPaise(draft.creditLimit) ?: 0L else 0L
     val limitDecimal = BigDecimal.valueOf(paise, 2)
     return buildJsonObject {
         put("name", draft.name.trim())
@@ -335,7 +336,7 @@ internal fun buildAddCustomerJson(
         put("isActive", draft.isActive)
         put("creditLimit", JsonPrimitive(limitDecimal))
         put("creditPolicyMode", if (canManageCredit) draft.creditPolicyMode.wire else CreditPolicyMode.NoCredit.wire)
-        if (canManageCredit) {
+        if (enforced) {
             draft.creditTermsDays
                 .trim()
                 .toIntOrNull()
