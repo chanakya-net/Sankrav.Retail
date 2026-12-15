@@ -100,20 +100,20 @@ public sealed class RecordSaleCommandValidator : AbstractValidator<RecordSaleCom
     {
         item.RuleFor(i => i.Barcode)
             .NotEmpty()
-            .WithErrorCode("Sale.BarcodeRequired")
-            .WithMessage("Barcode is required.");
+            .WithErrorCode(Errors.Sale.BarcodeRequired.Code)
+            .WithMessage(Errors.Sale.BarcodeRequired.Description);
 
         item.RuleFor(i => i.BatchNumber)
             .NotEmpty()
             .When(i => i.LineType == SaleLineType.Goods)
-            .WithErrorCode("Sale.BatchNumberRequired")
-            .WithMessage("Batch number is required.");
+            .WithErrorCode(Errors.Sale.BatchNumberRequired.Code)
+            .WithMessage(Errors.Sale.BatchNumberRequired.Description);
 
         item.RuleFor(i => i.InventoryBatchId)
             .NotEmpty()
             .When(i => i.LineType == SaleLineType.Goods)
-            .WithErrorCode("Sale.InventoryBatchIdRequired")
-            .WithMessage("Inventory batch id is required.");
+            .WithErrorCode(Errors.Sale.InventoryBatchIdRequired.Code)
+            .WithMessage(Errors.Sale.InventoryBatchIdRequired.Description);
 
         item.RuleFor(i => i.ServiceId)
             .NotEmpty()
@@ -123,8 +123,8 @@ public sealed class RecordSaleCommandValidator : AbstractValidator<RecordSaleCom
 
         item.RuleFor(i => i.Quantity)
             .GreaterThan(0)
-            .WithErrorCode("Sale.QuantityMustBePositive")
-            .WithMessage("Quantity must be greater than zero.");
+            .WithErrorCode(Errors.Sale.OfflineLineQuantityMustBePositive.Code)
+            .WithMessage(Errors.Sale.OfflineLineQuantityMustBePositive.Description);
 
         item.RuleFor(i => i.ItemDiscount)
             .Must(IsValidDiscount)

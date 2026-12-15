@@ -9,6 +9,9 @@ public static partial class Errors
         public static Error ReceiptNotFound =>
             Error.NotFound("Payment.ReceiptNotFound", "Payment receipt not found.");
 
+        public static Error AmountInvalid =>
+            Error.Validation("Payment.AmountInvalid", "Payment amount must have at most two decimals.");
+
         public static Error UserIsNotOwnerOrManager =>
             Error.Forbidden("Payment.UserIsNotOwnerOrManager", "Only an owner or manager can record or allocate payments.");
 

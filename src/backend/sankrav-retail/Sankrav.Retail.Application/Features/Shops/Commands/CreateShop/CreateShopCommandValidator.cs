@@ -1,4 +1,5 @@
 using FluentValidation;
+using Sankrav.Retail.Application.Common.Errors;
 using System.Text.RegularExpressions;
 
 namespace Sankrav.Retail.Application.Features.Shops.Commands.CreateShop;
@@ -41,7 +42,7 @@ public sealed class CreateShopCommandValidator : AbstractValidator<CreateShopCom
         RuleFor(x => x.GstNumber)
             .MaximumLength(20)
             .Must(value => string.IsNullOrWhiteSpace(value) || IndiaGstRegex.IsMatch(value.Trim()))
-            .WithErrorCode("Shop.GstNumberInvalid")
-            .WithMessage("GST number must be a valid Indian GSTIN.");
+            .WithErrorCode(Errors.Shop.GstNumberInvalid.Code)
+            .WithMessage(Errors.Shop.GstNumberInvalid.Description);
     }
 }
