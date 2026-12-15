@@ -2,34 +2,31 @@ import { type OnInit, ChangeDetectionStrategy, Component, DestroyRef, inject, si
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IbButtonDirective, IbThemeToggleComponent } from '@sankrav.retail/ui';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideEye, LucideEyeOff, LucideGlobe } from '@lucide/angular';
+import { LucideEye, LucideEyeOff } from '@lucide/angular';
 import { Store } from '@ngrx/store';
 
 import type { ApiErrorPayload } from '../../../core/auth/auth.models';
 import { AuthService } from '../../../core/auth/auth.service';
 import { identityFailureMessage } from '../../../core/auth/identity-errors';
 import { IdentityFlowService } from '../../../core/auth/identity-flow.service';
-import { NATIVE_LANGUAGE_NAMES } from '../../../core/i18n/language.constants';
 import { LocalizationService } from '../../../core/i18n/localization.service';
 import type { RootState } from '../../../core/state/app.state';
 import { InputValidators } from '../../../shared/forms/input-validation';
-import { AuthKitStylesComponent } from '../../../shared/styles/ui-kit/auth-kit-styles.component';
+import { AuthPageShellComponent } from '../components/auth-page-shell.component';
 
 @Component({
   selector: 'app-login-page',
   standalone: true,
   imports: [
-    AuthKitStylesComponent,
+    AuthPageShellComponent,
     ReactiveFormsModule,
     RouterLink,
     TranslocoPipe,
     IbButtonDirective,
-    IbThemeToggleComponent,
     LucideEye,
     LucideEyeOff,
-    LucideGlobe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login-page.component.html',
@@ -51,9 +48,6 @@ export class LoginPageComponent implements OnInit {
   readonly serverError = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
   readonly isHttpLoading = this.store.selectSignal((state) => state.httpUi.pendingRequests > 0);
-  readonly supportedLanguages = this.localizationService.supportedLanguages;
-  readonly currentLanguage = this.localizationService.currentLanguage;
-  readonly nativeLanguageNames = NATIVE_LANGUAGE_NAMES;
 
   readonly form = this.formBuilder.nonNullable.group({
     identifier: ['', InputValidators.requiredText()],
@@ -128,12 +122,6 @@ export class LoginPageComponent implements OnInit {
       });
   }
 
-  async onLanguageChanged(event: Event): Promise<void> {
-    const select = event.target as HTMLSelectElement | null;
-    if (select) {
-      await this.localizationService.setLanguage(select.value);
-    }
-  }
 
   getServerErrorMessage(): string {
     const error = this.serverError();

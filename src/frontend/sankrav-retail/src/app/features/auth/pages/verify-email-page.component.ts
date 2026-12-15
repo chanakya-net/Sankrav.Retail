@@ -3,32 +3,28 @@ import { type OnInit, ChangeDetectionStrategy, Component, DestroyRef, inject, si
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IbButtonDirective, IbThemeToggleComponent } from '@sankrav.retail/ui';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideEye, LucideEyeOff, LucideGlobe, LucideShieldCheck } from '@lucide/angular';
+import { LucideEye, LucideEyeOff, LucideShieldCheck } from '@lucide/angular';
 import { finalize } from 'rxjs';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { identityError } from '../../../core/auth/identity-errors';
 import { type EmailVerification, IdentityFlowService } from '../../../core/auth/identity-flow.service';
-import { NATIVE_LANGUAGE_NAMES } from '../../../core/i18n/language.constants';
-import { LocalizationService } from '../../../core/i18n/localization.service';
 import { InputValidators } from '../../../shared/forms/input-validation';
-import { AuthKitStylesComponent } from '../../../shared/styles/ui-kit/auth-kit-styles.component';
+import { AuthPageShellComponent } from '../components/auth-page-shell.component';
 
 @Component({
   selector: 'app-verify-email-page',
   standalone: true,
   imports: [
-    AuthKitStylesComponent,
+    AuthPageShellComponent,
     ReactiveFormsModule,
     RouterLink,
     TranslocoPipe,
     IbButtonDirective,
-    IbThemeToggleComponent,
     LucideEye,
     LucideEyeOff,
-    LucideGlobe,
     LucideShieldCheck,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,12 +37,8 @@ export class VerifyEmailPageComponent implements OnInit {
   private readonly router = inject(Router);
   readonly auth = inject(AuthService);
   private readonly flow = inject(IdentityFlowService);
-  private readonly localizationService = inject(LocalizationService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly supportedLanguages = this.localizationService.supportedLanguages;
-  readonly currentLanguage = this.localizationService.currentLanguage;
-  readonly nativeLanguageNames = NATIVE_LANGUAGE_NAMES;
 
   private proof: EmailVerification | null = null;
   readonly error = signal('');
@@ -137,12 +129,6 @@ export class VerifyEmailPageComponent implements OnInit {
     this.signIn();
   }
 
-  async onLanguageChanged(event: Event): Promise<void> {
-    const select = event.target as HTMLSelectElement | null;
-    if (select) {
-      await this.localizationService.setLanguage(select.value);
-    }
-  }
 
   private submitEmailChange(): void {
     if (!this.proof || !this.auth.isAuthenticated()) {
