@@ -209,7 +209,7 @@ public sealed partial class InventoryController : AuthenticatedControllerBase
 
         if (result.IsError)
         {
-            return result.Errors.ToList().ToProblemResult();
+            return result.Errors.ToProblemResult();
         }
 
         var response = ToBatchResponse(result.Value);
