@@ -27,6 +27,7 @@ namespace Sankrav.Retail.Api.Controllers;
 [Authorize]
 public sealed class ItemsController : AuthenticatedControllerBase
 {
+    private static readonly JsonSerializerOptions NdjsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     private readonly IItemCatalogStreamingService _itemCatalogStreamingService;
 
     public ItemsController(IMessageBus bus, IItemCatalogStreamingService itemCatalogStreamingService)
@@ -65,11 +66,10 @@ public sealed class ItemsController : AuthenticatedControllerBase
         Response.ContentType = "application/x-ndjson; charset=utf-8";
         Response.Headers.CacheControl = "no-store";
 
-        var jsonOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
         var buffer = new NdjsonResponseBuffer(Response);
         await foreach (var item in _itemCatalogStreamingService.StreamByShopAsync(ActiveShopId.Value, cancellationToken))
         {
-            await buffer.WriteAsync(JsonSerializer.Serialize(item, jsonOptions), cancellationToken);
+            await buffer.WriteAsync(JsonSerializer.Serialize(item, NdjsonOptions), cancellationToken);
         }
 
         await buffer.FlushAsync(cancellationToken);
