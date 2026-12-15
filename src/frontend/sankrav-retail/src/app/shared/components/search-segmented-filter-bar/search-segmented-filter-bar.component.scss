@@ -10,11 +10,6 @@
   align-items: center;
 }
 
-.search-segmented-filter-bar__search {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
 
 .search-segmented-filter-bar--inline .search-segmented-filter-bar__search {
   flex: 1 1 16rem;
@@ -22,12 +17,6 @@
   min-width: 12rem;
 }
 
-.search-segmented-filter-bar__icon {
-  position: absolute;
-  left: 0.75rem;
-  color: var(--ib-muted);
-  pointer-events: none;
-}
 
 .search-segmented-filter-bar__input {
   padding-left: 2.25rem;
