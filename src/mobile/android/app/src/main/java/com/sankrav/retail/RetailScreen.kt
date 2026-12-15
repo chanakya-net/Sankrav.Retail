@@ -62,7 +62,6 @@ import com.sankrav.retail.features.auth.EntryScreen
 import com.sankrav.retail.features.dashboard.AttentionLevel
 import com.sankrav.retail.features.dashboard.DashboardScreen
 import com.sankrav.retail.features.dashboard.DashboardShellOptions
-import com.sankrav.retail.features.offline.offlineRestriction
 import com.sankrav.retail.features.parties.CustomersScreen
 import com.sankrav.retail.features.parties.PartyAction
 import com.sankrav.retail.features.parties.PartyKind
@@ -158,7 +157,8 @@ internal fun WindowContent(
             }
             val formWidth = panels.form.right - panels.form.left
             val wideCanvas = formWidth >= Scale.twoColumnMin
-            val align = if (state.panel == Panel.Settings || state.shopPhase != null) Alignment.TopCenter else Alignment.Center
+            val top = state.panel == Panel.Settings || state.shopPhase != null || state.stage is Stage.Billing
+            val align = if (top) Alignment.TopCenter else Alignment.Center
             Box(Modifier.pane(panels.form).testTag("task"), contentAlignment = align) {
                 Form(state, events, wideCanvas, panels.companion == null)
             }
@@ -251,7 +251,7 @@ private fun Companion(
         when (state.stage) {
             is Stage.Trial -> R.string.trial_capabilities
             is Stage.Setup -> R.string.shop_setup
-            is Stage.Billing -> R.string.trial_affiliation
+            is Stage.Billing -> R.string.billing_intro
             else -> R.string.welcome
         }
     Box(Modifier.fillMaxSize()) {
@@ -482,18 +482,5 @@ private fun Workflow(
             TrialScreen(stage.state, events.trial)
         }
     }
-    val owner = state.account ?: return
-    val logout: @Composable () -> Unit = { Action(R.string.logout, Style.Link, tag = "logout") { events.shell(ShellAction.Logout) } }
-    if (state.shopPhase != null) return logout()
-    SectionCard(tonal = true) {
-        if (state.showShopFooter) Notice(offlineRestriction(owner))
-        if (state.showShopFooter && owner.shops.size > 1) {
-            AdaptiveColumns(
-                first = { Action(R.string.switch_shop, Style.Outlined) { events.shell(ShellAction.Switch) } },
-                second = { logout() },
-            )
-        } else {
-            logout()
-        }
-    }
+    WorkflowFooter(state, events)
 }

@@ -7907,6 +7907,596 @@
         }
       }
     },
+    "billing_create_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up your billing account"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার বিলিং অ্যাকাউন্ট তৈরি করুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "તમારું બિલિંગ ખાતું સેટ કરો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपना बिलिंग खाता सेट करें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನಿಮ್ಮ ಬಿಲ್ಲಿಂಗ್ ಖಾತೆಯನ್ನು ಹೊಂದಿಸಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിങ്ങളുടെ ബില്ലിംഗ് അക്കൗണ്ട് സജ്ജീകരിക്കുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे बिलिंग खाते सेट करा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உங்கள் பில்லிங் கணக்கை அமைக்கவும்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీ బిల్లింగ్ ఖాతాను సెటప్ చేయండి"
+          }
+        }
+      }
+    },
+    "billing_another": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create another billing account"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আরেকটি বিলিং অ্যাকাউন্ট তৈরি করুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "બીજું બિલિંગ ખાતું બનાવો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक और बिलिंग खाता बनाएं"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಮತ್ತೊಂದು ಬಿಲ್ಲಿಂಗ್ ಖಾತೆ ರಚಿಸಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "മറ്റൊരു ബില്ലിംഗ് അക്കൗണ്ട് സൃഷ്ടിക്കുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आणखी एक बिलिंग खाते तयार करा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "மற்றொரு பில்லிங் கணக்கை உருவாக்கவும்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మరొక బిల్లింగ్ ఖాతా సృష్టించండి"
+          }
+        }
+      }
+    },
+    "billing_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A billing account holds your shop subscription, payment confirmations and invoices. You only need to create this once."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বিলিং অ্যাকাউন্টে আপনার দোকানের সাবস্ক্রিপশন, পেমেন্ট রসিদ এবং বিল সংরক্ষিত থাকে। এটি কেবল একবার তৈরি করতে হয়।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "બિલિંગ ખાતામાં તમારી દુકાનનું સબ્સ્ક્રિપ્શન, ચુકવણી રસીદો અને બિલ સચવાય છે. આ માત્ર એક જ વાર બનાવવાનું હોય છે."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिलिंग खाते में आपकी दुकान की सदस्यता, भुगतान रसीदें और बिल सुरक्षित रहते हैं। इसे केवल एक बार बनाना होता है।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಬಿಲ್ಲಿಂಗ್ ಖಾತೆಯು ನಿಮ್ಮ ಅಂಗಡಿ ಚಂದಾದಾರಿಕೆ, ಪಾವತಿ ದೃಢೀಕರಣಗಳು ಮತ್ತು ಬಿಲ್‌ಗಳನ್ನು ಇರಿಸುತ್ತದೆ. ಇದನ್ನು ಒಮ್ಮೆ ಮಾತ್ರ ರಚಿಸಬೇಕು."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിങ്ങളുടെ കടയുടെ സബ്സ്ക്രിപ്ഷൻ, പേയ്മെന്റ് രസീതുകൾ, ബില്ലുകൾ എന്നിവ ബില്ലിംഗ് അക്കൗണ്ടിൽ സൂക്ഷിക്കുന്നു. ഇത് ഒരിക്കൽ മാത്രം സൃഷ്ടിച്ചാൽ മതി."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिलिंग खात्यामध्ये तुमच्या दुकानाचे सदस्यत्व, पेमेंट पावत्या आणि बिले जतन राहतात. हे फक्त एकदाच तयार करावे लागते."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பில்லிங் கணக்கில் உங்கள் கடை சந்தா, கட்டண உறுதிப்படுத்தல்கள் மற்றும் ரசீதுகள் சேமிக்கப்படும். இதை ஒருமுறை மட்டும் உருவாக்கினால் போதும்."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "బిల్లింగ్ ఖాతాలో మీ షాప్ సబ్‌స్క్రిప్షన్, చెల్లింపు నిర్ధారణలు మరియు బిల్లులు ఉంటాయి. దీనిని ఒక్కసారి మాత్రమే సృష్టించాలి."
+          }
+        }
+      }
+    },
+    "billing_link_shop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link this shop"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দোকান যুক্ত করুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "દુકાન જોડો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुकान जोड़ें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಅಂಗಡಿ ಲಿಂಕ್ ಮಾಡಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "കട ബന്ധിപ്പിക്കുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुकान जोडा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கடையை இணைக்கவும்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "షాప్ లింక్ చేయండి"
+          }
+        }
+      }
+    },
+    "billing_permission_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before starting a trial or paid plan, confirm that your billing account is allowed to pay for this shop."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ট্রায়াল বা পেইড প্ল্যান শুরু করার আগে নিশ্চিত করুন যে আপনার বিলিং অ্যাকাউন্ট এই দোকানের বিল পরিশোধ করতে পারবে।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ટ્રાયલ અથવા પેઇડ પ્લાન શરૂ કરતા પહેલા પુષ્ટિ કરો કે તમારું બિલિંગ ખાતું આ દુકાન માટે ચુકવણી કરી શકે છે."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ट्रायल या पेड प्लान शुरू करने से पहले पुष्टि करें कि आपका बिलिंग खाता इस दुकान के लिए भुगतान कर सकता है।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಟ್ರಯಲ್ ಅಥವಾ ಪಾವತಿ ಯೋಜನೆ ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು, ನಿಮ್ಮ ಬಿಲ್ಲಿಂಗ್ ಖಾತೆ ಈ ಅಂಗಡಿಗೆ ಪಾವತಿಸಬಹುದು ಎಂದು ದೃಢೀಕರಿಸಿ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ട്രയൽ അല്ലെങ്കിൽ പെയ്ഡ് പ്ലാൻ തുടങ്ങുന്നതിന് മുമ്പ്, നിങ്ങളുടെ ബില്ലിംഗ് അക്കൗണ്ടിന് ഈ കടയ്ക്കായി പണം അടയ്ക്കാൻ അനുമതിയുണ്ടെന്ന് സ്ഥിരീകരിക്കുക."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चाचणी किंवा पेड प्लॅन सुरू करण्यापूर्वी तुमचे बिलिंग खाते या दुकानासाठी पैसे भरू शकते याची पुष्टी करा."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சோதனை அல்லது கட்டணத் திட்டத்தைத் தொடங்கும் முன், உங்கள் பில்லிங் கணக்கு இந்தக் கடைக்கு கட்டணம் செலுத்த அனுமதிக்கப்பட்டுள்ளதை உறுதிப்படுத்தவும்."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ట్రయల్ లేదా పెయిడ్ ప్లాన్ ప్రారంభించే ముందు, మీ బిల్లింగ్ ఖాతా ఈ షాప్ కోసం చెల్లించడానికి అనుమతించబడిందని నిర్ధారించండి."
+          }
+        }
+      }
+    },
+    "billing_create_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You become its only owner. Shops are not added to it."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি এর একমাত্র মালিক হবেন। এতে দোকান যোগ হয় না।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "તમે તેના એકમાત્ર માલિક બનશો. તેમાં દુકાનો ઉમેરાતી નથી."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप इसके एकमात्र मालिक होंगे। इसमें दुकानें नहीं जोड़ी जातीं।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನೀವು ಇದರ ಏಕೈಕ ಮಾಲೀಕರಾಗುತ್ತೀರಿ. ಇದಕ್ಕೆ ಅಂಗಡಿಗಳನ್ನು ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിങ്ങൾ ഇതിന്റെ ഏക ഉടമയാകും. ഇതിലേക്ക് കടകൾ ചേർക്കപ്പെടുന്നില്ല."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुम्ही त्याचे एकमेव मालक व्हाल. त्यात दुकाने जोडली जात नाहीत."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "நீங்கள் அதன் ஒரே உரிமையாளர் ஆவீர்கள். அதில் கடைகள் சேர்க்கப்படாது."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీరు దీనికి ఏకైక యజమాని అవుతారు. దీనికి దుకాణాలు జోడించబడవు."
+          }
+        }
+      }
+    },
+    "billing_owner_role": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Owner"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "মালিক"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "માલિક"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मालिक"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಮಾಲೀಕ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഉടമ"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मालक"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உரிமையாளர்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "యజమాని"
+          }
+        }
+      }
+    },
+    "billing_manager_role": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manager"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ম্যানেজার"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "મેનેજર"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रबंधक"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ವ್ಯವಸ್ಥಾಪಕ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "മാനേജർ"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "व्यवस्थापक"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "மேலாளர்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మేనేజర్"
+          }
+        }
+      }
+    },
+    "billing_shop_owner": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current shop owner"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দোকানের বর্তমান মালিক"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "દુકાનના વર્તમાન માલિક"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुकान के वर्तमान मालिक"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಪ್ರಸ್ತುತ ಅಂಗಡಿ ಮಾಲೀಕರು"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിലവിലെ കടയുടമ"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुकानाचे सध्याचे मालक"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "தற்போதைய கடை உரிமையாளர்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ప్రస్తుత దుకాణ యజమాని"
+          }
+        }
+      }
+    },
+    "billing_unconfirmed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not confirmed yet"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখনও নিশ্চিত হয়নি"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "હજુ પુષ્ટિ થઈ નથી"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अभी पुष्टि नहीं हुई"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಇನ್ನೂ ದೃಢಪಟ್ಟಿಲ್ಲ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अद्याप पुष्टी नाही"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இன்னும் உறுதிப்படுத்தப்படவில்லை"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఇంకా నిర్ధారణ కాలేదు"
+          }
+        }
+      }
+    },
     "billing_create": {
       "extractionState": "manual",
       "localizations": {
@@ -8143,65 +8733,6 @@
         }
       }
     },
-    "affiliation_none": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Affiliation without coverage"
-          }
-        },
-        "bn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "কভারেজ ছাড়া সংযোগ"
-          }
-        },
-        "gu-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "કવરેજ વિના જોડાણ"
-          }
-        },
-        "hi-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "कवरेज के बिना जुड़ाव"
-          }
-        },
-        "kn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ಕವರೇಜ್ ಇಲ್ಲದೆ ಜೋಡಣೆ"
-          }
-        },
-        "ml-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "കവറേജ് ഇല്ലാതെ ബന്ധിപ്പിക്കൽ"
-          }
-        },
-        "mr-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "कव्हरेजशिवाय जोडणी"
-          }
-        },
-        "ta-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "சேவைப் பாதுகாப்பு இல்லாமல் இணைத்தல்"
-          }
-        },
-        "te-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "కవరేజ్ లేకుండా అనుసంధానం"
-          }
-        }
-      }
-    },
     "affiliation_request": {
       "extractionState": "manual",
       "localizations": {
@@ -8379,96 +8910,37 @@
         }
       }
     },
-    "affiliation_pending": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accepted · applying affiliation"
-          }
-        },
-        "bn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "গৃহীত · দোকান সংযুক্ত হচ্ছে"
-          }
-        },
-        "gu-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "સ્વીકારાયું · દુકાન જોડાઈ રહી છે"
-          }
-        },
-        "hi-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "स्वीकृत · दुकान जोड़ी जा रही है"
-          }
-        },
-        "kn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ಒಪ್ಪಿಕೊಳ್ಳಲಾಗಿದೆ · ಅಂಗಡಿ ಜೋಡಣೆಯಾಗುತ್ತಿದೆ"
-          }
-        },
-        "ml-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "അംഗീകരിച്ചു · കട ബന്ധിപ്പിക്കുന്നു"
-          }
-        },
-        "mr-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "स्वीकारले · दुकान जोडले जात आहे"
-          }
-        },
-        "ta-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ஏற்கப்பட்டது · கடை இணைக்கப்படுகிறது"
-          }
-        },
-        "te-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "అంగీకరించబడింది · దుకాణం అనుసంధానమవుతోంది"
-          }
-        }
-      }
-    },
     "affiliation_applied": {
       "extractionState": "manual",
       "localizations": {
         "en-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "Affiliated"
+            "value": "Shop linked"
           }
         },
         "bn-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "দোকান সংযুক্ত হয়েছে"
+            "value": "দোকান যুক্ত হয়েছে"
           }
         },
         "gu-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "દુકાન જોડાઈ ગઈ"
+            "value": "દુકાન જોડાયેલ"
           }
         },
         "hi-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "दुकान जुड़ गई"
+            "value": "दुकान जुड़ी है"
           }
         },
         "kn-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "ಅಂಗಡಿಯನ್ನು ಜೋಡಿಸಲಾಗಿದೆ"
+            "value": "ಅಂಗಡಿ ಲಿಂಕ್ ಆಗಿದೆ"
           }
         },
         "ml-IN": {
@@ -8480,7 +8952,7 @@
         "mr-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "दुकान जोडले आहे"
+            "value": "दुकान जोडले"
           }
         },
         "ta-IN": {
@@ -8492,7 +8964,7 @@
         "te-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "దుకాణం అనుసంధానమైంది"
+            "value": "షాప్ లింక్ అయింది"
           }
         }
       }
@@ -24010,6 +24482,124 @@
           "stringUnit": {
             "state": "translated",
             "value": "ఫిల్టర్‌లు"
+          }
+        }
+      }
+    },
+    "affiliation_pending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linking shop…"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দোকান লিঙ্ক করা হচ্ছে…"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "દુકાન લિંક થઈ રહી છે…"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुकान लिंक हो रही है…"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಅಂಗಡಿಯನ್ನು ಲಿಂಕ್ ಮಾಡಲಾಗುತ್ತಿದೆ…"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "കട ലിങ്ക് ചെയ്യുന്നു…"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुकान लिंक होत आहे…"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கடை இணைக்கப்படுகிறது…"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "దుకానం లింక్ అవుతోంది…"
+          }
+        }
+      }
+    },
+    "affiliation_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linking this shop won’t start a trial or add subscription coverage."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই দোকানটি লিঙ্ক করলে ট্রায়াল শুরু হবে না বা সাবস্ক্রিপশন কভারেজ যোগ হবে না।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આ દુકાન લિંક કરવાથી ટ્રાયલ શરૂ થશે નહીં કે સબ્સ્ક્રિપ્શન કવરેજ ઉમેરાશે નહીં."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस दुकान को लिंक करने से ट्रायल शुरू नहीं होगा और न ही सब्सक्रिप्शन कवरेज जुड़ेगा।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಈ ಅಂಗಡಿಯನ್ನು ಲಿಂಕ್ ಮಾಡುವುದರಿಂದ ಪ್ರಯೋಗಾವಧಿ ಆರಂಭವಾಗುವುದಿಲ್ಲ ಅಥವಾ ಚಂದಾದಾರಿಕೆಯ ವ್ಯಾಪ್ತಿ ಸೇರುವುದಿಲ್ಲ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഈ കട ലിങ്ക് ചെയ്താൽ ട്രയൽ തുടങ്ങുകയോ സബ്‌സ്‌ക്രിപ്‌ഷൻ പരിരക്ഷ ലഭിക്കുകയോ ഇല്ല."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हे दुकान लिंक केल्याने चाचणी कालावधी सुरू होणार नाही किंवा सबस्क्रिप्शन कव्हरेज जोडले जाणार नाही."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்தக் கடையை இணைப்பதால் சோதனைக் காலம் தொடங்காது, சந்தா வசதியும் சேர்க்கப்படாது."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ దుకాణాన్ని లింక్ చేస్తే ట్రయల్ ప్రారంభం కాదు, సబ్‌స్క్రిప్షన్ కవరేజ్ కూడా జోడించబడదు."
           }
         }
       }

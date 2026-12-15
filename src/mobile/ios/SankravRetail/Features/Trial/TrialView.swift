@@ -6,13 +6,30 @@ struct TrialView: View {
 
     var body: some View {
         if let account = model.account, let shop = account.shop {
-            Text(verbatim: shop.shopName)
-                .font(TypeScale.heading)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            trialContent
             let restriction = IssuanceRestriction.reason(account, reservation: nil)
-            Notice(key: restriction.rawValue, tone: .information)
+            if case .affiliation = model.trial {
+                Label {
+                    Text(verbatim: shop.shopName)
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "storefront")
+                }
+                .font(TypeScale.subheadline)
+                .foregroundStyle(brand.ink2)
+                trialContent
+                SectionDivider()
+                Text(LocalizedStringKey(restriction.rawValue))
+                    .font(TypeScale.footnote)
+                    .foregroundStyle(brand.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(verbatim: shop.shopName)
+                    .font(TypeScale.heading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                trialContent
+                Notice(key: restriction.rawValue, tone: .information)
+            }
         }
     }
 
