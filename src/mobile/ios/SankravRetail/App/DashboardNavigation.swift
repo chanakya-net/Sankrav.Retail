@@ -89,7 +89,7 @@ struct DashboardNavigation {
     }
 
     static func availableSections(for roleName: String?) -> [MenuGroup] {
-        let available = ["nav_customers", "nav_suppliers", "nav_subscription"]
+        let available = ["nav_products", "nav_customers", "nav_suppliers", "nav_subscription"]
         return visibleSections(for: roleName)
             .compactMap { group in
                 let items = group.items.filter { available.contains($0.id) }

@@ -1,0 +1,65 @@
+{
+  "sourceLanguage": "en-IN",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan a barcode to find a product or fill in its barcode when adding it."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পণ্য খুঁজতে বা নতুন পণ্যের বারকোড পূরণ করতে ক্যামেরা দিয়ে বারকোড স্ক্যান করুন।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ઉત્પાદન શોધવા અથવા નવું ઉત્પાદન ઉમેરતી વખતે બારકોડ ભરવા માટે કૅમેરાથી બારકોડ સ્કૅન કરો."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उत्पाद खोजने या नया उत्पाद जोड़ते समय उसका बारकोड भरने के लिए कैमरे से बारकोड स्कैन करें।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಉತ್ಪನ್ನವನ್ನು ಹುಡುಕಲು ಅಥವಾ ಹೊಸ ಉತ್ಪನ್ನ ಸೇರಿಸುವಾಗ ಬಾರ್‌ಕೋಡ್ ತುಂಬಲು ಕ್ಯಾಮೆರಾದಿಂದ ಬಾರ್‌ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഉൽപ്പന്നം കണ്ടെത്താനോ പുതിയത് ചേർക്കുമ്പോൾ ബാർകോഡ് പൂരിപ്പിക്കാനോ ക്യാമറ ഉപയോഗിച്ച് ബാർകോഡ് സ്കാൻ ചെയ്യുക."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उत्पादन शोधण्यासाठी किंवा नवीन उत्पादन जोडताना बारकोड भरण्यासाठी कॅमेऱ्याने बारकोड स्कॅन करा."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "தயாரிப்பைக் கண்டறிய அல்லது புதிதாகச் சேர்க்கும்போது பார்கோடை நிரப்ப கேமராவால் பார்கோடை ஸ்கேன் செய்யவும்."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఉత్పత్తిని కనుగొనడానికి లేదా కొత్త ఉత్పత్తిని జోడించేటప్పుడు బార్‌కోడ్‌ను పూరించడానికి కెమెరాతో బార్‌కోడ్‌ను స్కాన్ చేయండి."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

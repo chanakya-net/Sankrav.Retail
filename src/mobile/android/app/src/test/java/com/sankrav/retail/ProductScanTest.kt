@@ -1,0 +1,145 @@
+package com.sankrav.retail
+
+import com.sankrav.retail.features.products.ProductAction
+import com.sankrav.retail.features.products.ProductDraft
+import com.sankrav.retail.features.products.ProductEdit
+import com.sankrav.retail.features.products.ProductFilter
+import com.sankrav.retail.features.products.ProductsState
+import com.sankrav.retail.features.products.SalesMode
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+internal class ProductScanTest {
+    private val code = "0012345678905"
+    private val draft = ProductDraft(name = "Rice", unit = "KG")
+
+    private fun setup(
+        scope: CoroutineScope,
+        services: RetailServices,
+        initial: RetailState,
+        receive: (RetailState) -> Unit,
+    ): ProductController {
+        var current = initial
+        return ProductController(
+            scope,
+            { current },
+            {
+                current = it
+                receive(it)
+            },
+            { services },
+            { error("Unexpected sign out") },
+        )
+    }
+
+    @Test
+    fun scanningInTheCatalogueResetsFiltersAndSearchesTheWholeShop() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val services = RetailServices(harness.api, harness.secrets, harness.clock)
+                val owner = services.sessions.signIn(harness.login)
+                val query = ProductsState(filter = ProductFilter.Inactive, page = 3)
+                var state = RetailState(stage = Stage.Dashboard, account = owner, products = query)
+                harness.enqueue("""{"pageNumber":1,"pageSize":20,"items":[],"totalCount":0}""")
+                coroutineScope {
+                    setup(this, services, state) { state = it }.dispatch(ProductAction.Scan(code))
+                }
+                harness.expect("GET", "items?search=$code&status=all&pageNumber=1&pageSize=20")
+                assertEquals(code, state.products.search)
+                assertEquals(0, state.products.total)
+            }
+        }
+
+    @Test
+    fun refreshKeepsCurrentPageFilterAndSearchWhileAvoidingDuplicateReads() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val services = RetailServices(harness.api, harness.secrets, harness.clock)
+                val owner = services.sessions.signIn(harness.login)
+                val query = ProductsState(filter = ProductFilter.Active, page = 2, search = "Tea", total = 24)
+                var state = RetailState(stage = Stage.Dashboard, account = owner, products = query)
+                harness.enqueue("""{"pageNumber":2,"pageSize":20,"items":[],"totalCount":20}""")
+                coroutineScope {
+                    val controller = setup(this, services, state) { state = it }
+                    controller.dispatch(ProductAction.Refresh)
+                    assertEquals(24, state.products.total)
+                    controller.dispatch(ProductAction.Refresh)
+                }
+                harness.expect("GET", "items?search=Tea&status=active&pageNumber=2&pageSize=20")
+                assertEquals(20, state.products.total)
+                assertEquals(1, harness.server.requestCount)
+            }
+        }
+
+    @Test
+    fun scanningInTheEditorOnlyUpdatesTheScopedDraftAndNeverSendsACommand() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val services = RetailServices(harness.api, harness.secrets, harness.clock)
+                val owner = services.sessions.signIn(harness.login)
+                val editor = ProductsState(edit = ProductEdit(draft), mode = SalesMode.Regular)
+                var state = RetailState(stage = Stage.Dashboard, account = owner, products = editor)
+                coroutineScope {
+                    setup(this, services, state) { state = it }.dispatch(ProductAction.Scan(code))
+                }
+                assertEquals(draft.copy(barcode = code), state.products.edit?.draft)
+                assertEquals(state.products.edit, services.products.restore(owner).edit)
+                assertEquals(0, harness.server.requestCount)
+            }
+        }
+
+    @Test
+    fun generationFillsOnceThenRequiresAnExplicitReplacementWithoutSavingTheProduct() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val services = RetailServices(harness.api, harness.secrets, harness.clock)
+                val owner = services.sessions.signIn(harness.login)
+                val editor = ProductsState(edit = ProductEdit(draft), mode = SalesMode.Regular)
+                var state = RetailState(stage = Stage.Dashboard, account = owner, products = editor)
+
+                suspend fun generate(value: String) {
+                    harness.enqueue("""{"barcode":"$value"}""")
+                    coroutineScope {
+                        val controller = setup(this, services, state) { state = it }
+                        controller.dispatch(ProductAction.Generate)
+                        controller.dispatch(ProductAction.Generate)
+                    }
+                    harness.expect("POST", "items/barcodes/generate")
+                }
+
+                generate("IB-000001")
+                val original = draft.copy(barcode = "IB-000001")
+                assertEquals(original, state.products.edit?.draft)
+                generate("IB-000002")
+                assertEquals("IB-000002", state.products.replacementBarcode)
+                assertEquals(
+                    original,
+                    services.products
+                        .restore(owner)
+                        .edit
+                        ?.draft,
+                )
+                coroutineScope {
+                    val controller = setup(this, services, state) { state = it }
+                    controller.dispatch(ProductAction.Save)
+                    controller.dispatch(ProductAction.KeepBarcode)
+                }
+                assertEquals(original, state.products.edit?.draft)
+                generate("IB-000003")
+                coroutineScope {
+                    setup(this, services, state) { state = it }.dispatch(ProductAction.ReplaceBarcode)
+                }
+                assertEquals(
+                    draft.copy(barcode = "IB-000003"),
+                    services.products
+                        .restore(owner)
+                        .edit
+                        ?.draft,
+                )
+                assertEquals(3, harness.server.requestCount)
+            }
+        }
+}

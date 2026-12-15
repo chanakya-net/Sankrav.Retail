@@ -9,6 +9,8 @@ import com.sankrav.retail.features.dashboard.DashboardAction
 import com.sankrav.retail.features.dashboard.DashboardState
 import com.sankrav.retail.features.parties.PartiesState
 import com.sankrav.retail.features.parties.PartyAction
+import com.sankrav.retail.features.products.ProductAction
+import com.sankrav.retail.features.products.ProductsState
 import com.sankrav.retail.features.shops.ShopAction
 import com.sankrav.retail.features.shops.ShopState
 import com.sankrav.retail.features.shops.ShopStep
@@ -62,6 +64,7 @@ internal data class RetailState(
     val coolingDown: Boolean = false,
     val dashboard: DashboardState = DashboardState(),
     val subscription: SubscriptionState = SubscriptionState(),
+    val products: ProductsState = ProductsState(),
     val parties: PartiesState = PartiesState(),
 ) {
     val canGoBack: Boolean
@@ -113,4 +116,5 @@ internal data class RetailEvents(
     val dashboard: (DashboardAction) -> Unit = {},
     val subscription: (SubscriptionAction) -> Unit = {},
     val parties: (PartyAction) -> Unit = {},
+    val products: (ProductAction) -> Unit = {},
 )

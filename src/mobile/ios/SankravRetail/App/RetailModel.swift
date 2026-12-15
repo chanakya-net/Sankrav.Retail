@@ -25,6 +25,10 @@ final class RetailModel {
     var notice: String?
     private(set) var retryAt: Date?
     private(set) var trial = TrialState.loading
+    var products = ProductsState()
+    @ObservationIgnored var productTask: Task<Void, Never>?
+    @ObservationIgnored var productDraftTask: Task<Void, Never>?
+    @ObservationIgnored var productCooldown: Task<Void, Never>?
     var dashboard = DashboardState()
     var subscription = SubscriptionViewState()
     var parties = PartiesState() {
@@ -344,7 +348,9 @@ final class RetailModel {
         poll?.cancel()
         if case .active = result, let account {
             let restored = try await session.restoreEdits(for: account)
+            let catalogue = try await session.restoreProducts(for: account)
             guard matchesActiveScope(account) else { return }
+            products = catalogue
             parties = restored
             trial = result
             dashboard = DashboardState()

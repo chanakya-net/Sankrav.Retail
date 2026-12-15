@@ -1,0 +1,174 @@
+package com.sankrav.retail
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import com.sankrav.retail.features.products.ProductAction
+import com.sankrav.retail.features.products.ProductDraft
+import com.sankrav.retail.features.products.ProductEdit
+import com.sankrav.retail.features.products.ProductsScreen
+import com.sankrav.retail.features.products.ProductsState
+import com.sankrav.retail.features.products.SalesMode
+import com.sankrav.retail.theme.RetailTheme
+import org.junit.Rule
+import org.junit.Test
+
+internal class ProductTransitionTest {
+    @get:Rule
+    val compose = createComposeRule()
+    private var wide by mutableStateOf(false)
+    private var state by mutableStateOf(ProductsState(total = 0))
+    private var saves = 0
+    private var refreshes = 0
+
+    private fun setup() {
+        compose.setContent {
+            val size = if (wide) DpSize(900.dp, 820.dp) else DpSize(340.dp, 780.dp)
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
+                RetailTheme { ProductsScreen(state, wide, ::dispatch) }
+            }
+        }
+    }
+
+    private fun dispatch(action: ProductAction) {
+        when (action) {
+            is ProductAction.Search -> {
+                state = state.copy(search = action.text)
+            }
+
+            ProductAction.Refresh -> {
+                refreshes++
+                state = state.copy(loading = true)
+            }
+
+            ProductAction.Add -> {
+                state = ProductsState(edit = ProductEdit(ProductDraft()), mode = SalesMode.Regular)
+            }
+
+            is ProductAction.Edit -> {
+                state = state.copy(edit = ProductEdit(action.change(checkNotNull(state.edit).draft)))
+            }
+
+            ProductAction.Generate -> {
+                state = state.offerBarcode("IB-000007")
+            }
+
+            ProductAction.ReplaceBarcode -> {
+                state = state.withBarcode(checkNotNull(state.replacementBarcode))
+            }
+
+            ProductAction.KeepBarcode -> {
+                state = state.copy(replacementBarcode = null)
+            }
+
+            ProductAction.Save -> {
+                saves++
+                state = state.copy(saving = true)
+            }
+
+            else -> {
+                error("Unexpected action during resize")
+            }
+        }
+    }
+
+    @Test
+    fun pullRefreshesOnceAndBothActionsStayBelowTheList() {
+        setup()
+        val grid = compose.onNodeWithTag("catalogue")
+        grid.performTouchInput { swipeDown() }
+        compose.waitForIdle()
+        grid.performTouchInput { swipeDown() }
+        compose.runOnIdle { check(refreshes == 1) }
+        for (expanded in listOf(false, true)) {
+            compose.runOnIdle { wide = expanded }
+            val bottom = grid.fetchSemanticsNode().boundsInRoot.bottom
+            val scan =
+                compose
+                    .onNodeWithTag("product-scan")
+                    .assertIsDisplayed()
+                    .fetchSemanticsNode()
+                    .boundsInRoot
+            val add =
+                compose
+                    .onNodeWithTag("add-product")
+                    .assertIsDisplayed()
+                    .fetchSemanticsNode()
+                    .boundsInRoot
+            check(scan.top >= bottom && add.top >= bottom && scan.right < add.left)
+        }
+    }
+
+    @Test
+    fun preservesSearchCursorDraftAndInFlightSave() {
+        setup()
+        val search = compose.onNodeWithTag("product-search")
+        search.performTextInput("tea")
+        compose.runOnIdle { wide = true }
+        search.assertTextEquals("tea")
+        compose.runOnIdle { wide = false }
+        search.assertTextEquals("tea")
+        compose.onNodeWithTag("add-product").performClick()
+        val field = compose.onNodeWithTag("product-name")
+        field.performScrollTo().performTextInput("sample")
+        field.performTextInputSelection(TextRange(2))
+        compose.runOnIdle { wide = true }
+        field.performScrollTo().performTextInput("X")
+        compose.runOnIdle { wide = false }
+        field.performScrollTo().performTextInput("Y")
+        field.assertTextEquals("saXYmple")
+        compose.onNodeWithTag("product-save").performClick()
+        for (expanded in listOf(true, false)) {
+            compose.runOnIdle { wide = expanded }
+            compose.onNodeWithTag("product-save").assertIsNotEnabled()
+            compose.onNodeWithTag("product-back").assertIsNotEnabled()
+            field.assertTextEquals("saXYmple")
+        }
+        compose.runOnIdle { check(saves == 1) }
+    }
+
+    @Test
+    fun generateStaysVisibleAndReplacementSurvivesResizing() {
+        setup()
+        compose.onNodeWithTag("add-product").performClick()
+        val field = compose.onNodeWithTag("product-barcode")
+        val generate = compose.onNodeWithTag("product-generate")
+        for (expanded in listOf(false, true, false)) {
+            compose.runOnIdle { wide = expanded }
+            generate.performScrollTo().assertIsDisplayed()
+            val barcode = field.getUnclippedBoundsInRoot()
+            val generator = generate.getUnclippedBoundsInRoot()
+            val scanner = compose.onNodeWithTag("product-scan").assertIsDisplayed().getUnclippedBoundsInRoot()
+            check(listOf(scanner, generator).all { it.right - it.left >= 48.dp && it.bottom - it.top >= 48.dp })
+            check(scanner.top >= barcode.bottom && generator.top == scanner.top)
+            check(generator.left - scanner.right >= 12.dp)
+        }
+        field.performTextInput("001")
+        generate.performScrollTo().performClick()
+        compose.runOnIdle { wide = true }
+        compose.onNodeWithTag("keep-barcode").performClick()
+        field.assertTextEquals("001")
+        generate.performScrollTo().performClick()
+        compose.runOnIdle { wide = false }
+        compose.onNodeWithTag("replace-barcode").performClick()
+        field.assertTextEquals("IB-000007")
+        compose.runOnIdle { check(saves == 0) }
+    }
+}
