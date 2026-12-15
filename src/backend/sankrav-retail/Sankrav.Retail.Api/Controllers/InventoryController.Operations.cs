@@ -141,7 +141,7 @@ public sealed partial class InventoryController
         // A missing version would bind to 0 and read as a conflict; it is a malformed request.
         if (request.ExpectedVersion is not { } expectedVersion)
         {
-            return new List<Error> { Errors.Inventory.PriceVersionRequired }.ToProblemResult();
+            return Errors.Inventory.PriceVersionRequired.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<BatchPriceUpdateResultDto>>(
@@ -181,7 +181,7 @@ public sealed partial class InventoryController
 
         if (request.ExpectedVersion is not { } expectedVersion)
         {
-            return new List<Error> { Errors.PurchaseReceipt.VersionRequired }.ToProblemResult();
+            return Errors.PurchaseReceipt.VersionRequired.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<ReceiptCostCorrectionResultDto>>(
@@ -247,10 +247,7 @@ public sealed partial class InventoryController
 
         if (string.IsNullOrWhiteSpace(effectiveSearchTerm))
         {
-            return new List<Error>
-            {
-                Errors.Inventory.SearchTermRequired
-            }.ToProblemResult();
+            return Errors.Inventory.SearchTermRequired.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<IReadOnlyList<AvailableBatchDto>>>(

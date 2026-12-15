@@ -86,7 +86,7 @@ public sealed class OfflineReconciliationController : AuthenticatedControllerBas
 
         if (request is null)
         {
-            return new List<Error> { Errors.Reconciliation.UnknownAction }.ToProblemResult();
+            return Errors.Reconciliation.UnknownAction.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<ReconciliationCaseDto>>(
@@ -133,7 +133,7 @@ public sealed class OfflineReconciliationController : AuthenticatedControllerBas
         var bundle = request is null ? null : ReadBundle(request.Bundle);
         if (bundle is null)
         {
-            return new List<Error> { Errors.Recovery.BundleInvalid }.ToProblemResult();
+            return Errors.Recovery.BundleInvalid.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<RecoverySubmissionResultDto>>(

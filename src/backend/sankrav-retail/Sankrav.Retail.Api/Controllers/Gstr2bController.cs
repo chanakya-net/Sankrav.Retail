@@ -41,12 +41,12 @@ public sealed class Gstr2bController(IMessageBus bus) : AuthenticatedControllerB
 
         if (!string.Equals(request.Format, "json", StringComparison.OrdinalIgnoreCase))
         {
-            return new List<Error> { Errors.Gstr2b.UnsupportedFormat }.ToProblemResult();
+            return Errors.Gstr2b.UnsupportedFormat.ToProblemResult();
         }
 
         if (request.Document.ValueKind != JsonValueKind.Object)
         {
-            return new List<Error> { Errors.Gstr2b.UploadInvalid }.ToProblemResult();
+            return Errors.Gstr2b.UploadInvalid.ToProblemResult();
         }
 
         var command = new ImportGstr2bCommand(Actor(), parsed.Value, request.OperationId, request.Document.GetRawText());
@@ -161,7 +161,7 @@ public sealed class Gstr2bController(IMessageBus bus) : AuthenticatedControllerB
         };
         if (exportKind is null || format != "xlsx")
         {
-            return new List<Error> { Errors.Gstr2b.ExportInvalid }.ToProblemResult();
+            return Errors.Gstr2b.ExportInvalid.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<Gstr2bExportDto>>(

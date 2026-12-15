@@ -53,7 +53,7 @@ public abstract class AuthenticatedControllerBase : ControllerBase
     {
         if (ActiveShopId is null)
         {
-            return new List<Error> { Errors.Shop.ActiveShopNotSelected }.ToProblemResult();
+            return Errors.Shop.ActiveShopNotSelected.ToProblemResult();
         }
 
         return null;

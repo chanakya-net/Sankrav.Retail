@@ -65,7 +65,7 @@ public sealed partial class SalesController : AuthenticatedControllerBase
 
         if (request?.Sales is null)
         {
-            return new List<Error> { Errors.Sale.OfflineSalesRequired }.ToProblemResult();
+            return Errors.Sale.OfflineSalesRequired.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<OfflineSalesSyncResponseDto>>(
