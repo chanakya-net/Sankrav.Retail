@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -33,11 +35,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -62,6 +68,7 @@ import com.sankrav.retail.core.ui.Style
 import com.sankrav.retail.core.ui.Tone
 import com.sankrav.retail.theme.LocalBrand
 import com.sankrav.retail.theme.Scale
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -79,6 +86,9 @@ internal fun ProductsScreen(
         ProductEditor(state, send)
         return
     }
+    val grid = rememberLazyGridState()
+    val search = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
     val canRefresh = state.canRefresh
     val refreshLabel = stringResource(R.string.refresh)
     Column(Modifier.fillMaxSize()) {
@@ -100,21 +110,31 @@ internal fun ProductsScreen(
                     }
                 },
         ) {
-            ProductGrid(state, wide, send)
+            ProductGrid(state, wide, grid, search, send)
         }
-        if (!state.pending && !state.cooling) CatalogueActions(send)
+        if (!state.pending && !state.cooling) {
+            CatalogueActions(send) {
+                scope.launch {
+                    grid.scrollToItem(0)
+                    search.requestFocus()
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun CatalogueActions(send: (ProductAction) -> Unit) {
+private fun CatalogueActions(
+    send: (ProductAction) -> Unit,
+    manual: () -> Unit,
+) {
     val colors = LocalBrand.current
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Scale.gap, vertical = Scale.sm),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ScanButton(enabled = true, send = send, modifier = Modifier.padding(end = Scale.field))
+        ScanButton(enabled = true, send = send, manual = manual, modifier = Modifier.padding(end = Scale.field))
         ExtendedFloatingActionButton(
             onClick = { send(ProductAction.Add) },
             modifier = Modifier.weight(1f, fill = false).testTag("add-product"),
@@ -128,6 +148,7 @@ private fun CatalogueActions(send: (ProductAction) -> Unit) {
 
 @Composable
 private fun CatalogueHeader(
+    search: FocusRequester,
     state: ProductsState,
     send: (ProductAction) -> Unit,
 ) {
@@ -157,8 +178,10 @@ private fun CatalogueHeader(
             if (!state.pending) {
                 CompositionLocalProvider(LocalBusy provides state.cooling) {
                     key(state.barcodeRevision) {
-                        Input(R.string.product_name_or_barcode, state.search, tag = "product-search") {
-                            send(ProductAction.Search(it))
+                        Box(Modifier.fillMaxWidth().focusRequester(search)) {
+                            Input(R.string.product_name_or_barcode, state.search, tag = "product-search") {
+                                send(ProductAction.Search(it))
+                            }
                         }
                     }
                 }
@@ -218,16 +241,19 @@ private fun CatalogueFilter(
 private fun ProductGrid(
     state: ProductsState,
     wide: Boolean,
+    grid: LazyGridState,
+    search: FocusRequester,
     send: (ProductAction) -> Unit,
 ) {
     LazyVerticalGrid(
+        state = grid,
         columns = GridCells.Fixed(if (wide) 2 else 1),
         modifier = Modifier.fillMaxSize().testTag("catalogue"),
         contentPadding = PaddingValues(bottom = Scale.field),
         horizontalArrangement = Arrangement.spacedBy(Scale.field),
         verticalArrangement = Arrangement.spacedBy(Scale.sm),
     ) {
-        item(span = { GridItemSpan(maxLineSpan) }) { Column { CatalogueHeader(state, send) } }
+        item(span = { GridItemSpan(maxLineSpan) }) { Column { CatalogueHeader(search, state, send) } }
         if (state.pending || state.saved != null || state.error != null || state.total == 0) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 ProductNotices(state, send)
@@ -251,7 +277,13 @@ private fun ProductNotices(
     Column(Modifier.padding(horizontal = Scale.field), verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
         if (state.pending) {
             Notice(R.string.party_save_unknown, Tone.Warning)
-            state.edit?.draft?.let { Text(it.name + " · " + it.barcode, color = LocalBrand.current.ink) }
+            state.edit?.draft?.let {
+                Detail(R.string.recovery_draft, it.name)
+                Text(it.barcode, style = MaterialTheme.typography.bodyMedium, color = LocalBrand.current.ink2)
+            }
+        }
+        if (state.pending && state.rows.isNotEmpty()) {
+            Text(stringResource(R.string.recovery_matches), style = MaterialTheme.typography.titleSmall)
         }
         state.saved?.let {
             Notice(R.string.product_saved, Tone.Success)
@@ -263,9 +295,13 @@ private fun ProductNotices(
                 send(ProductAction.Refresh)
             }
         }
-        if (state.total == 0 && state.error == null) {
+        if (state.total == 0 && state.error == null && !state.loading) {
             val empty = state.search.isBlank() && state.filter == ProductFilter.All
-            Notice(if (empty) R.string.product_no_items_found else R.string.product_empty)
+            if (state.pending) {
+                Text(stringResource(R.string.product_empty))
+            } else {
+                Notice(if (empty) R.string.product_no_items_found else R.string.product_empty)
+            }
         }
     }
 }
@@ -275,7 +311,7 @@ private fun ProductFooter(
     state: ProductsState,
     send: (ProductAction) -> Unit,
 ) {
-    Column(Modifier.padding(horizontal = Scale.field)) {
+    Column(Modifier.padding(horizontal = Scale.field), verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
         if (state.page > 1 || state.hasNext) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(enabled = state.canRefresh && state.page > 1, onClick = { send(ProductAction.Page(state.page - 1)) }) {
@@ -288,7 +324,10 @@ private fun ProductFooter(
         }
         if (state.pending && state.total != null && state.canRefresh && state.error == null) {
             if (state.rows.isNotEmpty()) Action(R.string.party_found) { send(ProductAction.Found) }
-            if (!state.hasNext) Action(R.string.party_review_retry) { send(ProductAction.Review) }
+            if (!state.hasNext) {
+                val style = if (state.rows.isEmpty()) Style.Primary else Style.Outlined
+                Action(R.string.party_review_retry, style) { send(ProductAction.Review) }
+            }
         }
     }
 }

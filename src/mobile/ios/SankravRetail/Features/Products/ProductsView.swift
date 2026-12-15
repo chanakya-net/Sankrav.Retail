@@ -4,6 +4,7 @@ struct ProductsView: View {
     @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
     @Environment(\.dynamicTypeSize) private var textSize
+    @FocusState private var searchFocused: Bool
     let wideBody: Bool
     let back: (() -> Void)?
     private var state: ProductsState { model.products }
@@ -19,6 +20,7 @@ struct ProductsView: View {
                         prompt: wideBody || textSize.isAccessibilitySize
                             ? Text("common_search") : Text("product_name_or_barcode")
                     )
+                    .searchFocused($searchFocused)
                 }
             }
             .navigationTitle(Text("nav_products"))
@@ -65,7 +67,7 @@ struct ProductsView: View {
     }
 
     private var scanButton: some View {
-        ProductScanButton { model.browseProducts(page: 1, search: $0, filter: .all) }
+        ProductScanButton(manual: { searchFocused = true }) { model.browseProducts(page: 1, search: $0, filter: .all) }
             .accessibilityIdentifier("catalogue-scan")
             .fixedSize(horizontal: true, vertical: false)
             .foregroundStyle(brand.primaryInk)
@@ -97,8 +99,14 @@ struct ProductsView: View {
         List {
             if state.pending {
                 Section {
-                    Label("party_save_unknown", systemImage: "exclamationmark.triangle")
-                    if let draft = state.edit?.draft { Text(verbatim: draft.name + " · " + draft.barcode) }
+                    Notice(key: "party_save_unknown", tone: .attention)
+                    if let draft = state.edit?.draft {
+                        VStack(alignment: .leading, spacing: Measure.micro) {
+                            Text("recovery_draft").font(.subheadline).foregroundStyle(brand.muted)
+                            Text(verbatim: draft.name).font(.headline)
+                            Text(verbatim: draft.barcode).font(.body.monospacedDigit()).foregroundStyle(brand.ink2)
+                        }
+                    }
                 }
             } else {
                 filters
@@ -163,15 +171,21 @@ struct ProductsView: View {
     @ViewBuilder private func results(_ page: DirectoryPage<ProductDTO>) -> some View {
         if page.totalCount == 0 {
             let empty = state.query.search.trimmed.isEmpty && state.filter == .all
-            ContentUnavailableView(
-                LocalizedStringKey(empty ? "product_no_items_found" : "product_empty"),
-                systemImage: "shippingbox"
-            )
+            if state.pending {
+                Text("product_empty").foregroundStyle(brand.muted)
+            } else {
+                ContentUnavailableView(
+                    LocalizedStringKey(empty ? "product_no_items_found" : "product_empty"),
+                    systemImage: "shippingbox"
+                )
+            }
         } else {
             Section {
                 ForEach(page.items) { product in
                     ProductRow(product: product)
                 }
+            } header: {
+                if state.pending { Text("recovery_matches") }
             }
         }
         if page.pageNumber > 1 || page.hasNext {
@@ -187,10 +201,13 @@ struct ProductsView: View {
         }
         if state.pending {
             Section {
-                if !page.items.isEmpty { Button("party_found") { model.resolveProduct(found: true) } }
-                if !page.hasNext { Button("party_review_retry") { model.resolveProduct(found: false) } }
+                RecoveryActions(matches: !page.items.isEmpty, hasNext: page.hasNext) { found in
+                    model.resolveProduct(found: found)
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(FormSurface.transparent)
             }
-            .disabled(state.loading || state.saving || state.errorKey != nil)
+            .disabled(state.loading || state.saving || state.cooling || state.errorKey != nil)
         }
     }
 }

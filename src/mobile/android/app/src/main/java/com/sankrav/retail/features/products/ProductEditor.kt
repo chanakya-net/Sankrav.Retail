@@ -29,9 +29,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -42,6 +45,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.sankrav.retail.R
 import com.sankrav.retail.core.ui.Action
 import com.sankrav.retail.core.ui.ChoiceChips
+import com.sankrav.retail.core.ui.Detail
 import com.sankrav.retail.core.ui.Heading
 import com.sankrav.retail.core.ui.Input
 import com.sankrav.retail.core.ui.LocalBusy
@@ -60,7 +64,7 @@ internal fun ProductEditor(
     val draft = state.edit?.draft ?: return
     val busy = state.saving || state.loading
     val colors = LocalBrand.current
-    state.replacementBarcode?.let { BarcodeConfirmation(it, send) }
+    state.replacementBarcode?.let { BarcodeConfirmation(draft.barcode, it, send) }
     BackHandler { if (!state.saving) send(ProductAction.Cancel) }
     CompositionLocalProvider(LocalBusy provides busy) {
         Column(Modifier.fillMaxSize()) {
@@ -111,13 +115,18 @@ private fun IdentityCard(
 ) {
     SectionCard {
         Input(R.string.product_name, draft.name, tag = "product-name") { send(ProductAction.Edit { d -> d.copy(name = it) }) }
-        Column(verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
+        val barcode = remember { FocusRequester() }
+        Column(Modifier.focusRequester(barcode), verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
             key(state.barcodeRevision) {
                 Input(R.string.product_barcode, draft.barcode, tag = "product-barcode") {
                     send(ProductAction.Edit { d -> d.copy(barcode = it) })
                 }
             }
-            BarcodeActions(enabled = !LocalBusy.current && !state.cooling && state.mode != null, send = send)
+            BarcodeActions(
+                enabled = !LocalBusy.current && !state.cooling && state.mode != null,
+                send = send,
+                manual = { barcode.requestFocus() },
+            )
         }
         Input(R.string.product_description, draft.description, tag = "product-description") {
             send(ProductAction.Edit { d -> d.copy(description = it) })
@@ -138,6 +147,7 @@ private fun IdentityCard(
 private fun BarcodeActions(
     enabled: Boolean,
     send: (ProductAction) -> Unit,
+    manual: () -> Unit,
 ) {
     val generateLabel = stringResource(R.string.product_generate_barcode)
     FlowRow(
@@ -145,7 +155,7 @@ private fun BarcodeActions(
         horizontalArrangement = Arrangement.spacedBy(Scale.gap, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(Scale.sm),
     ) {
-        ScanButton(enabled = enabled, send = send)
+        ScanButton(enabled = enabled, send = send, manual = manual)
         FilledTonalButton(
             enabled = enabled,
             onClick = { send(ProductAction.Generate) },
@@ -160,6 +170,7 @@ private fun BarcodeActions(
 
 @Composable
 private fun BarcodeConfirmation(
+    current: String,
     code: String,
     send: (ProductAction) -> Unit,
 ) {
@@ -167,7 +178,12 @@ private fun BarcodeConfirmation(
     AlertDialog(
         onDismissRequest = keep,
         title = { Text(stringResource(R.string.replace_barcode)) },
-        text = { Text(code) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Scale.field)) {
+                Detail(R.string.current_barcode, current)
+                Detail(R.string.new_barcode, code)
+            }
+        },
         dismissButton = {
             TextButton(onClick = keep, modifier = Modifier.testTag("keep-barcode")) {
                 Text(stringResource(R.string.keep_barcode))

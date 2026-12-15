@@ -49,13 +49,16 @@ struct RetailRootView: View {
                 ShopSwitchSheet(account: account)
             }
         }
-        .confirmationDialog("delete_account", isPresented: $confirmingDeletion, titleVisibility: .visible) {
-            Button("delete_account", role: .destructive) { model.requestDeletion() }
+        .alert("delete_account", isPresented: $confirmingDeletion) {
+            Button("send_request", role: .destructive) { model.requestDeletion() }
             Button("cancel", role: .cancel) {}
         } message: {
             Text("deletion_warning")
         }
-        .alert("delete_account", isPresented: deletionResult) {
+        .alert(
+            Text(model.deletionNotice == "deletion_requested" ? "request_received" : "delete_account"),
+            isPresented: deletionResult
+        ) {
             Button("done", action: model.dismissDeletionNotice)
         } message: {
             Text(LocalizedStringKey(model.deletionNotice ?? "loading"))
@@ -131,7 +134,7 @@ struct RetailRootView: View {
 
     private var workflowAlignment: Alignment {
         switch model.destination {
-        case .shop, .trial, .selection: .top
+        case .shop, .trial, .selection, .uncertain, .recovery: .top
         default: .center
         }
     }
@@ -215,10 +218,17 @@ struct RetailRootView: View {
         case .shop: ShopSetupView()
         case .trial: TrialView()
         case .uncertain, .recovery:
-            GroupedSection {
-                Notice(key: model.destination == .recovery ? "shop_recovery" : "shop_unknown", tone: .attention)
-                MainAction("refresh", action: model.recover)
+            let uncertain = model.destination == .uncertain
+            Heading(uncertain ? "shop_check" : "shop_help")
+            if uncertain {
+                Text("shop_unknown")
+                    .font(TypeScale.body)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            Text("review_shops")
+                .foregroundStyle(brand.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+            MainAction("refresh", action: model.recover)
         }
     }
 }

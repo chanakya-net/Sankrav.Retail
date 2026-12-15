@@ -24604,61 +24604,238 @@
         }
       }
     },
-    "replace_barcode": {
+    "recovery_draft": {
       "extractionState": "manual",
       "localizations": {
         "en-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "This will replace the current barcode. Replace it?"
+            "value": "Draft"
           }
         },
         "bn-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "এটি বর্তমান বারকোড প্রতিস্থাপন করবে। এটা প্রতিস্থাপন?"
+            "value": "খসড়া"
           }
         },
         "gu-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "આ વર્તમાન બારકોડને બદલશે. તેને બદલો?"
+            "value": "મુસદ્દો"
           }
         },
         "hi-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह मौजूदा बारकोड की जगह लेगा. इसे बदलें?"
+            "value": "मसौदा"
           }
         },
         "kn-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "ಇದು ಪ್ರಸ್ತುತ ಬಾರ್‌ಕೋಡ್ ಅನ್ನು ಬದಲಾಯಿಸುತ್ತದೆ. ಅದನ್ನು ಬದಲಿಸುವುದೇ?"
+            "value": "ಕರಡು"
           }
         },
         "ml-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "ഇത് നിലവിലുള്ള ബാർകോഡിന് പകരമാകും. അത് മാറ്റിസ്ഥാപിക്കണോ?"
+            "value": "കരട്"
           }
         },
         "mr-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "हे वर्तमान बारकोड बदलेल. ते बदलायचे?"
+            "value": "मसुदा"
           }
         },
         "ta-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "இது தற்போதைய பார்கோடை மாற்றும். அதை மாற்றவா?"
+            "value": "வரைவு"
           }
         },
         "te-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఇది ప్రస్తుత బార్‌కోడ్‌ని భర్తీ చేస్తుంది. దాన్ని భర్తీ చేయాలా?"
+            "value": "ముసాయిదా"
+          }
+        }
+      }
+    },
+    "recovery_matches": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matches"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "মিল"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "મેળ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मिलान"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಹೊಂದಾಣಿಕೆಗಳು"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "പൊരുത്തങ്ങൾ"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जुळण्या"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பொருத்தங்கள்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సరిపోలినవి"
+          }
+        }
+      }
+    },
+    "manual_barcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter Manually"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ম্যানুয়ালি প্রবেশ করুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "મેન્યુઅલી દાખલ કરો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मैन्युअल रूप से दर्ज करें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಹಸ್ತಚಾಲಿತವಾಗಿ ನಮೂದಿಸಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സ്വമേധയാ നൽകുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "व्यक्तिचलितपणे प्रविष्ट करा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கைமுறையாக உள்ளிடவும்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మాన్యువల్‌గా నమోదు చేయండి"
+          }
+        }
+      }
+    },
+    "scanner_starting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starting camera scanner…"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ক্যামেরা স্ক্যানার চালু হচ্ছে…"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "કેમેરા સ્કેનર શરૂ થઈ રહ્યું છે…"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कैमरा स्कैनर शुरू हो रहा है…"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಕ್ಯಾಮೆರಾ ಸ್ಕ್ಯಾನರ್ ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ…"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ക്യാമറ സ്കാനർ ആരംഭിക്കുന്നു…"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कॅमेरा स्कॅनर सुरू होत आहे…"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கேமரா ஸ்கேனர் தொடங்குகிறது…"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కెమెరా స్కానర్ ప్రారంభమవుతోంది…"
           }
         }
       }
@@ -26970,55 +27147,114 @@
         "en-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not found. Review draft"
+            "value": "Review draft"
           }
         },
         "bn-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "পাইনি। খসড়া দেখুন"
+            "value": "খসড়া দেখুন"
           }
         },
         "gu-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "મળ્યું નથી. ડ્રાફ્ટ જુઓ"
+            "value": "ડ્રાફ્ટ તપાસો"
           }
         },
         "hi-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "नहीं मिला। ड्राफ़्ट देखें"
+            "value": "ड्राफ़्ट देखें"
           }
         },
         "kn-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "ಸಿಗಲಿಲ್ಲ. ಕರಡು ನೋಡಿ"
+            "value": "ಕರಡು ಪರಿಶೀಲಿಸಿ"
           }
         },
         "ml-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "കണ്ടെത്തിയില്ല. കരട് പരിശോധിക്കുക"
+            "value": "കരട് പരിശോധിക്കുക"
           }
         },
         "mr-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "सापडले नाही. मसुदा पाहा"
+            "value": "मसुदा तपासा"
           }
         },
         "ta-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "காணவில்லை. வரைவைச் சரிபார்க்கவும்"
+            "value": "வரைவைச் சரிபார்க்கவும்"
           }
         },
         "te-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "కనిపించలేదు. చిత్తుప్రతి చూడండి"
+            "value": "డ్రాఫ్ట్‌ను పరిశీలించండి"
+          }
+        }
+      }
+    },
+    "review_shops": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh to check the shops linked to this account. If yours is missing, contact support before creating another."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই অ্যাকাউন্টে যুক্ত দোকানগুলি দেখতে রিফ্রেশ করুন। আপনার দোকান না থাকলে নতুনটি তৈরির আগে সহায়তা নিন।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આ ખાતા સાથે જોડાયેલી દુકાનો જોવા રિફ્રેશ કરો. તમારી દુકાન ન દેખાય તો બીજી બનાવતા પહેલાં સહાયનો સંપર્ક કરો."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस खाते से जुड़ी दुकानें देखने के लिए रीफ़्रेश करें। आपकी दुकान न दिखे तो दूसरी बनाने से पहले सहायता लें।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಈ ಖಾತೆಗೆ ಲಿಂಕ್ ಆದ ಅಂಗಡಿಗಳನ್ನು ನೋಡಲು ರಿಫ್ರೆಶ್ ಮಾಡಿ. ನಿಮ್ಮ ಅಂಗಡಿ ಕಾಣಿಸದಿದ್ದರೆ ಮತ್ತೊಂದು ರಚಿಸುವ ಮೊದಲು ಬೆಂಬಲ ತಂಡವನ್ನು ಸಂಪರ್ಕಿಸಿ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "അക്കൗണ്ടുമായി ബന്ധിപ്പിച്ച കടകൾ കാണാൻ പുതുക്കുക. നിങ്ങളുടെ കട കാണുന്നില്ലെങ്കിൽ മറ്റൊന്ന് സൃഷ്ടിക്കുന്നതിന് മുമ്പ് സഹായം തേടുക."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या खात्याशी जोडलेली दुकाने पाहण्यासाठी रिफ्रेश करा. तुमचे दुकान दिसत नसल्यास दुसरे तयार करण्याआधी मदत घ्या."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்தக் கணக்குடன் இணைத்த கடைகளைப் பார்க்கப் புதுப்பிக்கவும். உங்கள் கடை இல்லாவிட்டால், புதிதாக ஒன்றை உருவாக்கும் முன் உதவியை நாடவும்."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ ఖాతాకు లింక్ చేసిన దుకాణాలను చూడటానికి రిఫ్రెష్ చేయండి. మీది కనిపించకపోతే మరో దుకాణాన్ని సృష్టించే ముందు సహాయం కోరండి."
           }
         }
       }
@@ -27436,13 +27672,603 @@
         }
       }
     },
+    "camera_denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera access is off"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ক্যামেরা অ্যাক্সেস বন্ধ"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "કૅમેરાનો ઍક્સેસ બંધ છે"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कैमरे की अनुमति बंद है"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಕ್ಯಾಮೆರಾ ಪ್ರವೇಶ ಆಫ್ ಆಗಿದೆ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ക്യാമറ അനുമതി ഓഫാണ്"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कॅमेरा प्रवेश बंद आहे"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கேமரா அணுகல் முடக்கப்பட்டுள்ளது"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కెమెరా యాక్సెస్ ఆఫ్‌లో ఉంది"
+          }
+        }
+      }
+    },
+    "camera_settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open settings"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সেটিংস খুলুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સેટિંગ્સ ખોલો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटिंग खोलें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ക്രമീകരണങ്ങൾ തുറക്കുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटिंग्ज उघडा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "அமைப்புகளைத் திற"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సెట్టింగ్‌లు తెరవండి"
+          }
+        }
+      }
+    },
+    "scanner_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The scanner can’t start on this device. Enter the barcode manually."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ডিভাইসে স্ক্যানার চালু হচ্ছে না। বারকোড লিখুন।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આ ઉપકરણ પર સ્કૅનર શરૂ થઈ શકતું નથી. બારકોડ જાતે દાખલ કરો."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस पर स्कैनर शुरू नहीं हो सका। बारकोड खुद दर्ज करें।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಈ ಸಾಧನದಲ್ಲಿ ಸ್ಕ್ಯಾನರ್ ಪ್ರಾರಂಭಿಸಲಾಗುತ್ತಿಲ್ಲ. ಬಾರ್‌ಕೋಡ್ ಅನ್ನು ಟೈಪ್ ಮಾಡಿ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഈ ഉപകരണത്തിൽ സ്കാനർ പ്രവർത്തിപ്പിക്കാനാകുന്നില്ല. ബാർകോഡ് ടൈപ്പ് ചെയ്യുക."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या डिव्हाइसवर स्कॅनर सुरू होत नाही. बारकोड स्वतः टाका."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்தச் சாதனத்தில் ஸ்கேனரைத் தொடங்க முடியவில்லை. பார்கோடை நேரடியாக உள்ளிடவும்."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ పరికరంలో స్కానర్ ప్రారంభం కాలేదు. బార్‌కోడ్‌ను మాన్యువల్‌గా నమోదు చేయండి."
+          }
+        }
+      }
+    },
+    "replace_barcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace barcode?"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বারকোড বদলাবেন?"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "બારકોડ બદલવો છે?"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बारकोड बदलें?"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಬಾರ್‌ಕೋಡ್ ಬದಲಿಸುವುದೇ?"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ബാർകോഡ് മാറ്റണോ?"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बारकोड बदलायचा आहे का?"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பார்கோடை மாற்றவா?"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "బార్‌కోడ్‌ను మార్చాలా?"
+          }
+        }
+      }
+    },
+    "current_barcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current barcode"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বর্তমান বারকোড"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "વર્તમાન બારકોડ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मौजूदा बारकोड"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಪ್ರಸ್ತುತ ಬಾರ್‌ಕೋಡ್"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിലവിലെ ബാർകോഡ്"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सध्याचा बारकोड"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "தற்போதைய பார்கோடு"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ప్రస్తుత బార్‌కోడ్"
+          }
+        }
+      }
+    },
+    "new_barcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New barcode"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নতুন বারকোড"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "નવો બારકોડ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नया बारकोड"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಹೊಸ ಬಾರ್‌ಕೋಡ್"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "പുതിയ ബാർകോഡ്"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नवीन बारकोड"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "புதிய பார்கோடு"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కొత్త బార్‌కోడ్"
+          }
+        }
+      }
+    },
+    "request_received": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request received"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অনুরোধ গৃহীত হয়েছে"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "વિનંતી મળી"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अनुरोध मिला"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ವಿನಂತಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "അഭ്യർത്ഥന ലഭിച്ചു"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विनंती मिळाली"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கோரிக்கை பெறப்பட்டது"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "అభ్యర్థన అందింది"
+          }
+        }
+      }
+    },
+    "send_request": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send request"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অনুরোধ পাঠান"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "વિનંતી મોકલો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अनुरोध भेजें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ವಿನಂತಿ ಕಳುಹಿಸಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "അഭ്യർത്ഥന അയയ്ക്കുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विनंती पाठवा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கோரிக்கையை அனுப்பு"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "అభ్యర్థన పంపండి"
+          }
+        }
+      }
+    },
+    "shop_check": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check shop setup"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দোকানের সেটআপ দেখুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "દુકાનનું સેટઅપ તપાસો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुकान का सेटअप जाँचें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಅಂಗಡಿಯ ಸೆಟಪ್ ಪರಿಶೀಲಿಸಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "കടയുടെ സജ്ജീകരണം പരിശോധിക്കുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुकानाचा सेटअप तपासा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கடை அமைப்பைச் சரிபார்க்கவும்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "దుకాణం సెటప్‌ను తనిఖీ చేయండి"
+          }
+        }
+      }
+    },
+    "shop_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shop setup needs attention"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দোকানের সেটআপে মনোযোগ প্রয়োজন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "દુકાનના સેટઅપ પર ધ્યાન આપવું જરૂરી છે"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुकान के सेटअप पर ध्यान दें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಅಂಗಡಿಯ ಸೆಟಪ್‌ಗೆ ಗಮನ ಅಗತ್ಯವಿದೆ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "കടയുടെ സജ്ജീകരണം ശ്രദ്ധിക്കണം"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुकानाच्या सेटअपकडे लक्ष द्या"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கடை அமைப்பில் கவனம் தேவை"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "దుకాణం సెటప్‌పై శ్రద్ధ అవసరం"
+          }
+        }
+      }
+    },
     "camera_unavailable": {
       "extractionState": "manual",
       "localizations": {
         "en-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "Camera unavailable. Allow camera access in Settings or enter the barcode manually."
+            "value": "Allow camera access in Settings to scan a barcode, or enter it manually."
           }
         },
         "bn-IN": {

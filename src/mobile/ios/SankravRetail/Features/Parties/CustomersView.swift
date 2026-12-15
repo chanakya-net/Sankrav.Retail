@@ -31,7 +31,16 @@ struct CustomersView: View {
                         }
                         if let errorKey = model.parties.errorKey { Notice(key: errorKey, tone: .error) }
                         if model.parties.pending != nil {
-                            Text("party_save_unknown")
+                            Notice(key: "party_save_unknown", tone: .attention)
+                            if model.parties.pending == .customer {
+                                VStack(alignment: .leading, spacing: Measure.micro) {
+                                    Text("recovery_draft").font(.subheadline).foregroundStyle(brand.muted)
+                                    Text(verbatim: model.parties.customerDraft.name)
+                                        .font(.headline)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                if !model.parties.customers.isEmpty { Text("recovery_matches").font(.headline) }
+                            }
                         }
                         if model.parties.customers.isEmpty && !model.parties.customersLoading
                             && model.parties.errorKey == nil
@@ -67,19 +76,22 @@ struct CustomersView: View {
                             .disabled(model.parties.customersLoading)
                         }
                         if model.parties.pending == .customer {
-                            Text(verbatim: model.parties.customerDraft.name)
-                            Group {
-                                Button("party_found") { model.resolveParty(.customer, resume: false) }
-                                Button("party_review_retry") { model.resolveParty(.customer, resume: true) }
-                                    .disabled(model.parties.customerHasNext)
+                            RecoveryActions(
+                                matches: !model.parties.customers.isEmpty,
+                                hasNext: model.parties.customerHasNext
+                            ) { found in
+                                model.resolveParty(.customer, resume: !found)
                             }
-                            .buttonStyle(.bordered)
                             .disabled(!model.parties.canResolve(.customer))
                         }
                     }
                     .padding(.horizontal, Measure.regular)
                     .padding(.top, Measure.regular)
-                    .padding(.bottom, textSize.isAccessibilitySize ? Measure.regular : Measure.fabClearance)
+                    .padding(
+                        .bottom,
+                        textSize.isAccessibilitySize || model.parties.pending != nil
+                            ? Measure.regular : Measure.fabClearance
+                    )
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .scrollBounceBehavior(.always)
@@ -88,28 +100,31 @@ struct CustomersView: View {
                     await model.workspaceTasks.customers?.value
                 }
 
-                Button(action: model.openAddCustomer) {
-                    HStack(spacing: Measure.compact) {
-                        Image(systemName: "plus")
-                            .font(DashboardTypeScale.bodyStrong)
-                        Text("customer_add")
+                if model.parties.pending == nil {
+                    Button(action: model.openAddCustomer) {
+                        HStack(spacing: Measure.compact) {
+                            Image(systemName: "plus")
+                                .font(DashboardTypeScale.bodyStrong)
+                            Text("customer_add")
+                        }
                     }
+                    .buttonStyle(.borderedProminent)
+                    .foregroundStyle(brand.primaryFg)
+                    .padding(Measure.regular)
+                    .accessibilityIdentifier("add-customer-button")
                 }
-                .buttonStyle(.borderedProminent)
-                .foregroundStyle(brand.primaryFg)
-                .disabled(model.parties.pending != nil)
-                .padding(Measure.regular)
-                .accessibilityIdentifier("add-customer-button")
             }
             .background(brand.bg)
             .navigationTitle(Text("nav_customers"))
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(
-                text: Binding(
-                    get: { model.parties.customerSearch },
-                    set: { if model.parties.pending == nil { model.browseCustomers(page: 1, search: $0) } }
-                ),
-                prompt: Text("common_search")
+            .modifier(
+                DirectorySearch(
+                    enabled: model.parties.pending == nil,
+                    text: Binding(
+                        get: { model.parties.customerSearch },
+                        set: { if model.parties.pending == nil { model.browseCustomers(page: 1, search: $0) } }
+                    )
+                )
             )
         }
     }

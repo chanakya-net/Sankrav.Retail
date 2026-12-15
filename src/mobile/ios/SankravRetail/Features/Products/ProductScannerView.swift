@@ -4,16 +4,15 @@ import Vision
 import VisionKit
 
 struct ProductScanButton: View {
+    @Environment(\.openURL) private var openURL
+    let manual: () -> Void
     let accept: (String) -> Void
     @State private var scanning = false
     @State private var result: BarcodeResult?
     @State private var failed = false
 
     var body: some View {
-        Button {
-            result = nil
-            scanning = true
-        } label: {
+        Button(action: scan) {
             Label("product_scan_short", systemImage: "barcode.viewfinder")
                 .accessibilityLabel(Text("scan_product"))
         }
@@ -24,24 +23,43 @@ struct ProductScanButton: View {
                 scanning = false
             }
         }
-        .alert("scanner_title", isPresented: $failed) {
-            Button("close", role: .cancel) {}
+        .alert(Text(result == .denied ? "camera_denied" : "scanner_title"), isPresented: $failed) {
+            if result == .denied, let settings = URL(string: UIApplication.openSettingsURLString) {
+                Button("camera_settings") { openURL(settings) }
+            } else if result == .invalid {
+                Button("retry", action: scan)
+            }
+            Button("manual_barcode", action: manual)
+            Button("cancel", role: .cancel) {}
         } message: {
-            Text(LocalizedStringKey(result == .invalid ? "scan_invalid" : "camera_unavailable"))
+            Text(LocalizedStringKey(failureMessage))
         }
+    }
+
+    private var failureMessage: String {
+        switch result {
+        case .denied: "camera_unavailable"
+        case .invalid: "scan_invalid"
+        default: "scanner_unavailable"
+        }
+    }
+
+    private func scan() {
+        result = nil
+        scanning = true
     }
 
     private func finish() {
         guard let result else { return }
         switch result {
         case .code(let value): accept(value)
-        case .unavailable, .invalid: failed = true
+        case .denied, .unavailable, .invalid: failed = true
         }
     }
 }
 
 enum BarcodeResult: Equatable {
-    case unavailable, invalid
+    case denied, unavailable, invalid
     case code(String)
 
     init(payload: String?, symbology: VNBarcodeSymbology? = nil) {
@@ -71,7 +89,7 @@ private struct ScannerSheet: View {
                 if ready {
                     CameraScanner(finish: finish)
                 } else {
-                    ProgressView()
+                    ProgressView("scanner_starting")
                 }
             }
             .navigationTitle(Text("scanner_title"))
@@ -81,10 +99,14 @@ private struct ScannerSheet: View {
             }
         }
         .task {
-            guard DataScannerViewController.isSupported, await AVCaptureDevice.requestAccess(for: .video),
-                DataScannerViewController.isAvailable
-            else {
-                if !Task.isCancelled { finish(.unavailable) }
+            guard DataScannerViewController.isSupported else {
+                finish(.unavailable)
+                return
+            }
+            let authorized = await AVCaptureDevice.requestAccess(for: .video)
+            guard !Task.isCancelled else { return }
+            guard authorized, DataScannerViewController.isAvailable else {
+                finish(AVCaptureDevice.authorizationStatus(for: .video) == .denied ? .denied : .unavailable)
                 return
             }
             if !Task.isCancelled { ready = true }

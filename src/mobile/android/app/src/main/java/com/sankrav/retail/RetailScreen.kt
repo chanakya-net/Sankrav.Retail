@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
@@ -32,6 +33,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
@@ -51,7 +53,6 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
 import com.sankrav.retail.core.ui.Action
-import com.sankrav.retail.core.ui.Heading
 import com.sankrav.retail.core.ui.LocalBusy
 import com.sankrav.retail.core.ui.LocalThrottle
 import com.sankrav.retail.core.ui.Notice
@@ -75,8 +76,6 @@ import com.sankrav.retail.features.subscription.SubscriptionAction
 import com.sankrav.retail.features.subscription.SubscriptionScreen
 import com.sankrav.retail.features.trial.BillingScreen
 import com.sankrav.retail.features.trial.TrialScreen
-import com.sankrav.retail.theme.AdaptiveColumns
-import com.sankrav.retail.theme.DialogCard
 import com.sankrav.retail.theme.Fold
 import com.sankrav.retail.theme.LocalBrand
 import com.sankrav.retail.theme.MonogramBadge
@@ -164,7 +163,7 @@ internal fun WindowContent(
                 state.panel == Panel.Settings || state.stage is Stage.Setup || state.stage is Stage.Billing || state.stage is Stage.Trial
             val align = if (top) Alignment.TopCenter else Alignment.Center
             Box(Modifier.pane(panels.form).testTag("task"), contentAlignment = align) {
-                if (state.panel == Panel.Settings) {
+                if (state.panel != Panel.Form) {
                     FormBody(state, events)
                 } else {
                     Form(state, events, wideCanvas, panels.companion == null)
@@ -316,7 +315,7 @@ private fun Form(
             EntryScreen(auth.form.step, compact, state, events) { Workflow(state, events) }
         } else {
             val scrolling = rememberScrollState()
-            val limit = if (wideCanvas) Scale.expandedForm else Scale.form
+            val limit = if (wideCanvas && !state.isShopRecovery) Scale.expandedForm else Scale.form
             Column(
                 modifier =
                     Modifier
@@ -334,6 +333,13 @@ private fun Form(
         }
     }
 }
+
+private val RetailState.isShopRecovery: Boolean
+    get() =
+        when ((stage as? Stage.Setup)?.form?.step) {
+            ShopStep.Reconcile, ShopStep.Support -> true
+            else -> false
+        }
 
 @Composable
 private fun BrandHeader(
@@ -362,7 +368,7 @@ private fun BrandHeader(
                 }
             }
             val picking = (state.stage as? Stage.Setup)?.form?.step == ShopStep.Picker
-            if (picking || (!compact && state.stage is Stage.Trial)) {
+            if (picking || (!compact && (state.stage is Stage.Trial || state.isShopRecovery))) {
                 Spacer(Modifier.weight(1f))
             } else {
                 val creatingShop = state.shopPhase != null && state.panel == Panel.Form
@@ -400,63 +406,56 @@ private fun FormBody(
     state: RetailState,
     events: RetailEvents,
 ) {
-    when (state.panel) {
-        Panel.Settings -> {
-            SettingsScreen(
-                appearance = state.appearance ?: return,
-                update = { events.shell(ShellAction.Style(it)) },
-                dismiss = { events.shell(ShellAction.Back) },
-                deleteAccount = if (state.account != null) ({ events.shell(ShellAction.Delete) }) else null,
-            )
-        }
-
-        Panel.Deletion -> {
-            DeletionDialog(events)
-        }
-
-        Panel.Confirmation -> {
-            DialogCard {
-                Notice(R.string.deletion_requested, Tone.Success)
-                Action(R.string.done) { events.shell(ShellAction.Back) }
-            }
-        }
-
-        Panel.Form -> {
-            Workflow(state, events)
-        }
+    if (state.panel == Panel.Form) {
+        Workflow(state, events)
+        return
+    }
+    val dismiss = { events.shell(ShellAction.Back) }
+    SettingsScreen(
+        appearance = state.appearance ?: return,
+        update = { events.shell(ShellAction.Style(it)) },
+        dismiss = dismiss,
+        deleteAccount = if (state.account != null) ({ events.shell(ShellAction.Delete) }) else null,
+    )
+    if (state.panel == Panel.Deletion || state.panel == Panel.Confirmation) {
+        DeletionDialog(state, dismiss) { events.shell(ShellAction.RequestDeletion) }
     }
 }
 
 @Composable
-private fun DeletionDialog(events: RetailEvents) {
+private fun DeletionDialog(
+    state: RetailState,
+    dismiss: () -> Unit,
+    request: () -> Unit,
+) {
+    val received = state.panel == Panel.Confirmation
     val colors = LocalBrand.current
-    DialogCard {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Scale.field),
-        ) {
-            Surface(
-                modifier = Modifier.size(Scale.target),
-                shape = Scale.pill,
-                color = colors.warnBg,
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_warning),
-                        contentDescription = null,
-                        modifier = Modifier.size(Scale.iconLg),
-                        tint = colors.warn,
-                    )
+    AlertDialog(
+        onDismissRequest = { if (!state.busy) dismiss() },
+        title = { Text(stringResource(if (received) R.string.request_received else R.string.delete_account)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Scale.field)) {
+                Text(stringResource(if (received) R.string.deletion_requested else R.string.deletion_warning))
+                if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (!received) state.problem?.let { Notice(it.messageId, Tone.Error) }
+            }
+        },
+        confirmButton = {
+            if (received) {
+                TextButton(onClick = dismiss) { Text(stringResource(R.string.done)) }
+            } else {
+                val enabled = !state.busy && !state.coolingDown
+                TextButton(onClick = request, enabled = enabled, modifier = Modifier.testTag("confirm-deletion")) {
+                    Text(stringResource(R.string.send_request), color = if (enabled) colors.dangerFg else colors.muted)
                 }
             }
-            Heading(R.string.delete_account)
-        }
-        Notice(R.string.deletion_warning, Tone.Warning)
-        AdaptiveColumns(
-            first = { Action(R.string.cancel, Style.Outlined) { events.shell(ShellAction.Back) } },
-            second = { Action(R.string.delete_account, submit = true) { events.shell(ShellAction.RequestDeletion) } },
-        )
-    }
+        },
+        dismissButton = {
+            if (!received) {
+                TextButton(onClick = dismiss, enabled = !state.busy) { Text(stringResource(R.string.cancel)) }
+            }
+        },
+    )
 }
 
 @Composable
