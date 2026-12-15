@@ -65,6 +65,14 @@ export function idbRequest<T>(request: IDBRequest<T>): Promise<T> {
   });
 }
 
+export function idbTransaction(transaction: IDBTransaction): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error ?? new Error('IndexedDB transaction failed.'));
+    transaction.onabort = () => reject(transaction.error ?? new Error('IndexedDB transaction aborted.'));
+  });
+}
+
 export async function withIndexedDb<T>(
   open: () => Promise<IDBDatabase>,
   work: (database: IDBDatabase) => Promise<T>,
@@ -107,7 +115,9 @@ export class KeyValueIndexedDbStore<T> {
       () => openSimpleIndexedDb(this.databaseName, this.databaseVersion, this.storeName, this.keyPath),
       async (db) => {
         const tx = db.transaction(this.storeName, 'readwrite');
-        await idbRequest(tx.objectStore(this.storeName).put(record));
+        const committed = idbTransaction(tx);
+        tx.objectStore(this.storeName).put(record);
+        await committed;
       },
     );
   }
@@ -120,7 +130,9 @@ export class KeyValueIndexedDbStore<T> {
       () => openSimpleIndexedDb(this.databaseName, this.databaseVersion, this.storeName, this.keyPath),
       async (db) => {
         const tx = db.transaction(this.storeName, 'readwrite');
-        await idbRequest(tx.objectStore(this.storeName).delete(key));
+        const committed = idbTransaction(tx);
+        tx.objectStore(this.storeName).delete(key);
+        await committed;
       },
     );
   }
