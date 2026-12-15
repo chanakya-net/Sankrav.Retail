@@ -1,3 +1,4 @@
+using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.ValueObjects;
 
 namespace Sankrav.Retail.Application.Features.SupplierReturns.DTOs;
@@ -119,5 +120,17 @@ public sealed record PurchaseReceiptReversalLotDto(
     Guid StockTransactionId,
     Guid? SupplierLedgerEntryId,
     DateTimeOffset ReversedAt,
-    string Reason);
+    string Reason)
+{
+    internal static PurchaseReceiptReversalLotDto From(PurchaseReceiptReversal reversal) =>
+        new(
+            reversal.Id,
+            reversal.ReceiptValueId,
+            reversal.Quantity,
+            reversal.EffectiveAmount,
+            reversal.StockTransactionId,
+            reversal.SupplierLedgerEntryId,
+            reversal.ReversedAt,
+            reversal.Reason);
+}
 public sealed record PurchaseReceiptReversalResultDto(IReadOnlyList<PurchaseReceiptReversalLotDto> Lots);
