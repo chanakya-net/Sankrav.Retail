@@ -1,5 +1,10 @@
 import { Injectable } from '@angular/core';
 
+import {
+  isIndexedDbAvailable,
+  openSimpleIndexedDb,
+  withIndexedDb,
+} from '../../../core/storage/indexeddb.util';
 import type {
   OfflineQueueSyncResult,
   OfflineQueuedSalePayload,
@@ -72,14 +77,16 @@ export class OfflineSalesQueueIndexedDbService {
       syncAttempts: [],
     };
 
-    this.ensureIndexedDbAvailable();
+    if (!isIndexedDbAvailable()) {
+      throw new Error('IndexedDB is not available.');
+    }
 
     await this.putRecord(record, guard);
     return record;
   }
 
   async getPendingSales(shopId: string, deviceId: string): Promise<readonly OfflineQueuedSaleRecord[]> {
-    if (!shopId || !deviceId || !this.isIndexedDbAvailable()) {
+    if (!shopId || !deviceId || !isIndexedDbAvailable()) {
       return [];
     }
 
@@ -90,7 +97,7 @@ export class OfflineSalesQueueIndexedDbService {
   }
 
   async getRetryableSales(shopId: string, deviceId: string): Promise<readonly OfflineQueuedSaleRecord[]> {
-    if (!shopId || !deviceId || !this.isIndexedDbAvailable()) {
+    if (!shopId || !deviceId || !isIndexedDbAvailable()) {
       return [];
     }
 
@@ -101,7 +108,7 @@ export class OfflineSalesQueueIndexedDbService {
   }
 
   async getQueuedSale(shopId: string, deviceId: string, clientSaleId: string): Promise<OfflineQueuedSaleRecord | null> {
-    if (!shopId || !deviceId || !clientSaleId || !this.isIndexedDbAvailable()) {
+    if (!shopId || !deviceId || !clientSaleId || !isIndexedDbAvailable()) {
       return null;
     }
 
@@ -109,7 +116,7 @@ export class OfflineSalesQueueIndexedDbService {
   }
 
   async markSyncInProgress(shopId: string, deviceId: string, clientSaleId: string): Promise<OfflineQueuedSaleRecord | null> {
-    if (!shopId || !deviceId || !clientSaleId || !this.isIndexedDbAvailable()) {
+    if (!shopId || !deviceId || !clientSaleId || !isIndexedDbAvailable()) {
       return null;
     }
 
@@ -131,7 +138,7 @@ export class OfflineSalesQueueIndexedDbService {
     clientSaleId: string,
     result: OfflineQueueSyncResult
   ): Promise<OfflineQueuedSaleRecord | null> {
-    if (!shopId || !deviceId || !clientSaleId || !this.isIndexedDbAvailable()) {
+    if (!shopId || !deviceId || !clientSaleId || !isIndexedDbAvailable()) {
       return null;
     }
 
@@ -162,7 +169,7 @@ export class OfflineSalesQueueIndexedDbService {
 
   async getStatusCounts(shopId: string, deviceId: string): Promise<Record<OfflineSaleQueueStatus, number>> {
     const base = { ...EMPTY_STATUS_COUNTS };
-    if (!shopId || !deviceId || !this.isIndexedDbAvailable()) {
+    if (!shopId || !deviceId || !isIndexedDbAvailable()) {
       return base;
     }
 
@@ -174,99 +181,105 @@ export class OfflineSalesQueueIndexedDbService {
   }
 
   async deleteOldSyncedRecords(retainForMs: number = 3 * 24 * 60 * 60 * 1000): Promise<number> {
-    if (!this.isIndexedDbAvailable()) {
+    if (!isIndexedDbAvailable()) {
       return 0;
     }
 
-    const database = await this.openDatabase();
-    // Stored rows, not the read projection: a row whose last status update was never recorded is kept.
-    const all = await this.getAllStored(database);
-    const now = Date.now();
+    return this.withDb(async (database) => {
+      // Stored rows, not the read projection: a row whose last status update was never recorded is kept.
+      const all = await this.getAllStored(database);
+      const now = Date.now();
 
-    const stale = all.filter((record) => {
-      if (!RESOLVED_STATUSES.includes(record.status)) return false;
-      if (typeof record.updatedAt !== 'string') return false;
-      const updatedAtMs = Date.parse(record.updatedAt);
-      return !Number.isNaN(updatedAtMs) && now - updatedAtMs > retainForMs;
+      const stale = all.filter((record) => {
+        if (!RESOLVED_STATUSES.includes(record.status)) return false;
+        if (typeof record.updatedAt !== 'string') return false;
+        const updatedAtMs = Date.parse(record.updatedAt);
+        return !Number.isNaN(updatedAtMs) && now - updatedAtMs > retainForMs;
+      });
+
+      await new Promise<void>((resolve, reject) => {
+        const tx = database.transaction(this.storeName, 'readwrite');
+        const store = tx.objectStore(this.storeName);
+        stale.forEach((record) => store.delete(record.key));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+
+      return stale.length;
     });
-
-    await new Promise<void>((resolve, reject) => {
-      const tx = database.transaction(this.storeName, 'readwrite');
-      const store = tx.objectStore(this.storeName);
-      stale.forEach((record) => store.delete(record.key));
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error);
-    });
-
-    return stale.length;
   }
 
-  private async updateRecord(
+  private updateRecord(
     shopId: string,
     deviceId: string,
     clientSaleId: string,
     updater: (record: OfflineQueuedSaleRecord) => OfflineQueuedSaleRecord
   ): Promise<OfflineQueuedSaleRecord | null> {
-    const database = await this.openDatabase();
     const key = this.buildKey(shopId, deviceId, clientSaleId);
 
-    return await new Promise((resolve, reject) => {
-      const tx = database.transaction(this.storeName, 'readwrite');
-      const store = tx.objectStore(this.storeName);
-      const getReq = store.get(key);
-      let updated: OfflineQueuedSaleRecord | null = null;
-      let failed = false;
+    return this.withDb(
+      (database) =>
+        new Promise((resolve, reject) => {
+          const tx = database.transaction(this.storeName, 'readwrite');
+          const store = tx.objectStore(this.storeName);
+          const getReq = store.get(key);
+          let updated: OfflineQueuedSaleRecord | null = null;
+          let failed = false;
 
-      getReq.onsuccess = () => {
-        const raw = getReq.result as OfflineQueuedSaleRecord | undefined;
-        if (!raw) return;
-        updated = updater(raw);
-        const putReq = store.put(updated);
-        putReq.onerror = () => {
-          failed = true;
-          reject(putReq.error);
-        };
-      };
-      getReq.onerror = () => {
-        failed = true;
-        reject(getReq.error);
-      };
-      tx.oncomplete = () => {
-        if (!failed) resolve(updated ? this.toCompatibleReadRecord(updated) : null);
-      };
-      tx.onerror = () => {
-        if (!failed) reject(tx.error ?? getReq.error);
-      };
-      tx.onabort = () => {
-        if (!failed) reject(tx.error ?? getReq.error);
-      };
-    });
+          getReq.onsuccess = () => {
+            const raw = getReq.result as OfflineQueuedSaleRecord | undefined;
+            if (!raw) return;
+            updated = updater(raw);
+            const putReq = store.put(updated);
+            putReq.onerror = () => {
+              failed = true;
+              reject(putReq.error);
+            };
+          };
+          getReq.onerror = () => {
+            failed = true;
+            reject(getReq.error);
+          };
+          tx.oncomplete = () => {
+            if (!failed) resolve(updated ? this.toCompatibleReadRecord(updated) : null);
+          };
+          tx.onerror = () => {
+            if (!failed) reject(tx.error ?? getReq.error);
+          };
+          tx.onabort = () => {
+            if (!failed) reject(tx.error ?? getReq.error);
+          };
+        }),
+    );
   }
 
-  private async getRecord(shopId: string, deviceId: string, clientSaleId: string): Promise<OfflineQueuedSaleRecord | null> {
-    const database = await this.openDatabase();
+  private getRecord(shopId: string, deviceId: string, clientSaleId: string): Promise<OfflineQueuedSaleRecord | null> {
     const key = this.buildKey(shopId, deviceId, clientSaleId);
 
-    return await new Promise((resolve, reject) => {
-      const tx = database.transaction(this.storeName, 'readonly');
-      const req = tx.objectStore(this.storeName).get(key);
-      req.onsuccess = () => {
-        const raw = req.result as OfflineQueuedSaleRecord | undefined;
-        resolve(raw ? this.toCompatibleReadRecord(raw) : null);
-      };
-      req.onerror = () => reject(req.error);
-    });
+    return this.withDb(
+      (database) =>
+        new Promise((resolve, reject) => {
+          const tx = database.transaction(this.storeName, 'readonly');
+          const req = tx.objectStore(this.storeName).get(key);
+          req.onsuccess = () => {
+            const raw = req.result as OfflineQueuedSaleRecord | undefined;
+            resolve(raw ? this.toCompatibleReadRecord(raw) : null);
+          };
+          req.onerror = () => reject(req.error);
+        }),
+    );
   }
 
   async getAllByShopDevice(shopId: string, deviceId: string): Promise<readonly OfflineQueuedSaleRecord[]> {
-    if (!shopId || !deviceId || !this.isIndexedDbAvailable()) {
+    if (!shopId || !deviceId || !isIndexedDbAvailable()) {
       return [];
     }
 
-    const database = await this.openDatabase();
-    const all = await this.getAll(database);
-    return all.filter((record) => record.shopId === shopId && record.deviceId === deviceId);
+    return this.withDb(async (database) => {
+      const all = await this.getAll(database);
+      return all.filter((record) => record.shopId === shopId && record.deviceId === deviceId);
+    });
   }
 
   private async getAll(database: IDBDatabase): Promise<readonly OfflineQueuedSaleRecord[]> {
@@ -320,74 +333,58 @@ export class OfflineSalesQueueIndexedDbService {
     };
   }
 
-  private async putRecord(record: OfflineQueuedSaleRecord, guard?: PendingSaleWriteGuard): Promise<void> {
-    const database = await this.openDatabase();
-    await new Promise<void>((resolve, reject) => {
-      // Asked after the database opened and in the same task as the write, so no await separates check from insert.
-      if (guard && (guard.signal?.aborted || !guard.stillAllowed())) {
-        reject(new OfflineQueueWriteRefusedError());
-        return;
-      }
-      const tx = database.transaction(this.storeName, 'readwrite');
-      const req = tx.objectStore(this.storeName).put(record);
-      let refused = false;
-      const abort = () => {
-        refused = true;
-        try {
-          tx.abort();
-        } catch {
-          // Already committing: the row is durable and the caller settles it as issued.
-          refused = false;
-        }
-      };
-      guard?.signal?.addEventListener('abort', abort, { once: true });
-      const done = () => guard?.signal?.removeEventListener('abort', abort);
-      req.onerror = () => reject(refused ? new OfflineQueueWriteRefusedError() : req.error);
-      // Resolves only once the row is durable; confirmation and stock reduction wait for this.
-      tx.oncomplete = () => {
-        done();
-        resolve();
-      };
-      tx.onerror = () => {
-        done();
-        reject(tx.error ?? req.error);
-      };
-      tx.onabort = () => {
-        done();
-        reject(refused ? new OfflineQueueWriteRefusedError() : (tx.error ?? req.error));
-      };
-    });
+  private putRecord(record: OfflineQueuedSaleRecord, guard?: PendingSaleWriteGuard): Promise<void> {
+    return this.withDb(
+      (database) =>
+        new Promise<void>((resolve, reject) => {
+          // Asked after the database opened and in the same task as the write, so no await separates check from insert.
+          if (guard && (guard.signal?.aborted || !guard.stillAllowed())) {
+            reject(new OfflineQueueWriteRefusedError());
+            return;
+          }
+          const tx = database.transaction(this.storeName, 'readwrite');
+          const req = tx.objectStore(this.storeName).put(record);
+          let refused = false;
+          const abort = () => {
+            refused = true;
+            try {
+              tx.abort();
+            } catch {
+              // Already committing: the row is durable and the caller settles it as issued.
+              refused = false;
+            }
+          };
+          guard?.signal?.addEventListener('abort', abort, { once: true });
+          const done = () => guard?.signal?.removeEventListener('abort', abort);
+          req.onerror = () => reject(refused ? new OfflineQueueWriteRefusedError() : req.error);
+          // Resolves only once the row is durable; confirmation and stock reduction wait for this.
+          tx.oncomplete = () => {
+            done();
+            resolve();
+          };
+          tx.onerror = () => {
+            done();
+            reject(tx.error ?? req.error);
+          };
+          tx.onabort = () => {
+            done();
+            reject(refused ? new OfflineQueueWriteRefusedError() : (tx.error ?? req.error));
+          };
+        }),
+    );
   }
 
   private buildKey(shopId: string, deviceId: string, clientSaleId: string): string {
     return `${shopId}::${deviceId}::${clientSaleId}`;
   }
 
-  private isIndexedDbAvailable(): boolean {
-    return typeof indexedDB !== 'undefined';
-  }
-
-  private ensureIndexedDbAvailable(): void {
-    if (!this.isIndexedDbAvailable()) {
-      throw new Error('IndexedDB is not available.');
+  private withDb<T>(work: (database: IDBDatabase) => Promise<T>): Promise<T> {
+    if (!isIndexedDbAvailable()) {
+      return Promise.reject(new Error('IndexedDB is not available.'));
     }
-  }
-
-  private async openDatabase(): Promise<IDBDatabase> {
-    this.ensureIndexedDbAvailable();
-
-    return await new Promise((resolve, reject) => {
-      const request = indexedDB.open(this.databaseName, this.databaseVersion);
-
-      request.onupgradeneeded = () => {
-        const database = request.result;
-        if (!database.objectStoreNames.contains(this.storeName)) {
-          database.createObjectStore(this.storeName, { keyPath: 'key' });
-        }
-      };
-
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
+    return withIndexedDb(
+      () => openSimpleIndexedDb(this.databaseName, this.databaseVersion, this.storeName, 'key'),
+      work,
+    );
   }
 }

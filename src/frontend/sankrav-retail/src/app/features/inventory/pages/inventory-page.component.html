@@ -51,12 +51,17 @@
   <ib-card class="ib-table-fill">
     @if (!loadError()) {
       <div class="catalog-toolbar">
-        <app-inventory-filter-bar
+        <app-search-segmented-filter-bar
           class="catalog-toolbar__filters"
+          layout="inline"
           [searchValue]="searchValue()"
-          [statusFilter]="statusFilter()"
+          [filterValue]="statusFilter()"
+          [options]="statusFilterOptions"
+          searchPlaceholderKey="inventory.nameOrBarcode"
+          filterGroupId="inventory-status-filter"
+          filterAriaLabelKey="common.status"
           (searchValueChange)="onSearchChange($event)"
-          (statusFilterChange)="onStatusFilterChange($event)"
+          (filterValueChange)="onStatusFilterChange($event)"
         />
         @if (canManageInventory() && selectedCatalogItems().length > 0) {
           <button

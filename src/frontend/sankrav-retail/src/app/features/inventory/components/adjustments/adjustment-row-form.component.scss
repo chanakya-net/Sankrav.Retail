@@ -6,19 +6,6 @@
   position: relative;
 }
 
-.batch-autocomplete__control {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.batch-autocomplete__icon {
-  position: absolute;
-  left: 0.75rem;
-  color: var(--ib-muted);
-  pointer-events: none;
-}
-
 .batch-autocomplete__input {
   padding-left: 2.25rem;
   padding-right: 2.5rem;

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { openIndexedDb } from './indexeddb.util';
 import { ownerKey, type ScopeOwner } from '../context/shop-scope';
 
 export interface InventoryInboundDraftRow {
@@ -288,28 +289,19 @@ export class InventoryDraftIndexedDbService {
     }
   }
 
-  private async openDatabase(): Promise<IDBDatabase> {
-    return await new Promise((resolve, reject) => {
-      const request = indexedDB.open(this.databaseName, this.databaseVersion);
-
-      request.onupgradeneeded = () => {
-        const database = request.result;
+  private openDatabase(): Promise<IDBDatabase> {
+    return openIndexedDb({
+      name: this.databaseName,
+      version: this.databaseVersion,
+      blockedMessage: 'Inventory drafts are open in an older tab; reload it to continue.',
+      onUpgrade: (database) => {
         if (!database.objectStoreNames.contains(this.storeName)) {
           database.createObjectStore(this.storeName, { keyPath: 'shopId' });
         }
         if (!database.objectStoreNames.contains(this.submissionStoreName)) {
           database.createObjectStore(this.submissionStoreName, { keyPath: 'shopId' });
         }
-      };
-
-      request.onsuccess = () => {
-        const database = request.result;
-        // Let a newer tab upgrade the schema instead of waiting on this connection forever.
-        database.onversionchange = () => database.close();
-        resolve(database);
-      };
-      request.onerror = () => reject(request.error);
-      request.onblocked = () => reject(new Error('Inventory drafts are open in an older tab; reload it to continue.'));
+      },
     });
   }
 }

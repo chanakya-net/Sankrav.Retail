@@ -53,11 +53,15 @@
     </ib-card>
   } @else {
     <ib-card class="ib-table-fill">
-      <app-users-filter-bar
+      <app-search-segmented-filter-bar
         [searchValue]="searchValue()"
-        [roleFilter]="roleFilter()"
+        [filterValue]="roleFilter()"
+        [options]="roleFilterOptions"
+        searchPlaceholderKey="users.searchPlaceholder"
+        filterGroupId="users-role-filter"
+        filterAriaLabelKey="users.role"
         (searchValueChange)="searchValue.set($event)"
-        (roleFilterChange)="roleFilter.set($event)"
+        (filterValueChange)="roleFilter.set($event)"
       />
 
       <!-- Mobile card list -->

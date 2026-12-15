@@ -168,7 +168,7 @@ test.describe('expenses', () => {
     await expect(page.locator('.error')).toContainText('Unable to load expenses right now.');
     await expect(page.locator('app-expenses-table')).toBeHidden();
     await expect(page.locator('.empty-state')).toBeHidden();
-    await expect(page.locator('app-expenses-filter-bar')).toBeVisible();
+    await expect(page.locator('app-search-segmented-filter-bar')).toBeVisible();
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await openExpenses(page, { state: 'empty' });

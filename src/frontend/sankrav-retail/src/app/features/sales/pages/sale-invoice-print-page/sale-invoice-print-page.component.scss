@@ -1,9 +1,4 @@
-:host {
-  display: block;
-  min-height: 100vh;
-  background: var(--ib-bg);
-  color: var(--ib-ink);
-}
+@use '../sales-print-chrome';
 
 .invoice-print-page {
   min-height: 100vh;
@@ -56,14 +51,6 @@
   max-width: 210mm;
 }
 
-.print-state {
-  background: var(--ib-surface);
-  color: var(--ib-ink);
-  border: 1px solid var(--ib-border);
-  border-radius: var(--ib-radius-md);
-  padding: 20px 24px;
-}
-
 .print-state--delivery {
   margin-bottom: 16px;
   padding: 12px 20px;
@@ -82,12 +69,6 @@
   margin-top: 8px;
   color: inherit;
   font-weight: 600;
-}
-
-.print-state--error {
-  border-color: var(--ib-danger-border);
-  background: var(--ib-danger-bg);
-  color: var(--ib-danger-fg);
 }
 
 /* Printed sheet always previews as crisp white paper, even when app dark mode is active. */

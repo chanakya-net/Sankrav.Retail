@@ -1,3 +1,5 @@
+import { sha256Hex } from '../../../shared/utils/crypto.util';
+
 export interface CheckoutScope {
   readonly userId: string;
   readonly shopId: string;
@@ -111,8 +113,6 @@ export const isUuid = (value: unknown): value is string =>
 export const isHash = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 
-export async function shopSetHash(ids: readonly string[]): Promise<string> {
-  const bytes = new TextEncoder().encode([...ids].sort().join(','));
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
+export function shopSetHash(ids: readonly string[]): Promise<string> {
+  return sha256Hex([...ids].sort().join(','));
 }

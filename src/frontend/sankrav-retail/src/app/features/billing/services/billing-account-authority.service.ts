@@ -2,6 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
 import { problemCode } from '@sankrav.retail/api';
 
+export const BILLING_ACCOUNT_ACCESS_DENIED = 'Billing.AccountAccessDenied';
+
 export interface BillingAccountAuthorityState {
   readonly revision: number;
   readonly denied: boolean;
@@ -20,7 +22,7 @@ export class BillingAccountAuthority {
 
   deny(user: string, account: string, failure: unknown): boolean {
     if (!(failure instanceof HttpErrorResponse) || failure.status !== 403 ||
-        problemCode(failure.error) !== 'Billing.AccountAccessDenied') return false;
+        problemCode(failure.error) !== BILLING_ACCOUNT_ACCESS_DENIED) return false;
     const current = this.state(user, account);
     this.set(user, account, {
       revision: current.revision + 1,

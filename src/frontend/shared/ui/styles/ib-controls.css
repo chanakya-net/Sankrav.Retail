@@ -337,4 +337,17 @@
     border-color: var(--ib-primary-border);
     background: var(--ib-primary-soft);
   }
+
+  .ib-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .ib-input-icon {
+    position: absolute;
+    left: 0.75rem;
+    color: var(--ib-muted);
+    pointer-events: none;
+  }
 }

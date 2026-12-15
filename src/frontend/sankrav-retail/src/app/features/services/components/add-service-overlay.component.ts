@@ -31,6 +31,7 @@ import { GstClassificationFieldsComponent } from '../../../shared/gst/gst-classi
 import { bindGstClassificationControls, gstClassificationValidator } from '../../../shared/gst/gst-classification-form';
 import { ShopGstCatalogueContextService } from '../../../shared/gst/shop-gst-catalogue-context.service';
 import { hasProblemCode } from '../../../shared/utils/problem-code.util';
+import { nullableTrimmed } from '../../../shared/utils/string.util';
 
 @Component({
   selector: 'app-add-service-overlay',
@@ -48,7 +49,7 @@ import { hasProblemCode } from '../../../shared/utils/problem-code.util';
   ],
   providers: [HsnSuggestionLookupService],
   templateUrl: './add-service-overlay.component.html',
-  styleUrl: './add-service-overlay.component.scss',
+  styleUrl: './service-overlay.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddServiceOverlayComponent implements OnInit {
@@ -138,9 +139,9 @@ export class AddServiceOverlayComponent implements OnInit {
     this.serviceService
       .addService({
         name: this.form.controls.name.value.trim(),
-        description: this.nullableTrimmed(this.form.controls.description.value),
+        description: nullableTrimmed(this.form.controls.description.value),
         price: Number(this.form.controls.price.value),
-        hsnCode: this.gstContext.noGst() ? null : this.nullableTrimmed(this.form.controls.hsnCode.value),
+        hsnCode: this.gstContext.noGst() ? null : nullableTrimmed(this.form.controls.hsnCode.value),
         supplyClass: this.gstContext.noGst() ? 'Taxable' : this.form.controls.supplyClass.value,
         taxRatePercent: this.gstContext.noGst() ? 0 : Number(this.form.controls.taxRatePercent.value),
         taxIncluded: !this.gstContext.noGst() && this.form.controls.taxIncluded.value,
@@ -182,10 +183,5 @@ export class AddServiceOverlayComponent implements OnInit {
         this.form.controls.supplyClass,
       );
     }
-  }
-
-  private nullableTrimmed(value: string): string | null {
-    const normalized = value.trim();
-    return normalized.length > 0 ? normalized : null;
   }
 }

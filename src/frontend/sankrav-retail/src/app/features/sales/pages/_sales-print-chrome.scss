@@ -1,0 +1,20 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--ib-bg);
+  color: var(--ib-ink);
+}
+
+.print-state {
+  background: var(--ib-surface);
+  color: var(--ib-ink);
+  border: 1px solid var(--ib-border);
+  border-radius: var(--ib-radius-md);
+  padding: 20px 24px;
+}
+
+.print-state--error {
+  border-color: var(--ib-danger-border);
+  background: var(--ib-danger-bg);
+  color: var(--ib-danger-fg);
+}

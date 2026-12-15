@@ -71,11 +71,16 @@
   }
 
   <ib-card class="ib-table-fill" [attr.aria-busy]="loading()">
-    <app-expenses-filter-bar
+    <app-search-segmented-filter-bar
       [searchValue]="searchValue()"
-      [statusFilter]="statusFilter()"
+      [filterValue]="statusFilter()"
+      [options]="statusFilterOptions"
+      searchPlaceholderKey="expenses.searchPlaceholder"
+      searchInputType="search"
+      filterGroupId="expenses-status-filter"
+      filterAriaLabelKey="expenses.status"
       (searchValueChange)="onSearchValueChange($event)"
-      (statusFilterChange)="onStatusFilterChange($event)"
+      (filterValueChange)="onStatusFilterChange($event)"
     />
 
     @if (loading()) {

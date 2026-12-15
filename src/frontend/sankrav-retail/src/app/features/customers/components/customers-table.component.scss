@@ -1,43 +1,13 @@
-:host {
-  display: flex;
-  flex-direction: column;
-}
+@use '../../../shared/styles/directory-table-cards' as dir;
 
-.customers-table-shell {
-  width: 100%;
-}
+@include dir.responsive-directory-table(
+  'customers-table-shell',
+  'customer-card',
+  'customer-card--inactive',
+  'customer-row--inactive'
+);
 
-.mobile-grid-container {
-  display: grid;
-  gap: 0.7rem;
-}
-
-.desktop-table {
-  display: none;
-}
-
-.customer-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-  padding: 0.9rem;
-  border: 1px solid var(--ib-border);
-  border-radius: var(--ib-radius-lg);
-  background: var(--ib-surface);
-  box-shadow: var(--ib-shadow-xs);
-}
-
-.customer-card--inactive,
-.customer-row--inactive {
-  opacity: 0.72;
-}
-
-.customer-card__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 0.65rem;
-}
+@include dir.avatar-circle('.customer-card__avatar', '.customer-name-link__avatar');
 
 .customer-card__identity,
 .customer-name-link {
@@ -59,28 +29,6 @@
   }
 }
 
-.customer-card__avatar,
-.customer-name-link__avatar {
-  display: inline-grid;
-  place-items: center;
-  border-radius: 50%;
-  color: #ffffff;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-
-.customer-card__avatar {
-  width: 2.35rem;
-  height: 2.35rem;
-  font-size: 0.8rem;
-}
-
-.customer-name-link__avatar {
-  width: 2rem;
-  height: 2rem;
-  font-size: 0.75rem;
-}
-
 .customer-card__copy,
 .customer-name-link__copy {
   display: grid;
@@ -97,34 +45,6 @@
     color: var(--ib-muted);
     font-size: 0.8rem;
     font-style: normal;
-  }
-}
-
-.customer-card__metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-
-  div {
-    display: grid;
-    gap: 0.15rem;
-    padding: 0.55rem 0.7rem;
-    border: 1px solid var(--ib-border);
-    border-radius: var(--ib-radius-md);
-    background: var(--ib-surface-2);
-  }
-
-  span {
-    color: var(--ib-muted);
-    font-size: 0.72rem;
-    font-weight: 600;
-    line-height: 1.3;
-  }
-
-  strong {
-    color: var(--ib-ink);
-    font-size: 0.94rem;
-    font-weight: 700;
   }
 }
 
@@ -177,14 +97,4 @@
 .customer-limit {
   display: grid;
   gap: 0.1rem;
-}
-
-@media (min-width: 1024px) {
-  .mobile-grid-container {
-    display: none;
-  }
-
-  .desktop-table {
-    display: block;
-  }
 }

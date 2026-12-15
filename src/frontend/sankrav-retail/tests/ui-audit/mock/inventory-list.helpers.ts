@@ -387,11 +387,11 @@ export async function withInventoryMatrixPage(
         ? page.locator('.product-card-item').first()
         : page.locator('.desktop-table tbody tr').first(),
     ).toBeVisible();
-    await expect(page.locator('app-inventory-filter-bar')).toBeVisible();
+    await expect(page.locator('app-search-segmented-filter-bar')).toBeVisible();
 
     if (viewport.width >= 1024) {
       await expect(
-        page.locator('app-inventory-filter-bar #inventory-status-filter.ib-seg-filter'),
+        page.locator('app-search-segmented-filter-bar #inventory-status-filter.ib-seg-filter'),
       ).toBeVisible();
       await page
         .locator('.desktop-table .ib-pagination__controls button')

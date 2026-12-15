@@ -1,8 +1,3 @@
-import { SalePaymentKeyPipe } from './sale-payment-key.pipe';
-import { LocaleInstantPipe } from '../../../shared/pipes/locale-instant.pipe';
-import { LocaleBusinessDatePipe } from '../../../shared/pipes/locale-business-date.pipe';
-import { LocaleMoneyPipe } from '../../../shared/pipes/locale-money.pipe';
-import { SaleCancellationRecordComponent } from './sale-cancellation-record.component';
 import { CommonModule } from '@angular/common';
 import {
   type AfterViewInit,
@@ -13,40 +8,26 @@ import {
   DestroyRef,
   ElementRef,
   Injector,
-  Input,
-  Renderer2,
   afterNextRender,
   inject,
 } from '@angular/core';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import type {
-  InvoiceDeclaration,
-  InvoiceDocument,
-  SaleDto,
-  SaleItemDto,
-} from '../services/sale.models';
-import type {
-  InvoiceLogoSize,
-  ShopInvoiceFormatSettingsDto,
-  ThermalPaperWidth,
-} from '../../shops/services/shop-invoice-format.models';
-import type { ShopDetails } from '../../shops/services/shop.service';
+import { TranslocoPipe } from '@jsverse/transloco';
+
+import { LocaleBusinessDatePipe } from '../../../shared/pipes/locale-business-date.pipe';
+import { LocaleInstantPipe } from '../../../shared/pipes/locale-instant.pipe';
+import { LocaleMoneyPipe } from '../../../shared/pipes/locale-money.pipe';
+import type { ThermalPaperWidth } from '../../shops/services/shop-invoice-format.models';
+import type { InvoiceDocument, SaleItemDto } from '../services/sale.models';
+import { SaleCancellationRecordComponent } from './sale-cancellation-record.component';
 import {
   type TaxSummaryRow,
-  declarationKey,
-  isUnregisteredReceipt,
-  discountIncludingTax,
-  documentTitleKey,
   groupTaxComponents,
   hasDistinctTradeName,
-  missingDocumentNoteKey,
-  paymentStatusKey,
-  redeemedCreditNoteCodes,
-  requiresBuyerTaxDetails,
   requiresHsnDetails,
   requiresTaxBreakupSummary,
-  visibleDeclarations,
 } from './sale-invoice-document.util';
+import { SaleInvoiceBase } from './sale-invoice.base';
+import { SalePaymentKeyPipe } from './sale-payment-key.pipe';
 
 const THERMAL_PAGE_WIDTH_MM = 80;
 // Guards against degenerate zero/tiny page heights if measured before layout settles.
@@ -75,23 +56,14 @@ const PX_TO_MM = 25.4 / 96;
   styleUrl: './sale-invoice-thermal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SaleInvoiceThermalComponent implements AfterViewInit, OnChanges, OnDestroy {
-  private readonly transloco = inject(TranslocoService);
+export class SaleInvoiceThermalComponent
+  extends SaleInvoiceBase
+  implements AfterViewInit, OnChanges, OnDestroy
+{
   private readonly elementRef = inject(ElementRef<HTMLElement>);
-  private readonly renderer = inject(Renderer2);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  private pageSizeStyleElement: HTMLStyleElement | null = null;
   private readonly onBeforePrint = () => this.applyContentFittedPageSize();
-
-  @Input() sale!: SaleDto;
-  /** The live shop: used only for a sale without an issued document. An issued document carries its own seller. */
-  @Input() shop!: ShopDetails;
-  @Input() pendingSync = false;
-  /** Saved document facts for a nonfiscal preview, without a posted sale. */
-  @Input() sampleDocument: InvoiceDocument | null = null;
-  @Input() formatSettings: ShopInvoiceFormatSettingsDto | null = null;
-  @Input() logoUrl: string | null = null;
 
   get thermalWidthMm(): ThermalPaperWidth {
     if (this.formatSettings?.thermalTemplate === 'ThermalCompact58') {
@@ -104,35 +76,8 @@ export class SaleInvoiceThermalComponent implements AfterViewInit, OnChanges, On
     return this.formatSettings?.thermalTemplate === 'ThermalModern80';
   }
 
-  get effectiveLogoUrl(): string | null {
-    if (!this.logoUrl) {
-      return null;
-    }
-    if (this.formatSettings && (!this.formatSettings.hasLogo || !this.formatSettings.showLogo)) {
-      return null;
-    }
-    return this.logoUrl;
-  }
-
-  get logoSize(): InvoiceLogoSize {
-    return this.formatSettings?.logoSize ?? 'Medium';
-  }
-
   get monochromeLogo(): boolean {
     return this.formatSettings?.thermalMonochromeLogo ?? true;
-  }
-
-  get showBuyerDetails(): boolean {
-    return this.formatSettings?.showBuyerDetails ?? true;
-  }
-
-  get effectiveShowBuyerDetails(): boolean {
-    const doc = this.document;
-    return doc && requiresBuyerTaxDetails(doc) ? true : this.showBuyerDetails;
-  }
-
-  get showHsnSummary(): boolean {
-    return this.formatSettings?.showHsnSummary ?? true;
   }
 
   get effectiveShowLineHsn(): boolean {
@@ -145,43 +90,10 @@ export class SaleInvoiceThermalComponent implements AfterViewInit, OnChanges, On
     return doc && requiresTaxBreakupSummary(doc) ? true : this.showHsnSummary;
   }
 
-  get showPaymentDetails(): boolean {
-    return this.formatSettings?.showPaymentDetails ?? true;
-  }
-
-  get showSignatory(): boolean {
-    return this.formatSettings?.showSignatory ?? true;
-  }
-
-  get shopTagline(): string | null {
-    return this.formatSettings?.shopTagline ?? null;
-  }
-
-  get upiId(): string | null {
-    return this.formatSettings?.upiId ?? null;
-  }
-
-  get footerNote(): string | null {
-    return this.formatSettings?.footerNote ?? null;
-  }
-
   ngOnChanges(): void {
     if (this.pageSizeStyleElement) {
       this.applyContentFittedPageSize();
     }
-  }
-
-  get document(): InvoiceDocument | null {
-    return this.sampleDocument ?? this.sale?.document ?? null;
-  }
-
-  get showGstDetails(): boolean {
-    const document = this.document;
-    return document !== null && !isUnregisteredReceipt(document);
-  }
-
-  get legacyDiscountIncludingTax(): number {
-    return discountIncludingTax(this.sale);
   }
 
   ngAfterViewInit(): void {
@@ -207,6 +119,34 @@ export class SaleInvoiceThermalComponent implements AfterViewInit, OnChanges, On
     this.pageSizeStyleElement = null;
   }
 
+  getCustomerDisplay(): string {
+    if (this.sale.customerName) {
+      return this.sale.customerName;
+    }
+
+    return this.transloco.translate('sales.history.walkIn');
+  }
+
+  getCustomerPhone(): string | null {
+    return this.sale.customerPhone;
+  }
+
+  getLineDiscountAmount(item: SaleItemDto): number {
+    return item.itemDiscountAmount + item.saleDiscountAmount;
+  }
+
+  getPaymentStatus(): string {
+    return this.transloco.translate(this.getPaymentStatusKey());
+  }
+
+  hasDistinctTradeName(document: InvoiceDocument): boolean {
+    return hasDistinctTradeName(document);
+  }
+
+  taxSummary(document: InvoiceDocument): TaxSummaryRow[] {
+    return groupTaxComponents(document.totals.components);
+  }
+
   private applyContentFittedPageSize(): void {
     const contentHeightPx = this.elementRef.nativeElement.scrollHeight;
     if (contentHeightPx <= 0) {
@@ -229,93 +169,5 @@ export class SaleInvoiceThermalComponent implements AfterViewInit, OnChanges, On
     }
     this.pageSizeStyleElement.textContent =
       `@page { size: ${this.thermalWidthMm}mm ${pageHeightMm}mm; margin: 0; }`;
-  }
-
-  getCreditNoteSettlementCodes(): string[] {
-    return redeemedCreditNoteCodes(this.sale);
-  }
-
-  getCreditNoteSettlementLabelKey(): string {
-    const codes = this.getCreditNoteSettlementCodes();
-
-    if (codes.length === 0) {
-      return 'sales.invoice.creditNoteSettlement';
-    }
-
-    return 'sales.invoice.creditNoteSettlementWithCodes';
-  }
-
-  get shopAddress(): string {
-    return [this.shop.address, this.shop.city, this.shop.state, this.shop.pincode]
-      .filter(Boolean)
-      .join(', ');
-  }
-
-  getCustomerDisplay(): string {
-    if (this.sale.customerName) {
-      return this.sale.customerName;
-    }
-
-    return this.transloco.translate('sales.history.walkIn');
-  }
-
-  getCustomerPhone(): string | null {
-    return this.sale.customerPhone;
-  }
-
-  getLineDiscountAmount(item: SaleItemDto): number {
-    return item.itemDiscountAmount + item.saleDiscountAmount;
-  }
-
-  getPaymentStatusKey(): string {
-    return paymentStatusKey(this.sale);
-  }
-
-  getPaymentStatus(): string {
-    return this.transloco.translate(this.getPaymentStatusKey());
-  }
-
-  missingDocumentNoteKey(): string | null {
-    return missingDocumentNoteKey(this.sale, this.pendingSync);
-  }
-
-  documentTitleKey(document: InvoiceDocument): string {
-    return documentTitleKey(document);
-  }
-
-  hasDistinctTradeName(document: InvoiceDocument): boolean {
-    return hasDistinctTradeName(document);
-  }
-
-  declarationKey(declaration: InvoiceDeclaration): string {
-    return declarationKey(declaration);
-  }
-
-  visibleDeclarations(document: InvoiceDocument): readonly InvoiceDeclaration[] {
-    return visibleDeclarations(document);
-  }
-
-  taxSummary(document: InvoiceDocument): TaxSummaryRow[] {
-    return groupTaxComponents(document.totals.components);
-  }
-
-  hasGoods(): boolean {
-    return this.sale.items.some((i) => i.lineType === 'Goods');
-  }
-
-  hasServices(): boolean {
-    return this.sale.items.some((i) => i.lineType === 'Service');
-  }
-
-  isMixedBill(): boolean {
-    return this.hasGoods() && this.hasServices();
-  }
-
-  getGoodsItems(): SaleItemDto[] {
-    return this.sale.items.filter((i) => i.lineType === 'Goods');
-  }
-
-  getServiceItems(): SaleItemDto[] {
-    return this.sale.items.filter((i) => i.lineType === 'Service');
   }
 }
