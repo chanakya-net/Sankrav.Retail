@@ -1,4 +1,3 @@
-using System.Globalization;
 using Sankrav.Retail.Domain.Events;
 
 namespace Sankrav.Retail.Application.Common.Audit;
@@ -88,7 +87,7 @@ public sealed class StockAuditActionMapProvider : IAuditDomainEventMapProvider
                     ["sourceKind"] = e.SourceKind,
                     ["sourceId"] = e.SourceId.ToString("D"),
                     ["reasonCode"] = e.ReasonCode,
-                    ["businessDate"] = FormatDate(e.BusinessDate),
+                    ["businessDate"] = AuditEventWriter.FormatDate(e.BusinessDate),
                     ["inventoryAdjustmentId"] = e.InventoryAdjustmentId?.ToString("D"),
                 })));
 
@@ -108,8 +107,8 @@ public sealed class StockAuditActionMapProvider : IAuditDomainEventMapProvider
                     ["newSalesPrice"] = AuditEventWriter.FormatDecimal(e.NewSalesPrice),
                     ["previousTaxRatePercent"] = AuditEventWriter.FormatDecimal(e.PreviousTaxRatePercent),
                     ["newTaxRatePercent"] = AuditEventWriter.FormatDecimal(e.NewTaxRatePercent),
-                    ["previousTaxIncluded"] = FormatBool(e.PreviousTaxIncluded),
-                    ["newTaxIncluded"] = FormatBool(e.NewTaxIncluded),
+                    ["previousTaxIncluded"] = AuditEventWriter.FormatBool(e.PreviousTaxIncluded),
+                    ["newTaxIncluded"] = AuditEventWriter.FormatBool(e.NewTaxIncluded),
                 })));
 
         builder.Map<BatchExpiryRevisedDomainEvent>(e => new AuditMappedEvent(
@@ -122,10 +121,10 @@ public sealed class StockAuditActionMapProvider : IAuditDomainEventMapProvider
                 {
                     ["itemId"] = e.ItemId.ToString("D"),
                     ["batchNumber"] = e.BatchNumber,
-                    ["previousExpiryDate"] = FormatOptionalDate(e.PreviousExpiryDate),
-                    ["newExpiryDate"] = FormatOptionalDate(e.NewExpiryDate),
-                    ["previousManufacturingDate"] = FormatOptionalDate(e.PreviousManufacturingDate),
-                    ["newManufacturingDate"] = FormatOptionalDate(e.NewManufacturingDate),
+                    ["previousExpiryDate"] = AuditEventWriter.FormatOptionalDate(e.PreviousExpiryDate),
+                    ["newExpiryDate"] = AuditEventWriter.FormatOptionalDate(e.NewExpiryDate),
+                    ["previousManufacturingDate"] = AuditEventWriter.FormatOptionalDate(e.PreviousManufacturingDate),
+                    ["newManufacturingDate"] = AuditEventWriter.FormatOptionalDate(e.NewManufacturingDate),
                     ["reason"] = e.Reason,
                 })));
     }
@@ -183,12 +182,4 @@ public sealed class StockAuditActionMapProvider : IAuditDomainEventMapProvider
                     ["newSupplierId"] = e.NewSupplierId.ToString("D"),
                 })));
     }
-
-    private static string FormatDate(DateOnly value) =>
-        value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
-    private static string? FormatOptionalDate(DateOnly? value) =>
-        value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
-    private static string FormatBool(bool value) => value ? "true" : "false";
 }

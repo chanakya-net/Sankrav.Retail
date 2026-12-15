@@ -26,9 +26,9 @@ public sealed class AccountingAuditActionMapProvider : IAuditDomainEventMapProvi
                     ["tillId"] = e.TillId.ToString("D"),
                     ["cashierId"] = e.CashierId.ToString("D"),
                     ["tillName"] = e.TillName,
-                    ["businessDate"] = FormatDate(e.BusinessDate),
+                    ["businessDate"] = AuditEventWriter.FormatDate(e.BusinessDate),
                     ["openingFloat"] = AuditEventWriter.FormatDecimal(e.OpeningFloat),
-                    ["isOverride"] = FormatBool(e.IsOverride),
+                    ["isOverride"] = AuditEventWriter.FormatBool(e.IsOverride),
                 })));
 
         builder.Map<TillCashMovementRecordedDomainEvent>(e => new AuditMappedEvent(
@@ -57,13 +57,13 @@ public sealed class AccountingAuditActionMapProvider : IAuditDomainEventMapProvi
                     ["tillId"] = e.TillId.ToString("D"),
                     ["cashierId"] = e.CashierId.ToString("D"),
                     ["tillName"] = e.TillName,
-                    ["businessDate"] = FormatDate(e.BusinessDate),
+                    ["businessDate"] = AuditEventWriter.FormatDate(e.BusinessDate),
                     ["openingFloat"] = AuditEventWriter.FormatDecimal(e.OpeningFloat),
                     ["expectedCash"] = AuditEventWriter.FormatDecimal(e.ExpectedCash),
                     ["countedCash"] = AuditEventWriter.FormatDecimal(e.CountedCash),
                     ["variance"] = AuditEventWriter.FormatDecimal(e.Variance),
-                    ["isOverdue"] = FormatBool(e.IsOverdue),
-                    ["awaitingReview"] = FormatBool(e.AwaitingReview),
+                    ["isOverdue"] = AuditEventWriter.FormatBool(e.IsOverdue),
+                    ["awaitingReview"] = AuditEventWriter.FormatBool(e.AwaitingReview),
                     ["reason"] = e.Reason,
                 })));
 
@@ -92,8 +92,8 @@ public sealed class AccountingAuditActionMapProvider : IAuditDomainEventMapProvi
                 new AuditEntityRef("PostingPeriod", e.PostingPeriodId.ToString("D")),
                 Summary: new Dictionary<string, string?>
                 {
-                    ["startDate"] = FormatDate(e.StartDate),
-                    ["endDate"] = FormatDate(e.EndDate),
+                    ["startDate"] = AuditEventWriter.FormatDate(e.StartDate),
+                    ["endDate"] = AuditEventWriter.FormatDate(e.EndDate),
                     ["reason"] = e.Reason,
                 })));
 
@@ -105,14 +105,9 @@ public sealed class AccountingAuditActionMapProvider : IAuditDomainEventMapProvi
                 new AuditEntityRef("PostingPeriod", e.PostingPeriodId.ToString("D")),
                 Summary: new Dictionary<string, string?>
                 {
-                    ["startDate"] = FormatDate(e.StartDate),
-                    ["endDate"] = FormatDate(e.EndDate),
+                    ["startDate"] = AuditEventWriter.FormatDate(e.StartDate),
+                    ["endDate"] = AuditEventWriter.FormatDate(e.EndDate),
                     ["reason"] = e.Reason,
                 })));
     }
-
-    private static string FormatDate(DateOnly value) =>
-        value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
-    private static string FormatBool(bool value) => value ? "true" : "false";
 }

@@ -28,8 +28,8 @@ public sealed class GstAuditActionMapProvider : IAuditDomainEventMapProvider
                     ["gstin"] = e.Gstin,
                     ["returnType"] = e.ReturnType.ToString(),
                     ["periodKind"] = e.PeriodKind.ToString(),
-                    ["periodStart"] = FormatDate(e.PeriodStart),
-                    ["periodEnd"] = FormatDate(e.PeriodEnd),
+                    ["periodStart"] = AuditEventWriter.FormatDate(e.PeriodStart),
+                    ["periodEnd"] = AuditEventWriter.FormatDate(e.PeriodEnd),
                     ["figuresHash"] = e.FiguresHash,
                 })));
 
@@ -44,10 +44,10 @@ public sealed class GstAuditActionMapProvider : IAuditDomainEventMapProvider
                     ["gstin"] = e.Gstin,
                     ["returnType"] = e.ReturnType.ToString(),
                     ["periodKind"] = e.PeriodKind.ToString(),
-                    ["periodStart"] = FormatDate(e.PeriodStart),
-                    ["periodEnd"] = FormatDate(e.PeriodEnd),
+                    ["periodStart"] = AuditEventWriter.FormatDate(e.PeriodStart),
+                    ["periodEnd"] = AuditEventWriter.FormatDate(e.PeriodEnd),
                     ["arn"] = e.Arn,
-                    ["filedOn"] = FormatDate(e.FiledOn),
+                    ["filedOn"] = AuditEventWriter.FormatDate(e.FiledOn),
                     ["figuresHash"] = e.FiguresHash,
                 })));
 
@@ -61,8 +61,8 @@ public sealed class GstAuditActionMapProvider : IAuditDomainEventMapProvider
                 {
                     ["gstin"] = e.Gstin,
                     ["returnType"] = e.ReturnType.ToString(),
-                    ["periodStart"] = FormatDate(e.PeriodStart),
-                    ["periodEnd"] = FormatDate(e.PeriodEnd),
+                    ["periodStart"] = AuditEventWriter.FormatDate(e.PeriodStart),
+                    ["periodEnd"] = AuditEventWriter.FormatDate(e.PeriodEnd),
                     ["arn"] = e.Arn,
                     ["reason"] = e.Reason,
                 })));
@@ -198,9 +198,6 @@ public sealed class GstAuditActionMapProvider : IAuditDomainEventMapProvider
                     ["outcome"] = e.Outcome.ToString(),
                 })));
     }
-
-    private static string FormatDate(DateOnly value) =>
-        value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private static string? FormatOptionalDecimal(decimal? value) =>
         value.HasValue ? AuditEventWriter.FormatDecimal(value.Value) : null;
