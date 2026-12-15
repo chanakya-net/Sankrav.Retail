@@ -31,7 +31,7 @@ internal static class SalesExcelLineItemRenderer
         var totalsRow = dataRow + 1;
         RenderLineItemTotalsRow(worksheet, dataset.LineItemRows, columnPlan, firstDataRow, totalsRow);
 
-        ApplyLineItemPolishing(worksheet, columnPlan.TotalColumnsEnd, headerRow);
+        SalesExcelSummaryRenderer.ApplyPolishing(worksheet, columnPlan.TotalColumnsEnd, headerRow);
     }
 
     internal static LineItemColumnPlan RenderLineItemHeaders(IXLWorksheet worksheet, int startRow)
@@ -178,42 +178,17 @@ internal static class SalesExcelLineItemRenderer
         worksheet.Cell(totalsRow, 1).Value = "TOTALS";
         worksheet.Cell(totalsRow, 1).Style.Font.Bold = true;
 
-        foreach (var col in columnPlan.TotalFormulaColumns)
-        {
-            if (hasData)
-            {
-                var columnLetter = XLHelper.GetColumnLetterFromNumber(col);
-                worksheet.Cell(totalsRow, col).FormulaA1 = $"SUM({columnLetter}{firstDataRow}:{columnLetter}{lastDataRow})";
-            }
-            else
-            {
-                worksheet.Cell(totalsRow, col).Value = 0m;
-            }
-
-            worksheet.Cell(totalsRow, col).Style.NumberFormat.Format = "#,##0.00";
-            worksheet.Cell(totalsRow, col).Style.Font.Bold = true;
-        }
+        SalesExcelSummaryRenderer.RenderColumnSumsOrZero(
+            worksheet,
+            columnPlan.TotalFormulaColumns,
+            hasData,
+            firstDataRow,
+            lastDataRow,
+            totalsRow);
 
         var range = worksheet.Range(totalsRow, 1, totalsRow, columnPlan.TotalColumnsEnd);
         range.Style.Fill.BackgroundColor = XLColor.FromHtml("#EAF3FF");
         range.Style.Border.OutsideBorder = XLBorderStyleValues.Thick;
-    }
-
-    internal static void ApplyLineItemPolishing(IXLWorksheet worksheet, int totalColumnsEnd, int headerRow)
-    {
-        worksheet.SheetView.FreezeRows(headerRow);
-        worksheet.Range(headerRow, 1, headerRow, totalColumnsEnd).SetAutoFilter();
-        worksheet.Columns(1, totalColumnsEnd).AdjustToContents();
-
-        for (var col = 1; col <= totalColumnsEnd; col++)
-        {
-            if (worksheet.Column(col).Width < 12)
-            {
-                worksheet.Column(col).Width = 12;
-            }
-        }
-
-        worksheet.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
     }
 }
 

@@ -118,6 +118,27 @@ internal sealed class SaxSheetWriter : IDisposable
         _writer.WriteEndElement();
     }
 
+    /// <summary>
+    /// Writes a totals cell: a SUM over the data rows with its cached total, or zero when there are no data rows.
+    /// </summary>
+    public void WriteColumnSumOrZero(
+        int column,
+        bool hasData,
+        int firstDataRow,
+        int lastDataRow,
+        decimal cachedTotal)
+    {
+        if (hasData)
+        {
+            var letter = GetColumnLetter(column);
+            WriteFormula(column, $"SUM({letter}{firstDataRow}:{letter}{lastDataRow})", cachedTotal, SaxStyle.TotalsAmount);
+        }
+        else
+        {
+            WriteNumber(column, 0m, SaxStyle.TotalsAmount);
+        }
+    }
+
     public void WriteBlank(int column, uint style = SaxStyle.Default)
     {
         var attributes = BuildCellAttributes(column, style, dataType: null);
