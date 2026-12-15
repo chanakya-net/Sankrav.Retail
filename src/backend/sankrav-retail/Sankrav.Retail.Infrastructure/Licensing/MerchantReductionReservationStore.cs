@@ -181,21 +181,6 @@ internal sealed partial class MerchantReductionReservationStore(
             {
                 return Error.Conflict("Reduction.CommandMismatch");
             }
-
-            var statementAt = transportClock.GetUtcNow();
-            await db.Set<Sankrav.Retail.Infrastructure.Data.Records.EntitlementOutboxRecord>()
-                .Where(
-                    row => row.AccountId == c.AccountId
-                    && row.ShopId == c.RoutingShopId
-                    && row.EventId == prior.EventId
-                    && row.Status == "DeadLetter")
-                .ExecuteUpdateAsync(
-                    setters => setters
-                .SetProperty(row => row.Status, "Pending")
-                .SetProperty(row => row.Attempts, 0)
-                .SetProperty(row => row.NextAttemptAt, statementAt)
-                .SetProperty(row => row.LastFailure, (System.String?)null),
-                    ct);
         }
         else
         {
@@ -206,9 +191,28 @@ internal sealed partial class MerchantReductionReservationStore(
             }
         }
 
-        if (transportClock.GetUtcNow() >= proof.ExpiresAt)
+        // One transport instant decides expiry and schedules any requeue; an expired command rolls back either way.
+        var transportNow = transportClock.GetUtcNow();
+        if (transportNow >= proof.ExpiresAt)
         {
             return Error.Unauthorized("Reduction.Replayed");
+        }
+
+        if (prior is not null)
+        {
+            await db.Set<Sankrav.Retail.Infrastructure.Data.Records.EntitlementOutboxRecord>()
+                .Where(
+                    row => row.AccountId == c.AccountId
+                    && row.ShopId == c.RoutingShopId
+                    && row.EventId == prior.EventId
+                    && row.Status == "DeadLetter")
+                .ExecuteUpdateAsync(
+                    setters => setters
+                .SetProperty(row => row.Status, "Pending")
+                .SetProperty(row => row.Attempts, 0)
+                .SetProperty(row => row.NextAttemptAt, transportNow)
+                .SetProperty(row => row.LastFailure, (System.String?)null),
+                    ct);
         }
 
         await tx.CommitAsync(ct);

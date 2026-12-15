@@ -50,16 +50,21 @@ internal sealed class MerchantCapacityReservationStore(
             return Error.Conflict("Capacity.CommandMismatch");
         }
 
-        if (prior is null)
+        if (prior is null
+                && !await DecideAsync(c, body, proof, ct))
         {
-            if (!await DecideAsync(c, body, proof, ct))
-            {
-                return Error.Conflict("Capacity.CommandMismatch");
-            }
+            return Error.Conflict("Capacity.CommandMismatch");
         }
-        else
+
+        // One transport instant decides expiry and schedules any requeue; an expired command rolls back either way.
+        var transportNow = transportClock.GetUtcNow();
+        if (transportNow >= proof.ExpiresAt)
         {
-            var statementAt = transportClock.GetUtcNow();
+            return Error.Unauthorized("Capacity.Replayed");
+        }
+
+        if (prior is not null)
+        {
             await db.Set<Sankrav.Retail.Infrastructure.Data.Records.EntitlementOutboxRecord>()
                 .Where(
                     row => row.AccountId == c.AccountId
@@ -70,14 +75,9 @@ internal sealed class MerchantCapacityReservationStore(
                     setters => setters
                 .SetProperty(row => row.Status, "Pending")
                 .SetProperty(row => row.Attempts, 0)
-                .SetProperty(row => row.NextAttemptAt, statementAt)
+                .SetProperty(row => row.NextAttemptAt, transportNow)
                 .SetProperty(row => row.LastFailure, (string?)null),
                     ct);
-        }
-
-        if (transportClock.GetUtcNow() >= proof.ExpiresAt)
-        {
-            return Error.Unauthorized("Capacity.Replayed");
         }
 
         await tx.CommitAsync(ct);
