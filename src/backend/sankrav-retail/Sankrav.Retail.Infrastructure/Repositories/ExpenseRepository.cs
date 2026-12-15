@@ -1,5 +1,4 @@
 using Sankrav.Retail.Shared.Web.Persistence;
-using Npgsql;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
@@ -45,8 +44,7 @@ public sealed class ExpenseRepository(ApplicationDbContext context) : IExpenseRe
             await context.Entry(expense).ReloadAsync(ct);
             return RowLockOutcome.Acquired;
         }
-        catch (Exception ex) when ((ex as PostgresException ?? ex.InnerException as PostgresException)?.SqlState == PostgresErrorCodes
-            .LockNotAvailable)
+        catch (Exception ex) when (PostgresLockFailures.IsLockTimeout(ex))
         {
             return RowLockOutcome.TimedOut;
         }

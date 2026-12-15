@@ -8,7 +8,6 @@ using Sankrav.Retail.Domain.ValueObjects;
 using Sankrav.Retail.Infrastructure.Data;
 using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Sankrav.Retail.Infrastructure.Services.Posting;
 
@@ -277,7 +276,7 @@ internal sealed partial class PostingPeriodPolicy(
                     .ForShare()
                     .ToListAsync(cancellationToken)).SingleOrDefault();
             }
-            catch (Exception ex) when (IsLockTimeout(ex))
+            catch (Exception ex) when (PostgresLockFailures.IsLockTimeout(ex))
             {
                 return Errors.PostingPeriod.Busy;
             }
@@ -354,7 +353,7 @@ internal sealed partial class PostingPeriodPolicy(
                 .ForShare()
                 .ToListAsync(cancellationToken);
         }
-        catch (Exception ex) when (IsLockTimeout(ex))
+        catch (Exception ex) when (PostgresLockFailures.IsLockTimeout(ex))
         {
             return Errors.GstReturn.Busy;
         }
@@ -381,8 +380,4 @@ internal sealed partial class PostingPeriodPolicy(
 
     private Task<int> RestoreLockTimeoutAsync(string previousTimeout, CancellationToken cancellationToken) =>
         context.SetLocalConfigAsync("lock_timeout", previousTimeout, cancellationToken);
-
-    private static bool IsLockTimeout(Exception ex) =>
-        (ex as PostgresException ?? ex.InnerException as PostgresException)?.SqlState
-        == PostgresErrorCodes.LockNotAvailable;
 }
