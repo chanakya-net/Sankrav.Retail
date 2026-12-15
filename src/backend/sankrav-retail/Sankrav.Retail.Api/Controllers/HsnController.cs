@@ -31,7 +31,7 @@ public sealed class HsnController : AuthenticatedControllerBase
             new LookupHsnQuery(request.ProductName, UserId!.Value, ActiveShopId!.Value),
             cancellationToken);
 
-        return result.Match(Ok, errors => errors.ToProblemResult());
+        return result.ToActionResult(Ok);
     }
 #pragma warning restore CA1062
 }
