@@ -87,6 +87,7 @@ describe('PurchaseOrderDraftIndexedDbService', () => {
 
     const dbMock = {
       transaction: vi.fn(() => transactionMock),
+      close: vi.fn(),
       objectStoreNames: {
         contains: vi.fn(() => true)
       }
