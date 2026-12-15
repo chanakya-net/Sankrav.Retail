@@ -1,16 +1,10 @@
 using FluentValidation;
 using Sankrav.Retail.Application.Common.Errors;
-using System.Text.RegularExpressions;
 
 namespace Sankrav.Retail.Application.Features.Shops.Commands.CreateShop;
 
 public sealed class CreateShopCommandValidator : AbstractValidator<CreateShopCommand>
 {
-    private static readonly Regex IndiaGstRegex = new(
-        "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
-        TimeSpan.FromMilliseconds(250));
-
     public CreateShopCommandValidator()
     {
         RuleFor(x => x.Name)
@@ -41,7 +35,7 @@ public sealed class CreateShopCommandValidator : AbstractValidator<CreateShopCom
 
         RuleFor(x => x.GstNumber)
             .MaximumLength(20)
-            .Must(value => string.IsNullOrWhiteSpace(value) || IndiaGstRegex.IsMatch(value.Trim()))
+            .Must(ShopGstNumberShape.IsEmptyOrWellFormed)
             .WithErrorCode(Errors.Shop.GstNumberInvalid.Code)
             .WithMessage(Errors.Shop.GstNumberInvalid.Description);
     }
