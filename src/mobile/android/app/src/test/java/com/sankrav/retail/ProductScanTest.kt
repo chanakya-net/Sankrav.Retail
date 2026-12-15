@@ -9,9 +9,10 @@ import com.sankrav.retail.features.products.ProductsState
 import com.sankrav.retail.features.products.SalesMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -151,13 +152,14 @@ internal class ProductScanTest {
 
     @Test
     fun closingRateLimitedEditorKeepsCatalogueBlocked() =
-        runBlocking {
+        runTest {
             MerchantHarness().use { harness ->
                 val services = RetailServices(harness.api, harness.secrets, harness.clock)
                 val owner = services.sessions.signIn(harness.login)
                 val editor = ProductsState(edit = ProductEdit(draft), mode = SalesMode.Regular)
-                var state = RetailState(stage = Stage.Dashboard, account = owner, products = editor)
-                val controller = setup(this, services, state) { state = it }
+                val initial = RetailState(stage = Stage.Dashboard, account = owner, products = editor)
+                val state = MutableStateFlow(initial)
+                val controller = setup(this, services, initial) { state.value = it }
                 harness.server.enqueue(
                     MockResponse
                         .Builder()
@@ -168,17 +170,17 @@ internal class ProductScanTest {
                 )
                 try {
                     controller.dispatch(ProductAction.Generate)
-                    withTimeout(3000) { while (state.products.saving) delay(5) }
-                    assertTrue(state.products.cooling)
+                    state.first { !it.products.saving }
+                    assertTrue(state.value.products.cooling)
                     controller.dispatch(ProductAction.Cancel)
-                    withTimeout(3000) { while (state.products.saving) delay(5) }
-                    assertFalse(state.products.adding)
-                    assertTrue(state.products.cooling)
+                    state.first { !it.products.saving }
+                    assertFalse(state.value.products.adding)
+                    assertTrue(state.value.products.cooling)
                     controller.dispatch(ProductAction.Refresh)
                     controller.dispatch(ProductAction.Search("rice"))
                     controller.dispatch(ProductAction.Add)
-                    assertFalse(state.products.loading)
-                    assertFalse(state.products.adding)
+                    assertFalse(state.value.products.loading)
+                    assertFalse(state.value.products.adding)
                     assertEquals(1, harness.server.requestCount)
                 } finally {
                     controller.cancel()
@@ -226,36 +228,48 @@ internal class ProductScanTest {
 
     @Test
     fun uncertainCreateWaitsForRetryAfterAndExplicitReconciliation() =
-        runBlocking {
+        runTest {
             MerchantHarness().use { harness ->
                 val services = RetailServices(harness.api, harness.secrets, harness.clock)
                 val owner = services.sessions.signIn(harness.login)
                 val editor = ProductsState(edit = ProductEdit(draft.copy(barcode = code)), mode = SalesMode.NoGst)
-                var state = RetailState(stage = Stage.Dashboard, account = owner, products = editor)
-                val controller = setup(this, services, state) { state = it }
+                val initial = RetailState(stage = Stage.Dashboard, account = owner, products = editor)
+                val state = MutableStateFlow(initial)
+                val controller = setup(this, services, initial) { state.value = it }
                 harness.server.enqueue(
                     MockResponse
                         .Builder()
                         .code(503)
-                        .addHeader("Retry-After", "1")
+                        .addHeader("Retry-After", "60")
                         .body("{}")
                         .build(),
                 )
                 harness.enqueue("""{"pageNumber":1,"pageSize":20,"items":[],"totalCount":0}""")
+
                 controller.dispatch(ProductAction.Save)
-                withTimeout(5000) { while (state.products.saving) delay(5) }
-                assertTrue(state.products.pending)
-                assertTrue(state.products.cooling)
-                assertEquals(R.string.throttled, state.products.error?.messageId)
+                state.first { !it.products.saving }
+                assertTrue(state.value.products.pending)
+                assertTrue(state.value.products.cooling)
+                assertEquals(
+                    R.string.throttled,
+                    state.value.products.error
+                        ?.messageId,
+                )
                 controller.dispatch(ProductAction.Refresh)
-                withTimeout(5000) { while (state.products.cooling) delay(5) }
+                assertFalse(state.value.products.loading)
+                testScheduler.advanceUntilIdle()
+                assertFalse(state.value.products.cooling)
                 assertEquals(1, harness.server.requestCount)
-                assertEquals(R.string.throttled, state.products.error?.messageId)
+                assertEquals(
+                    R.string.throttled,
+                    state.value.products.error
+                        ?.messageId,
+                )
                 controller.dispatch(ProductAction.Refresh)
-                withTimeout(5000) { while (state.products.loading) delay(5) }
+                state.first { !it.products.loading }
                 harness.expect("POST", "items")
                 harness.expect("GET", "items?search=$code&status=all&pageNumber=1&pageSize=20")
-                assertTrue(state.products.pending)
+                assertTrue(state.value.products.pending)
                 assertEquals(2, harness.server.requestCount)
             }
         }

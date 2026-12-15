@@ -70,7 +70,7 @@ final class BoundaryTests: XCTestCase {
             .reply(ok)
         )
         let delayed = Task { try await device.session.read("shops/me", for: account) }
-        await device.api.awaitPending()
+        try await device.api.awaitPending()
         let concurrent = try await device.session.read("shops/me", for: account)
         await device.api.complete()
         let late = try await delayed.value

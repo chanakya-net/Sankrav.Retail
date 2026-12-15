@@ -99,7 +99,7 @@ final class PartyRecoveryTests: XCTestCase {
         let owner = try await device.authenticated()
         await device.api.add(.delayed(device.reply("{}", status: 401)))
         let earlier = Task { try await device.session.addSupplier(supplier, for: owner) }
-        await device.api.awaitPending()
+        try await device.api.awaitPending()
         let manager = try await signInAsManager(device)
         let current = PartyEdit(session: manager.sessionID, customer: customer, pending: true)
         try await device.session.saveEdit(current, for: manager)

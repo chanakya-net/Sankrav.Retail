@@ -36,7 +36,7 @@ final class RecoveryScenarioTests: XCTestCase {
         _ = try await device.authenticated(ownsShop: false)
         let model = RetailModel(session: device.session)
         model.start()
-        while model.busy { await Task.yield() }
+        try await model.awaitReady()
         XCTAssertEqual(model.destination, .shop)
         model.shop = device.draft
         model.shop.step = .review
@@ -47,7 +47,7 @@ final class RecoveryScenarioTests: XCTestCase {
             .reply(device.login(secret: "rotated"))
         )
         model.saveShop()
-        while model.busy { await Task.yield() }
+        try await model.awaitReady()
         XCTAssertEqual(model.destination, .identity)
         XCTAssertEqual(model.notice, "session_expired")
         XCTAssertTrue(model.identity.password.isEmpty)
@@ -63,7 +63,7 @@ final class RecoveryScenarioTests: XCTestCase {
         model.identity.identifier = "sample@example.test"
         model.identity.password = "fixture"
         model.login()
-        while model.busy { await Task.yield() }
+        try await model.awaitReady()
         await model.dashboardTask?.value
         await model.workspaceTasks.subscription?.value
         XCTAssertEqual(model.dashboardShop?.shopId, device.shop)
@@ -116,21 +116,21 @@ final class RecoveryScenarioTests: XCTestCase {
         await device.api.stubRead("auth/phone/availability", [available, available])
         await device.api.add(.delayed(device.reply("", status: 204)))
         model.logout()
-        await device.api.awaitPending()
+        try await device.api.awaitPending()
         XCTAssertEqual(model.destination, .identity)
         XCTAssertNil(try device.vault.read(.session))
         XCTAssertFalse(model.logoutIncomplete)
         await device.api.complete()
-        while model.busy { await Task.yield() }
+        try await model.awaitReady()
         XCTAssertFalse(model.logoutIncomplete)
 
         device.vault.failWrites(to: .session)
         model.logout()
-        while model.busy { await Task.yield() }
+        try await model.awaitReady()
         XCTAssertTrue(model.logoutIncomplete)
         device.vault.failWrites(to: nil)
         model.logout()
-        while model.busy { await Task.yield() }
+        try await model.awaitReady()
         XCTAssertFalse(model.logoutIncomplete)
     }
 
@@ -191,7 +191,7 @@ final class RecoveryScenarioTests: XCTestCase {
             .reply(device.reply("", status: 204))
         )
         let request = Task { try await device.session.read("dashboard", for: owner) }
-        await device.api.awaitPending()
+        try await device.api.awaitPending()
         try await device.session.signOut()
         await device.api.complete()
         do {
@@ -329,7 +329,7 @@ final class RecoveryScenarioTests: XCTestCase {
         await device.api.add(.reply(preview))
         try await device.stubWorkspace()
         model.start()
-        while model.busy { await Task.yield() }
+        try await model.awaitReady()
         await model.dashboardTask?.value
         await model.workspaceTasks.subscription?.value
         return model

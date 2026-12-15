@@ -105,7 +105,7 @@ final class ProductTests: XCTestCase {
         let model = RetailModel(session: device.session)
         let screen = HostedScreen(model)
         model.start()
-        try await screen.awaitReady()
+        try await model.awaitReady()
         await device.api.stubRead(
             "shops/\(device.shop.uuidString.lowercased())",
             [
@@ -232,13 +232,13 @@ final class ProductTests: XCTestCase {
         model.products = ProductsState(query: DirectoryQuery(page: 2, search: "Rice"), filter: .inactive, page: page)
         await device.api.add(.delayed(response))
         let first = Task { await model.refreshProductPage() }
-        await device.api.awaitPending()
+        try await device.api.awaitPending()
         XCTAssertEqual(model.products.page?.items.first?.barcode, "001")
-        let second = Task { await model.refreshProductPage() }
-        await Task.yield()
-        await device.api.complete()
+        // The main actor cannot release the reply until the second refresh suspends.
+        let release = Task { @MainActor in await device.api.complete() }
+        await model.refreshProductPage()
+        await release.value
         await first.value
-        await second.value
         let reads = await device.api.requests.filter { $0.route == "items" }
         XCTAssertEqual(reads.count, 1)
         XCTAssertEqual(model.products.page?.pageNumber, 2)
@@ -265,8 +265,6 @@ final class ProductTests: XCTestCase {
             screen.close()
         }
         var rejection = device.reply("{}", status: 503)
-        rejection.retryAfter = Date().addingTimeInterval(1)
-        await device.api.add(.reply(rejection))
         await device.api.stubRead(
             "items",
             [
@@ -274,6 +272,8 @@ final class ProductTests: XCTestCase {
             ]
         )
         model.updateProduct(draft)
+        rejection.retryAfter = Date().addingTimeInterval(5)
+        await device.api.add(.reply(rejection))
         model.saveProduct()
         await model.productTask?.value
         XCTAssertTrue(model.products.pending)

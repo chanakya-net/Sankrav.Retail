@@ -12,7 +12,7 @@ final class SnapshotTests: XCTestCase {
         let device = TestDevice()
         let model = RetailModel(session: device.session)
         model.start()
-        while model.busy { await Task.yield() }
+        try await model.awaitReady()
         XCTAssertEqual(model.destination, .identity)
         return model
     }

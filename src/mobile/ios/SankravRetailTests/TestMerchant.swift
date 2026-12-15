@@ -22,6 +22,12 @@ final class TestVault: SecureVault {
     }
 }
 
+enum TestTimeout: Error {
+    case modelReady
+    case pendingRequest
+    case windowAppearance
+}
+
 actor TestMerchant: MerchantTransport {
     enum Delivery {
         case reply(Response)
@@ -37,7 +43,6 @@ actor TestMerchant: MerchantTransport {
     }
     private(set) var requests: [Request] = []
     private var pending: CheckedContinuation<Void, Never>?
-    private var arrival: CheckedContinuation<Void, Never>?
 
     func add(_ replies: Delivery...) {
         queue += replies
@@ -57,15 +62,17 @@ actor TestMerchant: MerchantTransport {
         case .delayed(let response):
             await withCheckedContinuation { continuation in
                 pending = continuation
-                arrival?.resume()
-                arrival = nil
             }
             return response
         }
     }
 
-    func awaitPending() async {
-        if pending == nil { await withCheckedContinuation { arrival = $0 } }
+    func awaitPending() async throws {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(45))
+        while pending == nil {
+            guard ContinuousClock.now < deadline else { throw TestTimeout.pendingRequest }
+            try await Task.sleep(for: .milliseconds(15))
+        }
     }
 
     func complete() {
