@@ -14,8 +14,7 @@ Sankrav.Retail.Infrastructure/Billing/MerchantNoticeRecipientReader.cs::MatchesK
 Sankrav.Retail.Infrastructure/Billing/ReplacementConsentStore.cs::SaveAsync=1
 Sankrav.Retail.Infrastructure/Billing/ReplacementConsentStore.cs::SeatsAsync=1
 Sankrav.Retail.Infrastructure/Billing/ShopAffiliationDelivery.cs::DeliverAsync=1
-Sankrav.Retail.Infrastructure/Billing/ShopAffiliationDelivery.cs::LockPendingAsync=1
-Sankrav.Retail.Infrastructure/Billing/TrialActivationDelivery.cs::TryDeliverAsync=1
+Sankrav.Retail.Infrastructure/Billing/TrialActivationDelivery.cs::DeliverAsync=1
 Sankrav.Retail.Infrastructure/Data/Interceptors/TenantContextCommandInterceptor.cs::Prepend=1
 Sankrav.Retail.Infrastructure/Data/Interceptors/TenantContextCommandInterceptor.cs::ScalarExecuting=1
 Sankrav.Retail.Infrastructure/Data/Interceptors/TenantContextCommandInterceptor.cs::ScalarExecutingAsync=1
