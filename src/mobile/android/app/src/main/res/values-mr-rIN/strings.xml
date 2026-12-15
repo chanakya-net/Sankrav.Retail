@@ -126,7 +126,6 @@
     <string name="einvoice_warning">ज्या दुकानांना ई-इनव्हॉइस जारी करावे लागतात त्यांच्यासाठी बिलिंग उपलब्ध नाही: IRN तयार करणे अद्याप समर्थित नाही.</string>
     <string name="billing_account">बिलिंग खाते</string>
     <string name="billing_create">बिलिंग खाते तयार करा</string>
-    <string name="billing_name">बिलिंग खात्याचे नाव</string>
     <string name="billing_choose">बिलिंग खाते निवडा</string>
     <string name="affiliation_consent">दुकान मालकाची संमती</string>
     <string name="affiliation_none">कव्हरेजशिवाय जोडणी</string>
@@ -429,4 +428,5 @@
     <string name="camera_unavailable">कॅमेरा उपलब्ध नाही. सेटिंग्जमध्ये कॅमेऱ्याची परवानगी द्या किंवा बारकोड स्वतः भरा.</string>
     <string name="scan_invalid">अवैध बारकोड. पुन्हा स्कॅन करा किंवा स्वतः भरा.</string>
     <string name="product_generate_barcode">बारकोड तयार करा</string>
+    <string name="billing_name">बिलिंग खात्याचे नाव</string>
 </resources>

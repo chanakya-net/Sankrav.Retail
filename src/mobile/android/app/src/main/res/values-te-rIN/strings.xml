@@ -126,7 +126,6 @@
     <string name="einvoice_warning">ఇ-ఇన్వాయిస్‌లు జారీ చేయాల్సిన దుకాణాలకు బిల్లింగ్ అందుబాటులో లేదు: IRN రూపొందించడానికి ఇంకా సపోర్ట్ లేదు.</string>
     <string name="billing_account">బిల్లింగ్ ఖాతా</string>
     <string name="billing_create">బిల్లింగ్ ఖాతాను సృష్టించు</string>
-    <string name="billing_name">బిల్లింగ్ ఖాతా పేరు</string>
     <string name="billing_choose">బిల్లింగ్ ఖాతాను ఎంచుకోండి</string>
     <string name="affiliation_consent">దుకాణ యజమాని సమ్మతి</string>
     <string name="affiliation_none">కవరేజ్ లేకుండా అనుసంధానం</string>
@@ -429,4 +428,5 @@
     <string name="camera_unavailable">కెమెరా అందుబాటులో లేదు. సెట్టింగ్‌లలో కెమెరాను అనుమతించండి లేదా బార్‌కోడ్‌ను నమోదు చేయండి.</string>
     <string name="scan_invalid">బార్‌కోడ్ చెల్లదు. మళ్లీ స్కాన్ చేయండి లేదా నమోదు చేయండి.</string>
     <string name="product_generate_barcode">బార్‌కోడ్‌ను రూపొందించండి</string>
+    <string name="billing_name">బిల్లింగ్ ఖాతా పేరు</string>
 </resources>

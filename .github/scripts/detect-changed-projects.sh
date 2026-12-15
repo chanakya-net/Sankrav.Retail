@@ -78,7 +78,10 @@ classify() {
 
   # Mobile has its own gate. A shared input can select existing consumers below too.
   case "${path}" in
-    .gitignore | */.gitignore) mobile_checks=true ;;
+    # Web translations only affect mobile when a key mapped in src/mobile/web-strings.json changes;
+    # mobile_checks runs check:mobile-assets to catch stale or missing generated native strings, and
+    # regenerating those files under src/mobile/{android,ios}/* triggers the native builds.
+    .gitignore | */.gitignore | src/frontend/sankrav-retail/public/assets/i18n/*) mobile_checks=true ;;
     src/mobile/android/* | scripts/quality/mobile/android/*) mobile_android=true ;;
     src/mobile/ios/* | scripts/quality/mobile/ios/*) mobile_ios=true ;;
     src/mobile/* | scripts/quality/mobile* | scripts/quality/scope.mjs | \
@@ -87,7 +90,7 @@ classify() {
       src/backend/sankrav-retail/* | src/backend/shared/* | \
       src/frontend/shared/ui/styles/tokens.css | src/frontend/shared/ui/src/theme/* | \
       src/frontend/shared/ui/fonts/* | src/frontend/sankrav-retail/public/icons/* | \
-      src/frontend/sankrav-retail/public/assets/i18n/* | package.json | bun.lock | \
+      package.json | bun.lock | \
       tests/contracts/licensing/shop-trial-* | tests/contracts/licensing/offline-permit-*)
       select_mobile
       ;;
