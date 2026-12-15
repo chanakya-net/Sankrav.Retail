@@ -1,4 +1,5 @@
 import Foundation
+import Vision
 import XCTest
 
 @testable import SankravRetail
@@ -241,6 +242,56 @@ final class ProductTests: XCTestCase {
         let reads = await device.api.requests.filter { $0.route == "items" }
         XCTAssertEqual(reads.count, 1)
         XCTAssertEqual(model.products.page?.pageNumber, 2)
+        XCTAssertNil(model.products.errorKey)
+    }
+
+    func testOnlyZeroPrefixedEAN13ScansUseTheUPCARepresentation() {
+        let upc = "036000291452"
+        let encoded = "0" + upc
+        XCTAssertEqual(BarcodeResult(payload: encoded, symbology: .ean13), .code(upc))
+        XCTAssertEqual(BarcodeResult(payload: upc, symbology: .ean13), .code(upc))
+        XCTAssertEqual(BarcodeResult(payload: "8901030865923", symbology: .ean13), .code("8901030865923"))
+        XCTAssertEqual(BarcodeResult(payload: encoded, symbology: .code128), .code(encoded))
+        XCTAssertEqual(BarcodeResult(payload: encoded, symbology: .qr), .code(encoded))
+        XCTAssertEqual(BarcodeResult(payload: encoded), .code(encoded))
+    }
+
+    func testUncertainCreateWaitsForRetryAfterAndExplicitReconciliation() async throws {
+        let device = setup()
+        let screen = try await openEditor(device)
+        let model = screen.model
+        defer {
+            model.productCooldown?.cancel()
+            screen.close()
+        }
+        var rejection = device.reply("{}", status: 503)
+        rejection.retryAfter = Date().addingTimeInterval(1)
+        await device.api.add(.reply(rejection))
+        await device.api.stubRead(
+            "items",
+            [
+                device.reply(#"{"items":[],"totalCount":0,"pageNumber":1,"pageSize":20}"#)
+            ]
+        )
+        model.updateProduct(draft)
+        model.saveProduct()
+        await model.productTask?.value
+        XCTAssertTrue(model.products.pending)
+        XCTAssertTrue(model.products.cooling)
+        XCTAssertEqual(model.products.errorKey, "throttled")
+        await model.refreshProductPage()
+        await model.productCooldown?.value
+        XCTAssertFalse(model.products.cooling)
+        model.showProducts()
+        let before = await device.api.requests.filter { $0.route == "items" }
+        XCTAssertEqual(before.count, 1)
+        XCTAssertNotNil(before.first?.body)
+        await model.refreshProductPage()
+        let after = await device.api.requests.filter { $0.route == "items" }
+        XCTAssertEqual(after.count, 2)
+        XCTAssertNil(after.last?.body)
+        XCTAssertEqual(after.last?.query.first { $0.name == "search" }?.value, "001")
+        XCTAssertTrue(model.products.pending)
         XCTAssertNil(model.products.errorKey)
     }
 }

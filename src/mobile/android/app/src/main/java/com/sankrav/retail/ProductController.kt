@@ -71,7 +71,7 @@ internal class ProductController(
         if (state.cooling) return
         when (action) {
             ProductAction.Refresh -> refresh(owner)
-            is ProductAction.Page -> load(owner, state.copy(page = action.number))
+            is ProductAction.Page -> if (state.canRefresh) load(owner, state.copy(page = action.number))
             is ProductAction.Search -> if (!state.pending) load(owner, state.copy(search = action.text, page = 1), debounce = true)
             is ProductAction.Filter -> if (!state.pending) load(owner, state.copy(filter = action.value, page = 1))
             ProductAction.Add -> if (!state.pending) open(owner, ProductEdit(ProductDraft()))
@@ -109,8 +109,10 @@ internal class ProductController(
             val query = state.copy(search = barcode, filter = ProductFilter.All, page = 1, barcodeRevision = revision)
             load(owner, query)
         } else {
-            state = state.offerBarcode(barcode)
-            persist(immediate = true)
+            if (state.loading || state.mode == null) return
+            val next = state.offerBarcode(barcode)
+            state = next
+            if (next.edit?.draft != draft) persist(immediate = true)
         }
     }
 
@@ -303,19 +305,20 @@ internal class ProductController(
         val restored = if (submitting) restore(account) else null
         kotlin.coroutines.coroutineContext.ensureActive()
         if (!active(account)) return
-        if (restored?.pending == true) {
-            state = restored
+        val pending = restored?.takeIf { it.pending }
+        val delayMs = problem.retryAt?.let { Duration.between(Instant.now(), it).toMillis() } ?: 0
+        if (delayMs <= 0) {
+            state = pending ?: state.copy(loading = false, saving = false, error = problem)
             return
         }
-        val delayMs = problem.retryAt?.let { Duration.between(Instant.now(), it).toMillis() } ?: 0
-        state = state.copy(loading = false, saving = false, error = problem, cooling = state.cooling || delayMs > 0)
-        if (delayMs > 0) {
-            cooldown?.cancel()
-            cooldown =
-                scope.launch {
-                    delay(delayMs)
-                    if (active(account)) state = state.copy(cooling = false)
-                }
-        }
+        // Publish the pending draft and its retry restriction together so the view cannot start a read.
+        val notice = if (pending != null) Problem(R.string.throttled, problem.retryAt) else problem
+        state = (pending ?: state).copy(loading = false, saving = false, error = notice, cooling = true)
+        cooldown?.cancel()
+        cooldown =
+            scope.launch {
+                delay(delayMs)
+                if (active(account)) state = state.copy(cooling = false)
+            }
     }
 }

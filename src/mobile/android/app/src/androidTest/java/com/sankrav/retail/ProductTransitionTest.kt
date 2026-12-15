@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
@@ -215,5 +216,25 @@ internal class ProductTransitionTest {
         state = ProductsState(edit = ProductEdit(ProductDraft(unit = "kg ")), mode = SalesMode.Regular)
         setup()
         compose.onNodeWithText("KG").performScrollTo().assertIsSelected()
+    }
+
+    @Test
+    fun paginationDisablesBothButtonsWhileTheCatalogueIsBusy() {
+        val page = ProductsState(page = 2, hasNext = true, total = 47)
+        state = page
+        setup()
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        val previous = compose.onNodeWithText(app.getString(R.string.product_prev))
+        val next = compose.onNodeWithText(app.getString(R.string.product_next))
+        previous.assertIsEnabled()
+        next.assertIsEnabled()
+        for (busy in listOf(page.copy(loading = true), page.copy(saving = true), page.copy(cooling = true))) {
+            compose.runOnIdle { state = busy }
+            previous.assertIsNotEnabled()
+            next.assertIsNotEnabled()
+        }
+        compose.runOnIdle { state = page }
+        previous.assertIsEnabled()
+        next.assertIsEnabled()
     }
 }

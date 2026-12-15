@@ -1,5 +1,6 @@
 import AVFoundation
 import SwiftUI
+import Vision
 import VisionKit
 
 struct ProductScanButton: View {
@@ -42,14 +43,20 @@ enum BarcodeResult: Equatable {
     case unavailable, invalid
     case code(String)
 
-    init(payload: String?) {
+    init(payload: String?, symbology: VNBarcodeSymbology? = nil) {
         guard let payload, payload.utf16.count <= 128, payload.nonempty != nil,
             payload.rangeOfCharacter(from: .controlCharacters) == nil
         else {
             self = .invalid
             return
         }
-        self = .code(payload.trimmed)
+        // Vision reports UPC-A as zero-prefixed EAN-13. Match the 12 digits returned by ZXing.
+        let value = payload.trimmed
+        if symbology == .ean13, value.wholeMatch(of: /0[0-9]{12}/) != nil {
+            self = .code(String(value.dropFirst()))
+        } else {
+            self = .code(value)
+        }
     }
 }
 
@@ -124,7 +131,7 @@ private struct CameraScanner: UIViewControllerRepresentable {
             guard case .barcode(let barcode) = items.first else { return }
             scanner.delegate = nil
             scanner.stopScanning()
-            finish(BarcodeResult(payload: barcode.payloadStringValue))
+            finish(BarcodeResult(payload: barcode.payloadStringValue, symbology: barcode.observation.symbology))
         }
 
         func dataScanner(
