@@ -22,6 +22,11 @@
   <div class="ib-dialog-split ib-dialog-split--rail-left">
     <div class="ib-dialog-split__banner">
       <app-definition-access-notice />
+      @if (localDraftStorageFailed()) {
+        <div class="po-builder__storage-warning" role="status">
+          {{ 'purchaseOrders.builder.autosaveUnavailable' | transloco }}
+        </div>
+      }
       @if (facade.errorMessage()) {
         <div class="ib-error-banner" role="alert">
           <span>
