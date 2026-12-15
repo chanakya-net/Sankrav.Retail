@@ -1,13 +1,8 @@
+@use '../sales-print-chrome';
+
 @page {
   size: A4;
   margin: 12mm;
-}
-
-:host {
-  display: block;
-  min-height: 100vh;
-  background: var(--ib-bg);
-  color: var(--ib-ink);
 }
 
 .credit-note-print-page {
@@ -29,20 +24,6 @@
 .credit-note {
   margin: 0 auto;
   max-width: 210mm;
-}
-
-.print-state {
-  background: var(--ib-surface);
-  color: var(--ib-ink);
-  border: 1px solid var(--ib-border);
-  border-radius: var(--ib-radius-md);
-  padding: 20px 24px;
-}
-
-.print-state--error {
-  border-color: var(--ib-danger-border);
-  background: var(--ib-danger-bg);
-  color: var(--ib-danger-fg);
 }
 
 /* Printed sheet always renders on crisp white paper with dark ink, even in app dark mode. */

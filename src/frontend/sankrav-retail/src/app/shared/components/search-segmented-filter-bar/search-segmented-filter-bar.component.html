@@ -3,8 +3,8 @@
   [class.ib-filter-bar]="layout === 'panel'"
   [class.search-segmented-filter-bar--inline]="layout === 'inline'"
 >
-  <div class="search-segmented-filter-bar__search">
-    <svg lucideSearch [size]="15" class="search-segmented-filter-bar__icon" aria-hidden="true" />
+  <div class="ib-input-wrap search-segmented-filter-bar__search">
+    <svg lucideSearch [size]="15" class="ib-input-icon" aria-hidden="true" />
     <input
       #searchInput
       [attr.id]="searchInputId || null"
