@@ -11,16 +11,14 @@ using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-using Npgsql;
 
 namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 public sealed class TallyExports(
     ApplicationDbContext db,
-    ITallyProfileStore profiles,
     TallyExportTracking tracking,
     TallyExportSnapshotSource source,
-    TallyExportCatalog catalog,
+    TallyLedgerPreparer ledgerPreparer,
     TallyExportXml xml,
     ITallyOpeningBalancesExport openingBalances,
     ITenantFileStore fileStore,
@@ -83,7 +81,7 @@ public sealed class TallyExports(
         {
             await DeleteBatchArchiveBestEffortAsync(request.ShopId, writtenStorageKey);
             if (request.BatchId is not null
-                    && IsConcurrent(exception))
+                    && TallyStreamingHelpers.IsConcurrent(exception))
             {
                 return Errors.TallyExport.ConcurrentExport;
             }
@@ -154,23 +152,17 @@ public sealed class TallyExports(
             return Errors.Shop.ShopNotFound;
         }
 
-        var mappings = await profiles.GetMappingsAsync(shop.Id, ct);
-        var profile = TallyProfileProjection.Project(settings, mappings);
-        var frozen = await tracking.ReadPartyNamesAsync(shop.Id, (int)ExportReadLimits.SourceRows - mappings.Count, ct);
-        var masterBudget = (int)ExportReadLimits.SourceRows - mappings.Count - frozen.Count;
-        if (masterBudget < 0)
+        var ledgerContext = await ledgerPreparer.PrepareAsync(
+            shop.Id,
+            settings,
+            request.Scope,
+            ct);
+        if (ledgerContext.IsError)
         {
-            return Errors.Export.ReadLimitExceeded(ExportReadLimits.SourceRows, mappings.Count + frozen.Count, "tally", "xml");
+            return ledgerContext.Errors;
         }
 
-        var ledgers = new TallyLedgerResolver(profile, frozen, request.Scope);
-        var parties = await catalog.SeedPartiesAsync(shop.Id, ledgers, masterBudget, ct);
-        if (parties.IsError)
-        {
-            return parties.Errors;
-        }
-
-        masterBudget -= parties.Value;
+        var (profile, ledgers, masterBudget) = ledgerContext.Value;
         if (request.Scope == TallyExportScope.OpeningBalances)
         {
             return await OpeningAsync(request, shop, (profile, ledgers), now, masterBudget, ct);
@@ -268,48 +260,28 @@ public sealed class TallyExports(
         string storageKey,
         DateTimeOffset now)
     {
-        var batch = BuildBatch(request, rendered, batchId, storageKey, now);
+        var file = rendered.Result.File;
+        var batch = TallyStreamingHelpers.BuildBatch(new TallyBatchBuildInput(
+            batchId,
+            request.ShopId,
+            request.Actor,
+            TallyExportXml.CompanyKey(rendered.Ledgers),
+            request.Scope,
+            request.Mode,
+            request.From,
+            request.To,
+            now,
+            TallyExportTracking.Hash(file.Content),
+            file.FileName,
+            file.ContentType,
+            storageKey,
+            file.MasterCount,
+            file.VoucherCount,
+            file.AlterCount,
+            file.CancelCount));
         tracking.Add(batch, rendered.Result.Items, rendered.Ledgers.NewParties);
         settings.RecordExport();
     }
-
-    private static TallyExportBatch BuildBatch(
-        TallyExportRequest request,
-        TallyLoadedExport rendered,
-        Guid id,
-        string storageKey,
-        DateTimeOffset now)
-    {
-        var file = rendered.Result.File;
-        var batch = new TallyExportBatch
-        {
-            Id = id,
-            ShopId = request.ShopId,
-            CompanyKey = TallyExportXml.CompanyKey(rendered.Ledgers),
-            Scope = request.Scope.ToString(),
-            Mode = request.Mode.ToString(),
-            From = request.From,
-            To = request.To,
-            RequestedBy = request.Actor,
-            RequestedAt = now,
-            MasterCount = file.MasterCount,
-            VoucherCount = file.VoucherCount,
-            AlterCount = file.AlterCount,
-            CancelCount = file.CancelCount,
-            ContentSha256 = TallyExportTracking.Hash(file.Content),
-            FileName = file.FileName,
-            ContentType = file.ContentType,
-        };
-        batch.StoreInFileStore(storageKey);
-        return batch;
-    }
-
-    private static bool IsConcurrent(Exception exception) =>
-        exception is DbUpdateConcurrencyException
-        || (exception is DbUpdateException ? exception.InnerException : exception) is PostgresException
-        {
-            SqlState: PostgresErrorCodes.SerializationFailure or PostgresErrorCodes.LockNotAvailable,
-        };
 }
 
 internal sealed record TallyLoadedExport(TallyLedgerResolver Ledgers, TallyRenderResult Result);

@@ -21,7 +21,7 @@ public sealed record AddCustomerCommand(
     Guid? GstLookupId = null,
     bool AlsoAddAsSupplier = false,
     string? SupplierCity = null,
-    string? SupplierPin = null)
+    string? SupplierPin = null) : ICustomerDetailsCommand
 {
     public Guid ShopId => Session.ActiveShopId.GetValueOrDefault();
     public Guid ActorUserId => Session.UserId;

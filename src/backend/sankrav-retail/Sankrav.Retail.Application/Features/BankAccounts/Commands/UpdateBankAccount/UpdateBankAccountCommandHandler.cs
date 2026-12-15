@@ -61,12 +61,6 @@ public sealed class UpdateBankAccountCommandHandler(
 
         bankAccountRepository.Update(bankAccount);
 
-        return new BankAccountDto(
-            bankAccount.Id,
-            bankAccount.BankName,
-            bankAccount.AccountNumber,
-            bankAccount.AccountType?.ToString(),
-            bankAccount.IfscCode,
-            bankAccount.AccountHolderName);
+        return BankAccountDto.From(bankAccount);
     }
 }

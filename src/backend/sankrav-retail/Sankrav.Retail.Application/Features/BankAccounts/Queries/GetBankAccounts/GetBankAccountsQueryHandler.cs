@@ -14,13 +14,7 @@ public sealed class GetBankAccountsQueryHandler(
     {
         var bankAccounts = await bankAccountRepository.GetByShopIdAsync(query.ShopId, cancellationToken);
 
-        return bankAccounts.Select(ba => new BankAccountDto(
-            ba.Id,
-            ba.BankName,
-            ba.AccountNumber,
-            ba.AccountType?.ToString(),
-            ba.IfscCode,
-            ba.AccountHolderName)).ToList();
+        return bankAccounts.Select(BankAccountDto.From).ToList();
     }
 #pragma warning restore CA1062
 }

@@ -1,9 +1,9 @@
-using System.Data.Common;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Application.Common.Licensing;
 using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Persistence;
 using Sankrav.Retail.Application.Common.Posting;
 using Sankrav.Retail.Application.Common.Time;
 using Sankrav.Retail.Application.Common.Security;
@@ -240,7 +240,7 @@ public sealed class BatchDispositionService(IBatchDispositionRepository journal,
             uow.ClearChanges();
             return Refused("BatchVersionConflict", "Concurrent stock change; reload.");
         }
-        catch (Exception ex) when (SqlState(ex) is "55P03" or "40P01" or "40001")
+        catch (Exception ex) when (DbExceptionSqlState.Of(ex) is "55P03" or "40P01" or "40001")
         {
             uow.ClearChanges();
             return Refused("DispositionBusy", "Stock is busy; retry the same operation.");
@@ -474,17 +474,4 @@ public sealed class BatchDispositionService(IBatchDispositionRepository journal,
 
     private sealed record DispositionPosting(Guid ShopId, Guid Actor, Guid BatchId, BatchDispositionRequest Request, SessionClaims Session);
     private sealed record LockedDispositionSource(InventoryBatch Batch, BatchDispositionChange Root, decimal Remaining);
-
-    private static string? SqlState(Exception ex)
-    {
-        for (Exception? current = ex; current is not null; current = current.InnerException)
-        {
-            if (current is DbException { SqlState: { } state })
-            {
-                return state;
-            }
-        }
-
-        return null;
-    }
 }

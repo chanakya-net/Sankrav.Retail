@@ -1,4 +1,5 @@
 using FluentValidation;
+using Sankrav.Retail.Application.Common.Errors;
 
 namespace Sankrav.Retail.Application.Features.PurchaseOrders.Commands.ClosePurchaseOrder;
 
@@ -9,8 +10,8 @@ internal sealed class ClosePurchaseOrderCommandValidator : AbstractValidator<Clo
         RuleFor(c => c.PurchaseOrderId).NotEmpty();
         RuleFor(c => c.Reason)
             .NotEmpty()
-            .WithErrorCode("PurchaseOrder.CloseReasonRequired")
-            .WithMessage("Close reason is required.")
+            .WithErrorCode(Errors.PurchaseOrder.CloseReasonRequired.Code)
+            .WithMessage(Errors.PurchaseOrder.CloseReasonRequired.Description)
             .MaximumLength(500);
     }
 }

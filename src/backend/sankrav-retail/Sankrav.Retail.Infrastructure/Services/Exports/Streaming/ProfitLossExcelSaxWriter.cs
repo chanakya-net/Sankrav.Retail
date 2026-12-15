@@ -8,7 +8,7 @@ internal static class ProfitLossExcelSaxWriter
     private const int HeaderRowNumber = 28;
     private const int ColumnCount = 13;
 
-    private static readonly string[] Headers =
+    internal static readonly string[] Headers =
     [
         "Reference",
         "Date",
@@ -44,7 +44,7 @@ internal static class ProfitLossExcelSaxWriter
             {
                 var nextRow = WriteMetadata(sheet, dataset.Metadata, timeZone, 1) + 1;
                 nextRow = WriteSummary(sheet, dataset.Summary, nextRow) + 1;
-                WriteHeaders(sheet, nextRow);
+                sheet.WriteHeaderRow(nextRow, Headers, SaxStyle.Header);
 
                 var dataRow = nextRow + 1;
                 foreach (var row in dataset.Rows)
@@ -80,7 +80,7 @@ internal static class ProfitLossExcelSaxWriter
             {
                 var nextRow = WriteMetadata(sheet, metadata, timeZone, 1) + 1;
                 nextRow = WriteSummary(sheet, summary, nextRow) + 1;
-                WriteHeaders(sheet, nextRow);
+                sheet.WriteHeaderRow(nextRow, Headers, SaxStyle.Header);
 
                 var dataRow = nextRow + 1;
                 await foreach (var row in rows.WithCancellation(cancellationToken))
@@ -148,17 +148,6 @@ internal static class ProfitLossExcelSaxWriter
         WriteSummaryCount(sheet, row++, "Cancellation Count", summary.CancellationCount);
         WriteSummaryAmount(sheet, row, "Cancellation Amount", summary.CancellationAmount, SaxStyle.Amount);
         return row;
-    }
-
-    private static void WriteHeaders(SaxSheetWriter sheet, int headerRow)
-    {
-        sheet.BeginRow(headerRow);
-        for (var i = 0; i < Headers.Length; i++)
-        {
-            sheet.WriteText(i + 1, Headers[i], SaxStyle.Header);
-        }
-
-        sheet.EndRow();
     }
 
     private static void WriteDataRow(

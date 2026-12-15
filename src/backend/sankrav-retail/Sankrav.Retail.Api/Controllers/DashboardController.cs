@@ -26,8 +26,7 @@ public sealed class DashboardController : AuthenticatedControllerBase
         [FromQuery] DateOnly? to = null,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

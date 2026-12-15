@@ -3,7 +3,6 @@ using Sankrav.Retail.Domain.Interfaces.Repositories;
 using Sankrav.Retail.Infrastructure.Data;
 using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Sankrav.Retail.Infrastructure.Services.SupplierReturns;
 
@@ -92,8 +91,7 @@ internal sealed class SupplierReturnMutationLock(ApplicationDbContext context) :
             await context.SetLocalConfigAsync("lock_timeout", prior, ct);
             return result;
         }
-        catch (Exception ex) when ((ex as PostgresException ?? ex.InnerException as PostgresException)?.SqlState == PostgresErrorCodes
-            .LockNotAvailable)
+        catch (Exception ex) when (PostgresLockFailures.IsLockTimeout(ex))
         {
             return RowLockOutcome.TimedOut;
         }

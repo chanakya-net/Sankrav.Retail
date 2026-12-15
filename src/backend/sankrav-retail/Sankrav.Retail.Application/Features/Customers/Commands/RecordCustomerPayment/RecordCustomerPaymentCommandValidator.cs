@@ -15,18 +15,18 @@ public sealed class RecordCustomerPaymentCommandValidator : AbstractValidator<Re
 
         RuleFor(x => x.PaymentDate)
             .NotEqual(default(DateOnly))
-            .WithErrorCode("Customer.PaymentDateRequired")
-            .WithMessage("Payment date is required.");
+            .WithErrorCode(Errors.Customer.PaymentDateRequired.Code)
+            .WithMessage(Errors.Customer.PaymentDateRequired.Description);
 
         RuleFor(x => x.Notes)
             .MaximumLength(255)
-            .WithErrorCode("Customer.PaymentNotesTooLong")
-            .WithMessage("Payment notes must not exceed 255 characters.");
+            .WithErrorCode(Errors.Customer.PaymentNotesTooLong.Code)
+            .WithMessage(Errors.Customer.PaymentNotesTooLong.Description);
 
         RuleFor(x => x.Amount)
             .Must(amount => decimal.Round(amount, 2) == amount)
-            .WithErrorCode("Payment.AmountInvalid")
-            .WithMessage("Payment amount must have at most two decimals.");
+            .WithErrorCode(Errors.Payment.AmountInvalid.Code)
+            .WithMessage(Errors.Payment.AmountInvalid.Description);
 
         RuleFor(x => x.Method)
             .Must(method => method is null || Enum.IsDefined(method.Value))

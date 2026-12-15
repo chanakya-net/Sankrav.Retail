@@ -326,34 +326,11 @@ public static class Gstr1FiledSnapshotParser
         List<Gstr1CreditNote> cdnur,
         List<Gstr1DocumentSeries> docs)
     {
-        var taxable = b2b.Sum(decimal (Gstr1B2bInvoice i) => i.Items.Sum(x => x.TaxableValue))
-            + b2cl.Sum(decimal (Gstr1B2clInvoice i) => i.Items.Sum(x => x.TaxableValue))
-            + b2cs.Sum(r => r.TaxableValue)
-            - cdnr.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.TaxableValue))
-            - cdnur.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.TaxableValue));
-        var igst = b2b.Sum(decimal (Gstr1B2bInvoice i) => i.Items.Sum(x => x.Igst))
-            + b2cl.Sum(decimal (Gstr1B2clInvoice i) => i.Items.Sum(x => x.Igst))
-            + b2cs.Sum(r => r.Igst)
-            - cdnr.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.Igst))
-            - cdnur.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.Igst));
-        var cgst = b2b.Sum(decimal (Gstr1B2bInvoice i) => i.Items.Sum(x => x.Cgst))
-            + b2cs.Sum(r => r.Cgst)
-            - cdnr.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.Cgst))
-            - cdnur.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.Cgst));
-        var sgst = b2b.Sum(decimal (Gstr1B2bInvoice i) => i.Items.Sum(x => x.SgstUtgst))
-            + b2cs.Sum(r => r.SgstUtgst)
-            - cdnr.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.SgstUtgst))
-            - cdnur.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.SgstUtgst));
-        var cess = b2b.Sum(decimal (Gstr1B2bInvoice i) => i.Items.Sum(x => x.Cess))
-            + b2cl.Sum(decimal (Gstr1B2clInvoice i) => i.Items.Sum(x => x.Cess))
-            + b2cs.Sum(r => r.Cess)
-            - cdnr.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.Cess))
-            - cdnur.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.Cess));
         var docCount = docs.Count > 0
             ? docs.Sum(d => d.NetIssuedCount)
             : b2b.Count + b2cl.Count + cdnr.Count + cdnur.Count;
 
-        return new Gstr1Totals(taxable, igst, cgst, sgst, cess, docCount);
+        return Gstr1Totals.FromSections(b2b, b2cl, b2cs, cdnr, cdnur, docCount);
     }
 
     private static DateOnly ParseDate(string? value) =>

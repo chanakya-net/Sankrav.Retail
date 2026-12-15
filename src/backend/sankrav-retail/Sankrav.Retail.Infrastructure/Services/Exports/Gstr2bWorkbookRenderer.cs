@@ -38,7 +38,7 @@ public sealed class Gstr2bWorkbookRenderer : IGstr2bWorkbookRenderer
 
     private static void WriteSummary(XLWorkbook workbook, Gstr2bSummaryDto summary)
     {
-        var sheet = AddSheet(workbook, "Summary", ["Measure", "GSTR-2B", "Books"]);
+        var sheet = AddSheet(workbook, "Summary", Gstr2bWorkbookSaxWriter.SummaryHeaders);
         object?[][] rows =
         [
             ["Period", summary.Period],
@@ -59,10 +59,7 @@ public sealed class Gstr2bWorkbookRenderer : IGstr2bWorkbookRenderer
 
     private static void WriteMatches(XLWorkbook workbook, IReadOnlyCollection<Gstr2bMatchDto> matches, CancellationToken ct)
     {
-        var sheet = AddSheet(workbook, "Matches",
-            ["Outcome", "Portal GSTIN", "Portal document", "Portal date", "Books GSTIN", "Books document", "Books date", "Differences",
-                "Taxable difference", "IGST difference", "CGST difference", "SGST/UTGST difference", "Cess difference", "Value difference",
-                "Confirmed"]);
+        var sheet = AddSheet(workbook, "Matches", Gstr2bWorkbookSaxWriter.MatchesHeaders);
         var rows = matches.Select(match => new object?[]
         {
             match.Outcome.ToString(), match.Portal?.SupplierGstin, match.Portal?.DocumentNumber,
@@ -77,8 +74,7 @@ public sealed class Gstr2bWorkbookRenderer : IGstr2bWorkbookRenderer
 
     private static void WriteCases(XLWorkbook workbook, IReadOnlyCollection<Gstr2bCaseDto> cases, CancellationToken ct)
     {
-        var sheet = AddSheet(workbook, "Cases",
-            ["Case", "Match key", "Supplier GSTIN", "Outcome", "Status", "Resolution", "Reason", "Deferred to", "Supplier flagged"]);
+        var sheet = AddSheet(workbook, "Cases", Gstr2bWorkbookSaxWriter.CasesHeaders);
         var rows = cases.Select(item => new object?[]
         {
             item.Id.ToString(), item.MatchKey, item.SupplierGstin, item.Outcome.ToString(), item.Status.ToString(),
@@ -91,9 +87,7 @@ public sealed class Gstr2bWorkbookRenderer : IGstr2bWorkbookRenderer
 
     private static void WriteArchive(XLWorkbook workbook, IReadOnlyCollection<Gstr2bDocumentDto> archived, CancellationToken ct)
     {
-        var sheet = AddSheet(workbook, "Other portal documents",
-            ["Section", "Kind", "Supplier GSTIN", "Document", "Document date", "ITC availability", "Taxable", "IGST", "CGST",
-                "SGST/UTGST", "Cess", "Document value"]);
+        var sheet = AddSheet(workbook, "Other portal documents", Gstr2bWorkbookSaxWriter.ArchiveHeaders);
         var rows = archived.Select(line => new object?[]
         {
             line.Section?.ToString(), line.Kind.ToString(), line.SupplierGstin, line.DocumentNumber,
@@ -105,8 +99,7 @@ public sealed class Gstr2bWorkbookRenderer : IGstr2bWorkbookRenderer
 
     private static void WriteAdvice(XLWorkbook workbook, Gstr2bReport report, CancellationToken ct)
     {
-        var sheet = AddSheet(workbook, "IMS advice",
-            ["Supplier GSTIN", "Portal document", "Document date", "Outcome", "Suggested review action", "Reason", "Books document"]);
+        var sheet = AddSheet(workbook, "IMS advice", Gstr2bWorkbookSaxWriter.AdviceHeaders);
         var rows = report.Matches.Select(match => new object?[]
         {
             match.Portal?.SupplierGstin ?? match.Books?.SupplierGstin,

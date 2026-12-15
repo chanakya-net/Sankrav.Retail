@@ -1,6 +1,7 @@
 using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Features.Customers.DTOs;
 using Sankrav.Retail.Application.Features.Customers.Services;
 using Sankrav.Retail.Application.Features.Payments.DTOs;
@@ -63,19 +64,13 @@ public sealed class GetCustomerAccountQueryHandler(
         GetCustomerAccountQuery query,
         CancellationToken cancellationToken)
     {
-        var actor = await userRepository.GetByIdWithDetailsAsync(query.UserId, cancellationToken);
-        if (actor is null)
+        var actorMembership = await userRepository.FindShopMembershipAsync(query.UserId, query.ActiveShopId, cancellationToken);
+        if (actorMembership.IsError)
         {
-            return Errors.Auth.UserNotFound;
+            return actorMembership.FirstError;
         }
 
-        var actorMembership = actor.ShopMemberships.FirstOrDefault(sm => sm.ShopId == query.ActiveShopId);
-        if (actorMembership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
-
-        if (actorMembership.Role is not (ShopRole.Owner or ShopRole.Manager))
+        if (actorMembership.Value.Role is not (ShopRole.Owner or ShopRole.Manager))
         {
             return Errors.Customer.UserIsNotOwnerOrManager;
         }

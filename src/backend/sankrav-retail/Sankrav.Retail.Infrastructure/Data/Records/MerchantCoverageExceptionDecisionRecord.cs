@@ -1,6 +1,6 @@
 namespace Sankrav.Retail.Infrastructure.Data.Records;
 
-internal sealed class MerchantCoverageExceptionDecisionRecord
+internal sealed class MerchantCoverageExceptionDecisionRecord : ISignedReceiptRecord
 {
     public Guid EventId { get; set; }
     public Guid ExceptionId { get; set; }

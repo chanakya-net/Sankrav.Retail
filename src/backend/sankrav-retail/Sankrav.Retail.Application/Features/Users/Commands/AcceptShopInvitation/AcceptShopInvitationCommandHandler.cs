@@ -4,7 +4,6 @@ using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Application.Features.Users.DTOs;
 using Sankrav.Retail.Domain.Entities;
-using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
 
 namespace Sankrav.Retail.Application.Features.Users.Commands.AcceptShopInvitation;
@@ -110,7 +109,7 @@ public sealed class AcceptShopInvitationCommandHandler(
         }
 
         var inviter = await authority.LockMembershipAsync(invitation!.ShopId, invitation.InvitedByUserId, cancellationToken);
-        if (!IsInviterAuthorityCurrent(inviter, invitation))
+        if (!InviterAuthority.IsCurrent(inviter, invitation))
         {
             return Errors.Users.InvitationNotAcceptable;
         }
@@ -179,12 +178,6 @@ public sealed class AcceptShopInvitationCommandHandler(
 
         return null;
     }
-
-    private static bool IsInviterAuthorityCurrent(ShopMembership? inviter, ShopInvitation invitation) =>
-        inviter is not null
-        && inviter.IsActive
-        && inviter.Role == ShopRole.Owner
-        && inviter.AuthorityVersion == invitation.InviterAuthorityVersion;
 
     private async Task<ShopMembership> SeatMemberAsync(
         AcceptShopInvitationCommand command,

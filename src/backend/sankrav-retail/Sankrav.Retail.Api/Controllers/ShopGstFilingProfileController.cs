@@ -20,8 +20,7 @@ public sealed class ShopGstFilingProfileController(IMessageBus bus) : Authentica
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> Get(Guid shopId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -42,8 +41,7 @@ public sealed class ShopGstFilingProfileController(IMessageBus bus) : Authentica
         [FromBody] DeclareGstFilingProfileRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }

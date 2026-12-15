@@ -1,5 +1,6 @@
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
 
@@ -23,18 +24,12 @@ internal static class CustomerCreditSettingsAuthorization
             return true;
         }
 
-        var actor = await userRepository.GetByIdWithDetailsAsync(userId, cancellationToken);
-        if (actor is null)
+        var membership = await userRepository.FindShopMembershipAsync(userId, shopId, cancellationToken);
+        if (membership.IsError)
         {
-            return Errors.Auth.UserNotFound;
+            return membership.FirstError;
         }
 
-        var membership = actor.ShopMemberships.FirstOrDefault(m => m.ShopId == shopId);
-        if (membership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
-
-        return membership.Role is ShopRole.Owner or ShopRole.Manager;
+        return membership.Value.Role is ShopRole.Owner or ShopRole.Manager;
     }
 }

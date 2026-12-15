@@ -23,8 +23,7 @@ public sealed class ShopInvoiceFormatController(IMessageBus bus) : Authenticated
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> Get(Guid shopId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -45,8 +44,7 @@ public sealed class ShopInvoiceFormatController(IMessageBus bus) : Authenticated
         [FromBody] UpdateShopInvoiceFormatRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -86,8 +84,7 @@ public sealed class ShopInvoiceFormatController(IMessageBus bus) : Authenticated
     [NotAuditedRead("Shop logo image rendered on invoices and receipts is a non-sensitive visual branding asset, not a data export.")]
     public async Task<IActionResult> GetLogo(Guid shopId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -126,26 +123,25 @@ public sealed class ShopInvoiceFormatController(IMessageBus bus) : Authenticated
         [FromForm] int? expectedVersion,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
 
         if (file is null || file.Length == 0)
         {
-            return new List<ErrorOr.Error> { Errors.InvoiceFormatSettings.LogoRequired }.ToProblemResult();
+            return Errors.InvoiceFormatSettings.LogoRequired.ToProblemResult();
         }
 
         if (file.Length > ShopLogoValidator.MaxLogoSizeBytes)
         {
-            return new List<ErrorOr.Error> { Errors.InvoiceFormatSettings.LogoTooLarge }.ToProblemResult();
+            return Errors.InvoiceFormatSettings.LogoTooLarge.ToProblemResult();
         }
 
         var bytes = await ReadBoundedBytesAsync(file, ShopLogoValidator.MaxLogoSizeBytes + 1, cancellationToken);
         if (bytes.Length > ShopLogoValidator.MaxLogoSizeBytes)
         {
-            return new List<ErrorOr.Error> { Errors.InvoiceFormatSettings.LogoTooLarge }.ToProblemResult();
+            return Errors.InvoiceFormatSettings.LogoTooLarge.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr.ErrorOr<ShopInvoiceFormatSettingsDto>>(
@@ -171,8 +167,7 @@ public sealed class ShopInvoiceFormatController(IMessageBus bus) : Authenticated
         [FromQuery] int? expectedVersion,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }

@@ -1,12 +1,11 @@
-using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using ErrorOr;
+using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 using Polly;
-using Polly.Retry;
 
 namespace Sankrav.Retail.Infrastructure.Services.Hsn;
 
@@ -24,19 +23,7 @@ internal sealed class ExternalHsnLookupService(
 
     private readonly ResiliencePipeline<HttpResponseMessage> _resiliencePipeline =
         new ResiliencePipelineBuilder<HttpResponseMessage>()
-            .AddRetry(new RetryStrategyOptions<HttpResponseMessage>
-            {
-                MaxRetryAttempts = 2,
-                Delay = TimeSpan.FromMilliseconds(150),
-                BackoffType = DelayBackoffType.Exponential,
-                ShouldHandle = new PredicateBuilder<HttpResponseMessage>()
-                    .Handle<HttpRequestException>()
-                    .Handle<TaskCanceledException>()
-                    .HandleResult(static response =>
-                        response.StatusCode == HttpStatusCode.RequestTimeout
-                        || response.StatusCode == HttpStatusCode.TooManyRequests
-                        || (int)response.StatusCode >= 500),
-            })
+            .AddTransientRetry()
             .Build();
 
     public async Task<ErrorOr<ApiResponse<IReadOnlyList<ExternalHsnSuggestion>>>> LookupAsync(
@@ -57,24 +44,18 @@ internal sealed class ExternalHsnLookupService(
         }
         catch (HttpRequestException)
         {
-            return Error.Failure(
-                code: "hsn.lookup.request_failed",
-                description: "HSN lookup request failed.");
+            return Errors.HsnLookup.RequestFailed;
         }
         catch (TaskCanceledException)
         {
-            return Error.Failure(
-                code: "hsn.lookup.timeout",
-                description: "HSN lookup timed out.");
+            return Errors.HsnLookup.Timeout;
         }
 
         using var responseDisposable = response;
 
         if (!response.IsSuccessStatusCode)
         {
-            return Error.Failure(
-                code: "hsn.lookup.failed",
-                description: $"HSN lookup failed with status code {(int)response.StatusCode}.");
+            return Errors.HsnLookup.Failed((int)response.StatusCode);
         }
 
         await using var responseStream = await response.Content.ReadAsStreamAsync(cancellationToken);
@@ -87,18 +68,14 @@ internal sealed class ExternalHsnLookupService(
 
             if (apiResponse is null)
             {
-                return Error.Failure(
-                    code: "hsn.lookup.invalid_response",
-                    description: "HSN lookup returned an invalid response.");
+                return Errors.HsnLookup.InvalidResponse;
             }
 
             return apiResponse;
         }
         catch (JsonException)
         {
-            return Error.Failure(
-                code: "hsn.lookup.invalid_response",
-                description: "HSN lookup returned an invalid response.");
+            return Errors.HsnLookup.InvalidResponse;
         }
     }
 

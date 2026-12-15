@@ -4,7 +4,6 @@ using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
 using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Sankrav.Retail.Infrastructure.Repositories;
 
@@ -80,8 +79,7 @@ internal sealed class PostingPeriodRepository(ApplicationDbContext context) : IP
                 .ToListAsync(cancellationToken);
         }
         // Npgsql counts a lock timeout as transient, so the execution strategy hands it back wrapped.
-        catch (Exception ex) when ((ex as PostgresException ?? ex.InnerException as PostgresException)?.SqlState == PostgresErrorCodes
-            .LockNotAvailable)
+        catch (Exception ex) when (PostgresLockFailures.IsLockTimeout(ex))
         {
             // The statement failed, so the transaction is now aborted; the caller rolls it back.
             return new PostingPeriodLock(RowLockOutcome.TimedOut, null);
@@ -122,8 +120,7 @@ internal sealed class PostingPeriodRepository(ApplicationDbContext context) : IP
                 .Select(row => row.Id)
                 .ToListAsync(cancellationToken);
         }
-        catch (Exception ex) when ((ex as PostgresException ?? ex.InnerException as PostgresException)?.SqlState == PostgresErrorCodes
-            .LockNotAvailable)
+        catch (Exception ex) when (PostgresLockFailures.IsLockTimeout(ex))
         {
             return RowLockOutcome.TimedOut;
         }

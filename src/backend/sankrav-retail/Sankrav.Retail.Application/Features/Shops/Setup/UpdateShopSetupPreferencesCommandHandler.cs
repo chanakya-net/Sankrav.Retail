@@ -17,7 +17,7 @@ internal static class ShopSetupErrors
 public sealed class UpdateShopSetupPreferencesCommandValidator : AbstractValidator<UpdateShopSetupPreferencesCommand>
 {
     public UpdateShopSetupPreferencesCommandValidator() =>
-        RuleFor(command => command.ExpectedVersion).GreaterThanOrEqualTo(0).WithErrorCode("ShopSetup.InvalidVersion");
+        RuleFor(command => command.ExpectedVersion).GreaterThanOrEqualTo(0).WithErrorCode(Errors.ShopSetup.InvalidVersionCode);
 }
 
 public sealed class UpdateShopSetupPreferencesCommandHandler(

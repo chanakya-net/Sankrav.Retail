@@ -41,8 +41,7 @@ public sealed class PurchaseOrdersController : AuthenticatedControllerBase
         CancellationToken cancellationToken = default)
 #pragma warning restore IB1004
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -69,8 +68,7 @@ public sealed class PurchaseOrdersController : AuthenticatedControllerBase
         Guid purchaseOrderId,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -89,8 +87,7 @@ public sealed class PurchaseOrdersController : AuthenticatedControllerBase
         [FromBody] CreatePurchaseOrderDraftRequest request,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -126,8 +123,7 @@ public sealed class PurchaseOrdersController : AuthenticatedControllerBase
         [FromBody] UpdatePurchaseOrderDraftRequest request,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -157,8 +153,7 @@ public sealed class PurchaseOrdersController : AuthenticatedControllerBase
         Guid purchaseOrderId,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -176,8 +171,7 @@ public sealed class PurchaseOrdersController : AuthenticatedControllerBase
         Guid purchaseOrderId,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -197,8 +191,7 @@ public sealed class PurchaseOrdersController : AuthenticatedControllerBase
         [FromBody] CancelPurchaseOrderRequest request,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -224,8 +217,7 @@ public sealed class PurchaseOrdersController : AuthenticatedControllerBase
         [FromBody] ClosePurchaseOrderRequest request,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -246,8 +238,7 @@ public sealed class PurchaseOrdersController : AuthenticatedControllerBase
         [FromBody] ReceivePurchaseOrderRequest? request,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

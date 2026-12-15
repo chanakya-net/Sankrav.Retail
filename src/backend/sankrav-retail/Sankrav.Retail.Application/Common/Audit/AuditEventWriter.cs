@@ -18,6 +18,14 @@ public sealed class AuditEventWriter(
     public static string FormatDecimal(decimal value) =>
         value.ToString(CultureInfo.InvariantCulture);
 
+    public static string FormatDate(DateOnly value) =>
+        value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    public static string? FormatOptionalDate(DateOnly? value) =>
+        value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    public static string FormatBool(bool value) => value ? "true" : "false";
+
     public SerializedAuditEvent Write(
         StagedAuditEvent staged,
         IAuditContext context,

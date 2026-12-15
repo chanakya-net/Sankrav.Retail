@@ -1,4 +1,3 @@
-using System.Globalization;
 using ErrorOr;
 using Sankrav.Retail.Api.Extensions;
 using Sankrav.Retail.Api.Filters.Audit;
@@ -37,8 +36,7 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
         [FromQuery] int? fiscalYear,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -59,20 +57,14 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
         string period,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
 
-        if (!TryParseReturnType(returnType, out var parsedType))
+        if (CheckPeriodRoute(TryParseReturnType, returnType, period, out var parsedType, out var periodStart) is { } invalid)
         {
-            return new List<Error> { Errors.GstReturn.ReturnTypeInvalid }.ToProblemResult();
-        }
-
-        if (!TryParseMonth(period, out var periodStart))
-        {
-            return new List<Error> { Errors.GstReturn.PeriodInvalid }.ToProblemResult();
+            return invalid;
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<GstReturnPeriodDetailDto>>(
@@ -92,20 +84,14 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
         string period,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
 
-        if (!TryParseGstr1ReturnType(returnType, out var parsedType))
+        if (CheckPeriodRoute(TryParseGstr1ReturnType, returnType, period, out var parsedType, out var periodStart) is { } invalid)
         {
-            return new List<Error> { Errors.GstReturn.ReturnTypeInvalid }.ToProblemResult();
-        }
-
-        if (!TryParseMonth(period, out var periodStart))
-        {
-            return new List<Error> { Errors.GstReturn.PeriodInvalid }.ToProblemResult();
+            return invalid;
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<Gstr1SummaryDto>>(
@@ -127,20 +113,14 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
         [FromQuery] string format = "json",
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
 
-        if (!TryParseGstr1ReturnType(returnType, out var parsedType))
+        if (CheckPeriodRoute(TryParseGstr1ReturnType, returnType, period, out var parsedType, out var periodStart) is { } invalid)
         {
-            return new List<Error> { Errors.GstReturn.ReturnTypeInvalid }.ToProblemResult();
-        }
-
-        if (!TryParseMonth(period, out var periodStart))
-        {
-            return new List<Error> { Errors.GstReturn.PeriodInvalid }.ToProblemResult();
+            return invalid;
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<Gstr1ExportResult>>(
@@ -168,20 +148,14 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
         [FromBody] PrepareGstReturnRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
 
-        if (!TryParseReturnType(returnType, out var parsedType))
+        if (CheckPeriodRoute(TryParseReturnType, returnType, period, out var parsedType, out var periodStart) is { } invalid)
         {
-            return new List<Error> { Errors.GstReturn.ReturnTypeInvalid }.ToProblemResult();
-        }
-
-        if (!TryParseMonth(period, out var periodStart))
-        {
-            return new List<Error> { Errors.GstReturn.PeriodInvalid }.ToProblemResult();
+            return invalid;
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<GstReturnPeriodDetailDto>>(
@@ -210,20 +184,14 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
         [FromBody] FileGstReturnRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
 
-        if (!TryParseReturnType(returnType, out var parsedType))
+        if (CheckPeriodRoute(TryParseReturnType, returnType, period, out var parsedType, out var periodStart) is { } invalid)
         {
-            return new List<Error> { Errors.GstReturn.ReturnTypeInvalid }.ToProblemResult();
-        }
-
-        if (!TryParseMonth(period, out var periodStart))
-        {
-            return new List<Error> { Errors.GstReturn.PeriodInvalid }.ToProblemResult();
+            return invalid;
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<GstReturnPeriodDetailDto>>(
@@ -242,6 +210,26 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
         return result.ToActionResult(Ok);
     }
 #pragma warning restore CA1062
+
+    private delegate bool ReturnTypeParser(string value, out GstReturnType returnType);
+
+    private static IActionResult? CheckPeriodRoute(
+        ReturnTypeParser parseReturnType,
+        string returnType,
+        string period,
+        out GstReturnType parsedType,
+        out DateOnly periodStart)
+    {
+        periodStart = default;
+        if (!parseReturnType(returnType, out parsedType))
+        {
+            return Errors.GstReturn.ReturnTypeInvalid.ToProblemResult();
+        }
+
+        return MonthRouteValue.TryParseStart(period, out periodStart)
+            ? null
+            : Errors.GstReturn.PeriodInvalid.ToProblemResult();
+    }
 
     private static bool TryParseGstr1ReturnType(string value, out GstReturnType returnType)
     {
@@ -272,22 +260,6 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
                 returnType = default;
                 return false;
         }
-    }
-
-    private static bool TryParseMonth(string value, out DateOnly start)
-    {
-        start = default;
-        if (value is null || value.Length != 7 || value[4] != '-')
-        {
-            return false;
-        }
-
-        return DateOnly.TryParseExact(
-            $"{value}-01",
-            "yyyy-MM-dd",
-            CultureInfo.InvariantCulture,
-            DateTimeStyles.None,
-            out start);
     }
 }
 

@@ -23,14 +23,12 @@ public sealed class SessionsController(IMessageBus bus, IAuthSessionService sess
     [LicenceAction(LicenceAction.Authentication)]
     public async Task<IActionResult> GetMySessions(CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
 
-        var session = CheckSession();
-        if (session is not null)
+        if (CheckSession() is { } session)
         {
             return session;
         }
@@ -48,8 +46,7 @@ public sealed class SessionsController(IMessageBus bus, IAuthSessionService sess
     [LicenceAction(LicenceAction.Authentication)]
     public async Task<IActionResult> RevokeSession(Guid sessionId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -67,8 +64,7 @@ public sealed class SessionsController(IMessageBus bus, IAuthSessionService sess
     [LicenceAction(LicenceAction.Authentication)]
     public async Task<IActionResult> RevokeAllSessions(CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }

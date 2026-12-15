@@ -18,8 +18,7 @@ public sealed class SupplierReturnsController(
     [LicenceAction(LicenceAction.SourceCorrection)]
     public async Task<IActionResult> Preview(SupplierReturnPreviewRequest request, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -30,8 +29,7 @@ public sealed class SupplierReturnsController(
     [LicenceAction(LicenceAction.SourceCorrection)]
     public async Task<IActionResult> Record(SupplierReturnRequest request, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -42,8 +40,7 @@ public sealed class SupplierReturnsController(
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> Get(Guid id, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -68,8 +65,7 @@ public sealed class SupplierReturnsController(
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> List([FromQuery] SupplierReturnHistoryRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -86,8 +82,7 @@ public sealed class SupplierReturnsController(
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> ListPage([FromQuery] SupplierReturnHistoryRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -103,8 +98,7 @@ public sealed class SupplierReturnsController(
     [LicenceAction(LicenceAction.SourceCorrection)]
     public async Task<IActionResult> Credit(Guid id, SupplierReturnCreditRequest request, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -122,8 +116,7 @@ public sealed class PurchaseReceiptsController(
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> Get(Guid id, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -135,8 +128,7 @@ public sealed class PurchaseReceiptsController(
     [LicenceAction(LicenceAction.SourceCorrection)]
     public async Task<IActionResult> Reverse(Guid id, ReceiptReversalRequest request, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -158,8 +150,7 @@ public sealed class PurchaseReceiptsController(
     [LicenceAction(LicenceAction.SourceCorrection)]
     public async Task<IActionResult> ReverseGroup(Guid id, GroupReceiptReversalRequest request, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

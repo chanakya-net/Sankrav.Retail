@@ -1,6 +1,7 @@
 using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Features.Sales.DTOs;
 using Sankrav.Retail.Application.Features.Sales.Services.Returns;
 using Sankrav.Retail.Domain.Entities;
@@ -87,25 +88,19 @@ public sealed class GetSaleDetailQueryHandler(
         GetSaleDetailQuery query,
         CancellationToken cancellationToken)
     {
-        var user = await userRepository.GetByIdAsync(query.UserId, cancellationToken);
-        if (user is null)
+        var access = await ShopMemberAccess.LoadAsync(
+            userRepository,
+            shopRepository,
+            query.UserId,
+            query.ShopId,
+            Errors.User.NotFound,
+            cancellationToken);
+        if (access.IsError)
         {
-            return Errors.User.NotFound;
+            return access.FirstError;
         }
 
-        var shop = await shopRepository.GetByIdAsync(query.ShopId, cancellationToken);
-        if (shop is null)
-        {
-            return Errors.Shop.ShopNotFound;
-        }
-
-        var membership = await shopRepository.GetMembershipAsync(query.UserId, query.ShopId, cancellationToken);
-        if (membership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
-
-        return membership;
+        return access.Value.Membership;
     }
 
     private async Task<ItemLookups> LoadItemLookupsAsync(

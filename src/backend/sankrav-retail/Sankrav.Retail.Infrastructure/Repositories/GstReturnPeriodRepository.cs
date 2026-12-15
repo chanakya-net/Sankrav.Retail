@@ -6,7 +6,6 @@ using Sankrav.Retail.Domain.ValueObjects;
 using Sankrav.Retail.Infrastructure.Data;
 using Sankrav.Retail.Shared.Web.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Sankrav.Retail.Infrastructure.Repositories;
 
@@ -74,7 +73,7 @@ internal sealed class GstReturnPeriodRepository(ApplicationDbContext context) : 
                 .ForUpdate()
                 .ToListAsync(cancellationToken);
         }
-        catch (Exception ex) when (IsLockTimeout(ex))
+        catch (Exception ex) when (PostgresLockFailures.IsLockTimeout(ex))
         {
             return new GstReturnPeriodLock(RowLockOutcome.TimedOut, null);
         }
@@ -184,7 +183,7 @@ internal sealed class GstReturnPeriodRepository(ApplicationDbContext context) : 
                 .ForShare()
                 .ToListAsync(cancellationToken);
         }
-        catch (Exception ex) when (IsLockTimeout(ex))
+        catch (Exception ex) when (PostgresLockFailures.IsLockTimeout(ex))
         {
             return new GstReturnFiledCoveringLock(RowLockOutcome.TimedOut, []);
         }
@@ -295,8 +294,4 @@ internal sealed class GstReturnPeriodRepository(ApplicationDbContext context) : 
         && period.Gstin == key.Gstin
         && period.ReturnType == key.ReturnType
         && period.PeriodStart == key.PeriodStart;
-
-    private static bool IsLockTimeout(Exception ex) =>
-        (ex as PostgresException ?? ex.InnerException as PostgresException)?.SqlState
-        == PostgresErrorCodes.LockNotAvailable;
 }

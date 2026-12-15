@@ -2,6 +2,7 @@ using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Common.Normalization;
 using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces;
@@ -101,23 +102,19 @@ public sealed class VoidCreditNoteCommandHandler(
         VoidCreditNoteCommand command,
         CancellationToken cancellationToken)
     {
-        var user = await userRepository.GetByIdAsync(command.ActorUserId, cancellationToken);
-        if (user is null)
+        var access = await ShopMemberAccess.LoadAsync(
+            userRepository,
+            shopRepository,
+            command.ActorUserId,
+            command.ActiveShopId,
+            Errors.Auth.UserNotFound,
+            cancellationToken);
+        if (access.IsError)
         {
-            return Errors.Auth.UserNotFound;
+            return access.FirstError;
         }
 
-        var shop = await shopRepository.GetByIdAsync(command.ActiveShopId, cancellationToken);
-        if (shop is null)
-        {
-            return Errors.Shop.ShopNotFound;
-        }
-
-        var membership = await shopRepository.GetMembershipAsync(command.ActorUserId, command.ActiveShopId, cancellationToken);
-        if (membership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
+        var membership = access.Value.Membership;
 
         if (membership.Role is not (ShopRole.Owner or ShopRole.Manager))
         {

@@ -1,35 +1,30 @@
 using FluentValidation;
-using System.Text.RegularExpressions;
+using Sankrav.Retail.Application.Common.Errors;
 
 namespace Sankrav.Retail.Application.Features.Shops.Commands.CreateShop;
 
 public sealed class CreateShopCommandValidator : AbstractValidator<CreateShopCommand>
 {
-    private static readonly Regex IndiaGstRegex = new(
-        "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
-        TimeSpan.FromMilliseconds(250));
-
     public CreateShopCommandValidator()
     {
         RuleFor(x => x.Name)
-            .NotEmpty().WithErrorCode("Shop.NameRequired")
+            .NotEmpty().WithErrorCode(Errors.Shop.NameRequired.Code)
             .MaximumLength(120);
 
         RuleFor(x => x.Address)
-            .NotEmpty().WithErrorCode("Shop.AddressRequired")
+            .NotEmpty().WithErrorCode(Errors.Shop.AddressRequired.Code)
             .MaximumLength(320);
 
         RuleFor(x => x.City)
-            .NotEmpty().WithErrorCode("Shop.CityRequired")
+            .NotEmpty().WithErrorCode(Errors.Shop.CityRequired.Code)
             .MaximumLength(120);
 
         RuleFor(x => x.State)
-            .NotEmpty().WithErrorCode("Shop.StateRequired")
+            .NotEmpty().WithErrorCode(Errors.Shop.StateRequired.Code)
             .MaximumLength(120);
 
         RuleFor(x => x.Pincode)
-            .NotEmpty().WithErrorCode("Shop.PincodeRequired")
+            .NotEmpty().WithErrorCode(Errors.Shop.PincodeRequired.Code)
             .MaximumLength(16);
 
         RuleFor(x => x.ContactPerson)
@@ -40,8 +35,8 @@ public sealed class CreateShopCommandValidator : AbstractValidator<CreateShopCom
 
         RuleFor(x => x.GstNumber)
             .MaximumLength(20)
-            .Must(value => string.IsNullOrWhiteSpace(value) || IndiaGstRegex.IsMatch(value.Trim()))
-            .WithErrorCode("Shop.GstNumberInvalid")
-            .WithMessage("GST number must be a valid Indian GSTIN.");
+            .Must(ShopGstNumberShape.IsEmptyOrWellFormed)
+            .WithErrorCode(Errors.Shop.GstNumberInvalid.Code)
+            .WithMessage(Errors.Shop.GstNumberInvalid.Description);
     }
 }

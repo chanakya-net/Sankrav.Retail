@@ -37,8 +37,7 @@ public sealed class DiscountsController : AuthenticatedControllerBase
         CancellationToken cancellationToken = default)
 #pragma warning restore IB1004
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -56,8 +55,7 @@ public sealed class DiscountsController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetDiscountRule(Guid id, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -77,8 +75,7 @@ public sealed class DiscountsController : AuthenticatedControllerBase
         [FromBody] CreateDiscountRuleRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -112,8 +109,7 @@ public sealed class DiscountsController : AuthenticatedControllerBase
         [FromBody] ReplaceDiscountRuleRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -149,8 +145,7 @@ public sealed class DiscountsController : AuthenticatedControllerBase
         [FromBody] DisableDiscountRuleRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -171,8 +166,7 @@ public sealed class DiscountsController : AuthenticatedControllerBase
         [FromBody] PreviewDiscountRuleRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

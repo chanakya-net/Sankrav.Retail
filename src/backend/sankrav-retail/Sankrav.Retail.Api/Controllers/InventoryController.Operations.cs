@@ -26,8 +26,7 @@ public sealed partial class InventoryController
     [LicenceAction(LicenceAction.SourceCorrection)]
     public async Task<IActionResult> VoidBatch(Guid batchId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -48,8 +47,7 @@ public sealed partial class InventoryController
         [FromBody] VoidAdjustmentRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -71,8 +69,7 @@ public sealed partial class InventoryController
         [FromBody] CreateAdjustmentRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -101,8 +98,7 @@ public sealed partial class InventoryController
     [SuspensionAtSource(CheckRecovery = true)]
     public async Task<IActionResult> CountStock(Guid batchId, [FromBody] CountStockRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -132,8 +128,7 @@ public sealed partial class InventoryController
         [FromBody] UpdateBatchPricesRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -141,7 +136,7 @@ public sealed partial class InventoryController
         // A missing version would bind to 0 and read as a conflict; it is a malformed request.
         if (request.ExpectedVersion is not { } expectedVersion)
         {
-            return new List<Error> { Errors.Inventory.PriceVersionRequired }.ToProblemResult();
+            return Errors.Inventory.PriceVersionRequired.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<BatchPriceUpdateResultDto>>(
@@ -173,15 +168,14 @@ public sealed partial class InventoryController
         [FromBody] CorrectReceiptCostRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
 
         if (request.ExpectedVersion is not { } expectedVersion)
         {
-            return new List<Error> { Errors.PurchaseReceipt.VersionRequired }.ToProblemResult();
+            return Errors.PurchaseReceipt.VersionRequired.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<ReceiptCostCorrectionResultDto>>(
@@ -209,8 +203,7 @@ public sealed partial class InventoryController
         [FromBody] ReassignBatchSupplierRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -224,12 +217,7 @@ public sealed partial class InventoryController
                 SessionClaims.TryRead(User)),
             cancellationToken);
 
-        if (result.IsError)
-        {
-            return result.Errors.ToList().ToProblemResult();
-        }
-
-        return Ok();
+        return result.ToActionResult(_ => Ok());
     }
 #pragma warning restore CA1062
 
@@ -241,8 +229,7 @@ public sealed partial class InventoryController
         CancellationToken cancellationToken,
         [FromQuery] bool includeUnavailable = false)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -252,10 +239,7 @@ public sealed partial class InventoryController
 
         if (string.IsNullOrWhiteSpace(effectiveSearchTerm))
         {
-            return new List<Error>
-            {
-                Errors.Inventory.SearchTermRequired
-            }.ToProblemResult();
+            return Errors.Inventory.SearchTermRequired.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<IReadOnlyList<AvailableBatchDto>>>(

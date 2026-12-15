@@ -4,6 +4,7 @@ using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Posting;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Features.Discounts.DTOs;
 using Sankrav.Retail.Application.Features.Discounts.Services;
 using Sankrav.Retail.Domain.Entities;
@@ -27,23 +28,20 @@ public sealed class ReplaceDiscountRuleCommandHandler(
         ReplaceDiscountRuleCommand command,
         CancellationToken cancellationToken)
     {
-        var user = await userRepository.GetByIdAsync(command.UserId, cancellationToken);
-        if (user is null)
+        var access = await ShopMemberAccess.LoadAsync(
+            userRepository,
+            shopRepository,
+            command.UserId,
+            command.ShopId,
+            Errors.User.NotFound,
+            cancellationToken);
+        if (access.IsError)
         {
-            return Errors.User.NotFound;
+            return access.FirstError;
         }
 
-        var shop = await shopRepository.GetByIdAsync(command.ShopId, cancellationToken);
-        if (shop is null)
-        {
-            return Errors.Shop.ShopNotFound;
-        }
-
-        var membership = await shopRepository.GetMembershipAsync(command.UserId, command.ShopId, cancellationToken);
-        if (membership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
+        var shop = access.Value.Shop;
+        var membership = access.Value.Membership;
 
         if (membership.Role is not (ShopRole.Owner or ShopRole.Manager))
         {
@@ -52,7 +50,7 @@ public sealed class ReplaceDiscountRuleCommandHandler(
 
         var result = await PostingTransaction.RunAndSaveAsync<DiscountRule>(unitOfWork,
             ct => WriteAsync(command, shop, ct), cancellationToken);
-        return result.IsError ? result.Errors : ToDto(result.Value);
+        return result.IsError ? result.Errors : DiscountRuleDto.From(result.Value);
     }
 #pragma warning restore CA1062
 
@@ -149,25 +147,4 @@ public sealed class ReplaceDiscountRuleCommandHandler(
 
         return newRuleResult.Value;
     }
-
-    private static DiscountRuleDto ToDto(DiscountRule rule) =>
-        new(
-            rule.Id,
-            rule.RuleType,
-            rule.Name,
-            rule.Description,
-            rule.InventoryBatchId,
-            rule.Percentage,
-            rule.ThresholdAmount,
-            rule.StartsAt,
-            rule.EndsAt,
-            rule.IsActive,
-            rule.DisabledAt,
-            rule.DisabledReason,
-            rule.BelowCostConfirmed,
-            rule.BelowCostConfirmationReason,
-            rule.ReplacesRuleId,
-            rule.ReplacedByRuleId,
-            rule.CreatedAt,
-            rule.UpdatedAt);
 }

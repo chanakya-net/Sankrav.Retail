@@ -15,9 +15,8 @@ namespace Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
 internal sealed class TallyOpeningBalancesExportStreamingProducer(
     ApplicationDbContext db,
-    ITallyProfileStore profiles,
     TallyExportTracking tracking,
-    TallyExportCatalog catalog,
+    TallyLedgerPreparer ledgerPreparer,
     ITallyOpeningBalancesExport openingBalances,
     ITenantFileStore fileStore,
     TimeProvider clock) : IExportStreamingProducer
@@ -174,30 +173,17 @@ internal sealed class TallyOpeningBalancesExportStreamingProducer(
             return Errors.TallyExport.SelectionInvalid;
         }
 
-        var mappings = await profiles.GetMappingsAsync(shop.Id, cancellationToken);
-        var profile = TallyProfileProjection.Project(settings, mappings);
-        var frozen = await tracking.ReadPartyNamesAsync(
+        var ledgerContext = await ledgerPreparer.PrepareAsync(
             shop.Id,
-            (int)ExportReadLimits.SourceRows - mappings.Count,
+            settings,
+            TallyExportScope.OpeningBalances,
             cancellationToken);
-        var masterBudget = (int)ExportReadLimits.SourceRows - mappings.Count - frozen.Count;
-        if (masterBudget < 0)
+        if (ledgerContext.IsError)
         {
-            return Errors.Export.ReadLimitExceeded(
-                ExportReadLimits.SourceRows,
-                mappings.Count + frozen.Count,
-                "tally",
-                "xml");
+            return ledgerContext.Errors;
         }
 
-        var ledgers = new TallyLedgerResolver(profile, frozen, TallyExportScope.OpeningBalances);
-        var parties = await catalog.SeedPartiesAsync(shop.Id, ledgers, masterBudget, cancellationToken);
-        if (parties.IsError)
-        {
-            return parties.Errors;
-        }
-
-        masterBudget -= parties.Value;
+        var (profile, ledgers, masterBudget) = ledgerContext.Value;
         var includesStock = profile.InvoiceMode == TallyProfileRules.ItemInvoice;
         var loaded = await openingBalances.LoadAsync(shop.Id, asOf, zone, includesStock, masterBudget, cancellationToken);
         if (loaded.IsError)

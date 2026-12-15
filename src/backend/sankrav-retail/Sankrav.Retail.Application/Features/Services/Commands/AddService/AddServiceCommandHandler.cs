@@ -5,6 +5,7 @@ using Sankrav.Retail.Application.Features.Shops.GstFilingProfile;
 using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Features.Services.DTOs;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.Enums;
@@ -25,19 +26,13 @@ public sealed class AddServiceCommandHandler(
     [LicenceAction(LicenceAction.OperationalCapacity)]
     public async Task<ErrorOr<ServiceDto>> HandleAsync(AddServiceCommand command, CancellationToken cancellationToken)
     {
-        var actor = await userRepository.GetByIdWithDetailsAsync(command.ActorUserId, cancellationToken);
-        if (actor is null)
+        var actorMembership = await userRepository.FindShopMembershipAsync(command.ActorUserId, command.ActiveShopId, cancellationToken);
+        if (actorMembership.IsError)
         {
-            return Errors.Auth.UserNotFound;
+            return actorMembership.FirstError;
         }
 
-        var actorMembership = actor.ShopMemberships.FirstOrDefault(sm => sm.ShopId == command.ActiveShopId);
-        if (actorMembership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
-
-        if (actorMembership.Role is not (ShopRole.Owner or ShopRole.Manager))
+        if (actorMembership.Value.Role is not (ShopRole.Owner or ShopRole.Manager))
         {
             return Errors.Service.UserIsNotOwnerOrManager;
         }
@@ -98,16 +93,6 @@ public sealed class AddServiceCommandHandler(
 
         await serviceRepository.AddAsync(service, cancellationToken);
 
-        return new ServiceDto(
-            service.Id,
-            service.Code,
-            service.Name,
-            service.Description,
-            service.Price,
-            service.HsnCode,
-            service.TaxRatePercent,
-            service.TaxIncluded,
-            service.IsActive,
-            service.SupplyClass);
+        return ServiceDto.From(service);
     }
 }

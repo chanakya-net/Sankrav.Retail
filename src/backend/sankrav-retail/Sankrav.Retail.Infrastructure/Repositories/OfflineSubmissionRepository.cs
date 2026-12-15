@@ -8,7 +8,6 @@ using Sankrav.Retail.Domain.Interfaces.Repositories;
 using Sankrav.Retail.Infrastructure.Data;
 using Sankrav.Retail.Infrastructure.Licensing;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Sankrav.Retail.Infrastructure.Repositories;
 
@@ -40,8 +39,7 @@ internal sealed class OfflineSubmissionRepository(ApplicationDbContext context, 
             await transaction.ReleaseSavepointAsync(IntakeLockSavepoint, CancellationToken.None);
             return RowLockOutcome.Acquired;
         }
-        catch (Exception ex) when ((ex as PostgresException ?? ex.InnerException as PostgresException)?.SqlState == PostgresErrorCodes
-            .LockNotAvailable)
+        catch (Exception ex) when (PostgresLockFailures.IsLockTimeout(ex))
         {
             await transaction.RollbackToSavepointAsync(IntakeLockSavepoint, CancellationToken.None);
             await transaction.ReleaseSavepointAsync(IntakeLockSavepoint, CancellationToken.None);
