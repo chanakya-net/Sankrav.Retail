@@ -75,7 +75,7 @@ final class MilestoneSnapshotTests: XCTestCase {
         case .passwordRecovery: break
         }
         model.start()
-        while model.busy { await Task.yield() }
+        try await model.awaitReady()
         switch stage {
         case .shopReview:
             model.shop = device.draft

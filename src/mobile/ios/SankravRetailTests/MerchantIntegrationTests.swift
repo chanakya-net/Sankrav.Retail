@@ -50,7 +50,7 @@ final class MerchantIntegrationTests: XCTestCase {
         let screen = HostedScreen(model)
         defer { screen.close() }
         model.start()
-        try await screen.awaitReady()
+        try await model.awaitReady()
         try await screen.resize(CGSize(width: 390, height: 844))
         let name = try screen.input("identifier")
         name.text = input.identifier
@@ -63,7 +63,7 @@ final class MerchantIntegrationTests: XCTestCase {
         try await screen.resize(CGSize(width: 390, height: 844))
         let current = try screen.input("password")
         XCTAssertTrue(current.delegate?.textFieldShouldReturn?(current) == true)
-        try await screen.awaitReady()
+        try await model.awaitReady()
         guard model.destination == .trial, case .active = model.trial else {
             return XCTFail("The native login screen did not resolve the trial")
         }
@@ -71,7 +71,7 @@ final class MerchantIntegrationTests: XCTestCase {
         XCTAssertTrue(model.account?.activeShopID == expected.activeShopID)
         XCTAssertTrue(model.identity.password.isEmpty)
         model.logout()
-        try await screen.awaitReady()
+        try await model.awaitReady()
         XCTAssertNil(model.account)
     }
 

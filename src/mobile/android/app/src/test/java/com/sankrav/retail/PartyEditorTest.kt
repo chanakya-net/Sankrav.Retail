@@ -10,21 +10,29 @@ import com.sankrav.retail.features.parties.PartyKind
 import com.sankrav.retail.features.parties.SupplierDraft
 import com.sankrav.retail.features.parties.canResolve
 import com.sankrav.retail.features.parties.validateSupplierDraft
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import mockwebserver3.MockResponse
+import mockwebserver3.MockResponseBody
+import okio.BufferedSink
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 internal class PartyEditorTest {
@@ -37,18 +45,14 @@ internal class PartyEditorTest {
                 val (services, account) = ownerServices(harness)
                 var state = RetailState(stage = Stage.Dashboard, account = account)
                 val controller = WorkspaceController(this, { state }, { state = it }, { services }, {})
-                enqueueDelayed(
-                    harness,
-                    """{"gstin":"$validGstin","lookupId":"22222222-2222-2222-2222-222222222222","tradeName":"Stale Corp"}""",
-                    150,
-                )
                 controller.onParty(PartyAction.OpenAddCustomer)
                 controller.onParty(PartyAction.EditCustomer(state.parties.customerDraft.copy(lookupGstin = validGstin)))
                 controller.onParty(PartyAction.LookupCustomerGst)
-                assertNotNull(withContext(Dispatchers.IO) { harness.server.takeRequest(2, TimeUnit.SECONDS) })
+                awaitRequest(harness)
                 controller.onParty(PartyAction.CloseAddCustomer)
                 controller.onParty(PartyAction.OpenAddCustomer)
-                delay(250)
+                harness.enqueue("""{"gstin":"$validGstin","lookupId":"22222222-2222-2222-2222-222222222222","tradeName":"Stale Corp"}""")
+                awaitControllerJobs()
                 assertEquals("", state.parties.customerDraft.name)
                 assertFalse(state.parties.submitting)
             }
@@ -63,33 +67,27 @@ internal class PartyEditorTest {
                 val controller = WorkspaceController(this, { state }, { state = it }, { services }, {})
                 val otherGstin = makeValidGstin("27AAACF7412K1Z")
 
-                enqueueDelayed(
-                    harness,
-                    """{"gstin":"$validGstin","lookupId":"22222222-2222-2222-2222-222222222222","tradeName":"Wrong Business"}""",
-                    150,
-                )
                 controller.onParty(PartyAction.OpenAddCustomer)
                 controller.onParty(PartyAction.EditCustomer(state.parties.customerDraft.copy(lookupGstin = validGstin)))
                 controller.onParty(PartyAction.LookupCustomerGst)
-                assertNotNull(withContext(Dispatchers.IO) { harness.server.takeRequest(2, TimeUnit.SECONDS) })
+                awaitRequest(harness)
                 controller.onParty(PartyAction.EditCustomer(state.parties.customerDraft.copy(lookupGstin = otherGstin)))
-                delay(250)
+                harness.enqueue(
+                    """{"gstin":"$validGstin","lookupId":"22222222-2222-2222-2222-222222222222","tradeName":"Wrong Business"}""",
+                )
+                awaitControllerJobs()
                 assertEquals("", state.parties.customerDraft.name)
                 assertEquals(otherGstin, state.parties.customerDraft.lookupGstin)
 
-                enqueueDelayed(
-                    harness,
-                    """{"customerId":"cust-1","name":"First Customer","phoneNumber":"9876543210","isActive":true}""",
-                    150,
-                )
                 controller.onParty(PartyAction.EditCustomer(CustomerDraft(name = "First Customer", phoneNumber = "9876543210")))
                 controller.onParty(PartyAction.SubmitCustomer)
-                assertNotNull(withContext(Dispatchers.IO) { harness.server.takeRequest(2, TimeUnit.SECONDS) })
+                awaitRequest(harness)
                 controller.onParty(PartyAction.CloseAddCustomer)
                 controller.onParty(PartyAction.OpenAddCustomer)
                 controller.onParty(PartyAction.EditCustomer(state.parties.customerDraft.copy(name = "Discarded")))
                 assertTrue(state.parties.writing)
                 assertEquals("First Customer", state.parties.customerDraft.name)
+                harness.enqueue("""{"customerId":"cust-1","name":"First Customer","phoneNumber":"9876543210","isActive":true}""")
                 harness.enqueue(page("[]", 0))
                 awaitCondition { !state.parties.writing && state.parties.customersLoaded }
                 controller.onParty(PartyAction.OpenAddCustomer)
@@ -108,32 +106,33 @@ internal class PartyEditorTest {
                 var state = RetailState(stage = Stage.Dashboard, account = account)
                 val controller = WorkspaceController(this, { state }, { state = it }, { services }, {})
 
-                enqueueDelayed(
-                    harness,
-                    page("""[{"customerId":"existing-1","name":"Existing","phoneNumber":"9000000001","isActive":true}]"""),
-                    250,
-                )
-                enqueueDelayed(
-                    harness,
-                    """{"customerId":"cust-1","name":"First","phoneNumber":"9876543210","isActive":true}""",
-                    120,
-                )
-                harness.enqueue(page("""[{"customerId":"existing-1","name":"Existing","phoneNumber":"9000000001","isActive":true}]"""))
-                harness.enqueue("""{"customerId":"cust-2","name":"Second","phoneNumber":"9876543211","isActive":true}""")
+                val originalPage = page("""[{"customerId":"existing-1","name":"Existing","phoneNumber":"9000000001","isActive":true}]""")
+                val delayedPage = HeldPage(originalPage)
+                harness.server.enqueue(MockResponse.Builder().body(delayedPage).build())
                 controller.onParty(PartyAction.RefreshCustomers)
-                assertNotNull(withContext(Dispatchers.IO) { harness.server.takeRequest(2, TimeUnit.SECONDS) })
+                awaitRequest(harness)
+                // Ensure the first request owns the held reply before the concurrent POST is dispatched.
+                withTimeout(10_000) { delayedPage.started.await() }
                 controller.onParty(PartyAction.OpenAddCustomer)
                 controller.onParty(PartyAction.EditCustomer(CustomerDraft(name = "First", phoneNumber = "9876543210")))
                 controller.onParty(PartyAction.SubmitCustomer)
-                assertNotNull(withContext(Dispatchers.IO) { harness.server.takeRequest(2, TimeUnit.SECONDS) })
+                awaitRequest(harness)
                 controller.onParty(PartyAction.CloseAddCustomer)
                 controller.onParty(PartyAction.OpenAddCustomer)
                 controller.onParty(PartyAction.SubmitCustomer)
                 assertTrue(state.parties.writing)
                 assertEquals("First", state.parties.customerDraft.name)
-                awaitCondition { state.parties.customersLoaded && !state.parties.customersLoading }
+                harness.enqueue("""{"customerId":"cust-1","name":"First","phoneNumber":"9876543210","isActive":true}""")
+                harness.enqueue(originalPage)
+                try {
+                    awaitCondition { state.parties.customersLoaded && !state.parties.customersLoading }
+                } finally {
+                    delayedPage.release()
+                }
+                awaitControllerJobs()
                 assertEquals(3, harness.server.requestCount)
                 controller.onParty(PartyAction.OpenAddCustomer)
+                harness.enqueue("""{"customerId":"cust-2","name":"Second","phoneNumber":"9876543211","isActive":true}""")
                 controller.onParty(PartyAction.EditCustomer(CustomerDraft(name = "Second", phoneNumber = "9876543211")))
                 controller.onParty(PartyAction.SubmitCustomer)
                 awaitCondition { !state.parties.writing }
@@ -162,8 +161,17 @@ internal class PartyEditorTest {
             }
         }
 
+    private suspend fun awaitRequest(harness: MerchantHarness) {
+        assertNotNull(withContext(Dispatchers.IO) { harness.server.takeRequest(10, TimeUnit.SECONDS) })
+    }
+
+    private suspend fun CoroutineScope.awaitControllerJobs() {
+        val pending = coroutineContext.job.children.toList()
+        withTimeout(10_000) { pending.joinAll() }
+    }
+
     private suspend fun awaitCondition(condition: () -> Boolean) {
-        kotlinx.coroutines.withTimeout(4_000) {
+        withTimeout(10_000) {
             while (!condition()) delay(10)
         }
     }
@@ -198,19 +206,21 @@ internal class PartyEditorTest {
         return services to services.sessions.signIn(harness.login.copy(shops = listOf(shop)))
     }
 
-    private fun enqueueDelayed(
-        harness: MerchantHarness,
+    private class HeldPage(
         body: String,
-        delayMs: Long,
-    ) {
-        harness.server.enqueue(
-            MockResponse
-                .Builder()
-                .code(200)
-                .bodyDelay(delayMs, TimeUnit.MILLISECONDS)
-                .body(body)
-                .build(),
-        )
+    ) : MockResponseBody {
+        val started = CompletableDeferred<Unit>()
+        private val bytes = body.encodeToByteArray()
+        private val released = CountDownLatch(1)
+        override val contentLength = bytes.size.toLong()
+
+        override fun writeTo(sink: BufferedSink) {
+            started.complete(Unit)
+            check(released.await(30, TimeUnit.SECONDS)) { "Original directory read never released" }
+            sink.write(bytes)
+        }
+
+        fun release() = released.countDown()
     }
 
     private fun makeValidGstin(prefix14: String): String {

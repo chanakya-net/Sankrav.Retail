@@ -196,7 +196,7 @@ final class OnboardingTests: XCTestCase {
         let owner = try await device.authenticated(ownsShop: false)
         await device.api.add(.delayed(device.switched))
         let initial = Task { try await device.session.createFirstShop(device.draft.payload(), for: owner) }
-        await device.api.awaitPending()
+        try await device.api.awaitPending()
         let next = try await device.session.createFirstShop(device.draft.payload(), for: owner)
         XCTAssertEqual(next, .uncertain)
         await device.api.complete()
