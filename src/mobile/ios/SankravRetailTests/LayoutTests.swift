@@ -89,6 +89,34 @@ final class LayoutTests: XCTestCase {
         XCTAssertNil(try device.vault.read(.session))
     }
 
+    func testManualGSTEntryPreservesShopAndFocusThroughResizing() async throws {
+        let device = TestDevice()
+        _ = try await device.authenticated(ownsShop: false)
+        let screen = try await setup(device)
+        defer { screen.close() }
+        let model = screen.model
+        model.shop.chooseRegistration(true)
+        try await screen.resize(outer)
+        let gstin = try screen.input("gstin")
+        gstin.text = "29AAACF7412K1ZI"
+        gstin.sendActions(for: .editingChanged)
+        model.manualDetails()
+        try await screen.resize(outer)
+        XCTAssertEqual(model.shop.stateCode, "29")
+        let name = try screen.input("shop_name")
+        XCTAssertTrue(name.becomeFirstResponder())
+        defer { name.resignFirstResponder() }
+        name.text = "Market"
+        name.sendActions(for: .editingChanged)
+        for size in [inner, short, outer] {
+            try await screen.resize(size)
+            XCTAssertTrue(try screen.input("shop_name") === name)
+            XCTAssertTrue(name.isFirstResponder)
+            XCTAssertEqual(model.shop.name, "Market")
+            XCTAssertEqual(model.shop.normalizedGST, "29AAACF7412K1ZI")
+        }
+    }
+
     func testShopEditsReviewAndInFlightSaveRetainOneIdentity() async throws {
         let device = TestDevice()
         _ = try await device.authenticated(ownsShop: false)

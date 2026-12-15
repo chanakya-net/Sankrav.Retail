@@ -96,8 +96,17 @@ internal class MobileTransitionTest {
 
     private fun shops(action: ShopAction) {
         val form = (state.stage as Stage.Setup).form
-        if (action is ShopAction.Edit) state = state.copy(stage = Stage.Setup(form.copy(draft = action.draft)))
-        if (action == ShopAction.Submit) submit()
+        val updated =
+            when (action) {
+                is ShopAction.Edit -> form.copy(draft = action.draft)
+                ShopAction.Registered -> form.chooseRegistration(true)
+                ShopAction.Unregistered -> form.chooseRegistration(false)
+                ShopAction.Manual -> form.manual()
+                ShopAction.Next -> form.next()
+                ShopAction.Submit -> return submit()
+                else -> return
+            }
+        state = state.copy(stage = Stage.Setup(updated))
     }
 
     private fun trial(action: TrialAction) {
@@ -195,6 +204,35 @@ internal class MobileTransitionTest {
         resize(small)
         resize(large)
         assertEquals(R.string.invalid_credentials, state.problem?.messageId)
+    }
+
+    @Test
+    fun nonGstShopUsesStateMenuAndKeepsAddressAcrossResize() {
+        setup(Stage.Setup(ShopState()))
+        field("unregistered").performClick()
+        field("shop-name").performTextInput("Market")
+        field("address").performTextInput("Market Road")
+        compose.onNodeWithText("Karnataka (29)").assertDoesNotExist()
+        field("state-picker").performClick()
+        compose.onNodeWithText("Karnataka (29)").performScrollTo().performClick()
+        resize(large)
+        resize(small)
+        field("address").assertTextEquals("Market Road")
+        val draft = (state.stage as Stage.Setup).form.draft
+        assertEquals("29", draft.stateCode)
+        assertEquals("Karnataka", draft.state)
+        assertEquals(false, draft.registered)
+    }
+
+    @Test
+    fun registeredManualEntryKeepsGstinAndUsesItsState() {
+        setup(Stage.Setup(ShopState()))
+        field("registered").performClick()
+        field("gstin").performTextInput("29AAACF7412K1ZI")
+        field("manual-shop").performClick()
+        compose.onNodeWithTag("state-picker").assertDoesNotExist()
+        compose.onNodeWithText("Karnataka (29)").performScrollTo().assertIsDisplayed()
+        assertEquals("29AAACF7412K1ZI", (state.stage as Stage.Setup).form.draft.gstin)
     }
 
     @Test

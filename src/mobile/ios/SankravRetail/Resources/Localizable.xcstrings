@@ -3482,6 +3482,832 @@
         }
       }
     },
+    "shop_registration": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST registration"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST নিবন্ধন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST નોંધણી"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST पंजीकरण"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST ನೋಂದಣಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST രജിസ്ട്രേഷൻ"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST नोंदणी"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST பதிவு"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST నమోదు"
+          }
+        }
+      }
+    },
+    "shop_registered_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look up your registration and prefill your shop details."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নিবন্ধন খুঁজে দোকানের তথ্য আগে থেকেই পূরণ করুন।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "નોંધણી શોધો અને દુકાનની વિગતો આપમેળે ભરો."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पंजीकरण खोजें और दुकान की जानकारी पहले से भरें।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನೋಂದಣಿಯನ್ನು ಹುಡುಕಿ ಅಂಗಡಿಯ ವಿವರಗಳನ್ನು ಮೊದಲೇ ಭರ್ತಿ ಮಾಡಿ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "രജിസ്ട്രേഷൻ കണ്ടെത്തി കടയുടെ വിവരങ്ങൾ മുൻകൂട്ടി പൂരിപ്പിക്കുക."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नोंदणी शोधा आणि दुकानाची माहिती आधीच भरा."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பதிவைத் தேடி கடை விவரங்களை முன்கூட்டியே நிரப்பவும்."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "నమోదును వెతికి దుకాణం వివరాలను ముందుగానే పూరించండి."
+          }
+        }
+      }
+    },
+    "shop_unregistered_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter your shop details and set up non-GST billing."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দোকানের তথ্য লিখে GST ছাড়া বিলিং সেট করুন।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "દુકાનની વિગતો દાખલ કરો અને GST વગરનું બિલિંગ સેટ કરો."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुकान की जानकारी भरें और बिना GST की बिलिंग सेट करें।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಅಂಗಡಿಯ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ GST ಇಲ್ಲದ ಬಿಲ್ಲಿಂಗ್ ಹೊಂದಿಸಿ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "കടയുടെ വിവരങ്ങൾ നൽകി GST ഇല്ലാത്ത ബില്ലിംഗ് സജ്ജമാക്കുക."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुकानाची माहिती भरा आणि GST शिवाय बिलिंग सेट करा."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கடை விவரங்களை உள்ளிட்டு GST இல்லாத பில்லிங்கை அமைக்கவும்."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "దుకాణం వివరాలను నమోదు చేసి GST లేని బిల్లింగ్‌ను సెటప్ చేయండి."
+          }
+        }
+      }
+    },
+    "shop_lookup_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter your GST number"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার GST নম্বর লিখুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "તમારો GST નંબર દાખલ કરો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपना GST नंबर दर्ज करें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನಿಮ್ಮ GST ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിങ്ങളുടെ GST നമ്പർ നൽകുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचा GST क्रमांक टाका"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உங்கள் GST எண்ணை உள்ளிடவும்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీ GST నంబర్‌ను నమోదు చేయండి"
+          }
+        }
+      }
+    },
+    "shop_lookup_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We’ll look up your registered name and address. You can review and edit them on the next screen."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আমরা আপনার নিবন্ধিত নাম ও ঠিকানা খুঁজব। পরের স্ক্রিনে সেগুলি দেখে বদলাতে পারবেন।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "અમે તમારું નોંધાયેલ નામ અને સરનામું શોધીશું. આગલી સ્ક્રીન પર તમે તેને તપાસી અને બદલી શકો છો."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हम आपका पंजीकृत नाम और पता खोजेंगे। अगली स्क्रीन पर आप उन्हें देख और बदल सकते हैं।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನಾವು ನಿಮ್ಮ ನೋಂದಾಯಿತ ಹೆಸರು ಮತ್ತು ವಿಳಾಸವನ್ನು ಹುಡುಕುತ್ತೇವೆ. ಮುಂದಿನ ಪರದೆಯಲ್ಲಿ ಅವನ್ನು ಪರಿಶೀಲಿಸಿ ಬದಲಾಯಿಸಬಹುದು."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "രജിസ്റ്റർ ചെയ്ത പേരും വിലാസവും ഞങ്ങൾ തിരയും. അടുത്ത സ്ക്രീനിൽ അവ പരിശോധിക്കാനും തിരുത്താനും കഴിയും."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आम्ही तुमचे नोंदणीकृत नाव आणि पत्ता शोधू. पुढील स्क्रीनवर तुम्ही ते तपासून बदलू शकता."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உங்கள் பதிவுசெய்த பெயரையும் முகவரியையும் தேடுவோம். அடுத்த திரையில் அவற்றைச் சரிபார்த்துத் திருத்தலாம்."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీ నమోదిత పేరు, చిరునామాను వెతుకుతాము. తరువాతి స్క్రీన్‌లో వాటిని సమీక్షించి సవరించవచ్చు."
+          }
+        }
+      }
+    },
+    "shop_review_contact": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact person"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "যোগাযোগের ব্যক্তি"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સંપર્ક વ્યક્તિ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "संपर्क व्यक्ति"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸಂಪರ್ಕ ವ್ಯಕ್ತಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ബന്ധപ്പെടേണ്ട വ്യക്തി"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "संपर्क व्यक्ती"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "தொடர்பு நபர்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సంప్రదింపు వ్యక్తి"
+          }
+        }
+      }
+    },
+    "shop_review_phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mobile number"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "মোবাইল নম্বর"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "મોબાઈલ નંબર"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मोबाइल नंबर"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "മൊബൈൽ നമ്പർ"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मोबाईल क्रमांक"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "மொபைல் எண்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మొబైల్ సంఖ్య"
+          }
+        }
+      }
+    },
+    "shop_review_legal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legal name"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আইনি নাম"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "કાયદેસર નામ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कानूनी नाम"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಕಾನೂನುಬದ್ಧ ಹೆಸರು"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിയമപരമായ പേര്"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कायदेशीर नाव"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சட்டபூர்வ பெயர்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "చట్టపరమైన పేరు"
+          }
+        }
+      }
+    },
+    "shop_review_series": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoice series code"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "চালান সিরিজ কোড"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ઈનવોઈસ શ્રેણી કોડ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चालान श्रृंखला कोड"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಇನ್‌ವಾಯ್ಸ್ ಸರಣಿ ಕೋಡ್"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഇൻവോയ്സ് സീരീസ് കോഡ്"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चलन मालिका कोड"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "விலைப்பட்டியல் தொடர் குறியீடு"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఇన్వాయిస్ శ్రేణి కోడ్"
+          }
+        }
+      }
+    },
+    "shop_review_credit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credit note series code"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ক্রেডিট নোট সিরিজ কোড"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ક્રેડિટ નોટ શ્રેણી કોડ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्रेडिट नोट श्रृंखला कोड"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಕ್ರೆಡಿಟ್ ನೋಟ್ ಸರಣಿ ಕೋಡ್"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ക്രെഡിറ്റ് നോട്ട് സീരീസ് കോഡ്"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्रेडिट नोट मालिका कोड"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கடன் குறிப்பு தொடர் குறியீடு"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "క్రెడిట్ నోట్ శ్రేణి కోడ్"
+          }
+        }
+      }
+    },
+    "shop_business": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Business details"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ব্যবসার তথ্য"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "વ્યવસાયની વિગતો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "व्यवसाय का विवरण"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ವ್ಯಾಪಾರ ವಿವರಗಳು"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "വ്യാപാര വിവരങ്ങൾ"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "व्यवसायाचा तपशील"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "வணிக விவரங்கள்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "వ్యాపార వివరాలు"
+          }
+        }
+      }
+    },
+    "shop_tax": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST & Invoicing"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST ও বিলিং"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST અને બિલિંગ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST और चालान"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST ಮತ್ತು ಬಿಲ್ಲಿಂಗ್"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST & ഇൻവോയ്സിംഗ്"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST आणि बिलिंग"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST & பில்லிங்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST & ఇన్‌వాయిసింగ్"
+          }
+        }
+      }
+    },
+    "shop_not_registered": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not registered under GST"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST-এর অধীনে নিবন্ধিত নয়"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST હેઠળ નોંધાયેલ નથી"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST के तहत पंजीकृत नहीं"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST ಅಡಿಯಲ್ಲಿ ನೋಂದಾಯಿಸಿಲ್ಲ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST പ്രകാരം രജിസ്റ്റർ ചെയ്തിട്ടില്ല"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST अंतर्गत नोंदणीकृत नाही"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST இன் கீழ் பதிவு செய்யப்படவில்லை"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GST కింద నమోదు కాలేదు"
+          }
+        }
+      }
+    },
+    "shop_state_placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select state or union territory"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "রাজ্য বা কেন্দ্রশাসিত অঞ্চল বেছে নিন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "રાજ્ય અથવા કેન્દ્રશાસિત પ્રદેશ પસંદ કરો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "राज्य या केंद्र शासित प्रदेश चुनें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ರಾಜ್ಯ ಅಥವಾ ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶ ಆಯ್ಕೆಮಾಡಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സംസ്ഥാനമോ കേന്ദ്രഭരണ പ്രദേശമോ തിരഞ്ഞെടുക്കുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "राज्य किंवा केंद्रशासित प्रदेश निवडा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "மாநிலம் அல்லது யூனியன் பிரதேசத்தைத் தேர்ந்தெடுக்கவும்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "రాష్ట్రం లేదా కేంద్రపాలిత ప్రాంతాన్ని ఎంచుకోండి"
+          }
+        }
+      }
+    },
     "gst_question": {
       "extractionState": "manual",
       "localizations": {

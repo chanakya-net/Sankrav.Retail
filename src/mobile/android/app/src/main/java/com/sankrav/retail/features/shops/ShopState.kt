@@ -22,6 +22,25 @@ internal enum class ShopStep(
     Support(R.string.shop_recovery),
 }
 
+internal enum class ShopPhase(
+    val label: Int,
+) {
+    Registration(R.string.shop_registration),
+    Business(R.string.shop_business),
+    Invoicing(R.string.shop_tax),
+    Review(R.string.gst_review),
+}
+
+internal val ShopStep.phase: ShopPhase?
+    get() =
+        when (this) {
+            ShopStep.Kind, ShopStep.Lookup -> ShopPhase.Registration
+            ShopStep.Details -> ShopPhase.Business
+            ShopStep.Tax -> ShopPhase.Invoicing
+            ShopStep.Review -> ShopPhase.Review
+            ShopStep.Picker, ShopStep.Reconcile, ShopStep.Support -> null
+        }
+
 internal enum class Regime(
     val label: Int,
 ) {
