@@ -11,7 +11,7 @@ using Microsoft.Extensions.Options;
 
 namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
-internal sealed partial class ExportJobClaimer(
+internal sealed class ExportJobClaimer(
     ApplicationDbContext db,
     ITenantWriteScope tenantScope,
     IShopUpdatesNotifier notifier,
@@ -31,7 +31,13 @@ internal sealed partial class ExportJobClaimer(
         var (claimed, failedExhausted) = await TryClaimInShopAsync(shopId, jobId, now, cancellationToken);
         if (failedExhausted)
         {
-            await NotifyCompletedBestEffortAsync(shopId, jobId, now, cancellationToken);
+            await ExportJobCompletedNotification.SendBestEffortAsync(
+                notifier,
+                logger,
+                shopId,
+                jobId,
+                now,
+                cancellationToken);
         }
 
         return claimed;
@@ -50,7 +56,13 @@ internal sealed partial class ExportJobClaimer(
                 var (claimedJobId, failedJobId) = await TryClaimOldestInShopAsync(shopId, now, cancellationToken);
                 if (failedJobId is { } expiredId)
                 {
-                    await NotifyCompletedBestEffortAsync(shopId, expiredId, now, cancellationToken);
+                    await ExportJobCompletedNotification.SendBestEffortAsync(
+                        notifier,
+                        logger,
+                        shopId,
+                        expiredId,
+                        now,
+                        cancellationToken);
                 }
 
                 if (claimedJobId is { } claimedId)
@@ -179,30 +191,4 @@ internal sealed partial class ExportJobClaimer(
         .AsNoTracking()
         .Select(persistedRow => (Guid)persistedRow.ShopId!)
         .ToListAsync(cancellationToken);
-
-    private async Task NotifyCompletedBestEffortAsync(
-        Guid shopId,
-        Guid jobId,
-        DateTimeOffset occurredOn,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            await notifier.NotifyShopUpdateAsync(
-                "ExportJobCompleted",
-                shopId,
-                [jobId],
-                occurredOn,
-                cancellationToken);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            LogNotificationFailure(logger, jobId, shopId, ex.GetType().Name);
-        }
-    }
-
-    [LoggerMessage(
-        Level = LogLevel.Warning,
-        Message = "Failed to push ExportJobCompleted signal for job {JobId} in shop {ShopId} ({Cause}).")]
-    private static partial void LogNotificationFailure(ILogger logger, Guid jobId, Guid shopId, string cause);
 }
