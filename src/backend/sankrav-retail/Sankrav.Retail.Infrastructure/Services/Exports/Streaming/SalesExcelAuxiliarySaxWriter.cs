@@ -24,7 +24,10 @@ internal static class SalesExcelAuxiliarySaxWriter
         CancellationToken cancellationToken)
     {
         SalesSaxMetadataWriter.WriteMetadata(writer, dataset.Metadata);
-        WriteReturnHeaders(writer, SalesSaxMetadataWriter.HeaderRowNumber);
+        writer.WriteHeaderRow(
+            SalesSaxMetadataWriter.HeaderRowNumber,
+            SalesExcelReturnAdjustmentsRenderer.Headers,
+            SaxStyle.Header);
 
         var firstDataRow = SalesSaxMetadataWriter.HeaderRowNumber + 1;
         var row = firstDataRow;
@@ -53,7 +56,10 @@ internal static class SalesExcelAuxiliarySaxWriter
 #pragma warning restore IB1004
     {
         SalesSaxMetadataWriter.WriteMetadata(writer, metadata);
-        WriteReturnHeaders(writer, SalesSaxMetadataWriter.HeaderRowNumber);
+        writer.WriteHeaderRow(
+            SalesSaxMetadataWriter.HeaderRowNumber,
+            SalesExcelReturnAdjustmentsRenderer.Headers,
+            SaxStyle.Header);
 
         var firstDataRow = SalesSaxMetadataWriter.HeaderRowNumber + 1;
         var row = firstDataRow;
@@ -115,7 +121,7 @@ internal static class SalesExcelAuxiliarySaxWriter
         IReadOnlyList<SaleCancellationAdjustmentEntry> adjustments,
         CancellationToken cancellationToken)
     {
-        WriteCancellationHeaders(writer);
+        writer.WriteHeaderRow(1, SalesExcelCancellationRenderer.Headers, SaxStyle.Bold);
         var row = 2;
         foreach (var entry in adjustments)
         {
@@ -136,7 +142,7 @@ internal static class SalesExcelAuxiliarySaxWriter
         CancellationToken cancellationToken)
 #pragma warning restore IB1004
     {
-        WriteCancellationHeaders(writer);
+        writer.WriteHeaderRow(1, SalesExcelCancellationRenderer.Headers, SaxStyle.Bold);
         var row = 2;
         ExportPage? page = firstPage;
         var cursor = new ExportCursor(ExportSource.Cancellations);
@@ -183,17 +189,6 @@ internal static class SalesExcelAuxiliarySaxWriter
         WritePeriodTotalAmount(writer, 5, "Net sales", netSales);
         WritePeriodTotalAmount(writer, 6, "Net taxable revenue", totals.NetTaxableRevenue);
         WritePeriodTotalAmount(writer, 7, "Net tax", totals.NetTax);
-    }
-
-    private static void WriteReturnHeaders(SaxSheetWriter writer, int headerRow)
-    {
-        writer.BeginRow(headerRow);
-        for (var i = 0; i < SalesExcelReturnAdjustmentsRenderer.Headers.Length; i++)
-        {
-            writer.WriteText(i + 1, SalesExcelReturnAdjustmentsRenderer.Headers[i], SaxStyle.Header);
-        }
-
-        writer.EndRow();
     }
 
     private static void WriteReturnRow(SaxSheetWriter writer, ReturnAdjustmentEntry entry, int rowNumber, decimal[] sums)
@@ -265,17 +260,6 @@ internal static class SalesExcelAuxiliarySaxWriter
             {
                 writer.WriteBlank(col, SaxStyle.TotalsBlank);
             }
-        }
-
-        writer.EndRow();
-    }
-
-    private static void WriteCancellationHeaders(SaxSheetWriter writer)
-    {
-        writer.BeginRow(1);
-        for (var i = 0; i < SalesExcelCancellationRenderer.Headers.Length; i++)
-        {
-            writer.WriteText(i + 1, SalesExcelCancellationRenderer.Headers[i], SaxStyle.Bold);
         }
 
         writer.EndRow();
