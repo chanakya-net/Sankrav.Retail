@@ -138,11 +138,22 @@ struct DashboardChartCardView: View {
                         RuleMark(x: .value(dayAxis, point.dayLabel)).foregroundStyle(brand.muted)
                     }
                 }
+                .chartXAxis {
+                    AxisMarks(values: items.map(\.dayLabel)) { tick in
+                        AxisGridLine()
+                        AxisValueLabel(collisionResolution: .greedy) {
+                            if let day = tick.as(String.self) {
+                                Text(verbatim: day).fixedSize()
+                            }
+                        }
+                    }
+                }
                 .chartXSelection(
                     value: Binding(get: { date.wrappedValue }, set: { if let value = $0 { date.wrappedValue = value } })
                 )
                 .frame(minWidth: CGFloat(items.count) * Measure.touch)
                 .frame(height: Measure.chartBarHeight + Measure.touch)
+                .padding(.vertical, Measure.small)
             }
             .defaultScrollAnchor(.trailing)
         }

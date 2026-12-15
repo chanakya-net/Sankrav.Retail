@@ -2,8 +2,6 @@ import SwiftUI
 
 struct DashboardLedgerBodyView: View {
     @Environment(RetailModel.self) private var model
-    @Environment(\.brand) private var brand
-    let shopName: String
     let compact: Bool
     let wideBody: Bool
 
@@ -17,11 +15,10 @@ struct DashboardLedgerBodyView: View {
             }
         } else if let overview = model.dashboard.overview, wideBody {
             wideTwoPaneDashboard(overview)
+                .background(FormSurface.grouped)
         } else {
-            ZStack(alignment: .bottomTrailing) {
-                compactSingleColumnDashboard(showPeriodToggle: compact || !wideBody)
-
-            }
+            compactSingleColumnDashboard(showPeriodToggle: compact || !wideBody)
+                .background(FormSurface.grouped)
         }
     }
 
@@ -52,7 +49,6 @@ struct DashboardLedgerBodyView: View {
                     }
                 }
                 HeroEarningsCardView(
-                    shopName: shopName,
                     overview: overview,
                     detailsExpanded: model.dashboard.detailsExpanded
                 ) { model.toggleDashboardDetails() }
@@ -100,7 +96,6 @@ struct DashboardLedgerBodyView: View {
                 }
                 if let overview = model.dashboard.overview {
                     HeroEarningsCardView(
-                        shopName: shopName,
                         overview: overview,
                         detailsExpanded: model.dashboard.detailsExpanded
                     ) { model.toggleDashboardDetails() }
@@ -129,14 +124,12 @@ struct DashboardLedgerBodyView: View {
     }
 
     @ViewBuilder private var statusBanners: some View {
-        VStack(alignment: .leading, spacing: Measure.small) {
-            if let notice = model.notice { Notice(key: notice, tone: .error) }
-            if model.deletionRequested { Notice(key: "deletion_requested", tone: .success) }
-            if model.dashboard.loading { ProgressView().frame(maxWidth: .infinity) }
-            if let errorKey = model.dashboard.errorKey {
-                Notice(key: errorKey, tone: .error)
-                MainAction("retry", action: model.refreshDashboard)
-            }
+        if let notice = model.notice { Notice(key: notice, tone: .error) }
+        if model.deletionRequested { Notice(key: "deletion_requested", tone: .success) }
+        if model.dashboard.loading { ProgressView().frame(maxWidth: .infinity) }
+        if let errorKey = model.dashboard.errorKey {
+            Notice(key: errorKey, tone: .error)
+            MainAction("retry", action: model.refreshDashboard)
         }
     }
 }

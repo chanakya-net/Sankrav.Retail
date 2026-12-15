@@ -6,11 +6,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -21,6 +23,10 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.LocaleList
@@ -179,6 +185,45 @@ internal class DashboardLedgerTest {
         compose.onNodeWithText("Next").performScrollTo().performClick()
         assertEquals(2, dashboard.alertsPage)
         compose.onNodeWithText("Alert item 3 needs review.").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun swipeThePlotToBrowseDatesAndTapToInspectWithoutBlockingVerticalScroll() {
+        val points =
+            (29 downTo 0).map { day ->
+                RevenueVsExpensesPointDto(today.minusDays(day.toLong()).toString(), BigDecimal(day + 1), BigDecimal.ZERO)
+            }
+        val overview =
+            sampleOverview().copy(
+                startDate = points.first().date,
+                revenueVsExpenses = points,
+                salesTrendSeries = points.map { SalesTrendPointDto(it.date, it.revenue) },
+            )
+        dashboard = DashboardState(overview = overview, period = DashboardPeriod.Last30)
+        setup()
+        val card = compose.onNodeWithTag("dashboard-chart-card")
+        val plot = compose.onNodeWithTag("dashboard-chart-plot")
+
+        fun offset() = plot.fetchSemanticsNode().config[SemanticsProperties.HorizontalScrollAxisRange].value()
+
+        for (mode in listOf("Comparison", "Trend")) {
+            card.performScrollTo()
+            compose.onNodeWithText(mode).performClick()
+            val end = offset()
+            plot.performTouchInput { swipeRight() }
+            val earlier = offset()
+            assertTrue(earlier < end)
+            plot.performTouchInput { click() }
+            val selected = checkNotNull(dashboard.selectedBarIndex)
+            assertTrue(selected < points.lastIndex)
+            val amount = "₹${points[selected].revenue}.00"
+            compose.onNode(hasText(amount) and hasAnyAncestor(hasTestTag("dashboard-chart-summary"))).assertIsDisplayed()
+            plot.performTouchInput { swipeLeft() }
+            assertTrue(offset() > earlier)
+        }
+        val top = card.fetchSemanticsNode().positionInRoot.y
+        plot.performTouchInput { swipeUp() }
+        assertTrue(card.fetchSemanticsNode().positionInRoot.y < top)
     }
 
     @Test

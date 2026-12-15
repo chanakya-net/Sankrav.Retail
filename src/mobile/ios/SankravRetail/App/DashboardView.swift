@@ -148,7 +148,6 @@ struct DashboardView: View {
                 VStack(spacing: Measure.none) {
                     compactDashboardHeader
                     DashboardLedgerBodyView(
-                        shopName: shop.shopName,
                         compact: true,
                         wideBody: wideBody
                     )
@@ -205,7 +204,6 @@ struct DashboardView: View {
             if navigation.selection == "dashboard_title" {
                 expandedHeader(showPeriodInHeader: wideBody)
                 DashboardLedgerBodyView(
-                    shopName: shop.shopName,
                     compact: false,
                     wideBody: wideBody
                 )
@@ -241,7 +239,7 @@ struct DashboardView: View {
 
     private var compactDashboardHeader: some View {
         HStack(spacing: Measure.small) {
-            ShopMonogram(name: shop.shopName)
+            if !textSize.isAccessibilitySize { ShopMonogram(name: shop.shopName) }
             shopTitleBlock
             refreshButton
         }
@@ -250,7 +248,7 @@ struct DashboardView: View {
 
     private func expandedHeader(showPeriodInHeader: Bool) -> some View {
         HStack(spacing: Measure.medium) {
-            ShopMonogram(name: shop.shopName)
+            if !textSize.isAccessibilitySize { ShopMonogram(name: shop.shopName) }
             shopTitleBlock
             if showPeriodInHeader {
                 DashboardPeriodToggle(period: model.dashboard.period) { model.selectDashboardPeriod($0) }
@@ -264,18 +262,18 @@ struct DashboardView: View {
     private var shopTitleBlock: some View {
         VStack(alignment: .leading, spacing: Measure.none) {
             Text(verbatim: shop.shopName)
-                .font(DashboardTypeScale.sectionTitle)
-                .lineLimit(1)
+                .font(.headline)
+                .lineLimit(2)
             if let dateSubtitle {
                 Text(verbatim: dateSubtitle)
-                    .font(DashboardTypeScale.micro)
+                    .font(.footnote)
                     .foregroundStyle(brand.muted)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("dashboard_subtitle")
-                    .font(DashboardTypeScale.micro)
+                    .font(.footnote)
                     .foregroundStyle(brand.muted)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

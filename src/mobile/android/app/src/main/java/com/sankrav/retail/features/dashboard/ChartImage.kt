@@ -43,54 +43,51 @@ internal fun chartRange(points: List<ChartPoint>): ChartRange {
 private val top = Scale.xs.value
 private val bottom = Scale.barHeight.value - top
 
-// This is a read-only illustration. The Material slider owns all day selection and accessibility actions.
-internal fun chartImage(
+// One vector per visible date keeps even the longest custom range within the device's texture limit.
+internal fun chartDayImage(
     points: List<ChartPoint>,
     range: ChartRange,
-    active: Int,
+    index: Int,
+    selected: Boolean,
     width: Dp,
     colors: PlotColors,
 ): ImageVector {
-    val size = width.coerceAtLeast(Scale.stroke)
+    val slot = width.value
     val image =
         ImageVector.Builder(
-            defaultWidth = size,
+            defaultWidth = width,
             defaultHeight = Scale.barHeight,
-            viewportWidth = size.value,
+            viewportWidth = slot,
             viewportHeight = Scale.barHeight.value,
         )
-    val slot = size.value / points.size
-    val guide = (active + 0.5f) * slot
+    val center = slot / 2
     val zero = range.y(BigDecimal.ZERO)
-    image.path(fill = SolidColor(colors.highlight)) {
-        val band = min(slot, Scale.target.value)
-        rectangle(guide - band / 2, top, band, bottom)
+    if (selected) {
+        image.path(fill = SolidColor(colors.highlight)) { rectangle(0f, top, slot, bottom) }
     }
     image.path(stroke = SolidColor(colors.grid), strokeLineWidth = Scale.stroke.value) {
         for (row in 0..4) {
             val y = top + (bottom - top) * row / 4
             moveTo(0f, y)
-            lineTo(size.value, y)
+            lineTo(slot, y)
         }
     }
     image.path(stroke = SolidColor(colors.baseline), strokeLineWidth = Scale.stroke.value) {
         moveTo(0f, zero)
-        lineTo(size.value, zero)
+        lineTo(slot, zero)
     }
-    if (points.first().secondary == null && points.size > 1) {
-        image.trend(points, range, slot, active, colors.revenue)
+    val point = points[index]
+    if (point.secondary == null && points.size > 1) {
+        image.trend(points, range, slot, index, selected, colors.revenue)
     } else {
         val breadth = min(Scale.barWidth.value, slot * 0.36f)
+        val offset = if (point.secondary == null) 0f else breadth * 0.6f
         image.path(fill = SolidColor(colors.revenue)) {
-            points.forEachIndexed { index, point ->
-                val center = slot * (index + 0.5f) - if (point.secondary != null) breadth * 0.6f else 0f
-                bar(center, breadth, zero, range.y(point.primary))
-            }
+            bar(center - offset, breadth, zero, range.y(point.primary))
         }
-        image.path(fill = SolidColor(colors.expenses)) {
-            points.forEachIndexed { index, point ->
-                val center = slot * (index + 0.5f) + breadth * 0.6f
-                point.secondary?.let { bar(center, breadth, zero, range.y(it)) }
+        point.secondary?.let { expenses ->
+            image.path(fill = SolidColor(colors.expenses)) {
+                bar(center + offset, breadth, zero, range.y(expenses))
             }
         }
     }
@@ -134,24 +131,34 @@ private fun ImageVector.Builder.trend(
     points: List<ChartPoint>,
     range: ChartRange,
     slot: Float,
-    active: Int,
+    index: Int,
+    selected: Boolean,
     color: Color,
 ) {
+    val center = slot / 2
+    val y = range.y(points[index].primary)
+    // Adjacent cells share the midpoint of the line joining their values.
     path(
         stroke = SolidColor(color),
         strokeLineWidth = Scale.indicatorWidth.value,
         strokeLineJoin = StrokeJoin.Round,
         strokeLineCap = StrokeCap.Round,
     ) {
-        moveTo(slot / 2, range.y(points.first().primary))
-        for (index in 1..points.lastIndex) {
-            lineTo(slot * (index + 0.5f), range.y(points[index].primary))
+        val previous = points.getOrNull(index - 1)
+        if (previous != null) {
+            moveTo(0f, (range.y(previous.primary) + y) / 2)
+            lineTo(center, y)
+        } else {
+            moveTo(center, y)
+        }
+        points.getOrNull(index + 1)?.let { next ->
+            lineTo(slot, (y + range.y(next.primary)) / 2)
         }
     }
-    path(stroke = SolidColor(color), strokeLineWidth = Scale.sm.value, strokeLineCap = StrokeCap.Round) {
-        val x = slot * (active + 0.5f)
-        val y = range.y(points[active].primary)
-        moveTo(x, y)
-        lineTo(x + 0.01f, y)
+    if (selected) {
+        path(stroke = SolidColor(color), strokeLineWidth = Scale.sm.value, strokeLineCap = StrokeCap.Round) {
+            moveTo(center, y)
+            lineTo(center + 0.01f, y)
+        }
     }
 }
