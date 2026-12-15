@@ -28,21 +28,11 @@ export interface DraftStoreOptions<D, P> {
   externalKey?: (draft: D) => string | undefined;
   pendingPrefix?: (targetId: string) => string | undefined;
   notify?: boolean;
-  preventCompletedTarget?: boolean;
-  classifyFailure?: (error: unknown, wasUnknown: boolean) => 'unknown' | 'rejected';
-  resolveAlias?: {
-    readonly canonicalTarget: (targetId: string) => string;
-    readonly selectDraft: (
-      records: FinancialDraftRecord<D, P>[],
-      targetId: string,
-    ) => FinancialDraftRecord<D, P> | null;
-  };
 }
 
 export interface TransactOptions {
   readonly preventCompletedTarget?: boolean;
   readonly pendingPrefix?: string;
-  readonly includeAliases?: boolean;
 }
 
 export function classifyDraftFailure(error: unknown, wasUnknown: boolean): 'unknown' | 'rejected' {

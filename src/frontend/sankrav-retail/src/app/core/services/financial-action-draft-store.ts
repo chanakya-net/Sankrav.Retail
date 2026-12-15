@@ -59,10 +59,7 @@ export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
     }
   }
   async load(scope: ScopeOwner, targetId: string): Promise<FinancialDraftRecord<D, P> | null> {
-    const resolvedTarget = this.options.resolveAlias?.canonicalTarget(targetId) ?? targetId;
-    return this.transact(scope, resolvedTarget, 'readonly', (current) => current, {
-      includeAliases: !!this.options.resolveAlias,
-    });
+    return this.transact(scope, targetId, 'readonly', (current) => current);
   }
   save(
     scope: ScopeOwner,
@@ -88,10 +85,9 @@ export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
     prepare: boolean,
   ): Promise<FinancialDraftRecord<D, P>> {
     const snapshot = structuredClone(draft);
-    const resolvedTarget = this.options.resolveAlias?.canonicalTarget(targetId) ?? targetId;
     const record = await this.transact(
       scope,
-      resolvedTarget,
+      targetId,
       'readwrite',
       (current) => {
         if (prepare && current?.pending)
@@ -114,7 +110,7 @@ export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
           schemaVersion: 1,
           userId: scope.userId,
           shopId: scope.shopId,
-          targetId: resolvedTarget,
+          targetId,
           revision: revision + 1,
           draft: snapshot,
           pending: operationKey
@@ -129,9 +125,8 @@ export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
         };
       },
       {
-        preventCompletedTarget: this.options.preventCompletedTarget ?? true,
-        pendingPrefix: prepare ? this.options.pendingPrefix?.(resolvedTarget) : undefined,
-        includeAliases: !!this.options.resolveAlias,
+        preventCompletedTarget: true,
+        pendingPrefix: prepare ? this.options.pendingPrefix?.(targetId) : undefined,
       },
     );
     return record;
@@ -223,8 +218,7 @@ export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
     const record = await this.transact(scope, targetId, 'readwrite', (current) => {
       if (current?.pending?.operationKey !== operationKey) return current;
       matched = true;
-      const classifier = this.options.classifyFailure ?? classifyDraftFailure;
-      outcome = classifier(error, recovery || current.pending.status === 'unknown');
+      outcome = classifyDraftFailure(error, recovery || current.pending.status === 'unknown');
       return {
         ...current,
         revision: current.revision + 1,
@@ -330,11 +324,11 @@ export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
         };
         tx.onabort = tx.onerror = () =>
           reject(failure ?? tx.error ?? new Error(`${this.options.diagnosticName} storage transaction failed.`));
-        const request = this.openRecordRequest(store, scope, key, !!options.includeAliases);
+        const request = store.get(key);
         request.onsuccess = () => {
           const applyUpdate = () => {
             try {
-              const current = this.extractCurrent(request.result, targetId, !!options.includeAliases);
+              const current = (request.result as FinancialDraftRecord<D, P> | undefined) ?? null;
               result = update(current, tx.objectStore(this.confirmations));
               this.applyMutation({ tx, store, scope, targetId, key, mode }, current, result);
             } catch (error) {
@@ -383,27 +377,6 @@ export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
     }
   }
 
-  private openRecordRequest(
-    store: IDBObjectStore,
-    scope: ScopeOwner,
-    key: IDBValidKey,
-    includeAliases: boolean,
-  ): IDBRequest {
-    return includeAliases && this.options.resolveAlias
-      ? store.getAll(IDBKeyRange.bound([scope.userId, scope.shopId], [scope.userId, scope.shopId, []]))
-      : store.get(key);
-  }
-
-  private extractCurrent(
-    raw: unknown,
-    targetId: string,
-    includeAliases: boolean,
-  ): FinancialDraftRecord<D, P> | null {
-    return includeAliases && this.options.resolveAlias
-      ? this.options.resolveAlias.selectDraft(raw as FinancialDraftRecord<D, P>[], targetId)
-      : ((raw as FinancialDraftRecord<D, P> | undefined) ?? null);
-  }
-
   private applyMutation(
     ctx: {
       tx: IDBTransaction;
@@ -420,11 +393,7 @@ export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
     this.preserveConfirmation(ctx.tx, ctx.scope, ctx.targetId, result, current);
     if (result === current) return;
     if (result) ctx.store.put(result);
-    if (current && result?.targetId !== current.targetId) {
-      ctx.store.delete([ctx.scope.userId, ctx.scope.shopId, current.targetId]);
-    } else if (!result) {
-      ctx.store.delete(ctx.key);
-    }
+    else ctx.store.delete(ctx.key);
   }
   private preserveConfirmation(
     tx: IDBTransaction,
