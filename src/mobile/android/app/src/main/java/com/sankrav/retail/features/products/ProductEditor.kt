@@ -191,7 +191,7 @@ private fun UnitCard(
             Input(R.string.product_unit, draft.unit, tag = "product-unit") { send(ProductAction.Edit { d -> d.copy(unit = it) }) }
         }
         Row(Modifier.horizontalScroll(rememberScrollState())) {
-            ChoiceChips(units, units.indexOf(draft.unit)) {
+            ChoiceChips(units, units.indexOf(draft.normalizedUnit)) {
                 selection.intValue++
                 send(ProductAction.Edit { d -> d.copy(unit = units[it]) })
             }

@@ -56,7 +56,8 @@ internal data class ProductDraft(
     val supply: Supply = Supply.Taxable,
     val rate: String = "0",
 ) {
-    val fixedScale get() = productScales[unit.trim().uppercase()]
+    val normalizedUnit get() = unit.trim().uppercase()
+    val fixedScale get() = productScales[normalizedUnit]
 
     fun validate(mode: SalesMode): Int? =
         when {

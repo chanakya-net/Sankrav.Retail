@@ -76,7 +76,7 @@ struct ProductsView: View {
         Binding(
             get: { state.query.search },
             set: { value in
-                if value != state.query.search { model.browseProducts(page: 1, search: value) }
+                if value != state.query.search { model.browseProducts(page: 1, search: value, debounce: true) }
             }
         )
     }
@@ -107,10 +107,9 @@ struct ProductsView: View {
             if let page = state.page { results(page) }
         }
         .listStyle(.insetGrouped)
-        .id(state.query.page)
         .scrollDismissesKeyboard(.interactively)
         .refreshable { await model.refreshProductPage() }
-        .overlay { if state.loading { ProgressView() } }
+        .overlay { if state.loading && state.page == nil { ProgressView() } }
     }
 
     private var filters: some View {
@@ -160,14 +159,14 @@ struct ProductsView: View {
                     .disabled(!page.hasNext)
             }
             .buttonStyle(.borderless)
-            .disabled(state.saving || state.cooling)
+            .disabled(state.loading || state.saving || state.cooling)
         }
         if state.pending {
             Section {
                 if !page.items.isEmpty { Button("party_found") { model.resolveProduct(found: true) } }
                 if !page.hasNext { Button("party_review_retry") { model.resolveProduct(found: false) } }
             }
-            .disabled(state.saving || state.errorKey != nil)
+            .disabled(state.loading || state.saving || state.errorKey != nil)
         }
     }
 }

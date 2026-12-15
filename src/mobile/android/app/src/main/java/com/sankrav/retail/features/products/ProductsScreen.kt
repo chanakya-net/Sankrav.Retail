@@ -38,9 +38,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import com.sankrav.retail.R
 import com.sankrav.retail.core.ui.Action
 import com.sankrav.retail.core.ui.ChoiceChips
@@ -49,6 +51,7 @@ import com.sankrav.retail.core.ui.Heading
 import com.sankrav.retail.core.ui.Input
 import com.sankrav.retail.core.ui.LocalBusy
 import com.sankrav.retail.core.ui.Notice
+import com.sankrav.retail.core.ui.Style
 import com.sankrav.retail.core.ui.Tone
 import com.sankrav.retail.theme.LocalBrand
 import com.sankrav.retail.theme.Scale
@@ -177,7 +180,7 @@ private fun ProductGrid(
         item(span = { GridItemSpan(maxLineSpan) }) { Column { CatalogueHeader(state, send) } }
         if (state.pending || state.saved != null || state.error != null || state.total == 0) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                ProductNotices(state)
+                ProductNotices(state, send)
             }
         }
         itemsIndexed(state.rows, key = { _, product -> product.id }) { index, product ->
@@ -191,7 +194,10 @@ private fun ProductGrid(
 }
 
 @Composable
-private fun ProductNotices(state: ProductsState) {
+private fun ProductNotices(
+    state: ProductsState,
+    send: (ProductAction) -> Unit,
+) {
     Column(Modifier.padding(horizontal = Scale.field), verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
         if (state.pending) {
             Notice(R.string.party_save_unknown, Tone.Warning)
@@ -201,8 +207,13 @@ private fun ProductNotices(state: ProductsState) {
             Notice(R.string.product_saved, Tone.Success)
             Text(it, color = LocalBrand.current.ink)
         }
-        state.error?.let { Notice(it.messageId, Tone.Error) }
-        if (state.total == 0) {
+        state.error?.let {
+            Notice(it.messageId, Tone.Error)
+            Action(R.string.retry, Style.Secondary, enabled = state.canRefresh, tag = "product-retry") {
+                send(ProductAction.Refresh)
+            }
+        }
+        if (state.total == 0 && state.error == null) {
             val empty = state.search.isBlank() && state.filter == ProductFilter.All
             Notice(if (empty) R.string.product_no_items_found else R.string.product_empty)
         }
@@ -255,17 +266,17 @@ private fun ProductCard(product: Product) {
                         price,
                         style = MaterialTheme.typography.titleSmall,
                         color = colors.primaryInk,
-                        modifier = Modifier.weight(0.6f).semantics { contentDescription = priceLabel },
+                        modifier = Modifier.weight(0.6f).spokenValue(priceLabel, price),
                         textAlign = androidx.compose.ui.text.style.TextAlign.End,
                     )
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Scale.sm)) {
-                val quantity = product.currentStock.stripTrailingZeros().toPlainString()
+                val quantity = product.currentStock.stripTrailingZeros().toPlainString() + " " + product.uom
                 val stockLabel = stringResource(R.string.product_current_stock)
                 Text(
-                    quantity + " " + product.uom,
-                    Modifier.weight(1f).semantics { contentDescription = stockLabel },
+                    quantity,
+                    Modifier.weight(1f).spokenValue(stockLabel, quantity),
                     style = MaterialTheme.typography.labelLarge,
                 )
                 StockPill(product)
@@ -279,6 +290,12 @@ private fun ProductCard(product: Product) {
         }
     }
 }
+
+// Use text semantics so the clickable card merges the values with the product name and barcode.
+private fun Modifier.spokenValue(
+    label: String,
+    value: String,
+) = clearAndSetSemantics { text = AnnotatedString("$label, $value") }
 
 @Composable
 private fun StockPill(product: Product) {

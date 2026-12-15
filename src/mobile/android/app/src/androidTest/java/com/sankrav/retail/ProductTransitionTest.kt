@@ -3,14 +3,17 @@ package com.sankrav.retail
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -20,6 +23,9 @@ import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
+import com.sankrav.retail.core.ui.Problem
+import com.sankrav.retail.features.products.Product
 import com.sankrav.retail.features.products.ProductAction
 import com.sankrav.retail.features.products.ProductDraft
 import com.sankrav.retail.features.products.ProductEdit
@@ -29,6 +35,8 @@ import com.sankrav.retail.features.products.SalesMode
 import com.sankrav.retail.theme.RetailTheme
 import org.junit.Rule
 import org.junit.Test
+import java.text.NumberFormat
+import java.util.Locale
 
 internal class ProductTransitionTest {
     @get:Rule
@@ -170,5 +178,42 @@ internal class ProductTransitionTest {
         compose.onNodeWithTag("replace-barcode").performClick()
         field.assertTextEquals("IB-000007")
         compose.runOnIdle { check(saves == 0) }
+    }
+
+    @Test
+    fun accessibleProductCardIncludesNameBarcodePriceQuantityAndUnit() {
+        val item = Product("item", "Rice", "001", "KG", "2.75".toBigDecimal(), "105.50".toBigDecimal(), "inStock", true)
+        state = ProductsState(rows = listOf(item), total = 1)
+        setup()
+        val card = compose.onNodeWithText(item.name).fetchSemanticsNode()
+        val values = card.config[SemanticsProperties.Text].map { it.text }
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        val price = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("en-IN")).format(item.unitPrice)
+        check(values.containsAll(listOf(item.name, item.barcode)))
+        check(values.any { it.contains(app.getString(R.string.product_unit_price)) && it.contains(price) })
+        check(values.any { it.contains(app.getString(R.string.product_current_stock)) && it.contains("2.75 KG") })
+    }
+
+    @Test
+    fun pendingReconciliationOffersRetryAfterCooldown() {
+        state =
+            ProductsState(
+                edit = ProductEdit(ProductDraft(name = "Rice", barcode = "001"), "submitted"),
+                error = Problem(R.string.throttled),
+                cooling = true,
+            )
+        setup()
+        val retry = compose.onNodeWithTag("product-retry")
+        retry.assertIsDisplayed().assertIsNotEnabled()
+        compose.runOnIdle { state = state.copy(cooling = false) }
+        retry.performClick()
+        compose.runOnIdle { check(refreshes == 1) }
+    }
+
+    @Test
+    fun typedUnitSelectsTheMatchingChipDespiteCaseAndSpaces() {
+        state = ProductsState(edit = ProductEdit(ProductDraft(unit = "kg ")), mode = SalesMode.Regular)
+        setup()
+        compose.onNodeWithText("KG").performScrollTo().assertIsSelected()
     }
 }

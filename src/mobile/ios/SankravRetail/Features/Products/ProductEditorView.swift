@@ -133,7 +133,7 @@ struct ProductEditorView: View {
                 } label: {
                     Label("product_unit", systemImage: "chevron.up.chevron.down")
                 }
-                .frame(maxWidth: .infinity)
+                .fixedSize()
                 .labelStyle(.iconOnly)
                 .buttonStyle(.bordered)
             }

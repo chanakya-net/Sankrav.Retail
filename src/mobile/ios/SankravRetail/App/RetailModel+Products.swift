@@ -7,12 +7,13 @@ extension RetailModel {
     }
 
     func refreshProductPage() async {
-        browseProducts(page: products.query.page)
+        guard !products.adding, !products.saving, !products.cooling else { return }
+        if !products.loading { browseProducts(page: products.query.page) }
         await productTask?.value
     }
 
     func showProducts() {
-        guard !products.loading, !products.saving, products.errorKey == nil else { return }
+        guard !products.loading, !products.saving, !products.cooling, products.errorKey == nil else { return }
         if products.adding {
             if products.mode == nil { loadProductMode() }
         } else if products.page == nil {
@@ -20,17 +21,20 @@ extension RetailModel {
         }
     }
 
-    func browseProducts(page: Int, search: String? = nil, filter: ProductFilter? = nil) {
+    func browseProducts(page: Int, search: String? = nil, filter: ProductFilter? = nil, debounce: Bool = false) {
         guard page > 0, !products.adding, !products.saving, !products.cooling, productAccount != nil else { return }
         if products.pending && (search != nil || filter != nil) { return }
         let query = DirectoryQuery(page: page, search: search ?? products.query.search)
         let selected = filter ?? products.filter
+        let unchanged =
+            query.page == products.query.page && query.search == products.query.search && selected == products.filter
+        if unchanged && products.loading { return }
         if products.page != nil { products.saved = nil }
-        products.page = nil
+        if !unchanged { products.page = nil }
         products.filter = selected
         products.query = query
         performProductWork { session, account, state in
-            if search != nil { try await Task.sleep(for: .milliseconds(280)) }
+            if debounce { try await Task.sleep(for: .milliseconds(280)) }
             var next = state
             next.page = try await session.loadProducts(for: account, query: query, filter: selected)
             return next
@@ -138,7 +142,7 @@ extension RetailModel {
 
     func resolveProduct(found: Bool) {
         guard let edit = products.edit, let transaction = edit.transaction, let page = products.page,
-            products.errorKey == nil, !products.loading, found ? !page.items.isEmpty : !page.hasNext
+            products.errorKey == nil, !products.cooling, !products.loading, found ? !page.items.isEmpty : !page.hasNext
         else { return }
         performProductWork(writing: true) { session, account, _ in
             let next = found ? nil : ProductEdit(draft: edit.draft)
@@ -164,6 +168,11 @@ extension RetailModel {
                 guard let self, !Task.isCancelled, matchesActiveScope(account) else { return }
                 result.loading = false
                 result.saving = false
+                // The editor can close while throttled. Read the live flag after the Keychain operation.
+                if self.products.cooling {
+                    result.cooling = true
+                    result.errorKey = "throttled"
+                }
                 self.products = result
                 if writing { showProducts() }
             } catch {
