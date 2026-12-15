@@ -179,7 +179,7 @@ internal static class SalesExcelLineItemSaxWriter
             }
             else if (FormulaColumns.Contains(col))
             {
-                WriteFormulaOrZero(writer, col, hasData, firstDataRow, lastDataRow, sums.GetValueOrDefault(col));
+                writer.WriteColumnSumOrZero(col, hasData, firstDataRow, lastDataRow, sums.GetValueOrDefault(col));
             }
             else
             {
@@ -188,25 +188,6 @@ internal static class SalesExcelLineItemSaxWriter
         }
 
         writer.EndRow();
-    }
-
-    private static void WriteFormulaOrZero(
-        SaxSheetWriter writer,
-        int col,
-        bool hasData,
-        int firstDataRow,
-        int lastDataRow,
-        decimal cachedTotal)
-    {
-        if (hasData)
-        {
-            var letter = SaxSheetWriter.GetColumnLetter(col);
-            writer.WriteFormula(col, $"SUM({letter}{firstDataRow}:{letter}{lastDataRow})", cachedTotal, SaxStyle.TotalsAmount);
-        }
-        else
-        {
-            writer.WriteNumber(col, 0m, SaxStyle.TotalsAmount);
-        }
     }
 
     private static void WriteSummed(SaxSheetWriter writer, int col, decimal value, Dictionary<int, decimal> sums)
