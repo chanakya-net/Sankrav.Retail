@@ -46,11 +46,11 @@ test.describe('inventory-list', () => {
     await openInventory(page, loading);
     await expect(page.locator('.inventory-page')).toBeVisible();
     await expect(representationFor(page, testInfo.project.name)).toBeVisible();
-    await expect(page.locator('app-inventory-filter-bar')).toBeHidden();
+    await expect(page.locator('app-search-segmented-filter-bar')).toBeHidden();
 
     await openInventory(page, createInventoryScenario({ items: [] }));
     await expect(emptyStateFor(page, testInfo.project.name)).toBeVisible();
-    await expect(page.locator('app-inventory-filter-bar')).toBeVisible();
+    await expect(page.locator('app-search-segmented-filter-bar')).toBeVisible();
 
     await openInventory(page, createInventoryScenario({ items: INVENTORY_ITEMS }));
     await expect(rowsFor(page, testInfo.project.name)).toHaveCount(INVENTORY_ITEMS.length);
@@ -63,7 +63,7 @@ test.describe('inventory-list', () => {
     try {
       await openInventory(page, createInventoryScenario({ apiState: 'error' }));
       await expect(page.locator('.inventory-page .error')).toBeVisible();
-      await expect(page.locator('app-inventory-filter-bar')).toBeHidden();
+      await expect(page.locator('app-search-segmented-filter-bar')).toBeHidden();
       await expect(emptyStateFor(page, testInfo.project.name)).toHaveCount(0);
       assertNoUnexpectedBrowserFailures(collector.failures);
     } finally {
@@ -188,7 +188,7 @@ test.describe('inventory-list', () => {
         failingAddDialog.locator('.ib-field:has(app-inventory-barcode-field) .ib-field__error'),
       ).toBeHidden();
       await expect(listingFor(page)).toBeVisible();
-      await expect(page.locator('app-inventory-filter-bar')).toBeVisible();
+      await expect(page.locator('app-search-segmented-filter-bar')).toBeVisible();
       await expect(page.locator('.desktop-table tbody')).toContainText('Fresh milk');
 
       await page.locator('.ib-modal__footer-end button').first().click();

@@ -217,10 +217,7 @@
     .ib-table-page
       :is(.ib-table-fill > .ib-panel, .ib-panel.ib-table-fill)
       :is(
-        .expenses-filter-bar__search,
-        .customers-filter-bar__search,
-        .suppliers-search-field,
-        .users-search-wrap,
+        .search-segmented-filter-bar__search,
         .discounts-search-wrap,
         .po-search-field
       ) {
@@ -256,7 +253,7 @@
 
       .ib-table-page .ib-page-header .ib-btn:not(.ib-btn--icon),
       .ib-table-page :is(.command-panel, .ib-filter-bar) .ib-btn:not(.ib-btn--icon),
-      .ib-table-page .ib-panel :is(.ib-filter-bar, .controls-wrap, .adjustments-filter-bar, .po-filter-bar, .batches-filter-bar, .discounts-filter-bar, .users-filter-bar, .inventory-filter-bar, .filters-row) .ib-btn:not(.ib-btn--icon) {
+      .ib-table-page .ib-panel :is(.ib-filter-bar, .controls-wrap, .adjustments-filter-bar, .po-filter-bar, .batches-filter-bar, .discounts-filter-bar, .search-segmented-filter-bar, .filters-row) .ib-btn:not(.ib-btn--icon) {
         min-height: 2.125rem;
         height: 2.125rem;
         padding-block: 0.25rem;
