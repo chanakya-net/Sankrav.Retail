@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { openIndexedDb } from './indexeddb.util';
 
 import { QUANTITY_SCALE_MAX } from '../../shared/quantity/quantity-units';
 import { type ScopeOwner, ownerKey } from '../context/shop-scope';
@@ -283,30 +284,27 @@ export class SalesCartIndexedDbService {
    * version blocks the upgrade; that is reported as a failure instead of waiting on it forever.
    */
   private openDatabase(): Promise<IDBDatabase> {
-    this.connection ??= new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open(this.databaseName, this.databaseVersion);
-
-      request.onupgradeneeded = () => {
-        const database = request.result;
+    this.connection ??= openIndexedDb({
+      name: this.databaseName,
+      version: this.databaseVersion,
+      blockedMessage: 'The cart is open in an older tab; reload it to continue.',
+      onUpgrade: (database) => {
         if (!database.objectStoreNames.contains(this.storeName)) {
           database.createObjectStore(this.storeName, { keyPath: 'ownerKey' });
         }
-      };
-
-      request.onsuccess = () => {
-        const database = request.result;
+      },
+    })
+      .then((database) => {
         database.onversionchange = () => {
           database.close();
           this.connection = null;
         };
-        resolve(database);
-      };
-      request.onerror = () => reject(request.error);
-      request.onblocked = () => reject(new Error('The cart is open in an older tab; reload it to continue.'));
-    }).catch((error: unknown) => {
-      this.connection = null;
-      throw error;
-    });
+        return database;
+      })
+      .catch((error: unknown) => {
+        this.connection = null;
+        throw error;
+      });
 
     return this.connection;
   }

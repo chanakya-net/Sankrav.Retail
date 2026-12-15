@@ -8,6 +8,7 @@ import type {
 } from '../../services/shop.service';
 import type { ShopProfileField } from '../../services/shop-setup-access';
 import { InputValidators } from '../../../../shared/forms/input-validation';
+import { optionalTrimmed } from '../../../../shared/utils/string.util';
 
 export type ManageShopFormGroup = FormGroup<{
   shopId: FormControl<string>;
@@ -83,9 +84,9 @@ export function mapManageShopFormToUpdateShopRequest(form: ManageShopFormGroup):
     city: form.controls.city.value.trim(),
     state: form.controls.state.value.trim(),
     pincode: form.controls.pincode.value.trim(),
-    contactPerson: toOptionalTrimmed(form.controls.contactPerson.value),
-    mobileNumber: toOptionalTrimmed(form.controls.mobileNumber.value),
-    gstNumber: toOptionalTrimmed(form.controls.gstNumber.value),
+    contactPerson: optionalTrimmed(form.controls.contactPerson.value),
+    mobileNumber: optionalTrimmed(form.controls.mobileNumber.value),
+    gstNumber: optionalTrimmed(form.controls.gstNumber.value),
   };
 }
 
@@ -115,17 +116,12 @@ export function mapManageBankFormToUpdateBankDetailsRequest(
   bankForm: ManageShopBankFormGroup,
 ): UpdateBankDetailsRequest {
   return {
-    bankName: toOptionalTrimmed(bankForm.controls.bankName.value),
-    accountNumber: toOptionalTrimmed(bankForm.controls.accountNumber.value),
-    accountType: toOptionalTrimmed(bankForm.controls.accountType.value),
-    ifscCode: toOptionalTrimmed(bankForm.controls.ifscCode.value),
-    accountHolderName: toOptionalTrimmed(bankForm.controls.accountHolderName.value),
+    bankName: optionalTrimmed(bankForm.controls.bankName.value),
+    accountNumber: optionalTrimmed(bankForm.controls.accountNumber.value),
+    accountType: optionalTrimmed(bankForm.controls.accountType.value),
+    ifscCode: optionalTrimmed(bankForm.controls.ifscCode.value),
+    accountHolderName: optionalTrimmed(bankForm.controls.accountHolderName.value),
   };
-}
-
-export function toOptionalTrimmed(value: string): string | undefined {
-  const normalized = value.trim();
-  return normalized.length > 0 ? normalized : undefined;
 }
 
 /** Whether a details input now holds a different shop than before, so its form must reset whatever was typed. */

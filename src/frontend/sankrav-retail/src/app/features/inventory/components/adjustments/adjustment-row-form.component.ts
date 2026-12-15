@@ -30,6 +30,7 @@ import type {
   InventoryBatchOption,
 } from '../../services/inventory.models';
 import { formatUtcIsoInstant } from '../../../../shared/utils/date-time.util';
+import { nullableTrimmed } from '../../../../shared/utils/string.util';
 import { nextComboboxIndex, scrollComboboxOptionIntoView } from '../../../../shared/utils/combobox-navigation.util';
 import { InputValidators } from '../../../../shared/forms/input-validation';
 import {
@@ -312,7 +313,7 @@ export class AdjustmentRowFormComponent implements OnInit {
       reason: formValue.reason,
       quantity: formValue.quantity,
       performedAt: this.toIsoTimestamp(formValue.performedAt),
-      notes: this.nullable(formValue.notes),
+      notes: nullableTrimmed(formValue.notes),
     };
 
     this.rowChange.emit(dto);
@@ -360,11 +361,6 @@ export class AdjustmentRowFormComponent implements OnInit {
         ? { decreaseFromEmptyBatch: true }
         : null;
     };
-  }
-
-  private nullable(value: string | null | undefined): string | null {
-    const normalized = value?.trim() ?? '';
-    return normalized.length > 0 ? normalized : null;
   }
 
   private toIsoTimestamp(value: Date | null): string | null {

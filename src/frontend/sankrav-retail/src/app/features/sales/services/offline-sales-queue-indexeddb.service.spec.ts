@@ -283,6 +283,7 @@ describe('OfflineSalesQueueIndexedDbService', () => {
     }> = [];
 
     const database = {
+      close: vi.fn(),
       objectStoreNames: {
         contains: vi.fn((storeName: string) => storesByName.has(storeName)),
       },

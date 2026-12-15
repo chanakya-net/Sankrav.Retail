@@ -202,7 +202,7 @@
       overflow: hidden;
     }
 
-    .ib-table-page :is(.ib-table-fill > .ib-panel, .ib-panel.ib-table-fill) :is(.ib-filter-bar, .suppliers-toolbar, .users-filter-bar, .discounts-filter-bar, .po-filter-bar, .batches-filter-bar) {
+    .ib-table-page :is(.ib-table-fill > .ib-panel, .ib-panel.ib-table-fill) :is(.ib-filter-bar, .suppliers-toolbar, .discounts-filter-bar, .po-filter-bar, .batches-filter-bar) {
       display: flex;
       flex-wrap: wrap;
       align-items: center;

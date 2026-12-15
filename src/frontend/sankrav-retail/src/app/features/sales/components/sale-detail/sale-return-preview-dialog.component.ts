@@ -23,6 +23,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideCheck, LucidePrinter, LucideRefreshCw } from '@lucide/angular';
 import { merge, scan } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { nullableTrimmed } from '../../../../shared/utils/string.util';
 import {
   RETURN_PAYOUT_DESTINATION_OPTIONS,
   ReturnPayoutDestination,
@@ -410,14 +411,14 @@ export class SaleReturnPreviewDialogComponent {
 
     const payload: PreviewSaleReturnRequest = {
       dueReductionOverrideAmount: this.dueReductionOverrideAmount(),
-      dueOverrideReason: this.normalizeOptional(this.dueOverrideReason()),
+      dueOverrideReason: nullableTrimmed(this.dueOverrideReason()),
       items: this.selectedDrafts().map((draft) => ({
         saleItemId: draft.saleItemId,
         quantity: draft.quantity,
         lineType: this.getLineType(draft.saleItemId),
         condition: this.getRequestedCondition(draft.saleItemId, draft.condition),
         approvedRefundAmount: this.hasFinancialAccess() ? draft.approvedRefundAmount : null,
-        notes: this.normalizeOptional(draft.notes),
+        notes: nullableTrimmed(draft.notes),
       })),
     };
 
@@ -470,7 +471,7 @@ export class SaleReturnPreviewDialogComponent {
           ? this.mapSelectedPayoutDestination(this.payoutDestination())
           : null,
       dueReductionOverrideAmount: this.dueReductionOverrideAmount(),
-      dueOverrideReason: this.normalizeOptional(this.dueOverrideReason()),
+      dueOverrideReason: nullableTrimmed(this.dueOverrideReason()),
       notes: null,
       items: this.selectedDrafts().map((draft) => ({
         saleItemId: draft.saleItemId,
@@ -478,7 +479,7 @@ export class SaleReturnPreviewDialogComponent {
         lineType: this.getLineType(draft.saleItemId),
         condition: this.getRequestedCondition(draft.saleItemId, draft.condition),
         approvedRefundAmount: draft.approvedRefundAmount,
-        notes: this.normalizeOptional(draft.notes),
+        notes: nullableTrimmed(draft.notes),
       })),
       ...(isCreditNote && {
         creditNoteExpiresAt: this.computeCreditNoteExpiresAt(),
@@ -809,11 +810,6 @@ export class SaleReturnPreviewDialogComponent {
   private clampNumber(value: number, min: number, max: number): number {
     if (!Number.isFinite(value)) return min;
     return Math.min(max, Math.max(min, value));
-  }
-
-  private normalizeOptional(value: string): string | null {
-    const normalized = value.trim();
-    return normalized.length > 0 ? normalized : null;
   }
 
   private roundMoney(value: number): number {
