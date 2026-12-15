@@ -56,12 +56,6 @@ public sealed class AddBankAccountCommandHandler(
 
         await bankAccountRepository.AddAsync(bankAccount, cancellationToken);
 
-        return new BankAccountDto(
-            bankAccount.Id,
-            bankAccount.BankName,
-            bankAccount.AccountNumber,
-            bankAccount.AccountType?.ToString(),
-            bankAccount.IfscCode,
-            bankAccount.AccountHolderName);
+        return BankAccountDto.From(bankAccount);
     }
 }
