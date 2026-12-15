@@ -9,7 +9,6 @@ import {
   computed,
   inject,
   input,
-  signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -62,11 +61,13 @@ export class PaymentConfirmationLinksComponent {
     const scope = this.context.scope();
     return scope ? { ...scope, account: this.account(), order: this.order() } : null;
   });
-  protected readonly rows = signal<readonly PaymentConfirmation[]>([]);
-  protected readonly busy = signal(false);
-  protected readonly hasMore = signal(false);
-  protected readonly error = signal<'listError' | 'error' | 'denied' | null>(null);
-  private readonly status = signal<Announcement>({ kind: 'none' });
+  private readonly authorityTracker = new BillingAuthorityTracker(this.authority, () => this.scope());
+  protected readonly rows = this.authorityTracker.resettable<readonly PaymentConfirmation[]>(() => []);
+  protected readonly busy = this.authorityTracker.resettable(() => false);
+  protected readonly hasMore = this.authorityTracker.resettable(() => false);
+  private readonly errorState = this.authorityTracker.errorSignal<'listError' | 'error' | 'denied'>('denied');
+  protected readonly error = this.errorState.value;
+  private readonly status = this.authorityTracker.resettable<Announcement>(() => ({ kind: 'none' }));
   private readonly language = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
   protected readonly announcement = computed(() => {
     this.language();
@@ -85,20 +86,11 @@ export class PaymentConfirmationLinksComponent {
     }
   });
   private destroyed = false;
-  private generation = 0;
-  private readonly authorityTracker: BillingAuthorityTracker;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
-      this.generation++;
     });
-    this.authorityTracker = new BillingAuthorityTracker(
-      this.authority,
-      () => this.scope(),
-      (denied) => this.clearState(denied ? 'denied' : null),
-      () => this.error.set(null),
-    );
     watchBillingChanges(() => this.scope()?.account, ({ account }) => {
       if (account) this.load(false, undefined, this.rows().length);
     }, { blocked: this.busy, loadOnMount: this.autoLoad });
@@ -160,16 +152,13 @@ export class PaymentConfirmationLinksComponent {
     if (!scope || this.busy()) {
       return;
     }
-    const generation = this.generation;
-    const revision = this.authority.state(scope.userId, scope.account).revision;
+    const epoch = this.authorityTracker.resetEpoch();
     const current = () =>
       !this.destroyed &&
       this.scope() === scope &&
-      this.generation === generation &&
-      this.authority.state(scope.userId, scope.account).revision === revision;
+      this.authorityTracker.resetEpoch() === epoch;
     this.busy.set(true);
-    this.error.set(null);
-    this.authorityTracker.clearDenialAlert();
+    this.errorState.set(null);
     let next: number | undefined;
     let ownDenial = false;
     try {
@@ -204,26 +193,17 @@ export class PaymentConfirmationLinksComponent {
     }
     this.status.set({ kind: 'none' });
     if (!authLoss) {
-      this.error.set(failure);
+      this.errorState.set(failure);
       return false;
     }
     this.rows.set([]);
     this.hasMore.set(false);
-    this.error.set('denied');
+    this.errorState.set('denied');
     if (denied) {
       this.authorityTracker.recordDenial(scope);
       return true;
     }
     return false;
-  }
-
-  private clearState(error: 'listError' | 'error' | 'denied' | null) {
-    this.generation++;
-    this.rows.set([]);
-    this.hasMore.set(false);
-    this.busy.set(false);
-    this.error.set(error);
-    this.status.set({ kind: 'none' });
   }
 
   /** A disabled or removed trigger drops focus; return to the next receipt, trigger, last receipt, or list control. */

@@ -33,11 +33,7 @@
   </div>
 
   <div class="search-segmented-filter-bar__filter">
-    @if (valueAttribute === 'role') {
-      <span class="sr-only" data-role-filter-value>{{ filterValue }}</span>
-    } @else {
-      <span class="sr-only" data-status-filter-value>{{ filterValue }}</span>
-    }
+    <span class="sr-only" data-status-filter-value>{{ filterValue }}</span>
     <div
       [attr.id]="filterGroupId || null"
       class="ib-seg-filter"

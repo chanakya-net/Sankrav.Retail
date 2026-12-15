@@ -1,10 +1,8 @@
 <ib-dialog
   [open]="true"
   [eyebrow]="'services.title' | transloco"
-  [title]="(isEdit ? 'services.editService' : 'services.addService') | transloco"
-  [subtitle]="
-    (isEdit ? 'services.editServiceDescription' : 'services.addServiceDescription') | transloco
-  "
+  [title]="'services.editService' | transloco"
+  [subtitle]="'services.editServiceDescription' | transloco"
   [closeLabel]="'common.close' | transloco"
   [dismissible]="!isSubmitting()"
   [busy]="isSubmitting()"
@@ -13,46 +11,39 @@
   (closed)="onClose()"
 >
   <form
-    [id]="idPrefix + '-form'"
+    id="edit-service-form"
     class="editor-form ib-dialog-split"
     [formGroup]="form"
     (ngSubmit)="onSubmit()"
   >
-    @if (!isEdit || serverError()) {
+    @if (serverError()) {
       <div class="ib-dialog-split__banner">
-        @if (!isEdit) {
-          <app-definition-access-notice />
-        }
-        @if (serverError()) {
-          <ib-error-banner [message]="serverError() | transloco" />
-        }
+        <ib-error-banner [message]="serverError() | transloco" />
       </div>
     }
 
     <div class="ib-dialog-split__main">
       <p class="ib-section-label">{{ 'services.title' | transloco }}</p>
 
-      <div [class.ib-form-grid]="isEdit">
-        @if (service; as existing) {
-          <div class="ib-field">
-            <label for="edit-service-code">{{ 'services.code' | transloco }}</label>
-            <input
-              id="edit-service-code"
-              type="text"
-              class="ib-input"
-              [value]="existing.code"
-              readonly
-            />
-          </div>
-        }
+      <div class="ib-form-grid">
+        <div class="ib-field">
+          <label for="edit-service-code">{{ 'services.code' | transloco }}</label>
+          <input
+            id="edit-service-code"
+            type="text"
+            class="ib-input"
+            [value]="service.code"
+            readonly
+          />
+        </div>
 
         <div class="ib-field">
-          <label [attr.for]="idPrefix + '-name'">
+          <label for="edit-service-name">
             {{ 'services.name' | transloco }}
             <span class="ib-required" aria-hidden="true"></span>
           </label>
           <input
-            [id]="idPrefix + '-name'"
+            id="edit-service-name"
             type="text"
             class="ib-input"
             formControlName="name"
@@ -63,12 +54,12 @@
             "
             [attr.aria-describedby]="
               form.controls.name.invalid && form.controls.name.touched
-                ? idPrefix + '-name-error'
+                ? 'edit-service-name-error'
                 : null
             "
           />
           @if (form.controls.name.invalid && form.controls.name.touched) {
-            <p [id]="idPrefix + '-name-error'" class="field-error ib-field__error">
+            <p id="edit-service-name-error" class="field-error ib-field__error">
               @if (form.controls.name.errors?.['required']) {
                 {{ 'common.required' | transloco }}
               } @else {
@@ -78,27 +69,27 @@
           }
         </div>
 
-        <div class="ib-field" [class.ib-form-grid__wide]="isEdit">
-          <label [attr.for]="idPrefix + '-description'">
-            {{ 'services.description' | transloco }}
-          </label>
+        <div class="ib-field ib-form-grid__wide">
+          <label for="edit-service-description">{{ 'services.description' | transloco }}</label>
           <textarea
-            [id]="idPrefix + '-description'"
+            id="edit-service-description"
             class="ib-textarea"
             rows="2"
             formControlName="description"
             [placeholder]="'common.placeholders.description' | transloco"
             [attr.aria-invalid]="
-              form.controls.description.invalid && form.controls.description.touched ? 'true' : null
+              form.controls.description.invalid && form.controls.description.touched
+                ? 'true'
+                : null
             "
             [attr.aria-describedby]="
               form.controls.description.invalid && form.controls.description.touched
-                ? idPrefix + '-description-error'
+                ? 'edit-service-description-error'
                 : null
             "
           ></textarea>
           @if (form.controls.description.invalid && form.controls.description.touched) {
-            <p [id]="idPrefix + '-description-error'" class="field-error ib-field__error">
+            <p id="edit-service-description-error" class="field-error ib-field__error">
               {{ 'services.validation.descriptionMaxLength' | transloco }}
             </p>
           }
@@ -112,12 +103,12 @@
       }
 
       <div class="ib-field">
-        <label [attr.for]="idPrefix + '-price'">
+        <label for="edit-service-price">
           {{ 'services.price' | transloco }}
           <span class="ib-required" aria-hidden="true"></span>
         </label>
         <input
-          [id]="idPrefix + '-price'"
+          id="edit-service-price"
           type="number"
           class="ib-input ib-num"
           formControlName="price"
@@ -129,12 +120,12 @@
           "
           [attr.aria-describedby]="
             form.controls.price.invalid && form.controls.price.touched
-              ? idPrefix + '-price-error'
+              ? 'edit-service-price-error'
               : null
           "
         />
         @if (form.controls.price.invalid && form.controls.price.touched) {
-          <p [id]="idPrefix + '-price-error'" class="field-error ib-field__error">
+          <p id="edit-service-price-error" class="field-error ib-field__error">
             @if (form.controls.price.errors?.['required']) {
               {{ 'common.required' | transloco }}
             } @else {
@@ -149,7 +140,7 @@
           <app-gst-classification-fields
             #gstFields
             [formGroup]="form"
-            [idPrefix]="idPrefix"
+            idPrefix="edit-service"
             taxRateControlName="taxRatePercent"
             hsnLabelKey="services.hsnSac"
             taxRateLabelKey="services.taxRatePercent"
@@ -168,11 +159,9 @@
 
         <div class="ib-dialog-split__rail-footer">
           <div class="ib-switch-field">
-            <label [attr.for]="idPrefix + '-tax-included'">
-              {{ 'services.taxIncluded' | transloco }}
-            </label>
+            <label for="edit-service-tax-included">{{ 'services.taxIncluded' | transloco }}</label>
             <input
-              [id]="idPrefix + '-tax-included'"
+              id="edit-service-tax-included"
               type="checkbox"
               role="switch"
               class="ib-switch"
@@ -196,19 +185,13 @@
     </button>
     <button
       type="submit"
-      [attr.form]="idPrefix + '-form'"
+      form="edit-service-form"
       ibButton
       variant="primary"
-      [disabled]="!isEdit && !!definitionAccess.blockingMessage()"
       [loading]="isSubmitting()"
     >
-      @if (isEdit) {
-        <svg lucideCheck [size]="15" aria-hidden="true" />
-        <span>{{ 'services.saveChanges' | transloco }}</span>
-      } @else {
-        <svg lucidePlus [size]="15" aria-hidden="true" />
-        <span>{{ 'services.addService' | transloco }}</span>
-      }
+      <svg lucideCheck [size]="15" aria-hidden="true" />
+      <span>{{ 'services.saveChanges' | transloco }}</span>
     </button>
   </ng-container>
 </ib-dialog>

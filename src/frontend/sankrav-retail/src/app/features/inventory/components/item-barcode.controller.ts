@@ -1,17 +1,7 @@
 import { signal } from '@angular/core';
 import type { FormControl } from '@angular/forms';
-import { firstValueFrom } from 'rxjs';
 
 import type { BarcodeDetection } from '../../../core/services/barcode-detector.service';
-import type { OperatingAccessHintService } from '../../billing/status/operating-access-hint.service';
-import type { InventoryService } from '../services/inventory.service';
-
-export interface ItemBarcodeControllerOptions {
-  readonly barcodeControl: FormControl<string>;
-  readonly inventoryService: InventoryService;
-  readonly alwaysConfirmReplace: boolean;
-  readonly definitionAccess?: OperatingAccessHintService;
-}
 
 export class ItemBarcodeController {
   readonly generating = signal(false);
@@ -20,42 +10,41 @@ export class ItemBarcodeController {
   readonly isScannerOpen = signal(false);
   private pendingGeneratedBarcode: string | null = null;
 
-  constructor(private readonly options: ItemBarcodeControllerOptions) {}
+  constructor(private readonly barcodeControl: FormControl<string>) {}
 
-  async generate(): Promise<void> {
+  async runGenerate(
+    fetchBarcode: () => Promise<string>,
+    onBarcode: (barcode: string) => void,
+    mapError: (error: unknown) => string,
+  ): Promise<void> {
     if (this.generating()) {
       return;
     }
 
-    const currentBarcode = this.options.barcodeControl.value.trim();
-    const access = this.options.definitionAccess;
-    const scope = access ? access.scope() : null;
     this.generating.set(true);
     this.generateError.set('');
     try {
-      const result = await firstValueFrom(this.options.inventoryService.generateItemBarcode());
-      if (access && scope !== access.scope()) {
-        return;
-      }
-      if (this.options.alwaysConfirmReplace || currentBarcode) {
-        this.pendingGeneratedBarcode = result.barcode;
-        this.replaceConfirmVisible.set(true);
-      } else {
-        this.options.barcodeControl.setValue(result.barcode);
-      }
+      const barcode = await fetchBarcode();
+      onBarcode(barcode);
     } catch (error) {
-      const message = access
-        ? (access.creationError(error, scope, 'inventory.generateBarcodeError') ?? '')
-        : 'inventory.generateBarcodeError';
-      this.generateError.set(message);
+      this.generateError.set(mapError(error));
     } finally {
       this.generating.set(false);
     }
   }
 
+  stageReplacement(barcode: string): void {
+    this.pendingGeneratedBarcode = barcode;
+    this.replaceConfirmVisible.set(true);
+  }
+
+  applyBarcode(barcode: string): void {
+    this.barcodeControl.setValue(barcode);
+  }
+
   confirmReplace(): void {
     if (this.pendingGeneratedBarcode) {
-      this.options.barcodeControl.setValue(this.pendingGeneratedBarcode);
+      this.barcodeControl.setValue(this.pendingGeneratedBarcode);
     }
     this.pendingGeneratedBarcode = null;
     this.replaceConfirmVisible.set(false);
@@ -79,8 +68,8 @@ export class ItemBarcodeController {
     if (!barcode) {
       return;
     }
-    this.options.barcodeControl.setValue(barcode);
-    this.options.barcodeControl.markAsTouched();
+    this.barcodeControl.setValue(barcode);
+    this.barcodeControl.markAsTouched();
     this.isScannerOpen.set(false);
   }
 }

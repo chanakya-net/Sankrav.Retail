@@ -7,11 +7,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import { ExpensesFacade } from '../state/expenses.facade';
-import { ExpenseFormOverlayComponent } from './expense-form-overlay.component';
+import { CorrectExpenseOverlayComponent } from './correct-expense-overlay.component';
 import { requiredValue } from '../../../../../tests/helpers/required-value';
 
 // eslint-disable-next-line max-lines-per-function -- Keep Vitest registration order and the shared suite scope intact.
-describe('ExpenseFormOverlayComponent', () => {
+describe('CorrectExpenseOverlayComponent', () => {
   const mockCategories = [
     { id: 'cat-1', name: 'Rent' },
     { id: 'cat-2', name: 'Supplier Payments' },
@@ -66,7 +66,7 @@ describe('ExpenseFormOverlayComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [
-        ExpenseFormOverlayComponent,
+        CorrectExpenseOverlayComponent,
         TranslocoTestingModule.forRoot({ langs: {}, preloadLangs: true }),
       ],
       providers: [
@@ -87,7 +87,7 @@ describe('ExpenseFormOverlayComponent', () => {
   });
 
   it.each(['local', 'server', 'both'] as const)('retains native local and server descriptions: %s', (mode) => {
-    const fixture = TestBed.createComponent(ExpenseFormOverlayComponent);
+    const fixture = TestBed.createComponent(CorrectExpenseOverlayComponent);
     fixture.componentInstance.originalExpense = originalExpense;
     fixture.componentInstance.expenseId = 'exp-1';
     fixture.detectChanges();
@@ -121,7 +121,7 @@ describe('ExpenseFormOverlayComponent', () => {
   });
 
   it('associates the mapped expenseDate error with the datepicker native input', () => {
-    const fixture = TestBed.createComponent(ExpenseFormOverlayComponent);
+    const fixture = TestBed.createComponent(CorrectExpenseOverlayComponent);
     fixture.componentInstance.originalExpense = originalExpense;
     fixture.componentInstance.expenseId = 'exp-1';
     localizedError.set({
@@ -137,7 +137,7 @@ describe('ExpenseFormOverlayComponent', () => {
   });
 
   it('preserves supplier settlement provenance as read-only', () => {
-    const fixture = TestBed.createComponent(ExpenseFormOverlayComponent);
+    const fixture = TestBed.createComponent(CorrectExpenseOverlayComponent);
     const component = fixture.componentInstance;
     component.expenseId = 'exp-1';
     component.originalExpense = {
@@ -159,7 +159,7 @@ describe('ExpenseFormOverlayComponent', () => {
   });
 
   it('initializes, loads categories, and prepopulates form on ngOnInit', () => {
-    const fixture = TestBed.createComponent(ExpenseFormOverlayComponent);
+    const fixture = TestBed.createComponent(CorrectExpenseOverlayComponent);
     const component = fixture.componentInstance;
     component.expenseId = 'exp-1';
     component.originalExpense = originalExpense;
@@ -179,7 +179,7 @@ describe('ExpenseFormOverlayComponent', () => {
   });
 
   it('prepopulates form with empty description when original is null', () => {
-    const fixture = TestBed.createComponent(ExpenseFormOverlayComponent);
+    const fixture = TestBed.createComponent(CorrectExpenseOverlayComponent);
     const component = fixture.componentInstance;
     component.expenseId = 'exp-1';
     component.originalExpense = { ...originalExpense, description: null };
@@ -190,7 +190,7 @@ describe('ExpenseFormOverlayComponent', () => {
   });
 
   it('marks form touched and does not submit when form is invalid', () => {
-    const fixture = TestBed.createComponent(ExpenseFormOverlayComponent);
+    const fixture = TestBed.createComponent(CorrectExpenseOverlayComponent);
     const component = fixture.componentInstance;
     component.expenseId = 'exp-1';
     component.originalExpense = originalExpense;
@@ -212,7 +212,7 @@ describe('ExpenseFormOverlayComponent', () => {
   });
 
   it('rejects whitespace-only required correction text', () => {
-    const fixture = TestBed.createComponent(ExpenseFormOverlayComponent);
+    const fixture = TestBed.createComponent(CorrectExpenseOverlayComponent);
     const component = fixture.componentInstance;
 
     component.form.patchValue({ categoryName: '   ', paidTo: '   ', amount: 500 });
@@ -222,7 +222,7 @@ describe('ExpenseFormOverlayComponent', () => {
   });
 
   it('dispatches correctExpense when form is valid', () => {
-    const fixture = TestBed.createComponent(ExpenseFormOverlayComponent);
+    const fixture = TestBed.createComponent(CorrectExpenseOverlayComponent);
     const component = fixture.componentInstance;
     component.expenseId = 'exp-1';
     component.originalExpense = originalExpense;
@@ -251,7 +251,7 @@ describe('ExpenseFormOverlayComponent', () => {
   });
 
   it('trims strings and converts empty description to null on submit', () => {
-    const fixture = TestBed.createComponent(ExpenseFormOverlayComponent);
+    const fixture = TestBed.createComponent(CorrectExpenseOverlayComponent);
     const component = fixture.componentInstance;
     component.expenseId = 'exp-1';
     component.originalExpense = originalExpense;
@@ -280,7 +280,7 @@ describe('ExpenseFormOverlayComponent', () => {
   });
 
   it('hides Supplier Payments from selectable categories', () => {
-    const fixture = TestBed.createComponent(ExpenseFormOverlayComponent);
+    const fixture = TestBed.createComponent(CorrectExpenseOverlayComponent);
     const component = fixture.componentInstance;
     component.expenseId = 'exp-1';
     component.originalExpense = originalExpense;
@@ -290,7 +290,7 @@ describe('ExpenseFormOverlayComponent', () => {
   });
 
   it('allows entering a new category from the category select', async () => {
-    const fixture = TestBed.createComponent(ExpenseFormOverlayComponent);
+    const fixture = TestBed.createComponent(CorrectExpenseOverlayComponent);
     const component = fixture.componentInstance;
     component.expenseId = 'exp-1';
     component.originalExpense = originalExpense;
@@ -317,7 +317,7 @@ describe('ExpenseFormOverlayComponent', () => {
   });
 
   it('emits closeRequested on onClose when not submitting', () => {
-    const fixture = TestBed.createComponent(ExpenseFormOverlayComponent);
+    const fixture = TestBed.createComponent(CorrectExpenseOverlayComponent);
     const component = fixture.componentInstance;
     component.expenseId = 'exp-1';
     component.originalExpense = originalExpense;
@@ -331,7 +331,7 @@ describe('ExpenseFormOverlayComponent', () => {
   });
 
   it('loads expenses and emits closeRequested on successful mutation', () => {
-    const fixture = TestBed.createComponent(ExpenseFormOverlayComponent);
+    const fixture = TestBed.createComponent(CorrectExpenseOverlayComponent);
     const component = fixture.componentInstance;
     component.expenseId = 'exp-1';
     component.originalExpense = originalExpense;

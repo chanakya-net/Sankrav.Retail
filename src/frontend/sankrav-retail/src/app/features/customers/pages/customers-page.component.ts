@@ -487,7 +487,7 @@ export class CustomersPageComponent {
           label: this.transloco.translate('customers.searchPlaceholder'),
           group: this.transloco.translate('shell.shortcutGroups.screen'),
           enabled: noOverlayOpen,
-          run: () => this.filterBar?.focusSearch(),
+          run: () => this.filterBar?.selectSearch(),
         },
         {
           id: 'customers-add',

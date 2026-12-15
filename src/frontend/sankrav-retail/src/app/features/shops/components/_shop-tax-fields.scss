@@ -1,4 +1,4 @@
-@mixin shop-tax-fields($prefix, $title-size: 0.84rem, $desc-size: 0.75rem, $support-disabled: false) {
+@mixin shop-tax-fields($prefix, $title-size: 0.84rem, $desc-size: 0.75rem) {
   .#{$prefix}-regime-card {
     display: flex;
     flex-direction: column;
@@ -12,21 +12,14 @@
     cursor: pointer;
     transition: border-color 140ms ease, background-color 140ms ease;
 
-    @if $support-disabled {
-      &:hover:not(:disabled) {
-        border-color: var(--ib-primary-border);
-        background: var(--ib-surface-2);
-      }
+    &:hover:not(:disabled) {
+      border-color: var(--ib-primary-border);
+      background: var(--ib-surface-2);
+    }
 
-      &:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-      }
-    } @else {
-      &:hover {
-        border-color: var(--ib-primary-border);
-        background: var(--ib-surface-2);
-      }
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
   }
 

@@ -101,7 +101,6 @@ export class EditCustomerOverlayComponent implements OnInit {
   readonly hasGstIdentifier = computed(() => this.gstIdentifier().trim().length > 0);
   readonly usesUin = computed(() => this.registrationType() === 'Uin');
 
-  readonly maxTermsDays = MAX_CREDIT_TERMS_DAYS;
   /** Credit limit, policy and terms are an owner's or manager's decision; the server refuses staff too. */
   readonly canEditCredit = computed(() => {
     const session = this.authService.session();

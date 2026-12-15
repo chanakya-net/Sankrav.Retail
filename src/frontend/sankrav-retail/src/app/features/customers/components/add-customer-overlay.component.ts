@@ -136,7 +136,6 @@ export class AddCustomerOverlayComponent implements OnInit {
   );
   private readonly supplierSelected = toSignal(this.form.controls.alsoAddAsSupplier.valueChanges, { initialValue: false });
 
-  readonly maxTermsDays = MAX_CREDIT_TERMS_DAYS;
   /** Credit limit, policy and terms are an owner's or manager's decision; the server refuses staff too. */
   readonly canEditCredit = computed(() => {
     const role = this.activeRole();

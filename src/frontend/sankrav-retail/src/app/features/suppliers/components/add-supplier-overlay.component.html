@@ -68,7 +68,11 @@
       <div class="ib-dialog-split__main">
         <p class="ib-section-label">{{ 'suppliers.information' | transloco }}</p>
 
-        <app-supplier-basic-fields [form]="form" [phoneRequired]="alsoAddsCustomer()" />
+        <app-supplier-basic-fields
+          [controls]="form.controls"
+          [formErrors]="form.errors"
+          [phoneRequired]="alsoAddsCustomer()"
+        />
       </div>
 
       <div class="ib-dialog-split__rail">

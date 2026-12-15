@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { effect, untracked } from '@angular/core';
+import { type Signal, type WritableSignal, computed, linkedSignal } from '@angular/core';
 import { problemCode } from '@sankrav.retail/api';
 
 import type { BillingAccountAuthority } from './billing-account-authority.service';
@@ -9,6 +9,11 @@ export const BILLING_ACCOUNT_ACCESS_DENIED = 'Billing.AccountAccessDenied';
 export interface BillingAccountScope {
   readonly userId: string;
   readonly account: string;
+}
+
+export interface BillingAuthorityResetEpoch<S extends BillingAccountScope> {
+  readonly scope: S | null;
+  readonly revision: number;
 }
 
 export function isAuthorizationLoss(error: unknown): error is HttpErrorResponse {
@@ -41,62 +46,75 @@ export async function isBillingAccountAccessDenied(error: unknown): Promise<bool
   );
 }
 
-export class BillingAuthorityTracker {
-  private appliedAuthorityRevision = 0;
-  private appliedRecoveryRevision = 0;
-  private denialAlert = false;
+export class BillingAuthorityTracker<S extends BillingAccountScope = BillingAccountScope> {
+  readonly resetEpoch: Signal<BillingAuthorityResetEpoch<S>>;
 
   constructor(
     private readonly authority: BillingAccountAuthority,
-    scope: () => BillingAccountScope | null,
-    onReset: (denied: boolean) => void,
-    onRecovered: () => void,
+    scope: () => S | null,
   ) {
-    effect(() => {
-      const current = scope();
-      const state = current
-        ? untracked(() => this.authority.state(current.userId, current.account))
-        : null;
-      this.appliedAuthorityRevision = state?.revision ?? 0;
-      this.appliedRecoveryRevision = state?.recoveryRevision ?? 0;
-      this.denialAlert = !!state?.denied;
-      onReset(!!state?.denied);
-    });
-
-    effect(() => {
-      const current = scope();
-      if (!current) {
-        return;
-      }
-      const state = this.authority.state(current.userId, current.account);
-      if (state.revision !== this.appliedAuthorityRevision) {
-        this.appliedAuthorityRevision = state.revision;
-        this.appliedRecoveryRevision = state.recoveryRevision;
-        this.denialAlert = state.denied;
-        onReset(state.denied);
-        return;
-      }
-      if (state.recoveryRevision !== this.appliedRecoveryRevision) {
-        this.appliedRecoveryRevision = state.recoveryRevision;
-        if (!state.denied && this.denialAlert) {
-          this.denialAlert = false;
-          onRecovered();
-        }
-      }
-    });
+    this.resetEpoch = computed(
+      () => {
+        const current = scope();
+        const state = current ? this.authority.state(current.userId, current.account) : null;
+        return { scope: current, revision: state?.revision ?? 0 };
+      },
+      { equal: (a, b) => a.scope === b.scope && a.revision === b.revision },
+    );
   }
 
-  clearDenialAlert(): void {
-    this.denialAlert = false;
+  resettable<T>(initial: () => T): WritableSignal<T> {
+    return linkedSignal({ source: this.resetEpoch, computation: initial });
+  }
+
+  errorSignal<E>(deniedError: E): {
+    readonly value: Signal<E | null>;
+    set(value: E | null): void;
+  } {
+    const state = linkedSignal<
+      {
+        readonly reset: BillingAuthorityResetEpoch<S>;
+        readonly denied: boolean;
+        readonly recoveryRevision: number;
+      },
+      { readonly value: E; readonly fromAccountDenial: boolean } | null
+    >({
+      source: () => {
+        const reset = this.resetEpoch();
+        const authorityState = reset.scope
+          ? this.authority.state(reset.scope.userId, reset.scope.account)
+          : null;
+        return {
+          reset,
+          denied: !!authorityState?.denied,
+          recoveryRevision: authorityState?.recoveryRevision ?? 0,
+        };
+      },
+      computation: (current, previous) => {
+        if (!previous || current.reset !== previous.source.reset) {
+          return current.denied ? { value: deniedError, fromAccountDenial: true } : null;
+        }
+        if (
+          current.recoveryRevision !== previous.source.recoveryRevision &&
+          !current.denied &&
+          previous.value?.fromAccountDenial
+        ) {
+          return null;
+        }
+        return previous.value;
+      },
+    });
+    return {
+      value: computed(() => state()?.value ?? null),
+      set: (value: E | null) => state.set(value === null ? null : { value, fromAccountDenial: false }),
+    };
   }
 
   confirm(scope: BillingAccountScope): void {
     this.authority.confirm(scope.userId, scope.account);
-    this.appliedRecoveryRevision = this.authority.state(scope.userId, scope.account).recoveryRevision;
   }
 
   recordDenial(scope: BillingAccountScope): void {
-    this.denialAlert = true;
     this.authority.deny(
       scope.userId,
       scope.account,
@@ -105,8 +123,5 @@ export class BillingAuthorityTracker {
         error: { code: BILLING_ACCOUNT_ACCESS_DENIED },
       }),
     );
-    const updated = this.authority.state(scope.userId, scope.account);
-    this.appliedAuthorityRevision = updated.revision;
-    this.appliedRecoveryRevision = updated.recoveryRevision;
   }
 }

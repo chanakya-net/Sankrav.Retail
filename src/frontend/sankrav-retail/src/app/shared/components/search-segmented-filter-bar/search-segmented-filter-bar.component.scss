@@ -10,14 +10,6 @@
   align-items: center;
 }
 
-
-.search-segmented-filter-bar--inline .search-segmented-filter-bar__search {
-  flex: 1 1 16rem;
-  max-width: 22rem;
-  min-width: 12rem;
-}
-
-
 .search-segmented-filter-bar__input {
   padding-left: 2.25rem;
   padding-right: 2.5rem;
@@ -53,11 +45,4 @@
 
 .search-segmented-filter-bar__filter {
   min-width: 0;
-}
-
-@media (max-width: 640px) {
-  .search-segmented-filter-bar--inline .search-segmented-filter-bar__search {
-    max-width: none;
-    flex: 1 1 100%;
-  }
 }
