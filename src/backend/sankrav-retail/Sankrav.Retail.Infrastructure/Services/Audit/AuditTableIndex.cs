@@ -185,7 +185,11 @@ internal sealed class AuditTableIndex : IAuditSearchIndex
 
     public AuditTableIndex(IOptions<AuditOptions> options, TimeProvider clock)
         : this(
-            CreateServiceClient(options.Value),
+            AzureStorageClients.CreateTableServiceClient(
+                options.Value.ConnectionString,
+                options.Value.TableServiceUri,
+                options.Value.ManagedIdentityClientId,
+                "Audit:TableServiceUri must be configured for Azure audit table index."),
             options.Value.TableNamePrefix,
             options.Value.CreateIfNotExists,
             clock,
@@ -324,21 +328,5 @@ internal sealed class AuditTableIndex : IAuditSearchIndex
         }
 
         await Task.Delay(delay, _clock, cancellationToken);
-    }
-
-    private static TableServiceClient CreateServiceClient(AuditOptions options)
-    {
-        if (!string.IsNullOrWhiteSpace(options.ConnectionString))
-        {
-            return new TableServiceClient(options.ConnectionString);
-        }
-
-        if (string.IsNullOrWhiteSpace(options.TableServiceUri))
-        {
-            throw new InvalidOperationException("Audit:TableServiceUri must be configured for Azure audit table index.");
-        }
-
-        var credential = AzureCredentials.Create(options.ManagedIdentityClientId);
-        return new TableServiceClient(new Uri(options.TableServiceUri), credential);
     }
 }

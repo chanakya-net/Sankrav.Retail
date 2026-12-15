@@ -15,7 +15,14 @@ internal sealed class AzureBlobTenantFileStore : ITenantFileStore, IDisposable
     private readonly BlobContainerInitializer _containerInitializer;
 
     public AzureBlobTenantFileStore(IOptions<FileStorageOptions> options)
-        : this(CreateContainerClient(options.Value), options.Value.CreateContainerIfNotExists)
+        : this(
+            AzureStorageClients.CreateBlobContainerClient(
+                options.Value.ConnectionString,
+                options.Value.BlobServiceUri,
+                options.Value.ManagedIdentityClientId,
+                options.Value.ContainerName,
+                "FileStorage:BlobServiceUri must be configured for AzureBlob."),
+            options.Value.CreateContainerIfNotExists)
     {
     }
 
@@ -127,24 +134,6 @@ internal sealed class AzureBlobTenantFileStore : ITenantFileStore, IDisposable
     }
 
     public void Dispose() => _containerInitializer.Dispose();
-
-    private static BlobContainerClient CreateContainerClient(FileStorageOptions options)
-    {
-        if (!string.IsNullOrWhiteSpace(options.ConnectionString))
-        {
-            var emulatorClient = new BlobServiceClient(options.ConnectionString);
-            return emulatorClient.GetBlobContainerClient(options.ContainerName);
-        }
-
-        if (string.IsNullOrWhiteSpace(options.BlobServiceUri))
-        {
-            throw new InvalidOperationException("FileStorage:BlobServiceUri must be configured for AzureBlob.");
-        }
-
-        var credential = AzureCredentials.Create(options.ManagedIdentityClientId);
-        var serviceClient = new BlobServiceClient(new Uri(options.BlobServiceUri), credential);
-        return serviceClient.GetBlobContainerClient(options.ContainerName);
-    }
 
     private static string NormalizeContentType(string? contentType) =>
         string.IsNullOrWhiteSpace(contentType) ? DefaultContentType : contentType.Trim();
