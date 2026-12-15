@@ -53,15 +53,6 @@ export function createManageBankForm(formBuilder: FormBuilder): ManageShopBankFo
   });
 }
 
-export function patchManageShopFormsFromDetails(
-  form: ManageShopFormGroup,
-  bankForm: ManageShopBankFormGroup,
-  details: ShopDetailsDto,
-): void {
-  patchManageShopFormFromDetails(form, details);
-  patchManageBankFormFromDetails(bankForm, details);
-}
-
 export function patchManageShopFormFromDetails(form: ManageShopFormGroup, details: ShopDetailsDto): void {
   form.patchValue({
     name: details.name,
