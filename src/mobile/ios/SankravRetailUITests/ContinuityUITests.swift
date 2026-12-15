@@ -20,6 +20,7 @@ final class ContinuityUITests: XCTestCase {
         let app = setup()
         let field = app.textFields["identifier"]
         var expected = ""
+        var useSoftwareKeyboard = false
         let edits: [(UIDeviceOrientation, String)] = [
             (.portrait, "a"), (.landscapeLeft, "b"), (.portrait, "c"),
             (.landscapeLeft, "d"), (.portrait, "e"), (.landscapeLeft, "f"),
@@ -29,11 +30,20 @@ final class ContinuityUITests: XCTestCase {
             XCTAssertTrue(field.waitForExistence(timeout: 12))
             if expected.isEmpty {
                 field.tap()
+                useSoftwareKeyboard = app.keys[character].wait(for: \.isHittable, toEqual: true, timeout: 3)
             } else {
                 try await assertInput(field, matching: expected)
             }
-            // Deliver a physical key to the current responder. Never refocus the field after rotation.
-            app.typeKey(character, modifierFlags: [])
+            // Deliver each key to the current responder without refocusing the field.
+            // Prefer the on-screen keyboard when hittable so XCTest does not toggle a
+            // synthetic hardware keyboard across an orientation transition.
+            if useSoftwareKeyboard {
+                let key = app.keys[character]
+                XCTAssertTrue(key.wait(for: \.isHittable, toEqual: true, timeout: 8))
+                key.tap()
+            } else {
+                app.typeKey(character, modifierFlags: [])
+            }
             expected += character
             try await assertInput(field, matching: expected)
             XCTAssertTrue(app.buttons["login"].exists)
