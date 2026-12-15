@@ -4,7 +4,6 @@ using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Application.Common.Licensing;
 using Sankrav.Retail.Application.Features.Auth.DTOs;
 using Sankrav.Retail.Domain.Entities;
-using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
 
 namespace Sankrav.Retail.Application.Features.Users.Commands.CompleteInvitationOnboarding;
@@ -112,7 +111,7 @@ public sealed class CompleteInvitationOnboardingCommandHandler(
         }
 
         var inviter = await authority.LockMembershipAsync(invitation.ShopId, invitation.InvitedByUserId, cancellationToken);
-        if (!IsInviterAuthorityCurrent(inviter, invitation))
+        if (!InviterAuthority.IsCurrent(inviter, invitation))
         {
             return Errors.Users.InvitationOnboardingUnavailable;
         }
@@ -203,12 +202,6 @@ public sealed class CompleteInvitationOnboardingCommandHandler(
 
         return ids;
     }
-
-    private static bool IsInviterAuthorityCurrent(ShopMembership? inviter, ShopInvitation invitation) =>
-        inviter is not null
-        && inviter.IsActive
-        && inviter.Role == ShopRole.Owner
-        && inviter.AuthorityVersion == invitation.InviterAuthorityVersion;
 
     // Public onboarding never discloses shop seat usage counts.
     private async Task<Error?> SeatDenialAsync(ShopLicenceLease lease, Guid shopId, CancellationToken ct) =>

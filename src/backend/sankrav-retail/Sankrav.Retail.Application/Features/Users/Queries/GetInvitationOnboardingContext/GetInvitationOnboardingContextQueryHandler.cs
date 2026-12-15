@@ -1,7 +1,6 @@
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Licensing;
-using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
 
 namespace Sankrav.Retail.Application.Features.Users.Queries.GetInvitationOnboardingContext;
@@ -33,10 +32,7 @@ public sealed class GetInvitationOnboardingContextQueryHandler(
         }
 
         var inviter = await authority.FindMembershipAsync(offer.ShopId, offer.InvitedByUserId, cancellationToken);
-        if (inviter is null
-            || !inviter.IsActive
-            || inviter.Role != ShopRole.Owner
-            || inviter.AuthorityVersion != offer.InviterAuthorityVersion)
+        if (!InviterAuthority.IsCurrent(inviter, offer))
         {
             return Errors.Users.InvitationOnboardingUnavailable;
         }
