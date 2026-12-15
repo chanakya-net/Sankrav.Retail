@@ -18,4 +18,14 @@ public static class PostgresAdvisoryLocks
         // Raw SQL reason: Hash text in PostgreSQL with seed zero to preserve existing advisory-lock keys across service instances.
         return db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))", cancellationToken);
     }
+
+    public static Task<bool> TryAcquireHashedAdvisoryXactLockAsync(this DbContext db, string key, CancellationToken cancellationToken)
+    {
+        PostgresTransactions.RequireTransaction(db);
+        ArgumentNullException.ThrowIfNull(key);
+        // Raw SQL reason: Hash text in PostgreSQL with seed zero to coordinate delivery workers non-blockingly across replicas.
+        return db.Database
+            .SqlQuery<bool>($"""SELECT pg_try_advisory_xact_lock(hashtextextended({key}, 0)) AS "Value" """)
+            .SingleAsync(cancellationToken);
+    }
 }

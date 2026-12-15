@@ -1,3 +1,4 @@
+using Sankrav.Retail.Infrastructure.Data.Records;
 using Sankrav.Retail.Shared.Web.Persistence;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
@@ -79,26 +80,47 @@ internal sealed partial class TrialActivationDelivery(ApplicationDbContext db, I
     {
         try
         {
-            var consent = JsonSerializer.Deserialize<ShopTrialConsentV1>(row.Payload, Json)!;
-            if (await SendAsync(client, origin, key, consent, ct) is not { } result)
-            {
-                return;
-            }
-
-            await using var tx = await db.Database.BeginTransactionAsync(ct);
-            await db.SetLocalConfigAsync("app.active_shop_id", consent.ShopId.ToString("D"), ct);
-            // Raw SQL reason: PostgreSQL ON CONFLICT keeps the claim atomic without a unique violation aborting the caller transaction.
-            await db.Database.ExecuteSqlAsync($"""
-                INSERT INTO public.shop_trial_receipts (event_id, shop_id, status, reason)
-                VALUES ({result.EventId}, {consent.ShopId}, {result.Status}, {result.Reason})
-                ON CONFLICT (event_id) DO NOTHING
-                """, ct);
-            await tx.CommitAsync(ct);
+            await DeliverAsync(client, origin, key, row, ct);
         }
         catch (Exception error) when (!ct.IsCancellationRequested && IsRetryable(error))
         {
             LogRetry(logger, error.GetType().Name);
         }
+    }
+
+    private async Task DeliverAsync(HttpClient client, Uri origin, MerchantBillingSigningKey key, PendingRow row, CancellationToken ct)
+    {
+        var consent = JsonSerializer.Deserialize<ShopTrialConsentV1>(row.Payload, Json)!;
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        // This lock coordinates delivery replicas only. No merchant authority row is held over HTTP.
+        if (!await LockPendingAsync(consent, ct))
+        {
+            return;
+        }
+
+        if (await SendAsync(client, origin, key, consent, ct) is not { } result)
+        {
+            return;
+        }
+
+        // Raw SQL reason: PostgreSQL ON CONFLICT keeps the claim atomic without a unique violation aborting the caller transaction.
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO public.shop_trial_receipts (event_id, shop_id, status, reason)
+            VALUES ({result.EventId}, {consent.ShopId}, {result.Status}, {result.Reason})
+            ON CONFLICT (event_id) DO NOTHING
+            """, ct);
+        await tx.CommitAsync(ct);
+    }
+
+    private async Task<bool> LockPendingAsync(ShopTrialConsentV1 consent, CancellationToken ct)
+    {
+        await db.SetLocalConfigAsync("app.active_shop_id", consent.ShopId.ToString("D"), ct);
+        var locked = await db.TryAcquireHashedAdvisoryXactLockAsync('t' + consent.EventId.ToString("D"), ct);
+        return locked
+                && !await db.Set<ShopTrialReceiptRecord>()
+            .AsNoTracking()
+            .Where(persistedRow => persistedRow.EventId == consent.EventId)
+            .AnyAsync(ct);
     }
 
     private async Task<ShopTrialDeliveryResultV1?> SendAsync(HttpClient client, Uri origin, MerchantBillingSigningKey key,
