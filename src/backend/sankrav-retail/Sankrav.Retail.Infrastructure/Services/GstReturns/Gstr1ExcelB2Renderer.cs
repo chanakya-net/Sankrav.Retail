@@ -5,47 +5,6 @@ namespace Sankrav.Retail.Infrastructure.Services.GstReturns;
 
 internal static class Gstr1ExcelB2Renderer
 {
-    private static readonly string[] B2bHeaders =
-    [
-        "GSTIN/UIN of Recipient",
-        "Receiver Name",
-        "Invoice Number",
-        "Invoice date",
-        "Invoice Value",
-        "Place Of Supply",
-        "Reverse Charge",
-        "Applicable % of Tax Rate",
-        "Invoice Type",
-        "E-Commerce GSTIN",
-        "Rate",
-        "Taxable Value",
-        "Cess Amount",
-    ];
-
-    private static readonly string[] B2clHeaders =
-    [
-        "Invoice Number",
-        "Invoice date",
-        "Invoice Value",
-        "Place Of Supply",
-        "Applicable % of Tax Rate",
-        "Rate",
-        "Taxable Value",
-        "Cess Amount",
-        "E-Commerce GSTIN",
-    ];
-
-    private static readonly string[] B2csHeaders =
-    [
-        "Type",
-        "Place Of Supply",
-        "Applicable % of Tax Rate",
-        "Rate",
-        "Taxable Value",
-        "Cess Amount",
-        "E-Commerce GSTIN",
-    ];
-
     public static void Render(XLWorkbook workbook, Gstr1Report report, CancellationToken cancellationToken)
     {
         RenderB2b(workbook, report.B2b, cancellationToken);
@@ -59,7 +18,7 @@ internal static class Gstr1ExcelB2Renderer
         CancellationToken cancellationToken)
     {
         var sheet = workbook.Worksheets.Add("b2b,sez,de");
-        Gstr1ExcelSummaryRenderer.WriteHeaders(sheet, B2bHeaders);
+        Gstr1ExcelSummaryRenderer.WriteHeaders(sheet, Gstr1ExcelHeaders.B2b);
 
         var row = 2;
         foreach (var inv in invoices)
@@ -91,7 +50,7 @@ internal static class Gstr1ExcelB2Renderer
         CancellationToken cancellationToken)
     {
         var sheet = workbook.Worksheets.Add("b2cl");
-        Gstr1ExcelSummaryRenderer.WriteHeaders(sheet, B2clHeaders);
+        Gstr1ExcelSummaryRenderer.WriteHeaders(sheet, Gstr1ExcelHeaders.B2cl);
 
         var row = 2;
         foreach (var inv in invoices)
@@ -119,7 +78,7 @@ internal static class Gstr1ExcelB2Renderer
         CancellationToken cancellationToken)
     {
         var sheet = workbook.Worksheets.Add("b2cs");
-        Gstr1ExcelSummaryRenderer.WriteHeaders(sheet, B2csHeaders);
+        Gstr1ExcelSummaryRenderer.WriteHeaders(sheet, Gstr1ExcelHeaders.B2cs);
 
         var rowIndex = 2;
         foreach (var item in rows)

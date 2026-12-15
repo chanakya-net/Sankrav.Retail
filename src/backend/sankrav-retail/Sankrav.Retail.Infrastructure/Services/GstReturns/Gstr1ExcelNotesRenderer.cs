@@ -5,37 +5,6 @@ namespace Sankrav.Retail.Infrastructure.Services.GstReturns;
 
 internal static class Gstr1ExcelNotesRenderer
 {
-    private static readonly string[] CdnrHeaders =
-    [
-        "GSTIN/UIN of Recipient",
-        "Receiver Name",
-        "Note Number",
-        "Note Date",
-        "Note Type",
-        "Place Of Supply",
-        "Reverse Charge",
-        "Note Supply Type",
-        "Note Value",
-        "Applicable % of Tax Rate",
-        "Rate",
-        "Taxable Value",
-        "Cess Amount",
-    ];
-
-    private static readonly string[] CdnurHeaders =
-    [
-        "UR Type",
-        "Note Number",
-        "Note Date",
-        "Note Type",
-        "Place Of Supply",
-        "Note Value",
-        "Applicable % of Tax Rate",
-        "Rate",
-        "Taxable Value",
-        "Cess Amount",
-    ];
-
     public static void Render(XLWorkbook workbook, Gstr1Report report, CancellationToken cancellationToken)
     {
         RenderCdnr(workbook, report.Cdnr, cancellationToken);
@@ -48,7 +17,7 @@ internal static class Gstr1ExcelNotesRenderer
         CancellationToken cancellationToken)
     {
         var sheet = workbook.Worksheets.Add("cdnr");
-        Gstr1ExcelSummaryRenderer.WriteHeaders(sheet, CdnrHeaders);
+        Gstr1ExcelSummaryRenderer.WriteHeaders(sheet, Gstr1ExcelHeaders.Cdnr);
 
         var row = 2;
         foreach (var note in notes)
@@ -80,7 +49,7 @@ internal static class Gstr1ExcelNotesRenderer
         CancellationToken cancellationToken)
     {
         var sheet = workbook.Worksheets.Add("cdnur");
-        Gstr1ExcelSummaryRenderer.WriteHeaders(sheet, CdnurHeaders);
+        Gstr1ExcelSummaryRenderer.WriteHeaders(sheet, Gstr1ExcelHeaders.Cdnur);
 
         var row = 2;
         foreach (var note in notes)
