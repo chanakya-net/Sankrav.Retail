@@ -114,12 +114,7 @@ public sealed class ServicesController : AuthenticatedControllerBase
                 request.SupplyClass),
             cancellationToken);
 
-        if (result.IsError)
-        {
-            return result.Errors.ToList().ToProblemResult();
-        }
-
-        return NoContent();
+        return result.ToActionResult(_ => NoContent());
     }
 #pragma warning restore CA1062
 
@@ -138,12 +133,7 @@ public sealed class ServicesController : AuthenticatedControllerBase
             new ActivateServiceCommand(UserId!.Value, ActiveShopId!.Value, serviceId, SessionClaims.TryRead(User)),
             cancellationToken);
 
-        if (result.IsError)
-        {
-            return result.Errors.ToList().ToProblemResult();
-        }
-
-        return NoContent();
+        return result.ToActionResult(_ => NoContent());
     }
 
     [HttpPost("{serviceId:guid}/deactivate")]
@@ -161,12 +151,7 @@ public sealed class ServicesController : AuthenticatedControllerBase
             new DeactivateServiceCommand(UserId!.Value, ActiveShopId!.Value, serviceId, SessionClaims.TryRead(User)),
             cancellationToken);
 
-        if (result.IsError)
-        {
-            return result.Errors.ToList().ToProblemResult();
-        }
-
-        return NoContent();
+        return result.ToActionResult(_ => NoContent());
     }
 }
 
