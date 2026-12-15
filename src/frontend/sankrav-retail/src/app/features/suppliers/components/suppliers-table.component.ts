@@ -15,7 +15,10 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucidePencil, LucideUsers, LucideWallet } from '@lucide/angular';
 
 import type { Supplier } from '../services/supplier.service';
-import { SuppliersFilterBarComponent } from './suppliers-filter-bar.component';
+import {
+  SearchSegmentedFilterBarComponent,
+  type SegmentedFilterOption,
+} from '../../../shared/components/search-segmented-filter-bar/search-segmented-filter-bar.component';
 
 @Component({
   selector: 'app-suppliers-table',
@@ -31,7 +34,7 @@ import { SuppliersFilterBarComponent } from './suppliers-filter-bar.component';
     LucidePencil,
     LucideUsers,
     LucideWallet,
-    SuppliersFilterBarComponent,
+    SearchSegmentedFilterBarComponent,
   ],
   templateUrl: './suppliers-table.component.html',
   styleUrl: './suppliers-table.component.scss',
@@ -58,6 +61,11 @@ export class SuppliersTableComponent {
 
   readonly searchValue = signal('');
   readonly statusFilter = signal<'all' | 'active' | 'inactive'>('all');
+  readonly statusFilterOptions: readonly SegmentedFilterOption<'all' | 'active' | 'inactive'>[] = [
+    { label: 'common.all', value: 'all' },
+    { label: 'suppliers.active', value: 'active' },
+    { label: 'suppliers.inactive', value: 'inactive' },
+  ];
   readonly filteredSuppliers = computed(() => [...this.suppliers()]);
 
   get tableSuppliers(): Supplier[] {

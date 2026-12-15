@@ -31,7 +31,10 @@ import { LocaleFormattingService } from '../../../core/i18n/locale-formatting.se
 import { DefinitionAccessNoticeComponent } from '../../billing/status/definition-access-notice.component';
 import { OperatingAccessHintService } from '../../billing/status/operating-access-hint.service';
 import { CorrectExpenseOverlayComponent } from '../components/correct-expense-overlay.component';
-import { ExpensesFilterBarComponent } from '../components/expenses-filter-bar.component';
+import {
+  SearchSegmentedFilterBarComponent,
+  type SegmentedFilterOption,
+} from '../../../shared/components/search-segmented-filter-bar/search-segmented-filter-bar.component';
 import { ExpensesTableComponent } from '../components/expenses-table.component';
 import { RecordExpenseOverlayComponent } from '../components/record-expense-overlay.component';
 import {
@@ -48,7 +51,7 @@ import { ExpensesFacade } from '../state/expenses.facade';
   imports: [
     CorrectExpenseOverlayComponent,
     DefinitionAccessNoticeComponent,
-    ExpensesFilterBarComponent,
+    SearchSegmentedFilterBarComponent,
     ExpensesTableComponent,
     IbButtonDirective,
     IbCardComponent,
@@ -77,7 +80,13 @@ export class ExpensesPageComponent {
   private readonly shopContext = inject(ShopContextService);
   readonly access = inject(OperatingAccessHintService);
 
-  @ViewChild(ExpensesFilterBarComponent) private filterBar?: ExpensesFilterBarComponent;
+  @ViewChild(SearchSegmentedFilterBarComponent)
+  private filterBar?: SearchSegmentedFilterBarComponent<ExpenseStatusFilter>;
+  readonly statusFilterOptions: readonly SegmentedFilterOption<ExpenseStatusFilter>[] = [
+    { label: 'common.all', value: 'all' },
+    { label: 'expenses.active', value: 'active' },
+    { label: 'expenses.voided', value: 'voided' },
+  ];
 
   readonly expenses$ = this.expensesFacade.expenses$;
   readonly loading$ = this.expensesFacade.loading$;

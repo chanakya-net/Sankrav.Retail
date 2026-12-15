@@ -1,9 +1,16 @@
 <div class="suppliers-toolbar">
-  <app-suppliers-filter-bar
+  <app-search-segmented-filter-bar
+    layout="inline"
     [searchValue]="search"
-    [statusFilter]="status"
+    [filterValue]="status"
+    [options]="statusFilterOptions"
+    searchInputId="suppliers-search-input"
+    searchPlaceholderKey="suppliers.searchPlaceholder"
+    [searchMaxLength]="200"
+    filterGroupId="suppliers-status-filter"
+    filterAriaLabelKey="common.status"
     (searchValueChange)="onSearchChange($event)"
-    (statusFilterChange)="onStatusChange($event)"
+    (filterValueChange)="onStatusChange($event)"
   />
 </div>
 

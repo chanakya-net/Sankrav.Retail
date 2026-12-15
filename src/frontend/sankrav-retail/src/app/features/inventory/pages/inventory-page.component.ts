@@ -32,7 +32,10 @@ import type { RootState } from '../../../core/state/app.state';
 import { AddProductOverlayComponent } from '../components/add-product-overlay.component';
 import { type BarcodeLabelPrintCandidate, BarcodeLabelPrintDialogComponent } from '../components/barcode-label-print-dialog.component';
 import { EditItemOverlayComponent } from '../components/edit-item-overlay.component';
-import { InventoryFilterBarComponent } from '../components/inventory-filter-bar.component';
+import {
+  SearchSegmentedFilterBarComponent,
+  type SegmentedFilterOption,
+} from '../../../shared/components/search-segmented-filter-bar/search-segmented-filter-bar.component';
 import { InventoryTableComponent } from '../components/inventory-table.component';
 import { GstGapChipsComponent } from '../../../shared/gst/gst-gap-chips.component';
 import { type GstCatalogueGap, parseGstCatalogueGap } from '../../../shared/gst/gst-supply-class';
@@ -82,7 +85,7 @@ const rupeeFormatter = new Intl.NumberFormat('en-IN', {
     BarcodeLabelPrintDialogComponent,
     EditItemOverlayComponent,
     GstGapChipsComponent,
-    InventoryFilterBarComponent,
+    SearchSegmentedFilterBarComponent,
     InventoryTableComponent,
     TranslocoPipe,
   ],
@@ -104,7 +107,15 @@ export class InventoryPageComponent {
   private readonly shortcuts = inject(IbShortcutRegistryService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly filterBar = viewChild(InventoryFilterBarComponent);
+  readonly filterBar = viewChild(SearchSegmentedFilterBarComponent);
+  readonly statusFilterOptions: readonly SegmentedFilterOption<ItemCatalogStatusFilter>[] = [
+    { label: 'common.all', value: 'all' },
+    { label: 'inventory.active', value: 'active' },
+    { label: 'inventory.inactive', value: 'inactive' },
+    { label: 'inventory.inStock', value: 'inStock' },
+    { label: 'inventory.reorder', value: 'runningLow' },
+    { label: 'inventory.outOfStock', value: 'critical' },
+  ];
 
   readonly items = this.store.selectSignal(selectInventoryItems);
   readonly gstGaps = this.store.selectSignal(selectInventoryGstGaps);

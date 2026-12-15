@@ -40,7 +40,10 @@ import type { RootState } from '../../../core/state/app.state';
 import { AddShopUserOverlayComponent } from '../components/add-shop-user-overlay.component';
 import { EditShopUserOverlayComponent } from '../components/edit-shop-user-overlay.component';
 import { SetDefaultStoreOverlayComponent } from '../components/set-default-store-overlay.component';
-import { type UserRoleFilter, UsersFilterBarComponent } from '../components/users-filter-bar.component';
+import {
+  SearchSegmentedFilterBarComponent,
+  type SegmentedFilterOption,
+} from '../../../shared/components/search-segmented-filter-bar/search-segmented-filter-bar.component';
 import type { ShopInvitation, ShopUser } from '../services/user-account.service';
 import { UsersActions } from '../state/users.actions';
 import {
@@ -52,18 +55,11 @@ import {
   selectUsersLoadingShopUsers,
 } from '../state/users.selectors';
 
-type UserSummaryCard = {
-  labelKey: string;
-  value: number;
-  tone: 'amber' | 'sage' | 'terracotta' | 'ink';
-};
-
-type UserDirectoryMetric = {
-  labelKey: string;
-  value: number;
-};
+type UserSummaryCard = { labelKey: string; value: number; tone: 'amber' | 'sage' | 'terracotta' | 'ink' };
+type UserDirectoryMetric = { labelKey: string; value: number };
 
 type UserSortColumn = 'firstName' | 'phoneNumber' | 'email' | 'role' | 'status';
+export type UserRoleFilter = 'all' | 'owner' | 'manager' | 'staff';
 
 @Component({
   selector: 'app-users-page',
@@ -87,7 +83,7 @@ type UserSortColumn = 'firstName' | 'phoneNumber' | 'email' | 'role' | 'status';
     AddShopUserOverlayComponent,
     EditShopUserOverlayComponent,
     SetDefaultStoreOverlayComponent,
-    UsersFilterBarComponent,
+    SearchSegmentedFilterBarComponent,
     TranslocoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -103,7 +99,11 @@ export class UsersPageComponent {
   private readonly activeLang = toSignal(this.transloco.langChanges$, {
     initialValue: this.transloco.getActiveLang(),
   });
-  private readonly filterBar = viewChild(UsersFilterBarComponent);
+  private readonly filterBar = viewChild(SearchSegmentedFilterBarComponent);
+  readonly roleFilterOptions: readonly SegmentedFilterOption<UserRoleFilter>[] = [
+    { label: 'common.all', value: 'all' }, { label: 'users.owner', value: 'owner' },
+    { label: 'users.manager', value: 'manager' }, { label: 'users.staff', value: 'staff' },
+  ];
   private cleanupShortcuts?: () => void;
 
   readonly emptyUsersIcon = LucideUsers.icon;
