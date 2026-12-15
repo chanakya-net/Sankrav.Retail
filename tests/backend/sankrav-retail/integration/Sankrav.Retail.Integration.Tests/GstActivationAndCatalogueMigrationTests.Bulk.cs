@@ -14,6 +14,10 @@ namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class GstActivationAndCatalogueMigrationTests
 {
+    // Bulk apply commits each of the 458 selected rows in its own owner-locked transaction within one request.
+    // Under the parallel CI suite that request can outlast HttpClient's 100-second default and abort the test.
+    private static readonly TimeSpan BulkApplyClientTimeout = TimeSpan.FromMinutes(5);
+
     [Fact]
     public async Task Pr7_SingleSellableApproval_InclusivePrice_VersionCheck_AndCheckoutGate()
     {
@@ -253,6 +257,7 @@ public sealed partial class GstActivationAndCatalogueMigrationTests
         });
         await host.InitializeAsync();
         using var client = CreateClient(host);
+        client.Timeout = BulkApplyClientTimeout;
         var start = At("2027-01-20T10:00:00Z");
         var actor = await OpenShopAsync(client, start, start.AddDays(30), goods: false, licensed: false);
 
