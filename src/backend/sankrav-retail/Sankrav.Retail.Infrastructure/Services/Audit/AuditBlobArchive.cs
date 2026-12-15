@@ -7,6 +7,7 @@ using Azure.Storage.Blobs.Models;
 using Azure.Storage.Blobs.Specialized;
 using Sankrav.Retail.Application.Common.Audit;
 using Sankrav.Retail.Infrastructure.Options;
+using Sankrav.Retail.Infrastructure.Services.Storage;
 using Microsoft.Extensions.Options;
 
 namespace Sankrav.Retail.Infrastructure.Services.Audit;
@@ -126,9 +127,7 @@ internal sealed class AuditBlobArchive : IAuditArchive, IIdentityAuditArchive, I
     private const string GzipContentEncoding = "gzip";
 
     private readonly BlobContainerClient _containerClient;
-    private readonly bool _createIfNotExists;
-    private readonly SemaphoreSlim _containerInitLock = new(1, 1);
-    private volatile bool _containerInitialized;
+    private readonly BlobContainerInitializer _containerInitializer;
 
     public AuditBlobArchive(IOptions<AuditOptions> options)
         : this(CreateContainerClient(options.Value), options.Value.CreateIfNotExists)
@@ -138,7 +137,7 @@ internal sealed class AuditBlobArchive : IAuditArchive, IIdentityAuditArchive, I
     internal AuditBlobArchive(BlobContainerClient containerClient, bool createIfNotExists = false)
     {
         _containerClient = containerClient;
-        _createIfNotExists = createIfNotExists;
+        _containerInitializer = new BlobContainerInitializer(containerClient, createIfNotExists);
     }
 
     public Task AppendAsync(
@@ -171,7 +170,7 @@ internal sealed class AuditBlobArchive : IAuditArchive, IIdentityAuditArchive, I
             return;
         }
 
-        await EnsureContainerAsync(cancellationToken);
+        await _containerInitializer.EnsureCreatedAsync(cancellationToken);
 
         var appendBlob = _containerClient.GetAppendBlobClient(blobName);
         var chunks = AuditBlobFormat.CompressInGzipMembers(payloads);
@@ -182,7 +181,7 @@ internal sealed class AuditBlobArchive : IAuditArchive, IIdentityAuditArchive, I
         }
     }
 
-    public void Dispose() => _containerInitLock.Dispose();
+    public void Dispose() => _containerInitializer.Dispose();
 
     private static async Task AppendChunkWithCreateFallbackAsync(
         AppendBlobClient appendBlob,
@@ -224,32 +223,6 @@ internal sealed class AuditBlobArchive : IAuditArchive, IIdentityAuditArchive, I
     {
         await using var stream = new MemoryStream(chunk, writable: false);
         await appendBlob.AppendBlockAsync(stream, cancellationToken: cancellationToken);
-    }
-
-    private async Task EnsureContainerAsync(CancellationToken cancellationToken)
-    {
-        if (!_createIfNotExists || _containerInitialized)
-        {
-            return;
-        }
-
-        await _containerInitLock.WaitAsync(cancellationToken);
-        try
-        {
-            if (_containerInitialized)
-            {
-                return;
-            }
-
-            await _containerClient.CreateIfNotExistsAsync(
-                PublicAccessType.None,
-                cancellationToken: cancellationToken);
-            _containerInitialized = true;
-        }
-        finally
-        {
-            _containerInitLock.Release();
-        }
     }
 
     private static BlobContainerClient CreateContainerClient(AuditOptions options)
