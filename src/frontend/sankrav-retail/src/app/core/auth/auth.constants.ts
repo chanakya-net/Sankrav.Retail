@@ -206,8 +206,6 @@ export const EXPORT_ENDPOINTS = {
   jobs: `${API_BASE_URL}/exports/jobs`,
   job: (id: string) => `${API_BASE_URL}/exports/jobs/${encodeURIComponent(id)}`,
   jobFile: (id: string) => `${API_BASE_URL}/exports/jobs/${encodeURIComponent(id)}/file`,
-  sales: `${API_BASE_URL}/exports/sales`,
-  profitLoss: `${API_BASE_URL}/exports/profit-loss`,
   tally: `${API_BASE_URL}/exports/tally`,
   tallyBatches: `${API_BASE_URL}/exports/tally/batches`,
   tallyBatchFile: (id: string) => `${API_BASE_URL}/exports/tally/batches/${encodeURIComponent(id)}/file`,

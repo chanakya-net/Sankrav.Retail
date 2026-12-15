@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 
 import type { StoredOfflineLicencePermit } from '../../features/sales/utils/offline-licence-permit';
+import { openSimpleIndexedDb, withIndexedDb } from './indexeddb.util';
 import { underOfflineAuthorityLock } from './offline-issuance-lock';
 import type {
   InvoiceLeaseSnapshot,
@@ -57,8 +58,7 @@ export class InvoiceLeaseIndexedDbService {
     await underOfflineAuthorityLock(lease.shopId, () => this.putLease(lease));
   }
 
-  private async putLease(lease: InvoiceLeaseSnapshot): Promise<void> {
-    const database = await this.openDatabase();
+  private putLease(lease: InvoiceLeaseSnapshot): Promise<void> {
     const record: InvoiceLeaseRecord = {
       key: this.buildKey(lease.shopId, lease.deviceId, lease.fiscalYear),
       shopId: lease.shopId,
@@ -68,13 +68,16 @@ export class InvoiceLeaseIndexedDbService {
       updatedAt: new Date().toISOString(),
     };
 
-    await new Promise<void>((resolve, reject) => {
-      const transaction = database.transaction(this.storeName, 'readwrite');
-      transaction.oncomplete = () => resolve();
-      transaction.onabort = transaction.onerror = () =>
-        reject(transaction.error ?? new Error('Lease write aborted.'));
-      transaction.objectStore(this.storeName).put(record);
-    });
+    return this.withDb(
+      (database) =>
+        new Promise<void>((resolve, reject) => {
+          const transaction = database.transaction(this.storeName, 'readwrite');
+          transaction.oncomplete = () => resolve();
+          transaction.onabort = transaction.onerror = () =>
+            reject(transaction.error ?? new Error('Lease write aborted.'));
+          transaction.objectStore(this.storeName).put(record);
+        }),
+    );
   }
 
   /** Refresh alone follows a retired fiscal row when settings still name the lease replaced there. */
@@ -88,16 +91,18 @@ export class InvoiceLeaseIndexedDbService {
       return null;
     }
 
-    const database = await this.openDatabase();
-    const record = await new Promise<InvoiceLeaseRecord | undefined>((resolve, reject) => {
-      const transaction = database.transaction(this.storeName, 'readonly');
-      const request = transaction
-        .objectStore(this.storeName)
-        .get(this.buildKey(shopId, deviceId, fiscalYear));
+    const record = await this.withDb(
+      (database) =>
+        new Promise<InvoiceLeaseRecord | undefined>((resolve, reject) => {
+          const transaction = database.transaction(this.storeName, 'readonly');
+          const request = transaction
+            .objectStore(this.storeName)
+            .get(this.buildKey(shopId, deviceId, fiscalYear));
 
-      request.onsuccess = () => resolve(request.result as InvoiceLeaseRecord | undefined);
-      request.onerror = () => reject(request.error);
-    });
+          request.onsuccess = () => resolve(request.result as InvoiceLeaseRecord | undefined);
+          request.onerror = () => reject(request.error);
+        }),
+    );
 
     if (record?.replacementFiscalYear && record.lease.leaseId === followReplacementOf) {
       return this.loadLease(shopId, deviceId, record.replacementFiscalYear);
@@ -128,53 +133,55 @@ export class InvoiceLeaseIndexedDbService {
     permit: StoredOfflineLicencePermit,
   ): Promise<StoredOfflineLicencePermit | null> {
     if (!shopId || !deviceId || !fiscalYear || !permit || typeof indexedDB === 'undefined') return null;
-    const database = await this.openDatabase();
-    return await new Promise<StoredOfflineLicencePermit | null>((resolve, reject) => {
-      const transaction = database.transaction(this.storeName, 'readwrite');
-      let result: StoredOfflineLicencePermit | null = null;
-      transaction.oncomplete = () => resolve(result);
-      transaction.onabort = transaction.onerror = () =>
-        reject(transaction.error ?? new Error('Permit write aborted.'));
-      const store = transaction.objectStore(this.storeName);
-      const request = store.get(this.buildKey(shopId, deviceId, fiscalYear));
+    return this.withDb(
+      (database) =>
+        new Promise<StoredOfflineLicencePermit | null>((resolve, reject) => {
+          const transaction = database.transaction(this.storeName, 'readwrite');
+          let result: StoredOfflineLicencePermit | null = null;
+          transaction.oncomplete = () => resolve(result);
+          transaction.onabort = transaction.onerror = () =>
+            reject(transaction.error ?? new Error('Permit write aborted.'));
+          const store = transaction.objectStore(this.storeName);
+          const request = store.get(this.buildKey(shopId, deviceId, fiscalYear));
 
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        const record = request.result as InvoiceLeaseRecord | undefined;
-        if (!record || record.replacementFiscalYear) {
-          return;
-        }
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const record = request.result as InvoiceLeaseRecord | undefined;
+            if (!record || record.replacementFiscalYear) {
+              return;
+            }
 
-        const lease = this.normalizeLease(record.lease);
-        if (
-          lease.leaseId !== permit.leaseId ||
-          lease.licenceEvidence?.version !== 1 ||
-          lease.licenceEvidence.grantId !== permit.grantId ||
-          lease.licenceEvidence.grantSha256 !== permit.grantSha256
-        ) {
-          return;
-        }
+            const lease = this.normalizeLease(record.lease);
+            if (
+              lease.leaseId !== permit.leaseId ||
+              lease.licenceEvidence?.version !== 1 ||
+              lease.licenceEvidence.grantId !== permit.grantId ||
+              lease.licenceEvidence.grantSha256 !== permit.grantSha256
+            ) {
+              return;
+            }
 
-        // Canonical UTC microsecond strings sort identically to chronological order.
-        if (
-          lease.offlinePermit &&
-          (permit.issuedAt < lease.offlinePermit.issuedAt ||
-            permit.authorityVerifiedAt < lease.offlinePermit.authorityVerifiedAt ||
-            (permit.issuedAt === lease.offlinePermit.issuedAt &&
-              permit.signedPermit !== lease.offlinePermit.signedPermit))
-        ) {
-          return;
-        }
+            // Canonical UTC microsecond strings sort identically to chronological order.
+            if (
+              lease.offlinePermit &&
+              (permit.issuedAt < lease.offlinePermit.issuedAt ||
+                permit.authorityVerifiedAt < lease.offlinePermit.authorityVerifiedAt ||
+                (permit.issuedAt === lease.offlinePermit.issuedAt &&
+                  permit.signedPermit !== lease.offlinePermit.signedPermit))
+            ) {
+              return;
+            }
 
-        const updatedRecord: InvoiceLeaseRecord = {
-          ...record,
-          lease: this.normalizeLease({ ...lease, offlinePermit: permit }),
-          updatedAt: new Date().toISOString(),
-        };
-        store.put(updatedRecord);
-        result = permit;
-      };
-    });
+            const updatedRecord: InvoiceLeaseRecord = {
+              ...record,
+              lease: this.normalizeLease({ ...lease, offlinePermit: permit }),
+              updatedAt: new Date().toISOString(),
+            };
+            store.put(updatedRecord);
+            result = permit;
+          };
+        }),
+    );
   }
 
   /** Under the issuance lock. A consumed number is fine, an unsettled claim or replaced permit is not. */
@@ -183,56 +190,58 @@ export class InvoiceLeaseIndexedDbService {
     next: InvoiceLeaseSnapshot,
     isCurrent: () => boolean,
   ): Promise<boolean> {
-    const database = await this.openDatabase();
     const key = this.buildKey(previous.shopId, previous.deviceId, previous.fiscalYear);
     const nextKey = this.buildKey(next.shopId, next.deviceId, next.fiscalYear);
-    return new Promise<boolean>((resolve, reject) => {
-      const tx = database.transaction(this.storeName, 'readwrite');
-      const store = tx.objectStore(this.storeName);
-      let swapped = false;
-      tx.oncomplete = () => resolve(swapped);
-      tx.onabort = () => reject(tx.error ?? new Error('Lease replacement aborted.'));
-      const read = store.get(key);
-      read.onsuccess = () => {
-        const row = read.result as InvoiceLeaseRecord | undefined;
-        if (
-          !row ||
-          row.claim ||
-          row.lease.leaseId !== previous.leaseId ||
-          !previous.offlinePermit ||
-          row.lease.offlinePermit?.signedPermit !== previous.offlinePermit.signedPermit ||
-          !isCurrent()
-        )
-          return;
-        const updated: InvoiceLeaseRecord = {
-          key: nextKey,
-          shopId: next.shopId,
-          deviceId: next.deviceId,
-          fiscalYear: next.fiscalYear,
-          lease: this.normalizeLease(next),
-          updatedAt: new Date().toISOString(),
-        };
-        if (key === nextKey) {
-          store.put(updated);
-          swapped = true;
-          return;
-        }
-        const destination = store.get(nextKey);
-        destination.onsuccess = () => {
-          const existing = destination.result as InvoiceLeaseRecord | undefined;
-          if (!isCurrent() || existing?.claim || existing?.replacementFiscalYear) return;
-          const lease = this.rolloverDestination(existing?.lease, next);
-          if (!lease) return;
-          store.put({
-            ...row,
-            replacementFiscalYear: next.fiscalYear,
-            lease: { ...row.lease, offlinePermit: null },
-          });
-          store.put({ ...updated, lease });
-          swapped = true;
-        };
-      };
-    });
+    return this.withDb(
+      (database) =>
+        new Promise<boolean>((resolve, reject) => {
+          const tx = database.transaction(this.storeName, 'readwrite');
+          const store = tx.objectStore(this.storeName);
+          let swapped = false;
+          tx.oncomplete = () => resolve(swapped);
+          tx.onabort = () => reject(tx.error ?? new Error('Lease replacement aborted.'));
+          const read = store.get(key);
+          read.onsuccess = () => {
+            const row = read.result as InvoiceLeaseRecord | undefined;
+            if (
+              !row ||
+              row.claim ||
+              row.lease.leaseId !== previous.leaseId ||
+              !previous.offlinePermit ||
+              row.lease.offlinePermit?.signedPermit !== previous.offlinePermit.signedPermit ||
+              !isCurrent()
+            )
+              return;
+            const updated: InvoiceLeaseRecord = {
+              key: nextKey,
+              shopId: next.shopId,
+              deviceId: next.deviceId,
+              fiscalYear: next.fiscalYear,
+              lease: this.normalizeLease(next),
+              updatedAt: new Date().toISOString(),
+            };
+            if (key === nextKey) {
+              store.put(updated);
+              swapped = true;
+              return;
+            }
+            const destination = store.get(nextKey);
+            destination.onsuccess = () => {
+              const existing = destination.result as InvoiceLeaseRecord | undefined;
+              if (!isCurrent() || existing?.claim || existing?.replacementFiscalYear) return;
+              const lease = this.rolloverDestination(existing?.lease, next);
+              if (!lease) return;
+              store.put({
+                ...row,
+                replacementFiscalYear: next.fiscalYear,
+                lease: { ...row.lease, offlinePermit: null },
+              });
+              store.put({ ...updated, lease });
+              swapped = true;
+            };
+          };
+        }),
+    );
   }
 
   private rolloverDestination(
@@ -270,69 +279,71 @@ export class InvoiceLeaseIndexedDbService {
       throw new InvoiceLeaseNotFoundError();
     }
 
-    const database = await this.openDatabase();
-    return await new Promise<InvoiceLeaseConsumptionResult>((resolve, reject) => {
-      const transaction = database.transaction(this.storeName, 'readwrite');
-      const store = transaction.objectStore(this.storeName);
-      const request = store.get(this.buildKey(shopId, deviceId, fiscalYear));
+    return this.withDb(
+      (database) =>
+        new Promise<InvoiceLeaseConsumptionResult>((resolve, reject) => {
+          const transaction = database.transaction(this.storeName, 'readwrite');
+          const store = transaction.objectStore(this.storeName);
+          const request = store.get(this.buildKey(shopId, deviceId, fiscalYear));
 
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        const record = request.result as InvoiceLeaseRecord | undefined;
-        if (!record) {
-          reject(new InvoiceLeaseNotFoundError());
-          return;
-        }
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const record = request.result as InvoiceLeaseRecord | undefined;
+            if (!record) {
+              reject(new InvoiceLeaseNotFoundError());
+              return;
+            }
 
-        const lease = this.normalizeLease(record.lease);
-        if (
-          guard &&
-          (lease.leaseId !== guard.leaseId ||
-            lease.nextNumber !== guard.nextNumber ||
-            lease.offlinePermit?.signedPermit !== guard.signedPermit)
-        ) {
-          reject(new InvoiceLeaseChangedError());
-          return;
-        }
+            const lease = this.normalizeLease(record.lease);
+            if (
+              guard &&
+              (lease.leaseId !== guard.leaseId ||
+                lease.nextNumber !== guard.nextNumber ||
+                lease.offlinePermit?.signedPermit !== guard.signedPermit)
+            ) {
+              reject(new InvoiceLeaseChangedError());
+              return;
+            }
 
-        if (this.isExpired(lease)) {
-          reject(new InvoiceLeaseExpiredError());
-          return;
-        }
+            if (this.isExpired(lease)) {
+              reject(new InvoiceLeaseExpiredError());
+              return;
+            }
 
-        if (lease.nextNumber > lease.rangeEnd) {
-          reject(new InvoiceLeaseExhaustedError());
-          return;
-        }
+            if (lease.nextNumber > lease.rangeEnd) {
+              reject(new InvoiceLeaseExhaustedError());
+              return;
+            }
 
-        const invoiceNumber = this.formatInvoiceNumber(lease, lease.nextNumber);
-        const updatedLease = this.normalizeLease({
-          ...lease,
-          nextNumber: lease.nextNumber + 1,
-        });
+            const invoiceNumber = this.formatInvoiceNumber(lease, lease.nextNumber);
+            const updatedLease = this.normalizeLease({
+              ...lease,
+              nextNumber: lease.nextNumber + 1,
+            });
 
-        const updatedRecord: InvoiceLeaseRecord = {
-          ...record,
-          lease: updatedLease,
-          updatedAt: new Date().toISOString(),
-          ...(guard
-            ? {
-                claim: { leaseId: lease.leaseId, number: lease.nextNumber, clientSaleId: guard.clientSaleId },
-              }
-            : {}),
-        };
-        const consumed = { invoiceNumber, lease: updatedLease, remainingCount: updatedLease.remainingCount };
+            const updatedRecord: InvoiceLeaseRecord = {
+              ...record,
+              lease: updatedLease,
+              updatedAt: new Date().toISOString(),
+              ...(guard
+                ? {
+                    claim: { leaseId: lease.leaseId, number: lease.nextNumber, clientSaleId: guard.clientSaleId },
+                  }
+                : {}),
+            };
+            const consumed = { invoiceNumber, lease: updatedLease, remainingCount: updatedLease.remainingCount };
 
-        const putRequest = store.put(updatedRecord);
-        putRequest.onerror = () => reject(putRequest.error);
-        if (guard) {
-          transaction.oncomplete = () => resolve(consumed);
-          transaction.onabort = () => reject(transaction.error ?? putRequest.error);
-        } else {
-          putRequest.onsuccess = () => resolve(consumed);
-        }
-      };
-    });
+            const putRequest = store.put(updatedRecord);
+            putRequest.onerror = () => reject(putRequest.error);
+            if (guard) {
+              transaction.oncomplete = () => resolve(consumed);
+              transaction.onabort = () => reject(transaction.error ?? putRequest.error);
+            } else {
+              putRequest.onsuccess = () => resolve(consumed);
+            }
+          };
+        }),
+    );
   }
 
   /** The number claim left on the record, if any: an issuance that was interrupted before it settled. */
@@ -342,15 +353,17 @@ export class InvoiceLeaseIndexedDbService {
     fiscalYear: string,
   ): Promise<InvoiceNumberClaim | null> {
     if (!shopId || !deviceId || !fiscalYear || typeof indexedDB === 'undefined') return null;
-    const database = await this.openDatabase();
-    return await new Promise<InvoiceNumberClaim | null>((resolve, reject) => {
-      const transaction = database.transaction(this.storeName, 'readonly');
-      const request = transaction
-        .objectStore(this.storeName)
-        .get(this.buildKey(shopId, deviceId, fiscalYear));
-      request.onsuccess = () => resolve((request.result as InvoiceLeaseRecord | undefined)?.claim ?? null);
-      request.onerror = () => reject(request.error);
-    });
+    return this.withDb(
+      (database) =>
+        new Promise<InvoiceNumberClaim | null>((resolve, reject) => {
+          const transaction = database.transaction(this.storeName, 'readonly');
+          const request = transaction
+            .objectStore(this.storeName)
+            .get(this.buildKey(shopId, deviceId, fiscalYear));
+          request.onsuccess = () => resolve((request.result as InvoiceLeaseRecord | undefined)?.claim ?? null);
+          request.onerror = () => reject(request.error);
+        }),
+    );
   }
 
   /**
@@ -364,20 +377,22 @@ export class InvoiceLeaseIndexedDbService {
     clientSaleId: string,
   ): Promise<void> {
     if (!shopId || !deviceId || !fiscalYear || typeof indexedDB === 'undefined') return;
-    const database = await this.openDatabase();
-    await new Promise<void>((resolve, reject) => {
-      const transaction = database.transaction(this.storeName, 'readwrite');
-      const store = transaction.objectStore(this.storeName);
-      const request = store.get(this.buildKey(shopId, deviceId, fiscalYear));
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        const record = request.result as InvoiceLeaseRecord | undefined;
-        if (record?.claim?.clientSaleId === clientSaleId)
-          store.put({ ...record, claim: null } satisfies InvoiceLeaseRecord);
-      };
-      transaction.oncomplete = () => resolve();
-      transaction.onabort = () => reject(transaction.error);
-    });
+    await this.withDb(
+      (database) =>
+        new Promise<void>((resolve, reject) => {
+          const transaction = database.transaction(this.storeName, 'readwrite');
+          const store = transaction.objectStore(this.storeName);
+          const request = store.get(this.buildKey(shopId, deviceId, fiscalYear));
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const record = request.result as InvoiceLeaseRecord | undefined;
+            if (record?.claim?.clientSaleId === clientSaleId)
+              store.put({ ...record, claim: null } satisfies InvoiceLeaseRecord);
+          };
+          transaction.oncomplete = () => resolve();
+          transaction.onabort = () => reject(transaction.error);
+        }),
+    );
   }
 
   async rollbackConsumedInvoiceNumber(
@@ -391,55 +406,57 @@ export class InvoiceLeaseIndexedDbService {
       throw new InvoiceLeaseNotFoundError();
     }
 
-    const database = await this.openDatabase();
-    return await new Promise<InvoiceLeaseSnapshot | null>((resolve, reject) => {
-      const transaction = database.transaction(this.storeName, 'readwrite');
-      let result: InvoiceLeaseSnapshot | null = null;
-      transaction.oncomplete = () => resolve(result);
-      transaction.onabort = transaction.onerror = () =>
-        reject(transaction.error ?? new Error('Lease rollback aborted.'));
-      const store = transaction.objectStore(this.storeName);
-      const request = store.get(this.buildKey(shopId, deviceId, fiscalYear));
+    return this.withDb(
+      (database) =>
+        new Promise<InvoiceLeaseSnapshot | null>((resolve, reject) => {
+          const transaction = database.transaction(this.storeName, 'readwrite');
+          let result: InvoiceLeaseSnapshot | null = null;
+          transaction.oncomplete = () => resolve(result);
+          transaction.onabort = transaction.onerror = () =>
+            reject(transaction.error ?? new Error('Lease rollback aborted.'));
+          const store = transaction.objectStore(this.storeName);
+          const request = store.get(this.buildKey(shopId, deviceId, fiscalYear));
 
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        const record = request.result as InvoiceLeaseRecord | undefined;
-        if (!record) {
-          reject(new InvoiceLeaseNotFoundError());
-          return;
-        }
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const record = request.result as InvoiceLeaseRecord | undefined;
+            if (!record) {
+              reject(new InvoiceLeaseNotFoundError());
+              return;
+            }
 
-        const lease = this.normalizeLease(record.lease);
-        if (lease.nextNumber !== consumedLeaseNextNumber || consumedLeaseNextNumber <= lease.rangeStart) {
-          result = lease;
-          return;
-        }
-        // Only the exact lease, cursor and claim of the refused sale are restored; anything else is left as found.
-        if (
-          claim &&
-          (lease.leaseId !== claim.leaseId ||
-            record.claim?.leaseId !== claim.leaseId ||
-            record.claim.number !== claim.number ||
-            record.claim.clientSaleId !== claim.clientSaleId)
-        ) {
-          result = lease;
-          return;
-        }
+            const lease = this.normalizeLease(record.lease);
+            if (lease.nextNumber !== consumedLeaseNextNumber || consumedLeaseNextNumber <= lease.rangeStart) {
+              result = lease;
+              return;
+            }
+            // Only the exact lease, cursor and claim of the refused sale are restored; anything else is left as found.
+            if (
+              claim &&
+              (lease.leaseId !== claim.leaseId ||
+                record.claim?.leaseId !== claim.leaseId ||
+                record.claim.number !== claim.number ||
+                record.claim.clientSaleId !== claim.clientSaleId)
+            ) {
+              result = lease;
+              return;
+            }
 
-        const restoredLease = this.normalizeLease({
-          ...lease,
-          nextNumber: consumedLeaseNextNumber - 1,
-        });
+            const restoredLease = this.normalizeLease({
+              ...lease,
+              nextNumber: consumedLeaseNextNumber - 1,
+            });
 
-        store.put({
-          ...record,
-          lease: restoredLease,
-          updatedAt: new Date().toISOString(),
-          ...(claim ? { claim: null } : {}),
-        } satisfies InvoiceLeaseRecord);
-        result = restoredLease;
-      };
-    });
+            store.put({
+              ...record,
+              lease: restoredLease,
+              updatedAt: new Date().toISOString(),
+              ...(claim ? { claim: null } : {}),
+            } satisfies InvoiceLeaseRecord);
+            result = restoredLease;
+          };
+        }),
+    );
   }
 
   getRemainingCount(lease: InvoiceLeaseSnapshot): number {
@@ -474,19 +491,10 @@ export class InvoiceLeaseIndexedDbService {
     return `${shopId}::${deviceId}::${fiscalYear}`;
   }
 
-  private async openDatabase(): Promise<IDBDatabase> {
-    return await new Promise((resolve, reject) => {
-      const request = indexedDB.open(this.databaseName, this.databaseVersion);
-
-      request.onupgradeneeded = () => {
-        const database = request.result;
-        if (!database.objectStoreNames.contains(this.storeName)) {
-          database.createObjectStore(this.storeName, { keyPath: 'key' });
-        }
-      };
-
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
+  private withDb<T>(work: (database: IDBDatabase) => Promise<T>): Promise<T> {
+    return withIndexedDb(
+      () => openSimpleIndexedDb(this.databaseName, this.databaseVersion, this.storeName, 'key'),
+      work,
+    );
   }
 }

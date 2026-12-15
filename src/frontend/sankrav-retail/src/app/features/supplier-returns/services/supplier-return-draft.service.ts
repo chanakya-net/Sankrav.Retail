@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import type { ScopeOwner } from '../../../core/context/shop-scope';
-import { classifySupplierReturnFailure } from './supplier-return-errors';
+import { classifyDraftFailure } from '../../../core/services/financial-action-draft-store.helpers';
+import { openIndexedDb } from '../../../core/storage/indexeddb.util';
 import type { SupplierReturnMutationPayload, SupplierReturnDraftRecord, SupplierReturnEditableDraft } from './supplier-return.models';
 import { guidIdentity } from './supplier-return-outcome';
 
@@ -178,7 +179,7 @@ export class SupplierReturnDraftService {
     const record = await this.transact(scope, targetId, 'readwrite', (current) => {
       if (current?.pending?.operationKey !== operationKey) return current;
       matched = true;
-      outcome = classifySupplierReturnFailure(
+      outcome = classifyDraftFailure(
         error,
         recovery || current.pending.status === 'unknown',
       );
@@ -322,34 +323,22 @@ export class SupplierReturnDraftService {
   }
 
   private open(): Promise<IDBDatabase> {
-    if (typeof indexedDB === 'undefined')
-      return Promise.reject(new Error('IndexedDB is unavailable.'));
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open('intelibill-supplier-returns', 2);
-      let blocked = false;
-      request.onupgradeneeded = () => {
-        if (!request.result.objectStoreNames.contains(this.confirmations))
-          request.result.createObjectStore(this.confirmations, {
+    return openIndexedDb({
+      name: 'intelibill-supplier-returns',
+      version: 2,
+      blockedMessage: 'SupplierReturn storage is blocked.',
+      onUpgrade: (database) => {
+        if (!database.objectStoreNames.contains(this.confirmations)) {
+          database.createObjectStore(this.confirmations, {
             keyPath: ['userId', 'shopId', 'targetId', 'operationKey'],
           });
-        if (!request.result.objectStoreNames.contains(this.store))
-          request.result.createObjectStore(this.store, {
+        }
+        if (!database.objectStoreNames.contains(this.store)) {
+          database.createObjectStore(this.store, {
             keyPath: ['userId', 'shopId', 'targetId'],
           });
-      };
-      request.onblocked = () => {
-        blocked = true;
-        reject(new Error('SupplierReturn storage is blocked.'));
-      };
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        if (blocked) {
-          request.result.close();
-          return;
         }
-        request.result.onversionchange = () => request.result.close();
-        resolve(request.result);
-      };
+      },
     });
   }
 }

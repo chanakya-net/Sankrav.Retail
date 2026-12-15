@@ -51,7 +51,7 @@
     <label [for]="controlPrefix + '-paid'">
       {{ 'sales.newSale.paidAmount' | transloco }}
     </label>
-    <div class="ib-currency-input">
+    <div class="ib-input-wrap ib-currency-input">
       <span class="ib-currency-input__symbol" aria-hidden="true">
         {{ 'common.currencySymbol' | transloco }}
       </span>
@@ -77,7 +77,7 @@
       <label [for]="controlPrefix + '-due'">
         {{ 'sales.newSale.dueAmount' | transloco }}
       </label>
-      <div class="ib-currency-input">
+      <div class="ib-input-wrap ib-currency-input">
         <span class="ib-currency-input__symbol" aria-hidden="true">
           {{ 'common.currencySymbol' | transloco }}
         </span>
@@ -250,7 +250,7 @@
             <label class="ib-label" [for]="controlPrefix + '-note-' + note.creditNoteId">
               {{ 'sales.newSale.creditNote.amountLabel' | transloco: { code: note.code } }}
             </label>
-            <div class="ib-currency-input">
+            <div class="ib-input-wrap ib-currency-input">
               <span class="ib-currency-input__symbol" aria-hidden="true">
                 {{ 'common.currencySymbol' | transloco }}
               </span>

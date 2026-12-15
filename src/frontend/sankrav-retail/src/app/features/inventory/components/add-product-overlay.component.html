@@ -59,15 +59,15 @@
           <app-inventory-barcode-field
             [control]="form.controls.barcode"
             [suggestions]="barcodeSuggestions()"
-            [barcodeGenerating]="barcodeGenerating()"
-            [barcodeGenerateError]="barcodeGenerateError()"
-            [barcodeReplaceConfirmVisible]="barcodeReplaceConfirmVisible()"
+            [barcodeGenerating]="barcode.generating()"
+            [barcodeGenerateError]="barcode.generateError()"
+            [barcodeReplaceConfirmVisible]="barcode.replaceConfirmVisible()"
             (filterRequested)="onFilterBarcode($event)"
             (selected)="onBarcodeSelected($event)"
-            (scannerRequested)="openScanner()"
+            (scannerRequested)="barcode.openScanner()"
             (generateRequested)="onGenerateBarcode()"
-            (confirmReplace)="confirmBarcodeReplace()"
-            (cancelReplace)="cancelBarcodeReplace()"
+            (confirmReplace)="barcode.confirmReplace()"
+            (cancelReplace)="barcode.cancelReplace()"
           />
           @if (form.controls.barcode.invalid && form.controls.barcode.touched) {
             <small class="ib-field__error">{{
@@ -209,7 +209,7 @@
 </ib-dialog>
 
 <app-barcode-scanner-dialog
-  [visible]="isScannerOpen()"
-  (visibleChange)="onScannerVisibilityChange($event)"
-  (detected)="onBarcodeDetected($event)"
+  [visible]="barcode.isScannerOpen()"
+  (visibleChange)="barcode.setScannerVisibility($event)"
+  (detected)="barcode.applyDetection($event)"
 />

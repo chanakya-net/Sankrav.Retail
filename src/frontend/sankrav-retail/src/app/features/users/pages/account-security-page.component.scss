@@ -1,3 +1,5 @@
+@use '../styles/password-input' as pw;
+
 :host {
   display: block;
 }
@@ -47,34 +49,7 @@
   gap: 0.9rem;
 }
 
-.account-password-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.account-password-input {
-  padding-right: 3rem;
-}
-
-.account-password-toggle {
-  position: absolute;
-  right: 0.125rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--ib-touch-min);
-  height: var(--ib-touch-min);
-  border: 0;
-  border-radius: var(--ib-radius-md);
-  background: transparent;
-  color: var(--ib-muted);
-  cursor: pointer;
-
-  &:hover {
-    color: var(--ib-ink);
-  }
-}
+@include pw.password-field('account-password');
 
 .device-list {
   display: flex;

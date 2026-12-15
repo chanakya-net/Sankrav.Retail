@@ -1,18 +1,17 @@
 import { formatZonedInstant } from '@sankrav.retail/ui';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import type { EntitlementSynchronization } from '@sankrav.retail/api';
+import type {
+  CancellationSummary,
+  CoveredShopSummary,
+  SubscriptionTermStatusBase,
+} from '@sankrav.retail/api';
 import { EMPTY, type Observable, expand, reduce } from 'rxjs';
+
+export type { CancellationSummary };
 
 /** Provider grants that may read access status; Platform Owner and Security Administrator alone may not. */
 export const statusReaders = ['support', 'billing', 'licensing-manager'] as const;
-
-export interface CancellationSummary {
-  readonly changeId: string;
-  readonly version: number;
-  readonly effectiveAt: string;
-  readonly policyVersion: string;
-}
 
 export interface ProviderCancellationDetail extends CancellationSummary {
   readonly accountId: string;
@@ -23,39 +22,11 @@ export interface ProviderCancellationDetail extends CancellationSummary {
   readonly nextCursor: string | null;
 }
 
-export interface TermStatus {
-  readonly termId: string;
-  readonly cancellation?: CancellationSummary;
-  readonly state: string;
-  readonly evidenceState: 'Complete' | 'Incomplete' | 'NeedsReview';
-  readonly basis: string | null;
-  readonly billingPeriod: string | null;
-  readonly timeZone: string;
-  readonly startsAt: string;
-  readonly paidThrough: string;
-  readonly graceEndsAt: string | null;
-  readonly accessEndsAt: string | null;
-  readonly nextDeadline: string | null;
-  readonly nextPeriodEndsAt: string | null;
-  readonly coverageMode: 'Independent' | 'Grouped';
-  readonly purchasedCapacity: number;
-  readonly memberAllowance: number | null;
-  readonly sourceReference: string | null;
-  readonly developmentFixture: boolean;
-  readonly commercial: {
-    readonly pricePaise: number | null;
-    readonly currency: string | null;
-    readonly planVersionId: string | null;
-  } | null;
-}
+export type TermStatus = SubscriptionTermStatusBase;
 
 export interface AccountTerm {
   readonly status: TermStatus;
-  readonly coveredShops: readonly {
-    readonly shopId: string;
-    readonly shopName: string;
-    readonly synchronization?: EntitlementSynchronization | null;
-  }[];
+  readonly coveredShops: readonly CoveredShopSummary[];
   readonly coveredShopCount: number;
 }
 

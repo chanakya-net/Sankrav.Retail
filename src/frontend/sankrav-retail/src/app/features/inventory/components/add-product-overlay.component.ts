@@ -30,11 +30,12 @@ import { InventoryActions } from '../state/inventory.actions';
 import { HsnSuggestionLookupService } from '../services/hsn-suggestion-lookup.service';
 import type { HsnSuggestion } from '../services/inventory.models';
 import { InventoryService } from '../services/inventory.service';
-import type { BarcodeDetection } from '../../../core/services/barcode-detector.service';
 import { InputValidators } from '../../../shared/forms/input-validation';
 import { GstClassificationFieldsComponent } from '../../../shared/gst/gst-classification-fields.component';
 import { bindGstClassificationControls, gstClassificationValidator } from '../../../shared/gst/gst-classification-form';
 import { ShopGstCatalogueContextService } from '../../../shared/gst/shop-gst-catalogue-context.service';
+import { nullableTrimmed } from '../../../shared/utils/string.util';
+import { ItemBarcodeController } from './item-barcode.controller';
 import { ITEM_QUANTITY_SCALE_OPTIONS, bindQuantityScaleToUnit, quantityScaleToSend } from './item-unit-scale';
 import { selectInventoryErrorMessage, selectInventorySubmitting } from '../state/inventory.selectors';
 
@@ -78,11 +79,6 @@ export class AddProductOverlayComponent implements OnInit {
   readonly serverError = this.store.selectSignal(selectInventoryErrorMessage);
   readonly nameSuggestions = signal<string[]>([]);
   readonly barcodeSuggestions = signal<string[]>([]);
-  readonly barcodeGenerating = signal(false);
-  readonly barcodeGenerateError = signal('');
-  readonly barcodeReplaceConfirmVisible = signal(false);
-  readonly isScannerOpen = signal(false);
-  private pendingGeneratedBarcode: string | null = null;
 
   @Output() readonly closeRequested = new EventEmitter<void>();
 
@@ -105,6 +101,7 @@ export class AddProductOverlayComponent implements OnInit {
       ),
     },
   );
+  readonly barcode = new ItemBarcodeController(this.form.controls.barcode);
 
   constructor() {
     bindGstClassificationControls({
@@ -190,63 +187,22 @@ export class AddProductOverlayComponent implements OnInit {
   }
 
   async onGenerateBarcode(): Promise<void> {
-    if (this.barcodeGenerating()) {
-      return;
-    }
-
     const currentBarcode = this.form.controls.barcode.value.trim();
     const scope = this.definitionAccess.scope();
-    this.barcodeGenerating.set(true);
-    this.barcodeGenerateError.set('');
-    try {
-      const result = await firstValueFrom(this.inventoryService.generateItemBarcode());
-      if (scope !== this.definitionAccess.scope()) {
-        return;
-      }
-      if (currentBarcode) {
-        this.pendingGeneratedBarcode = result.barcode;
-        this.barcodeReplaceConfirmVisible.set(true);
-      } else {
-        this.form.controls.barcode.setValue(result.barcode);
-      }
-    } catch (error) {
-      this.barcodeGenerateError.set(
-        this.definitionAccess.creationError(error, scope, 'inventory.generateBarcodeError') ?? '',
-      );
-    } finally {
-      this.barcodeGenerating.set(false);
-    }
-  }
-
-  confirmBarcodeReplace(): void {
-    if (this.pendingGeneratedBarcode) {
-      this.form.controls.barcode.setValue(this.pendingGeneratedBarcode);
-    }
-    this.pendingGeneratedBarcode = null;
-    this.barcodeReplaceConfirmVisible.set(false);
-  }
-
-  cancelBarcodeReplace(): void {
-    this.pendingGeneratedBarcode = null;
-    this.barcodeReplaceConfirmVisible.set(false);
-  }
-
-  openScanner(): void {
-    this.isScannerOpen.set(true);
-  }
-
-  onScannerVisibilityChange(visible: boolean): void {
-    this.isScannerOpen.set(visible);
-  }
-
-  onBarcodeDetected(detection: BarcodeDetection): void {
-    const barcode = detection.value.trim();
-    if (!barcode) {
-      return;
-    }
-    this.form.controls.barcode.setValue(barcode);
-    this.form.controls.barcode.markAsTouched();
-    this.isScannerOpen.set(false);
+    await this.barcode.runGenerate(
+      async () => (await firstValueFrom(this.inventoryService.generateItemBarcode())).barcode,
+      (generated) => {
+        if (scope !== this.definitionAccess.scope()) {
+          return;
+        }
+        if (currentBarcode) {
+          this.barcode.stageReplacement(generated);
+        } else {
+          this.barcode.applyBarcode(generated);
+        }
+      },
+      (error) => this.definitionAccess.creationError(error, scope, 'inventory.generateBarcodeError') ?? '',
+    );
   }
 
   onClose(): void {
@@ -273,24 +229,19 @@ export class AddProductOverlayComponent implements OnInit {
         payload: {
           name: this.form.controls.name.value.trim(),
           barcode: this.form.controls.barcode.value.trim(),
-          description: this.nullableTrimmed(this.form.controls.description.value),
+          description: nullableTrimmed(this.form.controls.description.value),
           uom: this.form.controls.uom.value.trim(),
           quantityScale: quantityScaleToSend(
             this.form.controls.uom.value,
             this.form.controls.quantityScale.value,
           ),
-          hsnCode: this.gstContext.noGst() ? null : this.nullableTrimmed(this.form.controls.hsnCode.value),
+          hsnCode: this.gstContext.noGst() ? null : nullableTrimmed(this.form.controls.hsnCode.value),
           supplyClass: this.gstContext.noGst() ? 'Taxable' : this.form.controls.supplyClass.value,
           defaultTaxRatePercent: this.gstContext.noGst() ? 0 : Number(this.form.controls.defaultTaxRatePercent.value),
           isActive: this.form.controls.isActive.value,
         },
       }),
     );
-  }
-
-  private nullableTrimmed(value: string): string | null {
-    const normalized = value.trim();
-    return normalized.length > 0 ? normalized : null;
   }
 
   private async lookupHsnAndTax(): Promise<void> {

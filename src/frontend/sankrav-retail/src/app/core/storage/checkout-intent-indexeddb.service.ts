@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 
 import type { RecordSaleRequest } from '../../features/sales/services/sale.models';
+import { idbRequest, openSimpleIndexedDb, withIndexedDb } from './indexeddb.util';
 
 export type CheckoutIntentStatus = 'prepared' | 'sending' | 'uncertain' | 'confirmed' | 'rejected';
 
@@ -42,47 +43,34 @@ export class CheckoutIntentIndexedDbService {
   private readonly storeName = 'checkout-intents';
 
   async add(intent: CheckoutIntent): Promise<void> {
-    const database = await this.openDatabase();
-    try {
-      await new Promise<void>((resolve, reject) => {
+    await withIndexedDb(() => this.openDatabase(), (database) =>
+      new Promise<void>((resolve, reject) => {
         const transaction = database.transaction(this.storeName, 'readwrite');
         transaction.oncomplete = () => resolve();
         transaction.onerror = () => reject(transaction.error);
         transaction.onabort = () => reject(transaction.error ?? new Error('Checkout intent write aborted.'));
         transaction.objectStore(this.storeName).add(intent);
-      });
-    } finally {
-      database.close();
-    }
+      }),
+    );
   }
 
   async get(intentId: string): Promise<CheckoutIntent | null> {
-    const database = await this.openDatabase();
-    try {
-      return await new Promise<CheckoutIntent | null>((resolve, reject) => {
-        const transaction = database.transaction(this.storeName, 'readonly');
-        const request = transaction.objectStore(this.storeName).get(intentId);
-        request.onsuccess = () => resolve((request.result as CheckoutIntent | undefined) ?? null);
-        request.onerror = () => reject(request.error);
-      });
-    } finally {
-      database.close();
-    }
+    return withIndexedDb(() => this.openDatabase(), async (database) => {
+      const result = await idbRequest(
+        database.transaction(this.storeName, 'readonly').objectStore(this.storeName).get(intentId),
+      );
+      return (result as CheckoutIntent | undefined) ?? null;
+    });
   }
 
   async listByScope(userId: string, shopId: string): Promise<readonly CheckoutIntent[]> {
-    const database = await this.openDatabase();
-    try {
-      const all = await new Promise<readonly CheckoutIntent[]>((resolve, reject) => {
-        const transaction = database.transaction(this.storeName, 'readonly');
-        const request = transaction.objectStore(this.storeName).getAll();
-        request.onsuccess = () => resolve((request.result as CheckoutIntent[] | undefined) ?? []);
-        request.onerror = () => reject(request.error);
-      });
+    return withIndexedDb(() => this.openDatabase(), async (database) => {
+      const result = await idbRequest(
+        database.transaction(this.storeName, 'readonly').objectStore(this.storeName).getAll(),
+      );
+      const all = (result as CheckoutIntent[] | undefined) ?? [];
       return all.filter((intent) => intent.userId === userId && intent.shopId === shopId);
-    } finally {
-      database.close();
-    }
+    });
   }
 
   /**
@@ -90,9 +78,8 @@ export class CheckoutIntentIndexedDbService {
    * the intent is missing or `update` declined (returned null) because its precondition failed.
    */
   async update(intentId: string, update: CheckoutIntentUpdate): Promise<CheckoutIntent | null> {
-    const database = await this.openDatabase();
-    try {
-      return await new Promise<CheckoutIntent | null>((resolve, reject) => {
+    return withIndexedDb(() => this.openDatabase(), (database) =>
+      new Promise<CheckoutIntent | null>((resolve, reject) => {
         const transaction = database.transaction(this.storeName, 'readwrite');
         const store = transaction.objectStore(this.storeName);
         let written: CheckoutIntent | null = null;
@@ -113,27 +100,11 @@ export class CheckoutIntentIndexedDbService {
           written = next;
           store.put(next);
         };
-      });
-    } finally {
-      database.close();
-    }
+      }),
+    );
   }
 
   private openDatabase(): Promise<IDBDatabase> {
-    if (typeof indexedDB === 'undefined') {
-      return Promise.reject(new Error('IndexedDB is unavailable.'));
-    }
-
-    return new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open(this.databaseName, this.databaseVersion);
-      request.onupgradeneeded = () => {
-        const database = request.result;
-        if (!database.objectStoreNames.contains(this.storeName)) {
-          database.createObjectStore(this.storeName, { keyPath: 'intentId' });
-        }
-      };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
+    return openSimpleIndexedDb(this.databaseName, this.databaseVersion, this.storeName, 'intentId');
   }
 }

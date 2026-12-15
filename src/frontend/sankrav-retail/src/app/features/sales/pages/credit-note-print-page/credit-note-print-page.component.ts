@@ -95,8 +95,8 @@ export class CreditNotePrintPageComponent {
         this.isLoading.set(false);
         setTimeout(() => this.print());
       },
-      error: (error) => {
-        this.errorMessage.set(error.error?.detail || 'sales.creditNotes.print.errors.loadFailed');
+      error: () => {
+        this.errorMessage.set('sales.creditNotes.print.errors.loadFailed');
         this.isLoading.set(false);
       },
     });

@@ -19,6 +19,8 @@ import { InputValidators } from '../../../shared/forms/input-validation';
 import { DefinitionAccessNoticeComponent } from '../../billing/status/definition-access-notice.component';
 import { OperatingAccessHintService } from '../../billing/status/operating-access-hint.service';
 import type { Supplier } from '../services/supplier.service';
+import { nullableTrimmed } from '../../../shared/utils/string.util';
+import { SupplierBasicFieldsComponent } from './supplier-basic-fields.component';
 import { SupplierGstFieldsComponent } from './supplier-gst-fields.component';
 import { createSupplierGstForm, supplierGstRequest, patchSupplierGstForm } from './supplier-gst-form';
 import { SuppliersFacade } from '../state/suppliers.facade';
@@ -34,6 +36,7 @@ import { SuppliersFacade } from '../state/suppliers.facade';
     IbDialogComponent,
     IbErrorBannerComponent,
     DefinitionAccessNoticeComponent,
+    SupplierBasicFieldsComponent,
     SupplierGstFieldsComponent,
   ],
   templateUrl: './edit-supplier-overlay.component.html',
@@ -101,8 +104,8 @@ export class EditSupplierOverlayComponent implements OnInit, OnChanges {
     this.suppliersFacade.clearMutationStatus();
     this.suppliersFacade.editSupplier(this.supplier().supplierId, {
       name: this.form.controls.name.value.trim(),
-      contactPersonName: this.nullableTrimmed(this.form.controls.contactPersonName.value),
-      contactPersonPhone: this.nullableTrimmed(this.form.controls.contactPersonPhone.value),
+      contactPersonName: nullableTrimmed(this.form.controls.contactPersonName.value),
+      contactPersonPhone: nullableTrimmed(this.form.controls.contactPersonPhone.value),
       address: this.form.controls.address.value.trim(),
       city: this.form.controls.city.value.trim(),
       ...supplierGstRequest(this.form.controls.gst),
@@ -125,9 +128,5 @@ export class EditSupplierOverlayComponent implements OnInit, OnChanges {
       isActive: supplier.isActive,
       isPreferred: supplier.isPreferred,
     });
-  }
-
-  private nullableTrimmed(value: string | null): string | null {
-    return value && value.trim() !== '' ? value.trim() : null;
   }
 }

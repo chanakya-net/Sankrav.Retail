@@ -536,4 +536,23 @@ describe('InventoryPageComponent', () => {
       }),
     );
   });
+
+  it('renders all six inventory status filter options with search placeholder', () => {
+    const fixture = TestBed.createComponent(InventoryPageComponent);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const buttons = root.querySelectorAll<HTMLButtonElement>('#inventory-status-filter button');
+    expect(buttons).toHaveLength(6);
+    expect(fixture.componentInstance.statusFilterOptions.map((option) => option.value)).toEqual([
+      'all',
+      'active',
+      'inactive',
+      'inStock',
+      'runningLow',
+      'critical',
+    ]);
+    const input = root.querySelector<HTMLInputElement>('app-search-segmented-filter-bar input');
+    expect(input?.placeholder).toBe('en.inventory.nameOrBarcode');
+  });
 });

@@ -14,6 +14,7 @@ import { ShopPermissionsService } from '../../../core/layout/shop-permissions.se
 import { ProductCatalogSyncService } from '../../../core/services/product-catalog-sync.service';
 import {
   PurchaseOrderDraftIndexedDbService,
+  purchaseOrderDraftKey,
   type PurchaseOrderDraftRecord,
 } from '../../../core/storage/purchase-order-draft-indexeddb.service';
 import { InventoryService } from '../../inventory/services/inventory.service';
@@ -32,7 +33,7 @@ beforeEach(() => {
 describe('PurchaseOrderBuilderPageComponent', () => {
   const selectedOrder = signal<PurchaseOrderDetail | null>(null);
   const suppliers = signal<readonly SupplierStub[]>([]);
-  const session = signal({ activeShopId: 'shop-1' });
+  const session = signal({ activeShopId: 'shop-1', user: { id: 'user-1' } });
   const canManagePurchaseOrders = signal(true);
   const records = new Map<string, PurchaseOrderDraftRecord>();
   const localizedError = signal<LocalizedError | undefined>(undefined);
@@ -58,13 +59,18 @@ describe('PurchaseOrderBuilderPageComponent', () => {
     load: vi.fn(),
   };
   const storage = {
-    loadDraft: vi.fn(async (shopId: string) => records.get(shopId) ?? null),
+    loadDraft: vi.fn(
+      async (userId: string, shopId: string, purchaseOrderId: string | null = null) =>
+        records.get(purchaseOrderDraftKey(userId, shopId, purchaseOrderId)) ?? null,
+    ),
     saveDraft: vi.fn(async (record: PurchaseOrderDraftRecord) => {
-      records.set(record.shopId, record);
+      records.set(purchaseOrderDraftKey(record.userId, record.shopId, record.purchaseOrderId), record);
     }),
-    clearDraft: vi.fn(async (shopId: string) => {
-      records.delete(shopId);
-    }),
+    clearDraft: vi.fn(
+      async (userId: string, shopId: string, purchaseOrderId: string | null = null) => {
+        records.delete(purchaseOrderDraftKey(userId, shopId, purchaseOrderId));
+      },
+    ),
   };
 
   beforeEach(() => {
@@ -202,18 +208,15 @@ describe('PurchaseOrderBuilderPageComponent', () => {
     expect(facade.createDraft).not.toHaveBeenCalled();
   });
 
-  it('ignores a saved local draft from another purchase order on an edit route', async () => {
-    records.set('shop-1', {
-      shopId: 'shop-1',
-      purchaseOrderId: 'po-2',
-      supplier: null,
-      orderDate: null,
-      expectedDeliveryDate: null,
-      supplierReferenceNumber: null,
-      notes: 'wrong draft',
-      lines: [{ itemId: 'item-2', description: 'Other', expectedQuantity: 1, unitCost: 5 }],
-      updatedAt: '2026-06-01T00:00:00Z',
-    });
+  it('ignores and preserves a saved local draft from another purchase order on an edit route', async () => {
+    records.set(
+      purchaseOrderDraftKey('user-1', 'shop-1', 'po-2'),
+      makeDraft({
+        purchaseOrderId: 'po-2',
+        notes: 'wrong draft',
+        lines: [{ itemId: 'item-2', description: 'Other', expectedQuantity: 1, unitCost: 5 }],
+      }),
+    );
 
     const fixture = TestBed.createComponent(PurchaseOrderBuilderPageComponent);
     fixture.componentInstance.purchaseOrderId = 'po-1';
@@ -228,8 +231,9 @@ describe('PurchaseOrderBuilderPageComponent', () => {
       }
     ).draftState;
 
-    expect(storage.clearDraft).toHaveBeenCalledWith('shop-1');
-    expect(draftState.header().purchaseOrderId).toBeNull();
+    expect(storage.clearDraft).not.toHaveBeenCalled();
+    expect(records.get(purchaseOrderDraftKey('user-1', 'shop-1', 'po-2'))?.notes).toBe('wrong draft');
+    expect(draftState.header().purchaseOrderId).toBe('po-1');
     expect(draftState.header().notes).toBeNull();
     expect(draftState.lines()).toEqual([]);
     expect(facade.loadDetail).toHaveBeenCalledWith('po-1');
@@ -419,6 +423,22 @@ interface SupplierStub {
   readonly name: string;
   readonly isActive: boolean;
   readonly isSystem: boolean;
+}
+
+function makeDraft(overrides: Partial<PurchaseOrderDraftRecord> = {}): PurchaseOrderDraftRecord {
+  return {
+    userId: 'user-1',
+    shopId: 'shop-1',
+    purchaseOrderId: null,
+    supplier: null,
+    orderDate: null,
+    expectedDeliveryDate: null,
+    supplierReferenceNumber: null,
+    notes: null,
+    lines: [],
+    updatedAt: '2026-06-01T00:00:00Z',
+    ...overrides,
+  };
 }
 
 function makeDetail(): PurchaseOrderDetail {
