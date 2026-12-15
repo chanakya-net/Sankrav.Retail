@@ -95,7 +95,11 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
   private clearLocalDraftAfterCreate = false;
   private clearLocalDraftAfterUpdate = false;
   private orderBeforeUpdate: PurchaseOrderDetail | null = null;
+  private localEditRevision = 0;
+  private updateStartRevision = 0;
   private hasServerMutation = false;
+
+  protected readonly localDraftStorageFailed = signal(false);
 
   protected readonly supplierSearchLoading = this.supplierSearch.loading;
   protected readonly supplierSearchError = this.supplierSearch.error;
@@ -143,8 +147,10 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
     }
     try {
       await this.draftState.loadDraft(this.activeShopId(), this.purchaseOrderId);
+      this.localDraftStorageFailed.set(false);
     } catch {
       // Older tab blocked the v2 upgrade or IndexedDB is unavailable; continue with server state.
+      this.localDraftStorageFailed.set(true);
     }
     this.patchHeaderForm();
     if (this.purchaseOrderId) {
@@ -167,11 +173,13 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
   }
 
   addLine(line: CreatePurchaseOrderLineRequest): void {
-    void this.draftState.addOrMergeLine(this.activeShopId(), line);
+    ++this.localEditRevision;
+    this.persistLocalDraft(this.draftState.addOrMergeLine(this.activeShopId(), line));
   }
 
   removeLine(itemId: string): void {
-    void this.draftState.removeLine(this.activeShopId(), itemId);
+    ++this.localEditRevision;
+    this.persistLocalDraft(this.draftState.removeLine(this.activeShopId(), itemId));
   }
 
   protected onSupplierSearch(event: { readonly query: string } | string): void {
@@ -246,6 +254,7 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
     if (this.purchaseOrderId) {
       this.hasServerMutation = true;
       this.orderBeforeUpdate = this.facade.selectedOrder();
+      this.updateStartRevision = this.localEditRevision;
       this.clearLocalDraftAfterUpdate = true;
       this.facade.updateDraft(this.purchaseOrderId, payload);
     } else {
@@ -268,7 +277,11 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
 
   async discardDraft(): Promise<void> {
     this.cancelAutosave();
-    await this.draftState.clearDraft(this.activeShopId(), this.purchaseOrderId);
+    try {
+      await this.draftState.clearDraft(this.activeShopId(), this.purchaseOrderId);
+    } catch {
+      // In-memory state is already reset; still allow closing when IndexedDB is blocked.
+    }
     this.closeRequested.emit(this.hasServerMutation);
   }
 
@@ -317,6 +330,7 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
       this.clearLocalDraftAfterCreate = false;
       void this.draftState
         .clearDraft(this.activeShopId(), null)
+        .catch(() => undefined)
         .then(() => this.router.navigate(['/inventory/purchase-orders', order.purchaseOrderId]));
     });
     effect(() => {
@@ -342,6 +356,9 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
     if (this.clearLocalDraftAfterUpdate && order !== this.orderBeforeUpdate) {
       this.clearLocalDraftAfterUpdate = false;
       this.orderBeforeUpdate = null;
+      if (this.localEditRevision !== this.updateStartRevision) {
+        return;
+      }
       this.cancelAutosave();
       this.draftState.replaceFromServer(order);
       void this.draftState
@@ -368,19 +385,29 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
     }
   }
 
+  private persistLocalDraft(work: Promise<unknown>): void {
+    void work.then(
+      () => this.localDraftStorageFailed.set(false),
+      () => this.localDraftStorageFailed.set(true),
+    );
+  }
+
   private scheduleAutosave(): void {
+    ++this.localEditRevision;
     this.cancelAutosave();
     this.autosaveTimer = setTimeout(() => {
       const raw = this.form.getRawValue();
       const supplier = this.resolveSupplier(raw.supplierName ?? '');
-      void this.draftState.updateHeader(this.activeShopId(), {
-        purchaseOrderId: this.purchaseOrderId,
-        supplier,
-        orderDate: this.toIsoDateOrNull(raw.orderDate),
-        expectedDeliveryDate: this.toIsoDateOrNull(raw.expectedDeliveryDate),
-        supplierReferenceNumber: raw.supplierReferenceNumber || null,
-        notes: raw.notes || null,
-      });
+      this.persistLocalDraft(
+        this.draftState.updateHeader(this.activeShopId(), {
+          purchaseOrderId: this.purchaseOrderId,
+          supplier,
+          orderDate: this.toIsoDateOrNull(raw.orderDate),
+          expectedDeliveryDate: this.toIsoDateOrNull(raw.expectedDeliveryDate),
+          supplierReferenceNumber: raw.supplierReferenceNumber || null,
+          notes: raw.notes || null,
+        }),
+      );
     }, 250);
   }
 

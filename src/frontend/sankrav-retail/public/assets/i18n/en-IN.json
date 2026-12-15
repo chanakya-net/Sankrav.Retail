@@ -3806,6 +3806,7 @@
       "saveDraft": "Save Draft",
       "discard": "Discard draft",
       "autosaveLoaded": "Loaded auto-saved draft.",
+      "autosaveUnavailable": "Local draft autosave is unavailable (close or reload any older tabs). Your edits stay on this page until you save.",
       "validation": {
         "selectCatalogItem": "Select a catalog item before adding a line.",
         "itemRequired": "Item is required.",
