@@ -15,7 +15,8 @@ struct ProductEditorView: View {
         )
     }
     private var draft: Binding<ProductDraft> {
-        Binding(get: { state.edit?.draft ?? ProductDraft() }, set: model.updateProduct)
+        @Bindable var bindable = model
+        return $bindable.productDraft
     }
 
     var body: some View {

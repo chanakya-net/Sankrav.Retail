@@ -52,6 +52,11 @@ extension RetailModel {
         }
     }
 
+    var productDraft: ProductDraft {
+        get { products.edit?.draft ?? ProductDraft() }
+        set { updateProduct(newValue) }
+    }
+
     func updateProduct(_ draft: ProductDraft) {
         guard let account = productAccount, products.adding, !products.loading, !products.saving,
             products.replacementBarcode == nil
