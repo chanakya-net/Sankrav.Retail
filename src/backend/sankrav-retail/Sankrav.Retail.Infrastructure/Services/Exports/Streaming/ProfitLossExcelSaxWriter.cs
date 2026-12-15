@@ -8,7 +8,7 @@ internal static class ProfitLossExcelSaxWriter
     private const int HeaderRowNumber = 28;
     private const int ColumnCount = 13;
 
-    private static readonly string[] Headers =
+    internal static readonly string[] Headers =
     [
         "Reference",
         "Date",
