@@ -39,7 +39,18 @@ describe('AuthPageShellComponent', () => {
             en: {
               auth: { eyebrow: 'Retail Desk', title: 'Fast billing', meta: 'Offline ready' },
               common: { language: 'Language' },
-              shell: { appName: 'InteliBill', theme: { cycle: 'Theme', appearance: 'Appearance', label: 'Mode', palette: 'Palette', light: 'Light', dark: 'Dark', system: 'System' } },
+              shell: {
+                appName: 'InteliBill',
+                theme: {
+                  cycle: 'Theme',
+                  appearance: 'Appearance',
+                  label: 'Mode',
+                  palette: 'Palette',
+                  light: 'Light',
+                  dark: 'Dark',
+                  system: 'System',
+                },
+              },
             },
           },
           translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },

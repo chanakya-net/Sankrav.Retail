@@ -24,7 +24,7 @@ export interface PurchaseOrderDraftHeader {
 export class PurchaseOrderDraftStateService {
   private readonly authService = inject(AuthService);
   private readonly storage = inject(PurchaseOrderDraftIndexedDbService);
-  private activeShopId: string | null = null;
+  private activeScopeKey: string | null = null;
 
   readonly header = signal<PurchaseOrderDraftHeader>(emptyHeader());
   readonly lines = signal<readonly CreatePurchaseOrderLineRequest[]>([]);
@@ -35,22 +35,25 @@ export class PurchaseOrderDraftStateService {
 
   constructor() {
     effect(() => {
-      const shopId = this.authService.session()?.activeShopId ?? null;
-      if (shopId === this.activeShopId) return;
+      const session = this.authService.session();
+      const userId = session?.user?.id ?? null;
+      const shopId = session?.activeShopId ?? null;
+      const scopeKey = userId && shopId ? `${userId}::${shopId}` : null;
+      if (scopeKey === this.activeScopeKey) return;
       this.resetInMemory();
-      this.activeShopId = shopId;
+      this.activeScopeKey = scopeKey;
     });
   }
 
   async loadDraft(shopId: string, purchaseOrderId: string | null = null): Promise<PurchaseOrderDraftRecord | null> {
+    const userId = this.activeUserId();
+    if (!userId || !shopId) {
+      this.resetInMemory();
+      return null;
+    }
     this.loadingDraft.set(true);
     try {
-      const record = await this.storage.loadDraft(shopId);
-      if (record && record.purchaseOrderId !== purchaseOrderId) {
-        await this.clearDraft(shopId);
-        return null;
-      }
-
+      const record = await this.storage.loadDraft(userId, shopId, purchaseOrderId);
       if (record) {
         this.header.set({
           purchaseOrderId: record.purchaseOrderId,
@@ -73,9 +76,11 @@ export class PurchaseOrderDraftStateService {
   }
 
   async saveDraft(shopId: string): Promise<void> {
-    if (!shopId) return;
+    const userId = this.activeUserId();
+    if (!userId || !shopId) return;
 
     await this.storage.saveDraft({
+      userId,
       shopId,
       ...this.header(),
       lines: this.lines(),
@@ -83,15 +88,20 @@ export class PurchaseOrderDraftStateService {
     });
   }
 
-  async clearDraft(shopId: string): Promise<void> {
+  async clearDraft(shopId: string, purchaseOrderId: string | null = this.header().purchaseOrderId): Promise<void> {
+    const userId = this.activeUserId();
     this.header.set(emptyHeader());
     this.lines.set([]);
     this.duplicateBlocked.set(false);
     this.restoredPurchaseOrderId.set(null);
     this.hasRestoredLocalDraft.set(false);
-    if (shopId) {
-      await this.storage.clearDraft(shopId);
+    if (userId && shopId) {
+      await this.storage.clearDraft(userId, shopId, purchaseOrderId);
     }
+  }
+
+  private activeUserId(): string | null {
+    return this.authService.session()?.user?.id ?? null;
   }
 
   replaceFromServer(order: PurchaseOrderDetail): void {

@@ -14,6 +14,7 @@ import { ShopPermissionsService } from '../../../core/layout/shop-permissions.se
 import { ProductCatalogSyncService } from '../../../core/services/product-catalog-sync.service';
 import {
   PurchaseOrderDraftIndexedDbService,
+  purchaseOrderDraftKey,
   type PurchaseOrderDraftRecord,
 } from '../../../core/storage/purchase-order-draft-indexeddb.service';
 import { InventoryService } from '../../inventory/services/inventory.service';
@@ -32,7 +33,7 @@ beforeEach(() => {
 describe('PurchaseOrderBuilderPageComponent', () => {
   const selectedOrder = signal<PurchaseOrderDetail | null>(null);
   const suppliers = signal<readonly SupplierStub[]>([]);
-  const session = signal({ activeShopId: 'shop-1' });
+  const session = signal({ activeShopId: 'shop-1', user: { id: 'user-1' } });
   const canManagePurchaseOrders = signal(true);
   const records = new Map<string, PurchaseOrderDraftRecord>();
   const localizedError = signal<LocalizedError | undefined>(undefined);
@@ -58,13 +59,18 @@ describe('PurchaseOrderBuilderPageComponent', () => {
     load: vi.fn(),
   };
   const storage = {
-    loadDraft: vi.fn(async (shopId: string) => records.get(shopId) ?? null),
+    loadDraft: vi.fn(
+      async (userId: string, shopId: string, purchaseOrderId: string | null = null) =>
+        records.get(purchaseOrderDraftKey(userId, shopId, purchaseOrderId)) ?? null,
+    ),
     saveDraft: vi.fn(async (record: PurchaseOrderDraftRecord) => {
-      records.set(record.shopId, record);
+      records.set(purchaseOrderDraftKey(record.userId, record.shopId, record.purchaseOrderId), record);
     }),
-    clearDraft: vi.fn(async (shopId: string) => {
-      records.delete(shopId);
-    }),
+    clearDraft: vi.fn(
+      async (userId: string, shopId: string, purchaseOrderId: string | null = null) => {
+        records.delete(purchaseOrderDraftKey(userId, shopId, purchaseOrderId));
+      },
+    ),
   };
 
   beforeEach(() => {
@@ -202,8 +208,9 @@ describe('PurchaseOrderBuilderPageComponent', () => {
     expect(facade.createDraft).not.toHaveBeenCalled();
   });
 
-  it('ignores a saved local draft from another purchase order on an edit route', async () => {
-    records.set('shop-1', {
+  it('ignores and preserves a saved local draft from another purchase order on an edit route', async () => {
+    records.set(purchaseOrderDraftKey('user-1', 'shop-1', 'po-2'), {
+      userId: 'user-1',
       shopId: 'shop-1',
       purchaseOrderId: 'po-2',
       supplier: null,
@@ -228,7 +235,8 @@ describe('PurchaseOrderBuilderPageComponent', () => {
       }
     ).draftState;
 
-    expect(storage.clearDraft).toHaveBeenCalledWith('shop-1');
+    expect(storage.clearDraft).not.toHaveBeenCalled();
+    expect(records.get(purchaseOrderDraftKey('user-1', 'shop-1', 'po-2'))?.notes).toBe('wrong draft');
     expect(draftState.header().purchaseOrderId).toBeNull();
     expect(draftState.header().notes).toBeNull();
     expect(draftState.lines()).toEqual([]);

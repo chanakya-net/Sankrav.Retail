@@ -1,9 +1,16 @@
 import { Injectable } from '@angular/core';
 
 import type { CreatePurchaseOrderLineRequest } from '../../features/purchase-orders/services/purchase-order.service';
-import { KeyValueIndexedDbStore } from './indexeddb.util';
+import {
+  idbRequest,
+  idbTransaction,
+  isIndexedDbAvailable,
+  openIndexedDb,
+  withIndexedDb,
+} from './indexeddb.util';
 
 export interface PurchaseOrderDraftRecord {
+  readonly userId: string;
   readonly shopId: string;
   readonly purchaseOrderId: string | null;
   readonly supplier: { readonly id: string; readonly name: string } | null;
@@ -15,33 +22,116 @@ export interface PurchaseOrderDraftRecord {
   readonly updatedAt: string;
 }
 
+interface StoredPurchaseOrderDraftRecord extends PurchaseOrderDraftRecord {
+  readonly draftKey: string;
+}
+
+const DATABASE_NAME = 'intelibill-purchase-order-drafts';
+/**
+ * Schema v2 replaces the unscoped v1 `purchase-order-drafts` store (keyed only by `shopId`) with
+ * `scoped-purchase-order-drafts` keyed by `(userId, shopId, purchaseOrderId | 'new')` so users on
+ * a shared browser never see each other's drafts and opening an existing PO preserves unsaved new-PO drafts.
+ */
+const DATABASE_VERSION = 2;
+const LEGACY_STORE_NAME = 'purchase-order-drafts';
+const STORE_NAME = 'scoped-purchase-order-drafts';
+
+export function purchaseOrderDraftKey(
+  userId: string,
+  shopId: string,
+  purchaseOrderId: string | null = null,
+): string {
+  return `${userId}::${shopId}::${purchaseOrderId ?? 'new'}`;
+}
+
 @Injectable({ providedIn: 'root' })
 export class PurchaseOrderDraftIndexedDbService {
-  private readonly store = new KeyValueIndexedDbStore<PurchaseOrderDraftRecord>(
-    'intelibill-purchase-order-drafts',
-    1,
-    'purchase-order-drafts',
-    'shopId',
-  );
-
-  async loadDraft(shopId: string): Promise<PurchaseOrderDraftRecord | null> {
-    return shopId ? this.store.get(shopId) : null;
+  async loadDraft(
+    userId: string,
+    shopId: string,
+    purchaseOrderId: string | null = null,
+  ): Promise<PurchaseOrderDraftRecord | null> {
+    if (!userId || !shopId || !isIndexedDbAvailable()) {
+      return null;
+    }
+    return withIndexedDb(
+      () => this.open(),
+      async (db) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const stored = (await idbRequest(
+          tx.objectStore(STORE_NAME).get(purchaseOrderDraftKey(userId, shopId, purchaseOrderId)),
+        )) as StoredPurchaseOrderDraftRecord | undefined;
+        if (!stored) {
+          return null;
+        }
+        return {
+          userId: stored.userId,
+          shopId: stored.shopId,
+          purchaseOrderId: stored.purchaseOrderId,
+          supplier: stored.supplier,
+          orderDate: stored.orderDate,
+          expectedDeliveryDate: stored.expectedDeliveryDate,
+          supplierReferenceNumber: stored.supplierReferenceNumber,
+          notes: stored.notes,
+          lines: stored.lines,
+          updatedAt: stored.updatedAt,
+        };
+      },
+    );
   }
 
   async saveDraft(record: PurchaseOrderDraftRecord): Promise<void> {
-    if (!record.shopId) {
+    if (!record.userId || !record.shopId || !isIndexedDbAvailable()) {
       return;
     }
-    await this.store.put({
+    const stored: StoredPurchaseOrderDraftRecord = {
       ...record,
+      draftKey: purchaseOrderDraftKey(record.userId, record.shopId, record.purchaseOrderId),
       updatedAt: new Date().toISOString(),
-    } satisfies PurchaseOrderDraftRecord);
+    };
+    await withIndexedDb(
+      () => this.open(),
+      async (db) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const committed = idbTransaction(tx);
+        tx.objectStore(STORE_NAME).put(stored);
+        await committed;
+      },
+    );
   }
 
-  async clearDraft(shopId: string): Promise<void> {
-    if (!shopId) {
+  async clearDraft(
+    userId: string,
+    shopId: string,
+    purchaseOrderId: string | null = null,
+  ): Promise<void> {
+    if (!userId || !shopId || !isIndexedDbAvailable()) {
       return;
     }
-    await this.store.delete(shopId);
+    await withIndexedDb(
+      () => this.open(),
+      async (db) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const committed = idbTransaction(tx);
+        tx.objectStore(STORE_NAME).delete(purchaseOrderDraftKey(userId, shopId, purchaseOrderId));
+        await committed;
+      },
+    );
+  }
+
+  private open(): Promise<IDBDatabase> {
+    return openIndexedDb({
+      name: DATABASE_NAME,
+      version: DATABASE_VERSION,
+      onUpgrade: (database) => {
+        if (database.objectStoreNames.contains(LEGACY_STORE_NAME)) {
+          // Drop legacy unscoped v1 drafts: they have no userId and cannot be safely attributed.
+          database.deleteObjectStore(LEGACY_STORE_NAME);
+        }
+        if (!database.objectStoreNames.contains(STORE_NAME)) {
+          database.createObjectStore(STORE_NAME, { keyPath: 'draftKey' });
+        }
+      },
+    });
   }
 }
