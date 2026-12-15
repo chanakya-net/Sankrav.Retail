@@ -7,6 +7,7 @@ using Sankrav.Retail.Application.Features.Exports.ProfitLoss.Queries.ExportProfi
 using Sankrav.Retail.Application.Features.Exports.Sales;
 using Sankrav.Retail.Application.Features.Exports.Sales.Queries.ExportSales;
 using Sankrav.Retail.Application.Features.GstReturns.Gstr3b;
+using Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport;
 using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.ValueObjects;
 
@@ -16,9 +17,6 @@ public static partial class ExportJobParameterValidator
 {
     private const int MaxParametersJsonBytes = 16 * 1024;
     private const int MaxSearchLength = 200;
-
-    private static readonly string[] ProfitLossTypes =
-        ["all", "sale", "saleReturn", "saleCancellation", "inventoryAdjustment"];
 
     public static Error? Validate(ExportJobKind kind, JsonElement parameters)
     {
@@ -118,7 +116,7 @@ public static partial class ExportJobParameterValidator
             return Errors.ExportJob.InvalidParameters;
         }
 
-        if (type is not null && !ProfitLossTypes.Contains(type, StringComparer.OrdinalIgnoreCase))
+        if (!ProfitLossTypeFilter.IsAllowed(type))
         {
             return Errors.ExportJob.InvalidParameters;
         }
