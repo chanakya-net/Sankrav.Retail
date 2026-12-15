@@ -10,7 +10,9 @@ import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isNotDisplayed
@@ -21,6 +23,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.then
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.test.waitUntilDoesNotExist
@@ -55,6 +59,7 @@ internal class DashboardNavigationTest {
     private var fold by mutableStateOf<Fold?>(null)
     private var panel by mutableStateOf(Panel.Form)
     private val actions = mutableListOf<ShellAction>()
+    private var subscriptionRefreshes = 0
 
     private fun setup(
         multiple: Boolean = false,
@@ -66,6 +71,7 @@ internal class DashboardNavigationTest {
         val status = ShopSubscriptionStatusDto(state = "Active", entitlementSynchronization = "Applied")
         var subscription by mutableStateOf(SubscriptionState(loaded = true, status = status))
         val onSubscription: (SubscriptionAction) -> Unit = {
+            if (it == SubscriptionAction.Refresh) subscriptionRefreshes++
             if (it == SubscriptionAction.ToggleDetails) {
                 subscription = subscription.copy(detailsExpanded = !subscription.detailsExpanded)
             }
@@ -166,7 +172,7 @@ internal class DashboardNavigationTest {
             for (label in labels) {
                 row(label).performScrollTo().assertIsDisplayed().performClick()
                 if (label == "Subscription") {
-                    compose.onNodeWithTag("subscription-refresh").assertIsDisplayed()
+                    compose.onNodeWithTag("subscription-content").assertIsDisplayed()
                 } else {
                     compose.onNode(hasText(label) and !hasClickAction()).assertIsDisplayed()
                 }
@@ -205,22 +211,32 @@ internal class DashboardNavigationTest {
     fun subscriptionRefreshRemainsReachableAcrossWidthsAndHinges() {
         setup()
         compose.onNodeWithText("Subscription").performClick()
-        val refresh = compose.onNodeWithTag("subscription-refresh")
-        refresh.assertIsDisplayed()
+        val content = compose.onNodeWithTag("subscription-content")
+        val panes = compose.onAllNodes(hasScrollAction() and hasAnyAncestor(hasTestTag("subscription-content")))
+        compose.onNodeWithTag("subscription-refresh").assertDoesNotExist()
+        content.assertIsDisplayed()
+        panes[0].performTouchInput { swipeDown() }
+        compose.waitForIdle()
+        assertEquals(1, subscriptionRefreshes)
         row("Technical sync details").performScrollTo().performClick()
         val detail = compose.onNodeWithText("Last synchronized")
         detail.performScrollTo().assertIsDisplayed()
         compose.runOnIdle { size = expanded }
-        refresh.assertIsDisplayed()
+        content.assertIsDisplayed()
+        panes[0].performTouchInput { swipeDown() }
+        panes[1].performTouchInput { swipeDown() }
+        compose.waitForIdle()
+        assertEquals(3, subscriptionRefreshes)
         detail.performScrollTo().assertIsDisplayed()
         compose.runOnIdle { fold = Fold(DpRect(420.dp, 0.dp, 440.dp, 840.dp), true) }
-        refresh.assertIsDisplayed()
+        content.assertIsDisplayed()
         compose.runOnIdle {
             fold = null
             size = compact
         }
         detail.performScrollTo().assertIsDisplayed()
-        refresh.assertIsDisplayed().performClick()
+        content.assertIsDisplayed()
+        compose.onNodeWithTag("subscription-refresh").assertDoesNotExist()
         assertEquals(emptyList<ShellAction>(), actions)
     }
 
