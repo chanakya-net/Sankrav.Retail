@@ -9,7 +9,7 @@ namespace Sankrav.Retail.Application.Common.Security;
 /// The shop and the actor's membership of it, loaded by the user, shop and membership lookups that
 /// open most shop-scoped reads. Each lookup runs in that order and refuses on the first one missing.
 /// </summary>
-public sealed record ShopMemberAccess(Shop Shop, ShopMembership Membership)
+public readonly record struct ShopMemberAccess(Shop Shop, ShopMembership Membership)
 {
     internal static async Task<ErrorOr<ShopMemberAccess>> LoadAsync(
         IUserRepository userRepository,
