@@ -1,4 +1,3 @@
-using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using ErrorOr;
@@ -6,7 +5,6 @@ using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 using Polly;
-using Polly.Retry;
 
 namespace Sankrav.Retail.Infrastructure.Services.Hsn;
 
@@ -24,19 +22,7 @@ internal sealed class ExternalHsnLookupService(
 
     private readonly ResiliencePipeline<HttpResponseMessage> _resiliencePipeline =
         new ResiliencePipelineBuilder<HttpResponseMessage>()
-            .AddRetry(new RetryStrategyOptions<HttpResponseMessage>
-            {
-                MaxRetryAttempts = 2,
-                Delay = TimeSpan.FromMilliseconds(150),
-                BackoffType = DelayBackoffType.Exponential,
-                ShouldHandle = new PredicateBuilder<HttpResponseMessage>()
-                    .Handle<HttpRequestException>()
-                    .Handle<TaskCanceledException>()
-                    .HandleResult(static response =>
-                        response.StatusCode == HttpStatusCode.RequestTimeout
-                        || response.StatusCode == HttpStatusCode.TooManyRequests
-                        || (int)response.StatusCode >= 500),
-            })
+            .AddTransientRetry()
             .Build();
 
     public async Task<ErrorOr<ApiResponse<IReadOnlyList<ExternalHsnSuggestion>>>> LookupAsync(
