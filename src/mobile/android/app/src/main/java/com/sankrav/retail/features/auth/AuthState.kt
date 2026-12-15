@@ -15,6 +15,10 @@ internal enum class AuthStep(
     PhoneRegister(R.string.phone_signup),
     VerifyLogin(R.string.verify_code),
     VerifyRegister(R.string.verify_code),
+    ;
+
+    val isEntry: Boolean
+        get() = this == Login || this == Register || this == Forgot
 }
 
 internal data class Challenge(

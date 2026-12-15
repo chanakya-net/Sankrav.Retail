@@ -34,72 +34,61 @@ internal fun AuthScreen(
     send: (AuthAction) -> Unit,
 ) {
     when (state.step) {
-        AuthStep.Login -> Password(state, available, send)
+        AuthStep.Login -> Login(state, available, send)
         AuthStep.Register, AuthStep.Forgot -> Email(state, available, send)
         AuthStep.VerifyEmail, AuthStep.ResetSent -> Inbox(state, send)
         AuthStep.PhoneLogin, AuthStep.PhoneRegister -> Phone(state, send)
         AuthStep.VerifyLogin, AuthStep.VerifyRegister -> Verify(state, send)
     }
-    if (state.step != AuthStep.Login) {
-        val label = if (state.challenge == null) R.string.back_to_login else R.string.use_email
-        Action(label, Style.Link) { send(AuthAction.Navigate(AuthStep.Login)) }
-    }
+    if (state.step.isEntry) return
+    val label = if (state.challenge == null) R.string.back_to_login else R.string.use_email
+    Action(label, Style.Link) { send(AuthAction.Navigate(AuthStep.Login)) }
 }
 
 @Composable
-private fun Password(
-    state: AuthState,
+private fun Login(
+    form: AuthState,
     available: Boolean,
     send: (AuthAction) -> Unit,
 ) {
-    SectionCard {
-        Heading(state.step.title)
-        Input(R.string.identifier, state.identifier, KeyboardType.Email, tag = "identifier") {
-            send(AuthAction.Edit(state.copy(identifier = it)))
-        }
-        PasswordInput(
-            label = R.string.password,
-            text = state.password,
-            masked = !state.visiblePassword,
-            tag = "password",
-            onToggle = { send(AuthAction.Edit(state.copy(visiblePassword = !state.visiblePassword))) },
-        ) {
-            send(AuthAction.Edit(state.copy(password = it)))
-        }
-        Action(R.string.login, tag = "sign-in", submit = true) { send(AuthAction.Submit) }
-        if (available) {
-            Action(R.string.phone_login, Style.Outlined) { send(AuthAction.Navigate(AuthStep.PhoneLogin)) }
-        }
+    Input(R.string.identifier, form.identifier, KeyboardType.Email, tag = "identifier") {
+        send(AuthAction.Edit(form.copy(identifier = it)))
     }
-    AdaptiveColumns(
-        first = { Action(R.string.signup, Style.Secondary, tag = "register") { send(AuthAction.Navigate(AuthStep.Register)) } },
-        second = { Action(R.string.forgot_password, Style.Link, tag = "forgot") { send(AuthAction.Navigate(AuthStep.Forgot)) } },
-    )
+    PasswordInput(
+        label = R.string.password,
+        text = form.password,
+        masked = !form.visiblePassword,
+        tag = "password",
+        onToggle = { send(AuthAction.Edit(form.copy(visiblePassword = !form.visiblePassword))) },
+    ) {
+        send(AuthAction.Edit(form.copy(password = it)))
+    }
+    Action(R.string.login, tag = "sign-in", submit = true) { send(AuthAction.Submit) }
+    if (available) {
+        Action(R.string.phone_login, Style.Link) { send(AuthAction.Navigate(AuthStep.PhoneLogin)) }
+    }
+    Action(R.string.signup, Style.Outlined, tag = "register") { send(AuthAction.Navigate(AuthStep.Register)) }
+    Action(R.string.forgot_password, Style.Link, tag = "forgot") { send(AuthAction.Navigate(AuthStep.Forgot)) }
 }
 
 @Composable
 private fun Email(
-    state: AuthState,
+    form: AuthState,
     available: Boolean,
     send: (AuthAction) -> Unit,
 ) {
-    val register = state.step == AuthStep.Register
-    SectionCard {
-        Heading(state.step.title)
-        if (register) {
-            Text(
-                text = stringResource(R.string.email_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = LocalBrand.current.ink2,
-            )
-        }
-        Input(R.string.email, state.identifier, KeyboardType.Email, tag = "email") {
-            send(AuthAction.Edit(state.copy(identifier = it)))
-        }
-        Action(if (register) R.string.verify_email else R.string.send_reset, submit = true) { send(AuthAction.Submit) }
-        if (register && available) {
-            Action(R.string.phone_signup, Style.Secondary) { send(AuthAction.Navigate(AuthStep.PhoneRegister)) }
-        }
+    val register = form.step == AuthStep.Register
+    Text(
+        text = stringResource(if (register) R.string.email_description else R.string.reset_description),
+        style = MaterialTheme.typography.bodyLarge,
+        color = LocalBrand.current.ink2,
+    )
+    Input(R.string.email, form.identifier, KeyboardType.Email, tag = "email") {
+        send(AuthAction.Edit(form.copy(identifier = it)))
+    }
+    Action(if (register) R.string.verify_email else R.string.send_reset, submit = true) { send(AuthAction.Submit) }
+    if (register && available) {
+        Action(R.string.phone_signup, Style.Link) { send(AuthAction.Navigate(AuthStep.PhoneRegister)) }
     }
 }
 

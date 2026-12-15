@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sankrav Retail</string>
-    <string name="login">లాగిన్</string>
-    <string name="login_title">ఇప్పుడే లాగిన్ అవ్వండి</string>
     <string name="identifier">ఇమెయిల్ లేదా మొబైల్ నంబర్</string>
     <string name="email">ఇమెయిల్ చిరునామా</string>
     <string name="password">పాస్‌వర్డ్</string>
@@ -10,11 +8,8 @@
     <string name="last_name">చివరి పేరు</string>
     <string name="phone">ఫోన్ నంబర్</string>
     <string name="signup">సైన్ అప్</string>
-    <string name="register_account">ఖాతా సృష్టించండి</string>
     <string name="welcome">మీ Sankrav Retail వర్క్‌స్పేస్‌ను ప్రారంభించండి.</string>
     <string name="forgot_password">పాస్‌వర్డ్ మర్చిపోయారా?</string>
-    <string name="reset_password">మీ పాస్‌వర్డ్‌ను రీసెట్ చేయండి</string>
-    <string name="send_reset">రీసెట్ లింక్ పంపండి</string>
     <string name="reset_sent">మీ ఇమెయిల్ మా రికార్డుల్లో ఉంటే మీకు పాస్‌వర్డ్ రీసెట్ లింక్ పంపిస్తాము.</string>
     <string name="back_to_login">లాగిన్‌కు తిరిగి వెళ్ళండి</string>
     <string name="throttled">చాలా ఎక్కువ ప్రయత్నాలు జరిగాయి. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.</string>
@@ -398,6 +393,9 @@
     <string name="replace_barcode">ఇది ప్రస్తుత బార్‌కోడ్‌ని భర్తీ చేస్తుంది. దాన్ని భర్తీ చేయాలా?</string>
     <string name="replace_code">భర్తీ చేయండి</string>
     <string name="keep_barcode">ప్రస్తుతం ఉంచండి</string>
+    <string name="login_title">Sankrav Retailలో లాగిన్ చేయండి</string>
+    <string name="login">లాగిన్ చేయండి</string>
+    <string name="reset_description">పాస్‌వర్డ్ రీసెట్ లింక్ పొందడానికి మీ ఖాతా ఇమెయిల్‌ను నమోదు చేయండి.</string>
     <string name="browser_handoff">బ్రౌజర్‌లో లింక్ తెరిచి ప్రక్రియ పూర్తి చేయండి. ఆపై సైన్ ఇన్ చేయడానికి ఇక్కడికి తిరిగి రండి.</string>
     <string name="trial_start">ట్రయల్ ప్రారంభించండి</string>
     <string name="trial_ineligible">ఈ దుకాణం ట్రయల్‌కు అర్హం కాదు.</string>
@@ -429,4 +427,7 @@
     <string name="camera_unavailable">కెమెరా అందుబాటులో లేదు. సెట్టింగ్‌లలో కెమెరాను అనుమతించండి లేదా బార్‌కోడ్‌ను నమోదు చేయండి.</string>
     <string name="scan_invalid">బార్‌కోడ్ చెల్లదు. మళ్లీ స్కాన్ చేయండి లేదా నమోదు చేయండి.</string>
     <string name="product_generate_barcode">బార్‌కోడ్‌ను రూపొందించండి</string>
+    <string name="register_account">ఖాతా సృష్టించండి</string>
+    <string name="reset_password">మీ పాస్‌వర్డ్‌ను రీసెట్ చేయండి</string>
+    <string name="send_reset">రీసెట్ లింక్ పంపండి</string>
 </resources>

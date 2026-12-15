@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sankrav Retail</string>
-    <string name="login">LOGIN</string>
-    <string name="login_title">Login Now</string>
     <string name="identifier">Email or mobile number</string>
     <string name="email">Email Address</string>
     <string name="password">Password</string>
@@ -10,11 +8,8 @@
     <string name="last_name">Last Name</string>
     <string name="phone">Phone Number</string>
     <string name="signup">Sign up</string>
-    <string name="register_account">Create Account</string>
     <string name="welcome">Start your Sankrav Retail workspace.</string>
     <string name="forgot_password">Forgot password</string>
-    <string name="reset_password">Reset Your Password</string>
-    <string name="send_reset">Send Reset Link</string>
     <string name="reset_sent">We will send you a password reset link if your email is found in our records.</string>
     <string name="back_to_login">Back to login</string>
     <string name="throttled">Too many attempts. Please try again later.</string>
@@ -398,6 +393,9 @@
     <string name="replace_barcode">This will replace the current barcode. Replace it?</string>
     <string name="replace_code">Replace</string>
     <string name="keep_barcode">Keep current</string>
+    <string name="login_title">Log in to Sankrav Retail</string>
+    <string name="login">Log in</string>
+    <string name="reset_description">Enter your account email to get a password reset link.</string>
     <string name="browser_handoff">Open the link in your browser, finish there, then return here to sign in.</string>
     <string name="trial_start">Start trial</string>
     <string name="trial_ineligible">This shop is not eligible for a trial.</string>
@@ -429,4 +427,7 @@
     <string name="camera_unavailable">Camera unavailable. Allow camera access in Settings or enter the barcode manually.</string>
     <string name="scan_invalid">Invalid barcode. Scan again or enter it manually.</string>
     <string name="product_generate_barcode">Generate barcode</string>
+    <string name="register_account">Create account</string>
+    <string name="reset_password">Reset your password</string>
+    <string name="send_reset">Send reset link</string>
 </resources>

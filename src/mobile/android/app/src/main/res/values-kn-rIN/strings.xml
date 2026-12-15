@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sankrav Retail</string>
-    <string name="login">ಲಾಗಿನ್</string>
-    <string name="login_title">ಈಗ ಲಾಗಿನ್ ಮಾಡಿ</string>
     <string name="identifier">ಇಮೇಲ್ ಅಥವಾ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ</string>
     <string name="email">ಇಮೇಲ್ ವಿಳಾಸ</string>
     <string name="password">ಪಾಸ್‌ವರ್ಡ್</string>
@@ -10,11 +8,8 @@
     <string name="last_name">ಕೊನೆಯ ಹೆಸರು</string>
     <string name="phone">ದೂರವಾಣಿ ಸಂಖ್ಯೆ</string>
     <string name="signup">ಸೈನ್ ಅಪ್</string>
-    <string name="register_account">ಖಾತೆ ರಚಿಸಿ</string>
     <string name="welcome">ನಿಮ್ಮ Sankrav Retail ಕಾರ್ಯಕ್ಷೇತ್ರ ಪ್ರಾರಂಭಿಸಿ.</string>
     <string name="forgot_password">ಪಾಸ್ವರ್ಡ್ ಮರೆತಿರಾ?</string>
-    <string name="reset_password">ನಿಮ್ಮ ಪಾಸ್ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ</string>
-    <string name="send_reset">ರಿಸೆಟ್ ಲಿಂಕ್ ಕಳುಹಿಸಿ</string>
     <string name="reset_sent">ನಿಮ್ಮ ಇಮೇಲ್ ನಮ್ಮ ದಾಖಲೆಗಳಲ್ಲಿ ಇದ್ದರೆ ನಾವು ಪಾಸ್ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ಕಳುಹಿಸುತ್ತೇವೆ.</string>
     <string name="back_to_login">ಲಾಗಿನ್‌ಗೆ ಹಿಂತಿರುಗಿ</string>
     <string name="throttled">ಅತಿ ಹೆಚ್ಚು ಪ್ರಯತ್ನಗಳು. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
@@ -398,6 +393,9 @@
     <string name="replace_barcode">ಇದು ಪ್ರಸ್ತುತ ಬಾರ್‌ಕೋಡ್ ಅನ್ನು ಬದಲಾಯಿಸುತ್ತದೆ. ಅದನ್ನು ಬದಲಿಸುವುದೇ?</string>
     <string name="replace_code">ಬದಲಾಯಿಸಿ</string>
     <string name="keep_barcode">ಪ್ರಸ್ತುತ ಇರಿಸಿಕೊಳ್ಳಿ</string>
+    <string name="login_title">Sankrav Retail ಗೆ ಲಾಗಿನ್ ಮಾಡಿ</string>
+    <string name="login">ಲಾಗಿನ್ ಮಾಡಿ</string>
+    <string name="reset_description">ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ಪಡೆಯಲು ನಿಮ್ಮ ಖಾತೆಯ ಇಮೇಲ್ ನಮೂದಿಸಿ.</string>
     <string name="browser_handoff">ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಲಿಂಕ್ ತೆರೆದು ಪ್ರಕ್ರಿಯೆ ಪೂರ್ಣಗೊಳಿಸಿ. ನಂತರ ಸೈನ್ ಇನ್ ಮಾಡಲು ಇಲ್ಲಿಗೆ ಮರಳಿ.</string>
     <string name="trial_start">ಪ್ರಯೋಗ ಆರಂಭಿಸಿ</string>
     <string name="trial_ineligible">ಈ ಅಂಗಡಿಗೆ ಪ್ರಯೋಗ ಲಭ್ಯವಿಲ್ಲ.</string>
@@ -429,4 +427,7 @@
     <string name="camera_unavailable">ಕ್ಯಾಮೆರಾ ಲಭ್ಯವಿಲ್ಲ. ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ನೀಡಿ ಅಥವಾ ಬಾರ್‌ಕೋಡ್ ಟೈಪ್ ಮಾಡಿ.</string>
     <string name="scan_invalid">ಅಮಾನ್ಯ ಬಾರ್‌ಕೋಡ್. ಮತ್ತೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.</string>
     <string name="product_generate_barcode">ಬಾರ್‌ಕೋಡ್ ರಚಿಸಿ</string>
+    <string name="register_account">ಖಾತೆ ರಚಿಸಿ</string>
+    <string name="reset_password">ನಿಮ್ಮ ಪಾಸ್ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ</string>
+    <string name="send_reset">ರಿಸೆಟ್ ಲಿಂಕ್ ಕಳುಹಿಸಿ</string>
 </resources>

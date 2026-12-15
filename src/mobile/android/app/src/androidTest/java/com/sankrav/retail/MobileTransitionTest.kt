@@ -6,17 +6,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasParent
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.intl.LocaleList
@@ -150,6 +157,27 @@ internal class MobileTransitionTest {
         field("email").assertTextEquals("one2@sample.test")
         resize(small)
         assertEquals(AuthStep.Register, (state.stage as Stage.Auth).form.step)
+    }
+
+    @Test
+    fun passwordVisibilityPreservesFocusAndInsertionPoint() {
+        setup(Stage.Auth())
+        val password = field("password")
+        password.performTextInput("ac")
+        password.performTextInputSelection(TextRange(1))
+        compose
+            .onNodeWithContentDescription("Show password")
+            .assert(hasParent(hasTestTag("password")))
+            .performTouchInput { click() }
+        password.assertIsFocused().performTextInput("b")
+        compose.onNodeWithContentDescription("Hide password").performTouchInput { click() }
+        password.assertIsFocused().performTextInput("d")
+        compose.runOnIdle {
+            val form = (state.stage as Stage.Auth).form
+            assertEquals("abdc", form.password)
+            assertEquals(false, form.visiblePassword)
+            assertEquals(0, submissions)
+        }
     }
 
     @Test

@@ -36,6 +36,11 @@ struct RetailRootView: View {
                 }
             }
         }
+        .background {
+            if model.destination == .identity && model.identity.step.isEntry {
+                FormSurface.grouped.ignoresSafeArea()
+            }
+        }
         .confirmationDialog("delete_account", isPresented: $confirmingDeletion, titleVisibility: .visible) {
             Button("delete_account", role: .destructive) { model.requestDeletion() }
             Button("cancel", role: .cancel) {}
@@ -61,9 +66,28 @@ struct RetailRootView: View {
         )
     }
 
-    private func taskPane(compact: Bool) -> some View {
+    @ViewBuilder private func taskPane(compact: Bool) -> some View {
+        if model.destination == .identity && !model.logoutIncomplete && model.identity.step.isEntry {
+            VStack(spacing: Measure.none) {
+                headerControls(compact: false)
+                    .padding(.horizontal, Measure.regular)
+                    .padding(.top, Measure.compact)
+                IdentityView()
+                    .id(model.identity.step.title)
+                    .environment(\.isExpandedLayout, !compact)
+                    .disabled(model.busy)
+                    .frame(maxWidth: .infinity)
+            }
+            .background(FormSurface.grouped)
+        } else {
+            workflowPane(compact: compact)
+        }
+    }
+
+    private func workflowPane(compact: Bool) -> some View {
         VStack(spacing: Measure.none) {
-            header(compact: compact)
+            headerControls(compact: compact)
+                .modifier(TopBarSurface())
             ScrollViewReader { scroll in
                 GeometryReader { viewport in
                     ScrollView {
@@ -115,7 +139,7 @@ struct RetailRootView: View {
         }
     }
 
-    private func header(compact: Bool) -> some View {
+    private func headerControls(compact: Bool) -> some View {
         HStack(spacing: Measure.small) {
             if model.destination == .identity, model.identity.step != .login {
                 Button {
@@ -161,7 +185,6 @@ struct RetailRootView: View {
                 .accessibilityIdentifier("accountMenu")
             }
         }
-        .modifier(TopBarSurface())
     }
 
     @ViewBuilder private var task: some View {

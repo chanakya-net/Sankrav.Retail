@@ -17,7 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
@@ -207,8 +210,8 @@ internal class SnapshotTest {
                     problems += "clipping $page $language ${size.width} $detail ${layout.layoutInput.text.text.take(50)}"
                 }
             }
-            val targets = controls.map { it.touchBoundsInRoot }.filterNot { it.isEmpty }
-            if (targets.indices.any { i -> targets.drop(i + 1).any { it.overlaps(targets[i]) } }) {
+            val targets = controls.filterNot { it.touchBoundsInRoot.isEmpty }
+            if (targets.indices.any { i -> targets.drop(i + 1).any { overlaps(targets[i], it) } }) {
                 problems += "$page $language overlap"
             }
             for (node in controls) {
@@ -226,6 +229,29 @@ internal class SnapshotTest {
                 }
             }
         }
+    }
+
+    private fun overlaps(
+        first: SemanticsNode,
+        second: SemanticsNode,
+    ): Boolean {
+        if (!first.touchBoundsInRoot.overlaps(second.touchBoundsInRoot)) return false
+        return !isPasswordAction(first, second) && !isPasswordAction(second, first)
+    }
+
+    // Material exposes the whole secure field and its trailing button as nested touch targets.
+    private fun isPasswordAction(
+        field: SemanticsNode,
+        action: SemanticsNode,
+    ): Boolean {
+        if (SemanticsProperties.Password !in field.config || action.parent?.id != field.id) return false
+        if (action.config.getOrNull(SemanticsProperties.Role) != Role.Button) return false
+        val outer = field.touchBoundsInRoot
+        val inner = action.touchBoundsInRoot
+        val minimum = 48 * field.layoutInfo.density.density - 1
+        // Forced display sizes can round the expanded touch area outwards by a fraction of a pixel.
+        val atEdge = inner.left <= outer.left + 1 || inner.right >= outer.right - 1
+        return atEdge && outer.inflate(1f).intersect(inner) == inner && outer.width - inner.width >= minimum
     }
 
     private fun clipsText(layout: TextLayoutResult): Boolean {
