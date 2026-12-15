@@ -68,6 +68,7 @@ import com.sankrav.retail.features.parties.PartyAction
 import com.sankrav.retail.features.parties.PartyKind
 import com.sankrav.retail.features.parties.SuppliersScreen
 import com.sankrav.retail.features.products.ProductsScreen
+import com.sankrav.retail.features.shops.ShopOutline
 import com.sankrav.retail.features.shops.ShopScreen
 import com.sankrav.retail.features.subscription.SubscriptionAction
 import com.sankrav.retail.features.subscription.SubscriptionScreen
@@ -157,7 +158,7 @@ internal fun WindowContent(
             }
             val formWidth = panels.form.right - panels.form.left
             val wideCanvas = formWidth >= Scale.twoColumnMin
-            val align = if (state.panel == Panel.Settings) Alignment.TopCenter else Alignment.Center
+            val align = if (state.panel == Panel.Settings || state.shopPhase != null) Alignment.TopCenter else Alignment.Center
             Box(Modifier.pane(panels.form).testTag("task"), contentAlignment = align) {
                 Form(state, events, wideCanvas, panels.companion == null)
             }
@@ -271,9 +272,9 @@ private fun Companion(
                     }
                 }
             }
-            SectionCard(tonal = true) {
-                Text(stringResource(summary), style = MaterialTheme.typography.bodyMedium, color = colors.ink2)
-            }
+            val phase = state.shopPhase
+            if (phase != null) return@Column ShopOutline(phase)
+            SectionCard(tonal = true) { Text(stringResource(summary), style = MaterialTheme.typography.bodyMedium, color = colors.ink2) }
         }
         if (showDivider) {
             VerticalDivider(
@@ -350,9 +351,10 @@ private fun BrandHeader(
                     )
                 }
             }
-            Image(painterResource(R.drawable.brand_symbol), null, Modifier.size(Scale.symbol))
+            val creatingShop = state.shopPhase != null && state.panel == Panel.Form
+            if (!creatingShop || !state.canGoBack) Image(painterResource(R.drawable.brand_symbol), null, Modifier.size(Scale.symbol))
             Text(
-                text = state.account?.activeShop?.shopName ?: stringResource(R.string.app_name),
+                text = state.account?.activeShop?.shopName ?: stringResource(if (creatingShop) R.string.first_shop else R.string.app_name),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.ink,
@@ -451,9 +453,7 @@ private fun Workflow(
 ) {
     when (val stage = state.stage) {
         Stage.Starting -> {
-            Box(Modifier.fillMaxWidth().padding(Scale.section), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
+            Box(Modifier.fillMaxWidth().padding(Scale.section), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         }
 
         Stage.Dashboard -> {}
@@ -482,18 +482,18 @@ private fun Workflow(
             TrialScreen(stage.state, events.trial)
         }
     }
-    state.account?.let { owner ->
-        SectionCard(tonal = true) {
-            val showShopFooter = owner.activeShop != null && state.stage !is Stage.Setup
-            if (showShopFooter) Notice(offlineRestriction(owner))
-            if (showShopFooter && owner.shops.size > 1) {
-                AdaptiveColumns(
-                    first = { Action(R.string.switch_shop, Style.Outlined) { events.shell(ShellAction.Switch) } },
-                    second = { Action(R.string.logout, Style.Link, tag = "logout") { events.shell(ShellAction.Logout) } },
-                )
-            } else {
-                Action(R.string.logout, Style.Link, tag = "logout") { events.shell(ShellAction.Logout) }
-            }
+    val owner = state.account ?: return
+    val logout: @Composable () -> Unit = { Action(R.string.logout, Style.Link, tag = "logout") { events.shell(ShellAction.Logout) } }
+    if (state.shopPhase != null) return logout()
+    SectionCard(tonal = true) {
+        if (state.showShopFooter) Notice(offlineRestriction(owner))
+        if (state.showShopFooter && owner.shops.size > 1) {
+            AdaptiveColumns(
+                first = { Action(R.string.switch_shop, Style.Outlined) { events.shell(ShellAction.Switch) } },
+                second = { logout() },
+            )
+        } else {
+            logout()
         }
     }
 }

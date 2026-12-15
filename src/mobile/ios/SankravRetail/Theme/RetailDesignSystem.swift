@@ -284,95 +284,51 @@ struct StepItem: Identifiable {
 struct StepStrip: View {
     @Environment(\.brand) private var brand
     @Environment(\.dynamicTypeSize) private var textSize
+    let title: LocalizedStringKey
     let items: [StepItem]
 
     var body: some View {
-        if textSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: Measure.compact) {
-                ForEach(items) { item in
-                    stepPill(item, expanded: true)
-                }
-            }
-        } else {
-            ScrollViewReader { proxy in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Measure.compact) {
-                        ForEach(items) { item in
-                            stepPill(item, expanded: false)
-                                .id(item.id)
+        if let current = items.firstIndex(where: \.active) {
+            VStack(spacing: Measure.micro) {
+                Menu {
+                    ForEach(items) { item in
+                        Button(action: item.select) {
+                            if item.completed {
+                                Label(LocalizedStringKey(item.key), systemImage: "checkmark")
+                            } else {
+                                Text(LocalizedStringKey(item.key))
+                            }
                         }
+                        .disabled(!item.enabled)
+                        .accessibilityAddTraits(item.active ? .isSelected : [])
                     }
-                }
-                .onAppear {
-                    if let active = items.first(where: \.active) {
-                        proxy.scrollTo(active.id, anchor: .center)
+                } label: {
+                    HStack(spacing: Measure.small) {
+                        if textSize.isAccessibilitySize {
+                            Image(systemName: "list.bullet")
+                        } else {
+                            Text(title)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .multilineTextAlignment(.leading)
+                        }
+                        Image(systemName: "chevron.down").accessibilityHidden(true)
+                        Spacer(minLength: Measure.micro)
+                        Text("\(current + 1) / \(items.count)")
+                            .monospacedDigit()
+                            .fixedSize()
+                            .foregroundStyle(brand.muted)
                     }
+                    .font(TypeScale.subheadline)
+                    .foregroundStyle(brand.primaryInk)
+                    .frame(minHeight: Measure.touch)
+                    .contentShape(Rectangle())
                 }
-                .onChange(of: items.first(where: \.active)?.id) { _, next in
-                    if let next {
-                        proxy.scrollTo(next, anchor: .center)
-                    }
-                }
+                .accessibilityLabel(Text(title))
+                .accessibilityValue(Text(LocalizedStringKey(items[current].key)))
+                ProgressView(value: Double(current + 1), total: Double(items.count))
+                    .accessibilityHidden(true)
             }
         }
-    }
-
-    private func stepPill(_ item: StepItem, expanded: Bool) -> some View {
-        Button(action: item.select) {
-            HStack(spacing: Measure.compact) {
-                stepBadge(item)
-                Text(LocalizedStringKey(item.key))
-                    .font(item.active ? TypeScale.footnote.bold() : TypeScale.footnote)
-                    .foregroundStyle(labelColor(item))
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: !expanded, vertical: true)
-                if expanded {
-                    Spacer(minLength: 0)
-                }
-            }
-            .padding(.horizontal, Measure.medium)
-            .padding(.vertical, Measure.compact)
-            .frame(minHeight: Measure.touch)
-            .frame(maxWidth: expanded ? .infinity : nil, alignment: .leading)
-            .background(pillBackground(item), in: .rect(cornerRadius: Measure.controlRadius))
-            .overlay {
-                RoundedRectangle(cornerRadius: Measure.controlRadius)
-                    .stroke(pillBorder(item), lineWidth: Measure.hairline)
-            }
-            .contentShape(Rectangle())
-        }
-        .disabled(!item.enabled)
-        .accessibilityAddTraits(item.active ? .isSelected : [])
-    }
-
-    @ViewBuilder private func stepBadge(_ item: StepItem) -> some View {
-        if item.completed {
-            Image(systemName: "checkmark.circle.fill")
-                .font(TypeScale.subheadline)
-                .foregroundStyle(brand.success)
-                .accessibilityHidden(true)
-        } else {
-            Text(item.id + 1, format: .number)
-                .font(TypeScale.footnote)
-                .foregroundStyle(item.active ? brand.primaryFg : brand.muted)
-                .frame(width: Measure.stepBadgeSize, height: Measure.stepBadgeSize)
-                .background(item.active ? brand.primary : brand.surface3, in: Circle())
-                .accessibilityHidden(true)
-        }
-    }
-
-    private func labelColor(_ item: StepItem) -> Color {
-        if item.active { return brand.primaryInk }
-        return item.completed ? brand.ink : brand.muted
-    }
-
-    private func pillBackground(_ item: StepItem) -> Color {
-        if item.active { return brand.primarySoft }
-        return item.completed ? brand.surface : brand.surface2
-    }
-
-    private func pillBorder(_ item: StepItem) -> Color {
-        item.active ? brand.primaryBorder : brand.border
     }
 }
 

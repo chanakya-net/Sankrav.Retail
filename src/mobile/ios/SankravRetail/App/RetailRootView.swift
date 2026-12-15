@@ -104,7 +104,7 @@ struct RetailRootView: View {
                         .padding(.horizontal, compact ? Measure.regular : Measure.wide)
                         .padding(.vertical, Measure.section)
                         .frame(maxWidth: .infinity)
-                        .frame(minHeight: viewport.size.height)
+                        .frame(minHeight: viewport.size.height, alignment: model.destination == .shop ? .top : .center)
                         .environment(\.isExpandedLayout, !compact)
                         .id("task")
                     }

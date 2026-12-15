@@ -14,6 +14,7 @@ import com.sankrav.retail.features.products.ProductsState
 import com.sankrav.retail.features.shops.ShopAction
 import com.sankrav.retail.features.shops.ShopState
 import com.sankrav.retail.features.shops.ShopStep
+import com.sankrav.retail.features.shops.phase
 import com.sankrav.retail.features.subscription.SubscriptionAction
 import com.sankrav.retail.features.subscription.SubscriptionState
 import com.sankrav.retail.features.trial.BillingAction
@@ -67,6 +68,10 @@ internal data class RetailState(
     val products: ProductsState = ProductsState(),
     val parties: PartiesState = PartiesState(),
 ) {
+    val shopPhase get() = (stage as? Stage.Setup)?.form?.step?.phase
+
+    val showShopFooter get() = account?.activeShop != null && stage !is Stage.Setup
+
     val canGoBack: Boolean
         get() =
             panel != Panel.Form ||
