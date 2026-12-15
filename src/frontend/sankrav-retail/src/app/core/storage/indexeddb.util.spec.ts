@@ -2,6 +2,42 @@ import { IDBFactory } from 'fake-indexeddb';
 
 import { KeyValueIndexedDbStore, idbTransaction, openSimpleIndexedDb, withIndexedDb } from './indexeddb.util';
 
+function stubAbortingPutDb(close: ReturnType<typeof vi.fn>) {
+  let tx!: {
+    oncomplete: (() => void) | null;
+    onerror: (() => void) | null;
+    onabort: (() => void) | null;
+    error: Error | null;
+    objectStore: () => { put: () => void };
+  };
+  vi.stubGlobal('indexedDB', {
+    open: () => {
+      const req = {
+        result: {
+          close,
+          objectStoreNames: { contains: () => true },
+          transaction: () => {
+            tx = {
+              oncomplete: null,
+              onerror: null,
+              onabort: null,
+              error: new Error('QuotaExceededError'),
+              objectStore: () => ({ put: vi.fn() }),
+            };
+            return tx;
+          },
+        },
+        onsuccess: null as null | (() => void),
+        onerror: null as null | (() => void),
+        onupgradeneeded: null as null | (() => void),
+      };
+      queueMicrotask(() => req.onsuccess?.());
+      return req;
+    },
+  });
+  return () => tx;
+}
+
 describe('indexeddb.util', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -42,45 +78,14 @@ describe('indexeddb.util', () => {
   });
 
   it('KeyValueIndexedDbStore.put waits for transaction commit and rejects on abort', async () => {
-    let tx!: {
-      oncomplete: (() => void) | null;
-      onerror: (() => void) | null;
-      onabort: (() => void) | null;
-      error: Error | null;
-      objectStore: () => { put: () => void };
-    };
     const close = vi.fn();
-    vi.stubGlobal('indexedDB', {
-      open: () => {
-        const req = {
-          result: {
-            close,
-            objectStoreNames: { contains: () => true },
-            transaction: () => {
-              tx = {
-                oncomplete: null,
-                onerror: null,
-                onabort: null,
-                error: new Error('QuotaExceededError'),
-                objectStore: () => ({ put: vi.fn() }),
-              };
-              return tx;
-            },
-          },
-          onsuccess: null as null | (() => void),
-          onerror: null as null | (() => void),
-          onupgradeneeded: null as null | (() => void),
-        };
-        queueMicrotask(() => req.onsuccess?.());
-        return req;
-      },
-    });
+    const getTx = stubAbortingPutDb(close);
 
     const store = new KeyValueIndexedDbStore<{ id: string }>('abort-db', 1, 'items', 'id');
     const write = store.put({ id: 'a' });
     await Promise.resolve();
     await Promise.resolve();
-    tx.onabort?.();
+    getTx().onabort?.();
 
     await expect(write).rejects.toThrow('QuotaExceededError');
     expect(close).toHaveBeenCalledTimes(1);

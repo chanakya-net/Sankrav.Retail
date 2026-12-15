@@ -7,10 +7,11 @@ import {
   computed,
   effect,
   inject,
+  linkedSignal,
   signal,
-  untracked,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Subject, debounceTime, distinctUntilChanged, map, merge } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import {
   IbButtonDirective,
@@ -32,6 +33,8 @@ import {
 } from '@lucide/angular';
 
 import { ApiErrorMessageService } from '../../../../core/i18n/api-error-message.service';
+import { LocaleFormattingService } from '../../../../core/i18n/locale-formatting.service';
+import { LocalizationService } from '../../../../core/i18n/localization.service';
 import { createExportOperationKey } from '../../../../core/notifications/export-job-retry.util';
 import { ExportJobsNotificationSource } from '../../../../core/notifications/export-jobs-notification.source';
 import { PageSkeletonComponent } from '../../../../shared/components/page-skeleton/page-skeleton.component';
@@ -76,12 +79,15 @@ import { SalesFacade } from '../../state/sales.facade';
 })
 export class ProfitLossPageComponent {
   private readonly transloco = inject(TranslocoService);
+  private readonly localeFormatting = inject(LocaleFormattingService);
+  private readonly localization = inject(LocalizationService);
   private readonly salesFacade = inject(SalesFacade);
   private readonly exportJobs = inject(ExportJobsNotificationSource);
   private readonly apiErrors = inject(ApiErrorMessageService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly shortcuts = inject(IbShortcutRegistryService, { optional: true });
+  private readonly searchReset = new Subject<string>();
 
   readonly report = this.salesFacade.profitLossItems;
   readonly summary = this.salesFacade.profitLossSummary;
@@ -93,16 +99,27 @@ export class ProfitLossPageComponent {
   readonly fromDateValue = computed(() => formatLocalIsoDate(this.fromDate()));
   readonly toDateValue = computed(() => formatLocalIsoDate(this.toDate()));
   readonly typeFilter = signal<ProfitLossReportTypeFilter>('all');
-  readonly pageNumber = signal(this.pagination().pageNumber || 1);
-  readonly pageSize = signal(this.getDefaultPageSize(this.pagination().pageSize));
-  readonly debouncedSearch = signal('');
+  readonly debouncedSearch = toSignal(
+    merge(
+      toObservable(this.searchValue).pipe(
+        map((value) => value.trim()),
+        debounceTime(300),
+      ),
+      this.searchReset,
+    ).pipe(distinctUntilChanged()),
+    { initialValue: '' },
+  );
+  readonly pageSize = linkedSignal(() => this.getDefaultPageSize(this.pagination().pageSize));
+  readonly pageNumber = linkedSignal({
+    source: () => this.getFilterKey(),
+    computation: () => 1,
+  });
   readonly isLoading = this.salesFacade.loadingProfitLossReport;
   readonly isExporting = signal(false);
   readonly serverError = this.salesFacade.errorMessage;
   readonly exportError = signal('');
   readonly showEconomicsNotes = signal(false);
   readonly loadingRows = [1, 2, 3, 4, 5];
-  private readonly lastAppliedFilterKey = signal('');
 
   toggleEconomicsNotes(): void {
     this.showEconomicsNotes.update((open) => !open);
@@ -205,19 +222,18 @@ export class ProfitLossPageComponent {
     if (value == null) {
       return this.transloco.translate('sales.profitLoss.economics.notAvailable');
     }
-    const sign = value < 0 ? '-' : '';
-    const amount = Math.abs(value).toLocaleString('en-IN', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-    return `${sign}₹${amount}`;
+    return this.localeFormatting.formatMoney(value);
   }
 
   formatMarginPercent(value: number | null | undefined): string {
     if (value == null) {
       return this.transloco.translate('sales.profitLoss.economics.notAvailable');
     }
-    return `${value.toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+    const formatted = new Intl.NumberFormat(this.localization.currentLanguage(), {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }).format(value);
+    return `${formatted}%`;
   }
 
   getKpiValue(kpi: { value: () => number | null; currency?: boolean; percent?: boolean }): string {
@@ -293,9 +309,9 @@ export class ProfitLossPageComponent {
     this.toDate.set(this.getDefaultToDate());
     this.typeFilter.set('all');
     this.searchValue.set('');
-    this.debouncedSearch.set('');
-    this.pageNumber.set(1);
+    this.searchReset.next('');
     this.pageSize.set(20);
+    this.pageNumber.set(1);
   }
 
   onExport(): void {
@@ -361,30 +377,6 @@ export class ProfitLossPageComponent {
   }
 
   private setupEffects(): void {
-    effect((onCleanup) => {
-      const search = this.searchValue().trim();
-      const handle = setTimeout(() => this.debouncedSearch.set(search), 300);
-      onCleanup(() => clearTimeout(handle));
-    });
-
-    effect(() => {
-      const normalizedSize = this.getDefaultPageSize(this.pagination().pageSize);
-      if (normalizedSize !== this.pageSize()) {
-        untracked(() => this.pageSize.set(normalizedSize));
-      }
-    });
-
-    effect(() => {
-      const filterKey = this.getFilterKey();
-      if (filterKey === this.lastAppliedFilterKey()) {
-        return;
-      }
-      untracked(() => this.lastAppliedFilterKey.set(filterKey));
-      if (this.pageNumber() !== 1) {
-        untracked(() => this.pageNumber.set(1));
-      }
-    });
-
     effect(() => {
       this.salesFacade.loadProfitLossReport(this.buildQueryParams());
     });

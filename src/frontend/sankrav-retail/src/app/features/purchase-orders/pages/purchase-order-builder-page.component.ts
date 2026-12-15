@@ -257,7 +257,7 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
   }
 
   async discardDraft(): Promise<void> {
-    await this.draftState.clearDraft(this.activeShopId());
+    await this.draftState.clearDraft(this.activeShopId(), this.purchaseOrderId);
     this.closeRequested.emit(this.hasServerMutation);
   }
 
@@ -317,7 +317,7 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
       }
       this.clearLocalDraftAfterCreate = false;
       void this.draftState
-        .clearDraft(this.activeShopId())
+        .clearDraft(this.activeShopId(), null)
         .then(() => this.router.navigate(['/inventory/purchase-orders', order.purchaseOrderId]));
     });
     effect(() => {
