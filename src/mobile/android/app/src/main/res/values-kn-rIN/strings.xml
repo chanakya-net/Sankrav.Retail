@@ -126,7 +126,6 @@
     <string name="einvoice_warning">ಇ-ಇನ್‌ವಾಯ್ಸ್ ನೀಡಬೇಕಾದ ಅಂಗಡಿಗಳಿಗೆ ಬಿಲ್ಲಿಂಗ್ ಲಭ್ಯವಿಲ್ಲ: IRN ರಚನೆಗೆ ಇನ್ನೂ ಬೆಂಬಲವಿಲ್ಲ.</string>
     <string name="billing_account">ಬಿಲ್ಲಿಂಗ್ ಖಾತೆ</string>
     <string name="billing_create">ಬಿಲ್ಲಿಂಗ್ ಖಾತೆ ರಚಿಸಿ</string>
-    <string name="billing_name">ಬಿಲ್ಲಿಂಗ್ ಖಾತೆಯ ಹೆಸರು</string>
     <string name="billing_choose">ಬಿಲ್ಲಿಂಗ್ ಖಾತೆ ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="affiliation_consent">ಅಂಗಡಿ ಮಾಲೀಕರ ಸಮ್ಮತಿ</string>
     <string name="affiliation_none">ಕವರೇಜ್ ಇಲ್ಲದೆ ಜೋಡಣೆ</string>
@@ -429,4 +428,5 @@
     <string name="camera_unavailable">ಕ್ಯಾಮೆರಾ ಲಭ್ಯವಿಲ್ಲ. ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ನೀಡಿ ಅಥವಾ ಬಾರ್‌ಕೋಡ್ ಟೈಪ್ ಮಾಡಿ.</string>
     <string name="scan_invalid">ಅಮಾನ್ಯ ಬಾರ್‌ಕೋಡ್. ಮತ್ತೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.</string>
     <string name="product_generate_barcode">ಬಾರ್‌ಕೋಡ್ ರಚಿಸಿ</string>
+    <string name="billing_name">ಬಿಲ್ಲಿಂಗ್ ಖಾತೆಯ ಹೆಸರು</string>
 </resources>

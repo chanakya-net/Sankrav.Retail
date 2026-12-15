@@ -126,7 +126,6 @@
     <string name="einvoice_warning">Billing is not available for shops that must issue e-invoices: IRN generation is not supported yet.</string>
     <string name="billing_account">Billing account</string>
     <string name="billing_create">Create billing account</string>
-    <string name="billing_name">Billing account name</string>
     <string name="billing_choose">Choose a billing account</string>
     <string name="affiliation_consent">Shop owner consent</string>
     <string name="affiliation_none">Affiliation without coverage</string>
@@ -429,4 +428,5 @@
     <string name="camera_unavailable">Camera unavailable. Allow camera access in Settings or enter the barcode manually.</string>
     <string name="scan_invalid">Invalid barcode. Scan again or enter it manually.</string>
     <string name="product_generate_barcode">Generate barcode</string>
+    <string name="billing_name">Billing account name</string>
 </resources>
