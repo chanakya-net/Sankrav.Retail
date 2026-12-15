@@ -3,7 +3,6 @@ using System.Data;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Features.Exports.Jobs;
-using Sankrav.Retail.Application.Features.Exports.Sales.Queries.ExportSales;
 using Sankrav.Retail.Application.Features.Exports.Sales.Services;
 using Sankrav.Retail.Application.Features.Exports.Tally;
 using Sankrav.Retail.Domain.Entities;
@@ -124,36 +123,6 @@ internal sealed class TallyExportStreamingProducer(
         }
 
         using var document = parsedDoc.Value;
-        var root = document.RootElement;
-        if (!ExportJobParameterReader.TryGetRequiredDate(root, "from", out var from)
-            || !ExportJobParameterReader.TryGetRequiredDate(root, "to", out var to))
-        {
-            return Errors.ExportJob.InvalidParameters;
-        }
-
-        if (from == DateOnly.MinValue || to == DateOnly.MaxValue)
-        {
-            return Errors.TallyExport.SelectionInvalid;
-        }
-
-        if (SalesExportRange.Validate(from, to) is { } rangeError)
-        {
-            return rangeError;
-        }
-
-        if (!ExportJobParameterReader.TryGetOptionalString(root, "scope", out var rawScope))
-        {
-            return Errors.ExportJob.InvalidParameters;
-        }
-
-        var scopeText = rawScope ?? nameof(TallyExportScope.All);
-        if (!TallyStreamingHelpers.TryParseNonOpeningScope(scopeText, out var scope))
-        {
-            return Errors.TallyExport.SelectionInvalid;
-        }
-
-        return new TallyJobParameters(from, to, scope);
+        return TallyJobParameters.Read(document.RootElement);
     }
-
-    private sealed record TallyJobParameters(DateOnly From, DateOnly To, TallyExportScope Scope);
 }
