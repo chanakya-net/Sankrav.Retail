@@ -1,5 +1,6 @@
 using Sankrav.Retail.Application.Common.Licensing;
 using Sankrav.Retail.Api.Extensions;
+using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Features.Sales.DTOs;
 using Sankrav.Retail.Application.Features.Sales.Services.Cancellations;
 using Microsoft.AspNetCore.Authorization;
@@ -41,7 +42,7 @@ public sealed partial class SalesController
         }
 
         var result = await service.CancelAsync(UserId!.Value, ActiveShopId!.Value, saleId, request, ct);
-        if (result.IsError && result.FirstError.Code == "SaleCancellation.PostingDisabled")
+        if (result.IsError && result.FirstError.Code == Errors.SaleCancellation.PostingDisabledCode)
         {
             return result.FirstError.ToUnavailableResult();
         }
