@@ -21,4 +21,4 @@
   font-weight: 600;
 }
 
-@include tax.shop-tax-fields('tax', 0.85rem, 0.76rem, true);
+@include tax.shop-tax-fields('tax', 0.85rem, 0.76rem);

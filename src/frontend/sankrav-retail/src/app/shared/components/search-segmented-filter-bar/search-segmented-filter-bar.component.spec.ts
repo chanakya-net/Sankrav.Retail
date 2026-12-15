@@ -82,17 +82,24 @@ describe('SearchSegmentedFilterBarComponent', () => {
     expect(emitted).toEqual(['inactive']);
   });
 
-  it('supports data-role-filter-value attribute and focusSearch()', async () => {
+  it('binds placeholder and searchValue, focuses on focusSearch(), and selects on selectSearch()', async () => {
     const { fixture, component } = await setup();
-    fixture.componentRef.setInput('valueAttribute', 'role');
+    fixture.componentRef.setInput('searchValue', 'milk');
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('[data-role-filter-value]')?.textContent?.trim()).toBe('all');
-
     const input = host.querySelector('input') as HTMLInputElement;
+    expect(input.placeholder).toBe('Search...');
+    expect(input.value).toBe('milk');
+
     const focusSpy = vi.spyOn(input, 'focus');
+    const selectSpy = vi.spyOn(input, 'select');
     component.focusSearch();
-    expect(focusSpy).toHaveBeenCalled();
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+    expect(selectSpy).not.toHaveBeenCalled();
+
+    component.selectSearch();
+    expect(focusSpy).toHaveBeenCalledTimes(2);
+    expect(selectSpy).toHaveBeenCalledTimes(1);
   });
 });

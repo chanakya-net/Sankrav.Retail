@@ -16,6 +16,7 @@ import { Store } from '@ngrx/store';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { IbAutocompleteComponent, IbButtonDirective, IbDialogComponent, IbErrorBannerComponent } from '@sankrav.retail/ui';
 import { LucidePlus } from '@lucide/angular';
+import { firstValueFrom } from 'rxjs';
 
 import { DefinitionAccessNoticeComponent } from '../../billing/status/definition-access-notice.component';
 import { OperatingAccessHintService } from '../../billing/status/operating-access-hint.service';
@@ -29,7 +30,6 @@ import { InventoryActions } from '../state/inventory.actions';
 import { HsnSuggestionLookupService } from '../services/hsn-suggestion-lookup.service';
 import type { HsnSuggestion } from '../services/inventory.models';
 import { InventoryService } from '../services/inventory.service';
-import type { BarcodeDetection } from '../../../core/services/barcode-detector.service';
 import { InputValidators } from '../../../shared/forms/input-validation';
 import { GstClassificationFieldsComponent } from '../../../shared/gst/gst-classification-fields.component';
 import { bindGstClassificationControls, gstClassificationValidator } from '../../../shared/gst/gst-classification-form';
@@ -79,12 +79,6 @@ export class AddProductOverlayComponent implements OnInit {
   readonly serverError = this.store.selectSignal(selectInventoryErrorMessage);
   readonly nameSuggestions = signal<string[]>([]);
   readonly barcodeSuggestions = signal<string[]>([]);
-  private readonly barcodeEntry!: ItemBarcodeController;
-
-  get barcodeGenerating() { return this.barcodeEntry.generating; }
-  get barcodeGenerateError() { return this.barcodeEntry.generateError; }
-  get barcodeReplaceConfirmVisible() { return this.barcodeEntry.replaceConfirmVisible; }
-  get isScannerOpen() { return this.barcodeEntry.isScannerOpen; }
 
   @Output() readonly closeRequested = new EventEmitter<void>();
 
@@ -107,14 +101,9 @@ export class AddProductOverlayComponent implements OnInit {
       ),
     },
   );
+  readonly barcode = new ItemBarcodeController(this.form.controls.barcode);
 
   constructor() {
-    this.barcodeEntry = new ItemBarcodeController({
-      barcodeControl: this.form.controls.barcode,
-      inventoryService: this.inventoryService,
-      alwaysConfirmReplace: false,
-      definitionAccess: this.definitionAccess,
-    });
     bindGstClassificationControls({
       form: this.form,
       supplyClass: this.form.controls.supplyClass,
@@ -198,27 +187,22 @@ export class AddProductOverlayComponent implements OnInit {
   }
 
   async onGenerateBarcode(): Promise<void> {
-    await this.barcodeEntry.generate();
-  }
-
-  confirmBarcodeReplace(): void {
-    this.barcodeEntry.confirmReplace();
-  }
-
-  cancelBarcodeReplace(): void {
-    this.barcodeEntry.cancelReplace();
-  }
-
-  openScanner(): void {
-    this.barcodeEntry.openScanner();
-  }
-
-  onScannerVisibilityChange(visible: boolean): void {
-    this.barcodeEntry.setScannerVisibility(visible);
-  }
-
-  onBarcodeDetected(detection: BarcodeDetection): void {
-    this.barcodeEntry.applyDetection(detection);
+    const currentBarcode = this.form.controls.barcode.value.trim();
+    const scope = this.definitionAccess.scope();
+    await this.barcode.runGenerate(
+      async () => (await firstValueFrom(this.inventoryService.generateItemBarcode())).barcode,
+      (generated) => {
+        if (scope !== this.definitionAccess.scope()) {
+          return;
+        }
+        if (currentBarcode) {
+          this.barcode.stageReplacement(generated);
+        } else {
+          this.barcode.applyBarcode(generated);
+        }
+      },
+      (error) => this.definitionAccess.creationError(error, scope, 'inventory.generateBarcodeError') ?? '',
+    );
   }
 
   onClose(): void {

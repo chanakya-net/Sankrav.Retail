@@ -34,8 +34,9 @@ import {
   SearchSegmentedFilterBarComponent,
   type SegmentedFilterOption,
 } from '../../../shared/components/search-segmented-filter-bar/search-segmented-filter-bar.component';
-import { ExpenseFormOverlayComponent } from '../components/expense-form-overlay.component';
+import { CorrectExpenseOverlayComponent } from '../components/correct-expense-overlay.component';
 import { ExpensesTableComponent } from '../components/expenses-table.component';
+import { RecordExpenseOverlayComponent } from '../components/record-expense-overlay.component';
 import {
   type ExpenseDto,
   type ExpenseListItemDto,
@@ -48,8 +49,8 @@ import { ExpensesFacade } from '../state/expenses.facade';
   selector: 'app-expenses-page',
   standalone: true,
   imports: [
+    CorrectExpenseOverlayComponent,
     DefinitionAccessNoticeComponent,
-    ExpenseFormOverlayComponent,
     SearchSegmentedFilterBarComponent,
     ExpensesTableComponent,
     IbButtonDirective,
@@ -61,6 +62,7 @@ import { ExpensesFacade } from '../state/expenses.facade';
     IbTagComponent,
     LucidePlus,
     LucideRefreshCw,
+    RecordExpenseOverlayComponent,
     TranslocoPipe,
   ],
   templateUrl: './expenses-page.component.html',
@@ -181,7 +183,7 @@ export class ExpensesPageComponent {
           label: this.transloco.translate('expenses.searchPlaceholder'),
           group: this.transloco.translate('shell.shortcutGroups.screen'),
           enabled: () => !this.showRecordOverlay() && !this.showCorrectOverlay(),
-          run: () => this.filterBar?.focusSearch(),
+          run: () => this.filterBar?.selectSearch(),
         },
         {
           id: 'expenses-record',

@@ -54,7 +54,7 @@
     <ib-card class="ib-table-fill">
       <div class="ib-filter-bar services-filters">
         <div class="services-search">
-          <svg lucideSearch [size]="16" class="ib-input-icon" aria-hidden="true" />
+          <svg lucideSearch [size]="16" class="services-search__icon" aria-hidden="true" />
           <input
             #searchInput
             type="text"
@@ -119,17 +119,17 @@
   }
 
   @if (showAddOverlay()) {
-    <app-service-form-overlay
+    <app-add-service-overlay
       (saved)="onServiceSaved()"
       (closeRequested)="onCloseAddService()"
-    ></app-service-form-overlay>
+    ></app-add-service-overlay>
   }
 
   @if (editingService(); as serviceBeingEdited) {
-    <app-service-form-overlay
+    <app-edit-service-overlay
       [service]="serviceBeingEdited"
       (saved)="onServiceSaved()"
       (closeRequested)="onCloseEditService()"
-    ></app-service-form-overlay>
+    ></app-edit-service-overlay>
   }
 </section>

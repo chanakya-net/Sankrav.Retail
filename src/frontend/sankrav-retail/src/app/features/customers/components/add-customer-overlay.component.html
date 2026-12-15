@@ -241,7 +241,7 @@
 
       <div class="ib-dialog-split__rail">
         <app-customer-credit-fields
-          [form]="form"
+          [formErrors]="form.errors"
           idPrefix="add-customer"
           errorPrefix="add-customer-overlay"
           [canEditCredit]="canEditCredit()"

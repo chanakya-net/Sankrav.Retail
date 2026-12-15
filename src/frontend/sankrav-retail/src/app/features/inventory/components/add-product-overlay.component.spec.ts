@@ -547,8 +547,8 @@ describe('AddProductOverlayComponent', () => {
 
     expect(inventoryService.generateItemBarcode).toHaveBeenCalled();
     expect(component.form.controls.barcode.value).toBe('GEN-0001');
-    expect(component.barcodeReplaceConfirmVisible()).toBe(false);
-    expect(component.barcodeGenerateError()).toBe('');
+    expect(component.barcode.replaceConfirmVisible()).toBe(false);
+    expect(component.barcode.generateError()).toBe('');
   });
 
   it('shows replace confirmation when barcode field has value', async () => {
@@ -558,7 +558,7 @@ describe('AddProductOverlayComponent', () => {
     await component.onGenerateBarcode();
 
     expect(inventoryService.generateItemBarcode).toHaveBeenCalled();
-    expect(component.barcodeReplaceConfirmVisible()).toBe(true);
+    expect(component.barcode.replaceConfirmVisible()).toBe(true);
     expect(component.form.controls.barcode.value).toBe('EXISTING-BAR');
   });
 
@@ -567,10 +567,10 @@ describe('AddProductOverlayComponent', () => {
     component.form.controls.barcode.setValue('EXISTING-BAR');
 
     await component.onGenerateBarcode();
-    component.confirmBarcodeReplace();
+    component.barcode.confirmReplace();
 
     expect(component.form.controls.barcode.value).toBe('GEN-0001');
-    expect(component.barcodeReplaceConfirmVisible()).toBe(false);
+    expect(component.barcode.replaceConfirmVisible()).toBe(false);
   });
 
   it('keeps existing barcode on cancellation', async () => {
@@ -578,10 +578,10 @@ describe('AddProductOverlayComponent', () => {
     component.form.controls.barcode.setValue('EXISTING-BAR');
 
     await component.onGenerateBarcode();
-    component.cancelBarcodeReplace();
+    component.barcode.cancelReplace();
 
     expect(component.form.controls.barcode.value).toBe('EXISTING-BAR');
-    expect(component.barcodeReplaceConfirmVisible()).toBe(false);
+    expect(component.barcode.replaceConfirmVisible()).toBe(false);
   });
 
   it('sets error signal when generate barcode fails', async () => {
@@ -591,7 +591,7 @@ describe('AddProductOverlayComponent', () => {
 
     await component.onGenerateBarcode();
 
-    expect(component.barcodeGenerateError()).toBe('inventory.generateBarcodeError');
+    expect(component.barcode.generateError()).toBe('inventory.generateBarcodeError');
     expect(component.form.controls.barcode.value).toBe('');
   });
 

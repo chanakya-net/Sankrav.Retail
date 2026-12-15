@@ -1,6 +1,6 @@
 import { watchBillingChanges } from '../services/billing-realtime.service';
 import { readVisibleBillingPages } from '../services/visible-billing-pages';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input } from '@angular/core';
 import { IbButtonDirective, IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideDownload, LucideFileText, LucideRefreshCw } from '@lucide/angular';
@@ -37,31 +37,24 @@ export class BillingDocumentLinksComponent {
     return current ? { ...current, account: this.account(), order: this.order() } : null;
   });
 
-  protected readonly rows = signal<readonly BillingDocument[]>([]);
+  private readonly authorityTracker = new BillingAuthorityTracker(this.authority, () => this.scope());
+  protected readonly rows = this.authorityTracker.resettable<readonly BillingDocument[]>(() => []);
   protected readonly currentVersionId = computed(() => this.rows()[0]?.versionId ?? null);
   protected readonly nextBeforeVersion = computed(() => {
     const list = this.rows();
     const oldest = list[list.length - 1];
     return oldest && oldest.version > 1 ? oldest.version : null;
   });
-  protected readonly loaded = signal(false);
-  protected readonly busy = signal(false);
-  protected readonly error = signal<string | null>(null);
+  protected readonly loaded = this.authorityTracker.resettable(() => false);
+  protected readonly busy = this.authorityTracker.resettable(() => false);
+  private readonly errorState = this.authorityTracker.errorSignal<string>('billing.denied');
+  protected readonly error = this.errorState.value;
   private destroyed = false;
-  private generation = 0;
-  private readonly authorityTracker: BillingAuthorityTracker;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
-      this.generation++;
     });
-    this.authorityTracker = new BillingAuthorityTracker(
-      this.authority,
-      () => this.scope(),
-      (denied) => this.clearState(denied ? 'billing.denied' : null),
-      () => this.error.set(null),
-    );
     watchBillingChanges(() => this.scope()?.account, ({ account }) => {
       if (account) this.load(this.rows().length);
     }, { blocked: this.busy, loadOnMount: this.autoLoad });
@@ -102,7 +95,7 @@ export class BillingDocumentLinksComponent {
       const existing = this.rows();
       const tail = existing[existing.length - 1];
       if (!tail || older[0].version >= tail.version) {
-        this.error.set('billing.documents.error');
+        this.errorState.set('billing.documents.error');
         return;
       }
       this.rows.set([...existing, ...older]);
@@ -127,16 +120,13 @@ export class BillingDocumentLinksComponent {
     if (!scope || this.busy()) {
       return;
     }
-    const generation = this.generation;
-    const revision = this.authority.state(scope.userId, scope.account).revision;
+    const epoch = this.authorityTracker.resetEpoch();
     const current = () =>
       !this.destroyed &&
       this.scope() === scope &&
-      this.generation === generation &&
-      this.authority.state(scope.userId, scope.account).revision === revision;
+      this.authorityTracker.resetEpoch() === epoch;
     this.busy.set(true);
-    this.error.set(null);
-    this.authorityTracker.clearDenialAlert();
+    this.errorState.set(null);
     let ownDenial = false;
     try {
       await work(scope, current);
@@ -169,22 +159,14 @@ export class BillingDocumentLinksComponent {
     if (denied || authLoss) {
       this.rows.set([]);
       this.loaded.set(false);
-      this.error.set('billing.denied');
+      this.errorState.set('billing.denied');
       if (denied) {
         this.authorityTracker.recordDenial(scope);
         return true;
       }
       return false;
     }
-    this.error.set('billing.documents.error');
+    this.errorState.set('billing.documents.error');
     return false;
-  }
-
-  private clearState(error: string | null) {
-    this.generation++;
-    this.rows.set([]);
-    this.loaded.set(false);
-    this.busy.set(false);
-    this.error.set(error);
   }
 }

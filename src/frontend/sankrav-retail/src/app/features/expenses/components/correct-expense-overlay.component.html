@@ -2,34 +2,30 @@
   [open]="true"
   size="lg"
   [flushBody]="true"
-  [panelClass]="isCorrection ? 'correct-expense-dialog' : 'record-expense-dialog'"
+  panelClass="correct-expense-dialog"
   [eyebrow]="'expenses.title' | transloco"
-  [title]="(isCorrection ? 'expenses.correctExpense' : 'expenses.recordExpense') | transloco"
-  [subtitle]="
-    (isCorrection ? 'expenses.correctExpenseDescription' : 'expenses.recordExpenseDescription')
-      | transloco
-  "
+  [title]="'expenses.correctExpense' | transloco"
+  [subtitle]="'expenses.correctExpenseDescription' | transloco"
   [closeLabel]="'common.close' | transloco"
   [busy]="isSubmitting()"
   (closed)="onClose()"
 >
   <form
-    [id]="modePrefix + '-expense-form'"
-    class="expense-overlay__form ib-dialog-split"
-    [class.correct-overlay__form]="isCorrection"
+    id="correct-expense-form"
+    class="correct-overlay__form ib-dialog-split"
     [formGroup]="form"
     (ngSubmit)="onSubmit()"
   >
     <div class="ib-dialog-split__banner">
-      @if (isCorrection && access.blockingMessage() && !securityBlocked()) {
+      @if (access.blockingMessage() && !securityBlocked()) {
         <p class="correct-overlay__hint" role="note" data-testid="restricted-correction-hint">
           {{ 'expenses.restrictedCorrectionHint' | transloco }}
         </p>
       }
-      @if (isCorrection && securityBlocked()) {
+      @if (securityBlocked()) {
         <ib-error-banner [message]="'billing.status.suspension.enforcedSecurity' | transloco" />
       }
-      @if (serverError() && (!isCorrection || !securityBlocked())) {
+      @if (serverError() && !securityBlocked()) {
         <ib-error-banner [message]="serverError() | transloco: localizedError()?.params ?? {}" />
       }
       @if (tillError()) {
@@ -41,7 +37,7 @@
         </p>
       }
       @for (error of localizedError()?.fieldErrors ?? []; track error.field) {
-        <small class="ib-field__error" [id]="overlayErrorPrefix + '-' + error.field + '-error'">
+        <small class="ib-field__error" [id]="'correct-expense-overlay-' + error.field + '-error'">
           {{ error.messageKey | transloco: error.params }}
         </small>
       }
@@ -60,7 +56,7 @@
             <span class="ib-required" aria-hidden="true"></span>
           </span>
           <ib-autocomplete
-            [listId]="modePrefix + '-expense-category-options'"
+            listId="correct-expense-category-options"
             [options]="selectableCategoryNames()"
             [value]="form.controls.categoryName.value"
             [disabled]="form.controls.categoryName.disabled"
@@ -75,12 +71,12 @@
               [placeholder]="'expenses.category' | transloco"
               [attr.aria-invalid]="controlInvalid('categoryName') ? 'true' : null"
               [attr.aria-describedby]="
-                controlDescriptions('categoryName', modePrefix + '-category-error') ?? null
+                controlDescriptions('categoryName', 'correct-category-error') ?? null
               "
             />
           </ib-autocomplete>
           @if (form.controls.categoryName.touched && form.controls.categoryName.invalid) {
-            <p [id]="modePrefix + '-category-error'" class="ib-field__error">
+            <p id="correct-category-error" class="ib-field__error">
               {{ 'common.required' | transloco }}
             </p>
           }
@@ -100,10 +96,10 @@
             formControlName="paidTo"
             [placeholder]="'common.placeholders.paidTo' | transloco"
             [attr.aria-invalid]="controlInvalid('paidTo') ? 'true' : null"
-            [attr.aria-describedby]="controlDescriptions('paidTo', modePrefix + '-paid-to-error')"
+            [attr.aria-describedby]="controlDescriptions('paidTo', 'correct-paid-to-error')"
           />
           @if (form.controls.paidTo.touched && form.controls.paidTo.invalid) {
-            <p [id]="modePrefix + '-paid-to-error'" class="ib-field__error">
+            <p id="correct-paid-to-error" class="ib-field__error">
               {{ 'common.required' | transloco }}
             </p>
           }
@@ -132,15 +128,11 @@
               formControlName="amount"
               [placeholder]="'common.placeholders.amount' | transloco"
               [attr.aria-invalid]="controlInvalid('amount') ? 'true' : null"
-              [attr.aria-describedby]="
-                controlDescriptions('amount', modePrefix + '-amount-error') ?? null
-              "
+              [attr.aria-describedby]="controlDescriptions('amount', 'correct-amount-error') ?? null"
             />
           </div>
           @if (form.controls.amount.touched && form.controls.amount.invalid) {
-            <p [id]="modePrefix + '-amount-error'" class="ib-field__error">
-              {{ 'common.required' | transloco }}
-            </p>
+            <p id="correct-amount-error" class="ib-field__error">{{ 'common.required' | transloco }}</p>
           }
         </label>
 
@@ -170,23 +162,18 @@
             formControlName="description"
             [placeholder]="'common.placeholders.description' | transloco"
             [attr.aria-describedby]="
-              fieldError('description') ? overlayErrorPrefix + '-description-error' : null
+              fieldError('description') ? 'correct-expense-overlay-description-error' : null
             "
             [attr.aria-invalid]="fieldError('description') ? 'true' : null"
           ></textarea>
         </label>
       </div>
-      <app-expense-gst-fields
-        [value]="gstDraft()"
-        [allowed]="gstAllowed()"
-        [error]="gstError()"
-        [disabled]="tillLocked() || isSubmitting()"
-        (changed)="changeGst($event)"
-      />
+      <app-expense-gst-fields [value]="gstDraft()" [allowed]="gstAllowed()" [error]="gstError()"
+        [disabled]="tillLocked() || isSubmitting()" (changed)="changeGst($event)" />
     </div>
 
     <div class="ib-dialog-split__rail">
-      @if (isCorrection && treatment() === 'SupplierSettlement') {
+      @if (treatment() === 'SupplierSettlement') {
         <p class="correct-overlay__provenance" data-testid="settlement-provenance">
           {{ 'expenses.treatment.supplierProvenance' | transloco }}
         </p>
@@ -209,13 +196,15 @@
 
       <app-till-pending-actions
         (lockedChange)="onTillLocked($event)"
-        [action]="isCorrection ? 'expense-correction' : 'expense-record'"
-        [target]="isCorrection ? (expenseId ?? '') : 'new'"
+        action="expense-correction"
+        [target]="expenseId"
       />
       <app-till-posting-fields
         [disabled]="tillLocked()"
         [evidence]="true"
-        [direction]="tillDirection"
+        [direction]="
+          form.controls.amount.value >= originalExpense.amount ? 'MoneyPaid' : 'MoneyReceived'
+        "
       />
     </div>
   </form>
@@ -232,18 +221,14 @@
     </button>
     <button
       type="submit"
-      [attr.form]="modePrefix + '-expense-form'"
+      form="correct-expense-form"
       ibButton
       variant="primary"
       [loading]="isSubmitting()"
-      [disabled]="
-        isSubmitting() || (isCorrection ? securityBlocked() : !!access.blockingMessage())
-      "
+      [disabled]="isSubmitting() || securityBlocked()"
     >
       <svg lucideCheck [size]="15" aria-hidden="true" />
-      <span>
-        {{ (isCorrection ? 'expenses.correctExpense' : 'expenses.recordExpense') | transloco }}
-      </span>
+      <span>{{ 'expenses.correctExpense' | transloco }}</span>
     </button>
   </ng-container>
 </ib-dialog>

@@ -110,12 +110,12 @@
   </ib-card>
 
   @if (showRecordOverlay()) {
-    <app-expense-form-overlay (closeRequested)="closeRecordOverlay()" />
+    <app-record-expense-overlay (closeRequested)="closeRecordOverlay()" />
   }
 
   @if (showCorrectOverlay() && selectedExpense(); as expenseToCorrect) {
     <!-- eslint-disable @angular-eslint/template/no-non-null-assertion -- The overlay is opened with the selected expense ID and cleared when it closes. -->
-    <app-expense-form-overlay
+    <app-correct-expense-overlay
       [expenseId]="selectedExpenseId()!"
       [originalExpense]="expenseToCorrect"
       (closeRequested)="closeCorrectOverlay()"

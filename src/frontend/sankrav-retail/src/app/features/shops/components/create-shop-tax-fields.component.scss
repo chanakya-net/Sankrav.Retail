@@ -1,6 +1,6 @@
 @use './shop-tax-fields' as tax;
 
-@include tax.shop-tax-fields('create', 0.84rem, 0.75rem, false);
+@include tax.shop-tax-fields('create', 0.84rem, 0.75rem);
 
 .create-gst-einvoice-source {
   grid-column: 1 / -1;

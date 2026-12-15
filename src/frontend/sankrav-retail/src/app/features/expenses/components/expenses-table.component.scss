@@ -9,6 +9,10 @@
 
 @include dir.avatar-circle('.expense-card__avatar', '.expense-name-cell__avatar', 2.35rem, 0.8rem, 1.9rem, 0.72rem);
 
+.expense-card__metrics span {
+  line-height: 1.25;
+}
+
 .expense-card__identity {
   display: inline-flex;
   align-items: center;

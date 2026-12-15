@@ -1,4 +1,4 @@
-<div class="ib-form-grid" [formGroup]="form()">
+<div class="ib-form-grid">
   <label class="ib-field ib-form-grid__wide">
     <span class="ib-label">
       {{ 'customers.creditLimit' | transloco }}
@@ -19,9 +19,9 @@
         step="0.01"
         [placeholder]="'common.placeholders.amount' | transloco"
         [attr.aria-describedby]="
-          hasFieldError('creditLimit') ? errorPrefix() + '-creditLimit-error' : null
+          hasCreditLimitError() ? errorPrefix() + '-creditLimit-error' : null
         "
-        [attr.aria-invalid]="hasFieldError('creditLimit') ? 'true' : null"
+        [attr.aria-invalid]="hasCreditLimitError() ? 'true' : null"
       />
     </div>
   </label>
@@ -39,11 +39,11 @@
       formControlName="creditPolicyMode"
       data-testid="credit-policy-select"
       [attr.aria-describedby]="
-        hasFieldError('creditPolicyMode') ? errorPrefix() + '-creditPolicyMode-error' : null
+        hasCreditPolicyError() ? errorPrefix() + '-creditPolicyMode-error' : null
       "
-      [attr.aria-invalid]="hasFieldError('creditPolicyMode') ? 'true' : null"
+      [attr.aria-invalid]="hasCreditPolicyError() ? 'true' : null"
     >
-      @for (option of creditPolicyOptions(); track option.value) {
+      @for (option of creditPolicyOptions; track option.value) {
         <option [value]="option.value">{{ option.label | transloco }}</option>
       }
     </select>
@@ -53,7 +53,7 @@
         {{ 'customers.creditPolicy.staffReadOnly' | transloco }}
       </small>
     }
-    @if (form().hasError('enforcedCreditRequiresLimit')) {
+    @if (formErrors()?.['enforcedCreditRequiresLimit']) {
       <small class="ib-field__error">
         {{ 'customers.creditPolicy.enforcedNeedsLimit' | transloco }}
       </small>
@@ -71,9 +71,9 @@
       [placeholder]="'customers.creditPolicy.noTerms' | transloco"
       data-testid="credit-terms-input"
       [attr.aria-describedby]="
-        hasFieldError('creditTermsDays') ? errorPrefix() + '-creditTermsDays-error' : null
+        hasCreditTermsError() ? errorPrefix() + '-creditTermsDays-error' : null
       "
-      [attr.aria-invalid]="hasFieldError('creditTermsDays') ? 'true' : null"
+      [attr.aria-invalid]="hasCreditTermsError() ? 'true' : null"
     />
     <small class="ib-field__hint">{{ 'customers.creditPolicy.termsHint' | transloco }}</small>
   </label>

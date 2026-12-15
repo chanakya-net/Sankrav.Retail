@@ -38,13 +38,16 @@ export class SearchSegmentedFilterBarComponent<T extends string = string> {
   @Input() searchInputId?: string;
   @Input() searchInputType: 'text' | 'search' = 'text';
   @Input() searchMaxLength: number | null = null;
-  @Input() valueAttribute: 'status' | 'role' = 'status';
   @Input() layout: 'panel' | 'inline' = 'panel';
 
   @Output() readonly searchValueChange = new EventEmitter<string>();
   @Output() readonly filterValueChange = new EventEmitter<T>();
 
   focusSearch(): void {
+    this.searchInput()?.nativeElement.focus();
+  }
+
+  selectSearch(): void {
     const el = this.searchInput()?.nativeElement;
     if (el) {
       el.focus();
