@@ -175,6 +175,7 @@ private struct AddCustomerView: View {
     let wideBody: Bool
 
     var body: some View {
+        @Bindable var bindable = model
         let draft = model.parties.customerDraft
         VStack(spacing: Measure.none) {
             PartyFormHeaderView(
@@ -197,125 +198,34 @@ private struct AddCustomerView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, Measure.micro)
             }
-            switch draft.step {
-            case .choice: gstChoice
-            case .lookup: gstLookup
-            case .form: formStepBody
-            }
-        }
-        .disabled(model.parties.writing)
-    }
-
-    private var gstChoice: some View {
-        VStack(spacing: Measure.none) {
-            List {
-                if let error = model.parties.errorKey { Notice(key: error, tone: .error) }
-                Section {
-                    registrationOption(
-                        title: "party_gst_registered",
-                        hint: "party_gst_registered_hint",
-                        symbol: "doc.text.magnifyingglass"
-                    ) {
+            if draft.step == .form {
+                formStepBody
+            } else {
+                PartyGstStepView(
+                    step: draft.step,
+                    lookupGstin: $bindable.parties.customerDraft.lookupGstin,
+                    lookupExpired: draft.lookupExpired,
+                    submitting: model.parties.submitting,
+                    coolingDown: model.parties.throttled.keys.contains(.customerLookup),
+                    errorKey: model.parties.errorKey,
+                    onChooseLookup: {
                         model.parties.customerDraft.registeredChoice = true
                         model.parties.customerDraft.step = .lookup
-                    }
-                    registrationOption(
-                        title: "party_gst_unregistered",
-                        hint: "party_gst_unregistered_hint",
-                        symbol: "square.and.pencil"
-                    ) {
+                    },
+                    onChooseManual: {
                         model.parties.customerDraft.registeredChoice = false
                         model.parties.customerDraft.lookupGstin = ""
                         model.parties.customerDraft.useManualEntry()
-                    }
-                } header: {
-                    Heading("party_gst_title")
-                        .textCase(nil)
-                        .foregroundStyle(brand.ink)
-                        .padding(.bottom, Measure.small)
-                }
+                    },
+                    onBackToChoice: { model.parties.customerDraft.step = .choice },
+                    onLookup: model.lookupCustomerGST,
+                    onSkipManual: { model.parties.customerDraft.useManualEntry() },
+                    onCancel: model.closeAddCustomer
+                )
+                .onChange(of: draft.lookupGstin) { model.invalidateCustomerLookup() }
             }
-            .listStyle(.insetGrouped)
-            .disabled(model.parties.submitting)
-            HStack {
-                Button("cancel", action: model.closeAddCustomer)
-                    .buttonStyle(.bordered)
-                    .tint(brand.ink2)
-                    .disabled(model.parties.submitting)
-                Spacer()
-            }
-            .modifier(BottomFooterBarSurface())
         }
-    }
-
-    private func registrationOption(
-        title: LocalizedStringKey,
-        hint: LocalizedStringKey,
-        symbol: String,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            HStack(spacing: Measure.medium) {
-                Image(systemName: symbol)
-                    .font(.title2)
-                    .foregroundStyle(brand.primaryInk)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: Measure.micro) {
-                    Text(title).font(.headline).foregroundStyle(brand.ink)
-                    Text(hint).font(.subheadline).foregroundStyle(brand.ink2)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.forward")
-                    .foregroundStyle(.tertiary)
-                    .accessibilityHidden(true)
-            }
-            .padding(.vertical, Measure.small)
-        }
-    }
-
-    private var gstLookup: some View {
-        @Bindable var bindable = model
-        let draft = model.parties.customerDraft
-        let manualKey = draft.lookupExpired ? "gst_keep_manual" : "gst_manual"
-        return VStack(spacing: Measure.none) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Measure.regular) {
-                    if let error = model.parties.errorKey { Notice(key: error, tone: .error) }
-                    GroupedSection {
-                        Heading("party_gst_lookup_title")
-                        Text("party_gst_lookup_hint").font(TypeScale.subheadline).foregroundStyle(brand.muted)
-                        if draft.lookupExpired { Notice(key: "gst_expired", tone: .attention) }
-                        FormField(key: "gstin", value: $bindable.parties.customerDraft.lookupGstin, uppercase: true)
-                        Button {
-                            model.parties.customerDraft.useManualEntry()
-                        } label: {
-                            Text(LocalizedStringKey(manualKey))
-                                .foregroundStyle(brand.primaryInk)
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
-                        .disabled(model.parties.submitting)
-                        .accessibilityIdentifier(manualKey)
-                    }
-                }
-                .frame(maxWidth: Measure.formWidth)
-                .padding(Measure.regular)
-            }
-            .scrollDismissesKeyboard(.interactively)
-            PartyFooterBarView(
-                submitKey: "party_gst_find",
-                submitId: "party-gst-find",
-                submitting: model.parties.submitting,
-                canSubmit: !model.parties.throttled.keys.contains(.customerLookup),
-                onCancel: { model.parties.customerDraft.step = .choice },
-                onSubmit: model.lookupCustomerGST,
-                secondaryKey: "back",
-                submitIcon: nil
-            )
-        }
-        .onChange(of: draft.lookupGstin) { model.invalidateCustomerLookup() }
+        .disabled(model.parties.writing)
     }
 
     private var formStepBody: some View {

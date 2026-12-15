@@ -286,7 +286,6 @@
     <string name="common_active">सक्रिय</string>
     <string name="common_inactive">निष्क्रिय</string>
     <string name="party_gst_title">क्या आपके पास उनका GST नंबर है?</string>
-    <string name="party_gst_hint">उनका पंजीकरण खोजें या विवरण स्वयं दर्ज करें।</string>
     <string name="party_gst_registered">मेरे पास उनका GST नंबर है</string>
     <string name="party_gst_registered_hint">उनका पंजीकृत नाम और पता खोजें।</string>
     <string name="party_gst_unregistered">मेरे पास उनका GST नंबर नहीं है</string>
@@ -322,7 +321,6 @@
     <string name="customer_credit_staff_readonly">केवल मालिक या प्रबंधक क्रेडिट सेटिंग बदल सकते हैं।</string>
     <string name="customer_is_active">सक्रिय है</string>
     <string name="supplier_add">आपूर्तिकर्ता जोड़ें</string>
-    <string name="supplier_add_desc">एक ऐसा आपूर्तिकर्ता बनाएं जो आपकी सभी दुकानों में साझा हो।</string>
     <string name="supplier_empty">कोई आपूर्तिकर्ता नहीं मिला</string>
     <string name="supplier_empty_desc">अपना पहला आपूर्तिकर्ता जोड़कर शुरुआत करें।</string>
     <string name="supplier_preferred">प्राथमिक</string>
@@ -430,4 +428,5 @@
     <string name="register_account">खाता बनाएं</string>
     <string name="reset_password">अपना पासवर्ड रीसेट करें</string>
     <string name="send_reset">रीसेट लिंक भेजें</string>
+    <string name="supplier_add_desc">मौजूदा दुकान में सप्लायर जोड़ें।</string>
 </resources>

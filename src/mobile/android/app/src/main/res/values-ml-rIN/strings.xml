@@ -286,7 +286,6 @@
     <string name="common_active">സജീവമാണ്</string>
     <string name="common_inactive">നിഷ്ക്രിയം</string>
     <string name="party_gst_title">അവരുടെ GST നമ്പർ നിങ്ങളുടെ പക്കലുണ്ടോ?</string>
-    <string name="party_gst_hint">അവരുടെ രജിസ്ട്രേഷൻ കണ്ടെത്തുക അല്ലെങ്കിൽ വിവരങ്ങൾ സ്വയം നൽകുക.</string>
     <string name="party_gst_registered">അവരുടെ GST നമ്പർ എന്റെ പക്കലുണ്ട്</string>
     <string name="party_gst_registered_hint">അവരുടെ രജിസ്റ്റർ ചെയ്ത പേരും വിലാസവും കണ്ടെത്തുക.</string>
     <string name="party_gst_unregistered">അവരുടെ GST നമ്പർ എന്റെ പക്കലില്ല</string>
@@ -322,7 +321,6 @@
     <string name="customer_credit_staff_readonly">ഉടമയ്ക്കോ മാനേജർക്കോ മാത്രമേ ക്രെഡിറ്റ് ക്രമീകരണം മാറ്റാനാകൂ.</string>
     <string name="customer_is_active">സജീവമാണ്</string>
     <string name="supplier_add">വിതരണക്കാരനെ ചേർക്കുക</string>
-    <string name="supplier_add_desc">നിങ്ങളുടെ എല്ലാ കടകളിലും പങ്കിടുന്ന വിതരണക്കാരനെ സൃഷ്ടിക്കുക.</string>
     <string name="supplier_empty">വിതരണക്കാരെ കണ്ടെത്തിയില്ല</string>
     <string name="supplier_empty_desc">നിങ്ങളുടെ ആദ്യ വിതരണക്കാരനെ ചേർത്ത് ആരംഭിക്കുക.</string>
     <string name="supplier_preferred">മുൻഗണന</string>
@@ -430,4 +428,5 @@
     <string name="register_account">അക്കൗണ്ട് സൃഷ്ടിക്കുക</string>
     <string name="reset_password">നിങ്ങളുടെ പാസ്‌വേഡ് റീസെറ്റ് ചെയ്യുക</string>
     <string name="send_reset">റീസെറ്റ് ലിങ്ക് അയയ്ക്കുക</string>
+    <string name="supplier_add_desc">നിലവിലെ കടയിലേക്ക് ഒരു വിതരണക്കാരനെ ചേർക്കുക.</string>
 </resources>

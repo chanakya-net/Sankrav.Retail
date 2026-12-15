@@ -2,24 +2,18 @@ package com.sankrav.retail.features.parties
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,6 +23,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -71,46 +66,44 @@ private fun SupplierDirectoryView(
     onAction: (PartyAction) -> Unit,
 ) {
     val colors = LocalBrand.current
-    Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
-            SupplierDirectoryHeader(state.suppliersLoading, onAction)
-            if (state.suppliersLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
-            Column(Modifier.padding(horizontal = Scale.field)) {
-                state.error?.let { Notice(it.messageId, Tone.Error) }
-                if (state.pending == null) {
-                    Input(R.string.common_search, state.supplierSearch, tag = "supplier-search") {
-                        onAction(PartyAction.SearchSuppliers(it))
-                    }
-                } else {
-                    Text(stringResource(R.string.party_save_unknown))
-                }
+    Column(Modifier.fillMaxSize()) {
+        Surface(color = colors.surface) {
+            Column(Modifier.fillMaxWidth().padding(Scale.field)) {
+                Heading(R.string.nav_suppliers)
             }
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(if (wideBody) 2 else 1),
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(Scale.field),
-                horizontalArrangement = Arrangement.spacedBy(Scale.field),
-                verticalArrangement = Arrangement.spacedBy(Scale.field),
-            ) {
-                if (state.showEmptySuppliers) {
-                    item {
-                        Column {
-                            Text(stringResource(R.string.supplier_empty))
-                            if (state.pending == null && state.supplierSearch.isBlank()) {
-                                Text(stringResource(R.string.supplier_empty_desc))
-                            }
+        }
+        HorizontalDivider(color = colors.border)
+        Column(Modifier.padding(horizontal = Scale.field)) {
+            state.error?.let { Notice(it.messageId, Tone.Error) }
+            if (state.pending == null) {
+                Input(R.string.common_search, state.supplierSearch, tag = "supplier-search") {
+                    onAction(PartyAction.SearchSuppliers(it))
+                }
+            } else {
+                Text(stringResource(R.string.party_save_unknown))
+            }
+        }
+        PartyResults(PartyKind.Supplier, state, wideBody, Modifier.weight(1f), onAction) {
+            if (state.showEmptySuppliers) {
+                item {
+                    Column {
+                        Text(stringResource(R.string.supplier_empty))
+                        if (state.pending == null && state.supplierPage == 1 && state.supplierSearch.isBlank()) {
+                            Text(stringResource(R.string.supplier_empty_desc))
                         }
                     }
                 }
-                items(state.suppliers, key = { it.supplierId }) { SupplierRowCard(it) }
-                directoryActions(state, PartyKind.Supplier, onAction)
-                item { Spacer(Modifier.size(Scale.fabClearance)) }
             }
+            items(state.suppliers, key = { it.supplierId }) { SupplierRowCard(it) }
         }
         if (isOwner && state.pending == null) {
             ExtendedFloatingActionButton(
                 onClick = { onAction(PartyAction.OpenAddSupplier) },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(Scale.gap).testTag("add-supplier-button"),
+                modifier =
+                    Modifier
+                        .align(Alignment.End)
+                        .padding(horizontal = Scale.gap, vertical = Scale.sm)
+                        .testTag("add-supplier-button"),
                 containerColor = colors.primary,
                 contentColor = colors.primaryFg,
                 icon = { Icon(painterResource(R.drawable.ic_add), null, Modifier.size(Scale.icon)) },
@@ -121,59 +114,35 @@ private fun SupplierDirectoryView(
 }
 
 @Composable
-private fun SupplierDirectoryHeader(
-    loading: Boolean,
-    onAction: (PartyAction) -> Unit,
-) {
-    val colors = LocalBrand.current
-    Column {
-        Surface(color = colors.surface) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Scale.field, vertical = Scale.sm),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Scale.sm),
-            ) {
-                Column(Modifier.weight(1f)) { Heading(R.string.nav_suppliers) }
-                IconButton(
-                    onClick = { onAction(PartyAction.RefreshSuppliers) },
-                    enabled = !loading,
-                    modifier = Modifier.size(Scale.target).testTag("suppliers-refresh"),
-                ) {
-                    Icon(painterResource(R.drawable.ic_refresh), stringResource(R.string.refresh), tint = colors.ink)
-                }
-            }
-        }
-        HorizontalDivider(color = colors.border)
-    }
-}
-
-@Composable
 private fun SupplierRowCard(supplier: SupplierDto) {
     val colors = LocalBrand.current
     val location = listOfNotNull(supplier.city, supplier.pin).filter { it.isNotBlank() }.joinToString(", ")
+    val taxLabel =
+        supplier.gstin?.ifBlank { null }
+            ?: SupplierRegType.entries.firstOrNull { it.wire == supplier.registrationType }?.let { stringResource(it.label) }
+            ?: stringResource(R.string.supplier_gst_unregistered)
     SectionCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Scale.sm),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(supplier.name, style = DashboardType.sectionTitle, color = colors.ink)
-                if (location.isNotBlank()) Text(location, style = DashboardType.body, color = colors.muted)
+        Column(verticalArrangement = Arrangement.spacedBy(Scale.xs)) {
+            Text(supplier.name, style = MaterialTheme.typography.titleSmall, color = colors.ink)
+            if (location.isNotBlank()) Text(location, style = MaterialTheme.typography.bodySmall, color = colors.ink2)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Scale.sm),
+                verticalArrangement = Arrangement.spacedBy(Scale.xs),
+            ) {
+                if (supplier.isPreferred) PartyBadge(R.string.supplier_preferred, active = true, primary = true)
+                PartyBadge(if (supplier.isActive) R.string.common_active else R.string.common_inactive, supplier.isActive)
             }
-            if (supplier.isPreferred) PartyBadge(R.string.supplier_preferred, active = true, primary = true)
-            PartyBadge(if (supplier.isActive) R.string.common_active else R.string.common_inactive, supplier.isActive)
+            Text(taxLabel, style = MaterialTheme.typography.bodySmall, color = colors.ink2)
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(
-                text =
-                    supplier.gstin?.ifBlank { null }
-                        ?: SupplierRegType.entries.firstOrNull { it.wire == supplier.registrationType }?.let { stringResource(it.label) }
-                        ?: stringResource(R.string.supplier_gst_unregistered),
-                style = DashboardType.micro,
-                color = colors.ink2,
-            )
-            Detail(R.string.supplier_balance_due, formatPartyAmount(supplier.balanceDue))
+        HorizontalDivider(color = colors.border)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(Scale.xs),
+            maxItemsInEachRow = if (LocalDensity.current.fontScale > PARTY_COMPACT_TEXT_LIMIT) 1 else 2,
+        ) {
+            Text(stringResource(R.string.supplier_balance_due), style = MaterialTheme.typography.bodySmall, color = colors.ink2)
+            Text(formatPartyAmount(supplier.balanceDue), style = MaterialTheme.typography.titleSmall, color = colors.ink)
         }
     }
 }
@@ -190,7 +159,9 @@ private fun AddSupplierView(
         PartyFormHeader(R.string.supplier_add, R.string.supplier_add_desc, enabled = !state.writing) {
             onAction(PartyAction.CloseAddSupplier)
         }
-        PartyStepStrip(onStepTwo = draft.step == PartyGstStep.Form, stepTwoLabel = R.string.supplier_info)
+        if (LocalDensity.current.fontScale <= PARTY_COMPACT_TEXT_LIMIT) {
+            PartyStepStrip(onStepTwo = draft.step == PartyGstStep.Form, stepTwoLabel = R.string.supplier_info)
+        }
         if (state.submitting) LinearProgressIndicator(Modifier.fillMaxWidth())
         val operation = if (draft.step == PartyGstStep.Lookup) PartyOperation.SupplierLookup else PartyOperation.SupplierSave
         state.throttled[operation]?.let { until ->
@@ -215,26 +186,10 @@ private fun SupplierGstStepBody(
     wideBody: Boolean,
     onAction: (PartyAction) -> Unit,
 ) {
-    val props =
-        PartyGstStepProps(
-            draft.step,
-            draft.registeredChoice,
-            draft.lookupGstin,
-            draft.lookupExpired,
-            state.submitting,
-            PartyOperation.SupplierLookup in state.throttled,
-        )
     val callbacks =
         PartyGstCallbacks(
-            onSelectChoice = {
-                onAction(
-                    PartyAction.EditSupplier(draft.copy(registeredChoice = it, lookupGstin = if (it) draft.lookupGstin else "")),
-                )
-            },
-            onContinueChoice = {
-                val next = if (draft.registeredChoice == true) draft.copy(step = PartyGstStep.Lookup) else draft.manual()
-                onAction(PartyAction.EditSupplier(next))
-            },
+            onChooseLookup = { onAction(PartyAction.EditSupplier(draft.copy(registeredChoice = true, step = PartyGstStep.Lookup))) },
+            onChooseManual = { onAction(PartyAction.EditSupplier(draft.copy(registeredChoice = false, lookupGstin = "").manual())) },
             onBackToChoice = { onAction(PartyAction.EditSupplier(draft.copy(step = PartyGstStep.Choice))) },
             onEditGstin = { onAction(PartyAction.EditSupplier(draft.copy(lookupGstin = it))) },
             onLookup = { onAction(PartyAction.LookupSupplierGst) },
@@ -242,6 +197,14 @@ private fun SupplierGstStepBody(
                 onAction(PartyAction.EditSupplier(draft.manual()))
             },
             onCancel = { onAction(PartyAction.CloseAddSupplier) },
+        )
+    val props =
+        PartyGstStepProps(
+            draft.step,
+            draft.lookupGstin,
+            draft.lookupExpired,
+            state.submitting,
+            PartyOperation.SupplierLookup in state.throttled,
         )
     PartyGstStartSection(props, state.error?.messageId, wideBody, callbacks)
 }
@@ -345,7 +308,7 @@ private fun SupplierGstCard(
     val isOverseas = draft.registrationType == SupplierRegType.Overseas
     SectionCard {
         PartyCardHeader(R.string.supplier_gst_title)
-        val regTypes = SupplierRegType.entries
+        val regTypes = SupplierRegType.entries.filterNot { it == SupplierRegType.Choose }
         Text(stringResource(R.string.supplier_gst_type), style = MaterialTheme.typography.labelLarge, color = LocalBrand.current.ink2)
         ChoiceChips(regTypes.map { stringResource(it.label) }, regTypes.indexOf(draft.registrationType)) { index ->
             onAction(PartyAction.EditSupplier(draft.withType(regTypes[index])))

@@ -286,7 +286,6 @@
     <string name="common_active">Active</string>
     <string name="common_inactive">Inactive</string>
     <string name="party_gst_title">Do you have their GST number?</string>
-    <string name="party_gst_hint">Look up their registration or enter the details yourself.</string>
     <string name="party_gst_registered">I have their GST number</string>
     <string name="party_gst_registered_hint">Look up their registered name and address.</string>
     <string name="party_gst_unregistered">I don’t have their GST number</string>
@@ -322,7 +321,6 @@
     <string name="customer_credit_staff_readonly">Only an owner or manager can change credit settings.</string>
     <string name="customer_is_active">Is Active</string>
     <string name="supplier_add">Add Supplier</string>
-    <string name="supplier_add_desc">Create a supplier that is shared across all your shops.</string>
     <string name="supplier_empty">No suppliers found</string>
     <string name="supplier_empty_desc">Start by adding your first supplier.</string>
     <string name="supplier_preferred">Preferred</string>
@@ -430,4 +428,5 @@
     <string name="register_account">Create account</string>
     <string name="reset_password">Reset your password</string>
     <string name="send_reset">Send reset link</string>
+    <string name="supplier_add_desc">Add a supplier to the current shop.</string>
 </resources>
