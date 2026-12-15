@@ -93,16 +93,6 @@ public sealed class AddServiceCommandHandler(
 
         await serviceRepository.AddAsync(service, cancellationToken);
 
-        return new ServiceDto(
-            service.Id,
-            service.Code,
-            service.Name,
-            service.Description,
-            service.Price,
-            service.HsnCode,
-            service.TaxRatePercent,
-            service.TaxIncluded,
-            service.IsActive,
-            service.SupplyClass);
+        return ServiceDto.From(service);
     }
 }
