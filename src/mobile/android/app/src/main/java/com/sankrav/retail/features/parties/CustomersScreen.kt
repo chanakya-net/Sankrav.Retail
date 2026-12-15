@@ -85,8 +85,6 @@ private fun CustomerDirectoryView(
                     Input(R.string.common_search, state.customerSearch, tag = "customer-search") {
                         onAction(PartyAction.SearchCustomers(it))
                     }
-                } else {
-                    Text(stringResource(R.string.party_save_unknown))
                 }
             }
             PartyResults(PartyKind.Customer, state, wideBody, Modifier.weight(1f), onAction) {

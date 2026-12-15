@@ -298,3 +298,16 @@ struct PartyBadgeView: View {
             }
     }
 }
+
+struct DirectorySearch: ViewModifier {
+    let enabled: Bool
+    @Binding var text: String
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.searchable(text: $text, prompt: Text("common_search"))
+        } else {
+            content
+        }
+    }
+}

@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -22,6 +23,11 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import com.sankrav.retail.R
+import com.sankrav.retail.core.ui.Action
+import com.sankrav.retail.core.ui.Detail
+import com.sankrav.retail.core.ui.Notice
+import com.sankrav.retail.core.ui.Style
+import com.sankrav.retail.core.ui.Tone
 import com.sankrav.retail.theme.Scale
 
 internal const val PARTY_COMPACT_TEXT_LIMIT = 1.3f
@@ -63,9 +69,33 @@ internal fun PartyResults(
             horizontalArrangement = Arrangement.spacedBy(Scale.field),
             verticalArrangement = Arrangement.spacedBy(Scale.field),
         ) {
+            if (state.pending != null) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    RecoveryHeader(kind, state)
+                }
+            }
             content()
             directoryActions(state, kind, onAction)
             item { Spacer(Modifier.size(Scale.fabClearance)) }
+        }
+    }
+}
+
+private fun PartiesState.hasMatches(kind: PartyKind) = if (kind == PartyKind.Customer) customers.isNotEmpty() else suppliers.isNotEmpty()
+
+@Composable
+private fun RecoveryHeader(
+    kind: PartyKind,
+    state: PartiesState,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
+        Notice(R.string.party_save_unknown, Tone.Warning)
+        if (state.pending == kind) {
+            val name = if (kind == PartyKind.Customer) state.customerDraft.name else state.supplierDraft.name
+            Detail(R.string.recovery_draft, name)
+            if (state.hasMatches(kind)) {
+                Text(stringResource(R.string.recovery_matches), style = MaterialTheme.typography.titleSmall)
+            }
         }
     }
 }
@@ -97,17 +127,31 @@ private fun LazyGridScope.directoryActions(
     }
     if (state.pending == kind) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Column {
-                Text(if (customer) state.customerDraft.name else state.supplierDraft.name)
-                TextButton(
-                    enabled = state.canResolve(kind),
-                    onClick = { onAction(PartyAction.Resolve(kind, false)) },
-                ) { Text(stringResource(R.string.party_found)) }
-                TextButton(
-                    enabled = state.canResolve(kind) && !hasNext,
-                    onClick = { onAction(PartyAction.Resolve(kind, true)) },
-                ) { Text(stringResource(R.string.party_review_retry)) }
+            val matches = state.hasMatches(kind)
+            RecoveryActions(matches, hasNext, state.canResolve(kind)) { resume ->
+                onAction(PartyAction.Resolve(kind, resume))
             }
+        }
+    }
+}
+
+@Composable
+private fun RecoveryActions(
+    matches: Boolean,
+    hasNext: Boolean,
+    enabled: Boolean,
+    resolve: (Boolean) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
+        if (matches) {
+            Action(R.string.party_found, enabled = enabled) { resolve(false) }
+        }
+        if (!hasNext) {
+            Action(
+                R.string.party_review_retry,
+                style = if (matches) Style.Outlined else Style.Primary,
+                enabled = enabled,
+            ) { resolve(true) }
         }
     }
 }

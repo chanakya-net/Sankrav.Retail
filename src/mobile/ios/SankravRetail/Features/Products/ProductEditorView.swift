@@ -3,6 +3,7 @@ import SwiftUI
 struct ProductEditorView: View {
     @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
+    @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var textSize
     private enum Field: Hashable { case name, description, barcode, unit, hsn, rate }
     @FocusState private var editing: Field?
@@ -138,7 +139,10 @@ struct ProductEditorView: View {
                 Button("replace_code") { model.resolveBarcode(replace: true) }
                 Button("keep_barcode", role: .cancel) { model.resolveBarcode(replace: false) }
             } message: { code in
-                Text(verbatim: code)
+                let current = locale.catalogValue("current_barcode")
+                let replacement = locale.catalogValue("new_barcode")
+                let lines = [current, draft.wrappedValue.barcode, "", replacement, code]
+                Text(verbatim: lines.joined(separator: "\n"))
             }
             entry("product_description", field: .description) {
                 TextField(text: draft.description, axis: .vertical) { EmptyView() }
@@ -176,7 +180,7 @@ struct ProductEditorView: View {
             ? AnyLayout(VStackLayout(spacing: Measure.small))
             : AnyLayout(HStackLayout(spacing: Measure.medium))
         return layout {
-            ProductScanButton(accept: model.scanProductBarcode)
+            ProductScanButton(manual: { editing = .barcode }, accept: model.scanProductBarcode)
                 .accessibilityIdentifier("product-scan")
             Button("product_generate_short", systemImage: "barcode") {
                 editing = nil

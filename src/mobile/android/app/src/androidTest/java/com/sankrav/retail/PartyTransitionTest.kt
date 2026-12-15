@@ -23,6 +23,7 @@ import com.sankrav.retail.features.parties.CustomersScreen
 import com.sankrav.retail.features.parties.PartiesState
 import com.sankrav.retail.features.parties.PartyAction
 import com.sankrav.retail.features.parties.PartyGstStep
+import com.sankrav.retail.features.parties.PartyKind
 import com.sankrav.retail.features.parties.SupplierDraft
 import com.sankrav.retail.features.parties.SuppliersScreen
 import com.sankrav.retail.theme.RetailTheme
@@ -64,6 +65,30 @@ internal class PartyTransitionTest {
             is PartyAction.EditSupplier -> state = state.copy(supplierDraft = action.draft)
             else -> error("Unexpected action during resize")
         }
+    }
+
+    @Test
+    fun emptyRecoveryPageNeverClaimsAMatchAndOnlyAllowsReviewAtTheEnd() {
+        setup(customer = true)
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.runOnIdle {
+            state =
+                PartiesState(
+                    pending = PartyKind.Customer,
+                    customersLoaded = true,
+                    customerDraft = CustomerDraft(name = "Market", phoneNumber = "9000000001"),
+                    customerSearch = "9000000001",
+                    customerHasNext = true,
+                )
+        }
+        compose.onNodeWithText(app.getString(R.string.party_found)).assertDoesNotExist()
+        compose.onNodeWithText(app.getString(R.string.party_review_retry)).assertDoesNotExist()
+        compose.runOnIdle {
+            wide = true
+            state = state.copy(customerHasNext = false, customerPage = 2)
+        }
+        compose.onNodeWithText(app.getString(R.string.party_review_retry)).assertExists()
+        compose.onNodeWithText(app.getString(R.string.party_found)).assertDoesNotExist()
     }
 
     @Test

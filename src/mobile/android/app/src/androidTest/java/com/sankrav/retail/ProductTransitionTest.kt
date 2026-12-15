@@ -36,6 +36,7 @@ import com.sankrav.retail.features.products.ProductFilter
 import com.sankrav.retail.features.products.ProductsScreen
 import com.sankrav.retail.features.products.ProductsState
 import com.sankrav.retail.features.products.SalesMode
+import com.sankrav.retail.features.products.ScanIssue
 import com.sankrav.retail.theme.RetailTheme
 import org.junit.Rule
 import org.junit.Test
@@ -213,6 +214,8 @@ internal class ProductTransitionTest {
         field.performTextInput("001")
         generate.performScrollTo().performClick()
         compose.runOnIdle { wide = true }
+        compose.onNodeWithText("Current barcode").assertIsDisplayed()
+        compose.onNodeWithText("New barcode").assertIsDisplayed()
         compose.onNodeWithTag("keep-barcode").performClick()
         field.assertTextEquals("001")
         generate.performScrollTo().performClick()
@@ -220,6 +223,31 @@ internal class ProductTransitionTest {
         compose.onNodeWithTag("replace-barcode").performClick()
         field.assertTextEquals("IB-000007")
         compose.runOnIdle { check(saves == 0) }
+    }
+
+    @Test
+    fun scannerRecoveryActionsDistinguishPermissionAndInvalidInput() {
+        var issue by mutableStateOf(R.string.camera_unavailable)
+        val actions = mutableListOf<String>()
+        compose.setContent {
+            RetailTheme {
+                ScanIssue(
+                    reason = issue,
+                    dismiss = { actions.add("dismiss") },
+                    manual = { actions.add("manual") },
+                    retry = { actions.add("retry") },
+                    settings = { actions.add("settings") },
+                )
+            }
+        }
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.onNodeWithText(app.getString(R.string.camera_settings)).performClick()
+        compose.runOnIdle { issue = R.string.scan_invalid }
+        compose.onNodeWithText(app.getString(R.string.camera_settings)).assertDoesNotExist()
+        compose.onNodeWithText(app.getString(R.string.retry)).performClick()
+        compose.runOnIdle { issue = R.string.scanner_unavailable }
+        compose.onNodeWithText(app.getString(R.string.manual_barcode)).performClick()
+        compose.runOnIdle { check(actions == listOf("dismiss", "settings", "dismiss", "retry", "dismiss", "manual")) }
     }
 
     @Test

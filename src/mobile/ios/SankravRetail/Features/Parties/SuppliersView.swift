@@ -27,7 +27,16 @@ struct SuppliersView: View {
                         if !isOwner { Notice(key: "access_denied", tone: .attention) }
                         if let errorKey = model.parties.errorKey { Notice(key: errorKey, tone: .error) }
                         if model.parties.pending != nil {
-                            Text("party_save_unknown")
+                            Notice(key: "party_save_unknown", tone: .attention)
+                            if model.parties.pending == .supplier {
+                                VStack(alignment: .leading, spacing: Measure.micro) {
+                                    Text("recovery_draft").font(.subheadline).foregroundStyle(brand.muted)
+                                    Text(verbatim: model.parties.supplierDraft.name)
+                                        .font(.headline)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                if !model.parties.suppliers.isEmpty { Text("recovery_matches").font(.headline) }
+                            }
                         }
                         if model.parties.suppliers.isEmpty && !model.parties.suppliersLoading
                             && model.parties.errorKey == nil
@@ -63,13 +72,12 @@ struct SuppliersView: View {
                             .disabled(model.parties.suppliersLoading)
                         }
                         if model.parties.pending == .supplier {
-                            Text(verbatim: model.parties.supplierDraft.name)
-                            Group {
-                                Button("party_found") { model.resolveParty(.supplier, resume: false) }
-                                Button("party_review_retry") { model.resolveParty(.supplier, resume: true) }
-                                    .disabled(model.parties.supplierHasNext)
+                            RecoveryActions(
+                                matches: !model.parties.suppliers.isEmpty,
+                                hasNext: model.parties.supplierHasNext
+                            ) { found in
+                                model.resolveParty(.supplier, resume: !found)
                             }
-                            .buttonStyle(.bordered)
                             .disabled(!model.parties.canResolve(.supplier))
                         }
                     }
@@ -84,7 +92,7 @@ struct SuppliersView: View {
                     await model.workspaceTasks.suppliers?.value
                 }
 
-                if isOwner {
+                if isOwner && model.parties.pending == nil {
                     Button(action: model.openAddSupplier) {
                         HStack(spacing: Measure.compact) {
                             Image(systemName: "plus")
@@ -95,7 +103,6 @@ struct SuppliersView: View {
                     .buttonStyle(.borderedProminent)
                     .foregroundStyle(brand.primaryFg)
                     .controlSize(textSize.isAccessibilitySize ? .regular : .large)
-                    .disabled(model.parties.pending != nil)
                     .padding(.horizontal, Measure.regular)
                     .padding(.vertical, Measure.small)
                     .accessibilityIdentifier("add-supplier-button")
@@ -104,12 +111,14 @@ struct SuppliersView: View {
             .background(brand.bg)
             .navigationTitle(Text("nav_suppliers"))
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(
-                text: Binding(
-                    get: { model.parties.supplierSearch },
-                    set: { if model.parties.pending == nil { model.browseSuppliers(page: 1, search: $0) } }
-                ),
-                prompt: Text("common_search")
+            .modifier(
+                DirectorySearch(
+                    enabled: model.parties.pending == nil,
+                    text: Binding(
+                        get: { model.parties.supplierSearch },
+                        set: { if model.parties.pending == nil { model.browseSuppliers(page: 1, search: $0) } }
+                    )
+                )
             )
         }
     }

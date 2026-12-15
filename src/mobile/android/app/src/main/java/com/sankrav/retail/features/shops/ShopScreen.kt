@@ -435,9 +435,10 @@ private fun Recovery(
     step: ShopStep,
     send: (ShopAction) -> Unit,
 ) {
-    SectionCard {
-        Heading(step.title)
-        if (step == ShopStep.Reconcile) Notice(R.string.shop_recovery, Tone.Warning)
-        Action(R.string.refresh, submit = true) { send(ShopAction.Refresh) }
+    Heading(if (step == ShopStep.Reconcile) R.string.shop_check else R.string.shop_help)
+    if (step == ShopStep.Reconcile) {
+        Text(stringResource(R.string.shop_unknown), style = MaterialTheme.typography.bodyLarge, color = LocalBrand.current.ink)
     }
+    Text(stringResource(R.string.review_shops), style = MaterialTheme.typography.bodyLarge, color = LocalBrand.current.ink2)
+    Action(R.string.refresh, submit = true) { send(ShopAction.Refresh) }
 }

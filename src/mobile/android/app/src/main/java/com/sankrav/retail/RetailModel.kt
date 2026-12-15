@@ -155,7 +155,8 @@ internal class RetailModel(
 
     private fun back() {
         if (ui.panel != Panel.Form) {
-            ui = ui.copy(panel = Panel.Form)
+            val cancel = ui.panel == Panel.Deletion
+            ui = ui.copy(panel = if (cancel) Panel.Settings else Panel.Form, problem = if (cancel) null else ui.problem)
             scheduleRefresh()
             return
         }

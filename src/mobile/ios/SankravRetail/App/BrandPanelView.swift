@@ -67,7 +67,7 @@ struct BrandPanelView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-        case .selection:
+        case .selection, .recovery, .uncertain:
             EmptyView()
         default:
             Text("welcome")

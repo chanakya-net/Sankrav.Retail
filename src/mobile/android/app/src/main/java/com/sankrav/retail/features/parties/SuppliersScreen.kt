@@ -79,8 +79,6 @@ private fun SupplierDirectoryView(
                 Input(R.string.common_search, state.supplierSearch, tag = "supplier-search") {
                     onAction(PartyAction.SearchSuppliers(it))
                 }
-            } else {
-                Text(stringResource(R.string.party_save_unknown))
             }
         }
         PartyResults(PartyKind.Supplier, state, wideBody, Modifier.weight(1f), onAction) {
