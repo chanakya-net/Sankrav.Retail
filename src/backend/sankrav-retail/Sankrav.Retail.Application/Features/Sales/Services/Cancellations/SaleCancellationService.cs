@@ -1,10 +1,10 @@
 using Sankrav.Retail.Application.Features.Tills;
 using Sankrav.Retail.Domain.ValueObjects;
-using System.Data.Common;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Licensing;
 using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Persistence;
 using Sankrav.Retail.Application.Common.Posting;
 using Sankrav.Retail.Application.Common.Time;
 using Sankrav.Retail.Application.Features.Expiry;
@@ -185,7 +185,7 @@ public sealed class SaleCancellationService(
             uow.ClearChanges();
             return Errors.SaleCancellation.VersionConflict;
         }
-        catch (Exception ex) when (SqlStateOf(ex) is "55P03" or "40P01" or "40001")
+        catch (Exception ex) when (DbExceptionSqlState.Of(ex) is "55P03" or "40P01" or "40001")
         {
             uow.ClearChanges();
             return Errors.SaleCancellation.Busy;
@@ -400,18 +400,5 @@ public sealed class SaleCancellationService(
         }
 
         return SaleCancellationDto.From(fact.Value);
-    }
-
-    private static string? SqlStateOf(Exception ex)
-    {
-        for (Exception? current = ex; current is not null; current = current.InnerException)
-        {
-            if (current is DbException { SqlState: { } state })
-            {
-                return state;
-            }
-        }
-
-        return null;
     }
 }

@@ -1,7 +1,7 @@
-using System.Data.Common;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Persistence;
 using Sankrav.Retail.Application.Common.Posting;
 using Sankrav.Retail.Application.Common.Time;
 using Sankrav.Retail.Domain.Entities;
@@ -78,12 +78,12 @@ internal sealed class SaleReturnMutationCoordinator(
             // that does not take the sale lock. Nothing was kept; the caller can reload and retry.
             return Errors.Sale.ReturnConcurrentChange;
         }
-        catch (Exception ex) when (SqlStateOf(ex) == LockNotAvailable)
+        catch (Exception ex) when (DbExceptionSqlState.Of(ex) == LockNotAvailable)
         {
             // A later lock (credit note, batch row at save) was held past the transaction's budget.
             return Errors.Sale.ReturnSaleBusy;
         }
-        catch (Exception ex) when (SqlStateOf(ex) is DeadlockDetected or SerializationFailure)
+        catch (Exception ex) when (DbExceptionSqlState.Of(ex) is DeadlockDetected or SerializationFailure)
         {
             return Errors.Sale.ReturnConcurrentChange;
         }
@@ -285,18 +285,5 @@ internal sealed class SaleReturnMutationCoordinator(
     {
         failing = true;
         return false;
-    }
-
-    private static string? SqlStateOf(Exception exception)
-    {
-        for (Exception? current = exception; current is not null; current = current.InnerException)
-        {
-            if (current is DbException { SqlState: { } sqlState })
-            {
-                return sqlState;
-            }
-        }
-
-        return null;
     }
 }
