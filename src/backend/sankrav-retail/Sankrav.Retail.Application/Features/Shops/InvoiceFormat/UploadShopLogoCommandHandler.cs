@@ -10,7 +10,7 @@ using Sankrav.Retail.Domain.Interfaces.Repositories;
 
 namespace Sankrav.Retail.Application.Features.Shops.InvoiceFormat;
 
-public sealed partial class UploadShopLogoCommandHandler(
+public sealed class UploadShopLogoCommandHandler(
     ShopSetupAccess access,
     IShopRepository shops,
     IShopInvoiceFormatSettingsRepository repository,
@@ -19,8 +19,6 @@ public sealed partial class UploadShopLogoCommandHandler(
     TimeProvider timeProvider,
     ILogger<UploadShopLogoCommandHandler> logger)
 {
-    private static readonly TimeSpan OrphanGracePeriod = TimeSpan.FromMinutes(15);
-
 #pragma warning disable CA1062 // An early guard on command would change handler failure order.
     [LicenceAction(LicenceAction.BasicShopSetup)]
     public async Task<ErrorOr<ShopInvoiceFormatSettingsDto>> HandleAsync(
@@ -79,23 +77,23 @@ public sealed partial class UploadShopLogoCommandHandler(
         }
         catch
         {
-            await TryDeleteBestEffortAsync(command.ShopId, newStorageKey);
+            await ShopLogoStorageCleanup.TryDeleteBestEffortAsync(fileStore, logger, command.ShopId, newStorageKey);
             throw;
         }
 
         if (result.IsError)
         {
-            await TryDeleteBestEffortAsync(command.ShopId, newStorageKey);
+            await ShopLogoStorageCleanup.TryDeleteBestEffortAsync(fileStore, logger, command.ShopId, newStorageKey);
             return result.Errors;
         }
 
         if (previousStorageKey is { Length: > 0 } keyToDelete
             && !string.Equals(keyToDelete, newStorageKey, StringComparison.Ordinal))
         {
-            await TryDeleteBestEffortAsync(command.ShopId, keyToDelete);
+            await ShopLogoStorageCleanup.TryDeleteBestEffortAsync(fileStore, logger, command.ShopId, keyToDelete);
         }
 
-        await SweepStaleOrphansBestEffortAsync(command.ShopId, newStorageKey, committedAt);
+        await ShopLogoStorageCleanup.SweepStaleOrphansBestEffortAsync(fileStore, logger, command.ShopId, newStorageKey, committedAt);
         return result;
     }
 #pragma warning restore CA1062
@@ -162,55 +160,4 @@ public sealed partial class UploadShopLogoCommandHandler(
         ShopInvoiceFormatSettingsDto Dto,
         string? PreviousStorageKey,
         DateTimeOffset CommittedAt);
-
-    private async Task SweepStaleOrphansBestEffortAsync(
-        Guid shopId,
-        string activeStorageKey,
-        DateTimeOffset referenceNow)
-    {
-        IReadOnlyList<TenantFileListEntry> existing;
-        try
-        {
-            existing = await fileStore.ListCategoryAsync(
-                shopId,
-                TenantFileKeys.ShopLogoCategory,
-                CancellationToken.None);
-        }
-#pragma warning disable CA1031 // Preserve committed logo upload across all storage provider errors.
-        catch (Exception ex)
-#pragma warning restore CA1031
-        {
-            LogCleanupFailure(logger, ex.GetType().Name);
-            return;
-        }
-
-        var cutoff = referenceNow - OrphanGracePeriod;
-        foreach (var entry in existing)
-        {
-            if (string.Equals(entry.Key, activeStorageKey, StringComparison.Ordinal)
-                || entry.LastModifiedUtc > cutoff)
-            {
-                continue;
-            }
-
-            await TryDeleteBestEffortAsync(shopId, entry.Key);
-        }
-    }
-
-    private async Task TryDeleteBestEffortAsync(Guid shopId, string storageKey)
-    {
-        try
-        {
-            await fileStore.DeleteAsync(shopId, storageKey, CancellationToken.None);
-        }
-#pragma warning disable CA1031 // Preserve committed logo upload or primary error across all storage provider errors.
-        catch (Exception ex)
-#pragma warning restore CA1031
-        {
-            LogCleanupFailure(logger, ex.GetType().Name);
-        }
-    }
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Best-effort shop logo storage cleanup failed ({Cause}).")]
-    private static partial void LogCleanupFailure(ILogger logger, string cause);
 }
