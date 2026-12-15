@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using ErrorOr;
+using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
@@ -43,24 +44,18 @@ internal sealed class ExternalHsnLookupService(
         }
         catch (HttpRequestException)
         {
-            return Error.Failure(
-                code: "hsn.lookup.request_failed",
-                description: "HSN lookup request failed.");
+            return Errors.HsnLookup.RequestFailed;
         }
         catch (TaskCanceledException)
         {
-            return Error.Failure(
-                code: "hsn.lookup.timeout",
-                description: "HSN lookup timed out.");
+            return Errors.HsnLookup.Timeout;
         }
 
         using var responseDisposable = response;
 
         if (!response.IsSuccessStatusCode)
         {
-            return Error.Failure(
-                code: "hsn.lookup.failed",
-                description: $"HSN lookup failed with status code {(int)response.StatusCode}.");
+            return Errors.HsnLookup.Failed((int)response.StatusCode);
         }
 
         await using var responseStream = await response.Content.ReadAsStreamAsync(cancellationToken);
@@ -73,18 +68,14 @@ internal sealed class ExternalHsnLookupService(
 
             if (apiResponse is null)
             {
-                return Error.Failure(
-                    code: "hsn.lookup.invalid_response",
-                    description: "HSN lookup returned an invalid response.");
+                return Errors.HsnLookup.InvalidResponse;
             }
 
             return apiResponse;
         }
         catch (JsonException)
         {
-            return Error.Failure(
-                code: "hsn.lookup.invalid_response",
-                description: "HSN lookup returned an invalid response.");
+            return Errors.HsnLookup.InvalidResponse;
         }
     }
 
