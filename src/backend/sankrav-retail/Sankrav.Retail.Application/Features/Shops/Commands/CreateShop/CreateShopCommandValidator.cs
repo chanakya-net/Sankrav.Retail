@@ -8,23 +8,23 @@ public sealed class CreateShopCommandValidator : AbstractValidator<CreateShopCom
     public CreateShopCommandValidator()
     {
         RuleFor(x => x.Name)
-            .NotEmpty().WithErrorCode("Shop.NameRequired")
+            .NotEmpty().WithErrorCode(Errors.Shop.NameRequired.Code)
             .MaximumLength(120);
 
         RuleFor(x => x.Address)
-            .NotEmpty().WithErrorCode("Shop.AddressRequired")
+            .NotEmpty().WithErrorCode(Errors.Shop.AddressRequired.Code)
             .MaximumLength(320);
 
         RuleFor(x => x.City)
-            .NotEmpty().WithErrorCode("Shop.CityRequired")
+            .NotEmpty().WithErrorCode(Errors.Shop.CityRequired.Code)
             .MaximumLength(120);
 
         RuleFor(x => x.State)
-            .NotEmpty().WithErrorCode("Shop.StateRequired")
+            .NotEmpty().WithErrorCode(Errors.Shop.StateRequired.Code)
             .MaximumLength(120);
 
         RuleFor(x => x.Pincode)
-            .NotEmpty().WithErrorCode("Shop.PincodeRequired")
+            .NotEmpty().WithErrorCode(Errors.Shop.PincodeRequired.Code)
             .MaximumLength(16);
 
         RuleFor(x => x.ContactPerson)
