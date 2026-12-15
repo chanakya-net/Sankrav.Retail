@@ -52,7 +52,7 @@ public sealed class GetServicesQueryHandler(
         var gstGaps = await ComputeGapsAsync(query, services, minimumHsnDigits, cancellationToken);
         var filtered = ApplyGapFilter(services, query.GstGap, minimumHsnDigits);
 
-        return new ServiceCatalogResultDto(filtered.Select(ToDto).ToList(), gstGaps);
+        return new ServiceCatalogResultDto(filtered.Select(ServiceDto.From).ToList(), gstGaps);
     }
 #pragma warning restore CA1062
 
@@ -101,17 +101,4 @@ public sealed class GetServicesQueryHandler(
         return services.Where(s =>
             GstGapRules.Matches(gap.Value, s.IsActive, s.SupplyClass, s.HsnCode, s.TaxRatePercent == 0m, minDigits));
     }
-
-    private static ServiceDto ToDto(Service service) =>
-        new(
-            service.Id,
-            service.Code,
-            service.Name,
-            service.Description,
-            service.Price,
-            service.HsnCode,
-            service.TaxRatePercent,
-            service.TaxIncluded,
-            service.IsActive,
-            service.SupplyClass);
 }
