@@ -16,10 +16,9 @@ namespace Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
 internal sealed class TallyBatchExportStreamingProducer(
     ApplicationDbContext db,
-    ITallyProfileStore profiles,
     TallyExportTracking tracking,
     TallyExportSnapshotSource source,
-    TallyExportCatalog catalog,
+    TallyLedgerPreparer ledgerPreparer,
     TallyExportXml xml,
     ITenantFileStore fileStore,
     TimeProvider clock) : IExportStreamingProducer
@@ -171,7 +170,11 @@ internal sealed class TallyBatchExportStreamingProducer(
             return Errors.Shop.ShopNotFound;
         }
 
-        var ledgerContext = await PrepareLedgersAsync(shop.Id, settings, run.Parameters.Scope, cancellationToken);
+        var ledgerContext = await ledgerPreparer.PrepareAsync(
+            shop.Id,
+            settings,
+            run.Parameters.Scope,
+            cancellationToken);
         if (ledgerContext.IsError)
         {
             return ledgerContext.Errors;
@@ -201,38 +204,6 @@ internal sealed class TallyBatchExportStreamingProducer(
 
         var written = await xml.WriteToStreamAsync(render, prepared.Value, run.Destination, cancellationToken);
         return written.IsError ? written.Errors : new StreamedTallyBatch(ledgers, written.Value);
-    }
-
-    private async Task<ErrorOr<(TallyProfileDto Profile, TallyLedgerResolver Ledgers, int RemainingBudget)>> PrepareLedgersAsync(
-        Guid shopId,
-        ShopTallySettings settings,
-        TallyExportScope scope,
-        CancellationToken cancellationToken)
-    {
-        var mappings = await profiles.GetMappingsAsync(shopId, cancellationToken);
-        var profile = TallyProfileProjection.Project(settings, mappings);
-        var frozen = await tracking.ReadPartyNamesAsync(
-            shopId,
-            (int)ExportReadLimits.SourceRows - mappings.Count,
-            cancellationToken);
-        var masterBudget = (int)ExportReadLimits.SourceRows - mappings.Count - frozen.Count;
-        if (masterBudget < 0)
-        {
-            return Errors.Export.ReadLimitExceeded(
-                ExportReadLimits.SourceRows,
-                mappings.Count + frozen.Count,
-                "tally",
-                "xml");
-        }
-
-        var ledgers = new TallyLedgerResolver(profile, frozen, scope);
-        var parties = await catalog.SeedPartiesAsync(shopId, ledgers, masterBudget, cancellationToken);
-        if (parties.IsError)
-        {
-            return parties.Errors;
-        }
-
-        return (profile, ledgers, masterBudget - parties.Value);
     }
 
     private static ErrorOr<TallyBatchJobParameters> ParseParameters(string parametersJson)
