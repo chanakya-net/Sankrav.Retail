@@ -22,6 +22,10 @@ import type { PurchaseOrderDetail } from '../services/purchase-order.service';
 import { PurchaseOrdersFacade } from '../state/purchase-orders.facade';
 import { PurchaseOrderBuilderPageComponent } from './purchase-order-builder-page.component';
 
+function flushTasks(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve));
+}
+
 function makeDetail(overrides: Partial<PurchaseOrderDetail> = {}): PurchaseOrderDetail {
   return {
     purchaseOrderId: 'po-1',
@@ -146,7 +150,8 @@ describe('PurchaseOrderBuilderPageComponent draft lifecycle', () => {
 
     const fixture = TestBed.createComponent(PurchaseOrderBuilderPageComponent);
     fixture.componentInstance.purchaseOrderId = 'po-1';
-    await fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+    await flushTasks();
     selectedOrder.set(makeDetail());
     fixture.detectChanges();
 
@@ -159,7 +164,7 @@ describe('PurchaseOrderBuilderPageComponent draft lifecycle', () => {
     fixture.componentInstance.saveDraft();
     selectedOrder.set(makeDetail({ notes: 'saved on server' }));
     fixture.detectChanges();
-    await Promise.resolve();
+    await flushTasks();
 
     expect(storage.clearDraft).toHaveBeenCalledWith('user-1', 'shop-1', 'po-1');
     expect(records.has(key)).toBe(false);
@@ -174,26 +179,131 @@ describe('PurchaseOrderBuilderPageComponent draft lifecycle', () => {
     fixture.componentInstance.purchaseOrderId = 'po-1';
     const closed: boolean[] = [];
     fixture.componentInstance.closeRequested.subscribe((mutated) => closed.push(mutated));
-    await fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+    await flushTasks();
 
     selectedOrder.set(makeDetail({ status: 'Placed' }));
     fixture.detectChanges();
-    await Promise.resolve();
+    await flushTasks();
 
     expect(storage.clearDraft).toHaveBeenCalledWith('user-1', 'shop-1', 'po-1');
     expect(records.has(key)).toBe(false);
     expect(closed).toEqual([true]);
   });
 
-  it('continues loading server detail if IndexedDB is blocked during ngOnInit', async () => {
+  it('continues loading server detail and shows a warning if IndexedDB is blocked during ngOnInit', async () => {
     storage.loadDraft.mockRejectedValueOnce(
       new Error('Purchase order drafts are open in an older tab; reload it to continue.'),
     );
 
     const fixture = TestBed.createComponent(PurchaseOrderBuilderPageComponent);
     fixture.componentInstance.purchaseOrderId = 'po-1';
-    await expect(fixture.componentInstance.ngOnInit()).resolves.toBeUndefined();
+    fixture.detectChanges();
+    await flushTasks();
+    fixture.detectChanges();
 
     expect(facade.loadDetail).toHaveBeenCalledWith('po-1');
+    const warning = document.querySelector('[role="dialog"] .po-builder__storage-warning');
+    expect(warning?.textContent).toContain('purchaseOrders.builder.autosaveUnavailable');
+  });
+
+  it('preserves header edits typed while a server update is in flight', async () => {
+    const key = purchaseOrderDraftKey('user-1', 'shop-1', 'po-1');
+    records.set(key, makeDraft({ notes: 'initial edit', supplier: { id: 'supplier-1', name: 'Acme Traders' } }));
+
+    const fixture = TestBed.createComponent(PurchaseOrderBuilderPageComponent);
+    fixture.componentInstance.purchaseOrderId = 'po-1';
+    fixture.detectChanges();
+    await flushTasks();
+    selectedOrder.set(makeDetail({ notes: 'server v1' }));
+    fixture.detectChanges();
+
+    vi.useFakeTimers();
+    try {
+      fixture.componentInstance.saveDraft();
+      fixture.componentInstance.form.controls.notes.setValue('typed while saving');
+      selectedOrder.set(makeDetail({ notes: 'initial edit' }));
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.form.controls.notes.value).toBe('typed while saving');
+      expect(storage.clearDraft).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(250);
+      expect(records.get(key)?.notes).toBe('typed while saving');
+    } finally {
+      fixture.destroy();
+      vi.useRealTimers();
+    }
+  });
+
+  it('preserves lines added while a server update is in flight', async () => {
+    const key = purchaseOrderDraftKey('user-1', 'shop-1', 'po-1');
+    records.set(key, makeDraft({ supplier: { id: 'supplier-1', name: 'Acme Traders' } }));
+
+    const fixture = TestBed.createComponent(PurchaseOrderBuilderPageComponent);
+    fixture.componentInstance.purchaseOrderId = 'po-1';
+    fixture.detectChanges();
+    await flushTasks();
+    selectedOrder.set(makeDetail());
+    fixture.detectChanges();
+
+    fixture.componentInstance.saveDraft();
+    fixture.componentInstance.addLine({
+      itemId: 'item-9',
+      description: 'In-flight item',
+      expectedQuantity: 2,
+      unitCost: 40,
+    });
+    await flushTasks();
+
+    selectedOrder.set(makeDetail({ notes: 'saved without in-flight line', lines: [] }));
+    fixture.detectChanges();
+    await flushTasks();
+
+    expect(storage.clearDraft).not.toHaveBeenCalled();
+    expect(records.get(key)?.lines).toEqual([
+      { itemId: 'item-9', description: 'In-flight item', expectedQuantity: 2, unitCost: 40 },
+    ]);
+  });
+
+  it('shows and clears the storage warning on local save failure/recovery and still closes on discard', async () => {
+    const fixture = TestBed.createComponent(PurchaseOrderBuilderPageComponent);
+    fixture.componentInstance.purchaseOrderId = 'po-1';
+    const closed: boolean[] = [];
+    fixture.componentInstance.closeRequested.subscribe((mutated) => closed.push(mutated));
+    fixture.detectChanges();
+    await flushTasks();
+    fixture.detectChanges();
+
+    storage.saveDraft.mockRejectedValueOnce(
+      new Error('Purchase order drafts are open in an older tab; reload it to continue.'),
+    );
+    fixture.componentInstance.addLine({
+      itemId: 'item-1',
+      description: 'Blocked line',
+      expectedQuantity: 1,
+      unitCost: 10,
+    });
+    await flushTasks();
+    fixture.detectChanges();
+
+    expect(document.querySelector('[role="dialog"] .po-builder__storage-warning')).toBeTruthy();
+
+    // Once the older tab is reloaded and storage succeeds again, the warning clears.
+    fixture.componentInstance.addLine({
+      itemId: 'item-2',
+      description: 'Recovered line',
+      expectedQuantity: 1,
+      unitCost: 15,
+    });
+    await flushTasks();
+    fixture.detectChanges();
+
+    expect(document.querySelector('[role="dialog"] .po-builder__storage-warning')).toBeNull();
+
+    // Discarding still closes cleanly even if clearDraft is blocked.
+    storage.clearDraft.mockRejectedValueOnce(new Error('blocked'));
+    await expect(fixture.componentInstance.discardDraft()).resolves.toBeUndefined();
+    expect(closed).toEqual([false]);
   });
 });
