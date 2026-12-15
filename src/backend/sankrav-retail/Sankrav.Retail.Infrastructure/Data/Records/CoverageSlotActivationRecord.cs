@@ -1,6 +1,6 @@
 namespace Sankrav.Retail.Infrastructure.Data.Records;
 
-internal sealed class CoverageSlotActivationRecord
+internal sealed class CoverageSlotActivationRecord : ICoverageActivationRecord
 {
     public Guid AssignmentId { get; set; }
     public Guid ShopId { get; set; }

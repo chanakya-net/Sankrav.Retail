@@ -1,6 +1,6 @@
 namespace Sankrav.Retail.Infrastructure.Data.Records;
 
-internal sealed class AppliedShopReductionRecord
+internal sealed class AppliedShopReductionRecord : IAppliedShopRecord
 {
     public Guid ShopId { get; set; }
     public Guid AccountId { get; set; }
