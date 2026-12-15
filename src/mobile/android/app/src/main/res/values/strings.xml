@@ -146,13 +146,11 @@
     <string name="billing_intro">A billing account holds your shop subscription, payment confirmations and invoices. You only need to create this once.</string>
     <string name="billing_link_shop">Link this shop</string>
     <string name="billing_permission_hint">Before starting a trial or paid plan, confirm that your billing account is allowed to pay for this shop.</string>
-    <string name="billing_create_hint">You become its only owner. Shops are not added to it.</string>
     <string name="billing_owner_role">Owner</string>
     <string name="billing_manager_role">Manager</string>
     <string name="billing_shop_owner">Current shop owner</string>
     <string name="billing_unconfirmed">Not confirmed yet</string>
     <string name="billing_create">Create billing account</string>
-    <string name="billing_name">Billing account name</string>
     <string name="billing_choose">Choose a billing account</string>
     <string name="affiliation_consent">Shop owner consent</string>
     <string name="affiliation_request">Request affiliation</string>
@@ -487,4 +485,6 @@
     <string name="send_reset">Send reset link</string>
     <string name="supplier_add_desc">Add a supplier to the current shop.</string>
     <string name="product_scan_short">Scan</string>
+    <string name="billing_name">Billing account name</string>
+    <string name="billing_create_hint">You become its only owner. Shops are not added to it.</string>
 </resources>

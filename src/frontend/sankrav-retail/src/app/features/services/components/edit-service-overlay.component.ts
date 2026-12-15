@@ -32,6 +32,7 @@ import { bindGstClassificationControls, gstClassificationValidator } from '../..
 import { normalizeSupplyClass } from '../../../shared/gst/gst-supply-class';
 import { ShopGstCatalogueContextService } from '../../../shared/gst/shop-gst-catalogue-context.service';
 import { hasProblemCode } from '../../../shared/utils/problem-code.util';
+import { nullableTrimmed } from '../../../shared/utils/string.util';
 
 @Component({
   selector: 'app-edit-service-overlay',
@@ -48,7 +49,7 @@ import { hasProblemCode } from '../../../shared/utils/problem-code.util';
   ],
   providers: [HsnSuggestionLookupService],
   templateUrl: './edit-service-overlay.component.html',
-  styleUrl: './edit-service-overlay.component.scss',
+  styleUrl: './service-overlay.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditServiceOverlayComponent implements OnInit {
@@ -146,10 +147,10 @@ export class EditServiceOverlayComponent implements OnInit {
     this.serviceService
       .updateService(this.service.serviceId, {
         name: this.form.controls.name.value.trim(),
-        description: this.nullableTrimmed(this.form.controls.description.value),
+        description: nullableTrimmed(this.form.controls.description.value),
         price: Number(this.form.controls.price.value),
         ...(this.gstContext.noGst() ? {} : {
-          hsnCode: this.nullableTrimmed(this.form.controls.hsnCode.value),
+          hsnCode: nullableTrimmed(this.form.controls.hsnCode.value),
           supplyClass: this.form.controls.supplyClass.value,
           taxRatePercent: Number(this.form.controls.taxRatePercent.value),
           taxIncluded: this.form.controls.taxIncluded.value,
@@ -187,10 +188,5 @@ export class EditServiceOverlayComponent implements OnInit {
         this.form.controls.supplyClass,
       );
     }
-  }
-
-  private nullableTrimmed(value: string): string | null {
-    const normalized = value.trim();
-    return normalized.length > 0 ? normalized : null;
   }
 }

@@ -3806,6 +3806,7 @@
       "saveDraft": "Save Draft",
       "discard": "Discard draft",
       "autosaveLoaded": "Loaded auto-saved draft.",
+      "autosaveUnavailable": "Local draft autosave is unavailable (close or reload any older tabs). Your edits stay on this page until you save.",
       "validation": {
         "selectCatalogItem": "Select a catalog item before adding a line.",
         "itemRequired": "Item is required.",
@@ -4571,7 +4572,6 @@
       "enforcementUnconfirmed": "Enforcement for this shop is not confirmed."
     },
     "checkout": {
-      "link": "Review a quote",
       "title": "Review a full-payment quote",
       "planVersion": "Version {{version}}",
       "total": "Total payable in INR",
@@ -4835,16 +4835,12 @@
     },
     "eyebrow": "Billing",
     "title": "Billing accounts",
-    "description": "Billing accounts hold your plans and invoices from Sankrav Retail. They are separate from your shops, customers and other sign-ins, and are never created automatically.",
     "listHeading": "Your billing accounts",
     "loading": "Loading billing accounts…",
     "loadFailed": "Billing accounts could not be loaded.",
     "reload": "Try again",
     "empty": "You have no billing accounts yet.",
     "createdOn": "Created {{date}}",
-    "createHeading": "Create a billing account",
-    "createDescription": "You become its only owner. Shops are not added to it.",
-    "nameLabel": "Billing account name",
     "pendingNotice": "Your last request did not finish. Retry to complete it with the same name.",
     "creating": "Creating…",
     "retry": "Retry",
@@ -4926,8 +4922,6 @@
     },
     "status": {
       "heading": "Access status",
-      "link": "Access status for this shop",
-      "accountLink": "Access status",
       "suspension": {
         "Trading": "Trading suspension saved",
         "Security": "Security suspension saved",

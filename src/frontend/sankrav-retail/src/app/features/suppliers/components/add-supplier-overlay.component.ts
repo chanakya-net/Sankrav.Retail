@@ -20,6 +20,8 @@ import { GstRegistrationStartComponent } from '../../../shared/gst/gst-registrat
 import { inactiveGstStatusLabel, partyGstPrefill } from '../../../shared/gst/party-gst-prefill';
 import { DefinitionAccessNoticeComponent } from '../../billing/status/definition-access-notice.component';
 import { OperatingAccessHintService } from '../../billing/status/operating-access-hint.service';
+import { nullableTrimmed } from '../../../shared/utils/string.util';
+import { SupplierBasicFieldsComponent } from './supplier-basic-fields.component';
 import { SupplierGstFieldsComponent } from './supplier-gst-fields.component';
 import { createSupplierGstForm, supplierGstRequest, supplierNeedsGstin } from './supplier-gst-form';
 import { SuppliersFacade } from '../state/suppliers.facade';
@@ -36,6 +38,7 @@ import { SuppliersFacade } from '../state/suppliers.facade';
     IbDialogComponent,
     IbErrorBannerComponent,
     DefinitionAccessNoticeComponent,
+    SupplierBasicFieldsComponent,
     SupplierGstFieldsComponent,
   ],
   templateUrl: './add-supplier-overlay.component.html',
@@ -155,8 +158,8 @@ export class AddSupplierOverlayComponent implements OnInit {
     const lookup = this.matchingLookup();
     this.suppliersFacade.addSupplier({
       name: this.form.controls.name.value.trim(),
-      contactPersonName: this.nullableTrimmed(this.form.controls.contactPersonName.value),
-      contactPersonPhone: this.nullableTrimmed(this.form.controls.contactPersonPhone.value),
+      contactPersonName: nullableTrimmed(this.form.controls.contactPersonName.value),
+      contactPersonPhone: nullableTrimmed(this.form.controls.contactPersonPhone.value),
       address: this.form.controls.address.value.trim(),
       city: this.form.controls.city.value.trim(),
       ...supplierGstRequest(this.form.controls.gst),
@@ -166,10 +169,5 @@ export class AddSupplierOverlayComponent implements OnInit {
       ...(this.alsoAddsCustomer() ? { alsoAddAsCustomer: true } : {}),
       ...(lookup ? { gstLookupId: lookup.lookupId } : {}),
     });
-  }
-
-  private nullableTrimmed(value: string): string | null {
-    const normalized = value.trim();
-    return normalized.length > 0 ? normalized : null;
   }
 }

@@ -146,13 +146,11 @@
     <string name="billing_intro">બિલિંગ ખાતામાં તમારી દુકાનનું સબ્સ્ક્રિપ્શન, ચુકવણી રસીદો અને બિલ સચવાય છે. આ માત્ર એક જ વાર બનાવવાનું હોય છે.</string>
     <string name="billing_link_shop">દુકાન જોડો</string>
     <string name="billing_permission_hint">ટ્રાયલ અથવા પેઇડ પ્લાન શરૂ કરતા પહેલા પુષ્ટિ કરો કે તમારું બિલિંગ ખાતું આ દુકાન માટે ચુકવણી કરી શકે છે.</string>
-    <string name="billing_create_hint">તમે તેના એકમાત્ર માલિક બનશો. તેમાં દુકાનો ઉમેરાતી નથી.</string>
     <string name="billing_owner_role">માલિક</string>
     <string name="billing_manager_role">મેનેજર</string>
     <string name="billing_shop_owner">દુકાનના વર્તમાન માલિક</string>
     <string name="billing_unconfirmed">હજુ પુષ્ટિ થઈ નથી</string>
     <string name="billing_create">બિલિંગ ખાતું બનાવો</string>
-    <string name="billing_name">બિલિંગ ખાતાનું નામ</string>
     <string name="billing_choose">બિલિંગ ખાતું પસંદ કરો</string>
     <string name="affiliation_consent">દુકાનના માલિકની સંમતિ</string>
     <string name="affiliation_request">દુકાન જોડવાની વિનંતી કરો</string>
@@ -487,4 +485,6 @@
     <string name="send_reset">રીસેટ લિંક મોકલો</string>
     <string name="supplier_add_desc">હાલની દુકાનમાં સપ્લાયર ઉમેરો.</string>
     <string name="product_scan_short">સ્કૅન કરો</string>
+    <string name="billing_name">બિલિંગ ખાતાનું નામ</string>
+    <string name="billing_create_hint">તમે તેના એકમાત્ર માલિક બનશો. તેમાં દુકાનો ઉમેરાતી નથી.</string>
 </resources>

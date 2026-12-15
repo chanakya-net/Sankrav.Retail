@@ -18,7 +18,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { InputValidators } from '../../../../shared/forms/input-validation';
 import type { ShopProfileField } from '../../services/shop-setup-access';
 import type { ShopDetailsDto, UpdateShopRequest } from '../../services/shop.service';
-import { isAnotherShop, toOptionalTrimmed } from './manage-shop-form.helper';
+import { optionalTrimmed } from '../../../../shared/utils/string.util';
+import { isAnotherShop } from './manage-shop-form.helper';
 
 @Component({
   selector: 'app-shop-basic-info-form',
@@ -110,9 +111,9 @@ export class ShopBasicInfoFormComponent implements OnInit, OnChanges {
       city: values.city.trim(),
       state: values.state.trim(),
       pincode: values.pincode.trim(),
-      contactPerson: toOptionalTrimmed(values.contactPerson),
-      mobileNumber: toOptionalTrimmed(values.mobileNumber),
-      gstNumber: toOptionalTrimmed(values.gstNumber),
+      contactPerson: optionalTrimmed(values.contactPerson),
+      mobileNumber: optionalTrimmed(values.mobileNumber),
+      gstNumber: optionalTrimmed(values.gstNumber),
     });
   }
 }

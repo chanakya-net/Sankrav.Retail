@@ -9,6 +9,7 @@ Sankrav.Retail.Shared.Web/Persistence/DatabaseTransactionModes.cs::CheckDeferred
 Sankrav.Retail.Shared.Web/Persistence/DatabaseTransactionModes.cs::SetReadOnlyAsync=1
 Sankrav.Retail.Shared.Web/Persistence/PostgresAdvisoryLocks.cs::AcquireAdvisoryXactLockAsync=1
 Sankrav.Retail.Shared.Web/Persistence/PostgresAdvisoryLocks.cs::AcquireHashedAdvisoryXactLockAsync=1
+Sankrav.Retail.Shared.Web/Persistence/PostgresAdvisoryLocks.cs::TryAcquireHashedAdvisoryXactLockAsync=1
 Sankrav.Retail.Shared.Web/Persistence/PostgresSessionSettings.cs::SetLocalConfigAsync=1
 Sankrav.Retail.Shared.Web/Persistence/PostgresSessionSettings.cs::SetLocalConfigsAsync=1
 Sankrav.Retail.Shared.Web/Persistence/RowLockCommandInterceptor.cs::ApplyLock=1

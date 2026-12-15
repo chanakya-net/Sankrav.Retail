@@ -87,11 +87,16 @@
   }
 
   <ib-card class="ib-table-fill" [attr.aria-busy]="isLoading()">
-    <app-customers-filter-bar
+    <app-search-segmented-filter-bar
       [searchValue]="searchValue()"
-      [statusFilter]="statusFilter()"
+      [filterValue]="statusFilter()"
+      [options]="statusFilterOptions"
+      searchPlaceholderKey="customers.searchPlaceholder"
+      [searchMaxLength]="200"
+      filterGroupId="customers-status-filter"
+      filterAriaLabelKey="common.status"
       (searchValueChange)="onSearchChange($event)"
-      (statusFilterChange)="onStatusFilterChange($event)"
+      (filterValueChange)="onStatusFilterChange($event)"
     />
 
     <app-customers-table

@@ -1,0 +1,104 @@
+@mixin responsive-directory-table($shell-class, $card-class, $inactive-card, $inactive-row) {
+  :host {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .#{$shell-class} {
+    width: 100%;
+  }
+
+  .mobile-grid-container {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .desktop-table {
+    display: none;
+  }
+
+  .#{$card-class} {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 0.9rem;
+    border: 1px solid var(--ib-border);
+    border-radius: var(--ib-radius-lg);
+    background: var(--ib-surface);
+    box-shadow: var(--ib-shadow-xs);
+  }
+
+  .#{$inactive-card},
+  .#{$inactive-row} {
+    opacity: 0.72;
+  }
+
+  .#{$card-class}__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .#{$card-class}__metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+
+    div {
+      display: grid;
+      gap: 0.15rem;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--ib-border);
+      border-radius: var(--ib-radius-md);
+      background: var(--ib-surface-2);
+    }
+
+    span {
+      color: var(--ib-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    strong {
+      color: var(--ib-ink);
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .mobile-grid-container {
+      display: none;
+    }
+
+    .desktop-table {
+      display: block;
+    }
+  }
+}
+
+@mixin avatar-circle($selector-a, $selector-b, $card-size: 2.35rem, $card-font: 0.8rem, $row-size: 2rem, $row-font: 0.75rem) {
+  #{$selector-a},
+  #{$selector-b} {
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #ffffff;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  #{$selector-a} {
+    width: $card-size;
+    height: $card-size;
+    font-size: $card-font;
+  }
+
+  #{$selector-b} {
+    width: $row-size;
+    height: $row-size;
+    font-size: $row-font;
+  }
+}

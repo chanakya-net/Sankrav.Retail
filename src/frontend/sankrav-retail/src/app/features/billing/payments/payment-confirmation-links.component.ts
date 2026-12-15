@@ -1,6 +1,5 @@
 import { watchBillingChanges } from '../services/billing-realtime.service';
 import { readVisibleBillingPages } from '../services/visible-billing-pages';
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,21 +7,22 @@ import {
   Injector,
   afterNextRender,
   computed,
-  effect,
   inject,
   input,
-  signal,
-  untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { problemCode } from '@sankrav.retail/api';
 import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideDownload, LucideFileText, LucideReceipt } from '@lucide/angular';
 import { ShopContextService } from '../../../core/context/shop-context.service';
 import { BlobDownloadService } from '../../../shared/utils/blob-download.service';
 import { BillingAccountAuthority } from '../services/billing-account-authority.service';
+import {
+  BillingAuthorityTracker,
+  isAuthorizationLoss,
+  isBillingAccountAccessDenied,
+} from '../services/billing-authority-tracker';
 import { CONFIRMATION_PAGE_SIZE, type PaymentConfirmation } from './payment-confirmation.models';
 import { formatBillingInstant } from '../status/subscription-status.models';
 import { PaymentConfirmationService } from './payment-confirmation.service';
@@ -33,29 +33,6 @@ type Announcement =
   | { readonly kind: 'started'; readonly reference: string };
 
 const KEY = 'billing.checkout.payment.confirmation.';
-const ACCOUNT_ACCESS_DENIED = 'Billing.AccountAccessDenied';
-
-function isAuthorizationLoss(error: unknown): error is HttpErrorResponse {
-  return error instanceof HttpErrorResponse && (error.status === 401 || error.status === 403);
-}
-
-async function readProblemCode(error: HttpErrorResponse): Promise<string | null> {
-  const direct = problemCode(error.error);
-  if (direct) {
-    return direct;
-  }
-  try {
-    if (error.error instanceof Blob) {
-      return problemCode(JSON.parse(await error.error.text()));
-    }
-    if (typeof error.error === 'string') {
-      return problemCode(JSON.parse(error.error));
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
 
 /**
  * Verified payment confirmations of one accepted order. One status line says what the last action did (loaded,
@@ -84,11 +61,13 @@ export class PaymentConfirmationLinksComponent {
     const scope = this.context.scope();
     return scope ? { ...scope, account: this.account(), order: this.order() } : null;
   });
-  protected readonly rows = signal<readonly PaymentConfirmation[]>([]);
-  protected readonly busy = signal(false);
-  protected readonly hasMore = signal(false);
-  protected readonly error = signal<'listError' | 'error' | 'denied' | null>(null);
-  private readonly status = signal<Announcement>({ kind: 'none' });
+  private readonly authorityTracker = new BillingAuthorityTracker(this.authority, () => this.scope());
+  protected readonly rows = this.authorityTracker.resettable<readonly PaymentConfirmation[]>(() => []);
+  protected readonly busy = this.authorityTracker.resettable(() => false);
+  protected readonly hasMore = this.authorityTracker.resettable(() => false);
+  private readonly errorState = this.authorityTracker.errorSignal<'listError' | 'error' | 'denied'>('denied');
+  protected readonly error = this.errorState.value;
+  private readonly status = this.authorityTracker.resettable<Announcement>(() => ({ kind: 'none' }));
   private readonly language = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
   protected readonly announcement = computed(() => {
     this.language();
@@ -107,44 +86,10 @@ export class PaymentConfirmationLinksComponent {
     }
   });
   private destroyed = false;
-  private generation = 0;
-  private appliedAuthorityRevision = 0;
-  private appliedRecoveryRevision = 0;
-  private accountDenialAlert = false;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
-      this.generation++;
-    });
-    effect(() => {
-      const scope = this.scope();
-      const state = scope ? untracked(() => this.authority.state(scope.userId, scope.account)) : null;
-      this.appliedAuthorityRevision = state?.revision ?? 0;
-      this.appliedRecoveryRevision = state?.recoveryRevision ?? 0;
-      this.accountDenialAlert = !!state?.denied;
-      this.clearState(state?.denied ? 'denied' : null);
-    });
-    effect(() => {
-      const scope = this.scope();
-      if (!scope) {
-        return;
-      }
-      const state = this.authority.state(scope.userId, scope.account);
-      if (state.revision !== this.appliedAuthorityRevision) {
-        this.appliedAuthorityRevision = state.revision;
-        this.appliedRecoveryRevision = state.recoveryRevision;
-        this.accountDenialAlert = state.denied;
-        this.clearState(state.denied ? 'denied' : null);
-        return;
-      }
-      if (state.recoveryRevision !== this.appliedRecoveryRevision) {
-        this.appliedRecoveryRevision = state.recoveryRevision;
-        if (!state.denied && this.accountDenialAlert) {
-          this.accountDenialAlert = false;
-          this.error.set(null);
-        }
-      }
     });
     watchBillingChanges(() => this.scope()?.account, ({ account }) => {
       if (account) this.load(false, undefined, this.rows().length);
@@ -207,16 +152,13 @@ export class PaymentConfirmationLinksComponent {
     if (!scope || this.busy()) {
       return;
     }
-    const generation = this.generation;
-    const revision = this.authority.state(scope.userId, scope.account).revision;
+    const epoch = this.authorityTracker.resetEpoch();
     const current = () =>
       !this.destroyed &&
       this.scope() === scope &&
-      this.generation === generation &&
-      this.authority.state(scope.userId, scope.account).revision === revision;
+      this.authorityTracker.resetEpoch() === epoch;
     this.busy.set(true);
-    this.error.set(null);
-    this.accountDenialAlert = false;
+    this.errorState.set(null);
     let next: number | undefined;
     let ownDenial = false;
     try {
@@ -232,8 +174,7 @@ export class PaymentConfirmationLinksComponent {
   }
 
   private confirmAuthority(scope: NonNullable<ReturnType<typeof this.scope>>) {
-    this.authority.confirm(scope.userId, scope.account);
-    this.appliedRecoveryRevision = this.authority.state(scope.userId, scope.account).recoveryRevision;
+    this.authorityTracker.confirm(scope);
   }
 
   private async handleFailure(
@@ -246,43 +187,23 @@ export class PaymentConfirmationLinksComponent {
       return false;
     }
     const authLoss = isAuthorizationLoss(caught);
-    const denied = authLoss && caught.status === 403 && (await readProblemCode(caught)) === ACCOUNT_ACCESS_DENIED;
+    const denied = await isBillingAccountAccessDenied(caught);
     if (!current()) {
       return false;
     }
     this.status.set({ kind: 'none' });
     if (!authLoss) {
-      this.error.set(failure);
+      this.errorState.set(failure);
       return false;
     }
     this.rows.set([]);
     this.hasMore.set(false);
-    this.error.set('denied');
+    this.errorState.set('denied');
     if (denied) {
-      this.accountDenialAlert = true;
-      this.authority.deny(
-        scope.userId,
-        scope.account,
-        new HttpErrorResponse({
-          status: 403,
-          error: { code: ACCOUNT_ACCESS_DENIED },
-        }),
-      );
-      const updated = this.authority.state(scope.userId, scope.account);
-      this.appliedAuthorityRevision = updated.revision;
-      this.appliedRecoveryRevision = updated.recoveryRevision;
+      this.authorityTracker.recordDenial(scope);
       return true;
     }
     return false;
-  }
-
-  private clearState(error: 'listError' | 'error' | 'denied' | null) {
-    this.generation++;
-    this.rows.set([]);
-    this.hasMore.set(false);
-    this.busy.set(false);
-    this.error.set(error);
-    this.status.set({ kind: 'none' });
   }
 
   /** A disabled or removed trigger drops focus; return to the next receipt, trigger, last receipt, or list control. */

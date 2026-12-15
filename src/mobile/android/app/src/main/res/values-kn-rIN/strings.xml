@@ -146,13 +146,11 @@
     <string name="billing_intro">ಬಿಲ್ಲಿಂಗ್ ಖಾತೆಯು ನಿಮ್ಮ ಅಂಗಡಿ ಚಂದಾದಾರಿಕೆ, ಪಾವತಿ ದೃಢೀಕರಣಗಳು ಮತ್ತು ಬಿಲ್‌ಗಳನ್ನು ಇರಿಸುತ್ತದೆ. ಇದನ್ನು ಒಮ್ಮೆ ಮಾತ್ರ ರಚಿಸಬೇಕು.</string>
     <string name="billing_link_shop">ಅಂಗಡಿ ಲಿಂಕ್ ಮಾಡಿ</string>
     <string name="billing_permission_hint">ಟ್ರಯಲ್ ಅಥವಾ ಪಾವತಿ ಯೋಜನೆ ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು, ನಿಮ್ಮ ಬಿಲ್ಲಿಂಗ್ ಖಾತೆ ಈ ಅಂಗಡಿಗೆ ಪಾವತಿಸಬಹುದು ಎಂದು ದೃಢೀಕರಿಸಿ.</string>
-    <string name="billing_create_hint">ನೀವು ಇದರ ಏಕೈಕ ಮಾಲೀಕರಾಗುತ್ತೀರಿ. ಇದಕ್ಕೆ ಅಂಗಡಿಗಳನ್ನು ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ.</string>
     <string name="billing_owner_role">ಮಾಲೀಕ</string>
     <string name="billing_manager_role">ವ್ಯವಸ್ಥಾಪಕ</string>
     <string name="billing_shop_owner">ಪ್ರಸ್ತುತ ಅಂಗಡಿ ಮಾಲೀಕರು</string>
     <string name="billing_unconfirmed">ಇನ್ನೂ ದೃಢಪಟ್ಟಿಲ್ಲ</string>
     <string name="billing_create">ಬಿಲ್ಲಿಂಗ್ ಖಾತೆ ರಚಿಸಿ</string>
-    <string name="billing_name">ಬಿಲ್ಲಿಂಗ್ ಖಾತೆಯ ಹೆಸರು</string>
     <string name="billing_choose">ಬಿಲ್ಲಿಂಗ್ ಖಾತೆ ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="affiliation_consent">ಅಂಗಡಿ ಮಾಲೀಕರ ಸಮ್ಮತಿ</string>
     <string name="affiliation_request">ಅಂಗಡಿಯನ್ನು ಜೋಡಿಸಲು ವಿನಂತಿಸಿ</string>
@@ -487,4 +485,6 @@
     <string name="send_reset">ರಿಸೆಟ್ ಲಿಂಕ್ ಕಳುಹಿಸಿ</string>
     <string name="supplier_add_desc">ಪ್ರಸ್ತುತ ಅಂಗಡಿಗೆ ಪೂರೈಕೆದಾರರನ್ನು ಸೇರಿಸಿ.</string>
     <string name="product_scan_short">ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</string>
+    <string name="billing_name">ಬಿಲ್ಲಿಂಗ್ ಖಾತೆಯ ಹೆಸರು</string>
+    <string name="billing_create_hint">ನೀವು ಇದರ ಏಕೈಕ ಮಾಲೀಕರಾಗುತ್ತೀರಿ. ಇದಕ್ಕೆ ಅಂಗಡಿಗಳನ್ನು ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ.</string>
 </resources>

@@ -279,7 +279,7 @@ describe('EditItemOverlayComponent', () => {
     await component.onGenerateBarcode();
 
     expect(inventoryService.generateItemBarcode).toHaveBeenCalled();
-    expect(component.barcodeReplaceConfirmVisible()).toBe(true);
+    expect(component.barcode.replaceConfirmVisible()).toBe(true);
     expect(component.form.controls.barcode.value).toBe('B001');
   });
 
@@ -288,10 +288,10 @@ describe('EditItemOverlayComponent', () => {
     component.ngOnInit();
 
     await component.onGenerateBarcode();
-    component.confirmBarcodeReplace();
+    component.barcode.confirmReplace();
 
     expect(component.form.controls.barcode.value).toBe('GEN-0001');
-    expect(component.barcodeReplaceConfirmVisible()).toBe(false);
+    expect(component.barcode.replaceConfirmVisible()).toBe(false);
   });
 
   it('keeps existing barcode on cancellation', async () => {
@@ -299,10 +299,10 @@ describe('EditItemOverlayComponent', () => {
     component.ngOnInit();
 
     await component.onGenerateBarcode();
-    component.cancelBarcodeReplace();
+    component.barcode.cancelReplace();
 
     expect(component.form.controls.barcode.value).toBe('B001');
-    expect(component.barcodeReplaceConfirmVisible()).toBe(false);
+    expect(component.barcode.replaceConfirmVisible()).toBe(false);
   });
 
   it('sets error when generate barcode fails', async () => {
@@ -312,8 +312,8 @@ describe('EditItemOverlayComponent', () => {
 
     await component.onGenerateBarcode();
 
-    expect(component.barcodeGenerateError()).toBe('inventory.generateBarcodeError');
-    expect(component.barcodeReplaceConfirmVisible()).toBe(false);
+    expect(component.barcode.generateError()).toBe('inventory.generateBarcodeError');
+    expect(component.barcode.replaceConfirmVisible()).toBe(false);
     expect(component.form.controls.barcode.value).toBe('B001');
   });
 

@@ -40,7 +40,10 @@ import type { RootState } from '../../../core/state/app.state';
 import { AddShopUserOverlayComponent } from '../components/add-shop-user-overlay.component';
 import { EditShopUserOverlayComponent } from '../components/edit-shop-user-overlay.component';
 import { SetDefaultStoreOverlayComponent } from '../components/set-default-store-overlay.component';
-import { type UserRoleFilter, UsersFilterBarComponent } from '../components/users-filter-bar.component';
+import {
+  SearchSegmentedFilterBarComponent,
+} from '../../../shared/components/search-segmented-filter-bar/search-segmented-filter-bar.component';
+import { USER_ROLE_FILTER_OPTIONS, type UserRoleFilter } from './users-page.constants';
 import type { ShopInvitation, ShopUser } from '../services/user-account.service';
 import { UsersActions } from '../state/users.actions';
 import {
@@ -87,7 +90,7 @@ type UserSortColumn = 'firstName' | 'phoneNumber' | 'email' | 'role' | 'status';
     AddShopUserOverlayComponent,
     EditShopUserOverlayComponent,
     SetDefaultStoreOverlayComponent,
-    UsersFilterBarComponent,
+    SearchSegmentedFilterBarComponent,
     TranslocoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -103,7 +106,8 @@ export class UsersPageComponent {
   private readonly activeLang = toSignal(this.transloco.langChanges$, {
     initialValue: this.transloco.getActiveLang(),
   });
-  private readonly filterBar = viewChild(UsersFilterBarComponent);
+  private readonly filterBar = viewChild(SearchSegmentedFilterBarComponent);
+  readonly roleFilterOptions = USER_ROLE_FILTER_OPTIONS;
   private cleanupShortcuts?: () => void;
 
   readonly emptyUsersIcon = LucideUsers.icon;

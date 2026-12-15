@@ -146,13 +146,11 @@
     <string name="billing_intro">బిల్లింగ్ ఖాతాలో మీ షాప్ సబ్‌స్క్రిప్షన్, చెల్లింపు నిర్ధారణలు మరియు బిల్లులు ఉంటాయి. దీనిని ఒక్కసారి మాత్రమే సృష్టించాలి.</string>
     <string name="billing_link_shop">షాప్ లింక్ చేయండి</string>
     <string name="billing_permission_hint">ట్రయల్ లేదా పెయిడ్ ప్లాన్ ప్రారంభించే ముందు, మీ బిల్లింగ్ ఖాతా ఈ షాప్ కోసం చెల్లించడానికి అనుమతించబడిందని నిర్ధారించండి.</string>
-    <string name="billing_create_hint">మీరు దీనికి ఏకైక యజమాని అవుతారు. దీనికి దుకాణాలు జోడించబడవు.</string>
     <string name="billing_owner_role">యజమాని</string>
     <string name="billing_manager_role">మేనేజర్</string>
     <string name="billing_shop_owner">ప్రస్తుత దుకాణ యజమాని</string>
     <string name="billing_unconfirmed">ఇంకా నిర్ధారణ కాలేదు</string>
     <string name="billing_create">బిల్లింగ్ ఖాతాను సృష్టించు</string>
-    <string name="billing_name">బిల్లింగ్ ఖాతా పేరు</string>
     <string name="billing_choose">బిల్లింగ్ ఖాతాను ఎంచుకోండి</string>
     <string name="affiliation_consent">దుకాణ యజమాని సమ్మతి</string>
     <string name="affiliation_request">దుకాణ అనుసంధానాన్ని అభ్యర్థించండి</string>
@@ -487,4 +485,6 @@
     <string name="send_reset">రీసెట్ లింక్ పంపండి</string>
     <string name="supplier_add_desc">ప్రస్తుత దుకాణానికి సరఫరాదారుని జోడించండి.</string>
     <string name="product_scan_short">స్కాన్ చేయండి</string>
+    <string name="billing_name">బిల్లింగ్ ఖాతా పేరు</string>
+    <string name="billing_create_hint">మీరు దీనికి ఏకైక యజమాని అవుతారు. దీనికి దుకాణాలు జోడించబడవు.</string>
 </resources>

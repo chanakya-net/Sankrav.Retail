@@ -24,6 +24,7 @@ import {
 } from '../../../../core/services/payment-settlement-preview.service';
 import { LocaleMoneyPipe } from '../../../../shared/pipes/locale-money.pipe';
 import { formatLocalIsoDate, parseDateOnlyAsLocalDate } from '../../../../shared/utils/date-time.util';
+import { nullableTrimmed } from '../../../../shared/utils/string.util';
 import { TillPendingActionsComponent } from '../../../tills/components/till-pending-actions.component';
 import { TillPostingFieldsComponent } from '../../../tills/components/till-posting-fields.component';
 import type { MakePaymentRequest } from '../../services/supplier-ledger.service';
@@ -250,12 +251,8 @@ export class SupplierPaymentFormComponent {
       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- The required amount control passed form validation above.
       amount: this.form.controls.amount.value!,
       paymentDate: formatLocalIsoDate(paymentDate),
-      notes: this.nullableTrimmed(this.form.controls.notes.value),
+      notes: nullableTrimmed(this.form.controls.notes.value),
     });
   }
 
-  private nullableTrimmed(value: string): string | null {
-    const normalized = value.trim();
-    return normalized.length > 0 ? normalized : null;
-  }
 }

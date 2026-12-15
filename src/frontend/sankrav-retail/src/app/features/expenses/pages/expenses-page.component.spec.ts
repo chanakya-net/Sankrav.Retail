@@ -190,12 +190,12 @@ describe('ExpensesPageComponent', () => {
     const fixture = TestBed.createComponent(ExpensesPageComponent);
     loading$.next(true);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('app-expenses-filter-bar')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('app-search-segmented-filter-bar')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.summary-grid')).toBeNull();
     loading$.next(false);
     listError$.next('Unavailable');
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('app-expenses-filter-bar')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('app-search-segmented-filter-bar')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('app-expenses-table')).toBeNull();
     expect(fixture.nativeElement.querySelector('.summary-grid')).toBeNull();
   });
@@ -215,7 +215,7 @@ describe('ExpensesPageComponent', () => {
     expect(host.textContent).toContain('expenses.title');
     expect(host.textContent).toContain('expenses.expenseLedger');
 
-    const searchInput = host.querySelector('app-expenses-filter-bar input') as HTMLInputElement | null;
+    const searchInput = host.querySelector('app-search-segmented-filter-bar input') as HTMLInputElement | null;
     expect(searchInput?.getAttribute('placeholder')).toContain('expenses.searchPlaceholder');
   });
 

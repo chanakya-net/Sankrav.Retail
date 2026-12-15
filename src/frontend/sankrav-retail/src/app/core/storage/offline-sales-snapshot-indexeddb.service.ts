@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { openIndexedDb } from './indexeddb.util';
 
 import {
   OFFLINE_SALES_SNAPSHOT_ACTIVE_LEASES_STORE,
@@ -442,14 +443,9 @@ export class OfflineSalesSnapshotIndexedDbService extends OfflineSalesSnapshotSt
 }
 
 function openDatabase(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(OFFLINE_SALES_SNAPSHOT_DATABASE_NAME, OFFLINE_SALES_SNAPSHOT_DATABASE_VERSION);
-    request.onupgradeneeded = () => configureOfflineSalesSnapshotSchema(request.result);
-    request.onsuccess = () => {
-      const database = request.result;
-      database.onversionchange = () => database.close();
-      resolve(database);
-    };
-    request.onerror = () => reject(request.error);
+  return openIndexedDb({
+    name: OFFLINE_SALES_SNAPSHOT_DATABASE_NAME,
+    version: OFFLINE_SALES_SNAPSHOT_DATABASE_VERSION,
+    onUpgrade: (database) => configureOfflineSalesSnapshotSchema(database),
   });
 }
