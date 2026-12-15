@@ -92,13 +92,13 @@ internal sealed class ExternalProductLookupService(
     {
         if (root.ValueKind != JsonValueKind.Object)
         {
-            return Errors.ProductLookup.InvalidResponseShape;
+            return Errors.ProductLookup.InvalidResponse;
         }
 
         var normalizedBarcode = barcode.Trim();
         if (!TryGetProductsProperty(root, out var productsArray))
         {
-            return Errors.ProductLookup.MissingProductsArray;
+            return Errors.ProductLookup.InvalidResponse;
         }
 
         foreach (var product in productsArray.EnumerateArray())
