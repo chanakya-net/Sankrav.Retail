@@ -1,5 +1,6 @@
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Features.Parties;
 using Sankrav.Retail.Application.Features.Suppliers.DTOs;
 using PartyGstLookupConstraints = Sankrav.Retail.Domain.Common.PartyGstLookupConstraints;
@@ -25,19 +26,13 @@ public sealed class AddSupplierCommandHandler(
     [LicenceAction(LicenceAction.OperationalCapacity)]
     public async Task<ErrorOr<SupplierDto>> HandleAsync(AddSupplierCommand command, CancellationToken cancellationToken)
     {
-        var actor = await userRepository.GetByIdWithDetailsAsync(command.ActorUserId, cancellationToken);
-        if (actor is null)
+        var actorMembership = await userRepository.FindShopMembershipAsync(command.ActorUserId, command.ActiveShopId, cancellationToken);
+        if (actorMembership.IsError)
         {
-            return Errors.Auth.UserNotFound;
+            return actorMembership.FirstError;
         }
 
-        var actorMembership = actor.ShopMemberships.FirstOrDefault(sm => sm.ShopId == command.ActiveShopId);
-        if (actorMembership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
-
-        if (actorMembership.Role != ShopRole.Owner)
+        if (actorMembership.Value.Role != ShopRole.Owner)
         {
             return Errors.Supplier.UserIsNotOwner;
         }

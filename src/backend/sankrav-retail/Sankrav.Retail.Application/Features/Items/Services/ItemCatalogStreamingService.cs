@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Application.Features.Items.DTOs;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
@@ -16,16 +17,10 @@ public sealed class ItemCatalogStreamingService(
         Guid activeShopId,
         CancellationToken cancellationToken)
     {
-        var caller = await userRepository.GetByIdWithDetailsAsync(userId, cancellationToken);
-        if (caller is null)
+        var membership = await userRepository.FindShopMembershipAsync(userId, activeShopId, cancellationToken);
+        if (membership.IsError)
         {
-            return Errors.Auth.UserNotFound;
-        }
-
-        var isMember = caller.ShopMemberships.Any(sm => sm.ShopId == activeShopId);
-        if (!isMember)
-        {
-            return Errors.Shop.MembershipNotFound;
+            return membership.FirstError;
         }
 
         return Result.Success;

@@ -1,5 +1,6 @@
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Common.Gst;
 using Sankrav.Retail.Application.Common.Licensing;
 using Sankrav.Retail.Application.Common.Time;
@@ -23,16 +24,10 @@ public sealed class GetItemsQueryHandler(
     [LicenceAction(LicenceAction.History)]
     public async Task<ErrorOr<ItemCatalogResultDto>> HandleAsync(GetItemsQuery query, CancellationToken cancellationToken)
     {
-        var caller = await userRepository.GetByIdWithDetailsAsync(query.UserId, cancellationToken);
-        if (caller is null)
+        var callerMembership = await userRepository.FindShopMembershipAsync(query.UserId, query.ActiveShopId, cancellationToken);
+        if (callerMembership.IsError)
         {
-            return Errors.Auth.UserNotFound;
-        }
-
-        var callerMembership = caller.ShopMemberships.FirstOrDefault(sm => sm.ShopId == query.ActiveShopId);
-        if (callerMembership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
+            return callerMembership.FirstError;
         }
 
         var shop = await shopRepository.GetByIdAsync(query.ActiveShopId, cancellationToken);

@@ -3,6 +3,7 @@ using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Posting;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
@@ -20,19 +21,13 @@ public sealed class DeleteSupplierCommandHandler(
     [LicenceAction(LicenceAction.SourceCorrection)]
     public async Task<ErrorOr<Success>> HandleAsync(DeleteSupplierCommand command, CancellationToken cancellationToken)
     {
-        var actor = await userRepository.GetByIdWithDetailsAsync(command.ActorUserId, cancellationToken);
-        if (actor is null)
+        var actorMembership = await userRepository.FindShopMembershipAsync(command.ActorUserId, command.ActiveShopId, cancellationToken);
+        if (actorMembership.IsError)
         {
-            return Errors.Auth.UserNotFound;
+            return actorMembership.FirstError;
         }
 
-        var actorMembership = actor.ShopMemberships.FirstOrDefault(sm => sm.ShopId == command.ActiveShopId);
-        if (actorMembership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
-
-        if (actorMembership.Role != ShopRole.Owner)
+        if (actorMembership.Value.Role != ShopRole.Owner)
         {
             return Errors.Supplier.UserIsNotOwner;
         }
