@@ -3,6 +3,7 @@ import SwiftUI
 struct CustomersView: View {
     @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
+    @Environment(\.dynamicTypeSize) private var textSize
     let isOwner: Bool
     let canManageCredit: Bool
     let wideBody: Bool
@@ -17,7 +18,11 @@ struct CustomersView: View {
 
     private var directoryView: some View {
         NavigationStack {
-            ZStack(alignment: .bottomTrailing) {
+            let layout =
+                textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .trailing, spacing: Measure.none))
+                : AnyLayout(ZStackLayout(alignment: .bottomTrailing))
+            layout {
                 ScrollView {
                     VStack(alignment: .leading, spacing: Measure.regular) {
                         if model.parties.customersLoading {
@@ -35,11 +40,13 @@ struct CustomersView: View {
                                 Text("customer_empty")
                                     .font(DashboardTypeScale.sectionTitle)
                                     .foregroundStyle(brand.ink)
-                                Text("customer_empty_desc")
-                                    .font(TypeScale.subheadline)
-                                    .foregroundStyle(brand.muted)
-                                Button("customer_add", action: model.openAddCustomer)
-                                    .disabled(model.parties.pending != nil)
+                                if model.parties.pending == nil && model.parties.customerSearch.trimmed.isEmpty
+                                    && model.parties.customerPage == 1
+                                {
+                                    Text("customer_empty_desc")
+                                        .font(TypeScale.subheadline)
+                                        .foregroundStyle(brand.muted)
+                                }
                             }
                         } else {
                             let columns = Array(repeating: GridItem(.flexible()), count: wideBody ? 2 : 1)
@@ -72,10 +79,14 @@ struct CustomersView: View {
                     }
                     .padding(.horizontal, Measure.regular)
                     .padding(.top, Measure.regular)
-                    .padding(.bottom, Measure.fabClearance)
+                    .padding(.bottom, textSize.isAccessibilitySize ? Measure.regular : Measure.fabClearance)
                 }
                 .scrollDismissesKeyboard(.interactively)
-                .refreshable { model.refreshCustomers() }
+                .scrollBounceBehavior(.always)
+                .refreshable {
+                    if !model.parties.customersLoading { model.refreshCustomers() }
+                    await model.workspaceTasks.customers?.value
+                }
 
                 Button(action: model.openAddCustomer) {
                     HStack(spacing: Measure.compact) {
@@ -85,6 +96,7 @@ struct CustomersView: View {
                     }
                 }
                 .buttonStyle(.borderedProminent)
+                .foregroundStyle(brand.primaryFg)
                 .disabled(model.parties.pending != nil)
                 .padding(Measure.regular)
                 .accessibilityIdentifier("add-customer-button")
@@ -99,16 +111,6 @@ struct CustomersView: View {
                 ),
                 prompt: Text("common_search")
             )
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: model.refreshCustomers) {
-                        Image(systemName: "arrow.clockwise")
-                    }
-                    .disabled(model.parties.customersLoading)
-                    .accessibilityLabel(Text("refresh"))
-                    .accessibilityIdentifier("customers-refresh")
-                }
-            }
         }
     }
 
@@ -140,9 +142,13 @@ struct CustomersView: View {
                     .foregroundStyle(brand.ink2)
             }
             SectionDivider()
-            HStack {
+            let layout =
+                textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Measure.small))
+                : AnyLayout(HStackLayout(spacing: Measure.small))
+            layout {
                 amountDetail("customer_credit_limit", amount: customer.creditLimit)
-                Spacer()
+                if !textSize.isAccessibilitySize { Spacer() }
                 amountDetail("dashboard_customer_due", amount: customer.outstandingDue)
             }
         }
@@ -163,12 +169,12 @@ struct CustomersView: View {
 private struct AddCustomerView: View {
     @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
+    @Environment(\.dynamicTypeSize) private var textSize
     let isOwner: Bool
     let canManageCredit: Bool
     let wideBody: Bool
 
     var body: some View {
-        @Bindable var bindable = model
         let draft = model.parties.customerDraft
         VStack(spacing: Measure.none) {
             PartyFormHeaderView(
@@ -176,7 +182,9 @@ private struct AddCustomerView: View {
                 subtitleKey: "customer_add_desc",
                 onBack: model.closeAddCustomer
             )
-            PartyStepStripView(onStepTwo: draft.step == .form, stepTwoKey: "customer_form_title")
+            if !textSize.isAccessibilitySize {
+                PartyStepStripView(onStepTwo: draft.step == .form, stepTwoKey: "customer_form_title")
+            }
             let operation: PartyOperation = draft.step == .lookup ? .customerLookup : .customerSave
             if let deadline = model.parties.throttled[operation] {
                 HStack {
@@ -189,46 +197,125 @@ private struct AddCustomerView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, Measure.micro)
             }
-            if draft.step != .form {
-                PartyGstStepView(
-                    step: draft.step,
-                    registeredChoice: draft.registeredChoice,
-                    lookupGstin: $bindable.parties.customerDraft.lookupGstin,
-                    lookupExpired: draft.lookupExpired,
-                    submitting: model.parties.submitting,
-                    coolingDown: model.parties.throttled.keys.contains(.customerLookup),
-                    errorKey: model.parties.errorKey,
-                    wideBody: wideBody,
-                    onSelectChoice: { choice in
-                        model.parties.customerDraft.registeredChoice = choice
-                        if !choice { model.parties.customerDraft.lookupGstin = "" }
-                    },
-                    onContinueChoice: continueFromChoice,
-                    onBackToChoice: { model.parties.customerDraft.step = .choice },
-                    onLookup: model.lookupCustomerGST,
-                    onSkipManual: skipToManual,
-                    onCancel: model.closeAddCustomer
-                )
-                .onChange(of: draft.lookupGstin) {
-                    model.invalidateCustomerLookup()
-                }
-            } else {
-                formStepBody
+            switch draft.step {
+            case .choice: gstChoice
+            case .lookup: gstLookup
+            case .form: formStepBody
             }
         }
         .disabled(model.parties.writing)
     }
 
-    private func continueFromChoice() {
-        if model.parties.customerDraft.registeredChoice == true {
-            model.parties.customerDraft.step = .lookup
-        } else {
-            skipToManual()
+    private var gstChoice: some View {
+        VStack(spacing: Measure.none) {
+            List {
+                if let error = model.parties.errorKey { Notice(key: error, tone: .error) }
+                Section {
+                    registrationOption(
+                        title: "party_gst_registered",
+                        hint: "party_gst_registered_hint",
+                        symbol: "doc.text.magnifyingglass"
+                    ) {
+                        model.parties.customerDraft.registeredChoice = true
+                        model.parties.customerDraft.step = .lookup
+                    }
+                    registrationOption(
+                        title: "party_gst_unregistered",
+                        hint: "party_gst_unregistered_hint",
+                        symbol: "square.and.pencil"
+                    ) {
+                        model.parties.customerDraft.registeredChoice = false
+                        model.parties.customerDraft.lookupGstin = ""
+                        model.parties.customerDraft.useManualEntry()
+                    }
+                } header: {
+                    Heading("party_gst_title")
+                        .textCase(nil)
+                        .foregroundStyle(brand.ink)
+                        .padding(.bottom, Measure.small)
+                }
+            }
+            .listStyle(.insetGrouped)
+            .disabled(model.parties.submitting)
+            HStack {
+                Button("cancel", action: model.closeAddCustomer)
+                    .buttonStyle(.bordered)
+                    .tint(brand.ink2)
+                    .disabled(model.parties.submitting)
+                Spacer()
+            }
+            .modifier(BottomFooterBarSurface())
         }
     }
 
-    private func skipToManual() {
-        model.parties.customerDraft.useManualEntry()
+    private func registrationOption(
+        title: LocalizedStringKey,
+        hint: LocalizedStringKey,
+        symbol: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: Measure.medium) {
+                Image(systemName: symbol)
+                    .font(.title2)
+                    .foregroundStyle(brand.primaryInk)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Measure.micro) {
+                    Text(title).font(.headline).foregroundStyle(brand.ink)
+                    Text(hint).font(.subheadline).foregroundStyle(brand.ink2)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.forward")
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, Measure.small)
+        }
+    }
+
+    private var gstLookup: some View {
+        @Bindable var bindable = model
+        let draft = model.parties.customerDraft
+        let manualKey = draft.lookupExpired ? "gst_keep_manual" : "gst_manual"
+        return VStack(spacing: Measure.none) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Measure.regular) {
+                    if let error = model.parties.errorKey { Notice(key: error, tone: .error) }
+                    GroupedSection {
+                        Heading("party_gst_lookup_title")
+                        Text("party_gst_lookup_hint").font(TypeScale.subheadline).foregroundStyle(brand.muted)
+                        if draft.lookupExpired { Notice(key: "gst_expired", tone: .attention) }
+                        FormField(key: "gstin", value: $bindable.parties.customerDraft.lookupGstin, uppercase: true)
+                        Button {
+                            model.parties.customerDraft.useManualEntry()
+                        } label: {
+                            Text(LocalizedStringKey(manualKey))
+                                .foregroundStyle(brand.primaryInk)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                        .disabled(model.parties.submitting)
+                        .accessibilityIdentifier(manualKey)
+                    }
+                }
+                .frame(maxWidth: Measure.formWidth)
+                .padding(Measure.regular)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            PartyFooterBarView(
+                submitKey: "party_gst_find",
+                submitId: "party-gst-find",
+                submitting: model.parties.submitting,
+                canSubmit: !model.parties.throttled.keys.contains(.customerLookup),
+                onCancel: { model.parties.customerDraft.step = .choice },
+                onSubmit: model.lookupCustomerGST,
+                secondaryKey: "back",
+                submitIcon: nil
+            )
+        }
+        .onChange(of: draft.lookupGstin) { model.invalidateCustomerLookup() }
     }
 
     private var formStepBody: some View {
@@ -335,19 +422,21 @@ private struct AddCustomerView: View {
                 Text(LocalizedStringKey(draft.creditPolicyMode.hintKey))
                     .font(DashboardTypeScale.body)
                     .foregroundStyle(brand.muted)
-                PrefixedFormField(
-                    key: "customer_credit_limit",
-                    prefix: PartyConstants.rupeePrefix,
-                    value: $bindable.parties.customerDraft.creditLimit
-                )
-                FormField(
-                    key: "customer_credit_terms",
-                    value: $bindable.parties.customerDraft.creditTermsDays,
-                    keyboard: .numberPad
-                )
-                Text("customer_credit_terms_hint")
-                    .font(DashboardTypeScale.micro)
-                    .foregroundStyle(brand.muted)
+                if draft.creditPolicyMode == .enforced {
+                    PrefixedFormField(
+                        key: "customer_credit_limit",
+                        prefix: PartyConstants.rupeePrefix,
+                        value: $bindable.parties.customerDraft.creditLimit
+                    )
+                    FormField(
+                        key: "customer_credit_terms",
+                        value: $bindable.parties.customerDraft.creditTermsDays,
+                        keyboard: .numberPad
+                    )
+                    Text("customer_credit_terms_hint")
+                        .font(DashboardTypeScale.micro)
+                        .foregroundStyle(brand.muted)
+                }
             }
             if isOwner && draft.registrationType != .uin {
                 PartyCrossCheckRowView(

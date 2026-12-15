@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,7 +47,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import com.sankrav.retail.R
 import com.sankrav.retail.core.GstStates
 import com.sankrav.retail.core.ui.Heading
@@ -137,18 +137,15 @@ internal fun PartyCardHeader(
     onAction: (() -> Unit)? = null,
 ) {
     val colors = LocalBrand.current
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Scale.sm),
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
             text = stringResource(title),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.align(Alignment.CenterVertically),
             style = MaterialTheme.typography.titleSmall,
             color = colors.ink,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
         if (actionLabel != null && onAction != null) {
             TextButton(
@@ -156,7 +153,7 @@ internal fun PartyCardHeader(
                 enabled = !LocalBusy.current,
                 colors = ButtonDefaults.textButtonColors(contentColor = colors.primaryInk),
             ) {
-                Text(stringResource(actionLabel), style = DashboardType.bodyStrong, maxLines = 1)
+                Text(stringResource(actionLabel), style = DashboardType.bodyStrong)
             }
         }
     }
@@ -288,7 +285,7 @@ internal fun PartyFormHeader(
                 horizontalArrangement = Arrangement.spacedBy(Scale.sm),
             ) {
                 IconButton(onClick = onBack, enabled = enabled, modifier = Modifier.size(Scale.target).testTag("party-back")) {
-                    Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.back), tint = colors.ink)
+                    Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.close), tint = colors.ink)
                 }
                 Column(Modifier.weight(1f)) {
                     Heading(title)
