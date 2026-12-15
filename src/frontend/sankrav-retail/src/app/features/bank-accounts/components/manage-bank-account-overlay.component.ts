@@ -5,6 +5,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 import { BankAccountFormComponent } from '../../../shared/components/bank-account-form/bank-account-form.component';
 import { InputValidators } from '../../../shared/forms/input-validation';
+import { nullableTrimmed } from '../../../shared/utils/string.util';
 import type { BankAccount } from '../services/bank-account.service';
 import { BankAccountsFacade } from '../state/bank-accounts.facade';
 
@@ -76,8 +77,8 @@ export class ManageBankAccountOverlayComponent implements OnInit {
       bankName: this.form.controls.bankName.value.trim(),
       accountNumber: this.form.controls.accountNumber.value.trim(),
       accountType: this.form.controls.accountType.value,
-      ifscCode: this.nullableTrimmed(this.form.controls.ifscCode.value),
-      accountHolderName: this.nullableTrimmed(this.form.controls.accountHolderName.value),
+      ifscCode: nullableTrimmed(this.form.controls.ifscCode.value),
+      accountHolderName: nullableTrimmed(this.form.controls.accountHolderName.value),
     };
 
     if (this.bankAccount) {
@@ -85,10 +86,5 @@ export class ManageBankAccountOverlayComponent implements OnInit {
     } else {
       this.bankAccountsFacade.addBankAccount(payload);
     }
-  }
-
-  private nullableTrimmed(value: string): string | null {
-    const normalized = value.trim();
-    return normalized.length > 0 ? normalized : null;
   }
 }
