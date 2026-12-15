@@ -1,6 +1,7 @@
 using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Common.Normalization;
 using Sankrav.Retail.Application.Features.CreditNotes.DTOs;
 using Sankrav.Retail.Domain.Enums;
@@ -21,23 +22,19 @@ public sealed class GetCreditNotePrintByCodeQueryHandler(
         GetCreditNotePrintByCodeQuery query,
         CancellationToken cancellationToken)
     {
-        var user = await userRepository.GetByIdAsync(query.UserId, cancellationToken);
-        if (user is null)
+        var access = await ShopMemberAccess.LoadAsync(
+            userRepository,
+            shopRepository,
+            query.UserId,
+            query.ActiveShopId,
+            Errors.Auth.UserNotFound,
+            cancellationToken);
+        if (access.IsError)
         {
-            return Errors.Auth.UserNotFound;
+            return access.FirstError;
         }
 
-        var shop = await shopRepository.GetByIdAsync(query.ActiveShopId, cancellationToken);
-        if (shop is null)
-        {
-            return Errors.Shop.ShopNotFound;
-        }
-
-        var membership = await shopRepository.GetMembershipAsync(query.UserId, query.ActiveShopId, cancellationToken);
-        if (membership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
+        var membership = access.Value.Membership;
 
         if (membership.Role is not (ShopRole.Owner or ShopRole.Manager or ShopRole.Staff))
         {
