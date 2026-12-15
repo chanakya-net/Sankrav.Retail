@@ -130,7 +130,14 @@ internal sealed class AuditBlobArchive : IAuditArchive, IIdentityAuditArchive, I
     private readonly BlobContainerInitializer _containerInitializer;
 
     public AuditBlobArchive(IOptions<AuditOptions> options)
-        : this(CreateContainerClient(options.Value), options.Value.CreateIfNotExists)
+        : this(
+            AzureStorageClients.CreateBlobContainerClient(
+                options.Value.ConnectionString,
+                options.Value.BlobServiceUri,
+                options.Value.ManagedIdentityClientId,
+                options.Value.ContainerName,
+                "Audit:BlobServiceUri must be configured for Azure audit archive."),
+            options.Value.CreateIfNotExists)
     {
     }
 
@@ -223,23 +230,5 @@ internal sealed class AuditBlobArchive : IAuditArchive, IIdentityAuditArchive, I
     {
         await using var stream = new MemoryStream(chunk, writable: false);
         await appendBlob.AppendBlockAsync(stream, cancellationToken: cancellationToken);
-    }
-
-    private static BlobContainerClient CreateContainerClient(AuditOptions options)
-    {
-        if (!string.IsNullOrWhiteSpace(options.ConnectionString))
-        {
-            var emulatorClient = new BlobServiceClient(options.ConnectionString);
-            return emulatorClient.GetBlobContainerClient(options.ContainerName);
-        }
-
-        if (string.IsNullOrWhiteSpace(options.BlobServiceUri))
-        {
-            throw new InvalidOperationException("Audit:BlobServiceUri must be configured for Azure audit archive.");
-        }
-
-        var credential = AzureCredentials.Create(options.ManagedIdentityClientId);
-        var serviceClient = new BlobServiceClient(new Uri(options.BlobServiceUri), credential);
-        return serviceClient.GetBlobContainerClient(options.ContainerName);
     }
 }
