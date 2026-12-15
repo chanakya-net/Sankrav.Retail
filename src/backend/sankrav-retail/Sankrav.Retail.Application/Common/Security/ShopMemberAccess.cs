@@ -6,10 +6,10 @@ using ShopErrors = Sankrav.Retail.Application.Common.Errors.Errors.Shop;
 namespace Sankrav.Retail.Application.Common.Security;
 
 /// <summary>
-/// The shop and the actor's membership of it, loaded by the user, shop and membership lookups that
-/// open most shop-scoped reads. Each lookup runs in that order and refuses on the first one missing.
+/// The actor, the shop and the actor's membership of it, loaded by the user, shop and membership lookups
+/// that open most shop-scoped reads. Each lookup runs in that order and refuses on the first one missing.
 /// </summary>
-public readonly record struct ShopMemberAccess(Shop Shop, ShopMembership Membership)
+public readonly record struct ShopMemberAccess(User User, Shop Shop, ShopMembership Membership)
 {
     internal static async Task<ErrorOr<ShopMemberAccess>> LoadAsync(
         IUserRepository userRepository,
@@ -37,6 +37,6 @@ public readonly record struct ShopMemberAccess(Shop Shop, ShopMembership Members
             return ShopErrors.MembershipNotFound;
         }
 
-        return new ShopMemberAccess(shop, membership);
+        return new ShopMemberAccess(user, shop, membership);
     }
 }

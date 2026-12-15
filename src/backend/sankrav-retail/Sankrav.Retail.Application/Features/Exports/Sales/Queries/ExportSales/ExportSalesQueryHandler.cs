@@ -1,6 +1,7 @@
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Common.Time;
 using Sankrav.Retail.Application.Features.Exports.Sales.DTOs;
 using Sankrav.Retail.Application.Features.Exports.Sales.Services;
@@ -113,27 +114,19 @@ public sealed class ExportSalesQueryHandler
         ExportSalesQuery query,
         CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetByIdAsync(query.UserId, cancellationToken);
-        if (user is null)
-        {
-            return Errors.General.NotFound(nameof(user), query.UserId);
-        }
-
-        var shop = await _shopRepository.GetByIdAsync(query.ShopId, cancellationToken);
-        if (shop is null)
-        {
-            return Errors.Shop.ShopNotFound;
-        }
-
-        var membership = await _shopRepository.GetMembershipAsync(
+        var access = await ShopMemberAccess.LoadAsync(
+            _userRepository,
+            _shopRepository,
             query.UserId,
             query.ShopId,
+            Errors.General.NotFound("user", query.UserId),
             cancellationToken);
-        if (membership is null)
+        if (access.IsError)
         {
-            return Errors.Shop.MembershipNotFound;
+            return access.FirstError;
         }
 
+        var (user, shop, membership) = access.Value;
         if (membership.Role == ShopRole.Staff)
         {
             return Errors.Export.UserIsNotOwnerOrManager;
