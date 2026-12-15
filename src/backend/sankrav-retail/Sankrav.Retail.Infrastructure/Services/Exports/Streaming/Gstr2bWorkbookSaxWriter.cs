@@ -5,9 +5,9 @@ namespace Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
 internal static class Gstr2bWorkbookSaxWriter
 {
-    private static readonly string[] SummaryHeaders = ["Measure", "GSTR-2B", "Books"];
+    internal static readonly string[] SummaryHeaders = ["Measure", "GSTR-2B", "Books"];
 
-    private static readonly string[] MatchesHeaders =
+    internal static readonly string[] MatchesHeaders =
     [
         "Outcome",
         "Portal GSTIN",
@@ -26,7 +26,7 @@ internal static class Gstr2bWorkbookSaxWriter
         "Confirmed",
     ];
 
-    private static readonly string[] CasesHeaders =
+    internal static readonly string[] CasesHeaders =
     [
         "Case",
         "Match key",
@@ -39,7 +39,7 @@ internal static class Gstr2bWorkbookSaxWriter
         "Supplier flagged",
     ];
 
-    private static readonly string[] ArchiveHeaders =
+    internal static readonly string[] ArchiveHeaders =
     [
         "Section",
         "Kind",
@@ -55,7 +55,7 @@ internal static class Gstr2bWorkbookSaxWriter
         "Document value",
     ];
 
-    private static readonly string[] AdviceHeaders =
+    internal static readonly string[] AdviceHeaders =
     [
         "Supplier GSTIN",
         "Portal document",

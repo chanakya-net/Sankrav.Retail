@@ -13,7 +13,7 @@ internal static class SalesExcelReturnAdjustmentsRenderer
 {
     internal const string SheetName = "Return Adjustments";
 
-    private static readonly string[] Headers =
+    internal static readonly string[] Headers =
     [
         "Posting Date",
         "Entry",
@@ -33,8 +33,8 @@ internal static class SalesExcelReturnAdjustmentsRenderer
     ];
 
     // 1-based columns of the amounts, in Headers order.
-    private const int FirstAmountColumn = 6;
-    private const int LastAmountColumn = 13;
+    internal const int FirstAmountColumn = 6;
+    internal const int LastAmountColumn = 13;
 
     internal static void Render(XLWorkbook workbook, SalesExportDatasetDto dataset, CancellationToken cancellationToken = default)
     {
