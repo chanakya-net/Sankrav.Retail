@@ -294,7 +294,7 @@ struct DashboardMoreListView: View {
 
     private var accountMenu: some View {
         Menu {
-            if let account = model.account, account.memberships.count > 1 {
+            if model.canSwitchShop {
                 Button("switch_shop") { model.chooseShop() }
             }
             Button("logout") { model.logout() }

@@ -119,8 +119,7 @@ struct ProductEditorView: View {
     private var identity: some View {
         GroupedSection {
             entry("product_name", field: .name) {
-                TextField(text: draft.name, axis: .vertical) { EmptyView() }
-                    .lineLimit(1...4)
+                TextField(text: draft.name) { EmptyView() }
                     .submitLabel(.next)
                     .onSubmit { editing = .barcode }
                     .accessibilityIdentifier("product-name")

@@ -183,9 +183,9 @@ struct RetailRootView: View {
             Spacer()
             if model.busy { ProgressView().accessibilityLabel(Text("loading")) }
             PreferencesMenu { showingPreferences = true }
-            if let account = model.account {
+            if model.account != nil {
                 Menu {
-                    if account.shop != nil && account.memberships.count > 1 {
+                    if model.canSwitchShop {
                         Button("switch_shop") { model.chooseShop() }
                     }
                     Button("logout") { model.logout() }
