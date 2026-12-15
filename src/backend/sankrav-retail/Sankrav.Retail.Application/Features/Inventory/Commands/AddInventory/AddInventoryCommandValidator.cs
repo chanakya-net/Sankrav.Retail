@@ -27,7 +27,7 @@ internal sealed class AddInventoryCommandValidator : AbstractValidator<AddInvent
         RuleFor(x => x.Quantity)
             .GreaterThan(0).WithErrorCode(Errors.Inventory.QuantityMustBePositive.Code)
             .Must(q => QuantityPolicy.FitsScale(q, QuantityUnits.MaxScale))
-            .WithErrorCode("Inventory.QuantityPrecisionExceeded")
+            .WithErrorCode(Errors.Inventory.QuantityPrecisionExceededCode)
             .WithMessage("Quantity allows at most 3 decimal places.");
 
         RuleFor(x => x.TotalPurchaseCost)
