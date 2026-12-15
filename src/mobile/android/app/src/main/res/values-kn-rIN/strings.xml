@@ -35,6 +35,11 @@
     <string name="session_expired">ಅಂಗಡಿ ಕಾರ್ಯಾಚರಣೆಗಾಗಿ ನಿಮ್ಮ ಸೆಷನ್ ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</string>
     <string name="logout">ಲಾಗ್‌ಔಟ್</string>
     <string name="language">ಭಾಷೆ</string>
+    <string name="settings_account">ಖಾತೆ</string>
+    <string name="palette_default">ಡೀಫಾಲ್ಟ್</string>
+    <string name="shop_role_owner">ಮಾಲೀಕ</string>
+    <string name="shop_role_manager">ಮ್ಯಾನೇಜರ್</string>
+    <string name="shop_role_staff">ಸ್ಟಾಫ್</string>
     <string name="appearance">ನೋಟ</string>
     <string name="theme">ಥೀಮ್</string>
     <string name="palette">ಬಣ್ಣದ ಪ್ಯಾಲೆಟ್</string>
@@ -417,6 +422,9 @@
     <string name="keep_barcode">ಪ್ರಸ್ತುತ ಇರಿಸಿಕೊಳ್ಳಿ</string>
     <string name="product_generate_short">ರಚಿಸಿ</string>
     <string name="product_filters">ಫಿಲ್ಟರ್‌ಗಳು</string>
+    <string name="current_shop">ಪ್ರಸ್ತುತ ಅಂಗಡಿ</string>
+    <string name="font_licenses">ಫಾಂಟ್ ಪರವಾನಗಿಗಳು</string>
+    <string name="appearance_language">ಗೋಚರತೆ ಮತ್ತು ಭಾಷೆ</string>
     <string name="affiliation_pending">ಅಂಗಡಿಯನ್ನು ಲಿಂಕ್ ಮಾಡಲಾಗುತ್ತಿದೆ…</string>
     <string name="affiliation_none">ಈ ಅಂಗಡಿಯನ್ನು ಲಿಂಕ್ ಮಾಡುವುದರಿಂದ ಪ್ರಯೋಗಾವಧಿ ಆರಂಭವಾಗುವುದಿಲ್ಲ ಅಥವಾ ಚಂದಾದಾರಿಕೆಯ ವ್ಯಾಪ್ತಿ ಸೇರುವುದಿಲ್ಲ.</string>
     <string name="login_title">Sankrav Retail ಗೆ ಲಾಗಿನ್ ಮಾಡಿ</string>

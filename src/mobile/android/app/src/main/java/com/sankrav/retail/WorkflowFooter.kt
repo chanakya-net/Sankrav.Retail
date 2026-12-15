@@ -20,7 +20,7 @@ internal fun WorkflowFooter(
 ) {
     val owner = state.account ?: return
     val logout: @Composable () -> Unit = { Action(R.string.logout, Style.Link, tag = "logout") { events.shell(ShellAction.Logout) } }
-    if (state.shopPhase != null) return logout()
+    if (state.stage is Stage.Setup) return logout()
     val actions: @Composable () -> Unit = {
         if (state.showShopFooter && owner.shops.size > 1) {
             AdaptiveColumns(

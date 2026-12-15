@@ -35,6 +35,11 @@
     <string name="session_expired">దుకాణ చర్య కోసం మీ సెషన్ ధృవీకరించబడలేదు. మళ్లీ సైన్-ఇన్ చేయండి.</string>
     <string name="logout">లాగౌట్</string>
     <string name="language">భాష</string>
+    <string name="settings_account">ఖాతా</string>
+    <string name="palette_default">డీఫాల్ట్</string>
+    <string name="shop_role_owner">యజమాని</string>
+    <string name="shop_role_manager">మేనేజర్</string>
+    <string name="shop_role_staff">స్టాఫ్</string>
     <string name="appearance">రూపం</string>
     <string name="theme">థీమ్</string>
     <string name="palette">రంగుల పాలెట్</string>
@@ -417,6 +422,9 @@
     <string name="keep_barcode">ప్రస్తుతం ఉంచండి</string>
     <string name="product_generate_short">సృష్టించు</string>
     <string name="product_filters">ఫిల్టర్‌లు</string>
+    <string name="current_shop">ప్రస్తుత దుకాణం</string>
+    <string name="font_licenses">ఫాంట్ లైసెన్స్‌లు</string>
+    <string name="appearance_language">రూపం మరియు భాష</string>
     <string name="affiliation_pending">దుకానం లింక్ అవుతోంది…</string>
     <string name="affiliation_none">ఈ దుకాణాన్ని లింక్ చేస్తే ట్రయల్ ప్రారంభం కాదు, సబ్‌స్క్రిప్షన్ కవరేజ్ కూడా జోడించబడదు.</string>
     <string name="login_title">Sankrav Retailలో లాగిన్ చేయండి</string>

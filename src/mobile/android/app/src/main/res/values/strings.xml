@@ -35,6 +35,11 @@
     <string name="session_expired">Your session could not be verified for shop operation. Please sign in again.</string>
     <string name="logout">Logout</string>
     <string name="language">Language</string>
+    <string name="settings_account">Account</string>
+    <string name="palette_default">Default</string>
+    <string name="shop_role_owner">Owner</string>
+    <string name="shop_role_manager">Manager</string>
+    <string name="shop_role_staff">Staff</string>
     <string name="appearance">Appearance</string>
     <string name="theme">Theme</string>
     <string name="palette">Palette</string>
@@ -417,6 +422,9 @@
     <string name="keep_barcode">Keep current</string>
     <string name="product_generate_short">Generate</string>
     <string name="product_filters">Filters</string>
+    <string name="current_shop">Current shop</string>
+    <string name="font_licenses">Font licenses</string>
+    <string name="appearance_language">Appearance and language</string>
     <string name="affiliation_pending">Linking shop…</string>
     <string name="affiliation_none">Linking this shop won’t start a trial or add subscription coverage.</string>
     <string name="login_title">Log in to Sankrav Retail</string>

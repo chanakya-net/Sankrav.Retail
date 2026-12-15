@@ -37,10 +37,14 @@ import com.sankrav.retail.core.session.Shop
 import com.sankrav.retail.features.dashboard.DashboardOverviewDto
 import com.sankrav.retail.features.dashboard.DashboardState
 import com.sankrav.retail.features.parties.PartiesState
+import com.sankrav.retail.features.shops.ShopAction
+import com.sankrav.retail.features.shops.ShopState
+import com.sankrav.retail.features.shops.ShopStep
 import com.sankrav.retail.features.subscription.ShopSubscriptionStatusDto
 import com.sankrav.retail.features.subscription.SubscriptionAction
 import com.sankrav.retail.features.subscription.SubscriptionState
 import com.sankrav.retail.theme.Appearance
+import com.sankrav.retail.theme.Brightness
 import com.sankrav.retail.theme.Fold
 import com.sankrav.retail.theme.RetailTheme
 import org.junit.Assert.assertEquals
@@ -60,6 +64,8 @@ internal class DashboardNavigationTest {
     private var panel by mutableStateOf(Panel.Form)
     private val actions = mutableListOf<ShellAction>()
     private var subscriptionRefreshes = 0
+    private var picking by mutableStateOf(false)
+    private val selectedShops = mutableListOf<String>()
 
     private fun setup(
         multiple: Boolean = false,
@@ -76,7 +82,10 @@ internal class DashboardNavigationTest {
                 subscription = subscription.copy(detailsExpanded = !subscription.detailsExpanded)
             }
         }
-        val events = RetailEvents(actions::add, {}, {}, {}, {}, subscription = onSubscription)
+        val select: (ShopAction) -> Unit = { action ->
+            if (action is ShopAction.Select) selectedShops.add(action.id)
+        }
+        val events = RetailEvents(actions::add, {}, select, {}, {}, subscription = onSubscription)
         compose.setContent {
             val config = DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.Locales(LocaleList("en-IN"))
             DeviceConfigurationOverride(config) {
@@ -84,7 +93,7 @@ internal class DashboardNavigationTest {
                     val dashboard = DashboardState(overview = DashboardOverviewDto(salesRevenue = java.math.BigDecimal.TEN))
                     val state =
                         RetailState(
-                            Stage.Dashboard,
+                            if (picking) Stage.Setup(ShopState(ShopStep.Picker, choices = shops)) else Stage.Dashboard,
                             account,
                             Appearance(),
                             panel,
@@ -183,6 +192,41 @@ internal class DashboardNavigationTest {
         compose.onNode(hasText("Dashboard") and isSelectable()).performScrollTo().performClick()
         compose.onNodeWithText("Sales Revenue").assertIsDisplayed()
         assertEquals(emptyList<ShellAction>(), actions)
+    }
+
+    @Test
+    fun shopPickerPreservesDestinationAndOnlySelectsADifferentShop() {
+        setup(multiple = true)
+        compose.onNodeWithText("Customers").performClick()
+        compose.runOnIdle { picking = true }
+        row("Lakeview Stores").assertIsSelected()
+        compose.onNodeWithText("Current shop").assertIsDisplayed()
+        compose.runOnIdle { picking = false }
+        compose.onNode(hasText("Customers") and !hasClickAction()).assertIsDisplayed()
+        assertEquals(emptyList<String>(), selectedShops)
+        compose.runOnIdle { picking = true }
+        row("Hilltop Market").performClick()
+        assertEquals(listOf("second"), selectedShops)
+    }
+
+    @Test
+    fun appearanceAndLanguageRemainReachableAcrossResize() {
+        panel = Panel.Settings
+        setup()
+        row("Dark").performClick()
+        row("Lagoon").performScrollTo().performClick()
+        val styles = actions.filterIsInstance<ShellAction.Style>()
+        assertEquals(Brightness.Dark, styles.first().appearance.mode)
+        assertEquals("lagoon", styles.last().appearance.palette)
+        compose.onNodeWithTag("settings-Language").performScrollTo().performClick()
+        compose.waitUntilAtLeastOneExists(hasText("ಕನ್ನಡ"), 5_000)
+        compose.runOnIdle { size = expanded }
+        row("English").assertIsSelected()
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithTag("settings-License").performScrollTo().performClick()
+        compose.onNodeWithText("SIL OPEN FONT LICENSE", substring = true, ignoreCase = true).assertExists()
+        row("Done").performClick()
+        assertEquals(ShellAction.Back, actions.last())
     }
 
     @Test

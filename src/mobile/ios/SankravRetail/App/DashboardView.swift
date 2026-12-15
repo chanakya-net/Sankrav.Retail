@@ -3,6 +3,7 @@ import SwiftUI
 struct DashboardView: View {
     @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
+    @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let shop: Membership
@@ -23,7 +24,7 @@ struct DashboardView: View {
         guard let overview = model.dashboard.overview, !overview.startDate.isEmpty, !overview.endDate.isEmpty else {
             return nil
         }
-        return DashboardFormat.formatDateRange(start: overview.startDate, end: overview.endDate)
+        return DashboardFormat.formatDateRange(start: overview.startDate, end: overview.endDate, locale: locale)
     }
 
     var body: some View {
@@ -103,7 +104,8 @@ struct DashboardView: View {
                 selection: navigation.selection,
                 attention: model.subscription.attention,
                 onSelectDestination: { key in withAnimation(motion) { navigation.select(key) } },
-                onExpandGroup: { group in withAnimation(motion) { navigation.expanded = group } }
+                onExpandGroup: { group in withAnimation(motion) { navigation.expanded = group } },
+                openPreferences: preferences.open
             )
         } else {
             sidebar(inMoreTab: false)
@@ -156,16 +158,20 @@ struct DashboardView: View {
                 destinationView(for: destination, compact: true, wideBody: wideBody)
             }
         } else if navigation.selection == "nav_more" {
-            DashboardMoreListView(
-                shop: shop,
-                preferences: preferences,
-                navigation: $navigation,
-                confirmingDeletion: $confirmingDeletion,
-                motion: motion
-            )
+            moreList
         } else {
             moreDetailView(wideBody: wideBody)
         }
+    }
+
+    private var moreList: some View {
+        DashboardMoreListView(
+            shop: shop,
+            preferences: preferences,
+            navigation: $navigation,
+            confirmingDeletion: $confirmingDeletion,
+            motion: motion
+        )
     }
 
     @ViewBuilder private func moreDetailView(wideBody: Bool) -> some View {
@@ -201,7 +207,9 @@ struct DashboardView: View {
 
     private func expandedPage(wideBody: Bool) -> some View {
         VStack(spacing: Measure.none) {
-            if navigation.selection == "dashboard_title" {
+            if navigation.selection == "nav_more" {
+                moreList
+            } else if navigation.selection == "dashboard_title" {
                 expandedHeader(showPeriodInHeader: wideBody)
                 DashboardLedgerBodyView(
                     compact: false,

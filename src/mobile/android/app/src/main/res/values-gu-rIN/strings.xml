@@ -35,6 +35,11 @@
     <string name="session_expired">દુકાન ઑપરેશન માટે તમારું సత్ర చకాల్సి కాలేదు. కృపా કરી ફરી સાઇન ઇન કરો.</string>
     <string name="logout">લૉગ આઉટ</string>
     <string name="language">ભાષા</string>
+    <string name="settings_account">એકાઉન્ટ</string>
+    <string name="palette_default">ડિફૉલ્ટ</string>
+    <string name="shop_role_owner">માલિક</string>
+    <string name="shop_role_manager">મેનેજર</string>
+    <string name="shop_role_staff">સ્ટાફ</string>
     <string name="appearance">દેખાવ</string>
     <string name="theme">થીમ</string>
     <string name="palette">રંગ પેલેટ</string>
@@ -417,6 +422,9 @@
     <string name="keep_barcode">વર્તમાન રાખો</string>
     <string name="product_generate_short">જનરેટ કરો</string>
     <string name="product_filters">ફિલ્ટર</string>
+    <string name="current_shop">વર્તમાન દુકાન</string>
+    <string name="font_licenses">ફૉન્ટ લાઇસન્સ</string>
+    <string name="appearance_language">દેખાવ અને ભાષા</string>
     <string name="affiliation_pending">દુકાન લિંક થઈ રહી છે…</string>
     <string name="affiliation_none">આ દુકાન લિંક કરવાથી ટ્રાયલ શરૂ થશે નહીં કે સબ્સ્ક્રિપ્શન કવરેજ ઉમેરાશે નહીં.</string>
     <string name="login_title">Sankrav Retailમાં લૉગિન કરો</string>

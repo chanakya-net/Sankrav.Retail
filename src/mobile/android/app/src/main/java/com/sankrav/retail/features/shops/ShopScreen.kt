@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
 import com.sankrav.retail.R
 import com.sankrav.retail.core.session.Shop
@@ -62,11 +63,12 @@ import com.sankrav.retail.theme.SectionCard
 internal fun ShopScreen(
     state: ShopState,
     send: (ShopAction) -> Unit,
+    activeShopId: String?,
 ) {
     if (state.busyRefusal) Notice(R.string.sub_authority_busy, Tone.Warning)
     state.step.phase?.let { ShopProgress(it) }
     when (state.step) {
-        ShopStep.Picker -> Picker(state.choices, send)
+        ShopStep.Picker -> Picker(state.choices, activeShopId, send)
         ShopStep.Kind -> Kind(send)
         ShopStep.Lookup -> Lookup(state, send)
         ShopStep.Details -> Details(state.draft, send)
@@ -79,12 +81,13 @@ internal fun ShopScreen(
 @Composable
 private fun Picker(
     choices: List<Shop>,
+    activeShopId: String?,
     send: (ShopAction) -> Unit,
 ) {
-    Heading(R.string.select_shop)
+    Heading(if (activeShopId == null) R.string.select_shop else R.string.switch_shop)
     AdaptiveGrid(columns = 2) {
         choices.forEach { shop ->
-            ShopChoiceCard(shop) { send(ShopAction.Select(shop.shopId)) }
+            ShopChoiceCard(shop, shop.shopId == activeShopId) { send(ShopAction.Select(shop.shopId)) }
         }
     }
 }
@@ -92,9 +95,17 @@ private fun Picker(
 @Composable
 private fun ShopChoiceCard(
     shop: Shop,
+    current: Boolean,
     onClick: () -> Unit,
 ) {
     val colors = LocalBrand.current
+    val currentLabel = stringResource(R.string.current_shop)
+    val role =
+        when (shop.role) {
+            "Owner" -> R.string.shop_role_owner
+            "Manager" -> R.string.shop_role_manager
+            else -> R.string.shop_role_staff
+        }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = Scale.card,
@@ -106,8 +117,11 @@ private fun ShopChoiceCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clickable(enabled = !LocalBusy.current, onClick = onClick)
-                    .heightIn(min = Scale.control)
+                    .clickable(enabled = !LocalBusy.current && !current, onClick = onClick)
+                    .semantics {
+                        selected = current
+                        if (current) stateDescription = currentLabel
+                    }.heightIn(min = Scale.control)
                     .padding(Scale.field),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Scale.field),
@@ -115,13 +129,14 @@ private fun ShopChoiceCard(
             MonogramBadge(shop.shopName)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Scale.xs)) {
                 Text(shop.shopName, style = MaterialTheme.typography.titleMedium, color = colors.ink)
-                Text(shop.role, style = MaterialTheme.typography.bodySmall, color = colors.muted)
+                Text(stringResource(role), style = MaterialTheme.typography.bodyMedium, color = colors.muted)
+                if (current) Text(currentLabel, style = MaterialTheme.typography.labelLarge, color = colors.primaryInk)
             }
             Icon(
-                painter = painterResource(R.drawable.ic_chevron_right),
+                painter = painterResource(if (current) R.drawable.ic_check_circle else R.drawable.ic_chevron_right),
                 contentDescription = null,
                 modifier = Modifier.size(Scale.icon),
-                tint = colors.muted,
+                tint = if (current) colors.primaryInk else colors.muted,
             )
         }
     }
