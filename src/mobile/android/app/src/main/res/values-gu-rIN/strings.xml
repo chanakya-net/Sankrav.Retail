@@ -22,6 +22,8 @@
     <string name="resend">ચકાસણી ઈમેલ ફરી મોકલો</string>
     <string name="verify_email">ચકાસણી ઈમેલ મોકલો</string>
     <string name="use_email">ઈમેલ સાઇન ઇન પર જાઓ</string>
+    <string name="phone_sign_in_title">તમારા ફોન નંબરથી સાઇન ઇન કરો</string>
+    <string name="code_sent_to">અમે કોડ આ નંબર પર મોકલ્યો છે</string>
     <string name="phone_login">ફોન નંબર વાપરો</string>
     <string name="send_code">કોડ મોકલો</string>
     <string name="resend_code">નવો કોડ મોકલો</string>
@@ -126,7 +128,7 @@
     <string name="trial_outside">સંમતિ સક્રિયકરણના સમયગાળાની બહાર છે.</string>
     <string name="phone_signup">ફોનથી ખાતું બનાવો</string>
     <string name="phone_hint">દેશ કોડ સાથે નંબર દાખલ કરો, અથવા 10 અંકનો ભારતીય મોબાઇલ નંબર દાખલ કરો.</string>
-    <string name="phone_resend_in">તમે નવો કોડ માગી શકશો</string>
+    <string name="finish_signup">ખાતાની ગોઠવણી પૂરી કરો</string>
     <string name="email_description">ઈમેલ દાખલ કરો. ચકાસણી લિંક ખોલ્યા પછી તમારો પાસવર્ડ અને નામ પસંદ કરો.</string>
     <string name="email_unavailable">ચકાસણી ઈમેલ ઉપલબ્ધ નથી અથવા આ સરનામું વાપરી શકાતું નથી. પછી પ્રયત્ન કરો અથવા સહાય લો.</string>
     <string name="gst_fetched">GST નોંધણીમાંથી વિગતો ભરવામાં આવી</string>
@@ -420,7 +422,8 @@
     <string name="login_title">Sankrav Retailમાં લૉગિન કરો</string>
     <string name="login">લૉગિન કરો</string>
     <string name="reset_description">પાસવર્ડ રીસેટ કરવાની લિંક મેળવવા માટે તમારા ખાતાનું ઇમેઇલ સરનામું દાખલ કરો.</string>
-    <string name="browser_handoff">બ્રાઉઝરમાં લિંક ખોલીને પ્રક્રિયા પૂરી કરો. પછી સાઇન ઇન કરવા અહીં પાછા આવો.</string>
+    <string name="browser_handoff">પાસવર્ડ સેટ કરવા માટે બ્રાઉઝરમાં લિંક ખોલો. પછી સાઇન ઇન કરવા અહીં પાછા આવો.</string>
+    <string name="phone_resend_in">ફરી મોકલવામાં બાકી</string>
     <string name="trial_status">ટ્રાયલની સ્થિતિ</string>
     <string name="trial_check_hint">નવી સક્રિયકરણ વિનંતી મોકલ્યા વિના સ્થિતિ તપાસવા રિફ્રેશ કરો.</string>
     <string name="trial_unconfirmed">ટ્રાયલ શરૂ થઈ છે કે નહીં તેની પુષ્ટિ થઈ શકી નથી.</string>
@@ -437,6 +440,9 @@
     <string name="storage_unavailable">સુરક્ષિત સ્ટોરેજ ઉપલબ્ધ નથી.</string>
     <string name="invalid_code">કોડ ખોટો છે, સમય પૂરો થયો છે અથવા વપરાઈ ગયો છે.</string>
     <string name="logout_incomplete">લૉગઆઉટ અધૂરું છે. ઉપકરણ આપતા પહેલાં ફરી પ્રયાસ કરો.</string>
+    <string name="enter_code">કોડ દાખલ કરો</string>
+    <string name="code_expired">આ કોડની સમયમર્યાદા પૂરી થઈ ગઈ છે. આગળ વધવા માટે નવો કોડ માગો.</string>
+    <string name="resend_reset">રીસેટ લિંક ફરી મોકલો</string>
     <string name="retry_phone">ફોન સાઇન-ઇન ફરી તપાસો</string>
     <string name="gst_check_status">સક્રિય GST નોંધણીની પુષ્ટિ નથી. વિગતો તપાસો.</string>
     <string name="sub_renew_web">વેપારીની વેબસાઇટ પર પ્લાન જુઓ.</string>

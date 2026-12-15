@@ -1,17 +1,9 @@
 import SwiftUI
 
-extension IdentityStep {
-    var isEntry: Bool {
-        switch self {
-        case .login, .mail: true
-        case .inbox, .phone, .code: false
-        }
-    }
-}
-
 struct IdentityView: View {
     @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
+    @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.isExpandedLayout) private var expanded
     @AccessibilityFocusState private var errorFocused: Bool
     @State private var passwordVisible = false
@@ -20,7 +12,7 @@ struct IdentityView: View {
         if model.logoutIncomplete {
             Notice(key: "logout_incomplete", tone: .error)
             MainAction("retry", action: model.logout)
-        } else if model.identity.step.isEntry {
+        } else {
             ScrollViewReader { scroll in
                 Form {
                     Section {
@@ -51,10 +43,6 @@ struct IdentityView: View {
                     }
                 }
             }
-        } else {
-            Heading(model.identity.step.title)
-            phoneRetry
-            fields
         }
     }
 
@@ -62,7 +50,7 @@ struct IdentityView: View {
         let step = model.identity.step
         let title = expanded && step == .login ? "login" : step.title
         return VStack(alignment: .leading, spacing: Measure.medium) {
-            if !expanded {
+            if !expanded && !(step.isVerification && textSize.isAccessibilitySize) {
                 HStack(spacing: Measure.small) {
                     BrandMark(size: step == .login ? Measure.action : Measure.brandSize)
                     if step != .login {
@@ -74,6 +62,8 @@ struct IdentityView: View {
             if case .mail(let purpose) = step {
                 Text(purpose == .registration ? "email_description" : "reset_description")
                     .foregroundStyle(brand.ink2)
+            } else if case .phone = step {
+                Text("phone_hint").foregroundStyle(brand.ink2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -154,6 +144,13 @@ struct IdentityView: View {
     }
 
     private func entryField(_ key: String, value: Binding<String>, contentType: UITextContentType) -> some View {
+        let keyboard: UIKeyboardType =
+            switch contentType {
+            case .telephoneNumber: .phonePad
+            case .oneTimeCode: .numberPad
+            case .emailAddress, .username: .emailAddress
+            default: .default
+            }
         let password = contentType == .password
         let submit: (() -> Void)? = password ? { model.login() } : nil
         return VStack(alignment: .leading, spacing: Measure.none) {
@@ -170,7 +167,7 @@ struct IdentityView: View {
                     value: value,
                     focused: .constant(false),
                     contentType: contentType,
-                    keyboard: password ? .default : .emailAddress,
+                    keyboard: keyboard,
                     secure: password && !passwordVisible,
                     submit: submit
                 )
@@ -188,7 +185,6 @@ struct IdentityView: View {
                 }
             }
         }
-
     }
 
     private func submitButton(_ key: String, action: @escaping () -> Void) -> some View {
@@ -206,61 +202,143 @@ struct IdentityView: View {
         .accessibilityIdentifier(key)
     }
 
-    @ViewBuilder private func inbox(_ purpose: EmailPurpose) -> some View {
-        Notice(key: purpose == .registration ? "verification_sent" : "reset_sent", tone: .success)
-        GroupedSection {
-            Text(verbatim: model.identity.maskedEmail)
-                .privacySensitive()
-            Text("browser_handoff")
-                .foregroundStyle(brand.ink2)
-                .fixedSize(horizontal: false, vertical: true)
-            MainAction(purpose == .registration ? "resend" : "send_reset") { model.sendEmail(purpose) }
+    private func destination(_ title: LocalizedStringKey, value: String, edit: @escaping () -> Void) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Measure.medium) {
+                destinationText(title, value: value)
+                    .fixedSize(horizontal: true, vertical: true)
+                Spacer(minLength: Measure.small)
+                editButton(edit)
+            }
+            VStack(alignment: .leading, spacing: Measure.micro) {
+                destinationText(title, value: value)
+                editButton(edit)
+            }
         }
-        LinkAction("edit") { model.navigate(.mail(purpose)) }
+    }
+
+    private func destinationText(_ title: LocalizedStringKey, value: String) -> some View {
+        VStack(alignment: .leading, spacing: Measure.micro) {
+            Text(title).font(.subheadline).foregroundStyle(brand.ink2)
+            // Allow line breaks in a masked address without adding a visible hyphen to the domain.
+            let display = value.replacingOccurrences(of: "@", with: "@\u{200B}")
+                .replacingOccurrences(of: ".", with: ".\u{200B}")
+            Text(verbatim: display)
+                .font(textSize.isAccessibilitySize ? .subheadline.bold() : .headline)
+                .accessibilityLabel(Text(verbatim: value))
+                .privacySensitive()
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func editButton(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text("edit").frame(minHeight: Measure.touch)
+        }
+        .buttonStyle(.borderless)
+        .foregroundStyle(brand.primaryInk)
+        .accessibilityIdentifier("edit")
+    }
+
+    @ViewBuilder private func inbox(_ purpose: EmailPurpose) -> some View {
+        Section {
+            destination("email", value: model.identity.maskedEmail) { model.navigate(.mail(purpose)) }
+        }
+        Section {
+            VStack(alignment: .leading, spacing: Measure.medium) {
+                Text(purpose == .registration ? "verification_sent" : "reset_sent")
+                Text("browser_handoff")
+                    .font(.subheadline)
+                    .foregroundStyle(brand.ink2)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, Measure.small)
+            .padding(.horizontal, Measure.compact)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(FormSurface.transparent)
+        }
+        Section {
+            VStack(spacing: Measure.medium) {
+                submitButton("back_to_login") { model.navigate(.login) }
+                    .accessibilityIdentifier("return_to_login")
+                SecondaryAction(purpose == .registration ? "resend" : "resend_reset") {
+                    model.sendEmail(purpose)
+                }
+                .accessibilityIdentifier(purpose == .registration ? "resend" : "send_reset")
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(FormSurface.transparent)
+        }
     }
 
     @ViewBuilder private func phone(_ purpose: PhonePurpose) -> some View {
         @Bindable var state = model
-        Text("phone_hint")
-            .font(TypeScale.subheadline)
-            .foregroundStyle(brand.muted)
-            .fixedSize(horizontal: false, vertical: true)
-        GroupedSection {
-            FormField(key: "phone", value: $state.identity.phone, contentType: .telephoneNumber, keyboard: .phonePad)
+        Section {
+            entryField("phone", value: $state.identity.phone, contentType: .telephoneNumber)
+        }
+        Section {
             MainAction("send_code") { model.sendCode(purpose) }
+                .disabled(model.identity.phone.trimmed.isEmpty)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(FormSurface.transparent)
         }
     }
 
     @ViewBuilder private func verification(_ purpose: PhonePurpose, challenge: PhoneChallenge) -> some View {
         @Bindable var state = model
-        HighlightCard {
-            Text(verbatim: challenge.maskedDestination)
-                .font(TypeScale.headline)
-                .foregroundStyle(brand.primaryInk)
-        }
-        GroupedSection {
-            if purpose == .enrollment {
-                AdaptiveRow(split: .equal) {
-                    FormField(key: "first_name", value: $state.identity.firstName, contentType: .givenName)
-                    FormField(key: "last_name", value: $state.identity.lastName, contentType: .familyName)
+        Section {
+            destination("code_sent_to", value: challenge.maskedDestination) { model.navigate(.phone(purpose)) }
+            TimelineView(.explicit([Date.distantPast, challenge.expiresAt])) { _ in
+                if challenge.expiresAt <= .now {
+                    Notice(key: "code_expired", tone: .attention)
+                } else {
+                    VStack(alignment: .leading, spacing: Measure.small) {
+                        entryField("code_label", value: $state.identity.code, contentType: .oneTimeCode)
+                            .privacySensitive()
+                            .id(challenge.challengeId)
+                        if purpose == .enrollment {
+                            Divider()
+                            entryField("first_name", value: $state.identity.firstName, contentType: .givenName)
+                            Divider()
+                            entryField("last_name", value: $state.identity.lastName, contentType: .familyName)
+                        }
+                    }
                 }
             }
-            FormField(key: "code_label", value: $state.identity.code, contentType: .oneTimeCode, keyboard: .numberPad)
-            MainAction("verify_code") { model.verifyCode(purpose, challenge: challenge) }
         }
-        TimelineView(.periodic(from: .now, by: 1)) { time in
-            if time.date < challenge.resendAllowedAt {
+        Section {
+            TimelineView(.periodic(from: .now, by: 1)) { time in
+                codeActions(purpose, challenge: challenge, now: time.date)
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(FormSurface.transparent)
+        }
+    }
+
+    private func codeActions(_ purpose: PhonePurpose, challenge: PhoneChallenge, now: Date) -> some View {
+        let expired = now >= challenge.expiresAt
+        return VStack(spacing: Measure.medium) {
+            if !expired {
+                submitButton(purpose == .enrollment ? "register_account" : "verify_code") {
+                    model.verifyCode(purpose, challenge: challenge)
+                }
+                .accessibilityIdentifier("verify_code")
+            }
+            if now < challenge.resendAllowedAt {
                 HStack(spacing: Measure.compact) {
-                    Text("phone_resend_in").font(TypeScale.subheadline).foregroundStyle(brand.muted)
+                    Text("phone_resend_in").foregroundStyle(brand.muted)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(challenge.resendAllowedAt, style: .timer)
-                        .font(TypeScale.subheadline)
-                        .foregroundStyle(brand.ink)
                         .monospacedDigit()
+                        .fixedSize()
                 }
+                .font(.subheadline)
+                .frame(maxWidth: .infinity)
+            } else if expired {
+                submitButton("resend_code") { model.sendCode(purpose) }
             } else {
-                LinkAction("resend_code") { model.sendCode(purpose) }
+                SecondaryAction("resend_code") { model.sendCode(purpose) }
             }
         }
-        LinkAction("edit") { model.navigate(.phone(purpose)) }
     }
 }

@@ -7,15 +7,23 @@ enum IdentityStep: Equatable {
     case phone(PhonePurpose)
     case code(PhonePurpose, PhoneChallenge)
 
+    var isVerification: Bool {
+        switch self {
+        case .login, .mail: false
+        case .phone, .inbox, .code: true
+        }
+    }
+
     var title: String {
         switch self {
         case .login: "login_title"
         case .mail(.registration): "register_account"
         case .mail(.reset): "reset_password"
         case .inbox: "check_inbox"
-        case .phone(.login): "phone_login"
+        case .phone(.login): "phone_sign_in_title"
         case .phone(.enrollment): "phone_signup"
-        case .code: "verify_code"
+        case .code(.login, _): "enter_code"
+        case .code(.enrollment, _): "finish_signup"
         }
     }
 }

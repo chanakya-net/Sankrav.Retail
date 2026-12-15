@@ -22,6 +22,8 @@
     <string name="resend">Resend verification email</string>
     <string name="verify_email">Send verification email</string>
     <string name="use_email">Go to email sign-in</string>
+    <string name="phone_sign_in_title">Sign in with your phone number</string>
+    <string name="code_sent_to">We sent a code to</string>
     <string name="phone_login">Use phone number</string>
     <string name="send_code">Send code</string>
     <string name="resend_code">Send a new code</string>
@@ -126,7 +128,7 @@
     <string name="trial_outside">The consent is outside its activation window.</string>
     <string name="phone_signup">Create account with phone</string>
     <string name="phone_hint">Enter the number with its country code, or a 10-digit Indian mobile number.</string>
-    <string name="phone_resend_in">You can ask for a new code in</string>
+    <string name="finish_signup">Complete account setup</string>
     <string name="email_description">Enter your email. Choose your password and name after opening the verification link.</string>
     <string name="email_unavailable">Verification email is unavailable or this address cannot be used. Try again later or contact support.</string>
     <string name="gst_fetched">Details filled from GST registration</string>
@@ -420,7 +422,8 @@
     <string name="login_title">Log in to Sankrav Retail</string>
     <string name="login">Log in</string>
     <string name="reset_description">Enter your account email to get a password reset link.</string>
-    <string name="browser_handoff">Open the link in your browser, finish there, then return here to sign in.</string>
+    <string name="browser_handoff">Open the link in your browser to set your password, then return here to sign in.</string>
+    <string name="phone_resend_in">Resend in</string>
     <string name="trial_status">Trial status</string>
     <string name="trial_check_hint">Refresh to check the status without sending a new activation request.</string>
     <string name="trial_unconfirmed">We couldn’t confirm whether the trial started.</string>
@@ -437,6 +440,9 @@
     <string name="storage_unavailable">Secure storage is unavailable.</string>
     <string name="invalid_code">The code is incorrect, expired or already used.</string>
     <string name="logout_incomplete">Logout incomplete. Retry before sharing this device.</string>
+    <string name="enter_code">Enter the code</string>
+    <string name="code_expired">This code has expired. Request a new code to continue.</string>
+    <string name="resend_reset">Resend reset link</string>
     <string name="retry_phone">Check phone sign-in again</string>
     <string name="gst_check_status">Active GST registration not confirmed. Review the details.</string>
     <string name="sub_renew_web">Review plans on the merchant website.</string>

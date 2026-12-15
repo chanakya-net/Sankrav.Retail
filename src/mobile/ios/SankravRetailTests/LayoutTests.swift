@@ -89,6 +89,41 @@ final class LayoutTests: XCTestCase {
         XCTAssertNil(try device.vault.read(.session))
     }
 
+    func testVerificationCodeSurvivesResizeButIsClearedForANewChallenge() async throws {
+        let device = TestDevice()
+        await device.api.add(.reply(device.reply(#"{"enabled":true}"#)))
+        let screen = try await setup(device)
+        defer { screen.close() }
+        let model = screen.model
+        let challenge = PhoneChallenge(
+            challengeId: UUID(),
+            maskedDestination: "••••1234",
+            resendAllowedAt: .distantPast,
+            expiresAt: .now.addingTimeInterval(300)
+        )
+        model.identity.move(to: .code(.enrollment, challenge))
+        try await screen.resize(outer)
+        let code = try screen.input("code_label")
+        XCTAssertEqual(code.textContentType, .oneTimeCode)
+        code.text = "001234"
+        code.sendActions(for: .editingChanged)
+        model.identity.firstName = "Ananya"
+        try await screen.resize(inner)
+        XCTAssertEqual(try screen.input("code_label").text, "001234")
+        let next = PhoneChallenge(
+            challengeId: UUID(),
+            maskedDestination: challenge.maskedDestination,
+            resendAllowedAt: .distantPast,
+            expiresAt: challenge.expiresAt
+        )
+        model.identity.move(to: .code(.enrollment, next))
+        try await screen.resize(outer)
+        XCTAssertEqual(try screen.input("code_label").text, "")
+        XCTAssertEqual(try screen.input("first_name").text, "Ananya")
+        let writes = await device.api.writes(to: "auth/phone/enrollment/request")
+        XCTAssertEqual(writes, 0)
+    }
+
     func testManualGSTEntryPreservesShopAndFocusThroughResizing() async throws {
         let device = TestDevice()
         _ = try await device.authenticated(ownsShop: false)

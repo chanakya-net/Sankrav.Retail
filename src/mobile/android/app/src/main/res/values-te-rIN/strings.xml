@@ -22,6 +22,8 @@
     <string name="resend">ధృవీకరణ ఇమెయిల్ మళ్లీ పంపండి</string>
     <string name="verify_email">ధృవీకరణ ఇమెయిల్ పంపండి</string>
     <string name="use_email">ఇమెయిల్ సైన్ ఇన్‌కు వెళ్లండి</string>
+    <string name="phone_sign_in_title">మీ ఫోన్ నంబర్‌తో సైన్ ఇన్ చేయండి</string>
+    <string name="code_sent_to">మేము కోడ్ పంపింది</string>
     <string name="phone_login">ఫోన్ నంబర్ ఉపయోగించండి</string>
     <string name="send_code">కోడ్ పంపండి</string>
     <string name="resend_code">కొత్త కోడ్ పంపండి</string>
@@ -126,7 +128,7 @@
     <string name="trial_outside">అంగీకారం యాక్టివేషన్ గడువుకు వెలుపల ఉంది.</string>
     <string name="phone_signup">ఫోన్‌తో ఖాతా సృష్టించండి</string>
     <string name="phone_hint">దేశ కోడ్‌తో నంబర్ నమోదు చేయండి, లేదా 10 అంకెల భారతీయ మొబైల్ నంబర్ నమోదు చేయండి.</string>
-    <string name="phone_resend_in">మీరు కొత్త కోడ్ అడగవచ్చు</string>
+    <string name="finish_signup">ఖాతా ఏర్పాటు పూర్తి చేయండి</string>
     <string name="email_description">ఇమెయిల్ నమోదు చేయండి. ధృవీకరణ లింక్ తెరిచిన తర్వాత మీ పాస్‌వర్డ్ మరియు పేరు ఎంచుకోండి.</string>
     <string name="email_unavailable">ధృవీకరణ ఇమెయిల్ అందుబాటులో లేదు లేదా ఈ చిరునామా వాడలేరు. తర్వాత ప్రయత్నించండి లేదా సహాయం కోరండి.</string>
     <string name="gst_fetched">GST నమోదు నుంచి వివరాలు పూరించాము</string>
@@ -420,7 +422,8 @@
     <string name="login_title">Sankrav Retailలో లాగిన్ చేయండి</string>
     <string name="login">లాగిన్ చేయండి</string>
     <string name="reset_description">పాస్‌వర్డ్ రీసెట్ లింక్ పొందడానికి మీ ఖాతా ఇమెయిల్‌ను నమోదు చేయండి.</string>
-    <string name="browser_handoff">బ్రౌజర్‌లో లింక్ తెరిచి ప్రక్రియ పూర్తి చేయండి. ఆపై సైన్ ఇన్ చేయడానికి ఇక్కడికి తిరిగి రండి.</string>
+    <string name="browser_handoff">పాస్‌వర్డ్ సెట్ చేయడానికి బ్రౌజర్‌లో లింక్ తెరవండి. ఆపై సైన్ ఇన్ చేయడానికి ఇక్కడికి తిరిగి రండి.</string>
+    <string name="phone_resend_in">మళ్లీ పంపడానికి మిగిలిన సమయం</string>
     <string name="trial_status">ట్రయల్ స్థితి</string>
     <string name="trial_check_hint">కొత్త యాక్టివేషన్ అభ్యర్థనను పంపకుండా స్థితిని చూసేందుకు రిఫ్రెష్ చేయండి.</string>
     <string name="trial_unconfirmed">ట్రయల్ ప్రారంభమైందో లేదో నిర్ధారించలేకపోయాం.</string>
@@ -437,6 +440,9 @@
     <string name="storage_unavailable">సురక్షిత నిల్వ అందుబాటులో లేదు.</string>
     <string name="invalid_code">కోడ్ తప్పు, గడువు ముగిసింది లేదా ఇప్పటికే వాడబడింది.</string>
     <string name="logout_incomplete">లాగౌట్ పూర్తి కాలేదు. పరికరాన్ని పంచుకునే ముందు మళ్లీ ప్రయత్నించండి.</string>
+    <string name="enter_code">కోడ్ నమోదు చేయండి</string>
+    <string name="code_expired">ఈ కోడ్ గడువు ముగిసింది. కొనసాగించడానికి కొత్త కోడ్‌ను అభ్యర్థించండి.</string>
+    <string name="resend_reset">రీసెట్ లింక్ మళ్లీ పంపండి</string>
     <string name="retry_phone">ఫోన్ సైన్ ఇన్ మళ్లీ తనిఖీ చేయండి</string>
     <string name="gst_check_status">క్రియాశీల GST నమోదు నిర్ధారణ కాలేదు. వివరాలు తనిఖీ చేయండి.</string>
     <string name="sub_renew_web">వ్యాపారి వెబ్‌సైట్‌లో ప్లాన్‌లను చూడండి.</string>

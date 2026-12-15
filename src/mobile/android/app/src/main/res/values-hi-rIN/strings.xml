@@ -22,6 +22,8 @@
     <string name="resend">सत्यापन ईमेल फिर भेजें</string>
     <string name="verify_email">सत्यापन ईमेल भेजें</string>
     <string name="use_email">ईमेल साइन इन पर जाएँ</string>
+    <string name="phone_sign_in_title">अपने फ़ोन नंबर से साइन इन करें</string>
+    <string name="code_sent_to">हमने कोड इस नंबर पर भेजा है</string>
     <string name="phone_login">फ़ोन नंबर का उपयोग करें</string>
     <string name="send_code">कोड भेजें</string>
     <string name="resend_code">नया कोड भेजें</string>
@@ -126,7 +128,7 @@
     <string name="trial_outside">सहमति सक्रियण की समय-सीमा से बाहर है।</string>
     <string name="phone_signup">फ़ोन से खाता बनाएँ</string>
     <string name="phone_hint">नंबर देश कोड के साथ दर्ज करें, या 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।</string>
-    <string name="phone_resend_in">आप नया कोड माँग सकते हैं</string>
+    <string name="finish_signup">खाता सेटअप पूरा करें</string>
     <string name="email_description">ईमेल दर्ज करें। सत्यापन लिंक खोलने के बाद अपना पासवर्ड और नाम चुनें।</string>
     <string name="email_unavailable">सत्यापन ईमेल उपलब्ध नहीं है या यह पता उपयोग नहीं हो सकता। बाद में प्रयास करें या सहायता लें।</string>
     <string name="gst_fetched">GST पंजीकरण से जानकारी भरी गई</string>
@@ -420,7 +422,8 @@
     <string name="login_title">Sankrav Retail में लॉगिन करें</string>
     <string name="login">लॉगिन करें</string>
     <string name="reset_description">पासवर्ड रीसेट लिंक पाने के लिए अपने खाते का ईमेल दर्ज करें।</string>
-    <string name="browser_handoff">ब्राउज़र में लिंक खोलकर प्रक्रिया पूरी करें। फिर साइन इन करने के लिए यहाँ लौटें।</string>
+    <string name="browser_handoff">पासवर्ड सेट करने के लिए ब्राउज़र में लिंक खोलें। फिर साइन इन करने के लिए यहाँ लौटें।</string>
+    <string name="phone_resend_in">दोबारा भेजने में शेष</string>
     <string name="trial_status">ट्रायल की स्थिति</string>
     <string name="trial_check_hint">नया सक्रियण अनुरोध भेजे बिना स्थिति देखने के लिए रीफ़्रेश करें।</string>
     <string name="trial_unconfirmed">ट्रायल शुरू हुआ है या नहीं, इसकी पुष्टि नहीं हो सकी।</string>
@@ -437,6 +440,9 @@
     <string name="storage_unavailable">सुरक्षित स्टोरेज उपलब्ध नहीं है।</string>
     <string name="invalid_code">कोड गलत है, पुराना है या पहले ही इस्तेमाल किया जा चुका है।</string>
     <string name="logout_incomplete">लॉग आउट अधूरा है। यह डिवाइस देने से पहले फिर कोशिश करें।</string>
+    <string name="enter_code">कोड दर्ज करें</string>
+    <string name="code_expired">इस कोड की समय सीमा समाप्त हो गई है। आगे बढ़ने के लिए नया कोड मँगाएँ।</string>
+    <string name="resend_reset">रीसेट लिंक फिर से भेजें</string>
     <string name="retry_phone">फ़ोन से साइन इन फिर जाँचें</string>
     <string name="gst_check_status">सक्रिय GST पंजीकरण की पुष्टि नहीं हुई। विवरण जाँचें।</string>
     <string name="sub_renew_web">व्यापारी वेबसाइट पर प्लान देखें।</string>
