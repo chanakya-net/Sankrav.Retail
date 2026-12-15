@@ -37,7 +37,10 @@ import { type Supplier, SupplierService } from '../../suppliers/services/supplie
 import { PurchaseOrderLineFormComponent } from '../components/purchase-order-line-form.component';
 import { PurchaseOrderLinesTableComponent } from '../components/purchase-order-lines-table.component';
 import { PurchaseOrderDraftStateService } from '../services/purchase-order-draft-state.service';
-import type { CreatePurchaseOrderLineRequest } from '../services/purchase-order.service';
+import type {
+  CreatePurchaseOrderLineRequest,
+  PurchaseOrderDetail,
+} from '../services/purchase-order.service';
 import { PurchaseOrdersFacade } from '../state/purchase-orders.facade';
 
 @Component({
@@ -90,6 +93,8 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
   private restoreSubscription: Subscription | undefined;
   private autosaveTimer: ReturnType<typeof setTimeout> | null = null;
   private clearLocalDraftAfterCreate = false;
+  private clearLocalDraftAfterUpdate = false;
+  private orderBeforeUpdate: PurchaseOrderDetail | null = null;
   private hasServerMutation = false;
 
   protected readonly supplierSearchLoading = this.supplierSearch.loading;
@@ -136,7 +141,11 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
       this.closeRequested.emit(false);
       return;
     }
-    await this.draftState.loadDraft(this.activeShopId(), this.purchaseOrderId);
+    try {
+      await this.draftState.loadDraft(this.activeShopId(), this.purchaseOrderId);
+    } catch {
+      // Older tab blocked the v2 upgrade or IndexedDB is unavailable; continue with server state.
+    }
     this.patchHeaderForm();
     if (this.purchaseOrderId) {
       this.facade.loadDetail(this.purchaseOrderId);
@@ -149,9 +158,7 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.supplierSearch.destroy();
     this.restoreSubscription?.unsubscribe();
-    if (this.autosaveTimer) {
-      clearTimeout(this.autosaveTimer);
-    }
+    this.cancelAutosave();
     this.facade.clearDetail();
   }
 
@@ -234,9 +241,12 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
       this.form.markAllAsTouched();
       return;
     }
+    this.cancelAutosave();
     const payload = this.draftState.toPayload();
     if (this.purchaseOrderId) {
       this.hasServerMutation = true;
+      this.orderBeforeUpdate = this.facade.selectedOrder();
+      this.clearLocalDraftAfterUpdate = true;
       this.facade.updateDraft(this.purchaseOrderId, payload);
     } else {
       this.clearLocalDraftAfterCreate = true;
@@ -257,6 +267,7 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
   }
 
   async discardDraft(): Promise<void> {
+    this.cancelAutosave();
     await this.draftState.clearDraft(this.activeShopId(), this.purchaseOrderId);
     this.closeRequested.emit(this.hasServerMutation);
   }
@@ -267,19 +278,7 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
       if (!order || this.purchaseOrderId !== order.purchaseOrderId) {
         return;
       }
-      if (order.status !== 'Draft') {
-        this.closeRequested.emit(true);
-        return;
-      }
-      if (
-        this.draftState.hasRestoredLocalDraft() &&
-        this.draftState.restoredPurchaseOrderId() === order.purchaseOrderId
-      ) {
-        untracked(() => this.patchHeaderForm());
-        return;
-      }
-      this.draftState.replaceFromServer(order);
-      untracked(() => this.patchHeaderForm());
+      this.handleSelectedOrder(order);
     });
     effect(() => {
       const supplierId = this.draftState.header().supplier?.id;
@@ -321,16 +320,56 @@ export class PurchaseOrderBuilderPageComponent implements OnInit, OnDestroy {
         .then(() => this.router.navigate(['/inventory/purchase-orders', order.purchaseOrderId]));
     });
     effect(() => {
-      if (this.clearLocalDraftAfterCreate && this.facade.errorMessage()) {
+      if (this.facade.errorMessage()) {
         this.clearLocalDraftAfterCreate = false;
+        this.clearLocalDraftAfterUpdate = false;
+        this.orderBeforeUpdate = null;
       }
     });
   }
 
-  private scheduleAutosave(): void {
+  private handleSelectedOrder(order: PurchaseOrderDetail): void {
+    if (order.status !== 'Draft') {
+      this.clearLocalDraftAfterUpdate = false;
+      this.orderBeforeUpdate = null;
+      this.cancelAutosave();
+      void this.draftState
+        .clearStoredDraft(this.activeShopId(), order.purchaseOrderId)
+        .catch(() => undefined);
+      this.closeRequested.emit(true);
+      return;
+    }
+    if (this.clearLocalDraftAfterUpdate && order !== this.orderBeforeUpdate) {
+      this.clearLocalDraftAfterUpdate = false;
+      this.orderBeforeUpdate = null;
+      this.cancelAutosave();
+      this.draftState.replaceFromServer(order);
+      void this.draftState
+        .clearStoredDraft(this.activeShopId(), order.purchaseOrderId)
+        .catch(() => undefined);
+      untracked(() => this.patchHeaderForm());
+      return;
+    }
+    if (
+      this.draftState.hasRestoredLocalDraft() &&
+      this.draftState.restoredPurchaseOrderId() === order.purchaseOrderId
+    ) {
+      untracked(() => this.patchHeaderForm());
+      return;
+    }
+    this.draftState.replaceFromServer(order);
+    untracked(() => this.patchHeaderForm());
+  }
+
+  private cancelAutosave(): void {
     if (this.autosaveTimer) {
       clearTimeout(this.autosaveTimer);
+      this.autosaveTimer = null;
     }
+  }
+
+  private scheduleAutosave(): void {
+    this.cancelAutosave();
     this.autosaveTimer = setTimeout(() => {
       const raw = this.form.getRawValue();
       const supplier = this.resolveSupplier(raw.supplierName ?? '');

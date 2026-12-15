@@ -209,18 +209,14 @@ describe('PurchaseOrderBuilderPageComponent', () => {
   });
 
   it('ignores and preserves a saved local draft from another purchase order on an edit route', async () => {
-    records.set(purchaseOrderDraftKey('user-1', 'shop-1', 'po-2'), {
-      userId: 'user-1',
-      shopId: 'shop-1',
-      purchaseOrderId: 'po-2',
-      supplier: null,
-      orderDate: null,
-      expectedDeliveryDate: null,
-      supplierReferenceNumber: null,
-      notes: 'wrong draft',
-      lines: [{ itemId: 'item-2', description: 'Other', expectedQuantity: 1, unitCost: 5 }],
-      updatedAt: '2026-06-01T00:00:00Z',
-    });
+    records.set(
+      purchaseOrderDraftKey('user-1', 'shop-1', 'po-2'),
+      makeDraft({
+        purchaseOrderId: 'po-2',
+        notes: 'wrong draft',
+        lines: [{ itemId: 'item-2', description: 'Other', expectedQuantity: 1, unitCost: 5 }],
+      }),
+    );
 
     const fixture = TestBed.createComponent(PurchaseOrderBuilderPageComponent);
     fixture.componentInstance.purchaseOrderId = 'po-1';
@@ -237,7 +233,7 @@ describe('PurchaseOrderBuilderPageComponent', () => {
 
     expect(storage.clearDraft).not.toHaveBeenCalled();
     expect(records.get(purchaseOrderDraftKey('user-1', 'shop-1', 'po-2'))?.notes).toBe('wrong draft');
-    expect(draftState.header().purchaseOrderId).toBeNull();
+    expect(draftState.header().purchaseOrderId).toBe('po-1');
     expect(draftState.header().notes).toBeNull();
     expect(draftState.lines()).toEqual([]);
     expect(facade.loadDetail).toHaveBeenCalledWith('po-1');
@@ -427,6 +423,22 @@ interface SupplierStub {
   readonly name: string;
   readonly isActive: boolean;
   readonly isSystem: boolean;
+}
+
+function makeDraft(overrides: Partial<PurchaseOrderDraftRecord> = {}): PurchaseOrderDraftRecord {
+  return {
+    userId: 'user-1',
+    shopId: 'shop-1',
+    purchaseOrderId: null,
+    supplier: null,
+    orderDate: null,
+    expectedDeliveryDate: null,
+    supplierReferenceNumber: null,
+    notes: null,
+    lines: [],
+    updatedAt: '2026-06-01T00:00:00Z',
+    ...overrides,
+  };
 }
 
 function makeDetail(): PurchaseOrderDetail {

@@ -123,6 +123,7 @@ export class PurchaseOrderDraftIndexedDbService {
     return openIndexedDb({
       name: DATABASE_NAME,
       version: DATABASE_VERSION,
+      blockedMessage: 'Purchase order drafts are open in an older tab; reload it to continue.',
       onUpgrade: (database) => {
         if (database.objectStoreNames.contains(LEGACY_STORE_NAME)) {
           // Drop legacy unscoped v1 drafts: they have no userId and cannot be safely attributed.

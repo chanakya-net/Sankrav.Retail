@@ -7,10 +7,8 @@ import {
   type PurchaseOrderDraftRecord,
 } from '../../../core/storage/purchase-order-draft-indexeddb.service';
 
-describe('PurchaseOrderDraftIndexedDbService', () => {
-  let service: PurchaseOrderDraftIndexedDbService;
-
-  const makeRecord = (overrides: Partial<PurchaseOrderDraftRecord> = {}): PurchaseOrderDraftRecord => ({
+function makeRecord(overrides: Partial<PurchaseOrderDraftRecord> = {}): PurchaseOrderDraftRecord {
+  return {
     userId: 'user-1',
     shopId: 'shop-1',
     purchaseOrderId: null,
@@ -22,13 +20,35 @@ describe('PurchaseOrderDraftIndexedDbService', () => {
     lines: [{ itemId: 'item-1', description: 'Line A', expectedQuantity: 5, unitCost: 10 }],
     updatedAt: '',
     ...overrides,
+  };
+}
+
+function seedLegacyV1Draft(shopId: string, notes: string): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    const open = indexedDB.open('intelibill-purchase-order-drafts', 1);
+    open.onupgradeneeded = () => {
+      open.result.createObjectStore('purchase-order-drafts', { keyPath: 'shopId' });
+    };
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction('purchase-order-drafts', 'readwrite');
+      tx.objectStore('purchase-order-drafts').put({ shopId, notes });
+      tx.oncomplete = () => {
+        db.close();
+        resolve();
+      };
+      tx.onerror = () => reject(tx.error);
+    };
+    open.onerror = () => reject(open.error);
   });
+}
+
+describe('PurchaseOrderDraftIndexedDbService', () => {
+  let service: PurchaseOrderDraftIndexedDbService;
 
   beforeEach(() => {
     vi.stubGlobal('indexedDB', new IDBFactory());
-    TestBed.configureTestingModule({
-      providers: [PurchaseOrderDraftIndexedDbService],
-    });
+    TestBed.configureTestingModule({ providers: [PurchaseOrderDraftIndexedDbService] });
     service = TestBed.inject(PurchaseOrderDraftIndexedDbService);
   });
 
@@ -52,27 +72,31 @@ describe('PurchaseOrderDraftIndexedDbService', () => {
   });
 
   it('migrates from unscoped v1 store to v2 by dropping legacy unscoped records', async () => {
-    // Seed a legacy v1 database with an unscoped shop-only draft.
-    await new Promise<void>((resolve, reject) => {
-      const open = indexedDB.open('intelibill-purchase-order-drafts', 1);
-      open.onupgradeneeded = () => {
-        open.result.createObjectStore('purchase-order-drafts', { keyPath: 'shopId' });
-      };
-      open.onsuccess = () => {
-        const db = open.result;
-        const tx = db.transaction('purchase-order-drafts', 'readwrite');
-        tx.objectStore('purchase-order-drafts').put({ shopId: 'shop-1', notes: 'Legacy unscoped' });
-        tx.oncomplete = () => {
-          db.close();
-          resolve();
-        };
-        tx.onerror = () => reject(tx.error);
-      };
-      open.onerror = () => reject(open.error);
-    });
+    await seedLegacyV1Draft('shop-1', 'Legacy unscoped');
 
     expect(await service.loadDraft('user-1', 'shop-1', null)).toBeNull();
     await service.saveDraft(makeRecord({ userId: 'user-1', shopId: 'shop-1', purchaseOrderId: null, notes: 'Fresh v2' }));
     expect((await service.loadDraft('user-1', 'shop-1', null))?.notes).toBe('Fresh v2');
+  });
+
+  it('rejects with a blocked message instead of hanging when an older tab blocks the upgrade', async () => {
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        const req = {
+          onupgradeneeded: null as null | (() => void),
+          onblocked: null as null | (() => void),
+          onsuccess: null as null | (() => void),
+          onerror: null as null | (() => void),
+          result: { close: vi.fn() },
+          error: null,
+        };
+        queueMicrotask(() => req.onblocked?.());
+        return req;
+      }),
+    });
+
+    await expect(service.loadDraft('user-1', 'shop-1', null)).rejects.toThrow(
+      'Purchase order drafts are open in an older tab; reload it to continue.',
+    );
   });
 });
