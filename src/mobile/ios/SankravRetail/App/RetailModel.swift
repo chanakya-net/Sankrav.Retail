@@ -185,10 +185,16 @@ final class RetailModel {
         deletionNotice = nil
     }
 
-    func chooseShop() {
-        guard !busy, destination == .trial, let account, account.shop != nil, account.memberships.count > 1 else {
-            return
+    var canSwitchShop: Bool {
+        guard let account, account.shop != nil, account.memberships.count > 1 else { return false }
+        switch destination {
+        case .trial, .uncertain, .recovery, .shop: return true
+        case .startup, .identity, .selection: return false
         }
+    }
+
+    func chooseShop() {
+        guard !busy, canSwitchShop else { return }
         showingShopPicker = true
     }
 
@@ -196,7 +202,7 @@ final class RetailModel {
         guard !busy, let account else { return }
         let switching = showingShopPicker
         if switching {
-            guard destination == .trial, account.memberships.contains(membership),
+            guard canSwitchShop, account.memberships.contains(membership),
                 membership.shopId != account.activeShopID
             else { return }
         } else {

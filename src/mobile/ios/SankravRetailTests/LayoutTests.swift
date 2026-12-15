@@ -295,8 +295,7 @@ final class LayoutTests: XCTestCase {
         XCTAssertTrue(BottomTabCatalog.moreItems(role: nil).isEmpty)
     }
 
-    func testShopPickerCancelPreservesTrialAndOnlyAnotherShopCanSwitch() async throws {
-        let device = TestDevice()
+    private func signInWithTwoShops(_ device: TestDevice) async throws -> (other: UUID, shops: String) {
         let other = UUID()
         let shops = """
             [{"shopId":"\(device.shop)","shopName":"Market","role":"Owner"},
@@ -304,8 +303,50 @@ final class LayoutTests: XCTestCase {
             """
         let login = String(decoding: device.login().data, as: UTF8.self)
             .replacingOccurrences(of: device.memberships, with: shops)
-        await device.api.add(.reply(device.reply(login)), .reply(preview(device)))
+        await device.api.add(.reply(device.reply(login)))
         _ = try await device.session.passwordLogin(identifier: "owner@example.test", password: "fixture")
+        return (other, shops)
+    }
+
+    func testShopPickerCanSwitchAfterOpeningTheActiveShopFails() async throws {
+        let device = TestDevice()
+        let (other, shops) = try await signInWithTwoShops(device)
+        device.vault.failWrites(to: .draft(device.user))
+        let screen = try await setup(device)
+        defer { screen.close() }
+        let model = screen.model
+        XCTAssertEqual(model.destination, .uncertain)
+        XCTAssertEqual(model.notice, "storage_unavailable")
+        device.vault.failWrites(to: nil)
+        model.chooseShop()
+        XCTAssertTrue(model.showingShopPicker)
+        try await switchToOtherShop(model, device: device, other: other, shops: shops)
+    }
+
+    func testThrottledShopPickerKeepsCurrentShopAndDoesNotSendASwitch() async throws {
+        let device = TestDevice()
+        _ = try await signInWithTwoShops(device)
+        var rejection = device.reply("{}", status: 429)
+        rejection.retryAfter = Date().addingTimeInterval(60)
+        await device.api.add(.reply(rejection))
+        let screen = try await setup(device)
+        defer { screen.close() }
+        let model = screen.model
+        XCTAssertEqual(model.retryAt, rejection.retryAfter)
+        model.chooseShop()
+        XCTAssertTrue(model.showingShopPicker)
+        model.select(try XCTUnwrap(model.account?.memberships.last))
+        try await model.awaitReady()
+        XCTAssertTrue(model.showingShopPicker)
+        XCTAssertEqual(model.account?.activeShopID, device.shop)
+        let writes = await device.api.writes(to: "shops/switch")
+        XCTAssertEqual(writes, 0)
+    }
+
+    func testShopPickerCancelPreservesTrialAndOnlyAnotherShopCanSwitch() async throws {
+        let device = TestDevice()
+        let (other, shops) = try await signInWithTwoShops(device)
+        await device.api.add(.reply(preview(device)))
         let screen = try await setup(device)
         defer { screen.close() }
         let model = screen.model
@@ -321,6 +362,11 @@ final class LayoutTests: XCTestCase {
         XCTAssertTrue(model.consent)
         let before = await device.api.writes(to: "shops/switch")
         XCTAssertEqual(before, 0)
+        model.chooseShop()
+        try await switchToOtherShop(model, device: device, other: other, shops: shops)
+    }
+
+    private func switchToOtherShop(_ model: RetailModel, device: TestDevice, other: UUID, shops: String) async throws {
         let switched = device.reply(
             """
             {"accessToken":"next","accessTokenExpiresAt":"2099-02-09T14:21:00Z","activeShopId":"\(other)","shops":\(shops)}
@@ -329,8 +375,7 @@ final class LayoutTests: XCTestCase {
         let offer = String(decoding: preview(device).data, as: UTF8.self)
             .replacingOccurrences(of: device.shop.uuidString, with: other.uuidString)
         await device.api.add(.reply(switched), .reply(device.reply(offer)))
-        model.chooseShop()
-        model.select(try XCTUnwrap(account.memberships.last))
+        model.select(try XCTUnwrap(model.account?.memberships.last))
         try await model.awaitReady()
         XCTAssertEqual(model.account?.activeShopID, other)
         XCTAssertFalse(model.showingShopPicker)

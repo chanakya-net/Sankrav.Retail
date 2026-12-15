@@ -320,8 +320,14 @@ struct ShopSwitchSheet: View {
 
     var body: some View {
         NavigationStack {
-            List(account.memberships) { shop in
-                ShopChoice(shop: shop, current: shop.shopId == account.activeShopID)
+            Group {
+                if let retryAt = model.retryAt, retryAt > .now {
+                    TimelineView(.periodic(from: .now, by: 1)) { time in
+                        choices(throttled: time.date < retryAt)
+                    }
+                } else {
+                    choices(throttled: false)
+                }
             }
             .disabled(model.busy)
             .navigationTitle(Text(verbatim: locale.catalogValue("switch_shop")))
@@ -330,6 +336,20 @@ struct ShopSwitchSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("cancel") { dismiss() }
                 }
+            }
+        }
+    }
+
+    private func choices(throttled: Bool) -> some View {
+        List {
+            if throttled {
+                Notice(key: "throttled", tone: .attention)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(FormSurface.transparent)
+            }
+            ForEach(account.memberships) { shop in
+                ShopChoice(shop: shop, current: shop.shopId == account.activeShopID)
+                    .disabled(throttled)
             }
         }
     }
