@@ -238,7 +238,13 @@ internal sealed partial class ExportJobRunner(
                 expiresAt);
 
             await db.SaveChangesAsync(cancellationToken);
-            await NotifyCompletedBestEffortAsync(job.ShopId, job.Id, completedAt, cancellationToken);
+            await ExportJobCompletedNotification.SendBestEffortAsync(
+                notifier,
+                logger,
+                job.ShopId,
+                job.Id,
+                completedAt,
+                cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -325,28 +331,13 @@ internal sealed partial class ExportJobRunner(
         var failedAt = clock.GetUtcNow();
         job.Fail(errorCode, errorMessage, failedAt);
         await db.SaveChangesAsync(cancellationToken);
-        await NotifyCompletedBestEffortAsync(job.ShopId, job.Id, failedAt, cancellationToken);
-    }
-
-    private async Task NotifyCompletedBestEffortAsync(
-        Guid shopId,
-        Guid jobId,
-        DateTimeOffset occurredOn,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            await notifier.NotifyShopUpdateAsync(
-                "ExportJobCompleted",
-                shopId,
-                [jobId],
-                occurredOn,
-                cancellationToken);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            LogNotificationFailure(logger, jobId, shopId, ex.GetType().Name);
-        }
+        await ExportJobCompletedNotification.SendBestEffortAsync(
+            notifier,
+            logger,
+            job.ShopId,
+            job.Id,
+            failedAt,
+            cancellationToken);
     }
 
     [LoggerMessage(
@@ -368,11 +359,6 @@ internal sealed partial class ExportJobRunner(
         Guid shopId,
         ExportJobKind kind,
         string cause);
-
-    [LoggerMessage(
-        Level = LogLevel.Warning,
-        Message = "Failed to push ExportJobCompleted signal for job {JobId} in shop {ShopId} ({Cause}).")]
-    private static partial void LogNotificationFailure(ILogger logger, Guid jobId, Guid shopId, string cause);
 
     private sealed record ClaimedJobHeader(Guid RequestedBy, int AttemptCount);
 }
