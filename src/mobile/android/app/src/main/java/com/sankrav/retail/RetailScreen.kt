@@ -66,6 +66,7 @@ import com.sankrav.retail.features.parties.CustomersScreen
 import com.sankrav.retail.features.parties.PartyAction
 import com.sankrav.retail.features.parties.PartyKind
 import com.sankrav.retail.features.parties.SuppliersScreen
+import com.sankrav.retail.features.products.ProductsScreen
 import com.sankrav.retail.features.shops.ShopScreen
 import com.sankrav.retail.features.subscription.SubscriptionAction
 import com.sankrav.retail.features.subscription.SubscriptionScreen
@@ -180,13 +181,9 @@ private fun DashboardWorkspace(
     val role = state.account?.activeShop?.role
     val isOwner = role.equals("Owner", ignoreCase = true)
     val canManageCredit = isOwner || role.equals("Manager", ignoreCase = true)
-    val isFocusedForm: (Int) -> Boolean = { destination -> isFocusedPartyDestination(destination, state) }
-    val initial =
-        when (state.parties.resumeKind) {
-            PartyKind.Customer -> R.string.nav_customers
-            PartyKind.Supplier -> R.string.nav_suppliers
-            null -> R.string.dashboard_title
-        }
+    val isFocusedForm: (Int) -> Boolean = { destination -> isFocusedDestination(destination, state) }
+    val initial = initialDestination(state)
+    val catalogue = key(state.account?.epoch, state.account?.activeShopId) { rememberSaveableStateHolder() }
     DashboardScreen(state, events, fold, DashboardShellOptions(attention, isFocusedForm, initial)) { destination, wideBody ->
         when (destination) {
             R.string.nav_subscription -> {
@@ -194,6 +191,13 @@ private fun DashboardWorkspace(
                     if (!state.subscription.loaded && !state.subscription.loading) events.subscription(SubscriptionAction.Refresh)
                 }
                 SubscriptionScreen(state.subscription, isOwner, wideBody, events.subscription)
+                true
+            }
+
+            R.string.nav_products -> {
+                catalogue.SaveableStateProvider("products") {
+                    ProductsScreen(state.products, wideBody, events.products)
+                }
                 true
             }
 
@@ -220,11 +224,19 @@ private fun DashboardWorkspace(
     }
 }
 
-private fun isFocusedPartyDestination(
+private fun initialDestination(state: RetailState): Int =
+    when (state.parties.resumeKind) {
+        PartyKind.Customer -> R.string.nav_customers
+        PartyKind.Supplier -> R.string.nav_suppliers
+        null -> if (state.products.edit != null) R.string.nav_products else R.string.dashboard_title
+    }
+
+private fun isFocusedDestination(
     destination: Int,
     state: RetailState,
 ): Boolean =
-    (destination == R.string.nav_customers && state.parties.addingCustomer) ||
+    (destination == R.string.nav_products && state.products.adding) ||
+        (destination == R.string.nav_customers && state.parties.addingCustomer) ||
         (destination == R.string.nav_suppliers && state.parties.addingSupplier)
 
 @Composable

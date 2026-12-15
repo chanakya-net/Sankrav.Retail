@@ -1,5 +1,6 @@
 package com.sankrav.retail
 
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -14,7 +15,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isNotDisplayed
 import androidx.compose.ui.test.isSelectable
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -27,7 +28,6 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.test.platform.app.InstrumentationRegistry
 import com.sankrav.retail.core.session.Account
 import com.sankrav.retail.core.session.Shop
 import com.sankrav.retail.features.dashboard.DashboardOverviewDto
@@ -48,7 +48,7 @@ internal class DashboardNavigationTest {
     val responsiveness = ResponsivenessRule()
 
     @get:Rule(order = 1)
-    val compose = createComposeRule()
+    val compose = createAndroidComposeRule<ComponentActivity>()
     private val compact = DpSize(360.dp, 800.dp)
     private val expanded = DpSize(860.dp, 840.dp)
     private var size by mutableStateOf(compact)
@@ -110,13 +110,13 @@ internal class DashboardNavigationTest {
         // The selected row stays composed offscreen. The bottom bar disappears only once the drawer opens.
         compose.waitUntilDoesNotExist(menu, 5_000)
         row("Suppliers").assertIsDisplayed().assertIsSelected()
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        // Dispatch one Back per step without depending on emulator key delivery.
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitUntil("Back closes the drawer", 5_000) { row("Purchasing").isNotDisplayed() }
         row("Purchasing").assertIsNotDisplayed()
         compose.onNode(menu).assertIsDisplayed()
         compose.onNode(hasText("Suppliers") and !hasClickAction()).assertIsDisplayed()
-        instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitUntilAtLeastOneExists(hasText("Sales Revenue"), 5_000)
         compose.onNodeWithText("Sales Revenue").assertIsDisplayed()
         assertEquals(emptyList<ShellAction>(), actions)
@@ -155,11 +155,11 @@ internal class DashboardNavigationTest {
         val sections =
             mapOf(
                 "Sales" to listOf("Customers"),
+                "Inventory" to listOf("Products"),
                 "Purchasing" to listOf("Suppliers"),
                 "Shop settings" to listOf("Subscription"),
             )
         compose.onNodeWithTag("dashboard-menu").performClick()
-        row("Inventory").assertDoesNotExist()
         row("Finance").assertDoesNotExist()
         for ((title, labels) in sections) {
             row(title).performScrollTo().performClick()

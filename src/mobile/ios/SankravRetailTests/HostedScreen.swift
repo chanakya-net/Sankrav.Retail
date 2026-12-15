@@ -5,6 +5,15 @@ import XCTest
 
 @MainActor
 final class HostedScreen {
+    private final class Container: UIViewController {
+        private(set) var appeared = false
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            appeared = true
+        }
+    }
+
     let model: RetailModel
     private let controller: UIHostingController<AnyView>
     private var window: UIWindow?
@@ -61,7 +70,7 @@ final class HostedScreen {
     private func attach() {
         controller.loadViewIfNeeded()
         if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
-            let container = UIViewController()
+            let container = Container()
             let window = UIWindow(windowScene: scene)
             window.windowLevel = UIWindow.Level(rawValue: UIWindow.Level.normal.rawValue - 1)
             window.rootViewController = container
@@ -74,10 +83,29 @@ final class HostedScreen {
     }
 
     func resize(_ size: CGSize) async throws {
-        controller.view.frame = CGRect(origin: .zero, size: size)
-        controller.view.setNeedsLayout()
-        controller.view.layoutIfNeeded()
-        try await Task.sleep(for: .milliseconds(25))
+        // The first hosted test can start before UIKit connects the app's scene.
+        let deadline = ContinuousClock.now.advanced(by: .seconds(15))
+        while (window?.rootViewController as? Container)?.appeared != true {
+            guard ContinuousClock.now < deadline else { throw TestTimeout.windowAppearance }
+            if window == nil { attach() }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        await commitLayout {
+            controller.view.frame = CGRect(origin: .zero, size: size)
+            controller.view.setNeedsLayout()
+        }
+        XCTAssertEqual(controller.view.bounds.size, size)
+    }
+
+    private func commitLayout(_ update: () -> Void) async {
+        UIView.performWithoutAnimation {
+            update()
+            controller.view.layoutIfNeeded()
+        }
+        // Let SwiftUI publish layout changes, then force the resulting UIKit layout before sampling.
+        await withCheckedContinuation { completion in
+            DispatchQueue.main.async { completion.resume() }
+        }
         controller.view.layoutIfNeeded()
     }
 
@@ -87,14 +115,6 @@ final class HostedScreen {
             field,
             "Missing \(key) control. Found \(fields(controller.view).count) native text fields."
         )
-    }
-
-    func awaitReady() async throws {
-        let timeout = ContinuousClock.now.advanced(by: .seconds(45))
-        while model.busy || model.destination == .startup {
-            guard ContinuousClock.now < timeout else { throw MerchantFailure.offline }
-            try await Task.sleep(for: .milliseconds(15))
-        }
     }
 
     func close() {
@@ -118,9 +138,9 @@ final class HostedScreen {
         let end = scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom
         guard end > 1 else { return nil }
         let start = scroll.contentOffset
-        scroll.setContentOffset(CGPoint(x: start.x, y: end), animated: false)
-        try await Task.sleep(for: .milliseconds(25))
-        controller.view.layoutIfNeeded()
+        await commitLayout {
+            scroll.setContentOffset(CGPoint(x: start.x, y: end), animated: false)
+        }
         XCTAssertEqual(scroll.contentOffset.y, end, accuracy: 1)
         let final = image()
         scroll.setContentOffset(start, animated: false)
@@ -135,5 +155,15 @@ final class HostedScreen {
     private func fields(_ view: UIView) -> [UITextField] {
         if let field = view as? UITextField { return [field] }
         return view.subviews.flatMap { fields($0) }
+    }
+}
+
+extension RetailModel {
+    func awaitReady() async throws {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(45))
+        while busy || destination == .startup {
+            guard ContinuousClock.now < deadline else { throw TestTimeout.modelReady }
+            try await Task.sleep(for: .milliseconds(15))
+        }
     }
 }

@@ -7,6 +7,10 @@ final class ContinuityUITests: XCTestCase {
         continueAfterFailure = false
         let application = XCUIApplication()
         application.launchArguments = ["-retail.language", language, "-retail.appearance", "light"]
+        let device = XCUIDevice.shared
+        let original: UIDeviceOrientation = device.orientation == .unknown ? .portrait : device.orientation
+        addTeardownBlock { @MainActor in device.orientation = original }
+        device.orientation = .portrait
         application.launch()
         XCTAssertTrue(application.textFields["identifier"].waitForExistence(timeout: 12))
         return application
@@ -14,9 +18,6 @@ final class ContinuityUITests: XCTestCase {
 
     func testEditingSurvivesPortraitLandscapePortraitAndTheReverse() async throws {
         let app = setup()
-        let device = XCUIDevice.shared
-        let original: UIDeviceOrientation = device.orientation == .unknown ? .portrait : device.orientation
-        defer { device.orientation = original }
         let field = app.textFields["identifier"]
         var expected = ""
         let edits: [(UIDeviceOrientation, String)] = [
@@ -24,14 +25,15 @@ final class ContinuityUITests: XCTestCase {
             (.landscapeLeft, "d"), (.portrait, "e"), (.landscapeLeft, "f"),
         ]
         for (direction, character) in edits {
-            device.orientation = direction
+            rotate(app, to: direction)
             XCTAssertTrue(field.waitForExistence(timeout: 12))
             if expected.isEmpty {
                 field.tap()
             } else {
                 try await assertInput(field, matching: expected)
             }
-            field.typeText(character)
+            // Deliver a physical key to the current responder. Never refocus the field after rotation.
+            app.typeKey(character, modifierFlags: [])
             expected += character
             try await assertInput(field, matching: expected)
             XCTAssertTrue(app.buttons["login"].exists)
@@ -40,11 +42,8 @@ final class ContinuityUITests: XCTestCase {
 
     func testPasswordRecoveryAndRegistrationRetainEntryDuringRotation() async throws {
         let app = setup(language: "kn-IN")
-        let device = XCUIDevice.shared
-        let original: UIDeviceOrientation = device.orientation == .unknown ? .portrait : device.orientation
-        defer { device.orientation = original }
         for flow in ["forgot_password", "signup"] {
-            device.orientation = .portrait
+            rotate(app, to: .portrait)
             app.buttons[flow].tap()
             let field = app.textFields["email"]
             XCTAssertTrue(field.waitForExistence(timeout: 12))
@@ -53,15 +52,27 @@ final class ContinuityUITests: XCTestCase {
             field.typeText("xxxx")
             let value = prior + "xxxx"
             try await assertInput(field, matching: value)
-            device.orientation = .landscapeRight
+            rotate(app, to: .landscapeRight)
             try await assertInput(field, matching: value)
-            device.orientation = .portrait
+            rotate(app, to: .portrait)
             try await assertInput(field, matching: value)
             let back = app.buttons["back_to_login"]
             XCTAssertTrue(back.wait(for: \.isHittable, toEqual: true, timeout: 5))
             back.tap()
             XCTAssertTrue(app.buttons["login"].waitForExistence(timeout: 5))
         }
+    }
+
+    private func rotate(_ app: XCUIApplication, to direction: UIDeviceOrientation) {
+        XCUIDevice.shared.orientation = direction
+        let landscape = direction.isLandscape
+        let window = app.windows.firstMatch
+        let rotated = NSPredicate { element, _ in
+            guard let frame = (element as? XCUIElement)?.frame, !frame.isEmpty else { return false }
+            return landscape ? frame.width > frame.height : frame.height > frame.width
+        }
+        let ready = XCTNSPredicateExpectation(predicate: rotated, object: window)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed)
     }
 
     private func assertInput(

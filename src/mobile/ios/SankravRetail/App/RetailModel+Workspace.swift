@@ -15,6 +15,10 @@ struct WorkspaceTasks {
 
 extension RetailModel {
     func resetWorkspace() {
+        productTask?.cancel()
+        productDraftTask?.cancel()
+        productCooldown?.cancel()
+        products = ProductsState()
         workspaceTasks.subscription?.cancel()
         workspaceTasks.customers?.cancel()
         workspaceTasks.suppliers?.cancel()

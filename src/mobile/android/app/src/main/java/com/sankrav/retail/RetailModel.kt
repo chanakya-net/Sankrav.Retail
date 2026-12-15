@@ -44,6 +44,7 @@ internal class RetailModel(
     private val mutable = MutableStateFlow(RetailState())
     val state = mutable.asStateFlow()
     private lateinit var services: RetailServices
+    private val products = ProductController(viewModelScope, { ui }, { ui = it }, { services }, ::signOut)
     private val workspace = WorkspaceController(viewModelScope, { ui }, { ui = it }, { services }, ::signOut)
     private val dashboard = DashboardController(viewModelScope, { ui }, { ui = it }, { services.dashboard }, ::signOut)
     val events =
@@ -56,6 +57,7 @@ internal class RetailModel(
             dashboard::dispatch,
             workspace::onSubscription,
             workspace::onParty,
+            products::dispatch,
         )
     private var poll: Job? = null
     private var autosave: Job? = null
@@ -81,6 +83,7 @@ internal class RetailModel(
     }
 
     fun pause() {
+        products.persist(immediate = true)
         poll?.cancel()
         if (ui.stage == Stage.Dashboard && (ui.parties.addingCustomer || ui.parties.addingSupplier)) workspace.saveEdits()
         val setup = ui.stage as? Stage.Setup ?: return
@@ -99,16 +102,7 @@ internal class RetailModel(
     }
 
     private suspend fun loadAvailability() {
-        val available =
-            try {
-                services.auth.phoneAvailable()
-            } catch (_: ApiFailure) {
-                null
-            } catch (_: IOException) {
-                null
-            } catch (_: ProtocolFailure) {
-                null
-            }
+        val available = services.phoneAvailability()
         ui = ui.copy(phoneAvailable = available == true, phoneUnavailable = available == null)
     }
 
@@ -352,8 +346,10 @@ internal class RetailModel(
         }
         if (result is TrialState.Active) {
             workspace.cancelAll()
+            products.cancel()
             val edits = services.edits.restore(account())
-            ui = ui.copy(dashboard = DashboardState(), subscription = SubscriptionState(), parties = edits)
+            val catalogue = products.restore(account())
+            ui = ui.copy(dashboard = DashboardState(), subscription = SubscriptionState(), parties = edits, products = catalogue)
             show(Stage.Dashboard)
             dashboard.refresh()
             workspace.loadSubscription()
@@ -432,6 +428,7 @@ internal class RetailModel(
         poll?.cancel()
         dashboard.cancel()
         workspace.cancelAll()
+        products.cancel()
         previous = null
         ui =
             RetailState(

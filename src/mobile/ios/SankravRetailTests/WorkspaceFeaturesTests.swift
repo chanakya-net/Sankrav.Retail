@@ -378,19 +378,12 @@ final class WorkspaceFeaturesTests: XCTestCase {
         model.identity.identifier = "owner@example.test"
         model.identity.password = "sample"
         model.login()
-        for _ in 0..<40 where model.dashboardShop == nil {
-            await Task.yield()
-            try await Task.sleep(nanoseconds: 10_000_000)
-        }
+        try await model.awaitReady()
         XCTAssertNotNil(model.dashboardShop)
         await model.workspaceTasks.subscription?.value
         await model.dashboardTask?.value
         XCTAssertEqual(model.dashboard.overview?.salesCount, 148)
         XCTAssertEqual(model.subscription.authority?.enforced, true)
-        for _ in 0..<40 {
-            if await device.api.requests.count >= 6 { break }
-            try await Task.sleep(nanoseconds: 10_000_000)
-        }
         return model
     }
 
@@ -406,7 +399,7 @@ final class WorkspaceFeaturesTests: XCTestCase {
         model.parties.customerDraft.lookupGstin = validGstin
         model.lookupCustomerGST()
         let firstLookup = model.workspaceTasks.partyLookup
-        await device.api.awaitPending()
+        try await device.api.awaitPending()
         model.closeAddCustomer()
         model.openAddCustomer()
         await device.api.complete()
@@ -419,7 +412,7 @@ final class WorkspaceFeaturesTests: XCTestCase {
         model.parties.customerDraft.lookupGstin = validGstin
         model.lookupCustomerGST()
         let secondLookup = model.workspaceTasks.partyLookup
-        await device.api.awaitPending()
+        try await device.api.awaitPending()
         model.parties.customerDraft.lookupGstin = otherGstin
         await device.api.complete()
         await secondLookup?.value
@@ -442,7 +435,7 @@ final class WorkspaceFeaturesTests: XCTestCase {
         )
         model.refreshCustomers()
         let initialRefresh = model.workspaceTasks.customers
-        await device.api.awaitPending()
+        try await device.api.awaitPending()
         model.openAddCustomer()
         model.parties.customerDraft = CustomerDraft(step: .form, name: "First Customer", phoneNumber: "9876543210")
         model.submitCustomer()
@@ -460,7 +453,7 @@ final class WorkspaceFeaturesTests: XCTestCase {
         model.parties.customerDraft = CustomerDraft(step: .form, name: "Second Customer", phoneNumber: "9876543211")
         model.submitCustomer()
         let secondWrite = model.workspaceTasks.partyWrites.values.first
-        await device.api.awaitPending()
+        try await device.api.awaitPending()
         model.closeAddCustomer()
         model.openAddCustomer()
         model.submitCustomer()

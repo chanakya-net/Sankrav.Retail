@@ -40,6 +40,7 @@ internal class WorkspaceContractTest {
         val expected = merchantJson.decodeFromString<Map<String, List<String>>>(data.getValue("destinations").toString())
         val keys =
             mapOf(
+                R.string.nav_products to "nav_products",
                 R.string.nav_customers to "nav_customers",
                 R.string.nav_suppliers to "nav_suppliers",
                 R.string.nav_subscription to "nav_subscription",

@@ -101,7 +101,7 @@ final class DashboardTests: XCTestCase {
         let screen = HostedScreen(model)
         defer { screen.close() }
         model.start()
-        try await screen.awaitReady()
+        try await model.awaitReady()
         let timeout = ContinuousClock.now.advanced(by: .seconds(45))
         while model.dashboard.loading {
             guard ContinuousClock.now < timeout else {

@@ -27,6 +27,8 @@ private val messages =
         "Shop.GstLookupUnavailable" to R.string.gst_unavailable,
         "Shop.GstLookupNotFound" to R.string.gst_unavailable,
         "Shop.SelectExistingShop" to R.string.shop_recovery,
+        "Item.BarcodeAlreadyExists" to R.string.product_barcode_taken,
+        "Item.NameAlreadyExists" to R.string.product_name_taken,
         "Trial.OwnerRequired" to R.string.trial_owner,
     )
 

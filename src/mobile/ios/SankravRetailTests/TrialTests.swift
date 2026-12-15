@@ -153,7 +153,7 @@ final class TrialTests: XCTestCase {
         let applied = device.receipt("Applied", key: pending.acceptance.operationKey)
         await device.api.add(.delayed(applied), .reply(new.switched))
         let previous = Task { try await device.session.trial(for: account) }
-        await device.api.awaitPending()
+        try await device.api.awaitPending()
         _ = try await device.session.switchShop(new.shop, for: account)
         await device.api.complete()
         do {

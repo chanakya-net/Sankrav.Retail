@@ -206,6 +206,8 @@ internal class DashboardTest {
         assertEquals(R.string.nav_customers, allowedDestination(R.string.nav_customers, "Manager"))
         assertEquals(R.string.dashboard_title, allowedDestination(R.string.nav_suppliers, "Manager"))
         assertEquals(R.string.nav_suppliers, allowedDestination(R.string.nav_suppliers, "Owner"))
-        assertEquals(R.string.dashboard_title, allowedDestination(R.string.nav_products, "Owner"))
+        assertEquals(R.string.dashboard_title, allowedDestination(R.string.nav_products, "Staff"))
+        assertEquals(R.string.nav_products, allowedDestination(R.string.nav_products, "Manager"))
+        assertEquals(R.string.nav_products, allowedDestination(R.string.nav_products, "Owner"))
     }
 }
