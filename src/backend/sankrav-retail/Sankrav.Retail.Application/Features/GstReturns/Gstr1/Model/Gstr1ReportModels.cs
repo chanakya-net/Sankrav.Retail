@@ -117,7 +117,51 @@ public sealed record Gstr1Totals(
     decimal Cgst,
     decimal SgstUtgst,
     decimal Cess,
-    int DocumentCount);
+    int DocumentCount)
+{
+    /// <summary>
+    /// Nets each tax column across the outward sections: invoices and B2CS rows add, credit notes subtract.
+    /// The document count is the caller's, because a live report and a filed snapshot count documents differently.
+    /// </summary>
+    internal static Gstr1Totals FromSections(
+        IReadOnlyList<Gstr1B2bInvoice> b2b,
+        IReadOnlyList<Gstr1B2clInvoice> b2cl,
+        IReadOnlyList<Gstr1B2csRow> b2cs,
+        IReadOnlyList<Gstr1CreditNote> cdnr,
+        IReadOnlyList<Gstr1CreditNote> cdnur,
+        int documentCount)
+    {
+        var taxable = b2b.Sum(decimal (Gstr1B2bInvoice i) => i.Items.Sum(x => x.TaxableValue))
+            + b2cl.Sum(decimal (Gstr1B2clInvoice i) => i.Items.Sum(x => x.TaxableValue))
+            + b2cs.Sum(r => r.TaxableValue)
+            - cdnr.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.TaxableValue))
+            - cdnur.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.TaxableValue));
+
+        var igst = b2b.Sum(decimal (Gstr1B2bInvoice i) => i.Items.Sum(x => x.Igst))
+            + b2cl.Sum(decimal (Gstr1B2clInvoice i) => i.Items.Sum(x => x.Igst))
+            + b2cs.Sum(r => r.Igst)
+            - cdnr.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.Igst))
+            - cdnur.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.Igst));
+
+        var cgst = b2b.Sum(decimal (Gstr1B2bInvoice i) => i.Items.Sum(x => x.Cgst))
+            + b2cs.Sum(r => r.Cgst)
+            - cdnr.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.Cgst))
+            - cdnur.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.Cgst));
+
+        var sgst = b2b.Sum(decimal (Gstr1B2bInvoice i) => i.Items.Sum(x => x.SgstUtgst))
+            + b2cs.Sum(r => r.SgstUtgst)
+            - cdnr.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.SgstUtgst))
+            - cdnur.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.SgstUtgst));
+
+        var cess = b2b.Sum(decimal (Gstr1B2bInvoice i) => i.Items.Sum(x => x.Cess))
+            + b2cl.Sum(decimal (Gstr1B2clInvoice i) => i.Items.Sum(x => x.Cess))
+            + b2cs.Sum(r => r.Cess)
+            - cdnr.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.Cess))
+            - cdnur.Sum(decimal (Gstr1CreditNote n) => n.Items.Sum(x => x.Cess));
+
+        return new Gstr1Totals(taxable, igst, cgst, sgst, cess, documentCount);
+    }
+}
 
 public sealed record Gstr1Report(
     GstReturnType ReturnType,
