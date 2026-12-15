@@ -4,8 +4,6 @@ namespace Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport;
 
 internal sealed class GetProfitLossReportQueryValidator : AbstractValidator<GetProfitLossReportQuery>
 {
-    private static readonly string[] AllowedTypes = ["all", "sale", "saleReturn", "saleCancellation", "inventoryAdjustment"];
-
     public GetProfitLossReportQueryValidator()
     {
         RuleFor(x => x)
@@ -14,7 +12,7 @@ internal sealed class GetProfitLossReportQueryValidator : AbstractValidator<GetP
             .WithMessage("'from' date must be before or equal to 'to' date.");
 
         RuleFor(x => x.Type)
-            .Must(BeAllowedType)
+            .Must(ProfitLossTypeFilter.IsAllowed)
             .WithErrorCode("Sales.ProfitLoss.InvalidType")
             .WithMessage("'type' must be one of: all, sale, saleReturn, saleCancellation, inventoryAdjustment.");
     }
@@ -23,7 +21,4 @@ internal sealed class GetProfitLossReportQueryValidator : AbstractValidator<GetP
         !query.From.HasValue
         || !query.To.HasValue
         || query.From.Value <= query.To.Value;
-
-    private static bool BeAllowedType(string? type) =>
-        type is null || AllowedTypes.Contains(type, StringComparer.OrdinalIgnoreCase);
 }
