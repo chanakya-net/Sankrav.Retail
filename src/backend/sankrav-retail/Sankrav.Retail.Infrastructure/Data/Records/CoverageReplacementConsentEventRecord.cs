@@ -1,6 +1,6 @@
 namespace Sankrav.Retail.Infrastructure.Data.Records;
 
-internal sealed class CoverageReplacementConsentEventRecord
+internal sealed class CoverageReplacementConsentEventRecord : ICoverageConsentEvidenceRecord
 {
     public Guid Id { get; set; }
     public Guid ShopId { get; set; }

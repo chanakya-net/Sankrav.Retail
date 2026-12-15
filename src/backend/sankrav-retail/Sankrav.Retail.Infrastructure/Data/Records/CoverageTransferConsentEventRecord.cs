@@ -1,6 +1,6 @@
 namespace Sankrav.Retail.Infrastructure.Data.Records;
 
-internal sealed class CoverageTransferConsentEventRecord
+internal sealed class CoverageTransferConsentEventRecord : IConsentEvidenceRecord
 {
     public Guid Id { get; set; }
     public Guid ShopId { get; set; }
