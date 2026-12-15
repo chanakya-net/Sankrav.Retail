@@ -40,19 +40,28 @@ describe('SubscriptionAccountStepComponent', () => {
 
   function createStep(
     accounts: readonly BillingAccount[] = [],
+    options?: { loadFailed?: boolean },
   ): {
     fixture: ComponentFixture<SubscriptionAccountStepComponent>;
     created: BillingAccount[];
     selected: string[];
+    reloads: number;
   } {
     const fixture = TestBed.createComponent(SubscriptionAccountStepComponent);
     const created: BillingAccount[] = [];
     const selected: string[] = [];
+    const state = { fixture, created, selected, reloads: 0 };
     fixture.componentRef.setInput('accounts', accounts);
+    if (options?.loadFailed !== undefined) {
+      fixture.componentRef.setInput('loadFailed', options.loadFailed);
+    }
     fixture.componentInstance.accountCreated.subscribe((acc) => created.push(acc));
     fixture.componentInstance.accountSelected.subscribe((id) => selected.push(id));
+    fixture.componentInstance.reloadRequested.subscribe(() => {
+      state.reloads += 1;
+    });
     fixture.detectChanges();
-    return { fixture, created, selected };
+    return state;
   }
 
   function query<T extends Element>(root: HTMLElement, selector: string): T | null {
@@ -114,6 +123,40 @@ describe('SubscriptionAccountStepComponent', () => {
     expect(rows[0].textContent).toContain('billing.roles.Owner');
     (rows[1] as HTMLElement).click();
     expect(selected).toEqual([second.accountId]);
+  });
+
+  it('distinguishes equal account names by reference and selects the clicked account', () => {
+    const { fixture, selected } = createStep([
+      account,
+      { ...second, reference: 'ACC-7K3M-P9X2', name: account.name },
+    ]);
+    const rows = (fixture.nativeElement as HTMLElement).querySelectorAll('[data-testid="billing-account-row"]');
+
+    expect(rows).toHaveLength(2);
+    expect(rows[0].textContent).toContain('ACC-8M7P-K9V2');
+    expect(rows[1].textContent).toContain('ACC-7K3M-P9X2');
+    (rows[1] as HTMLElement).click();
+    expect(selected).toEqual([second.accountId]);
+  });
+
+  it('does not send a blank name', () => {
+    const { fixture } = createStep();
+    submit(fixture, '   ');
+
+    http.expectNone({ method: 'POST', url });
+    expect(drafts.load(owner)).toBeNull();
+    expect(query(fixture.nativeElement as HTMLElement, '[role="alert"]')?.textContent).toContain(
+      'billing.nameInvalid',
+    );
+  });
+
+  it('offers a reload when the list cannot be read', () => {
+    const step = createStep([], { loadFailed: true });
+    const root = step.fixture.nativeElement as HTMLElement;
+
+    expect(query(root, '[role="alert"]')?.textContent).toContain('billing.loadFailed');
+    requiredValue(query<HTMLButtonElement>(root, '[data-testid="billing-accounts-reload"]')).click();
+    expect(step.reloads).toBe(1);
   });
 
   it('creates explicitly with an operation key frozen before the request and blocks duplicate submits', () => {
@@ -208,6 +251,30 @@ describe('SubscriptionAccountStepComponent', () => {
 
     expect(created).toEqual([]);
     expect(drafts.load(owner)).toBeNull();
+  });
+
+  it('keeps a second tab unanswered attempt when the first tab succeeds', () => {
+    const tabA = createStep();
+    const tabB = createStep();
+    submit(tabA.fixture, 'Acme Billing');
+    submit(tabB.fixture, 'Bravo');
+    const keyB = (posted('Bravo').request.body as { operationKey: string }).operationKey;
+
+    posted('Acme Billing').flush(account, { status: 201, statusText: 'Created' });
+    http.match((req) => req.method === 'POST').forEach((request) => request.error(lost));
+    expect(drafts.list(owner)).toEqual([{ ownerUserId: owner, operationKey: keyB, name: 'Bravo' }]);
+    expect(tabA.created).toEqual([account]);
+
+    const reloaded = createStep([account]);
+    expect(nameInput(reloaded.fixture).value).toBe('Bravo');
+    expect(nameInput(reloaded.fixture).readOnly).toBe(true);
+    submit(reloaded.fixture);
+    const retry = posted('Bravo');
+    expect(retry.request.body).toEqual({ operationKey: keyB, name: 'Bravo' });
+    retry.flush(second, { status: 201, statusText: 'Created' });
+    reloaded.fixture.detectChanges();
+    expect(reloaded.created).toEqual([second]);
+    expect(drafts.list(owner)).toEqual([]);
   });
 
   it('adopts a second tab pending draft when the first tab attempt is refused', () => {

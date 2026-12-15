@@ -32,9 +32,8 @@ export class SearchSegmentedFilterBarComponent<T extends string = string> {
   @Input({ required: true }) options: readonly SegmentedFilterOption<T>[] = [];
   @Input({ required: true }) searchPlaceholderKey = '';
   @Input({ required: true }) filterGroupId = '';
-  @Input({ required: true }) filterAriaLabelKey = 'common.status';
 
-  @Input() searchAriaLabelKey?: string;
+  @Input() filterAriaLabelKey = 'common.status';
   @Input() searchInputId?: string;
   @Input() searchInputType: 'text' | 'search' = 'text';
   @Input() searchMaxLength: number | null = null;

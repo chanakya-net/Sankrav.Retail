@@ -2,9 +2,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { type Signal, type WritableSignal, computed, linkedSignal } from '@angular/core';
 import { problemCode } from '@sankrav.retail/api';
 
-import type { BillingAccountAuthority } from './billing-account-authority.service';
+import {
+  BILLING_ACCOUNT_ACCESS_DENIED,
+  type BillingAccountAuthority,
+} from './billing-account-authority.service';
 
-export const BILLING_ACCOUNT_ACCESS_DENIED = 'Billing.AccountAccessDenied';
+export { BILLING_ACCOUNT_ACCESS_DENIED };
 
 export interface BillingAccountScope {
   readonly userId: string;

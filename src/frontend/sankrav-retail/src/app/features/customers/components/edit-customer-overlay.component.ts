@@ -22,10 +22,7 @@ import type { CustomerRegistrationType, CreditPolicyMode, Customer } from '../se
 import { CUSTOMER_GST_REGISTRATION_TYPES, customerGstIdentifier } from '../utils/customer-gst-registration';
 import { CustomersFacade } from '../state/customers.facade';
 import { nullableTrimmed } from '../../../shared/utils/string.util';
-import {
-  CUSTOMER_CREDIT_POLICY_OPTIONS,
-  CustomerCreditFieldsComponent,
-} from './customer-credit-fields.component';
+import { CustomerCreditFieldsComponent } from './customer-credit-fields.component';
 import {
   MAX_CREDIT_TERMS_DAYS,
   enforcedPolicyNeedsLimit,
@@ -62,7 +59,6 @@ export class EditCustomerOverlayComponent implements OnInit {
 
   readonly registrationTypes = CUSTOMER_GST_REGISTRATION_TYPES;
   readonly stateOptions = [...GST_STATE_OPTIONS];
-  readonly creditPolicyOptions = computed(() => CUSTOMER_CREDIT_POLICY_OPTIONS);
 
   readonly form = this.formBuilder.nonNullable.group(
     {

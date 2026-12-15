@@ -42,8 +42,8 @@ import { EditShopUserOverlayComponent } from '../components/edit-shop-user-overl
 import { SetDefaultStoreOverlayComponent } from '../components/set-default-store-overlay.component';
 import {
   SearchSegmentedFilterBarComponent,
-  type SegmentedFilterOption,
 } from '../../../shared/components/search-segmented-filter-bar/search-segmented-filter-bar.component';
+import { USER_ROLE_FILTER_OPTIONS, type UserRoleFilter } from './users-page.constants';
 import type { ShopInvitation, ShopUser } from '../services/user-account.service';
 import { UsersActions } from '../state/users.actions';
 import {
@@ -55,11 +55,18 @@ import {
   selectUsersLoadingShopUsers,
 } from '../state/users.selectors';
 
-type UserSummaryCard = { labelKey: string; value: number; tone: 'amber' | 'sage' | 'terracotta' | 'ink' };
-type UserDirectoryMetric = { labelKey: string; value: number };
+type UserSummaryCard = {
+  labelKey: string;
+  value: number;
+  tone: 'amber' | 'sage' | 'terracotta' | 'ink';
+};
+
+type UserDirectoryMetric = {
+  labelKey: string;
+  value: number;
+};
 
 type UserSortColumn = 'firstName' | 'phoneNumber' | 'email' | 'role' | 'status';
-export type UserRoleFilter = 'all' | 'owner' | 'manager' | 'staff';
 
 @Component({
   selector: 'app-users-page',
@@ -100,10 +107,7 @@ export class UsersPageComponent {
     initialValue: this.transloco.getActiveLang(),
   });
   private readonly filterBar = viewChild(SearchSegmentedFilterBarComponent);
-  readonly roleFilterOptions: readonly SegmentedFilterOption<UserRoleFilter>[] = [
-    { label: 'common.all', value: 'all' }, { label: 'users.owner', value: 'owner' },
-    { label: 'users.manager', value: 'manager' }, { label: 'users.staff', value: 'staff' },
-  ];
+  readonly roleFilterOptions = USER_ROLE_FILTER_OPTIONS;
   private cleanupShortcuts?: () => void;
 
   readonly emptyUsersIcon = LucideUsers.icon;
