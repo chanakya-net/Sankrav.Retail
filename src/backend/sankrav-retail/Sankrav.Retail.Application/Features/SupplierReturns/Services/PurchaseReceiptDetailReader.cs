@@ -84,7 +84,7 @@ public sealed class PurchaseReceiptDetailReader(
             batch.IsVoided,
             reasons,
             history.Select(Map).ToArray(),
-            reversed.Select(MapReversal).ToArray(),
+            reversed.Select(PurchaseReceiptReversalLotDto.From).ToArray(),
             receipt.SupplierBillId);
     }
     internal async Task<SupplierReturnDetailDto> ReadReturnAsync(SupplierReturn document, CancellationToken ct)
@@ -149,13 +149,4 @@ public sealed class PurchaseReceiptDetailReader(
             document.DebitNoteDocument,
             notes);
     }
-    private static PurchaseReceiptReversalLotDto MapReversal(PurchaseReceiptReversal x) => new(
-        x.Id,
-        x.ReceiptValueId,
-        x.Quantity,
-        x.EffectiveAmount,
-        x.StockTransactionId,
-        x.SupplierLedgerEntryId,
-        x.ReversedAt,
-        x.Reason);
 }

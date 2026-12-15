@@ -221,7 +221,7 @@ public sealed class PurchaseReceiptReversalService(
                 return reversal.Errors;
             }
 
-            results.Add(MapReversal(reversal.Value));
+            results.Add(PurchaseReceiptReversalLotDto.From(reversal.Value));
         }
 
         return (results, now);
@@ -271,13 +271,4 @@ public sealed class PurchaseReceiptReversalService(
         }
         return Result.Success;
     }
-    private static PurchaseReceiptReversalLotDto MapReversal(PurchaseReceiptReversal x) => new(
-        x.Id,
-        x.ReceiptValueId,
-        x.Quantity,
-        x.EffectiveAmount,
-        x.StockTransactionId,
-        x.SupplierLedgerEntryId,
-        x.ReversedAt,
-        x.Reason);
 }
