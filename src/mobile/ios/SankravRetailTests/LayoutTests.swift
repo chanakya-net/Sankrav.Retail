@@ -23,6 +23,8 @@ final class LayoutTests: XCTestCase {
         defer { screen.close() }
         try await screen.resize(outer)
         let initial = try screen.input("identifier")
+        XCTAssertTrue(initial.becomeFirstResponder())
+        defer { initial.resignFirstResponder() }
         initial.text = "sample"
         initial.sendActions(for: .editingChanged)
         let position = try XCTUnwrap(initial.position(from: initial.beginningOfDocument, offset: 3))
@@ -31,6 +33,7 @@ final class LayoutTests: XCTestCase {
             try await screen.resize(size)
             let current = try screen.input("identifier")
             XCTAssertTrue(current === initial)
+            XCTAssertTrue(current.isFirstResponder)
             XCTAssertEqual(current.text, "sample")
             XCTAssertEqual(screen.model.identity.identifier, "sample")
             let selection = try XCTUnwrap(current.selectedTextRange)

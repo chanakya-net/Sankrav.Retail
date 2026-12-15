@@ -32,8 +32,8 @@ final class ContinuityUITests: XCTestCase {
             } else {
                 try await assertInput(field, matching: expected)
             }
-            // Keep one editing session. Send to the current responder and verify the exact field below.
-            app.typeText(character)
+            // Deliver a physical key to the current responder. Never refocus the field after rotation.
+            app.typeKey(character, modifierFlags: [])
             expected += character
             try await assertInput(field, matching: expected)
             XCTAssertTrue(app.buttons["login"].exists)
