@@ -1,42 +1,19 @@
 import { watchBillingChanges } from '../services/billing-realtime.service';
 import { readVisibleBillingPages } from '../services/visible-billing-pages';
-import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { problemCode } from '@sankrav.retail/api';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { IbButtonDirective, IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideDownload, LucideFileText, LucideRefreshCw } from '@lucide/angular';
 import { ShopContextService } from '../../../core/context/shop-context.service';
 import { BlobDownloadService } from '../../../shared/utils/blob-download.service';
 import { BillingAccountAuthority } from '../services/billing-account-authority.service';
+import {
+  BillingAuthorityTracker,
+  isAuthorizationLoss,
+  isBillingAccountAccessDenied,
+} from '../services/billing-authority-tracker';
 import { billingDocumentFileName, type BillingDocument } from './billing-document.models';
 import { BillingDocumentService } from './billing-document.service';
-
-const ACCOUNT_ACCESS_DENIED = 'Billing.AccountAccessDenied';
-
-async function isAccountAccessDenied(error: unknown): Promise<boolean> {
-  if (!(error instanceof HttpErrorResponse) || error.status !== 403) {
-    return false;
-  }
-  if (problemCode(error.error) === ACCOUNT_ACCESS_DENIED) {
-    return true;
-  }
-  if (error.error instanceof Blob) {
-    try {
-      return problemCode(JSON.parse(await error.error.text())) === ACCOUNT_ACCESS_DENIED;
-    } catch {
-      return false;
-    }
-  }
-  if (typeof error.error === 'string') {
-    try {
-      return problemCode(JSON.parse(error.error)) === ACCOUNT_ACCESS_DENIED;
-    } catch {
-      return false;
-    }
-  }
-  return false;
-}
 
 @Component({
   selector: 'app-billing-document-links',
@@ -72,44 +49,19 @@ export class BillingDocumentLinksComponent {
   protected readonly error = signal<string | null>(null);
   private destroyed = false;
   private generation = 0;
-  private appliedAuthorityRevision = 0;
-  private appliedRecoveryRevision = 0;
-  private accountDenialAlert = false;
+  private readonly authorityTracker: BillingAuthorityTracker;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
       this.generation++;
     });
-    effect(() => {
-      const scope = this.scope();
-      const state = scope ? untracked(() => this.authority.state(scope.userId, scope.account)) : null;
-      this.appliedAuthorityRevision = state?.revision ?? 0;
-      this.appliedRecoveryRevision = state?.recoveryRevision ?? 0;
-      this.accountDenialAlert = !!state?.denied;
-      this.clearState(state?.denied ? 'billing.denied' : null);
-    });
-    effect(() => {
-      const scope = this.scope();
-      if (!scope) {
-        return;
-      }
-      const state = this.authority.state(scope.userId, scope.account);
-      if (state.revision !== this.appliedAuthorityRevision) {
-        this.appliedAuthorityRevision = state.revision;
-        this.appliedRecoveryRevision = state.recoveryRevision;
-        this.accountDenialAlert = state.denied;
-        this.clearState(state.denied ? 'billing.denied' : null);
-        return;
-      }
-      if (state.recoveryRevision !== this.appliedRecoveryRevision) {
-        this.appliedRecoveryRevision = state.recoveryRevision;
-        if (!state.denied && this.accountDenialAlert) {
-          this.accountDenialAlert = false;
-          this.error.set(null);
-        }
-      }
-    });
+    this.authorityTracker = new BillingAuthorityTracker(
+      this.authority,
+      () => this.scope(),
+      (denied) => this.clearState(denied ? 'billing.denied' : null),
+      () => this.error.set(null),
+    );
     watchBillingChanges(() => this.scope()?.account, ({ account }) => {
       if (account) this.load(this.rows().length);
     }, { blocked: this.busy, loadOnMount: this.autoLoad });
@@ -184,7 +136,7 @@ export class BillingDocumentLinksComponent {
       this.authority.state(scope.userId, scope.account).revision === revision;
     this.busy.set(true);
     this.error.set(null);
-    this.accountDenialAlert = false;
+    this.authorityTracker.clearDenialAlert();
     let ownDenial = false;
     try {
       await work(scope, current);
@@ -198,8 +150,7 @@ export class BillingDocumentLinksComponent {
   }
 
   private confirmAuthority(scope: NonNullable<ReturnType<typeof this.scope>>) {
-    this.authority.confirm(scope.userId, scope.account);
-    this.appliedRecoveryRevision = this.authority.state(scope.userId, scope.account).recoveryRevision;
+    this.authorityTracker.confirm(scope);
   }
 
   private async handleFailure(
@@ -210,8 +161,8 @@ export class BillingDocumentLinksComponent {
     if (!current()) {
       return false;
     }
-    const authLoss = failure instanceof HttpErrorResponse && (failure.status === 401 || failure.status === 403);
-    const denied = await isAccountAccessDenied(failure);
+    const authLoss = isAuthorizationLoss(failure);
+    const denied = await isBillingAccountAccessDenied(failure);
     if (!current()) {
       return false;
     }
@@ -220,18 +171,7 @@ export class BillingDocumentLinksComponent {
       this.loaded.set(false);
       this.error.set('billing.denied');
       if (denied) {
-        this.accountDenialAlert = true;
-        this.authority.deny(
-          scope.userId,
-          scope.account,
-          new HttpErrorResponse({
-            status: 403,
-            error: { code: ACCOUNT_ACCESS_DENIED },
-          }),
-        );
-        const updated = this.authority.state(scope.userId, scope.account);
-        this.appliedAuthorityRevision = updated.revision;
-        this.appliedRecoveryRevision = updated.recoveryRevision;
+        this.authorityTracker.recordDenial(scope);
         return true;
       }
       return false;
