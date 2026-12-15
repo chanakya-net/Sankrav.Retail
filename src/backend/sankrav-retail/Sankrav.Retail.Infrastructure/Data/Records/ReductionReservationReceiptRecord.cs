@@ -1,6 +1,6 @@
 namespace Sankrav.Retail.Infrastructure.Data.Records;
 
-internal sealed class ReductionReservationReceiptRecord
+internal sealed class ReductionReservationReceiptRecord : ISignedReceiptRecord
 {
     public Guid AccountId { get; set; }
     public Guid TermId { get; set; }
