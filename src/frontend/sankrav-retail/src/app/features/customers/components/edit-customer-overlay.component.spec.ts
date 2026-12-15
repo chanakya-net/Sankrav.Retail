@@ -106,7 +106,12 @@ describe('EditCustomerOverlayComponent', () => {
       currentMonthRevenue: 0,
     };
     const enforced = setup({ ...base, creditPolicyMode: 'Enforced', creditTermsDays: 30 });
-    expect(enforced.component.creditPolicyOptions().map((option) => option.value)).toEqual(['NoCredit', 'Enforced']);
+    const policyOptions = Array.from(
+      document.querySelectorAll<HTMLOptionElement>(
+        '[role="dialog"] select[data-testid="credit-policy-select"] option',
+      ),
+    ).map((option) => option.value);
+    expect(policyOptions).toEqual(['NoCredit', 'Enforced']);
     expect(enforced.component.form.controls.creditPolicyMode.value).toBe('Enforced');
     expect(enforced.component.form.controls.creditTermsDays.value).toBe(30);
   });

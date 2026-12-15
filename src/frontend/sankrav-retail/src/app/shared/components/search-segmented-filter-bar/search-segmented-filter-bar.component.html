@@ -13,7 +13,7 @@
       class="ib-input search-segmented-filter-bar__input"
       [value]="searchValue"
       [placeholder]="searchPlaceholderKey | transloco"
-      [attr.aria-label]="(searchAriaLabelKey ?? searchPlaceholderKey) | transloco"
+      [attr.aria-label]="searchPlaceholderKey | transloco"
       (input)="onSearchInput($event)"
     />
     @if (searchValue) {

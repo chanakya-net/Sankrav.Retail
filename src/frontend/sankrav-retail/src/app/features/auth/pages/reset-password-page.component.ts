@@ -113,7 +113,6 @@ export class ResetPasswordPageComponent implements OnInit {
       });
   }
 
-
   private invalidateLink(): void {
     this.linkValid.set(false);
     this.errorMessage.set('auth.resetPassword.invalidLinkMessage');

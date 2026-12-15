@@ -39,7 +39,6 @@ export class VerifyEmailPageComponent implements OnInit {
   private readonly flow = inject(IdentityFlowService);
   private readonly destroyRef = inject(DestroyRef);
 
-
   private proof: EmailVerification | null = null;
   readonly error = signal('');
   readonly busy = signal(false);
@@ -128,7 +127,6 @@ export class VerifyEmailPageComponent implements OnInit {
     this.auth.clearSession();
     this.signIn();
   }
-
 
   private submitEmailChange(): void {
     if (!this.proof || !this.auth.isAuthenticated()) {

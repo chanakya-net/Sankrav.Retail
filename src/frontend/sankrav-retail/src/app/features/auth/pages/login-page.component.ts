@@ -122,7 +122,6 @@ export class LoginPageComponent implements OnInit {
       });
   }
 
-
   getServerErrorMessage(): string {
     const error = this.serverError();
     if (!error) {

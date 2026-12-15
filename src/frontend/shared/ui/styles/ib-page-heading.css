@@ -228,6 +228,19 @@
       min-width: min(14rem, 100%);
     }
 
+    .ib-table-page .catalog-toolbar__filters .search-segmented-filter-bar__search {
+      flex: 1 1 16rem;
+      max-width: 22rem;
+      min-width: 12rem;
+    }
+
+    @media (max-width: 640px) {
+      .ib-table-page .catalog-toolbar__filters .search-segmented-filter-bar__search {
+        max-width: none;
+        flex: 1 1 100%;
+      }
+    }
+
     .ib-table-page :is(.ib-table-fill > .ib-panel, .ib-panel.ib-table-fill) .ib-table-wrap {
       border: 0;
       border-radius: 0;

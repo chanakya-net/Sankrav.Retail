@@ -47,7 +47,6 @@ export class PhoneVerificationPageComponent implements OnInit, OnDestroy {
   private readonly destroyRef = inject(DestroyRef);
   private ticker: ReturnType<typeof setInterval> | null = null;
 
-
   /** null until the server has answered: neither offered nor refused yet. */
   readonly available = signal<boolean | null>(null);
   readonly mode = signal<'login' | 'enrollment'>('login');
@@ -172,7 +171,6 @@ export class PhoneVerificationPageComponent implements OnInit, OnDestroy {
         },
       });
   }
-
 
   private namesGiven(): boolean {
     const { firstName, lastName } = this.codeForm.getRawValue();
