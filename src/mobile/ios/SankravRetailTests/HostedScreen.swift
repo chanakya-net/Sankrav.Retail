@@ -83,10 +83,11 @@ final class HostedScreen {
     }
 
     func resize(_ size: CGSize) async throws {
-        let container = try XCTUnwrap(window?.rootViewController as? Container)
+        // The first hosted test can start before UIKit connects the app's scene.
         let deadline = ContinuousClock.now.advanced(by: .seconds(15))
-        while !container.appeared {
+        while (window?.rootViewController as? Container)?.appeared != true {
             guard ContinuousClock.now < deadline else { throw TestTimeout.windowAppearance }
+            if window == nil { attach() }
             try await Task.sleep(for: .milliseconds(10))
         }
         await commitLayout {
