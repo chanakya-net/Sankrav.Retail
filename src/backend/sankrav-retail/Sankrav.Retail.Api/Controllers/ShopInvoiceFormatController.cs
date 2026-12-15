@@ -130,18 +130,18 @@ public sealed class ShopInvoiceFormatController(IMessageBus bus) : Authenticated
 
         if (file is null || file.Length == 0)
         {
-            return new List<ErrorOr.Error> { Errors.InvoiceFormatSettings.LogoRequired }.ToProblemResult();
+            return Errors.InvoiceFormatSettings.LogoRequired.ToProblemResult();
         }
 
         if (file.Length > ShopLogoValidator.MaxLogoSizeBytes)
         {
-            return new List<ErrorOr.Error> { Errors.InvoiceFormatSettings.LogoTooLarge }.ToProblemResult();
+            return Errors.InvoiceFormatSettings.LogoTooLarge.ToProblemResult();
         }
 
         var bytes = await ReadBoundedBytesAsync(file, ShopLogoValidator.MaxLogoSizeBytes + 1, cancellationToken);
         if (bytes.Length > ShopLogoValidator.MaxLogoSizeBytes)
         {
-            return new List<ErrorOr.Error> { Errors.InvoiceFormatSettings.LogoTooLarge }.ToProblemResult();
+            return Errors.InvoiceFormatSettings.LogoTooLarge.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr.ErrorOr<ShopInvoiceFormatSettingsDto>>(
