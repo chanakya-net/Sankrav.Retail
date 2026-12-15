@@ -7435,65 +7435,6 @@
         }
       }
     },
-    "billing_name": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Billing account name"
-          }
-        },
-        "bn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "বিলিং অ্যাকাউন্টের নাম"
-          }
-        },
-        "gu-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "બિલિંગ ખાતાનું નામ"
-          }
-        },
-        "hi-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बिलिंग खाते का नाम"
-          }
-        },
-        "kn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ಬಿಲ್ಲಿಂಗ್ ಖಾತೆಯ ಹೆಸರು"
-          }
-        },
-        "ml-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ബില്ലിംഗ് അക്കൗണ്ടിന്റെ പേര്"
-          }
-        },
-        "mr-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बिलिंग खात्याचे नाव"
-          }
-        },
-        "ta-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "பில்லிங் கணக்கின் பெயர்"
-          }
-        },
-        "te-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "బిల్లింగ్ ఖాతా పేరు"
-          }
-        }
-      }
-    },
     "billing_choose": {
       "extractionState": "manual",
       "localizations": {
@@ -25308,6 +25249,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "బార్‌కోడ్‌ను రూపొందించండి"
+          }
+        }
+      }
+    },
+    "billing_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Billing account name"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বিলিং অ্যাকাউন্টের নাম"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "બિલિંગ ખાતાનું નામ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिलिंग खाते का नाम"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಬಿಲ್ಲಿಂಗ್ ಖಾತೆಯ ಹೆಸರು"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ബില്ലിംഗ് അക്കൗണ്ടിന്റെ പേര്"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिलिंग खात्याचे नाव"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பில்லிங் கணக்கின் பெயர்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "బిల్లింగ్ ఖాతా పేరు"
           }
         }
       }

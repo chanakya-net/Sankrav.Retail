@@ -124,7 +124,6 @@
   "einvoice_warning": "shops.taxProfile.eInvoiceRequiredWarning",
   "billing_account": "billing.affiliation.account",
   "billing_create": "billing.create",
-  "billing_name": "billing.nameLabel",
   "billing_choose": "billing.labels.chooseAccount",
   "affiliation_consent": "billing.affiliation.consent",
   "affiliation_none": "billing.affiliation.none",

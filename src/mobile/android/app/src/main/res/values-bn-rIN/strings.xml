@@ -126,7 +126,6 @@
     <string name="einvoice_warning">যে দোকানগুলিকে ই-ইনভয়েস জারি করতে হয় তাদের জন্য বিলিং উপলব্ধ নয়: IRN তৈরি এখনও সমর্থিত নয়।</string>
     <string name="billing_account">বিলিং অ্যাকাউন্ট</string>
     <string name="billing_create">বিলিং অ্যাকাউন্ট তৈরি করুন</string>
-    <string name="billing_name">বিলিং অ্যাকাউন্টের নাম</string>
     <string name="billing_choose">বিলিং অ্যাকাউন্ট বেছে নিন</string>
     <string name="affiliation_consent">দোকানের মালিকের সম্মতি</string>
     <string name="affiliation_none">কভারেজ ছাড়া সংযোগ</string>
@@ -429,4 +428,5 @@
     <string name="camera_unavailable">ক্যামেরা উপলব্ধ নয়। সেটিংসে ক্যামেরার অনুমতি দিন বা বারকোড লিখুন।</string>
     <string name="scan_invalid">বারকোড সঠিক নয়। আবার স্ক্যান করুন বা লিখুন।</string>
     <string name="product_generate_barcode">বারকোড তৈরি করুন</string>
+    <string name="billing_name">বিলিং অ্যাকাউন্টের নাম</string>
 </resources>
