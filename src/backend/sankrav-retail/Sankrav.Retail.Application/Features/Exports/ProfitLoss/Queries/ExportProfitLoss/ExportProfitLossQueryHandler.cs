@@ -47,7 +47,7 @@ public sealed class ExportProfitLossQueryHandler(
         var from = query.From ?? to.AddDays(-6);
         if (!ProfitLossExportRange.IsValid(from, to))
         {
-            return Error.Validation(ProfitLossExportRange.ErrorCode, ProfitLossExportRange.Message);
+            return Errors.ExportsProfitLoss.InvalidDateRange;
         }
 
         var report = await reportBuilder.BuildAsync(
