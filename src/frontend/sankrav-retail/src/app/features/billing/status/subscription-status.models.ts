@@ -1,38 +1,19 @@
 import { formatZonedInstant } from '@sankrav.retail/ui';
-import type { EntitlementSynchronization } from '@sankrav.retail/api';
-import type { CancellationSummary } from '../subscriptions/subscription-cancellation.service';
+import type {
+  CancellationSummary,
+  CoveredShopSummary,
+  EntitlementSynchronization,
+  SubscriptionCommercial,
+  SubscriptionTermStatusBase,
+} from '@sankrav.retail/api';
+
+export type { CancellationSummary, SubscriptionCommercial };
 
 /** Mirror of the versioned licensing status contract (subscription-status-v1). No entitlement arithmetic here. */
 export type AccessState =
   | 'PendingActivation' | 'Scheduled' | 'Active' | 'Grace' | 'Expired' | 'Suspended' | 'EvidenceIncomplete' | 'NeedsReview';
 
-export interface SubscriptionCommercial {
-  readonly pricePaise: number | null;
-  readonly currency: string | null;
-  readonly planVersionId: string | null;
-}
-
-export interface SubscriptionTermStatus {
-  readonly termId: string;
-  readonly state: AccessState;
-  readonly evidenceState: 'Complete' | 'Incomplete' | 'NeedsReview';
-  readonly basis: string | null;
-  readonly billingPeriod: string | null;
-  readonly timeZone: string;
-  readonly startsAt: string;
-  readonly paidThrough: string;
-  readonly graceEndsAt: string | null;
-  readonly accessEndsAt: string | null;
-  readonly nextDeadline: string | null;
-  readonly nextPeriodEndsAt: string | null;
-  readonly coverageMode: 'Independent' | 'Grouped';
-  readonly purchasedCapacity: number;
-  readonly memberAllowance: number | null;
-  readonly sourceReference: string | null;
-  readonly developmentFixture: boolean;
-  readonly commercial: SubscriptionCommercial | null;
-  readonly cancellation?: CancellationSummary;
-}
+export type SubscriptionTermStatus = SubscriptionTermStatusBase<AccessState>;
 
 export interface ShopSubscriptionStatus {
   readonly schemaVersion: 1;
@@ -61,11 +42,7 @@ export interface ShopSubscriptionStatus {
 
 export interface AccountTermStatus {
   readonly status: SubscriptionTermStatus;
-  readonly coveredShops: readonly {
-    readonly shopId: string;
-    readonly shopName: string;
-    readonly synchronization?: EntitlementSynchronization | null;
-  }[];
+  readonly coveredShops: readonly CoveredShopSummary[];
   readonly coveredShopCount: number;
 }
 

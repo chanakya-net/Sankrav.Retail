@@ -23,7 +23,9 @@ import { ShopPermissionsService } from '../../../core/layout/shop-permissions.se
 import { createExportOperationKey } from '../../../core/notifications/export-job-retry.util';
 import { ExportJobsNotificationSource } from '../../../core/notifications/export-jobs-notification.source';
 import { formatLocalIsoDate } from '../../../shared/utils/date-time.util';
-import type { SalesExportFormat, SalesExportParams } from '../services/sales-export.service';
+
+export type SalesExportFormat = 'xlsx' | 'pdf';
+export type SalesExportLevel = 'summary' | 'lineItems';
 
 export interface SalesExportMenuItem {
   readonly id: string;
@@ -69,7 +71,7 @@ export class SalesExportToolbarComponent {
   readonly menuId = `sales-export-menu-${++exportMenuSequence}`;
   readonly startDate = input<Date>(this.getDefaultStartDate());
   readonly endDate = input<Date>(this.getDefaultEndDate());
-  readonly level = input<SalesExportParams['level']>('summary');
+  readonly level = input<SalesExportLevel>('summary');
   readonly isExporting = signal(false);
   readonly exportError = signal('');
   readonly menuOpen = signal(false);

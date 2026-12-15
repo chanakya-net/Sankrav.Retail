@@ -10,6 +10,7 @@ import type {
   ProfitLossSummaryDto,
 } from '../../services/sale.models';
 import { ExportJobsNotificationSource } from '../../../../core/notifications/export-jobs-notification.source';
+import { LocalizationService } from '../../../../core/i18n/localization.service';
 import { formatLocalIsoDate } from '../../../../shared/utils/date-time.util';
 import { SalesFacade } from '../../state/sales.facade';
 import { ProfitLossPageComponent } from './profit-loss-page.component';
@@ -165,6 +166,7 @@ describe('ProfitLossPageComponent', () => {
       providers: [
         { provide: SalesFacade, useValue: salesFacade },
         { provide: ExportJobsNotificationSource, useValue: exportJobs },
+        { provide: LocalizationService, useValue: { currentLanguage: signal('en-IN') } },
       ],
     });
   });

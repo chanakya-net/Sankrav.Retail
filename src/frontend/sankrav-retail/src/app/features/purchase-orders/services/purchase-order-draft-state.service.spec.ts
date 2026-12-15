@@ -5,23 +5,32 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { AuthService } from '../../../core/auth/auth.service';
 import {
   PurchaseOrderDraftIndexedDbService,
-  type PurchaseOrderDraftRecord
+  purchaseOrderDraftKey,
+  type PurchaseOrderDraftRecord,
 } from '../../../core/storage/purchase-order-draft-indexeddb.service';
 import type { PurchaseOrderDetail } from './purchase-order.service';
 import { PurchaseOrderDraftStateService } from './purchase-order-draft-state.service';
 
 // eslint-disable-next-line max-lines-per-function -- Keep Vitest registration order and the shared suite scope intact.
 describe('PurchaseOrderDraftStateService', () => {
-  const session = signal<{ activeShopId: string } | null>({ activeShopId: 'shop-1' });
+  const session = signal<{ activeShopId: string; user: { id: string } } | null>({
+    activeShopId: 'shop-1',
+    user: { id: 'user-1' },
+  });
   const records = new Map<string, PurchaseOrderDraftRecord>();
   const storage = {
-    loadDraft: vi.fn(async (shopId: string) => records.get(shopId) ?? null),
+    loadDraft: vi.fn(
+      async (userId: string, shopId: string, purchaseOrderId: string | null = null) =>
+        records.get(purchaseOrderDraftKey(userId, shopId, purchaseOrderId)) ?? null,
+    ),
     saveDraft: vi.fn(async (record: PurchaseOrderDraftRecord) => {
-      records.set(record.shopId, record);
+      records.set(purchaseOrderDraftKey(record.userId, record.shopId, record.purchaseOrderId), record);
     }),
-    clearDraft: vi.fn(async (shopId: string) => {
-      records.delete(shopId);
-    }),
+    clearDraft: vi.fn(
+      async (userId: string, shopId: string, purchaseOrderId: string | null = null) => {
+        records.delete(purchaseOrderDraftKey(userId, shopId, purchaseOrderId));
+      },
+    ),
   };
 
   let service: PurchaseOrderDraftStateService;
@@ -31,7 +40,7 @@ describe('PurchaseOrderDraftStateService', () => {
     storage.loadDraft.mockClear();
     storage.saveDraft.mockClear();
     storage.clearDraft.mockClear();
-    session.set({ activeShopId: 'shop-1' });
+    session.set({ activeShopId: 'shop-1', user: { id: 'user-1' } });
     TestBed.configureTestingModule({
       providers: [
         PurchaseOrderDraftStateService,
@@ -81,8 +90,9 @@ describe('PurchaseOrderDraftStateService', () => {
     });
   });
 
-  it('resets in-memory draft on active shop change', async () => {
-    records.set('shop-2', {
+  it('resets in-memory draft on active shop or user change and isolates drafts per user', async () => {
+    records.set(purchaseOrderDraftKey('user-1', 'shop-2', null), {
+      userId: 'user-1',
       shopId: 'shop-2',
       purchaseOrderId: null,
       supplier: null,
@@ -95,22 +105,28 @@ describe('PurchaseOrderDraftStateService', () => {
     });
     await service.addOrMergeLine('shop-1', { itemId: 'item-1', description: 'Widget', expectedQuantity: 2, unitCost: 10 });
 
-    session.set({ activeShopId: 'shop-2' });
+    session.set({ activeShopId: 'shop-2', user: { id: 'user-1' } });
     await new Promise((resolve) => setTimeout(resolve));
 
     expect(service.header().notes).toBeNull();
     expect(service.lines()).toEqual([]);
+
+    // Switching user on the same shop cannot load user-1's draft.
+    session.set({ activeShopId: 'shop-1', user: { id: 'user-2' } });
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(await service.loadDraft('shop-1', null)).toBeNull();
   });
 
-  it('clears a saved draft when it belongs to a different purchase order than the edit route', async () => {
-    records.set('shop-1', {
+  it('preserves an unsaved new-PO draft when opening an existing purchase order', async () => {
+    records.set(purchaseOrderDraftKey('user-1', 'shop-1', null), {
+      userId: 'user-1',
       shopId: 'shop-1',
-      purchaseOrderId: 'po-2',
+      purchaseOrderId: null,
       supplier: null,
       orderDate: null,
       expectedDeliveryDate: null,
       supplierReferenceNumber: null,
-      notes: 'Wrong draft',
+      notes: 'Unsaved new PO',
       lines: [{ itemId: 'item-2', description: 'Other', expectedQuantity: 1, unitCost: 5 }],
       updatedAt: '2026-06-01T00:00:00Z',
     });
@@ -118,9 +134,19 @@ describe('PurchaseOrderDraftStateService', () => {
     const result = await service.loadDraft('shop-1', 'po-1');
 
     expect(result).toBeNull();
-    expect(service.header().purchaseOrderId).toBeNull();
+    expect(service.header().purchaseOrderId).toBe('po-1');
     expect(service.lines()).toEqual([]);
-    expect(storage.clearDraft).toHaveBeenCalledWith('shop-1');
+    expect(storage.clearDraft).not.toHaveBeenCalled();
+
+    // Adding a line before server hydration saves to po-1 and leaves the unsaved new-PO draft untouched.
+    await service.addOrMergeLine('shop-1', {
+      itemId: 'item-3',
+      description: 'Added before load',
+      expectedQuantity: 1,
+      unitCost: 25,
+    });
+    expect(records.get(purchaseOrderDraftKey('user-1', 'shop-1', null))?.notes).toBe('Unsaved new PO');
+    expect(records.get(purchaseOrderDraftKey('user-1', 'shop-1', 'po-1'))?.lines).toHaveLength(1);
   });
 
   it('does not persist server hydration as a restored local draft', async () => {

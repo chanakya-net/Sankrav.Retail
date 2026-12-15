@@ -146,13 +146,11 @@
     <string name="billing_intro">നിങ്ങളുടെ കടയുടെ സബ്സ്ക്രിപ്ഷൻ, പേയ്മെന്റ് രസീതുകൾ, ബില്ലുകൾ എന്നിവ ബില്ലിംഗ് അക്കൗണ്ടിൽ സൂക്ഷിക്കുന്നു. ഇത് ഒരിക്കൽ മാത്രം സൃഷ്ടിച്ചാൽ മതി.</string>
     <string name="billing_link_shop">കട ബന്ധിപ്പിക്കുക</string>
     <string name="billing_permission_hint">ട്രയൽ അല്ലെങ്കിൽ പെയ്ഡ് പ്ലാൻ തുടങ്ങുന്നതിന് മുമ്പ്, നിങ്ങളുടെ ബില്ലിംഗ് അക്കൗണ്ടിന് ഈ കടയ്ക്കായി പണം അടയ്ക്കാൻ അനുമതിയുണ്ടെന്ന് സ്ഥിരീകരിക്കുക.</string>
-    <string name="billing_create_hint">നിങ്ങൾ ഇതിന്റെ ഏക ഉടമയാകും. ഇതിലേക്ക് കടകൾ ചേർക്കപ്പെടുന്നില്ല.</string>
     <string name="billing_owner_role">ഉടമ</string>
     <string name="billing_manager_role">മാനേജർ</string>
     <string name="billing_shop_owner">നിലവിലെ കടയുടമ</string>
     <string name="billing_unconfirmed">ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല</string>
     <string name="billing_create">ബില്ലിംഗ് അക്കൗണ്ട് സൃഷ്ടിക്കുക</string>
-    <string name="billing_name">ബില്ലിംഗ് അക്കൗണ്ടിന്റെ പേര്</string>
     <string name="billing_choose">ബില്ലിങ് അക്കൗണ്ട് തിരഞ്ഞെടുക്കുക</string>
     <string name="affiliation_consent">കടയുടമയുടെ സമ്മതം</string>
     <string name="affiliation_request">കട ബന്ധിപ്പിക്കാൻ അഭ്യർത്ഥിക്കുക</string>
@@ -487,4 +485,6 @@
     <string name="send_reset">റീസെറ്റ് ലിങ്ക് അയയ്ക്കുക</string>
     <string name="supplier_add_desc">നിലവിലെ കടയിലേക്ക് ഒരു വിതരണക്കാരനെ ചേർക്കുക.</string>
     <string name="product_scan_short">സ്കാൻ ചെയ്യുക</string>
+    <string name="billing_name">ബില്ലിംഗ് അക്കൗണ്ടിന്റെ പേര്</string>
+    <string name="billing_create_hint">നിങ്ങൾ ഇതിന്റെ ഏക ഉടമയാകും. ഇതിലേക്ക് കടകൾ ചേർക്കപ്പെടുന്നില്ല.</string>
 </resources>

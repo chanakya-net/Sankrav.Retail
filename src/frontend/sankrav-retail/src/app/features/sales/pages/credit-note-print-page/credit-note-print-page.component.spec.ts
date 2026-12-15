@@ -201,16 +201,17 @@ describe('CreditNotePrintPageComponent', () => {
     expect(window.print).not.toHaveBeenCalled();
   });
 
-  it('shows an error when loading fails', () => {
+  it('shows a localized error instead of raw server text when loading fails', () => {
     saleService.getCreditNotePrintByCode.mockReturnValue(
-      throwError(() => ({ error: { detail: 'Unable to print credit note.' } })),
+      throwError(() => ({ error: { detail: 'Raw internal backend stack detail' } })),
     );
 
     const fixture = createComponent('CN-FAIL-1');
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.textContent).toContain('Unable to print credit note.');
+    expect(host.textContent).not.toContain('Raw internal backend stack detail');
+    expect(fixture.componentInstance.errorMessage()).toBe('sales.creditNotes.print.errors.loadFailed');
     expect(window.print).not.toHaveBeenCalled();
   });
 

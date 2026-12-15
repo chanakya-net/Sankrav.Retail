@@ -55,7 +55,10 @@ import { OperatingAccessHintService } from '../../billing/status/operating-acces
 import { TillPendingActionsComponent } from '../../tills/components/till-pending-actions.component';
 import { TillPostingFieldsComponent } from '../../tills/components/till-posting-fields.component';
 import { AddCustomerOverlayComponent } from '../components/add-customer-overlay.component';
-import { CustomersFilterBarComponent } from '../components/customers-filter-bar.component';
+import {
+  SearchSegmentedFilterBarComponent,
+  type SegmentedFilterOption,
+} from '../../../shared/components/search-segmented-filter-bar/search-segmented-filter-bar.component';
 import { CustomersTableComponent } from '../components/customers-table.component';
 import { EditCustomerOverlayComponent } from '../components/edit-customer-overlay.component';
 import {
@@ -110,7 +113,7 @@ const LEDGER_LABEL_KEYS: Record<string, string> = {
   standalone: true,
   imports: [
     AddCustomerOverlayComponent,
-    CustomersFilterBarComponent,
+    SearchSegmentedFilterBarComponent,
     CustomersTableComponent,
     DefinitionAccessNoticeComponent,
     EditCustomerOverlayComponent,
@@ -142,7 +145,13 @@ const LEDGER_LABEL_KEYS: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomersPageComponent {
-  @ViewChild(CustomersFilterBarComponent) private filterBar?: CustomersFilterBarComponent;
+  @ViewChild(SearchSegmentedFilterBarComponent)
+  private filterBar?: SearchSegmentedFilterBarComponent<CustomerStatusFilter>;
+  readonly statusFilterOptions: readonly SegmentedFilterOption<CustomerStatusFilter>[] = [
+    { label: 'common.all', value: 'all' },
+    { label: 'customers.active', value: 'active' },
+    { label: 'customers.inactive', value: 'inactive' },
+  ];
   @ViewChild('paymentTill') paymentTill!: TillPostingFieldsComponent;
   @ViewChild('reversalTill') reversalTill!: TillPostingFieldsComponent;
 
@@ -478,7 +487,7 @@ export class CustomersPageComponent {
           label: this.transloco.translate('customers.searchPlaceholder'),
           group: this.transloco.translate('shell.shortcutGroups.screen'),
           enabled: noOverlayOpen,
-          run: () => this.filterBar?.focusSearch(),
+          run: () => this.filterBar?.selectSearch(),
         },
         {
           id: 'customers-add',

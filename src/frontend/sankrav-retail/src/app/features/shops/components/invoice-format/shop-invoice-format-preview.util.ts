@@ -3,6 +3,7 @@ import type {
   InvoiceDocumentLine,
   InvoiceDocumentTotals,
 } from '../../../sales/services/sale.models';
+import { formatLocalIsoDate } from '../../../../shared/utils/date-time.util';
 import type { ShopDetails } from '../../services/shop.service';
 
 export interface PreviewShopIdentity {
@@ -30,7 +31,7 @@ export function buildPreviewInvoiceDocument(
     version: 3,
     documentType: gstEnabled ? 'TaxInvoice' : 'Receipt',
     issuedAt: now.toISOString(),
-    businessDate: now.toISOString().slice(0, 10),
+    businessDate: formatLocalIsoDate(now),
     fiscalYearStart: now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1,
     seriesCode: 'A',
     number: '',

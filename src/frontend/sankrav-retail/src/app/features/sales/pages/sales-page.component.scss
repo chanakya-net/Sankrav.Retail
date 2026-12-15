@@ -114,19 +114,10 @@
   min-width: 12rem;
 }
 
-.search-field__icon,
 .search-field__kbd {
   position: absolute;
-  pointer-events: none;
-}
-
-.search-field__icon {
-  left: 0.75rem;
-  color: var(--ib-muted);
-}
-
-.search-field__kbd {
   right: 0.6rem;
+  pointer-events: none;
 }
 
 .search-field__input {

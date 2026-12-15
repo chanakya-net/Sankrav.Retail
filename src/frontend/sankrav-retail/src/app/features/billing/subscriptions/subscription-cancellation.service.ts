@@ -2,14 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../../../core/auth/auth.constants';
-import type { SubscriptionCommercial } from '../status/subscription-status.models';
+import type { CancellationSummary, SubscriptionCommercial } from '@sankrav.retail/api';
 
-export interface CancellationSummary {
-  readonly changeId: string;
-  readonly version: number;
-  readonly effectiveAt: string;
-  readonly policyVersion: string;
-}
+export type { CancellationSummary };
 
 export interface CancellationDetail extends Omit<CancellationSummary, 'changeId'> {
   readonly schemaVersion: 1;

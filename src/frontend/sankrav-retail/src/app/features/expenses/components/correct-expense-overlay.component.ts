@@ -20,6 +20,7 @@ import { filter, take } from 'rxjs/operators';
 
 import { InputValidators } from '../../../shared/forms/input-validation';
 import { formatLocalIsoDate, parseDateOnlyAsLocalDate } from '../../../shared/utils/date-time.util';
+import { nullableTrimmed } from '../../../shared/utils/string.util';
 import { OperatingAccessHintService } from '../../billing/status/operating-access-hint.service';
 import { TillPendingActionsComponent } from '../../tills/components/till-pending-actions.component';
 import { TillPostingFieldsComponent } from '../../tills/components/till-posting-fields.component';
@@ -238,7 +239,7 @@ export class CorrectExpenseOverlayComponent implements OnInit {
       categoryName: raw.categoryName.trim(),
       amount: raw.amount,
       paidTo: raw.paidTo.trim(),
-      description: this.nullableTrimmed(raw.description),
+      description: nullableTrimmed(raw.description),
       expenseDate: this.toIsoDate(raw.expenseDate),
     });
   }
@@ -256,11 +257,6 @@ export class CorrectExpenseOverlayComponent implements OnInit {
     }
 
     return gst;
-  }
-
-  private nullableTrimmed(value: string): string | null {
-    const normalized = value.trim();
-    return normalized.length > 0 ? normalized : null;
   }
 
   private toIsoDate(value: Date | string): string {

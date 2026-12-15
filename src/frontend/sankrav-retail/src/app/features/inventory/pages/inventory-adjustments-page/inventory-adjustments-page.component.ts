@@ -43,6 +43,7 @@ import { AdjustmentSummaryComponent } from '../../components/adjustments/adjustm
 import { InputValidators } from '../../../../shared/forms/input-validation';
 import { PageSkeletonComponent } from '../../../../shared/components/page-skeleton/page-skeleton.component';
 import { hasProblemCode } from '../../../../shared/utils/problem-code.util';
+import { nullableTrimmed } from '../../../../shared/utils/string.util';
 
 interface SelectOption<T extends string | boolean> {
   readonly label: string;
@@ -287,12 +288,12 @@ export class InventoryAdjustmentsPageComponent {
     const query: InventoryAdjustmentHistoryQuery = {
       pageNumber,
       pageSize,
-      itemId: this.nullable(filterValue.itemId),
-      batchId: this.nullable(filterValue.batchId),
+      itemId: nullableTrimmed(filterValue.itemId),
+      batchId: nullableTrimmed(filterValue.batchId),
       direction: filterValue.direction,
       reason: filterValue.reason,
-      from: this.nullable(filterValue.from),
-      to: this.nullable(filterValue.to),
+      from: nullableTrimmed(filterValue.from),
+      to: nullableTrimmed(filterValue.to),
       includeVoided: filterValue.includeVoided ?? false,
     };
 
@@ -482,11 +483,6 @@ export class InventoryAdjustmentsPageComponent {
           this.toast.show('danger', this.translate('common.error'), detail);
         },
       });
-  }
-
-  private nullable(value: string | null | undefined): string | null {
-    const normalized = value?.trim() ?? '';
-    return normalized.length > 0 ? normalized : null;
   }
 
   private translate(key: string): string {

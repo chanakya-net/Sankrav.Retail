@@ -146,13 +146,11 @@
     <string name="billing_intro">பில்லிங் கணக்கில் உங்கள் கடை சந்தா, கட்டண உறுதிப்படுத்தல்கள் மற்றும் ரசீதுகள் சேமிக்கப்படும். இதை ஒருமுறை மட்டும் உருவாக்கினால் போதும்.</string>
     <string name="billing_link_shop">கடையை இணைக்கவும்</string>
     <string name="billing_permission_hint">சோதனை அல்லது கட்டணத் திட்டத்தைத் தொடங்கும் முன், உங்கள் பில்லிங் கணக்கு இந்தக் கடைக்கு கட்டணம் செலுத்த அனுமதிக்கப்பட்டுள்ளதை உறுதிப்படுத்தவும்.</string>
-    <string name="billing_create_hint">நீங்கள் அதன் ஒரே உரிமையாளர் ஆவீர்கள். அதில் கடைகள் சேர்க்கப்படாது.</string>
     <string name="billing_owner_role">உரிமையாளர்</string>
     <string name="billing_manager_role">மேலாளர்</string>
     <string name="billing_shop_owner">தற்போதைய கடை உரிமையாளர்</string>
     <string name="billing_unconfirmed">இன்னும் உறுதிப்படுத்தப்படவில்லை</string>
     <string name="billing_create">பில்லிங் கணக்கை உருவாக்கு</string>
-    <string name="billing_name">பில்லிங் கணக்கின் பெயர்</string>
     <string name="billing_choose">பில்லிங் கணக்கைத் தேர்வுசெய்யவும்</string>
     <string name="affiliation_consent">கடை உரிமையாளரின் ஒப்புதல்</string>
     <string name="affiliation_request">கடையை இணைக்கக் கோரவும்</string>
@@ -487,4 +485,6 @@
     <string name="send_reset">மீட்டமைப்பு இணைப்பை அனுப்பவும்</string>
     <string name="supplier_add_desc">தற்போதைய கடைக்கு ஒரு சப்ளையரைச் சேர்க்கவும்.</string>
     <string name="product_scan_short">ஸ்கேன் செய்</string>
+    <string name="billing_name">பில்லிங் கணக்கின் பெயர்</string>
+    <string name="billing_create_hint">நீங்கள் அதன் ஒரே உரிமையாளர் ஆவீர்கள். அதில் கடைகள் சேர்க்கப்படாது.</string>
 </resources>

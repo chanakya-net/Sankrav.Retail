@@ -8615,65 +8615,6 @@
         }
       }
     },
-    "billing_create_hint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You become its only owner. Shops are not added to it."
-          }
-        },
-        "bn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "আপনি এর একমাত্র মালিক হবেন। এতে দোকান যোগ হয় না।"
-          }
-        },
-        "gu-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "તમે તેના એકમાત્ર માલિક બનશો. તેમાં દુકાનો ઉમેરાતી નથી."
-          }
-        },
-        "hi-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आप इसके एकमात्र मालिक होंगे। इसमें दुकानें नहीं जोड़ी जातीं।"
-          }
-        },
-        "kn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ನೀವು ಇದರ ಏಕೈಕ ಮಾಲೀಕರಾಗುತ್ತೀರಿ. ಇದಕ್ಕೆ ಅಂಗಡಿಗಳನ್ನು ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ."
-          }
-        },
-        "ml-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "നിങ്ങൾ ഇതിന്റെ ഏക ഉടമയാകും. ഇതിലേക്ക് കടകൾ ചേർക്കപ്പെടുന്നില്ല."
-          }
-        },
-        "mr-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "तुम्ही त्याचे एकमेव मालक व्हाल. त्यात दुकाने जोडली जात नाहीत."
-          }
-        },
-        "ta-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "நீங்கள் அதன் ஒரே உரிமையாளர் ஆவீர்கள். அதில் கடைகள் சேர்க்கப்படாது."
-          }
-        },
-        "te-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "మీరు దీనికి ఏకైక యజమాని అవుతారు. దీనికి దుకాణాలు జోడించబడవు."
-          }
-        }
-      }
-    },
     "billing_owner_role": {
       "extractionState": "manual",
       "localizations": {
@@ -8965,65 +8906,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "బిల్లింగ్ ఖాతాను సృష్టించు"
-          }
-        }
-      }
-    },
-    "billing_name": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Billing account name"
-          }
-        },
-        "bn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "বিলিং অ্যাকাউন্টের নাম"
-          }
-        },
-        "gu-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "બિલિંગ ખાતાનું નામ"
-          }
-        },
-        "hi-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बिलिंग खाते का नाम"
-          }
-        },
-        "kn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ಬಿಲ್ಲಿಂಗ್ ಖಾತೆಯ ಹೆಸರು"
-          }
-        },
-        "ml-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ബില്ലിംഗ് അക്കൗണ്ടിന്റെ പേര്"
-          }
-        },
-        "mr-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बिलिंग खात्याचे नाव"
-          }
-        },
-        "ta-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "பில்லிங் கணக்கின் பெயர்"
-          }
-        },
-        "te-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "బిల్లింగ్ ఖాతా పేరు"
           }
         }
       }
@@ -28730,6 +28612,124 @@
           "stringUnit": {
             "state": "translated",
             "value": "స్కాన్ చేయండి"
+          }
+        }
+      }
+    },
+    "billing_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Billing account name"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বিলিং অ্যাকাউন্টের নাম"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "બિલિંગ ખાતાનું નામ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिलिंग खाते का नाम"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಬಿಲ್ಲಿಂಗ್ ಖಾತೆಯ ಹೆಸರು"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ബില്ലിംഗ് അക്കൗണ്ടിന്റെ പേര്"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिलिंग खात्याचे नाव"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பில்லிங் கணக்கின் பெயர்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "బిల్లింగ్ ఖాతా పేరు"
+          }
+        }
+      }
+    },
+    "billing_create_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You become its only owner. Shops are not added to it."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি এর একমাত্র মালিক হবেন। এতে দোকান যোগ হয় না।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "તમે તેના એકમાત્ર માલિક બનશો. તેમાં દુકાનો ઉમેરાતી નથી."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप इसके एकमात्र मालिक होंगे। इसमें दुकानें नहीं जोड़ी जातीं।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನೀವು ಇದರ ಏಕೈಕ ಮಾಲೀಕರಾಗುತ್ತೀರಿ. ಇದಕ್ಕೆ ಅಂಗಡಿಗಳನ್ನು ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിങ്ങൾ ഇതിന്റെ ഏക ഉടമയാകും. ഇതിലേക്ക് കടകൾ ചേർക്കപ്പെടുന്നില്ല."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुम्ही त्याचे एकमेव मालक व्हाल. त्यात दुकाने जोडली जात नाहीत."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "நீங்கள் அதன் ஒரே உரிமையாளர் ஆவீர்கள். அதில் கடைகள் சேர்க்கப்படாது."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీరు దీనికి ఏకైక యజమాని అవుతారు. దీనికి దుకాణాలు జోడించబడవు."
           }
         }
       }

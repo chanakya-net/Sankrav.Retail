@@ -18,6 +18,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideBan } from '@lucide/angular';
 
 import { AuthService } from '../../../../core/auth/auth.service';
+import { nullableTrimmed } from '../../../../shared/utils/string.util';
 import { TillPendingActionsComponent } from '../../../tills/components/till-pending-actions.component';
 import { TillPostingFieldsComponent } from '../../../tills/components/till-posting-fields.component';
 import type { SaleDto, SaleReturnDto } from '../../services/sale.models';
@@ -139,7 +140,7 @@ export class SaleVoidReturnDialogComponent {
       return;
     }
 
-    const reason = this.normalizeOptional(this.voidReason());
+    const reason = nullableTrimmed(this.voidReason());
     if (!reason) {
       this.validationMessages.set(['sales.returns.void.reasonRequired']);
       return;
@@ -159,8 +160,4 @@ export class SaleVoidReturnDialogComponent {
     });
   }
 
-  private normalizeOptional(value: string): string | null {
-    const normalized = value.trim();
-    return normalized.length > 0 ? normalized : null;
-  }
 }

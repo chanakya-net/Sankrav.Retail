@@ -19,6 +19,7 @@ import { InventoryBatchDefaultsService } from './inventory-batch-defaults.servic
 import { type InventoryInboundDraftRow, isPurchaseTaxModeConfirmed } from '../../../core/storage/inventory-draft-indexeddb.service';
 import { ProductCatalogSyncService } from '../../../core/services/product-catalog-sync.service';
 import { InputValidators } from '../../../shared/forms/input-validation';
+import { nullableTrimmed } from '../../../shared/utils/string.util';
 
 export type PrepareScannedRowResult =
   | { status: 'added'; row: InventoryInboundDraftRow }
@@ -540,7 +541,7 @@ export class BatchRowFormStateService {
       clientRowId: this.createRowId(),
       itemName: this.form.controls.itemName.value.trim(),
       barcode: this.form.controls.barcode.value.trim(),
-      itemDescription: this.nullable(this.form.controls.itemDescription.value),
+      itemDescription: nullableTrimmed(this.form.controls.itemDescription.value),
       uom: this.form.controls.uom.value.trim(),
       batchNumber: this.form.controls.batchNumber.value.trim(),
       quantity: Number(this.form.controls.quantity.value),
@@ -552,11 +553,11 @@ export class BatchRowFormStateService {
       purchaseTaxIncluded,
       purchaseTaxModeConfirmed: true,
       hsnCode: this.noGst() ? null : this.selectedHsnCode(),
-      expiryDate: this.nullable(this.form.controls.expiryDate.value),
-      manufacturingDate: this.nullable(this.form.controls.manufacturingDate.value),
+      expiryDate: nullableTrimmed(this.form.controls.expiryDate.value),
+      manufacturingDate: nullableTrimmed(this.form.controls.manufacturingDate.value),
       supplierId,
-      referenceNumber: this.nullable(this.form.controls.referenceNumber.value),
-      notes: this.nullable(this.form.controls.notes.value),
+      referenceNumber: nullableTrimmed(this.form.controls.referenceNumber.value),
+      notes: nullableTrimmed(this.form.controls.notes.value),
       performedAt: new Date().toISOString(),
     };
   }
@@ -741,11 +742,6 @@ export class BatchRowFormStateService {
     }
 
     return patch;
-  }
-
-  private nullable(value: string): string | null {
-    const normalized = value.trim();
-    return normalized.length > 0 ? normalized : null;
   }
 
   private resolveSupplierId(value: string): string | null {

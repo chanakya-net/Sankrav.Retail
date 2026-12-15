@@ -74,6 +74,7 @@ import {
 import { downloadBlob, openPdfBlobInNewTab } from '../../../../shared/utils/blob-download.util';
 import { InputValidators } from '../../../../shared/forms/input-validation';
 import { hasProblemCode } from '../../../../shared/utils/problem-code.util';
+import { nullableTrimmed } from '../../../../shared/utils/string.util';
 import {
   type QuantityMessage,
   entryScaleOf,
@@ -646,10 +647,10 @@ export class InventoryBatchesListPageComponent {
       salesPrice: value.salesPrice,
       taxRatePercent: this.noGst() ? batch.taxRatePercent : value.taxRatePercent,
       taxIncluded: this.noGst() ? batch.taxIncluded : value.taxIncluded,
-      batchNumber: this.nullable(value.batchNumber),
+      batchNumber: nullableTrimmed(value.batchNumber),
       expiryDate: this.dateOnlyOrNull(value.expiryDate),
       manufacturingDate: this.dateOnlyOrNull(value.manufacturingDate),
-      reason: this.nullable(value.reason),
+      reason: nullableTrimmed(value.reason),
     };
     if (datesChanged) {
       void this.expiryPolicies
@@ -910,7 +911,7 @@ export class InventoryBatchesListPageComponent {
       reason: value.reason,
       quantity: value.quantity,
       performedAt: this.toIsoTimestamp(value.performedAt),
-      notes: this.nullable(value.notes),
+      notes: nullableTrimmed(value.notes),
     };
     this.inventoryService
       .adjustInventoryBatch(batch.id, payload)
@@ -1043,10 +1044,6 @@ export class InventoryBatchesListPageComponent {
   private errorCode(err: HttpErrorResponse): string | null {
     const title: unknown = err.error?.title;
     return typeof title === 'string' ? title : null;
-  }
-
-  private nullable(value: string): string | null {
-    return value.trim().length > 0 ? value.trim() : null;
   }
 
   private parseDateOnly(value: string | null): Date | null {

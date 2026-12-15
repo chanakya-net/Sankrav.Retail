@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import type { ScopeOwner } from '../../../core/context/shop-scope';
+import { isIndexedDbAvailable, openIndexedDb } from '../../../core/storage/indexeddb.util';
 import type { TillCapabilities, TillSession } from './till.models';
 export interface TillVerification extends ScopeOwner {
   capability: TillCapabilities;
@@ -28,14 +29,16 @@ export class TillVerificationStore {
     value: TillVerification | null,
     remove = false,
   ): Promise<TillVerification | null> {
-    if (typeof indexedDB === 'undefined') throw new Error('Till verification storage unavailable.');
-    const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const req = indexedDB.open('intelibill-till-verification', 1);
-      req.onupgradeneeded = () =>
-        req.result.createObjectStore('verified', { keyPath: ['userId', 'shopId'] });
-      req.onerror = () => reject(req.error);
-      req.onblocked = () => reject(new Error('Till verification storage blocked.'));
-      req.onsuccess = () => resolve(req.result);
+    if (!isIndexedDbAvailable()) throw new Error('Till verification storage unavailable.');
+    const db = await openIndexedDb({
+      name: 'intelibill-till-verification',
+      version: 1,
+      blockedMessage: 'Till verification storage blocked.',
+      onUpgrade: (database) => {
+        if (!database.objectStoreNames.contains('verified')) {
+          database.createObjectStore('verified', { keyPath: ['userId', 'shopId'] });
+        }
+      },
     });
     try {
       return await new Promise((resolve, reject) => {

@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 
+import { openSimpleIndexedDb, withIndexedDb } from './indexeddb.util';
 import {
   evaluateOfflineClock,
   rebaseOfflineClock,
@@ -81,35 +82,25 @@ export class OfflinePermitClockIndexedDbService {
     key: string,
     decide: (stored: OfflineClockCheckpoint | null) => { result: T; checkpoint: OfflineClockCheckpoint | null },
   ): Promise<T> {
-    const database = await this.openDatabase();
-    return await new Promise<T>((resolve, reject) => {
-      const transaction = database.transaction(this.storeName, 'readwrite');
-      const store = transaction.objectStore(this.storeName);
-      const request = store.get(key);
-      let result: T;
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        const decided = decide((request.result as ClockRecord | undefined)?.checkpoint ?? null);
-        result = decided.result;
-        if (decided.checkpoint) {
-          store.put({ key, checkpoint: decided.checkpoint, updatedAt: new Date().toISOString() } satisfies ClockRecord);
-        }
-      };
-      transaction.oncomplete = () => resolve(result);
-      transaction.onabort = () => reject(transaction.error);
-    });
-  }
-
-  private async openDatabase(): Promise<IDBDatabase> {
-    return await new Promise((resolve, reject) => {
-      const request = indexedDB.open(this.databaseName, this.databaseVersion);
-      request.onupgradeneeded = () => {
-        if (!request.result.objectStoreNames.contains(this.storeName)) {
-          request.result.createObjectStore(this.storeName, { keyPath: 'key' });
-        }
-      };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
+    return withIndexedDb(
+      () => openSimpleIndexedDb(this.databaseName, this.databaseVersion, this.storeName, 'key'),
+      (database) =>
+        new Promise<T>((resolve, reject) => {
+          const transaction = database.transaction(this.storeName, 'readwrite');
+          const store = transaction.objectStore(this.storeName);
+          const request = store.get(key);
+          let result: T;
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const decided = decide((request.result as ClockRecord | undefined)?.checkpoint ?? null);
+            result = decided.result;
+            if (decided.checkpoint) {
+              store.put({ key, checkpoint: decided.checkpoint, updatedAt: new Date().toISOString() } satisfies ClockRecord);
+            }
+          };
+          transaction.oncomplete = () => resolve(result);
+          transaction.onabort = () => reject(transaction.error);
+        }),
+    );
   }
 }

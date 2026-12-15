@@ -98,7 +98,7 @@ export async function assertAdjustmentLookupMenuPalette(
   const mutedToken = parseRgbaChannels(await readRootTokenRgb(page, '--ib-muted'));
   const mutedSurface2 = parseRgbaChannels(await readRootTokenRgb(page, '--ib-muted-on-surface-2'));
   expectCloseRgb(
-    (await sampleElementColors(dialog.locator('.batch-autocomplete__icon'))).color,
+    (await sampleElementColors(dialog.locator('.ib-input-icon'))).color,
     [mutedToken[0], mutedToken[1], mutedToken[2]],
     `${spec.id} ${mode} lookup icon muted color`,
   );

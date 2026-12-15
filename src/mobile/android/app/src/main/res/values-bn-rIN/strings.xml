@@ -146,13 +146,11 @@
     <string name="billing_intro">বিলিং অ্যাকাউন্টে আপনার দোকানের সাবস্ক্রিপশন, পেমেন্ট রসিদ এবং বিল সংরক্ষিত থাকে। এটি কেবল একবার তৈরি করতে হয়।</string>
     <string name="billing_link_shop">দোকান যুক্ত করুন</string>
     <string name="billing_permission_hint">ট্রায়াল বা পেইড প্ল্যান শুরু করার আগে নিশ্চিত করুন যে আপনার বিলিং অ্যাকাউন্ট এই দোকানের বিল পরিশোধ করতে পারবে।</string>
-    <string name="billing_create_hint">আপনি এর একমাত্র মালিক হবেন। এতে দোকান যোগ হয় না।</string>
     <string name="billing_owner_role">মালিক</string>
     <string name="billing_manager_role">ম্যানেজার</string>
     <string name="billing_shop_owner">দোকানের বর্তমান মালিক</string>
     <string name="billing_unconfirmed">এখনও নিশ্চিত হয়নি</string>
     <string name="billing_create">বিলিং অ্যাকাউন্ট তৈরি করুন</string>
-    <string name="billing_name">বিলিং অ্যাকাউন্টের নাম</string>
     <string name="billing_choose">বিলিং অ্যাকাউন্ট বেছে নিন</string>
     <string name="affiliation_consent">দোকানের মালিকের সম্মতি</string>
     <string name="affiliation_request">দোকান সংযুক্ত করার অনুরোধ করুন</string>
@@ -487,4 +485,6 @@
     <string name="send_reset">রিসেট লিঙ্ক পাঠান</string>
     <string name="supplier_add_desc">বর্তমান দোকানে একজন সরবরাহকারী যোগ করুন।</string>
     <string name="product_scan_short">স্ক্যান করুন</string>
+    <string name="billing_name">বিলিং অ্যাকাউন্টের নাম</string>
+    <string name="billing_create_hint">আপনি এর একমাত্র মালিক হবেন। এতে দোকান যোগ হয় না।</string>
 </resources>

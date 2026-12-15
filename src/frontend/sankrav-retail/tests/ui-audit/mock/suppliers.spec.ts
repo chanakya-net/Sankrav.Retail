@@ -68,7 +68,7 @@ test.describe('suppliers', () => {
       await expect(rows).toHaveCount(2);
       await expect(rows).toContainText(['Active Audit Supplier', 'Inactive Audit Supplier']);
 
-      await expect(page.locator('app-suppliers-filter-bar')).toBeVisible();
+      await expect(page.locator('app-search-segmented-filter-bar')).toBeVisible();
       const searchInput = page.locator('input[placeholder*="search" i]');
       await expect(searchInput).toBeVisible();
       await searchInput.fill('inactive audit');

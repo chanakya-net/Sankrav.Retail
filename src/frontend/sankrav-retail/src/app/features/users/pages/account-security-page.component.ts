@@ -28,6 +28,7 @@ import { finalize, switchMap } from 'rxjs';
 
 import type { DeviceSession, SignInMethods } from '../../../core/auth/auth.models';
 import { AuthService } from '../../../core/auth/auth.service';
+import { nullableTrimmed } from '../../../shared/utils/string.util';
 import { identityError, identityFailureMessage } from '../../../core/auth/identity-errors';
 import { type IdentityOperation, type IdentityOutcome, IdentityFlowService } from '../../../core/auth/identity-flow.service';
 import { LocalizationService } from '../../../core/i18n/localization.service';
@@ -168,7 +169,7 @@ export class AccountSecurityPageComponent implements OnInit {
       firstName: this.profileForm.controls.firstName.value.trim(),
       lastName: this.profileForm.controls.lastName.value.trim(),
       email: user.email ?? '',
-      phoneNumber: this.toNullable(this.profileForm.controls.phoneNumber.value),
+      phoneNumber: nullableTrimmed(this.profileForm.controls.phoneNumber.value),
       language: user.language ?? this.localizationService.currentLanguage(),
     };
     this.profileNotice.set('');
@@ -302,11 +303,6 @@ export class AccountSecurityPageComponent implements OnInit {
       email: user.email ?? '',
       phoneNumber: user.phoneNumber ?? '',
     });
-  }
-
-  private toNullable(value: string): string | null {
-    const normalized = value.trim();
-    return normalized.length > 0 ? normalized : null;
   }
 
   private signOutHere(): void {

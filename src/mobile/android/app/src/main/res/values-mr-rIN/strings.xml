@@ -146,13 +146,11 @@
     <string name="billing_intro">बिलिंग खात्यामध्ये तुमच्या दुकानाचे सदस्यत्व, पेमेंट पावत्या आणि बिले जतन राहतात. हे फक्त एकदाच तयार करावे लागते.</string>
     <string name="billing_link_shop">दुकान जोडा</string>
     <string name="billing_permission_hint">चाचणी किंवा पेड प्लॅन सुरू करण्यापूर्वी तुमचे बिलिंग खाते या दुकानासाठी पैसे भरू शकते याची पुष्टी करा.</string>
-    <string name="billing_create_hint">तुम्ही त्याचे एकमेव मालक व्हाल. त्यात दुकाने जोडली जात नाहीत.</string>
     <string name="billing_owner_role">मालक</string>
     <string name="billing_manager_role">व्यवस्थापक</string>
     <string name="billing_shop_owner">दुकानाचे सध्याचे मालक</string>
     <string name="billing_unconfirmed">अद्याप पुष्टी नाही</string>
     <string name="billing_create">बिलिंग खाते तयार करा</string>
-    <string name="billing_name">बिलिंग खात्याचे नाव</string>
     <string name="billing_choose">बिलिंग खाते निवडा</string>
     <string name="affiliation_consent">दुकान मालकाची संमती</string>
     <string name="affiliation_request">दुकान जोडण्याची विनंती करा</string>
@@ -487,4 +485,6 @@
     <string name="send_reset">रीसेट लिंक पाठवा</string>
     <string name="supplier_add_desc">सध्याच्या दुकानात पुरवठादार जोडा.</string>
     <string name="product_scan_short">स्कॅन करा</string>
+    <string name="billing_name">बिलिंग खात्याचे नाव</string>
+    <string name="billing_create_hint">तुम्ही त्याचे एकमेव मालक व्हाल. त्यात दुकाने जोडली जात नाहीत.</string>
 </resources>

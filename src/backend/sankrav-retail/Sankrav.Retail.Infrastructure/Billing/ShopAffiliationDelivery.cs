@@ -132,12 +132,7 @@ internal sealed partial class ShopAffiliationDelivery(ApplicationDbContext db, I
     private async Task<bool> LockPendingAsync(ShopAffiliationDecisionV1 item, CancellationToken ct)
     {
         await db.SetLocalConfigAsync("app.active_shop_id", item.ShopId.ToString("D"), ct);
-        // Raw SQL reason: PostgreSQL advisory locking preserves the existing key, lock mode and transaction or session lifetime.
-        var locked = await db.Database.SqlQuery<bool>(
-                $"""
-                                    SELECT pg_try_advisory_xact_lock(hashtextextended({'a' + item.EventId.ToString("D")}, 0)) AS "Value"
-                                    """)
-            .SingleAsync(ct);
+        var locked = await db.TryAcquireHashedAdvisoryXactLockAsync('a' + item.EventId.ToString("D"), ct);
         return locked
                 && !await db.Set<ShopAffiliationDeliveryReceiptRecord>()
             .AsNoTracking()
