@@ -1,4 +1,3 @@
-using System.Globalization;
 using ErrorOr;
 using Sankrav.Retail.Api.Extensions;
 using Sankrav.Retail.Api.Filters.Audit;
@@ -70,7 +69,7 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
             return new List<Error> { Errors.GstReturn.ReturnTypeInvalid }.ToProblemResult();
         }
 
-        if (!TryParseMonth(period, out var periodStart))
+        if (!MonthRouteValue.TryParseStart(period, out var periodStart))
         {
             return new List<Error> { Errors.GstReturn.PeriodInvalid }.ToProblemResult();
         }
@@ -103,7 +102,7 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
             return new List<Error> { Errors.GstReturn.ReturnTypeInvalid }.ToProblemResult();
         }
 
-        if (!TryParseMonth(period, out var periodStart))
+        if (!MonthRouteValue.TryParseStart(period, out var periodStart))
         {
             return new List<Error> { Errors.GstReturn.PeriodInvalid }.ToProblemResult();
         }
@@ -138,7 +137,7 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
             return new List<Error> { Errors.GstReturn.ReturnTypeInvalid }.ToProblemResult();
         }
 
-        if (!TryParseMonth(period, out var periodStart))
+        if (!MonthRouteValue.TryParseStart(period, out var periodStart))
         {
             return new List<Error> { Errors.GstReturn.PeriodInvalid }.ToProblemResult();
         }
@@ -179,7 +178,7 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
             return new List<Error> { Errors.GstReturn.ReturnTypeInvalid }.ToProblemResult();
         }
 
-        if (!TryParseMonth(period, out var periodStart))
+        if (!MonthRouteValue.TryParseStart(period, out var periodStart))
         {
             return new List<Error> { Errors.GstReturn.PeriodInvalid }.ToProblemResult();
         }
@@ -221,7 +220,7 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
             return new List<Error> { Errors.GstReturn.ReturnTypeInvalid }.ToProblemResult();
         }
 
-        if (!TryParseMonth(period, out var periodStart))
+        if (!MonthRouteValue.TryParseStart(period, out var periodStart))
         {
             return new List<Error> { Errors.GstReturn.PeriodInvalid }.ToProblemResult();
         }
@@ -272,22 +271,6 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
                 returnType = default;
                 return false;
         }
-    }
-
-    private static bool TryParseMonth(string value, out DateOnly start)
-    {
-        start = default;
-        if (value is null || value.Length != 7 || value[4] != '-')
-        {
-            return false;
-        }
-
-        return DateOnly.TryParseExact(
-            $"{value}-01",
-            "yyyy-MM-dd",
-            CultureInfo.InvariantCulture,
-            DateTimeStyles.None,
-            out start);
     }
 }
 
