@@ -243,12 +243,7 @@ public sealed class ItemsController : AuthenticatedControllerBase
                 request.SupplyClass),
             cancellationToken);
 
-        if (result.IsError)
-        {
-            return result.Errors.ToList().ToProblemResult();
-        }
-
-        return NoContent();
+        return result.ToActionResult(_ => NoContent());
     }
 #pragma warning restore CA1062
 }

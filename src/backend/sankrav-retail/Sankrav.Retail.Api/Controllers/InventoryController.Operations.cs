@@ -224,12 +224,7 @@ public sealed partial class InventoryController
                 SessionClaims.TryRead(User)),
             cancellationToken);
 
-        if (result.IsError)
-        {
-            return result.Errors.ToList().ToProblemResult();
-        }
-
-        return Ok();
+        return result.ToActionResult(_ => Ok());
     }
 #pragma warning restore CA1062
 
