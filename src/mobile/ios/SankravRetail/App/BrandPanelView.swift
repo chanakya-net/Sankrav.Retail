@@ -47,6 +47,14 @@ struct BrandPanelView: View {
                     sidebarStep(step)
                 }
             }
+        case .trial where isLinkingAccount:
+            VStack(alignment: .leading, spacing: Measure.small) {
+                Text("billing_account").font(TypeScale.headline)
+                Text("billing_intro")
+                    .font(TypeScale.subheadline)
+                    .foregroundStyle(brand.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         case .trial:
             HighlightCard {
                 Text("trial_title")
@@ -78,6 +86,11 @@ struct BrandPanelView: View {
                 .foregroundStyle(brand.ink2)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var isLinkingAccount: Bool {
+        if case .affiliation = model.trial { return true }
+        return false
     }
 
     private func sidebarStep(_ step: ShopStep) -> some View {

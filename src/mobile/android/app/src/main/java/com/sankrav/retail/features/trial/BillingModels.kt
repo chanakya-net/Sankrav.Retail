@@ -55,14 +55,14 @@ internal enum class LinkStep(
 ) {
     Choose(R.string.billing_choose),
     Create(R.string.billing_create),
-    Request(R.string.affiliation_request),
-    Read(R.string.affiliation_refresh),
+    Request(R.string.billing_link_shop),
+    Read(R.string.affiliation_consent),
     Grant(R.string.affiliation_waiting),
     Accept(R.string.affiliation_granted),
-    Revoke(R.string.affiliation_revoke),
+    Revoke(R.string.affiliation_consent),
     Pending(R.string.affiliation_pending),
-    Review(R.string.affiliation_review),
-    Applied(R.string.affiliation_applied),
+    Review(R.string.billing_account),
+    Applied(R.string.billing_account),
 }
 
 @Serializable

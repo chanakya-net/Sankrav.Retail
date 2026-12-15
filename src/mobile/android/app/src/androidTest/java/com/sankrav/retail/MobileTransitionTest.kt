@@ -40,6 +40,7 @@ import com.sankrav.retail.features.shops.ShopAction
 import com.sankrav.retail.features.shops.ShopDraft
 import com.sankrav.retail.features.shops.ShopState
 import com.sankrav.retail.features.shops.ShopStep
+import com.sankrav.retail.features.trial.BillingAccount
 import com.sankrav.retail.features.trial.BillingAction
 import com.sankrav.retail.features.trial.BillingDraft
 import com.sankrav.retail.features.trial.BillingState
@@ -67,6 +68,7 @@ internal class MobileTransitionTest {
     private var fold by mutableStateOf<Fold?>(null)
     private var state by mutableStateOf(RetailState(appearance = Appearance()))
     private var submissions = 0
+    private val billingEvents = mutableListOf<BillingAction>()
     private val events = RetailEvents({}, ::auth, ::shops, ::trial, ::billing)
 
     private fun setup(
@@ -116,6 +118,7 @@ internal class MobileTransitionTest {
     }
 
     private fun billing(action: BillingAction) {
+        billingEvents.add(action)
         val current = (state.stage as Stage.Billing).state
         if (action is BillingAction.Name) {
             state = state.copy(stage = Stage.Billing(current.copy(draft = current.draft.copy(name = action.value))))
@@ -265,6 +268,40 @@ internal class MobileTransitionTest {
         field("billing-name").assertTextEquals("Local Store")
         resize(small)
         field("billing-name").assertTextEquals("Local Store")
+    }
+
+    @Test
+    fun choosingAnExistingAccountKeepsItsIdentityWithoutCreatingOrRequesting() {
+        val owner = BillingAccount("one", "Central", "Owner")
+        val manager = BillingAccount("two", "Market", "Manager")
+        val draft = BillingDraft.begin(LinkStep.Choose, "")
+        setup(Stage.Billing(BillingState(draft, listOf(owner, manager))))
+        compose.onNodeWithText("Manager").performScrollTo().performClick()
+        assertEquals(manager, (billingEvents.single() as BillingAction.Choose).account)
+        assertEquals(0, submissions)
+    }
+
+    @Test
+    fun billingRetryRequiresAnExplicitTapAndRetainsTheOperation() {
+        val draft = BillingDraft.begin(LinkStep.Create, "Market")
+        setup(Stage.Billing(BillingState(draft)))
+        compose.onNodeWithText("Not confirmed yet").performScrollTo().assertIsDisplayed()
+        resize(large)
+        assertEquals(0, submissions)
+        compose.onNodeWithText("Try again").performScrollTo().performClick()
+        resize(small)
+        assertEquals(1, submissions)
+        assertEquals(draft.operationKey, (state.stage as Stage.Billing).state.draft.operationKey)
+    }
+
+    @Test
+    fun revokingGrantedConsentDoesNotSendAnAcceptance() {
+        val draft = BillingDraft.begin(LinkStep.Accept, "Market")
+        setup(Stage.Billing(BillingState(draft)))
+        compose.onNodeWithText("Accept affiliation").performScrollTo().assertIsEnabled()
+        compose.onNodeWithText("Revoke consent").performScrollTo().performClick()
+        assertEquals(BillingAction.Revoke, billingEvents.single())
+        assertEquals(0, submissions)
     }
 
     @Test

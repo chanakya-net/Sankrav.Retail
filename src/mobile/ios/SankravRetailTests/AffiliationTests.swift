@@ -162,6 +162,20 @@ final class AffiliationTests: XCTestCase {
         XCTAssertFalse(LinkDecision.accept.allowed(for: "Unrecognized"))
     }
 
+    func testOnlyConfirmedAcceptanceShowsTheApplyingStatus() throws {
+        let device = setup()
+        let account = try device.reply(billing(device)).decode(BillingAccount.self)
+        let interrupted = LinkState.interrupted(BillingIntent(action: .request(account)))
+        XCTAssertEqual(LinkState.accounts([]).heading, "billing_create_title")
+        XCTAssertEqual(LinkState.accounts([account]).heading, "billing_choose")
+        XCTAssertNotEqual(interrupted.heading, "affiliation_pending")
+        XCTAssertNotEqual(LinkState.awaitingConsentRead.heading, "affiliation_pending")
+        let granted = try consent(device, status: "Granted").decode(LinkConsent.self)
+        let accepted = try consent(device, status: "Accepted").decode(LinkConsent.self)
+        XCTAssertEqual(LinkState.consent(granted).heading, "affiliation_granted")
+        XCTAssertEqual(LinkState.consent(accepted).heading, "affiliation_pending")
+    }
+
     private func billing(_ device: TestDevice) -> String {
         #"{"accountId":"\#(device.accountID)","name":"Billing only","role":"Owner"}"#
     }
