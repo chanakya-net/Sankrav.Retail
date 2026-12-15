@@ -391,6 +391,8 @@
     <string name="replace_barcode">இது தற்போதைய பார்கோடை மாற்றும். அதை மாற்றவா?</string>
     <string name="replace_code">மாற்றவும்</string>
     <string name="keep_barcode">தற்போதைய நிலையில் வைத்திருங்கள்</string>
+    <string name="product_generate_short">உருவாக்கு</string>
+    <string name="product_filters">வடிகட்டிகள்</string>
     <string name="login_title">Sankrav Retail இல் உள்நுழையவும்</string>
     <string name="login">உள்நுழைக</string>
     <string name="reset_description">கடவுச்சொல்லை மீட்டமைக்கும் இணைப்பைப் பெற உங்கள் கணக்கின் மின்னஞ்சல் முகவரியை உள்ளிடவும்.</string>
@@ -429,4 +431,5 @@
     <string name="reset_password">உங்கள் கடவுச்சொல்லை மீட்டமைக்கவும்</string>
     <string name="send_reset">மீட்டமைப்பு இணைப்பை அனுப்பவும்</string>
     <string name="supplier_add_desc">தற்போதைய கடைக்கு ஒரு சப்ளையரைச் சேர்க்கவும்.</string>
+    <string name="product_scan_short">ஸ்கேன் செய்</string>
 </resources>

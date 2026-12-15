@@ -14,7 +14,8 @@ struct ProductScanButton: View {
             result = nil
             scanning = true
         } label: {
-            Label("scan_product", systemImage: "barcode.viewfinder")
+            Label("product_scan_short", systemImage: "barcode.viewfinder")
+                .accessibilityLabel(Text("scan_product"))
         }
         .fullScreenCover(isPresented: $scanning, onDismiss: finish) {
             ScannerSheet { outcome in

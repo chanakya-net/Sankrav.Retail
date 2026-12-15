@@ -391,6 +391,8 @@
     <string name="replace_barcode">This will replace the current barcode. Replace it?</string>
     <string name="replace_code">Replace</string>
     <string name="keep_barcode">Keep current</string>
+    <string name="product_generate_short">Generate</string>
+    <string name="product_filters">Filters</string>
     <string name="login_title">Log in to Sankrav Retail</string>
     <string name="login">Log in</string>
     <string name="reset_description">Enter your account email to get a password reset link.</string>
@@ -429,4 +431,5 @@
     <string name="reset_password">Reset your password</string>
     <string name="send_reset">Send reset link</string>
     <string name="supplier_add_desc">Add a supplier to the current shop.</string>
+    <string name="product_scan_short">Scan</string>
 </resources>

@@ -15,14 +15,17 @@ import androidx.camera.core.SurfaceRequest
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.lifecycle.awaitInstance
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,6 +43,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Observer
@@ -64,7 +69,8 @@ internal fun ScanButton(
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) open = true else error = R.string.camera_unavailable
         }
-    IconButton(
+    val scanLabel = stringResource(R.string.scan_product)
+    FilledTonalButton(
         onClick = {
             if (context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
                 open = true
@@ -73,9 +79,11 @@ internal fun ScanButton(
             }
         },
         enabled = enabled,
-        modifier = modifier.testTag("product-scan"),
+        modifier = modifier.heightIn(min = Scale.control).testTag("product-scan").semantics { contentDescription = scanLabel },
+        contentPadding = PaddingValues(horizontal = Scale.field, vertical = Scale.sm),
     ) {
-        Icon(painterResource(R.drawable.ic_scan_barcode), stringResource(R.string.scan_product))
+        Icon(painterResource(R.drawable.ic_scan_barcode), null, Modifier.size(Scale.icon))
+        Text(stringResource(R.string.product_scan_short), modifier = Modifier.padding(start = Scale.sm))
     }
     if (open) {
         ScanDialog(close = { open = false }) { raw ->

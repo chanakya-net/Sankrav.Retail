@@ -3,6 +3,7 @@ import SwiftUI
 struct ProductsView: View {
     @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
+    @Environment(\.dynamicTypeSize) private var textSize
     let wideBody: Bool
     let back: (() -> Void)?
     private var state: ProductsState { model.products }
@@ -15,13 +16,24 @@ struct ProductsView: View {
                 } else {
                     searchableCatalogue.searchable(
                         text: search,
-                        prompt: wideBody ? Text("common_search") : Text("product_name_or_barcode")
+                        prompt: wideBody || textSize.isAccessibilitySize
+                            ? Text("common_search") : Text("product_name_or_barcode")
                     )
                 }
             }
             .navigationTitle(Text("nav_products"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if let count = state.page?.totalCount, !state.pending {
+                    ToolbarItem(placement: .principal) {
+                        HStack(spacing: Measure.compact) {
+                            Text("nav_products").font(.headline)
+                            Text(count, format: .number).foregroundStyle(.secondary).monospacedDigit()
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isHeader)
+                    }
+                }
                 if let back {
                     ToolbarItem(placement: .topBarLeading) {
                         Button(action: back) { Label("nav_more", systemImage: "chevron.backward") }
@@ -45,7 +57,7 @@ struct ProductsView: View {
                     addButton.buttonStyle(.borderedProminent)
                 }
             }
-            .controlSize(.large)
+            .controlSize(textSize.isAccessibilitySize ? .regular : .large)
             .padding(.horizontal, Measure.regular)
             .padding(.vertical, Measure.small)
             .background(.bar)
@@ -55,7 +67,7 @@ struct ProductsView: View {
     private var scanButton: some View {
         ProductScanButton { model.browseProducts(page: 1, search: $0, filter: .all) }
             .accessibilityIdentifier("catalogue-scan")
-            .labelStyle(.iconOnly)
+            .fixedSize(horizontal: true, vertical: false)
             .foregroundStyle(brand.primaryInk)
             .disabled(state.cooling)
     }
@@ -114,24 +126,36 @@ struct ProductsView: View {
 
     private var filters: some View {
         Section {
-            Picker(
-                selection: Binding(
-                    get: { state.filter },
-                    set: { model.browseProducts(page: 1, filter: $0) }
-                )
-            ) {
-                ForEach(ProductFilter.allCases, id: \.self) { option in
-                    Text(LocalizedStringKey(option.label)).tag(option)
-                }
-            } label: {
-                HStack {
-                    Text("nav_products")
-                    if let count = state.page?.totalCount {
-                        Text(count, format: .number).foregroundStyle(.secondary)
+            Menu {
+                Picker(
+                    "product_filters",
+                    selection: Binding(
+                        get: { state.filter },
+                        set: { model.browseProducts(page: 1, filter: $0) }
+                    )
+                ) {
+                    ForEach(ProductFilter.allCases, id: \.self) { option in
+                        Text(LocalizedStringKey(option.label)).tag(option)
                     }
                 }
+            } label: {
+                HStack(spacing: Measure.small) {
+                    Image(systemName: "line.3.horizontal.decrease").accessibilityHidden(true)
+                    if !textSize.isAccessibilitySize {
+                        Text("product_filters").foregroundStyle(brand.ink)
+                        Spacer(minLength: Measure.small)
+                    }
+                    Text(LocalizedStringKey(state.filter.label))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Image(systemName: "chevron.up.chevron.down").font(.caption).accessibilityHidden(true)
+                }
+                .foregroundStyle(brand.primaryInk)
+                .frame(maxWidth: .infinity, minHeight: Measure.touch, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .pickerStyle(.menu)
+            .accessibilityLabel(Text("product_filters"))
+            .accessibilityValue(Text(LocalizedStringKey(state.filter.label)))
+            .accessibilityIdentifier("product-filter")
             .disabled(state.cooling)
         }
     }
@@ -146,7 +170,7 @@ struct ProductsView: View {
         } else {
             Section {
                 ForEach(page.items) { product in
-                    ProductRow(product: product, wideBody: wideBody)
+                    ProductRow(product: product)
                 }
             }
         }
@@ -173,8 +197,8 @@ struct ProductsView: View {
 
 private struct ProductRow: View {
     @Environment(\.brand) private var brand
+    @Environment(\.dynamicTypeSize) private var textSize
     let product: ProductDTO
-    let wideBody: Bool
 
     private var statusColor: Color {
         guard product.isActive else { return brand.muted }
@@ -189,21 +213,29 @@ private struct ProductRow: View {
         VStack(alignment: .leading, spacing: Measure.compact) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline) {
-                    title.fixedSize(horizontal: true, vertical: false)
-                    Spacer()
-                    if wideBody { stock.fixedSize() }
+                    title.fixedSize()
+                    Spacer(minLength: Measure.small)
                     price.fixedSize()
                 }
-                VStack(alignment: .leading) {
+                VStack(alignment: .leading, spacing: Measure.micro) {
                     title
-                    if wideBody { stock }
                     price
                 }
             }
-            if !wideBody { stock }
-            if let code = product.hsnCode?.nonempty { LabeledContent("product_hsn", value: code).font(.footnote) }
+            if textSize.isAccessibilitySize { stock }
+            Text(verbatim: product.barcode)
+                .font(.footnote.monospacedDigit())
+                .foregroundStyle(brand.ink2)
+                .allowsTightening(true)
+                .fixedSize(horizontal: false, vertical: true)
+            if !textSize.isAccessibilitySize { stock }
+            if let code = product.hsnCode?.nonempty {
+                LabeledContent("product_hsn", value: code)
+                    .font(.footnote)
+                    .foregroundStyle(brand.ink2)
+            }
             if let details = product.description?.nonempty {
-                Text(verbatim: details).font(.footnote).foregroundStyle(.secondary)
+                Text(verbatim: details).font(.footnote).foregroundStyle(brand.ink2)
             }
         }
         .padding(.vertical, Measure.micro)
@@ -211,10 +243,7 @@ private struct ProductRow: View {
     }
 
     private var title: some View {
-        VStack(alignment: .leading, spacing: Measure.micro) {
-            Text(verbatim: product.name).font(.headline)
-            Text(verbatim: product.barcode).font(.subheadline).foregroundStyle(.secondary)
-        }
+        Text(verbatim: product.name).font(.headline).fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder private var price: some View {
@@ -224,9 +253,19 @@ private struct ProductRow: View {
     }
 
     private var stock: some View {
-        HStack(spacing: Measure.regular) {
-            Text(verbatim: product.currentStock.formatted(.number) + " " + product.uom)
-            Text(LocalizedStringKey(product.stockKey)).foregroundStyle(statusColor)
+        let quantity = Text(verbatim: product.currentStock.formatted(.number) + " " + product.uom)
+            .monospacedDigit()
+        let status = Text(LocalizedStringKey(product.stockKey)).foregroundStyle(statusColor)
+        return ViewThatFits(in: .horizontal) {
+            HStack {
+                quantity.fixedSize()
+                Spacer(minLength: Measure.small)
+                status.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: Measure.micro) {
+                quantity
+                status
+            }
         }
         .font(.subheadline)
     }

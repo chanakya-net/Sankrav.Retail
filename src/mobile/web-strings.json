@@ -388,5 +388,7 @@
   "scanner_title": "inventory.scannerTitle",
   "replace_barcode": "inventory.generateBarcodeReplaceConfirm",
   "replace_code": "inventory.confirmReplace",
-  "keep_barcode": "inventory.keepCurrentBarcode"
+  "keep_barcode": "inventory.keepCurrentBarcode",
+  "product_generate_short": "inventory.generateBarcode",
+  "product_filters": "common.filters"
 }

@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -30,6 +32,7 @@ import com.sankrav.retail.features.products.Product
 import com.sankrav.retail.features.products.ProductAction
 import com.sankrav.retail.features.products.ProductDraft
 import com.sankrav.retail.features.products.ProductEdit
+import com.sankrav.retail.features.products.ProductFilter
 import com.sankrav.retail.features.products.ProductsScreen
 import com.sankrav.retail.features.products.ProductsState
 import com.sankrav.retail.features.products.SalesMode
@@ -47,10 +50,11 @@ internal class ProductTransitionTest {
     private var saves = 0
     private var refreshes = 0
 
-    private fun setup() {
+    private fun setup(textScale: Float = 1f) {
         compose.setContent {
             val size = if (wide) DpSize(900.dp, 820.dp) else DpSize(340.dp, 780.dp)
-            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
+            val configuration = DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.FontScale(textScale)
+            DeviceConfigurationOverride(configuration) {
                 RetailTheme { ProductsScreen(state, wide, ::dispatch) }
             }
         }
@@ -60,6 +64,10 @@ internal class ProductTransitionTest {
         when (action) {
             is ProductAction.Search -> {
                 state = state.copy(search = action.text)
+            }
+
+            is ProductAction.Filter -> {
+                state = state.copy(filter = action.value)
             }
 
             ProductAction.Refresh -> {
@@ -123,6 +131,39 @@ internal class ProductTransitionTest {
                     .boundsInRoot
             check(scan.top >= bottom && add.top >= bottom && scan.right < add.left)
         }
+    }
+
+    @Test
+    fun filterRemainsVisibleWhenSearchingAndChangingWindowSize() {
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        setup()
+        val search = compose.onNodeWithTag("product-search")
+        val filter = compose.onNodeWithTag("product-filter")
+        search.performTextInput("Tea")
+        for (option in listOf(ProductFilter.Critical, ProductFilter.RunningLow, ProductFilter.All)) {
+            filter.assertIsDisplayed().performClick()
+            val name = app.getString(option.label)
+            compose.onNodeWithText(name).performScrollTo().performClick()
+            compose.runOnIdle { wide = !wide }
+            filter.assertTextEquals(name)
+            search.assertTextEquals("Tea")
+            compose.runOnIdle { check(state.filter == option) }
+        }
+    }
+
+    @Test
+    fun largeTextKeepsTheBarcodeOnOneLineAndThePriceBelowTheName() {
+        val item = Product("item", "Assam Leaf Tea 250 g", "8900000000001", "PCS", 18.toBigDecimal(), 145.toBigDecimal(), "inStock", true)
+        state = ProductsState(rows = listOf(item), total = 1)
+        setup(textScale = 2f)
+        val name = compose.onNodeWithText(item.name, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val barcode = compose.onNodeWithText(item.barcode, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        val price = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("en-IN")).format(item.unitPrice)
+        val caption = app.getString(R.string.product_unit_price)
+        val amount = compose.onNodeWithText("$caption, $price", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        check(amount.top >= name.bottom && barcode.top >= amount.bottom)
+        check(amount.bottom - amount.top <= 56.dp && barcode.bottom - barcode.top <= 48.dp)
     }
 
     @Test
