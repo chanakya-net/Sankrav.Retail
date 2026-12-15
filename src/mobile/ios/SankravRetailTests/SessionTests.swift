@@ -13,7 +13,7 @@ final class SessionTests: XCTestCase {
         let restart = device.restarted
         await device.api.add(.delayed(device.login(secret: "next")))
         let first = Task { try await restart.restore() }
-        await device.api.awaitPending()
+        try await device.api.awaitPending()
         let second = Task { try await restart.restore() }
         XCTAssertEqual(try device.vault.load(StoredSession.self, from: .session), .pending)
         await device.api.complete()
@@ -45,7 +45,7 @@ final class SessionTests: XCTestCase {
             }
             let rotation = Task { try await session.restore() }
             if saveFails {
-                await device.api.awaitPending()
+                try await device.api.awaitPending()
                 device.vault.failWrites(to: .session)
                 await device.api.complete()
             }
@@ -70,7 +70,7 @@ final class SessionTests: XCTestCase {
         let session = device.restarted
         await device.api.add(.delayed(device.login(secret: "next")))
         let rotation = Task { try await session.restore() }
-        await device.api.awaitPending()
+        try await device.api.awaitPending()
         try await session.signOut()
         await device.api.complete()
         do {
@@ -86,7 +86,7 @@ final class SessionTests: XCTestCase {
         let other = setup()
         await device.api.add(.delayed(device.reply("[]")), .reply(other.login()))
         let read = Task { try await device.session.read("shops/me", for: account) }
-        await device.api.awaitPending()
+        try await device.api.awaitPending()
         let replacement = try await device.session.passwordLogin(identifier: "other@example.test", password: "sample")
         XCTAssertEqual(replacement.userID, other.user)
         await device.api.complete()

@@ -196,15 +196,11 @@ internal class SessionTest {
                         .addHeader("Retry-After", "60")
                         .build(),
                 )
+                val earliest = Instant.now().plusSeconds(60)
                 val failure = expectFailure<ApiFailure> { test.auth.password(test.credentials) }
+                val latest = Instant.now().plusSeconds(60)
                 assertEquals(429, failure.status)
-                assertTrue(
-                    checkNotNull(failure.retryAt).isAfter(
-                        java.time.Instant
-                            .now()
-                            .plusSeconds(50),
-                    ),
-                )
+                assertTrue(checkNotNull(failure.retryAt) in earliest..latest)
                 test.server.enqueue(
                     MockResponse
                         .Builder()

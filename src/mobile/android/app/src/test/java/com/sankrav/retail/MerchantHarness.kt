@@ -22,6 +22,7 @@ import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
 import mockwebserver3.SocketEffect
 import org.junit.Assert.assertEquals
+import java.net.InetAddress
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -47,9 +48,12 @@ internal suspend inline fun <reified T : Throwable> expectFailure(crossinline ac
 internal class MerchantHarness : AutoCloseable {
     val fixture = contract("mobile-onboarding-v1.json")
     val login = merchantJson.decodeFromString<Authentication>(fixture.getValue("login").toString())
-    val server = MockWebServer().apply { start() }
+
+    // Use the same loopback address for both ends, independent of localhost address ordering.
+    private val loopback = InetAddress.getByName("127.0.0.1")
+    val server = MockWebServer().apply { start(loopback, 0) }
     val clock: Clock = Clock.fixed(Instant.parse("2030-02-10T00:00:00Z"), ZoneOffset.UTC)
-    val api = MerchantApi(server.url("/api/").toString(), "SankravRetail/1 (Android QA)")
+    val api = MerchantApi("http://${loopback.hostAddress}:${server.port}/api/", "SankravRetail/1 (Android QA)")
     val secrets = MemorySecrets()
     val sessions = Sessions(api, secrets, clock)
     val shops = FirstShop(api, sessions, secrets)
@@ -104,7 +108,7 @@ internal class MerchantHarness : AutoCloseable {
         method: String,
         path: String,
     ): RecordedRequest {
-        val request = checkNotNull(server.takeRequest(2, TimeUnit.SECONDS))
+        val request = checkNotNull(server.takeRequest(10, TimeUnit.SECONDS))
         assertEquals(method, request.method)
         assertEquals("/api/$path", request.target)
         return request

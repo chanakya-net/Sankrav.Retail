@@ -74,11 +74,13 @@
   "destinations": {
     "Owner": [
       "nav_customers",
+      "nav_products",
       "nav_suppliers",
       "nav_subscription"
     ],
     "Manager": [
       "nav_customers",
+      "nav_products",
       "nav_subscription"
     ],
     "Staff": [

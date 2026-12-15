@@ -50,6 +50,8 @@ enum MerchantFailure: Error, Equatable {
         case "Shop.GstLookupUnavailable": return "gst_unavailable"
         case "Shop.GstNumberInvalid", "Shop.GstLookupInvalidGstin", "Shop.GstLookupNotFound": return "gst_invalid"
         case "Shop.SelectExistingShop": return "shop_recovery"
+        case "Item.BarcodeAlreadyExists": return "product_barcode_taken"
+        case "Item.NameAlreadyExists": return "product_name_taken"
         case "Trial.OwnerRequired": return "trial_owner"
         case "Trial.OperationPending": return "trial_pending"
         case "Trial.AcceptanceRequired": return "trial_changed"

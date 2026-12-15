@@ -13,7 +13,7 @@ final class LayoutTests: XCTestCase {
         let model = RetailModel(session: device.session)
         let screen = HostedScreen(model)
         model.start()
-        try await screen.awaitReady()
+        try await model.awaitReady()
         return screen
     }
 
@@ -23,6 +23,8 @@ final class LayoutTests: XCTestCase {
         defer { screen.close() }
         try await screen.resize(outer)
         let initial = try screen.input("identifier")
+        XCTAssertTrue(initial.becomeFirstResponder())
+        defer { initial.resignFirstResponder() }
         initial.text = "sample"
         initial.sendActions(for: .editingChanged)
         let position = try XCTUnwrap(initial.position(from: initial.beginningOfDocument, offset: 3))
@@ -31,6 +33,7 @@ final class LayoutTests: XCTestCase {
             try await screen.resize(size)
             let current = try screen.input("identifier")
             XCTAssertTrue(current === initial)
+            XCTAssertTrue(current.isFirstResponder)
             XCTAssertEqual(current.text, "sample")
             XCTAssertEqual(screen.model.identity.identifier, "sample")
             let selection = try XCTUnwrap(current.selectedTextRange)
@@ -55,7 +58,7 @@ final class LayoutTests: XCTestCase {
             field.sendActions(for: .editingChanged)
             await device.api.add(.reply(device.reply("{}", status: 202)))
             model.sendEmail(purpose)
-            try await screen.awaitReady()
+            try await model.awaitReady()
             for size in [outer, inner, outer] {
                 try await screen.resize(size)
                 XCTAssertEqual(model.identity.step, .inbox(purpose))
@@ -73,7 +76,7 @@ final class LayoutTests: XCTestCase {
         )
         await device.api.add(.reply(challenge))
         model.sendCode(.enrollment)
-        try await screen.awaitReady()
+        try await model.awaitReady()
         model.identity.firstName = "Example"
         model.identity.code = "1234"
         for size in [inner, outer, inner] {
@@ -107,14 +110,14 @@ final class LayoutTests: XCTestCase {
         model.shopStep(.review)
         await device.api.add(.delayed(device.switched), .reply(preview(device)))
         model.saveShop()
-        await device.api.awaitPending()
+        try await device.api.awaitPending()
         for size in [outer, inner, outer, inner] {
             try await screen.resize(size)
             model.saveShop()
             XCTAssertTrue(model.busy)
         }
         await device.api.complete()
-        try await screen.awaitReady()
+        try await model.awaitReady()
         XCTAssertEqual(model.destination, .trial)
         XCTAssertEqual(model.account?.activeShopID, device.shop)
         let count = await device.api.writes(to: "shops")
@@ -137,7 +140,7 @@ final class LayoutTests: XCTestCase {
         }
         await device.api.add(.delayed(device.reply("{}", status: 503)))
         model.acceptTrial()
-        await device.api.awaitPending()
+        try await device.api.awaitPending()
         let record = try XCTUnwrap(device.vault.load(TrialRecord.self, from: device.trialKey))
         for size in [outer, inner, outer] {
             try await screen.resize(size)
@@ -147,14 +150,14 @@ final class LayoutTests: XCTestCase {
         }
         model.changeActivity(active: false)
         await device.api.complete()
-        try await screen.awaitReady()
+        try await model.awaitReady()
         XCTAssertEqual(model.trial, .uncertain)
         await device.api.add(
             .reply(device.receipt("Applied", key: record.acceptance.operationKey)),
             .reply(device.subscription)
         )
         model.retryTrial()
-        try await screen.awaitReady()
+        try await model.awaitReady()
         guard case .active = model.trial else { return XCTFail("Entitlement was not confirmed") }
         for size in [outer, inner, outer] {
             try await screen.resize(size)
