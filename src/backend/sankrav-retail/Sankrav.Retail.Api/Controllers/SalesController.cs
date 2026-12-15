@@ -303,7 +303,7 @@ public sealed partial class SalesController : AuthenticatedControllerBase
 
         if (string.IsNullOrWhiteSpace(effectiveSearchTerm))
         {
-            return new List<Error> { Errors.Inventory.SearchTermRequired }.ToProblemResult();
+            return Errors.Inventory.SearchTermRequired.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<IReadOnlyList<SellableDto>>>(

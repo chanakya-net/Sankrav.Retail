@@ -173,18 +173,12 @@ public sealed partial class InventoryController : AuthenticatedControllerBase
 
         if (request.Items.Count == 0)
         {
-            return new List<Error>
-            {
-                Errors.Inventory.BatchEmpty
-            }.ToProblemResult();
+            return Errors.Inventory.BatchEmpty.ToProblemResult();
         }
 
         if (request.Items.Count > 100)
         {
-            return new List<Error>
-            {
-                Errors.Inventory.BatchLimitExceeded
-            }.ToProblemResult();
+            return Errors.Inventory.BatchLimitExceeded.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<AddInventoryBatchResultDto>>(

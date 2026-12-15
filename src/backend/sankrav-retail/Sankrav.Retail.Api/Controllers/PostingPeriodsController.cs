@@ -59,7 +59,7 @@ public sealed class PostingPeriodsController(IMessageBus bus) : AuthenticatedCon
 
         if (!MonthRouteValue.TryParseStart(period, out var start))
         {
-            return new List<Error> { Errors.PostingPeriod.PeriodInvalid }.ToProblemResult();
+            return Errors.PostingPeriod.PeriodInvalid.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<PostingPeriodDto>>(
@@ -92,7 +92,7 @@ public sealed class PostingPeriodsController(IMessageBus bus) : AuthenticatedCon
 
         if (!MonthRouteValue.TryParseStart(period, out var start))
         {
-            return new List<Error> { Errors.PostingPeriod.PeriodInvalid }.ToProblemResult();
+            return Errors.PostingPeriod.PeriodInvalid.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<PostingPeriodDto>>(
