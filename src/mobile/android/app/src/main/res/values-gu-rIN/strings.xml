@@ -391,6 +391,8 @@
     <string name="replace_barcode">આ વર્તમાન બારકોડને બદલશે. તેને બદલો?</string>
     <string name="replace_code">બદલો</string>
     <string name="keep_barcode">વર્તમાન રાખો</string>
+    <string name="product_generate_short">જનરેટ કરો</string>
+    <string name="product_filters">ફિલ્ટર</string>
     <string name="login_title">Sankrav Retailમાં લૉગિન કરો</string>
     <string name="login">લૉગિન કરો</string>
     <string name="reset_description">પાસવર્ડ રીસેટ કરવાની લિંક મેળવવા માટે તમારા ખાતાનું ઇમેઇલ સરનામું દાખલ કરો.</string>
@@ -429,4 +431,5 @@
     <string name="reset_password">તમારો પાસવર્ડ રીસેટ કરો</string>
     <string name="send_reset">રીસેટ લિંક મોકલો</string>
     <string name="supplier_add_desc">હાલની દુકાનમાં સપ્લાયર ઉમેરો.</string>
+    <string name="product_scan_short">સ્કૅન કરો</string>
 </resources>

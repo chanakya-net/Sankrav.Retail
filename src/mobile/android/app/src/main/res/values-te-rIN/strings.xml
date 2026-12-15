@@ -391,6 +391,8 @@
     <string name="replace_barcode">ఇది ప్రస్తుత బార్‌కోడ్‌ని భర్తీ చేస్తుంది. దాన్ని భర్తీ చేయాలా?</string>
     <string name="replace_code">భర్తీ చేయండి</string>
     <string name="keep_barcode">ప్రస్తుతం ఉంచండి</string>
+    <string name="product_generate_short">సృష్టించు</string>
+    <string name="product_filters">ఫిల్టర్‌లు</string>
     <string name="login_title">Sankrav Retailలో లాగిన్ చేయండి</string>
     <string name="login">లాగిన్ చేయండి</string>
     <string name="reset_description">పాస్‌వర్డ్ రీసెట్ లింక్ పొందడానికి మీ ఖాతా ఇమెయిల్‌ను నమోదు చేయండి.</string>
@@ -429,4 +431,5 @@
     <string name="reset_password">మీ పాస్‌వర్డ్‌ను రీసెట్ చేయండి</string>
     <string name="send_reset">రీసెట్ లింక్ పంపండి</string>
     <string name="supplier_add_desc">ప్రస్తుత దుకాణానికి సరఫరాదారుని జోడించండి.</string>
+    <string name="product_scan_short">స్కాన్ చేయండి</string>
 </resources>

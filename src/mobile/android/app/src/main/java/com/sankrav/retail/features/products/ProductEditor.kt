@@ -1,24 +1,25 @@
 package com.sankrav.retail.features.products
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -35,6 +36,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import com.sankrav.retail.R
 import com.sankrav.retail.core.ui.Action
@@ -136,21 +139,21 @@ private fun BarcodeActions(
     enabled: Boolean,
     send: (ProductAction) -> Unit,
 ) {
-    val colors = LocalBrand.current
-    val target = Modifier.size(Scale.control).background(colors.primarySoft, Scale.pill)
-    Row(
+    val generateLabel = stringResource(R.string.product_generate_barcode)
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Scale.gap, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(Scale.sm),
     ) {
-        CompositionLocalProvider(LocalContentColor provides colors.primaryInk) {
-            ScanButton(enabled = enabled, send = send, modifier = target)
-            IconButton(
-                enabled = enabled,
-                onClick = { send(ProductAction.Generate) },
-                modifier = target.testTag("product-generate"),
-            ) {
-                Icon(painterResource(R.drawable.ic_generate_barcode), stringResource(R.string.product_generate_barcode))
-            }
+        ScanButton(enabled = enabled, send = send)
+        FilledTonalButton(
+            enabled = enabled,
+            onClick = { send(ProductAction.Generate) },
+            modifier = Modifier.heightIn(min = Scale.control).testTag("product-generate").semantics { contentDescription = generateLabel },
+            contentPadding = PaddingValues(horizontal = Scale.field, vertical = Scale.sm),
+        ) {
+            Icon(painterResource(R.drawable.ic_generate_barcode), null, Modifier.size(Scale.icon))
+            Text(stringResource(R.string.product_generate_short), modifier = Modifier.padding(start = Scale.sm))
         }
     }
 }
@@ -190,11 +193,9 @@ private fun UnitCard(
         key(selection.intValue) {
             Input(R.string.product_unit, draft.unit, tag = "product-unit") { send(ProductAction.Edit { d -> d.copy(unit = it) }) }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState())) {
-            ChoiceChips(units, units.indexOf(draft.normalizedUnit)) {
-                selection.intValue++
-                send(ProductAction.Edit { d -> d.copy(unit = units[it]) })
-            }
+        ChoiceChips(units, units.indexOf(draft.normalizedUnit)) {
+            selection.intValue++
+            send(ProductAction.Edit { d -> d.copy(unit = units[it]) })
         }
         val fixed = draft.fixedScale
         if (fixed == null) {
