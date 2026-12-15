@@ -1,4 +1,5 @@
 using FluentValidation;
+using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Features.Sales.Queries.GetProfitLossReport;
 
 namespace Sankrav.Retail.Application.Features.Exports.ProfitLoss.Queries.ExportProfitLoss;
@@ -15,18 +16,18 @@ public sealed class ExportProfitLossQueryValidator : AbstractValidator<ExportPro
 
         RuleFor(x => x.Format)
             .Must(BeSupportedFormat)
-            .WithErrorCode("Exports.ProfitLoss.InvalidFormat")
-            .WithMessage("'format' must be xlsx.");
+            .WithErrorCode(Errors.ExportsProfitLoss.InvalidFormat.Code)
+            .WithMessage(Errors.ExportsProfitLoss.InvalidFormat.Description);
 
         RuleFor(x => x.Type)
             .Must(ProfitLossTypeFilter.IsAllowed)
-            .WithErrorCode("Exports.ProfitLoss.InvalidType")
-            .WithMessage("'type' must be one of: all, sale, saleReturn, saleCancellation, inventoryAdjustment.");
+            .WithErrorCode(Errors.ExportsProfitLoss.InvalidType.Code)
+            .WithMessage(Errors.ExportsProfitLoss.InvalidType.Description);
 
         RuleFor(x => x)
             .Must(HaveValidDateRange)
-            .WithErrorCode(ProfitLossExportRange.ErrorCode)
-            .WithMessage(ProfitLossExportRange.Message);
+            .WithErrorCode(Errors.ExportsProfitLoss.InvalidDateRange.Code)
+            .WithMessage(Errors.ExportsProfitLoss.InvalidDateRange.Description);
     }
 
     private static bool BeSupportedFormat(string? format) =>
