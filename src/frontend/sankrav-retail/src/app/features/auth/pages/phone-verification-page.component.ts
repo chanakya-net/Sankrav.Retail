@@ -2,9 +2,9 @@ import { type OnDestroy, type OnInit, ChangeDetectionStrategy, Component, Destro
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { IbButtonDirective, IbThemeToggleComponent } from '@sankrav.retail/ui';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideArrowLeft, LucideGlobe, LucidePhone } from '@lucide/angular';
+import { LucideArrowLeft, LucidePhone } from '@lucide/angular';
 import { BrnTabs, BrnTabsList, BrnTabsTrigger } from '@spartan-ng/brain/tabs';
 import { finalize } from 'rxjs';
 
@@ -12,10 +12,8 @@ import type { PhoneChallengeReceipt } from '../../../core/auth/auth.models';
 import { AuthService } from '../../../core/auth/auth.service';
 import { identityError } from '../../../core/auth/identity-errors';
 import { IdentityFlowService } from '../../../core/auth/identity-flow.service';
-import { NATIVE_LANGUAGE_NAMES } from '../../../core/i18n/language.constants';
-import { LocalizationService } from '../../../core/i18n/localization.service';
 import { InputValidators } from '../../../shared/forms/input-validation';
-import { AuthKitStylesComponent } from '../../../shared/styles/ui-kit/auth-kit-styles.component';
+import { AuthPageShellComponent } from '../components/auth-page-shell.component';
 
 /**
  * Phone sign-in and enrollment. Two steps: ask for the number, then confirm the code that was
@@ -29,14 +27,12 @@ import { AuthKitStylesComponent } from '../../../shared/styles/ui-kit/auth-kit-s
     BrnTabs,
     BrnTabsList,
     BrnTabsTrigger,
-    AuthKitStylesComponent,
+    AuthPageShellComponent,
     ReactiveFormsModule,
     RouterLink,
     TranslocoPipe,
     IbButtonDirective,
-    IbThemeToggleComponent,
     LucideArrowLeft,
-    LucideGlobe,
     LucidePhone,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,13 +44,9 @@ export class PhoneVerificationPageComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly identityFlow = inject(IdentityFlowService);
   private readonly formBuilder = inject(FormBuilder);
-  private readonly localizationService = inject(LocalizationService);
   private readonly destroyRef = inject(DestroyRef);
   private ticker: ReturnType<typeof setInterval> | null = null;
 
-  readonly supportedLanguages = this.localizationService.supportedLanguages;
-  readonly currentLanguage = this.localizationService.currentLanguage;
-  readonly nativeLanguageNames = NATIVE_LANGUAGE_NAMES;
 
   /** null until the server has answered: neither offered nor refused yet. */
   readonly available = signal<boolean | null>(null);
@@ -181,12 +173,6 @@ export class PhoneVerificationPageComponent implements OnInit, OnDestroy {
       });
   }
 
-  async onLanguageChanged(event: Event): Promise<void> {
-    const select = event.target as HTMLSelectElement | null;
-    if (select) {
-      await this.localizationService.setLanguage(select.value);
-    }
-  }
 
   private namesGiven(): boolean {
     const { firstName, lastName } = this.codeForm.getRawValue();

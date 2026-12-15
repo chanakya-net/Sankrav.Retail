@@ -1,0 +1,63 @@
+<section class="ib-auth-shell">
+  <div class="ib-auth-stage">
+    <main class="ib-auth-main">
+      <article class="ib-auth-card" [attr.aria-labelledby]="headingId()">
+        <div class="ib-auth-topbar">
+          <img
+            class="retail-wordmark ib-auth-topbar__brand"
+            src="brand/logo.svg"
+            [alt]="'shell.appName' | transloco"
+          />
+          <div class="ib-auth-topbar__controls">
+            <div class="ib-lang-pick">
+              <svg lucideGlobe [size]="15" aria-hidden="true" />
+              <select
+                id="language"
+                [attr.aria-label]="'common.language' | transloco"
+                (change)="onLanguageChanged($event)"
+              >
+                @for (language of supportedLanguages; track language) {
+                  <option [value]="language" [selected]="language === currentLanguage()">
+                    {{ nativeLanguageNames[language] }}
+                  </option>
+                }
+              </select>
+            </div>
+            <ib-theme-toggle
+              mode="cycle"
+              [ariaLabel]="'shell.theme.cycle' | transloco"
+              [appearanceLabel]="'shell.theme.appearance' | transloco"
+              [modeLabel]="'shell.theme.label' | transloco"
+              [paletteLabel]="'shell.theme.palette' | transloco"
+              [lightLabel]="'shell.theme.light' | transloco"
+              [darkLabel]="'shell.theme.dark' | transloco"
+              [systemLabel]="'shell.theme.system' | transloco"
+            />
+          </div>
+        </div>
+
+        <ng-content />
+
+        @if (loading()) {
+          <div class="ib-auth-form-overlay" aria-live="polite">
+            <span class="ib-auth-spinner" role="status"></span>
+          </div>
+        }
+      </article>
+    </main>
+
+    <aside class="ib-auth-visual" aria-hidden="true">
+      <img
+        class="retail-wordmark ib-auth-brand"
+        src="brand/logo.svg"
+        [alt]="'shell.appName' | transloco"
+      />
+      <div class="ib-auth-visual__copy">
+        <p class="ib-auth-visual__eyebrow">{{ visualEyebrowKey() | transloco }}</p>
+        <p class="ib-auth-visual__title">{{ visualTitleKey() | transloco }}</p>
+      </div>
+      <p class="ib-auth-visual__meta">{{ visualMetaKey() | transloco }}</p>
+    </aside>
+  </div>
+</section>
+<app-auth-kit-styles />
