@@ -21,10 +21,13 @@ import { GST_STATE_OPTIONS } from '../../../shared/gst/gst-state-codes';
 import type { CustomerRegistrationType, CreditPolicyMode, Customer } from '../services/customer.service';
 import { CUSTOMER_GST_REGISTRATION_TYPES, customerGstIdentifier } from '../utils/customer-gst-registration';
 import { CustomersFacade } from '../state/customers.facade';
+import { nullableTrimmed } from '../../../shared/utils/string.util';
+import {
+  CUSTOMER_CREDIT_POLICY_OPTIONS,
+  CustomerCreditFieldsComponent,
+} from './customer-credit-fields.component';
 import {
   MAX_CREDIT_TERMS_DAYS,
-  SELECTABLE_CREDIT_POLICIES,
-  creditPolicyLabelKey,
   enforcedPolicyNeedsLimit,
 } from '../utils/credit-policy.util';
 
@@ -32,6 +35,7 @@ import {
   selector: 'app-edit-customer-overlay',
   standalone: true,
   imports: [
+    CustomerCreditFieldsComponent,
     IbButtonDirective,
     IbDialogComponent,
     IbErrorBannerComponent,
@@ -58,12 +62,7 @@ export class EditCustomerOverlayComponent implements OnInit {
 
   readonly registrationTypes = CUSTOMER_GST_REGISTRATION_TYPES;
   readonly stateOptions = [...GST_STATE_OPTIONS];
-  readonly creditPolicyOptions = computed(() =>
-    SELECTABLE_CREDIT_POLICIES.map((value) => ({
-      value,
-      label: creditPolicyLabelKey(value),
-    })),
-  );
+  readonly creditPolicyOptions = computed(() => CUSTOMER_CREDIT_POLICY_OPTIONS);
 
   readonly form = this.formBuilder.nonNullable.group(
     {
@@ -166,22 +165,17 @@ export class EditCustomerOverlayComponent implements OnInit {
     this.customersFacade.editCustomer(this.customer().customerId, {
       name: raw.name.trim(),
       phoneNumber: raw.phoneNumber.trim(),
-      address: this.nullableTrimmed(raw.address),
+      address: nullableTrimmed(raw.address),
       isActive: raw.isActive,
       creditLimit: Number(raw.creditLimit ?? 0),
       creditPolicyMode: raw.creditPolicyMode,
       creditTermsDays: raw.creditTermsDays ?? null,
-      gstin: this.usesUin() ? null : this.nullableTrimmed(raw.gstin)?.toUpperCase() ?? null,
+      gstin: this.usesUin() ? null : nullableTrimmed(raw.gstin)?.toUpperCase() ?? null,
       ...(this.usesUin() && raw.gstin.trim() ? { uin: raw.gstin.trim().toUpperCase() } : {}),
       ...(raw.registrationType && (raw.gstin.trim() || raw.registrationType === 'Unregistered')
         ? { registrationType: raw.registrationType }
         : {}),
       stateCode: raw.stateCode || null,
     });
-  }
-
-  private nullableTrimmed(value: string | null): string | null {
-    const normalized = (value ?? '').trim();
-    return normalized.length > 0 ? normalized : null;
   }
 }

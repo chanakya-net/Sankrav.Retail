@@ -1,0 +1,80 @@
+<div class="ib-form-grid" [formGroup]="form()">
+  <label class="ib-field ib-form-grid__wide">
+    <span class="ib-label">
+      {{ 'customers.creditLimit' | transloco }}
+      @if (canEditCredit()) {
+        <span class="ib-required" aria-hidden="true"></span>
+      }
+    </span>
+    <div class="ib-currency-field">
+      <span class="ib-currency-prefix" aria-hidden="true">
+        {{ 'common.currencySymbol' | transloco }}
+      </span>
+      <input
+        type="number"
+        class="ib-input ib-num"
+        formControlName="creditLimit"
+        min="0"
+        max="99999999.99"
+        step="0.01"
+        [placeholder]="'common.placeholders.amount' | transloco"
+        [attr.aria-describedby]="
+          hasFieldError('creditLimit') ? errorPrefix() + '-creditLimit-error' : null
+        "
+        [attr.aria-invalid]="hasFieldError('creditLimit') ? 'true' : null"
+      />
+    </div>
+  </label>
+
+  <div class="ib-field ib-form-grid__wide">
+    <label [attr.for]="idPrefix() + '-credit-policy'" class="ib-label">
+      {{ 'customers.creditPolicy.label' | transloco }}
+      @if (canEditCredit()) {
+        <span class="ib-required" aria-hidden="true"></span>
+      }
+    </label>
+    <select
+      [id]="idPrefix() + '-credit-policy'"
+      class="ib-select"
+      formControlName="creditPolicyMode"
+      data-testid="credit-policy-select"
+      [attr.aria-describedby]="
+        hasFieldError('creditPolicyMode') ? errorPrefix() + '-creditPolicyMode-error' : null
+      "
+      [attr.aria-invalid]="hasFieldError('creditPolicyMode') ? 'true' : null"
+    >
+      @for (option of creditPolicyOptions(); track option.value) {
+        <option [value]="option.value">{{ option.label | transloco }}</option>
+      }
+    </select>
+    <small class="ib-field__hint">{{ creditPolicyHintKey() | transloco }}</small>
+    @if (!canEditCredit()) {
+      <small class="ib-field__hint" data-testid="credit-staff-read-only">
+        {{ 'customers.creditPolicy.staffReadOnly' | transloco }}
+      </small>
+    }
+    @if (form().hasError('enforcedCreditRequiresLimit')) {
+      <small class="ib-field__error">
+        {{ 'customers.creditPolicy.enforcedNeedsLimit' | transloco }}
+      </small>
+    }
+  </div>
+
+  <label class="ib-field ib-form-grid__wide">
+    <span class="ib-label">{{ 'customers.creditPolicy.termsDays' | transloco }}</span>
+    <input
+      type="number"
+      class="ib-input ib-num"
+      formControlName="creditTermsDays"
+      min="0"
+      [max]="maxTermsDays"
+      [placeholder]="'customers.creditPolicy.noTerms' | transloco"
+      data-testid="credit-terms-input"
+      [attr.aria-describedby]="
+        hasFieldError('creditTermsDays') ? errorPrefix() + '-creditTermsDays-error' : null
+      "
+      [attr.aria-invalid]="hasFieldError('creditTermsDays') ? 'true' : null"
+    />
+    <small class="ib-field__hint">{{ 'customers.creditPolicy.termsHint' | transloco }}</small>
+  </label>
+</div>
