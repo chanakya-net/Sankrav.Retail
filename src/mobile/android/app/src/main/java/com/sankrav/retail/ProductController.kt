@@ -121,7 +121,8 @@ internal class ProductController(
         val edit = state.edit ?: return
         when (action) {
             is ProductAction.Edit -> {
-                state = state.copy(edit = ProductEdit(action.change(edit.draft)), error = if (state.cooling) state.error else null)
+                val error = state.error.takeIf { state.cooling || state.mode == null }
+                state = state.copy(edit = ProductEdit(action.change(edit.draft)), error = error)
                 persist()
             }
 
@@ -129,7 +130,11 @@ internal class ProductController(
                 autosave?.cancel()
                 run(owner, state.copy(saving = true)) {
                     client.write(owner, null)
-                    ProductsState()
+                    // Closing the draft is local. The server's retry window still applies to the catalogue.
+                    ProductsState(
+                        cooling = state.cooling,
+                        error = if (state.cooling) Problem(R.string.throttled) else null,
+                    )
                 }
             }
 
@@ -241,6 +246,7 @@ internal class ProductController(
         val transaction = edit.transaction ?: return
         if (state.total == null || state.loading || state.error != null) return
         val found = action == ProductAction.Found
+        if (found && state.rows.isEmpty()) return
         if (!found && state.hasNext) return
         run(account, state.copy(saving = true)) {
             val next = if (found) null else edit.copy(transaction = null)
@@ -302,8 +308,9 @@ internal class ProductController(
             return
         }
         val delayMs = problem.retryAt?.let { Duration.between(Instant.now(), it).toMillis() } ?: 0
-        state = state.copy(loading = false, saving = false, error = problem, cooling = delayMs > 0)
+        state = state.copy(loading = false, saving = false, error = problem, cooling = state.cooling || delayMs > 0)
         if (delayMs > 0) {
+            cooldown?.cancel()
             cooldown =
                 scope.launch {
                     delay(delayMs)

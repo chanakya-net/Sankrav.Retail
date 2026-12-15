@@ -59,7 +59,7 @@ internal fun ScanButton(
 ) {
     val context = LocalContext.current
     var open by rememberSaveable { mutableStateOf(false) }
-    var error by remember { mutableStateOf<Int?>(null) }
+    var error by rememberSaveable { mutableStateOf<Int?>(null) }
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) open = true else error = R.string.camera_unavailable
@@ -130,7 +130,10 @@ private fun BarcodeCamera(finish: (String?) -> Unit) {
             val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
             val executor = Executors.newSingleThreadExecutor()
             val decoder = BarcodeDecoder()
-            val errors = Observer<CameraState> { if (it.error != null) complete(null) }
+            val errors =
+                Observer<CameraState> { state ->
+                    if (state.error?.type == CameraState.ErrorType.CRITICAL) complete(null)
+                }
             try {
                 analysis.setAnalyzer(executor) { frame ->
                     val value = decodeFrame(decoder, frame)

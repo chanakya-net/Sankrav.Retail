@@ -171,4 +171,76 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(writes, 0)
         XCTAssertEqual(generated, 3)
     }
+
+    func testAllUnitAliasesMatchTheSharedContract() throws {
+        struct Contract: Decodable {
+            struct Unit: Decodable {
+                let code: String
+                let scale: Int
+                let aliases: [String]
+            }
+            let units: [Unit]
+        }
+        let url = Bundle(for: Self.self)
+            .url(forResource: "quantity-units-v1", withExtension: "json", subdirectory: "contracts")
+        let contract = try JSONDecoder().decode(Contract.self, from: Data(contentsOf: XCTUnwrap(url)))
+        XCTAssertEqual(ProductUnits.codes, contract.units.map(\.code))
+        var expected: [String: Int] = [:]
+        for unit in contract.units {
+            for alias in unit.aliases { expected[alias] = unit.scale }
+        }
+        XCTAssertEqual(ProductUnits.scales, expected)
+    }
+
+    func testClosingEditorCannotBypassRetryAfter() async throws {
+        let device = setup()
+        let screen = try await openEditor(device)
+        let model = screen.model
+        defer {
+            model.productCooldown?.cancel()
+            screen.close()
+        }
+        var rejection = device.reply("{}", status: 429)
+        rejection.retryAfter = Date().addingTimeInterval(60)
+        await device.api.add(.reply(rejection))
+        model.generateProductBarcode()
+        await model.productTask?.value
+        XCTAssertTrue(model.products.cooling)
+        model.closeProduct()
+        await model.productTask?.value
+        XCTAssertFalse(model.products.adding)
+        XCTAssertTrue(model.products.cooling)
+        await model.refreshProductPage()
+        model.addProduct()
+        XCTAssertFalse(model.products.adding)
+        let reads = await device.api.requests.filter { $0.route == "items" }
+        XCTAssertTrue(reads.isEmpty)
+    }
+
+    func testRefreshingKeepsRowsAndCoalescesRequests() async throws {
+        let device = setup()
+        let screen = try await openEditor(device)
+        defer { screen.close() }
+        let model = screen.model
+        let response = device.reply(
+            """
+            {"pageNumber":2,"pageSize":20,"totalCount":21,"items":[\(item)]}
+            """
+        )
+        let page = try response.decode(DirectoryPage<ProductDTO>.self)
+        model.products = ProductsState(query: DirectoryQuery(page: 2, search: "Rice"), filter: .inactive, page: page)
+        await device.api.add(.delayed(response))
+        let first = Task { await model.refreshProductPage() }
+        await device.api.awaitPending()
+        XCTAssertEqual(model.products.page?.items.first?.barcode, "001")
+        let second = Task { await model.refreshProductPage() }
+        await Task.yield()
+        await device.api.complete()
+        await first.value
+        await second.value
+        let reads = await device.api.requests.filter { $0.route == "items" }
+        XCTAssertEqual(reads.count, 1)
+        XCTAssertEqual(model.products.page?.pageNumber, 2)
+        XCTAssertNil(model.products.errorKey)
+    }
 }

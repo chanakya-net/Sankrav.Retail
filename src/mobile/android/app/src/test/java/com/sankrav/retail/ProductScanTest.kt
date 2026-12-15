@@ -8,8 +8,13 @@ import com.sankrav.retail.features.products.ProductsState
 import com.sankrav.retail.features.products.SalesMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import mockwebserver3.MockResponse
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 internal class ProductScanTest {
@@ -140,6 +145,81 @@ internal class ProductScanTest {
                         ?.draft,
                 )
                 assertEquals(3, harness.server.requestCount)
+            }
+        }
+
+    @Test
+    fun closingRateLimitedEditorKeepsCatalogueBlocked() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val services = RetailServices(harness.api, harness.secrets, harness.clock)
+                val owner = services.sessions.signIn(harness.login)
+                val editor = ProductsState(edit = ProductEdit(draft), mode = SalesMode.Regular)
+                var state = RetailState(stage = Stage.Dashboard, account = owner, products = editor)
+                val controller = setup(this, services, state) { state = it }
+                harness.server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .code(429)
+                        .addHeader("Retry-After", "60")
+                        .body("{}")
+                        .build(),
+                )
+                try {
+                    controller.dispatch(ProductAction.Generate)
+                    withTimeout(3000) { while (state.products.saving) delay(5) }
+                    assertTrue(state.products.cooling)
+                    controller.dispatch(ProductAction.Cancel)
+                    withTimeout(3000) { while (state.products.saving) delay(5) }
+                    assertFalse(state.products.adding)
+                    assertTrue(state.products.cooling)
+                    controller.dispatch(ProductAction.Refresh)
+                    controller.dispatch(ProductAction.Search("rice"))
+                    controller.dispatch(ProductAction.Add)
+                    assertFalse(state.products.loading)
+                    assertFalse(state.products.adding)
+                    assertEquals(1, harness.server.requestCount)
+                } finally {
+                    controller.cancel()
+                }
+            }
+        }
+
+    @Test
+    fun taxModeErrorRemainsVisibleWhenEditing() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val services = RetailServices(harness.api, harness.secrets, harness.clock)
+                val owner = services.sessions.signIn(harness.login)
+                var state = RetailState(stage = Stage.Dashboard, account = owner)
+                harness.fail("Unavailable", 503)
+                coroutineScope {
+                    setup(this, services, state) { state = it }.dispatch(ProductAction.Add)
+                }
+                val problem = checkNotNull(state.products.error)
+                coroutineScope {
+                    setup(this, services, state) { state = it }.dispatch(ProductAction.Edit { draft })
+                }
+                assertEquals(problem, state.products.error)
+                assertEquals(draft, state.products.edit?.draft)
+            }
+        }
+
+    @Test
+    fun emptyDirectoryCannotConfirmAPendingProductAsFound() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val services = RetailServices(harness.api, harness.secrets, harness.clock)
+                val owner = services.sessions.signIn(harness.login)
+                val pending = ProductEdit(draft.copy(barcode = code), "submission")
+                services.products.write(owner, pending)
+                val page = ProductsState(edit = pending, search = code, total = 0)
+                var state = RetailState(stage = Stage.Dashboard, account = owner, products = page)
+                coroutineScope {
+                    setup(this, services, state) { state = it }.dispatch(ProductAction.Found)
+                }
+                assertEquals(pending, services.products.restore(owner).edit)
+                assertTrue(state.products.pending)
             }
         }
 }
