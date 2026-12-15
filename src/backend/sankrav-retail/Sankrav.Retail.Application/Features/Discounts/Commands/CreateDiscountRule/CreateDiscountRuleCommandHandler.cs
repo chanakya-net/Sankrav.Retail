@@ -50,7 +50,7 @@ public sealed class CreateDiscountRuleCommandHandler(
 
         var result = await PostingTransaction.RunAndSaveAsync<DiscountRule>(unitOfWork,
             ct => WriteAsync(command, shop, ct), cancellationToken);
-        return result.IsError ? result.Errors : ToDto(result.Value);
+        return result.IsError ? result.Errors : DiscountRuleDto.From(result.Value);
     }
 #pragma warning restore CA1062
 
@@ -122,25 +122,4 @@ public sealed class CreateDiscountRuleCommandHandler(
 
         return ruleResult.Value;
     }
-
-    private static DiscountRuleDto ToDto(DiscountRule rule) =>
-        new(
-            rule.Id,
-            rule.RuleType,
-            rule.Name,
-            rule.Description,
-            rule.InventoryBatchId,
-            rule.Percentage,
-            rule.ThresholdAmount,
-            rule.StartsAt,
-            rule.EndsAt,
-            rule.IsActive,
-            rule.DisabledAt,
-            rule.DisabledReason,
-            rule.BelowCostConfirmed,
-            rule.BelowCostConfirmationReason,
-            rule.ReplacesRuleId,
-            rule.ReplacedByRuleId,
-            rule.CreatedAt,
-            rule.UpdatedAt);
 }

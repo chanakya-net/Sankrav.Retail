@@ -37,29 +37,8 @@ public sealed class GetDiscountRuleDetailQueryHandler(
             return Errors.Discount.DiscountRuleNotFound;
         }
 
-        return ToDto(rule);
+        return DiscountRuleDto.From(rule);
     }
 #pragma warning restore CA1062
-
-    private static DiscountRuleDto ToDto(DiscountRule rule) =>
-        new(
-            rule.Id,
-            rule.RuleType,
-            rule.Name,
-            rule.Description,
-            rule.InventoryBatchId,
-            rule.Percentage,
-            rule.ThresholdAmount,
-            rule.StartsAt,
-            rule.EndsAt,
-            rule.IsActive,
-            rule.DisabledAt,
-            rule.DisabledReason,
-            rule.BelowCostConfirmed,
-            rule.BelowCostConfirmationReason,
-            rule.ReplacesRuleId,
-            rule.ReplacedByRuleId,
-            rule.CreatedAt,
-            rule.UpdatedAt);
 }
 
