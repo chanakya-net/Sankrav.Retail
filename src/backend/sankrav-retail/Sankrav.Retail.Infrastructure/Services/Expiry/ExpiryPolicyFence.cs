@@ -4,7 +4,6 @@ using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Features.Expiry;
 using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Sankrav.Retail.Infrastructure.Services.Expiry;
 
@@ -35,8 +34,7 @@ internal sealed class ExpiryPolicyFence(ApplicationDbContext db) : IExpiryPolicy
             await transaction.ReleaseSavepointAsync(savepoint, ct);
             return rows.Count == 1 ? Result.Success : Errors.Expiry.HistoryUnknown;
         }
-        catch (Exception ex) when ((ex as PostgresException ?? ex.InnerException as PostgresException)?.SqlState == PostgresErrorCodes
-            .LockNotAvailable)
+        catch (Exception ex) when (PostgresLockFailures.IsLockTimeout(ex))
         {
             await transaction.RollbackToSavepointAsync(savepoint, ct);
             await transaction.ReleaseSavepointAsync(savepoint, ct);

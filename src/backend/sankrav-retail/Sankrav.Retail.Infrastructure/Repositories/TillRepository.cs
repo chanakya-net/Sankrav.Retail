@@ -5,7 +5,6 @@ using Sankrav.Retail.Domain.Interfaces.Repositories;
 using Sankrav.Retail.Domain.ValueObjects;
 using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Sankrav.Retail.Infrastructure.Repositories;
 
@@ -151,8 +150,7 @@ internal sealed class TillRepository(ApplicationDbContext context) : ITillReposi
             await context.SetLocalConfigAsync("lock_timeout", previous, ct);
             return rows.Count == 0 ? RowLockOutcome.NotFound : RowLockOutcome.Acquired;
         }
-        catch (Exception ex) when ((ex as PostgresException ?? ex.InnerException as PostgresException)?.SqlState == PostgresErrorCodes
-            .LockNotAvailable)
+        catch (Exception ex) when (PostgresLockFailures.IsLockTimeout(ex))
         {
             // PostgreSQL aborts the transaction: the caller must roll back; SET cannot execute here.
             return RowLockOutcome.TimedOut;
