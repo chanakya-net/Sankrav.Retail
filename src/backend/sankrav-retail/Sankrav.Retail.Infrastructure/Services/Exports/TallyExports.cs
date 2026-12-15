@@ -17,10 +17,9 @@ namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 public sealed class TallyExports(
     ApplicationDbContext db,
-    ITallyProfileStore profiles,
     TallyExportTracking tracking,
     TallyExportSnapshotSource source,
-    TallyExportCatalog catalog,
+    TallyLedgerPreparer ledgerPreparer,
     TallyExportXml xml,
     ITallyOpeningBalancesExport openingBalances,
     ITenantFileStore fileStore,
@@ -154,23 +153,17 @@ public sealed class TallyExports(
             return Errors.Shop.ShopNotFound;
         }
 
-        var mappings = await profiles.GetMappingsAsync(shop.Id, ct);
-        var profile = TallyProfileProjection.Project(settings, mappings);
-        var frozen = await tracking.ReadPartyNamesAsync(shop.Id, (int)ExportReadLimits.SourceRows - mappings.Count, ct);
-        var masterBudget = (int)ExportReadLimits.SourceRows - mappings.Count - frozen.Count;
-        if (masterBudget < 0)
+        var ledgerContext = await ledgerPreparer.PrepareAsync(
+            shop.Id,
+            settings,
+            request.Scope,
+            ct);
+        if (ledgerContext.IsError)
         {
-            return Errors.Export.ReadLimitExceeded(ExportReadLimits.SourceRows, mappings.Count + frozen.Count, "tally", "xml");
+            return ledgerContext.Errors;
         }
 
-        var ledgers = new TallyLedgerResolver(profile, frozen, request.Scope);
-        var parties = await catalog.SeedPartiesAsync(shop.Id, ledgers, masterBudget, ct);
-        if (parties.IsError)
-        {
-            return parties.Errors;
-        }
-
-        masterBudget -= parties.Value;
+        var (profile, ledgers, masterBudget) = ledgerContext.Value;
         if (request.Scope == TallyExportScope.OpeningBalances)
         {
             return await OpeningAsync(request, shop, (profile, ledgers), now, masterBudget, ct);
