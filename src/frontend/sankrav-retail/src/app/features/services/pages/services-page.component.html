@@ -119,17 +119,17 @@
   }
 
   @if (showAddOverlay()) {
-    <app-add-service-overlay
+    <app-service-form-overlay
       (saved)="onServiceSaved()"
       (closeRequested)="onCloseAddService()"
-    ></app-add-service-overlay>
+    ></app-service-form-overlay>
   }
 
   @if (editingService(); as serviceBeingEdited) {
-    <app-edit-service-overlay
+    <app-service-form-overlay
       [service]="serviceBeingEdited"
       (saved)="onServiceSaved()"
       (closeRequested)="onCloseEditService()"
-    ></app-edit-service-overlay>
+    ></app-service-form-overlay>
   }
 </section>

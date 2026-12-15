@@ -1,3 +1,8 @@
+.expense-overlay__form app-till-pending-actions:empty,
+.expense-overlay__form app-till-posting-fields:empty {
+  display: none;
+}
+
 .correct-overlay__provenance,
 .correct-overlay__hint {
   margin: 0;

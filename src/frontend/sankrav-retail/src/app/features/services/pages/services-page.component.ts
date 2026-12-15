@@ -42,8 +42,7 @@ import {
   parseGstCatalogueGap,
 } from '../../../shared/gst/gst-supply-class';
 import { ShopGstCatalogueContextService } from '../../../shared/gst/shop-gst-catalogue-context.service';
-import { AddServiceOverlayComponent } from '../components/add-service-overlay.component';
-import { EditServiceOverlayComponent } from '../components/edit-service-overlay.component';
+import { ServiceFormOverlayComponent } from '../components/service-form-overlay.component';
 import { ServicesTableComponent } from '../components/services-table.component';
 
 interface StatusOption {
@@ -76,8 +75,7 @@ const rupeeFormatter = new Intl.NumberFormat('en-IN', {
     LucidePlus,
     LucideRefreshCw,
     LucideSearch,
-    AddServiceOverlayComponent,
-    EditServiceOverlayComponent,
+    ServiceFormOverlayComponent,
     GstGapChipsComponent,
     ServicesTableComponent,
     TranslocoPipe,
