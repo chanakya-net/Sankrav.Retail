@@ -152,6 +152,26 @@ final class LayoutTests: XCTestCase {
         XCTAssertEqual(count, 1)
     }
 
+    func testTrialOfferRequiresNewConsentAfterRefresh() async throws {
+        let device = TestDevice()
+        _ = try await device.authenticated()
+        await device.api.add(.reply(preview(device)), .reply(preview(device)))
+        let screen = try await setup(device)
+        defer { screen.close() }
+        let model = screen.model
+        try await screen.resize(outer)
+        XCTAssertEqual(model.trial.taskTitle, "trial_title")
+        model.consent = true
+        model.refreshTrial()
+        try await model.awaitReady()
+        try await screen.resize(inner)
+        XCTAssertEqual(model.trial.taskTitle, "trial_title")
+        XCTAssertFalse(model.consent)
+        model.acceptTrial()
+        let writes = await device.api.writes(to: device.trialPath)
+        XCTAssertEqual(writes, 0)
+    }
+
     func testOwnerConsentAndPendingOperationSurviveResizeAndSuspension() async throws {
         let device = TestDevice()
         _ = try await device.authenticated()

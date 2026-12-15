@@ -5671,55 +5671,55 @@
         "en-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start a shop trial"
+            "value": "Start with a free trial"
           }
         },
         "bn-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "দোকানের ট্রায়াল শুরু করুন"
+            "value": "ফ্রি ট্রায়াল দিয়ে শুরু করুন"
           }
         },
         "gu-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "દુકાનની અજમાયશ શરૂ કરો"
+            "value": "ફ્રી ટ્રાયલથી શરૂ કરો"
           }
         },
         "hi-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "दुकान का परीक्षण शुरू करें"
+            "value": "निःशुल्क ट्रायल से शुरू करें"
           }
         },
         "kn-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "ಅಂಗಡಿಯ ಪ್ರಯೋಗಾವಧಿ ಆರಂಭಿಸಿ"
+            "value": "ಉಚಿತ ಟ್ರಯಲ್‌ನೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಿ"
           }
         },
         "ml-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "കടയുടെ പരീക്ഷണകാലം ആരംഭിക്കുക"
+            "value": "സൗജന്യ ട്രയലോടെ തുടങ്ങുക"
           }
         },
         "mr-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "दुकानाची चाचणी सुरू करा"
+            "value": "मोफत चाचणीने सुरुवात करा"
           }
         },
         "ta-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "கடையின் சோதனைக் காலத்தைத் தொடங்குங்கள்"
+            "value": "இலவச சோதனையுடன் தொடங்கவும்"
           }
         },
         "te-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "దుకాణ ట్రయల్ ప్రారంభించండి"
+            "value": "ఉచిత ట్రయల్‌తో ప్రారంభించండి"
           }
         }
       }
@@ -24836,6 +24836,183 @@
           "stringUnit": {
             "state": "translated",
             "value": "బ్రౌజర్‌లో లింక్ తెరిచి ప్రక్రియ పూర్తి చేయండి. ఆపై సైన్ ఇన్ చేయడానికి ఇక్కడికి తిరిగి రండి."
+          }
+        }
+      }
+    },
+    "trial_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trial status"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ট্রায়ালের অবস্থা"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ટ્રાયલની સ્થિતિ"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ट्रायल की स्थिति"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಪ್ರಯೋಗಾವಧಿಯ ಸ್ಥಿತಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ട്രയൽ നില"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चाचणी कालावधीची स्थिती"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சோதனைக் கால நிலை"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ట్రయల్ స్థితి"
+          }
+        }
+      }
+    },
+    "trial_check_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh to check the status without sending a new activation request."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নতুন অ্যাক্টিভেশন অনুরোধ না পাঠিয়ে অবস্থা জানতে রিফ্রেশ করুন।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "નવી સક્રિયકરણ વિનંતી મોકલ્યા વિના સ્થિતિ તપાસવા રિફ્રેશ કરો."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नया सक्रियण अनुरोध भेजे बिना स्थिति देखने के लिए रीफ़्रेश करें।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಹೊಸ ಸಕ್ರಿಯಗೊಳಿಸುವ ವಿನಂತಿಯನ್ನು ಕಳುಹಿಸದೆ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಲು ರಿಫ್ರೆಶ್ ಮಾಡಿ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "പുതിയ ആക്ടിവേഷൻ അഭ്യർത്ഥന അയയ്ക്കാതെ നില പരിശോധിക്കാൻ പുതുക്കുക."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नवीन सक्रियण विनंती न पाठवता स्थिती तपासण्यासाठी रिफ्रेश करा."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "புதிய செயல்படுத்தல் கோரிக்கையை அனுப்பாமல் நிலையைப் பார்க்கப் புதுப்பிக்கவும்."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కొత్త యాక్టివేషన్ అభ్యర్థనను పంపకుండా స్థితిని చూసేందుకు రిఫ్రెష్ చేయండి."
+          }
+        }
+      }
+    },
+    "trial_unconfirmed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t confirm whether the trial started."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ট্রায়াল শুরু হয়েছে কি না তা নিশ্চিত করা যায়নি।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ટ્રાયલ શરૂ થઈ છે કે નહીં તેની પુષ્ટિ થઈ શકી નથી."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ट्रायल शुरू हुआ है या नहीं, इसकी पुष्टि नहीं हो सकी।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಪ್ರಯೋಗಾವಧಿ ಪ್ರಾರಂಭವಾಗಿದೆಯೇ ಎಂದು ಖಚಿತಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ട്രയൽ ആരംഭിച്ചോ എന്ന് സ്ഥിരീകരിക്കാനായില്ല."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चाचणी कालावधी सुरू झाला आहे की नाही याची पुष्टी करता आली नाही."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சோதனைக் காலம் தொடங்கியதா என்பதை உறுதிப்படுத்த முடியவில்லை."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ట్రయల్ ప్రారంభమైందో లేదో నిర్ధారించలేకపోయాం."
           }
         }
       }

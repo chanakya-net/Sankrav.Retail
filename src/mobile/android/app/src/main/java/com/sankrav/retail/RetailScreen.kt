@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -157,7 +158,8 @@ internal fun WindowContent(
             }
             val formWidth = panels.form.right - panels.form.left
             val wideCanvas = formWidth >= Scale.twoColumnMin
-            val top = state.panel == Panel.Settings || state.shopPhase != null || state.stage is Stage.Billing
+            val top =
+                state.panel == Panel.Settings || state.shopPhase != null || state.stage is Stage.Billing || state.stage is Stage.Trial
             val align = if (top) Alignment.TopCenter else Alignment.Center
             Box(Modifier.pane(panels.form).testTag("task"), contentAlignment = align) {
                 Form(state, events, wideCanvas, panels.companion == null)
@@ -249,7 +251,7 @@ private fun Companion(
     val colors = LocalBrand.current
     val summary =
         when (state.stage) {
-            is Stage.Trial -> R.string.trial_capabilities
+            is Stage.Trial -> null
             is Stage.Setup -> R.string.shop_setup
             is Stage.Billing -> R.string.billing_intro
             else -> R.string.welcome
@@ -274,6 +276,7 @@ private fun Companion(
             }
             val phase = state.shopPhase
             if (phase != null) return@Column ShopOutline(phase)
+            if (summary == null) return@Column
             SectionCard(tonal = true) { Text(stringResource(summary), style = MaterialTheme.typography.bodyMedium, color = colors.ink2) }
         }
         if (showDivider) {
@@ -317,7 +320,7 @@ private fun Form(
                         .padding(horizontal = Scale.field, vertical = Scale.field),
                 verticalArrangement = Arrangement.spacedBy(Scale.field),
             ) {
-                BrandHeader(state, events)
+                BrandHeader(state, events, compact)
                 if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 state.problem?.let { Notice(it.messageId, Tone.Error) }
                 FormBody(state, events)
@@ -330,6 +333,7 @@ private fun Form(
 private fun BrandHeader(
     state: RetailState,
     events: RetailEvents,
+    compact: Boolean,
 ) {
     val colors = LocalBrand.current
     Column(verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
@@ -351,14 +355,19 @@ private fun BrandHeader(
                     )
                 }
             }
-            val creatingShop = state.shopPhase != null && state.panel == Panel.Form
-            if (!creatingShop || !state.canGoBack) Image(painterResource(R.drawable.brand_symbol), null, Modifier.size(Scale.symbol))
-            Text(
-                text = state.account?.activeShop?.shopName ?: stringResource(if (creatingShop) R.string.first_shop else R.string.app_name),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium,
-                color = colors.ink,
-            )
+            if (!compact && state.stage is Stage.Trial) {
+                Spacer(Modifier.weight(1f))
+            } else {
+                val creatingShop = state.shopPhase != null && state.panel == Panel.Form
+                if (!creatingShop || !state.canGoBack) Image(painterResource(R.drawable.brand_symbol), null, Modifier.size(Scale.symbol))
+                val title = if (creatingShop) R.string.first_shop else R.string.app_name
+                Text(
+                    text = state.account?.activeShop?.shopName ?: stringResource(title),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.ink,
+                )
+            }
             if (state.panel == Panel.Form) {
                 FilledTonalIconButton(
                     onClick = { events.shell(ShellAction.Settings) },

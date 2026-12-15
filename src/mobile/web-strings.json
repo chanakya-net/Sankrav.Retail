@@ -94,7 +94,7 @@
   "review_shop": "shops.createGst.review",
   "shop_recovery": "shopSetup.selectExistingShop",
   "refresh": "shopSetup.refresh",
-  "trial_title": "billing.trial.title",
+  "trial_title": "billing.hub.plans.trialHeading",
   "trial_terms": "billing.trial.terms",
   "trial_no_charge": "billing.trial.noCharge",
   "trial_accept": "billing.trial.confirmTerms",

@@ -122,9 +122,7 @@ struct RetailRootView: View {
     }
 
     private var workflowAlignment: Alignment {
-        if model.destination == .shop { return .top }
-        if model.destination == .trial, case .affiliation = model.trial { return .top }
-        return .center
+        model.destination == .shop || model.destination == .trial ? .top : .center
     }
 
     private var canvasWidth: CGFloat {
@@ -139,8 +137,7 @@ struct RetailRootView: View {
         case .identity: model.identity.step.title
         case .shop: model.shop.step.title
         case .selection: "select_shop"
-        case .trial:
-            if case .affiliation(let state) = model.trial { state.heading } else { "trial_title" }
+        case .trial: model.trial.taskTitle
         case .startup: "loading"
         case .recovery, .uncertain: "shop_recovery"
         }

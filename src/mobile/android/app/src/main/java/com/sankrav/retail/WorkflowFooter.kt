@@ -31,7 +31,7 @@ internal fun WorkflowFooter(
             logout()
         }
     }
-    if (state.stage is Stage.Billing) {
+    if (state.stage is Stage.Billing || state.stage is Stage.Trial) {
         HorizontalDivider(color = LocalBrand.current.border)
         if (state.showShopFooter) {
             Text(

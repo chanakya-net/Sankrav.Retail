@@ -96,7 +96,7 @@
     <string name="review_shop">தொடர்வதற்கு முன் விவரங்களைச் சரிபார்த்துத் தேவையான மாற்றங்களைச் செய்யவும்.</string>
     <string name="shop_recovery">மற்றொரு கடையை உருவாக்கும் முன் ஏற்கனவே உள்ள கடையைத் தேர்ந்தெடுக்கவும் அல்லது உதவியைத் தொடர்புகொள்ளவும்.</string>
     <string name="refresh">அமைப்பைப் புதுப்பிக்கவும்</string>
-    <string name="trial_title">கடையின் சோதனைக் காலத்தைத் தொடங்குங்கள்</string>
+    <string name="trial_title">இலவச சோதனையுடன் தொடங்கவும்</string>
     <string name="trial_terms">சோதனை விதிமுறைகளின் பதிப்பு (கொள்கைத் திருத்தம்)</string>
     <string name="trial_no_charge">அட்டை தேவையில்லை. தானியங்கிக் கட்டணமோ கூடுதல் காலமோ இல்லை.</string>
     <string name="trial_accept">இந்தச் சோதனை விதிமுறைகளை ஏற்கிறேன்.</string>
@@ -421,6 +421,9 @@
     <string name="login">உள்நுழைக</string>
     <string name="reset_description">கடவுச்சொல்லை மீட்டமைக்கும் இணைப்பைப் பெற உங்கள் கணக்கின் மின்னஞ்சல் முகவரியை உள்ளிடவும்.</string>
     <string name="browser_handoff">உலாவியில் இணைப்பைத் திறந்து செயல்முறையை முடிக்கவும். பிறகு உள்நுழைய இங்கே திரும்பவும்.</string>
+    <string name="trial_status">சோதனைக் கால நிலை</string>
+    <string name="trial_check_hint">புதிய செயல்படுத்தல் கோரிக்கையை அனுப்பாமல் நிலையைப் பார்க்கப் புதுப்பிக்கவும்.</string>
+    <string name="trial_unconfirmed">சோதனைக் காலம் தொடங்கியதா என்பதை உறுதிப்படுத்த முடியவில்லை.</string>
     <string name="trial_start">சோதனையைத் தொடங்கு</string>
     <string name="trial_ineligible">இந்தக் கடை சோதனைக்குத் தகுதியற்றது.</string>
     <string name="access_denied">இதைச் செய்ய உங்களுக்கு அனுமதி இல்லை.</string>

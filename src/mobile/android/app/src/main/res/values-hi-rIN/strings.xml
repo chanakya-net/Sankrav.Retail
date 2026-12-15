@@ -96,7 +96,7 @@
     <string name="review_shop">आगे बढ़ने से पहले जानकारी देखें और ज़रूरत हो तो बदलें।</string>
     <string name="shop_recovery">दूसरी दुकान बनाने से पहले मौजूदा दुकान चुनें या सहायता से संपर्क करें।</string>
     <string name="refresh">सेटअप रीफ़्रेश करें</string>
-    <string name="trial_title">दुकान का परीक्षण शुरू करें</string>
+    <string name="trial_title">निःशुल्क ट्रायल से शुरू करें</string>
     <string name="trial_terms">परीक्षण शर्तों का संस्करण (नीति संशोधन)</string>
     <string name="trial_no_charge">कार्ड की ज़रूरत नहीं। कोई स्वचालित शुल्क या अतिरिक्त अवधि नहीं।</string>
     <string name="trial_accept">मैं परीक्षण की ये शर्तें स्वीकार करता हूँ।</string>
@@ -421,6 +421,9 @@
     <string name="login">लॉगिन करें</string>
     <string name="reset_description">पासवर्ड रीसेट लिंक पाने के लिए अपने खाते का ईमेल दर्ज करें।</string>
     <string name="browser_handoff">ब्राउज़र में लिंक खोलकर प्रक्रिया पूरी करें। फिर साइन इन करने के लिए यहाँ लौटें।</string>
+    <string name="trial_status">ट्रायल की स्थिति</string>
+    <string name="trial_check_hint">नया सक्रियण अनुरोध भेजे बिना स्थिति देखने के लिए रीफ़्रेश करें।</string>
+    <string name="trial_unconfirmed">ट्रायल शुरू हुआ है या नहीं, इसकी पुष्टि नहीं हो सकी।</string>
     <string name="trial_start">ट्रायल शुरू करें</string>
     <string name="trial_ineligible">यह दुकान ट्रायल के लिए पात्र नहीं है।</string>
     <string name="access_denied">आपको यह करने की अनुमति नहीं है।</string>
