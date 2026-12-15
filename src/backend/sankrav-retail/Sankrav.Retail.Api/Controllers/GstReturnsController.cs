@@ -62,14 +62,9 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
             return auth;
         }
 
-        if (!TryParseReturnType(returnType, out var parsedType))
+        if (CheckPeriodRoute(TryParseReturnType, returnType, period, out var parsedType, out var periodStart) is { } invalid)
         {
-            return Errors.GstReturn.ReturnTypeInvalid.ToProblemResult();
-        }
-
-        if (!MonthRouteValue.TryParseStart(period, out var periodStart))
-        {
-            return Errors.GstReturn.PeriodInvalid.ToProblemResult();
+            return invalid;
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<GstReturnPeriodDetailDto>>(
@@ -94,14 +89,9 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
             return auth;
         }
 
-        if (!TryParseGstr1ReturnType(returnType, out var parsedType))
+        if (CheckPeriodRoute(TryParseGstr1ReturnType, returnType, period, out var parsedType, out var periodStart) is { } invalid)
         {
-            return Errors.GstReturn.ReturnTypeInvalid.ToProblemResult();
-        }
-
-        if (!MonthRouteValue.TryParseStart(period, out var periodStart))
-        {
-            return Errors.GstReturn.PeriodInvalid.ToProblemResult();
+            return invalid;
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<Gstr1SummaryDto>>(
@@ -128,14 +118,9 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
             return auth;
         }
 
-        if (!TryParseGstr1ReturnType(returnType, out var parsedType))
+        if (CheckPeriodRoute(TryParseGstr1ReturnType, returnType, period, out var parsedType, out var periodStart) is { } invalid)
         {
-            return Errors.GstReturn.ReturnTypeInvalid.ToProblemResult();
-        }
-
-        if (!MonthRouteValue.TryParseStart(period, out var periodStart))
-        {
-            return Errors.GstReturn.PeriodInvalid.ToProblemResult();
+            return invalid;
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<Gstr1ExportResult>>(
@@ -168,14 +153,9 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
             return auth;
         }
 
-        if (!TryParseReturnType(returnType, out var parsedType))
+        if (CheckPeriodRoute(TryParseReturnType, returnType, period, out var parsedType, out var periodStart) is { } invalid)
         {
-            return Errors.GstReturn.ReturnTypeInvalid.ToProblemResult();
-        }
-
-        if (!MonthRouteValue.TryParseStart(period, out var periodStart))
-        {
-            return Errors.GstReturn.PeriodInvalid.ToProblemResult();
+            return invalid;
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<GstReturnPeriodDetailDto>>(
@@ -209,14 +189,9 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
             return auth;
         }
 
-        if (!TryParseReturnType(returnType, out var parsedType))
+        if (CheckPeriodRoute(TryParseReturnType, returnType, period, out var parsedType, out var periodStart) is { } invalid)
         {
-            return Errors.GstReturn.ReturnTypeInvalid.ToProblemResult();
-        }
-
-        if (!MonthRouteValue.TryParseStart(period, out var periodStart))
-        {
-            return Errors.GstReturn.PeriodInvalid.ToProblemResult();
+            return invalid;
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<GstReturnPeriodDetailDto>>(
@@ -235,6 +210,26 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
         return result.ToActionResult(Ok);
     }
 #pragma warning restore CA1062
+
+    private delegate bool ReturnTypeParser(string value, out GstReturnType returnType);
+
+    private static IActionResult? CheckPeriodRoute(
+        ReturnTypeParser parseReturnType,
+        string returnType,
+        string period,
+        out GstReturnType parsedType,
+        out DateOnly periodStart)
+    {
+        periodStart = default;
+        if (!parseReturnType(returnType, out parsedType))
+        {
+            return Errors.GstReturn.ReturnTypeInvalid.ToProblemResult();
+        }
+
+        return MonthRouteValue.TryParseStart(period, out periodStart)
+            ? null
+            : Errors.GstReturn.PeriodInvalid.ToProblemResult();
+    }
 
     private static bool TryParseGstr1ReturnType(string value, out GstReturnType returnType)
     {
