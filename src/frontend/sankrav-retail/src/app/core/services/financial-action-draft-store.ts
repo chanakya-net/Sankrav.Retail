@@ -1,43 +1,16 @@
 import { Observable, Subject } from 'rxjs';
 import type { ScopeOwner } from '../context/shop-scope';
-import { isScopeChangeError } from '../context/scoped-request';
-import { classifyFinancialOperationFailure } from './financial-operation-intent.service';
-export interface FinancialDraftRecord<D, P> {
-  schemaVersion: 1;
-  userId: string;
-  shopId: string;
-  targetId: string;
-  revision: number;
-  draft: D;
-  pending: { operationKey: string; payload: P; status: 'sending' | 'unknown' } | null;
-  confirmedOperationKey: string | null;
-  updatedAt: string;
-}
-type DraftUpdate<D, P> = (
-  current: FinancialDraftRecord<D, P> | null,
-  proofs: IDBObjectStore,
-) => FinancialDraftRecord<D, P> | null;
+import {
+  type DraftStoreOptions,
+  type DraftUpdate,
+  type FinancialDraftRecord,
+  type TransactOptions,
+  classifyDraftFailure,
+  findPendingPeer,
+  openDraftDatabase,
+} from './financial-action-draft-store.helpers';
 
-interface DraftStoreOptions<D, P> {
-  namespace: string;
-  diagnosticName: string;
-  conflict: () => Error;
-  payload: (draft: D, operationKey: string) => P;
-  externalKey?: (draft: D) => string | undefined;
-  pendingPrefix?: (targetId: string) => string | undefined;
-  notify?: boolean;
-}
-
-function classifyDraftFailure(error: unknown, wasUnknown: boolean): 'unknown' | 'rejected' {
-  const code = (error as { error?: { code?: string; title?: string } })?.error;
-  return wasUnknown ||
-    isScopeChangeError(error) ||
-    code?.code === 'Operation.PayloadMismatch' ||
-    code?.title === 'Operation.PayloadMismatch' ||
-    classifyFinancialOperationFailure(error) !== 'rejected'
-    ? 'unknown'
-    : 'rejected';
-}
+export type { FinancialDraftRecord };
 /** Shared version-3 storage engine. Namespaces and wire payload adapters preserve existing records. */
 export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
   constructor(private readonly options: DraftStoreOptions<D, P>) {}
@@ -86,7 +59,10 @@ export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
     }
   }
   async load(scope: ScopeOwner, targetId: string): Promise<FinancialDraftRecord<D, P> | null> {
-    return this.transact(scope, targetId, 'readonly', (current) => current);
+    const resolvedTarget = this.options.resolveAlias?.canonicalTarget(targetId) ?? targetId;
+    return this.transact(scope, resolvedTarget, 'readonly', (current) => current, {
+      includeAliases: !!this.options.resolveAlias,
+    });
   }
   save(
     scope: ScopeOwner,
@@ -112,9 +88,10 @@ export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
     prepare: boolean,
   ): Promise<FinancialDraftRecord<D, P>> {
     const snapshot = structuredClone(draft);
+    const resolvedTarget = this.options.resolveAlias?.canonicalTarget(targetId) ?? targetId;
     const record = await this.transact(
       scope,
-      targetId,
+      resolvedTarget,
       'readwrite',
       (current) => {
         if (prepare && current?.pending)
@@ -137,7 +114,7 @@ export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
           schemaVersion: 1,
           userId: scope.userId,
           shopId: scope.shopId,
-          targetId: targetId,
+          targetId: resolvedTarget,
           revision: revision + 1,
           draft: snapshot,
           pending: operationKey
@@ -151,8 +128,11 @@ export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
           updatedAt: new Date().toISOString(),
         };
       },
-      true,
-      prepare ? this.options.pendingPrefix?.(targetId) : undefined,
+      {
+        preventCompletedTarget: this.options.preventCompletedTarget ?? true,
+        pendingPrefix: prepare ? this.options.pendingPrefix?.(resolvedTarget) : undefined,
+        includeAliases: !!this.options.resolveAlias,
+      },
     );
     return record;
   }
@@ -243,7 +223,8 @@ export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
     const record = await this.transact(scope, targetId, 'readwrite', (current) => {
       if (current?.pending?.operationKey !== operationKey) return current;
       matched = true;
-      outcome = classifyDraftFailure(error, recovery || current.pending.status === 'unknown');
+      const classifier = this.options.classifyFailure ?? classifyDraftFailure;
+      outcome = classifier(error, recovery || current.pending.status === 'unknown');
       return {
         ...current,
         revision: current.revision + 1,
@@ -315,31 +296,26 @@ export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
     scope: ScopeOwner,
     targetId: string,
     mode: IDBTransactionMode,
-    update: (
-      current: FinancialDraftRecord<D, P> | null,
-      proofs: IDBObjectStore,
-    ) => FinancialDraftRecord<D, P>,
-    preventCompletedTarget?: boolean,
-    pendingPrefix?: string,
+    update: (current: FinancialDraftRecord<D, P> | null, proofs: IDBObjectStore) => FinancialDraftRecord<D, P>,
+    options?: TransactOptions,
   ): Promise<FinancialDraftRecord<D, P>>;
   private transact(
     scope: ScopeOwner,
     targetId: string,
     mode: IDBTransactionMode,
     update: DraftUpdate<D, P>,
-    preventCompletedTarget?: boolean,
-    pendingPrefix?: string,
+    options?: TransactOptions,
   ): Promise<FinancialDraftRecord<D, P> | null>;
   private async transact(
     scope: ScopeOwner,
     targetId: string,
     mode: IDBTransactionMode,
     update: DraftUpdate<D, P>,
-    preventCompletedTarget = false,
-    pendingPrefix?: string,
+    options: TransactOptions = {},
   ): Promise<FinancialDraftRecord<D, P> | null> {
-    if (!scope.userId || !scope.shopId || !targetId)
+    if (!scope.userId || !scope.shopId || !targetId) {
       throw new Error(`${this.options.diagnosticName} owner is incomplete.`);
+    }
     const db = await this.open();
     try {
       return await new Promise((resolve, reject) => {
@@ -354,56 +330,100 @@ export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
         };
         tx.onabort = tx.onerror = () =>
           reject(failure ?? tx.error ?? new Error(`${this.options.diagnosticName} storage transaction failed.`));
-        const request = store.get(key);
+        const request = this.openRecordRequest(store, scope, key, !!options.includeAliases);
         request.onsuccess = () => {
           const applyUpdate = () => {
             try {
-              const current = (request.result as FinancialDraftRecord<D, P> | undefined) ?? null;
+              const current = this.extractCurrent(request.result, targetId, !!options.includeAliases);
               result = update(current, tx.objectStore(this.confirmations));
-              if (mode === 'readwrite') this.preserveConfirmation(tx, scope, targetId, result, current);
-              if (mode === 'readwrite' && result !== current) {
-                if (result) store.put(result);
-                else store.delete(key);
-              }
+              this.applyMutation({ tx, store, scope, targetId, key, mode }, current, result);
             } catch (error) {
               failure = error;
               tx.abort();
             }
           };
           const checkCompletion = () => {
-            if (preventCompletedTarget) {
-              // Completion is terminal for this action intent. Check durable proofs in the same
-              // transaction as the revision CAS, even after the editable row was cleaned.
-              const proof = tx.objectStore(this.confirmations).index('target').get(key);
-              proof.onsuccess = () => {
-                if (proof.result) {
-                  failure = this.options.conflict();
-                  tx.abort();
-                } else applyUpdate();
-              };
-            } else applyUpdate();
-          };
-          if (pendingPrefix) {
-            // Prefix recovery and new-cycle preparation share this write transaction. Separate
-            // list/read calls cannot prevent two tabs from creating different-cycle requests.
-            const peers = store.getAll();
-            peers.onsuccess = () => {
-              const prior = this.pendingPeer(peers.result, scope, pendingPrefix);
-              if (prior && prior.targetId !== targetId) {
-                result = {
-                  ...prior,
-                  revision: prior.revision + 1,
-                  pending: { ...prior.pending, status: 'unknown' },
-                  updatedAt: new Date().toISOString(),
-                };
-                store.put(result);
-              } else checkCompletion();
+            if (!options.preventCompletedTarget) {
+              applyUpdate();
+              return;
+            }
+            const proof = tx.objectStore(this.confirmations).index('target').get(key);
+            proof.onsuccess = () => {
+              if (proof.result) {
+                failure = this.options.conflict();
+                tx.abort();
+              } else applyUpdate();
             };
-          } else checkCompletion();
+          };
+          if (!options.pendingPrefix) {
+            checkCompletion();
+            return;
+          }
+          const peers = store.getAll();
+          peers.onsuccess = () => {
+            const prior = findPendingPeer<D, P>(
+              peers.result as FinancialDraftRecord<D, P>[],
+              scope,
+              options.pendingPrefix ?? '',
+            );
+            if (prior && prior.targetId !== targetId) {
+              result = {
+                ...prior,
+                revision: prior.revision + 1,
+                pending: { ...prior.pending, status: 'unknown' },
+                updatedAt: new Date().toISOString(),
+              };
+              store.put(result);
+            } else checkCompletion();
+          };
         };
       });
     } finally {
       db.close();
+    }
+  }
+
+  private openRecordRequest(
+    store: IDBObjectStore,
+    scope: ScopeOwner,
+    key: IDBValidKey,
+    includeAliases: boolean,
+  ): IDBRequest {
+    return includeAliases && this.options.resolveAlias
+      ? store.getAll(IDBKeyRange.bound([scope.userId, scope.shopId], [scope.userId, scope.shopId, []]))
+      : store.get(key);
+  }
+
+  private extractCurrent(
+    raw: unknown,
+    targetId: string,
+    includeAliases: boolean,
+  ): FinancialDraftRecord<D, P> | null {
+    return includeAliases && this.options.resolveAlias
+      ? this.options.resolveAlias.selectDraft(raw as FinancialDraftRecord<D, P>[], targetId)
+      : ((raw as FinancialDraftRecord<D, P> | undefined) ?? null);
+  }
+
+  private applyMutation(
+    ctx: {
+      tx: IDBTransaction;
+      store: IDBObjectStore;
+      scope: ScopeOwner;
+      targetId: string;
+      key: IDBValidKey;
+      mode: IDBTransactionMode;
+    },
+    current: FinancialDraftRecord<D, P> | null,
+    result: FinancialDraftRecord<D, P> | null,
+  ): void {
+    if (ctx.mode !== 'readwrite') return;
+    this.preserveConfirmation(ctx.tx, ctx.scope, ctx.targetId, result, current);
+    if (result === current) return;
+    if (result) ctx.store.put(result);
+    if (current && result?.targetId !== current.targetId) {
+      ctx.store.delete([ctx.scope.userId, ctx.scope.shopId, current.targetId]);
+    } else if (!result) {
+      ctx.store.delete(ctx.key);
     }
   }
   private preserveConfirmation(
@@ -431,55 +451,12 @@ export class FinancialActionDraftStore<D, P extends { operationKey: string }> {
     }
   }
 
-  private pendingPeer(
-    records: FinancialDraftRecord<D, P>[],
-    scope: ScopeOwner,
-    pendingPrefix: string,
-  ) {
-    type Record = FinancialDraftRecord<D, P>;
-    return records.find(
-      (x): x is Record & { pending: NonNullable<Record['pending']> } =>
-        x.userId === scope.userId &&
-        x.shopId === scope.shopId &&
-        x.targetId.startsWith(pendingPrefix) &&
-        !!x.pending,
-    );
-  }
-
   private open(): Promise<IDBDatabase> {
-    if (typeof indexedDB === 'undefined')
-      return Promise.reject(new Error('IndexedDB is unavailable.'));
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open(this.options.namespace, 3);
-      let blocked = false;
-      request.onupgradeneeded = () => {
-        const proofs = request.result.objectStoreNames.contains(this.confirmations)
-          // IndexedDB supplies the version-change transaction during upgrade.
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-          ? request.transaction!.objectStore(this.confirmations)
-          : request.result.createObjectStore(this.confirmations, {
-              keyPath: ['userId', 'shopId', 'targetId', 'operationKey'],
-            });
-        if (!proofs.indexNames.contains('target'))
-          proofs.createIndex('target', ['userId', 'shopId', 'targetId']);
-        if (!request.result.objectStoreNames.contains(this.store))
-          request.result.createObjectStore(this.store, {
-            keyPath: ['userId', 'shopId', 'targetId'],
-          });
-      };
-      request.onblocked = () => {
-        blocked = true;
-        reject(new Error(`${this.options.diagnosticName} storage is blocked.`));
-      };
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        if (blocked) {
-          request.result.close();
-          return;
-        }
-        request.result.onversionchange = () => request.result.close();
-        resolve(request.result);
-      };
-    });
+    return openDraftDatabase(
+      this.options.namespace,
+      this.options.diagnosticName,
+      this.store,
+      this.confirmations,
+    );
   }
 }
