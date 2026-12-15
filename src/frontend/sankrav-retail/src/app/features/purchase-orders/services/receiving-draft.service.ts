@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import type { ScopeOwner } from '../../../core/context/shop-scope';
+import { openIndexedDb } from '../../../core/storage/indexeddb.util';
 import { classifyReceivingFailure } from './receiving-errors';
 import type { ReceivePurchaseOrderRequest } from './purchase-order.service';
 import type { ReceivingDraftRecord, ReceivingEditableDraft } from './receiving.models';
@@ -303,34 +304,22 @@ export class ReceivingDraftService {
     }
   }
   private open(): Promise<IDBDatabase> {
-    if (typeof indexedDB === 'undefined')
-      return Promise.reject(new Error('IndexedDB is unavailable.'));
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open('intelibill-purchase-receiving', 2);
-      let blocked = false;
-      request.onupgradeneeded = () => {
-        if (!request.result.objectStoreNames.contains(this.confirmations))
-          request.result.createObjectStore(this.confirmations, {
+    return openIndexedDb({
+      name: 'intelibill-purchase-receiving',
+      version: 2,
+      blockedMessage: 'Receiving storage is blocked.',
+      onUpgrade: (database) => {
+        if (!database.objectStoreNames.contains(this.confirmations)) {
+          database.createObjectStore(this.confirmations, {
             keyPath: ['userId', 'shopId', 'purchaseOrderId', 'operationId'],
           });
-        if (!request.result.objectStoreNames.contains(this.store))
-          request.result.createObjectStore(this.store, {
+        }
+        if (!database.objectStoreNames.contains(this.store)) {
+          database.createObjectStore(this.store, {
             keyPath: ['userId', 'shopId', 'purchaseOrderId'],
           });
-      };
-      request.onblocked = () => {
-        blocked = true;
-        reject(new Error('Receiving storage is blocked.'));
-      };
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        if (blocked) {
-          request.result.close();
-          return;
         }
-        request.result.onversionchange = () => request.result.close();
-        resolve(request.result);
-      };
+      },
     });
   }
 }
