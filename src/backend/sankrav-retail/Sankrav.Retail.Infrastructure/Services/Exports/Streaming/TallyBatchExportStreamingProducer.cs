@@ -3,7 +3,6 @@ using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Storage;
 using Sankrav.Retail.Application.Features.Exports.Jobs;
-using Sankrav.Retail.Application.Features.Exports.Sales.Queries.ExportSales;
 using Sankrav.Retail.Application.Features.Exports.Sales.Services;
 using Sankrav.Retail.Application.Features.Exports.Tally;
 using Sankrav.Retail.Domain.Entities;
@@ -216,31 +215,10 @@ internal sealed class TallyBatchExportStreamingProducer(
 
         using var document = parsedDoc.Value;
         var root = document.RootElement;
-        if (!ExportJobParameterReader.TryGetRequiredDate(root, "from", out var from)
-            || !ExportJobParameterReader.TryGetRequiredDate(root, "to", out var to))
+        var range = TallyJobParameters.Read(root);
+        if (range.IsError)
         {
-            return Errors.ExportJob.InvalidParameters;
-        }
-
-        if (from == DateOnly.MinValue || to == DateOnly.MaxValue)
-        {
-            return Errors.TallyExport.SelectionInvalid;
-        }
-
-        if (SalesExportRange.Validate(from, to) is { } rangeError)
-        {
-            return rangeError;
-        }
-
-        if (!ExportJobParameterReader.TryGetOptionalString(root, "scope", out var rawScope))
-        {
-            return Errors.ExportJob.InvalidParameters;
-        }
-
-        var scopeText = rawScope ?? nameof(TallyExportScope.All);
-        if (!TallyStreamingHelpers.TryParseNonOpeningScope(scopeText, out var scope))
-        {
-            return Errors.TallyExport.SelectionInvalid;
+            return range.Errors;
         }
 
         if (!ExportJobParameterReader.TryGetRequiredString(root, "mode", out var modeText)
@@ -249,7 +227,11 @@ internal sealed class TallyBatchExportStreamingProducer(
             return Errors.TallyExport.SelectionInvalid;
         }
 
-        return new TallyBatchJobParameters(from, to, scope, mode);
+        return new TallyBatchJobParameters(
+            range.Value.From,
+            range.Value.To,
+            range.Value.Scope,
+            mode);
     }
 
     private sealed record TallyBatchJobParameters(
