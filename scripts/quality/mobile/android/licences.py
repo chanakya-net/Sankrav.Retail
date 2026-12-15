@@ -15,7 +15,6 @@ APPROVED = {
 # whose redistribution notices ship in the Android scanner asset.
 SCANNER_LICENSES = {
     "androidx.camera:camera-core": {"BSD-3-Clause"},
-    "org.checkerframework:checker-qual": {"The MIT License"},
 }
 
 
