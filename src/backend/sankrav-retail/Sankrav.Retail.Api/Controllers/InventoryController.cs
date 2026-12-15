@@ -29,8 +29,7 @@ public sealed partial class InventoryController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetInventoryBatches(CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -56,8 +55,7 @@ public sealed partial class InventoryController : AuthenticatedControllerBase
         CancellationToken cancellationToken = default)
 #pragma warning restore IB1004
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -92,8 +90,7 @@ public sealed partial class InventoryController : AuthenticatedControllerBase
         CancellationToken cancellationToken = default)
 #pragma warning restore IB1004
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -122,8 +119,7 @@ public sealed partial class InventoryController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.NewTrading)]
     public async Task<IActionResult> AddInventory([FromBody] AddInventoryRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -165,8 +161,7 @@ public sealed partial class InventoryController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.NewTrading)]
     public async Task<IActionResult> AddInventoryBatch([FromBody] AddInventoryBatchRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

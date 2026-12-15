@@ -29,8 +29,7 @@ public sealed class TillsController(IMessageBus bus) : AuthenticatedControllerBa
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> Capabilities(CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -44,8 +43,7 @@ public sealed class TillsController(IMessageBus bus) : AuthenticatedControllerBa
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> Get(CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -59,8 +57,7 @@ public sealed class TillsController(IMessageBus bus) : AuthenticatedControllerBa
     [SuspensionAtSource]
     public async Task<IActionResult> Create(CreateTillRequest request, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -76,8 +73,7 @@ public sealed class TillsController(IMessageBus bus) : AuthenticatedControllerBa
     public async Task<IActionResult> Sessions([FromQuery] TillSessionState? state, [FromQuery] DateOnly? businessDate,
         [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -95,8 +91,7 @@ public sealed class TillsController(IMessageBus bus) : AuthenticatedControllerBa
         [FromQuery] int pageSize = 20,
         CancellationToken ct = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -112,8 +107,7 @@ public sealed class TillsController(IMessageBus bus) : AuthenticatedControllerBa
     [SuspensionAtSource]
     public async Task<IActionResult> Open(Guid id, OpenTillRequest request, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -130,8 +124,7 @@ public sealed class TillsController(IMessageBus bus) : AuthenticatedControllerBa
     [SuspensionAtSource]
     public async Task<IActionResult> Move(Guid id, TillCashMovementRequest request, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -157,8 +150,7 @@ public sealed class TillsController(IMessageBus bus) : AuthenticatedControllerBa
     [SuspensionAtSource]
     public async Task<IActionResult> Close(Guid id, CloseTillRequest request, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -179,8 +171,7 @@ public sealed class TillsController(IMessageBus bus) : AuthenticatedControllerBa
     [SuspensionAtSource]
     public async Task<IActionResult> Review(Guid id, ReviewTillCloseRequest request, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -194,8 +185,7 @@ public sealed class TillsController(IMessageBus bus) : AuthenticatedControllerBa
     [LicenceAction(LicenceAction.Recovery)]
     public async Task<IActionResult> Operation(string type, string key, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

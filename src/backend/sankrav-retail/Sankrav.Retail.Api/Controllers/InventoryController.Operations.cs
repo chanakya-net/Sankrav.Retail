@@ -26,8 +26,7 @@ public sealed partial class InventoryController
     [LicenceAction(LicenceAction.SourceCorrection)]
     public async Task<IActionResult> VoidBatch(Guid batchId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -48,8 +47,7 @@ public sealed partial class InventoryController
         [FromBody] VoidAdjustmentRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -71,8 +69,7 @@ public sealed partial class InventoryController
         [FromBody] CreateAdjustmentRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -101,8 +98,7 @@ public sealed partial class InventoryController
     [SuspensionAtSource(CheckRecovery = true)]
     public async Task<IActionResult> CountStock(Guid batchId, [FromBody] CountStockRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -132,8 +128,7 @@ public sealed partial class InventoryController
         [FromBody] UpdateBatchPricesRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -173,8 +168,7 @@ public sealed partial class InventoryController
         [FromBody] CorrectReceiptCostRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -209,8 +203,7 @@ public sealed partial class InventoryController
         [FromBody] ReassignBatchSupplierRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -236,8 +229,7 @@ public sealed partial class InventoryController
         CancellationToken cancellationToken,
         [FromQuery] bool includeUnavailable = false)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

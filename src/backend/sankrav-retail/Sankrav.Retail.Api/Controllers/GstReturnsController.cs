@@ -36,8 +36,7 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
         [FromQuery] int? fiscalYear,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -58,8 +57,7 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
         string period,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -91,8 +89,7 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
         string period,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -126,8 +123,7 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
         [FromQuery] string format = "json",
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -167,8 +163,7 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
         [FromBody] PrepareGstReturnRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -209,8 +204,7 @@ public sealed class GstReturnsController(IMessageBus bus) : AuthenticatedControl
         [FromBody] FileGstReturnRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

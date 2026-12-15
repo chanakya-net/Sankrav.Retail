@@ -27,8 +27,7 @@ public sealed class FinancialOperationsController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.Recovery)]
     public async Task<IActionResult> GetFinancialOperation(string operationType, string operationKey, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

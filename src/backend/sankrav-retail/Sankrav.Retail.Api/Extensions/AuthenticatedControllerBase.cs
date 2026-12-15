@@ -77,8 +77,7 @@ public abstract class AuthenticatedControllerBase : ControllerBase
     [NonAction]
     protected IActionResult? CheckAuthAndShop()
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }

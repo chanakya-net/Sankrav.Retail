@@ -24,8 +24,7 @@ public sealed partial class SalesController : AuthenticatedControllerBase
         [FromBody] ReserveInvoiceLeaseRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -57,8 +56,7 @@ public sealed partial class SalesController : AuthenticatedControllerBase
         [FromBody] OfflineSalesSyncRequest? request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -147,8 +145,7 @@ public sealed partial class SalesController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> PreviewSale([FromBody] PreviewSaleRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

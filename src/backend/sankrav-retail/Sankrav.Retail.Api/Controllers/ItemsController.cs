@@ -85,8 +85,7 @@ public sealed class ItemsController : AuthenticatedControllerBase
         [FromQuery] GstCatalogueGap? gstGap = null,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -105,8 +104,7 @@ public sealed class ItemsController : AuthenticatedControllerBase
         [FromQuery] string? barcode,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -138,8 +136,7 @@ public sealed class ItemsController : AuthenticatedControllerBase
     [SuspensionAtSource(CheckRecovery = true)]
     public async Task<IActionResult> AddItem([FromBody] AddItemRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -173,8 +170,7 @@ public sealed class ItemsController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.OperationalCapacity)]
     public async Task<IActionResult> GenerateItemBarcode(CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -197,8 +193,7 @@ public sealed class ItemsController : AuthenticatedControllerBase
         [FromBody] PrintBarcodeLabelsRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -220,8 +215,7 @@ public sealed class ItemsController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.OperationalCapacity)]
     public async Task<IActionResult> UpdateItem(Guid itemId, [FromBody] UpdateItemRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

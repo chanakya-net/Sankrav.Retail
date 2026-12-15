@@ -16,8 +16,7 @@ public sealed partial class SalesController
     [LicenceAction(LicenceAction.SourceCorrection)]
     public async Task<IActionResult> PreviewCancellation(Guid saleId, [FromServices] SaleCancellationService service, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -36,8 +35,7 @@ public sealed partial class SalesController
         [FromServices] SaleCancellationService service,
         CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

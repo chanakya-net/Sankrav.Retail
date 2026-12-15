@@ -39,8 +39,7 @@ public sealed class SuppliersController : AuthenticatedControllerBase
         [FromQuery(Name = "include_system")] bool includeSystem = true,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -61,8 +60,7 @@ public sealed class SuppliersController : AuthenticatedControllerBase
         ReportKind = "SupplierLedger")]
     public async Task<IActionResult> GetSupplierLedger(Guid supplierId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -80,8 +78,7 @@ public sealed class SuppliersController : AuthenticatedControllerBase
         [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20, [FromQuery(Name = "include_system")] bool includeSystem = true,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -99,8 +96,7 @@ public sealed class SuppliersController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetById(Guid supplierId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -117,8 +113,7 @@ public sealed class SuppliersController : AuthenticatedControllerBase
     [SuspensionAtSource(CheckRecovery = true)]
     public async Task<IActionResult> AddSupplier([FromBody] AddSupplierRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -162,8 +157,7 @@ public sealed class SuppliersController : AuthenticatedControllerBase
         [FromBody] EditSupplierRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -202,8 +196,7 @@ public sealed class SuppliersController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.SourceCorrection)]
     public async Task<IActionResult> DeleteSupplier(Guid supplierId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -224,8 +217,7 @@ public sealed class SuppliersController : AuthenticatedControllerBase
         [FromBody] MakePaymentRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

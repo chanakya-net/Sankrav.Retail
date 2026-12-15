@@ -23,8 +23,7 @@ public sealed class ShopInvoiceFormatController(IMessageBus bus) : Authenticated
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> Get(Guid shopId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -45,8 +44,7 @@ public sealed class ShopInvoiceFormatController(IMessageBus bus) : Authenticated
         [FromBody] UpdateShopInvoiceFormatRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -86,8 +84,7 @@ public sealed class ShopInvoiceFormatController(IMessageBus bus) : Authenticated
     [NotAuditedRead("Shop logo image rendered on invoices and receipts is a non-sensitive visual branding asset, not a data export.")]
     public async Task<IActionResult> GetLogo(Guid shopId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -126,8 +123,7 @@ public sealed class ShopInvoiceFormatController(IMessageBus bus) : Authenticated
         [FromForm] int? expectedVersion,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -171,8 +167,7 @@ public sealed class ShopInvoiceFormatController(IMessageBus bus) : Authenticated
         [FromQuery] int? expectedVersion,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }

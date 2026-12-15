@@ -195,8 +195,7 @@ public sealed partial class SalesController : AuthenticatedControllerBase
     [SuspensionAtSource(CheckRecovery = true)]
     public async Task<IActionResult> RecordSale([FromBody] RecordSaleRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -272,8 +271,7 @@ public sealed partial class SalesController : AuthenticatedControllerBase
         CancellationToken cancellationToken = default)
 #pragma warning restore IB1004
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -292,8 +290,7 @@ public sealed partial class SalesController : AuthenticatedControllerBase
         CancellationToken cancellationToken,
         [FromQuery] bool includeUnavailable = false)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -328,8 +325,7 @@ public sealed partial class SalesController : AuthenticatedControllerBase
         CancellationToken cancellationToken = default)
 #pragma warning restore IB1004
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -344,8 +340,7 @@ public sealed partial class SalesController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetSaleDetail(Guid saleId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -361,8 +356,7 @@ public sealed partial class SalesController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.Recovery)]
     public async Task<IActionResult> GetSaleByIdempotencyKey(string idempotencyKey, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -385,8 +379,7 @@ public sealed partial class SalesController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetSaleByReturnNumber(string returnNumber, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

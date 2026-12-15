@@ -29,8 +29,7 @@ public sealed class PostingPeriodsController(IMessageBus bus) : AuthenticatedCon
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> Get([FromQuery] int? fiscalYear, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -51,8 +50,7 @@ public sealed class PostingPeriodsController(IMessageBus bus) : AuthenticatedCon
         [FromBody] PostingPeriodTransitionRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -84,8 +82,7 @@ public sealed class PostingPeriodsController(IMessageBus bus) : AuthenticatedCon
         [FromBody] PostingPeriodTransitionRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

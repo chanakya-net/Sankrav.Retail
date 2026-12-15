@@ -25,8 +25,7 @@ public sealed class GstCataloguePreparationController(IMessageBus bus) : Authent
         [FromBody] StartGstCatalogueScanRequest? request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -46,8 +45,7 @@ public sealed class GstCataloguePreparationController(IMessageBus bus) : Authent
     [LicenceAction(LicenceAction.BasicShopSetup)]
     public async Task<IActionResult> GetLatestScan(Guid shopId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -72,8 +70,7 @@ public sealed class GstCataloguePreparationController(IMessageBus bus) : Authent
         CancellationToken cancellationToken = default)
 #pragma warning restore IB1004
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -97,8 +94,7 @@ public sealed class GstCataloguePreparationController(IMessageBus bus) : Authent
         [FromBody] RetryGstCatalogueScanHttpRequest? request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -123,8 +119,7 @@ public sealed class GstCataloguePreparationController(IMessageBus bus) : Authent
         [FromBody] PreviewBulkGstApplyRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -148,8 +143,7 @@ public sealed class GstCataloguePreparationController(IMessageBus bus) : Authent
         [FromBody] ExecuteBulkGstApplyRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -171,8 +165,7 @@ public sealed class GstCataloguePreparationController(IMessageBus bus) : Authent
         Guid bulkApplyId,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }

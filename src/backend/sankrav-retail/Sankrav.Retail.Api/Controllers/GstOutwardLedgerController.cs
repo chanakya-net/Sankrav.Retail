@@ -25,8 +25,7 @@ public sealed class GstOutwardLedgerController(IMessageBus bus) : AuthenticatedC
         [FromQuery] string? to,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -48,8 +47,7 @@ public sealed class GstOutwardLedgerController(IMessageBus bus) : AuthenticatedC
     [SuspensionAtSource]
     public async Task<IActionResult> Backfill(CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
