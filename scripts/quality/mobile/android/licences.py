@@ -7,7 +7,16 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 CACHE = Path(os.getenv("GRADLE_USER_HOME", Path.home() / ".gradle")) / "caches/modules-2/files-2.1"
-APPROVED = {"The Apache Software License, Version 2.0", "The Apache License, Version 2.0", "Apache-2.0", "AGPL-3.0-only"}
+APPROVED = {
+    "The Apache Software License, Version 2.0", "The Apache License, Version 2.0", "Apache-2.0",
+    "Apache 2.0", "Apache License, Version 2.0", "AGPL-3.0-only",
+}
+# CameraX includes libyuv. Keep additional declarations limited to the artifacts
+# whose redistribution notices ship in the Android scanner asset.
+SCANNER_LICENSES = {
+    "androidx.camera:camera-core": {"BSD-3-Clause"},
+    "org.checkerframework:checker-qual": {"The MIT License"},
+}
 
 
 def read_pom(group, artifact, version):
@@ -31,7 +40,7 @@ def verify(coordinate):
         pom = read_pom(*parts)
         licenses = {node.text for node in pom.findall("{*}licenses/{*}license/{*}name")}
         if licenses:
-            if not licenses.issubset(APPROVED):
+            if not licenses.issubset(APPROVED | SCANNER_LICENSES.get(coordinate.rsplit(":", 1)[0], set())):
                 raise ValueError(f"Review license for {coordinate}: {licenses}")
             return
         parent = pom.find("{*}parent")

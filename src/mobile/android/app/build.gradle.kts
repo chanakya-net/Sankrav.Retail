@@ -139,6 +139,10 @@ val detektTool = configurations.create("detektTool")
 
 dependencies {
     implementation(libs.activity)
+    implementation(libs.camera.compose)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.zxing)
     implementation(libs.core)
     implementation(libs.viewmodel)
     implementation(libs.lifecycle)

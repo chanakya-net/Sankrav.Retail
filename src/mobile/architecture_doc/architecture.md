@@ -52,7 +52,7 @@ An applied trial operation settles the historical request. Use the current verif
 access, including when paid coverage has replaced the trial. Evaluate the ability to trade separately, against
 fresh authority for the selected shop. An active term alone cannot grant permission to trade.
 
-## Drafts and customer or supplier creation
+## Business drafts and interrupted saves
 
 Keep editable business drafts in device-protected storage, separate from credentials. Restore only for the same
 user, shop and authorized role. Revalidate lookup evidence after a session change. Scope a first-shop draft to the
@@ -63,6 +63,12 @@ commit. Preserve the pending record through restarts and prevent automatic retri
 overwriting it. Show the matching directory pages and let the merchant confirm the result or explicitly return to
 editing after checking the last page. A directory search cannot guarantee uniqueness across devices. Only the
 merchant service can provide that guarantee.
+
+Product creation follows the same rule in a separate, shop-scoped draft. Load the selected shop’s sales GST
+mode before enabling save. A lost reply opens the catalogue filtered by the submitted barcode across all
+statuses. The merchant can confirm the matching record or review the draft after checking the last page.
+The local transaction identifier protects the pending draft from stale responses. It provides no server-side
+replay guarantee. Creating a product does not receive stock.
 
 ## Offline boundary
 

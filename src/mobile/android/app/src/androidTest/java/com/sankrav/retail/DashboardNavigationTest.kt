@@ -155,11 +155,11 @@ internal class DashboardNavigationTest {
         val sections =
             mapOf(
                 "Sales" to listOf("Customers"),
+                "Inventory" to listOf("Products"),
                 "Purchasing" to listOf("Suppliers"),
                 "Shop settings" to listOf("Subscription"),
             )
         compose.onNodeWithTag("dashboard-menu").performClick()
-        row("Inventory").assertDoesNotExist()
         row("Finance").assertDoesNotExist()
         for ((title, labels) in sections) {
             row(title).performScrollTo().performClick()

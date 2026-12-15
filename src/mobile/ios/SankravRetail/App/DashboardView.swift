@@ -43,6 +43,9 @@ struct DashboardView: View {
                         .placed(in: aside)
                     expandedPage(wideBody: wideBody)
                         .placed(in: regions.form)
+                } else if regions.form == CGRect(origin: .zero, size: proxy.size) {
+                    // System tabs can occupy the trailing safe area on a folded display.
+                    compactTabShell(wideBody: wideBody)
                 } else {
                     compactTabShell(wideBody: wideBody)
                         .placed(in: regions.form)
@@ -53,6 +56,8 @@ struct DashboardView: View {
                     navigation.select("nav_customers")
                 } else if model.parties.addingSupplier || model.parties.pending == .supplier {
                     navigation.select("nav_suppliers")
+                } else if model.products.edit != nil && canManageCredit {
+                    navigation.select("nav_products")
                 }
             }
             .onChange(of: compact) { _, _ in navigation.drawerOpen = false }
@@ -64,6 +69,19 @@ struct DashboardView: View {
                 triggerDestinationLoad(next)
             }
         }
+        .sheet(isPresented: productEditor) {
+            ProductEditorView()
+                .presentationSizing(.form)
+        }
+    }
+
+    private var productEditor: Binding<Bool> {
+        Binding(
+            get: { navigation.selection == "nav_products" && canManageCredit && model.products.adding },
+            set: { shown in
+                if !shown && model.products.adding { model.closeProduct() }
+            }
+        )
     }
 
     private func triggerDestinationLoad(_ key: String) {
@@ -152,7 +170,9 @@ struct DashboardView: View {
     }
 
     @ViewBuilder private func moreDetailView(wideBody: Bool) -> some View {
-        if navigation.selection == "nav_subscription" {
+        if navigation.selection == "nav_products" && canManageCredit {
+            ProductsView(wideBody: wideBody) { navigation.select("nav_more") }
+        } else if navigation.selection == "nav_subscription" {
             VStack(spacing: Measure.none) {
                 SubscriptionView(
                     state: model.subscription,
@@ -206,6 +226,8 @@ struct DashboardView: View {
                 onToggleDetails: model.toggleSubscriptionDetails
             )
             .onAppear { triggerDestinationLoad("nav_subscription") }
+        case "nav_products" where canManageCredit:
+            ProductsView(wideBody: wideBody, back: nil)
         case "nav_customers" where canManageCredit:
             CustomersView(isOwner: isOwner, canManageCredit: canManageCredit, wideBody: wideBody)
                 .onAppear { triggerDestinationLoad("nav_customers") }

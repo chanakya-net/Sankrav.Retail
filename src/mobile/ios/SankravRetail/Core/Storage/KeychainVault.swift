@@ -7,6 +7,7 @@ enum VaultKey: Hashable, Sendable {
     case signedOut
     case draft(UUID)
     case party(UUID, UUID)
+    case product(UUID, UUID)
     case shop(UUID)
     case trial(UUID, UUID)
     case affiliation(UUID, UUID)
@@ -14,6 +15,7 @@ enum VaultKey: Hashable, Sendable {
     var name: String {
         switch self {
         case .session: "session-v1"
+        case .product(let user, let shop): "product-v1.\(user).\(shop)"
         case .party(let user, let shop): "party-v1.\(user).\(shop)"
         case .draft(let user): "draft-v1.\(user)"
         case .signedOut: "session-logout-v1"
@@ -95,7 +97,7 @@ struct KeychainVault: SecureVault {
         // Unsettled operations remain recoverable after fresh sign-in by the original user and shop.
         let account: String
         switch key {
-        case .session, .draft, .party: account = try Installation.identifier() + "." + key.name
+        case .session, .draft, .party, .product: account = try Installation.identifier() + "." + key.name
         default: account = key.name
         }
         return [

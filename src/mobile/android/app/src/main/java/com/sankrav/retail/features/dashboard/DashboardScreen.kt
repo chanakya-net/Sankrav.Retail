@@ -104,7 +104,7 @@ internal fun DashboardScreen(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val panels = dashboardPanels(DpSize(maxWidth, maxHeight), fold, fontScale, slimRail = useSlimRail)
         if (focusedForm) {
-            val bounds = panels.form
+            val bounds = if (destination == R.string.nav_products && fold == null) panels.form.copy(left = Scale.none) else panels.form
             val wide = bounds.right - bounds.left >= Scale.twoColumnMin * fontScale.coerceAtLeast(1f)
             Box(Modifier.pane(bounds)) { check(destinationContent(destination, wide)) }
             return@BoxWithConstraints
