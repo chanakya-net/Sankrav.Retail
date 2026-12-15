@@ -136,7 +136,8 @@ struct ProductsState: Sendable {
     var saving = false
     var errorKey: String?
     var saved: String?
-    var cooling = false
+    var retryAt: Date?
+    var cooling: Bool { retryAt != nil }
     mutating func offerBarcode(_ code: String) {
         guard let current = edit?.draft.barcode, !pending else { return }
         if current.trimmed.isEmpty || current == code {

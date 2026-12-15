@@ -33,6 +33,7 @@ internal class BarcodeDecoderTest {
         decoder: BarcodeDecoder,
         format: BarcodeFormat,
         code: String,
+        expected: String = code,
     ) {
         val image = MultiFormatWriter().encode(code, format, 500, 250)
         val width = image.width
@@ -48,8 +49,16 @@ internal class BarcodeDecoderTest {
             }
         }
         val read = decoder.decode(normal, width, height, stride, false)
-        assertEquals(code, read)
+        assertEquals(expected, read)
         assertEquals(read, decoder.decode(rotated, height, width, height, true))
+    }
+
+    @Test
+    fun upcAAndItsZeroPrefixedEanEncodingAgreeWithoutChangingCode128() {
+        val decoder = setup()
+        verifyFrames(decoder, BarcodeFormat.UPC_A, "036000291452")
+        verifyFrames(decoder, BarcodeFormat.EAN_13, "0036000291452", expected = "036000291452")
+        verifyFrames(decoder, BarcodeFormat.CODE_128, "0036000291452")
     }
 
     @Test

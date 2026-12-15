@@ -1,5 +1,6 @@
 package com.sankrav.retail
 
+import com.sankrav.retail.core.ui.Problem
 import com.sankrav.retail.features.products.ProductAction
 import com.sankrav.retail.features.products.ProductDraft
 import com.sankrav.retail.features.products.ProductEdit
@@ -220,6 +221,91 @@ internal class ProductScanTest {
                 }
                 assertEquals(pending, services.products.restore(owner).edit)
                 assertTrue(state.products.pending)
+            }
+        }
+
+    @Test
+    fun uncertainCreateWaitsForRetryAfterAndExplicitReconciliation() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val services = RetailServices(harness.api, harness.secrets, harness.clock)
+                val owner = services.sessions.signIn(harness.login)
+                val editor = ProductsState(edit = ProductEdit(draft.copy(barcode = code)), mode = SalesMode.NoGst)
+                var state = RetailState(stage = Stage.Dashboard, account = owner, products = editor)
+                val controller = setup(this, services, state) { state = it }
+                harness.server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .code(503)
+                        .addHeader("Retry-After", "1")
+                        .body("{}")
+                        .build(),
+                )
+                harness.enqueue("""{"pageNumber":1,"pageSize":20,"items":[],"totalCount":0}""")
+                controller.dispatch(ProductAction.Save)
+                withTimeout(5000) { while (state.products.saving) delay(5) }
+                assertTrue(state.products.pending)
+                assertTrue(state.products.cooling)
+                assertEquals(R.string.throttled, state.products.error?.messageId)
+                controller.dispatch(ProductAction.Refresh)
+                withTimeout(5000) { while (state.products.cooling) delay(5) }
+                assertEquals(1, harness.server.requestCount)
+                assertEquals(R.string.throttled, state.products.error?.messageId)
+                controller.dispatch(ProductAction.Refresh)
+                withTimeout(5000) { while (state.products.loading) delay(5) }
+                harness.expect("POST", "items")
+                harness.expect("GET", "items?search=$code&status=all&pageNumber=1&pageSize=20")
+                assertTrue(state.products.pending)
+                assertEquals(2, harness.server.requestCount)
+            }
+        }
+
+    @Test
+    fun scanCannotClearModeErrorsOrWriteUnchangedDrafts() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val services = RetailServices(harness.api, harness.secrets, harness.clock)
+                val owner = services.sessions.signIn(harness.login)
+                val original = ProductEdit(draft.copy(barcode = "original"))
+                val blocked = ProductsState(edit = original, error = Problem(R.string.offline))
+                var writes = 0
+                harness.secrets.failWrite = {
+                    writes++
+                    false
+                }
+                for (editor in listOf(blocked, blocked.copy(loading = true, mode = SalesMode.Regular))) {
+                    var state = RetailState(stage = Stage.Dashboard, account = owner, products = editor)
+                    coroutineScope {
+                        setup(this, services, state) { state = it }.dispatch(ProductAction.Scan(code))
+                    }
+                    assertEquals(editor, state.products)
+                }
+                val ready = ProductsState(edit = original, mode = SalesMode.Regular)
+                var state = RetailState(stage = Stage.Dashboard, account = owner, products = ready)
+                coroutineScope {
+                    val controller = setup(this, services, state) { state = it }
+                    controller.dispatch(ProductAction.Scan("original"))
+                    controller.dispatch(ProductAction.Scan(code))
+                }
+                assertEquals(code, state.products.replacementBarcode)
+                assertEquals(original, state.products.edit)
+                assertEquals(0, writes)
+            }
+        }
+
+    @Test
+    fun pageActionsCannotInterruptRefresh() =
+        runBlocking {
+            MerchantHarness().use { harness ->
+                val services = RetailServices(harness.api, harness.secrets, harness.clock)
+                val owner = services.sessions.signIn(harness.login)
+                val page = ProductsState(page = 2, hasNext = true, total = 47, loading = true)
+                var state = RetailState(stage = Stage.Dashboard, account = owner, products = page)
+                coroutineScope {
+                    setup(this, services, state) { state = it }.dispatch(ProductAction.Page(3))
+                }
+                assertEquals(page, state.products)
+                assertEquals(0, harness.server.requestCount)
             }
         }
 }

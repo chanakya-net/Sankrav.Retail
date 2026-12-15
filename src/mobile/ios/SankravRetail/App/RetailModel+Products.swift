@@ -124,7 +124,10 @@ extension RetailModel {
                 let created = try await session.createProduct(draft, mode: mode, for: account)
                 return ProductsState(saved: created.name)
             } catch {
-                if let restored = try? await session.restoreProducts(for: account), restored.pending {
+                if var restored = try? await session.restoreProducts(for: account), restored.pending {
+                    if let until = (error as? MerchantFailure)?.retryAt, until > .now {
+                        restored.retryAt = until
+                    }
                     return restored
                 }
                 throw error
@@ -168,12 +171,13 @@ extension RetailModel {
                 guard let self, !Task.isCancelled, matchesActiveScope(account) else { return }
                 result.loading = false
                 result.saving = false
-                // The editor can close while throttled. Read the live flag after the Keychain operation.
-                if self.products.cooling {
-                    result.cooling = true
-                    result.errorKey = "throttled"
-                }
+                // Retain a live cooldown across local cancellation and respect a recovered save's deadline.
+                let deadline = result.retryAt ?? self.products.retryAt
                 self.products = result
+                if let deadline {
+                    self.products.errorKey = "throttled"
+                    startProductCooldown(until: deadline)
+                }
                 if writing { showProducts() }
             } catch {
                 guard let self, !Task.isCancelled, matchesActiveScope(account) else { return }
@@ -191,11 +195,15 @@ extension RetailModel {
         products.saving = false
         products.errorKey = failure.message
         guard let until = failure.retryAt, until > .now else { return }
-        products.cooling = true
+        startProductCooldown(until: until)
+    }
+
+    private func startProductCooldown(until: Date) {
+        products.retryAt = until
         productCooldown?.cancel()
         productCooldown = Task { [weak self] in
             try? await Task.sleep(for: .seconds(max(0, until.timeIntervalSinceNow)))
-            if !Task.isCancelled { self?.products.cooling = false }
+            if !Task.isCancelled { self?.products.retryAt = nil }
         }
     }
 }

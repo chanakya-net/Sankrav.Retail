@@ -228,10 +228,10 @@ private fun ProductFooter(
     Column(Modifier.padding(horizontal = Scale.field)) {
         if (state.page > 1 || state.hasNext) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(enabled = state.page > 1, onClick = { send(ProductAction.Page(state.page - 1)) }) {
+                TextButton(enabled = state.canRefresh && state.page > 1, onClick = { send(ProductAction.Page(state.page - 1)) }) {
                     Text(stringResource(R.string.product_prev))
                 }
-                TextButton(enabled = state.hasNext, onClick = { send(ProductAction.Page(state.page + 1)) }) {
+                TextButton(enabled = state.canRefresh && state.hasNext, onClick = { send(ProductAction.Page(state.page + 1)) }) {
                     Text(stringResource(R.string.product_next))
                 }
             }
