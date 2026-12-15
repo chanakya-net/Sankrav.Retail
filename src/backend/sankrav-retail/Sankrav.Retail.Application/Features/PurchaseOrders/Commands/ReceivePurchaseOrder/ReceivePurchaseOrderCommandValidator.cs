@@ -9,8 +9,8 @@ internal sealed class ReceivePurchaseOrderCommandValidator : AbstractValidator<R
     {
         RuleFor(c => c.PurchaseOrderId).NotEmpty();
         RuleFor(c => c.Lines).NotEmpty()
-            .WithErrorCode("PurchaseOrder.ReceiptLineRequired")
-            .WithMessage("At least one receipt line is required.");
+            .WithErrorCode(Errors.PurchaseOrder.ReceiptLineRequired.Code)
+            .WithMessage(Errors.PurchaseOrder.ReceiptLineRequired.Description);
 
         RuleFor(c => c.OperationId).NotEqual(Guid.Empty).When(c => c.OperationId.HasValue);
 

@@ -24,6 +24,12 @@ public static partial class Errors
         public static Error PaymentAmountMustBePositive =>
             Error.Validation("Customer.PaymentAmountMustBePositive", "Payment amount must be greater than zero.");
 
+        public static Error PaymentDateRequired =>
+            Error.Validation("Customer.PaymentDateRequired", "Payment date is required.");
+
+        public static Error PaymentNotesTooLong =>
+            Error.Validation("Customer.PaymentNotesTooLong", "Payment notes must not exceed 255 characters.");
+
         public static Error UserIsNotOwnerOrManager =>
             Error.Forbidden("Customer.UserIsNotOwnerOrManager", "Only owner or manager can view customer account details.");
 

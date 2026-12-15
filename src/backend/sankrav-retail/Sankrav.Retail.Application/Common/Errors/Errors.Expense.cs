@@ -9,6 +9,15 @@ public static partial class Errors
         public static Error InvalidTreatment =>
             Error.Validation("Expense.InvalidTreatment", "Select Unclassified, Operating or CapitalOrOtherExcluded.");
 
+        public static Error InvalidStatus =>
+            Error.Validation("Expense.InvalidStatus", "Status must be all, active, or voided.");
+
+        public static Error InvalidPageNumber =>
+            Error.Validation("Expense.InvalidPageNumber", "Page must be positive and its offset must not exceed the supported range.");
+
+        public static Error InvalidPageSize =>
+            Error.Validation("Expense.InvalidPageSize", "Page size must be between 1 and 100.");
+
         public static Error GstBillDuplicate =>
             Error.Conflict("Expense.GstBillDuplicate", "This supplier bill number is already recorded for this financial year.");
 
