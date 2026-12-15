@@ -134,10 +134,19 @@ describe('PurchaseOrderDraftStateService', () => {
     const result = await service.loadDraft('shop-1', 'po-1');
 
     expect(result).toBeNull();
-    expect(service.header().purchaseOrderId).toBeNull();
+    expect(service.header().purchaseOrderId).toBe('po-1');
     expect(service.lines()).toEqual([]);
     expect(storage.clearDraft).not.toHaveBeenCalled();
+
+    // Adding a line before server hydration saves to po-1 and leaves the unsaved new-PO draft untouched.
+    await service.addOrMergeLine('shop-1', {
+      itemId: 'item-3',
+      description: 'Added before load',
+      expectedQuantity: 1,
+      unitCost: 25,
+    });
     expect(records.get(purchaseOrderDraftKey('user-1', 'shop-1', null))?.notes).toBe('Unsaved new PO');
+    expect(records.get(purchaseOrderDraftKey('user-1', 'shop-1', 'po-1'))?.lines).toHaveLength(1);
   });
 
   it('does not persist server hydration as a restored local draft', async () => {
