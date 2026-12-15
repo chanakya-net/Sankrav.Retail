@@ -5,6 +5,28 @@ namespace Sankrav.Retail.Infrastructure.Services.Exports;
 
 internal static class SalesExcelCancellationRenderer
 {
+    internal const string SheetName = "Sale Cancellations";
+
+    internal static readonly string[] Headers =
+    [
+        "Reference",
+        "Date",
+        "Original invoice",
+        "Original date",
+        "Original seller",
+        "Original buyer",
+        "Reason",
+        "Revenue reversal",
+        "COGS reversal",
+        "Due reduction",
+        "Confirmed cash refund",
+        "Description",
+        "Recovered quantity",
+        "UQC",
+        "Line recorded cost",
+        "Disclaimer",
+    ];
+
     internal static void Render(XLWorkbook workbook, SalesExportDatasetDto dataset, CancellationToken cancellationToken = default)
     {
         if (dataset.CancellationAdjustments.Count == 0)
@@ -12,27 +34,10 @@ internal static class SalesExcelCancellationRenderer
             return;
         }
 
-        var sheet = workbook.Worksheets.Add("Sale Cancellations");
-        var headers = new[] {
-            "Reference",
-            "Date",
-            "Original invoice",
-            "Original date",
-            "Original seller",
-            "Original buyer",
-            "Reason",
-            "Revenue reversal",
-            "COGS reversal",
-            "Due reduction",
-            "Confirmed cash refund",
-            "Description",
-            "Recovered quantity",
-            "UQC",
-            "Line recorded cost",
-            "Disclaimer" };
-        for (var col = 0; col < headers.Length; col++)
+        var sheet = workbook.Worksheets.Add(SheetName);
+        for (var col = 0; col < Headers.Length; col++)
         {
-            sheet.Cell(1, col + 1).Value = headers[col];
+            sheet.Cell(1, col + 1).Value = Headers[col];
         }
 
         var row = 2;

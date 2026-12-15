@@ -35,8 +35,7 @@ public sealed class ServicesController : AuthenticatedControllerBase
         [FromQuery] GstCatalogueGap? gstGap = null,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -55,8 +54,7 @@ public sealed class ServicesController : AuthenticatedControllerBase
     [SuspensionAtSource(CheckRecovery = true)]
     public async Task<IActionResult> AddService([FromBody] AddServiceRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -93,8 +91,7 @@ public sealed class ServicesController : AuthenticatedControllerBase
         [FromBody] UpdateServiceRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -114,12 +111,7 @@ public sealed class ServicesController : AuthenticatedControllerBase
                 request.SupplyClass),
             cancellationToken);
 
-        if (result.IsError)
-        {
-            return result.Errors.ToList().ToProblemResult();
-        }
-
-        return NoContent();
+        return result.ToActionResult(_ => NoContent());
     }
 #pragma warning restore CA1062
 
@@ -128,8 +120,7 @@ public sealed class ServicesController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.OperationalCapacity)]
     public async Task<IActionResult> ActivateService(Guid serviceId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -138,12 +129,7 @@ public sealed class ServicesController : AuthenticatedControllerBase
             new ActivateServiceCommand(UserId!.Value, ActiveShopId!.Value, serviceId, SessionClaims.TryRead(User)),
             cancellationToken);
 
-        if (result.IsError)
-        {
-            return result.Errors.ToList().ToProblemResult();
-        }
-
-        return NoContent();
+        return result.ToActionResult(_ => NoContent());
     }
 
     [HttpPost("{serviceId:guid}/deactivate")]
@@ -151,8 +137,7 @@ public sealed class ServicesController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.OperationalCapacity)]
     public async Task<IActionResult> DeactivateService(Guid serviceId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -161,12 +146,7 @@ public sealed class ServicesController : AuthenticatedControllerBase
             new DeactivateServiceCommand(UserId!.Value, ActiveShopId!.Value, serviceId, SessionClaims.TryRead(User)),
             cancellationToken);
 
-        if (result.IsError)
-        {
-            return result.Errors.ToList().ToProblemResult();
-        }
-
-        return NoContent();
+        return result.ToActionResult(_ => NoContent());
     }
 }
 

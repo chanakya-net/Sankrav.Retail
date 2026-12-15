@@ -29,14 +29,14 @@ public sealed class PurchasingAuditActionMapProvider : IAuditDomainEventMapProvi
                     ["documentType"] = e.DocumentType.ToString(),
                     ["source"] = e.Source.ToString(),
                     ["documentNumber"] = e.DocumentNumber,
-                    ["documentDate"] = FormatDate(e.DocumentDate),
-                    ["bookingDate"] = FormatDate(e.BookingDate),
+                    ["documentDate"] = AuditEventWriter.FormatDate(e.DocumentDate),
+                    ["bookingDate"] = AuditEventWriter.FormatDate(e.BookingDate),
                     ["returnPeriod"] = e.ReturnPeriod.ToString(CultureInfo.InvariantCulture),
                     ["taxableTotal"] = AuditEventWriter.FormatDecimal(e.TaxableTotal),
                     ["documentTotal"] = AuditEventWriter.FormatDecimal(e.DocumentTotal),
                     ["payableAmount"] = AuditEventWriter.FormatDecimal(e.PayableAmount),
                     ["lineCount"] = e.LineCount.ToString(CultureInfo.InvariantCulture),
-                    ["reverseCharge"] = FormatBool(e.ReverseCharge),
+                    ["reverseCharge"] = AuditEventWriter.FormatBool(e.ReverseCharge),
                 })));
 
         builder.Map<SupplierBillVoidedDomainEvent>(e => new AuditMappedEvent(
@@ -67,7 +67,7 @@ public sealed class PurchasingAuditActionMapProvider : IAuditDomainEventMapProvi
                 {
                     ["supplierId"] = e.SupplierId.ToString("D"),
                     ["returnNumber"] = e.ReturnNumber,
-                    ["businessDate"] = FormatDate(e.BusinessDate),
+                    ["businessDate"] = AuditEventWriter.FormatDate(e.BusinessDate),
                     ["reason"] = e.Reason,
                 })));
 
@@ -98,7 +98,7 @@ public sealed class PurchasingAuditActionMapProvider : IAuditDomainEventMapProvi
                     ["reference"] = e.Reference,
                     ["quantity"] = AuditEventWriter.FormatDecimal(e.Quantity),
                     ["effectiveAmount"] = AuditEventWriter.FormatDecimal(e.EffectiveAmount),
-                    ["businessDate"] = FormatDate(e.BusinessDate),
+                    ["businessDate"] = AuditEventWriter.FormatDate(e.BusinessDate),
                     ["reason"] = e.Reason,
                 })));
 
@@ -137,8 +137,8 @@ public sealed class PurchasingAuditActionMapProvider : IAuditDomainEventMapProvi
                 {
                     ["supplierId"] = e.SupplierId?.ToString("D"),
                     ["purchaseOrderNumber"] = e.PurchaseOrderNumber,
-                    ["orderDate"] = FormatOptionalDate(e.OrderDate),
-                    ["expectedDeliveryDate"] = FormatOptionalDate(e.ExpectedDeliveryDate),
+                    ["orderDate"] = AuditEventWriter.FormatOptionalDate(e.OrderDate),
+                    ["expectedDeliveryDate"] = AuditEventWriter.FormatOptionalDate(e.ExpectedDeliveryDate),
                 })));
 
         builder.Map<PurchaseOrderUpdatedDomainEvent>(e => new AuditMappedEvent(
@@ -241,7 +241,7 @@ public sealed class PurchasingAuditActionMapProvider : IAuditDomainEventMapProvi
                 {
                     ["categoryId"] = e.CategoryId.ToString("D"),
                     ["amount"] = AuditEventWriter.FormatDecimal(e.Amount),
-                    ["expenseDate"] = FormatDate(e.ExpenseDate),
+                    ["expenseDate"] = AuditEventWriter.FormatDate(e.ExpenseDate),
                     ["treatment"] = e.Treatment.ToString(),
                 })));
 
@@ -256,16 +256,8 @@ public sealed class PurchasingAuditActionMapProvider : IAuditDomainEventMapProvi
                     ["originalExpenseId"] = e.OriginalExpenseId.ToString("D"),
                     ["categoryId"] = e.CategoryId.ToString("D"),
                     ["amount"] = AuditEventWriter.FormatDecimal(e.Amount),
-                    ["expenseDate"] = FormatDate(e.ExpenseDate),
+                    ["expenseDate"] = AuditEventWriter.FormatDate(e.ExpenseDate),
                     ["treatment"] = e.Treatment.ToString(),
                 })));
     }
-
-    private static string FormatDate(DateOnly value) =>
-        value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
-    private static string? FormatOptionalDate(DateOnly? value) =>
-        value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
-    private static string FormatBool(bool value) => value ? "true" : "false";
 }

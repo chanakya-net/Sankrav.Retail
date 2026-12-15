@@ -10,18 +10,7 @@ internal static class AuthShopSelection
     /// shop a device is working in.
     /// </summary>
     public static IReadOnlyList<UserShopDto> Describe(User user) =>
-        user.ShopMemberships
-            .Where(sm => sm.IsActive)
-            .OrderByDescending(sm => sm.IsDefault)
-            .ThenByDescending(sm => sm.LastUsedAt)
-            .Select(sm => new UserShopDto(
-                sm.ShopId,
-                sm.Shop?.Name ?? "Unknown Shop",
-                sm.Role.ToString(),
-                sm.IsDefault,
-                sm.LastUsedAt,
-                sm.Shop?.BusinessTimeZoneId ?? Domain.Common.BusinessTimeZones.DefaultId))
-            .ToList();
+        DescribeInPickerOrder(user.ShopMemberships.Where(sm => sm.IsActive));
 
     public static (Guid? ActiveShopId, string? ActiveShopRole, IReadOnlyList<UserShopDto> Shops) Resolve(
         User user,
@@ -57,7 +46,13 @@ internal static class AuthShopSelection
 
         activeMembership.MarkUsed();
 
-        var shops = memberships
+        var shops = DescribeInPickerOrder(memberships);
+
+        return (activeMembership.ShopId, activeMembership.Role.ToString(), shops);
+    }
+
+    private static List<UserShopDto> DescribeInPickerOrder(IEnumerable<ShopMembership> memberships) =>
+        memberships
             .OrderByDescending(sm => sm.IsDefault)
             .ThenByDescending(sm => sm.LastUsedAt)
             .Select(sm => new UserShopDto(
@@ -68,7 +63,4 @@ internal static class AuthShopSelection
                 sm.LastUsedAt,
                 sm.Shop?.BusinessTimeZoneId ?? Domain.Common.BusinessTimeZones.DefaultId))
             .ToList();
-
-        return (activeMembership.ShopId, activeMembership.Role.ToString(), shops);
-    }
 }

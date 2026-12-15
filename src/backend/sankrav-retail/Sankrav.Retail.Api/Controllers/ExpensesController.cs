@@ -32,8 +32,7 @@ public sealed class ExpensesController : AuthenticatedControllerBase
     [SuspensionAtSource(CheckRecovery = true)]
     public async Task<IActionResult> RecordExpense([FromBody] RecordExpenseRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -68,8 +67,7 @@ public sealed class ExpensesController : AuthenticatedControllerBase
         [FromBody] CorrectExpenseRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -104,8 +102,7 @@ public sealed class ExpensesController : AuthenticatedControllerBase
         [FromQuery] string? status = null,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -129,8 +126,7 @@ public sealed class ExpensesController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetExpense(Guid id, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -146,8 +142,7 @@ public sealed class ExpensesController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetCategories(CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

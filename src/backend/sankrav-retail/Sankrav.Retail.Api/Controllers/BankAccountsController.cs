@@ -26,8 +26,7 @@ public sealed class BankAccountsController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetBankAccounts(CancellationToken cancellationToken)
     {
-        var shop = CheckShop();
-        if (shop is not null)
+        if (CheckShop() is { } shop)
         {
             return shop;
         }
@@ -46,8 +45,7 @@ public sealed class BankAccountsController : AuthenticatedControllerBase
     [SuspensionAtSource]
     public async Task<IActionResult> AddBankAccount([FromBody] AddBankAccountRequest request, CancellationToken cancellationToken)
     {
-        var shop = CheckShop();
-        if (shop is not null)
+        if (CheckShop() is { } shop)
         {
             return shop;
         }
@@ -77,8 +75,7 @@ public sealed class BankAccountsController : AuthenticatedControllerBase
         [FromBody] UpdateBankAccountRequest request,
         CancellationToken cancellationToken)
     {
-        var shop = CheckShop();
-        if (shop is not null)
+        if (CheckShop() is { } shop)
         {
             return shop;
         }
@@ -105,8 +102,7 @@ public sealed class BankAccountsController : AuthenticatedControllerBase
     [SuspensionAtSource]
     public async Task<IActionResult> DeleteBankAccount(Guid id, CancellationToken cancellationToken)
     {
-        var shop = CheckShop();
-        if (shop is not null)
+        if (CheckShop() is { } shop)
         {
             return shop;
         }

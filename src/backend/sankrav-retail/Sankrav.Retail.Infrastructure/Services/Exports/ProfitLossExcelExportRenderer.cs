@@ -11,7 +11,7 @@ public sealed class ProfitLossExcelExportRenderer : IProfitLossExcelExportRender
     public Task<ProfitLossExportResult> RenderAsync(ProfitLossExportDatasetDto dataset, CancellationToken cancellationToken)
     {
         using var workbook = new XLWorkbook();
-        var worksheet = workbook.Worksheets.Add("Profit & Loss");
+        var worksheet = workbook.Worksheets.Add(ProfitLossExcelSaxWriter.SheetName);
 
         var currentRow = 1;
         currentRow = RenderMetadata(worksheet, dataset.Metadata, currentRow);
@@ -169,23 +169,7 @@ public sealed class ProfitLossExcelExportRenderer : IProfitLossExcelExportRender
 
     private static void RenderHeaders(IXLWorksheet worksheet, int row)
     {
-        var headers = new[]
-        {
-            "Reference",
-            "Date",
-            "Type",
-            "Customer",
-            "COGS",
-            "Stock loss",
-            "Net sales excluding tax",
-            "Revenue Including Tax",
-            "Gross trading profit",
-            "Gross margin %",
-            "Markup %",
-            "Return wastage (included in COGS)",
-            "Notes",
-        };
-
+        var headers = ProfitLossExcelSaxWriter.Headers;
         for (var i = 0; i < headers.Length; i++)
         {
             worksheet.Cell(row, i + 1).Value = headers[i];

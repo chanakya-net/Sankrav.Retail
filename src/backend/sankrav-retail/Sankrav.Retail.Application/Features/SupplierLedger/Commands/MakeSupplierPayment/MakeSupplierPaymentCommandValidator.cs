@@ -21,8 +21,8 @@ internal sealed class MakeSupplierPaymentCommandValidator : AbstractValidator<Ma
 
         RuleFor(x => x.Amount)
             .Must(amount => decimal.Round(amount, 2) == amount)
-            .WithErrorCode("Payment.AmountInvalid")
-            .WithMessage("Payment amount must have at most two decimals.");
+            .WithErrorCode(Errors.Payment.AmountInvalid.Code)
+            .WithMessage(Errors.Payment.AmountInvalid.Description);
 
         RuleFor(x => x.Method)
             .Must(method => method is null || Enum.IsDefined(method.Value))

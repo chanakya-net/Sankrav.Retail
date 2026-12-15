@@ -54,6 +54,17 @@ internal sealed class SaxSheetWriter : IDisposable
         _writer.WriteEndElement();
     }
 
+    public void WriteHeaderRow(int rowNumber, ReadOnlySpan<string> headers, uint style)
+    {
+        BeginRow(rowNumber);
+        for (var i = 0; i < headers.Length; i++)
+        {
+            WriteText(i + 1, headers[i], style);
+        }
+
+        EndRow();
+    }
+
     public void WriteText(int column, string? value, uint style = SaxStyle.Default)
     {
         var sanitized = SanitizeXmlText(value ?? string.Empty);
@@ -116,6 +127,27 @@ internal sealed class SaxSheetWriter : IDisposable
         _writer.WriteString(cachedValue.ToString(CultureInfo.InvariantCulture));
         _writer.WriteEndElement();
         _writer.WriteEndElement();
+    }
+
+    /// <summary>
+    /// Writes a totals cell: a SUM over the data rows with its cached total, or zero when there are no data rows.
+    /// </summary>
+    public void WriteColumnSumOrZero(
+        int column,
+        bool hasData,
+        int firstDataRow,
+        int lastDataRow,
+        decimal cachedTotal)
+    {
+        if (hasData)
+        {
+            var letter = GetColumnLetter(column);
+            WriteFormula(column, $"SUM({letter}{firstDataRow}:{letter}{lastDataRow})", cachedTotal, SaxStyle.TotalsAmount);
+        }
+        else
+        {
+            WriteNumber(column, 0m, SaxStyle.TotalsAmount);
+        }
     }
 
     public void WriteBlank(int column, uint style = SaxStyle.Default)

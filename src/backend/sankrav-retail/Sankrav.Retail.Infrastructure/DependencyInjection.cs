@@ -170,6 +170,7 @@ public static class DependencyInjection
         services.AddScoped<ITallyProfileStore, TallyProfileStore>();
         services.AddScoped<ITallyExports, TallyExports>();
         services.AddScoped<TallyExportCatalog>();
+        services.AddScoped<TallyLedgerPreparer>();
         services.AddScoped<TallyExportTracking>();
         services.AddScoped<TallyExportFileRetention>();
         services.AddHostedService<TallyExportRetentionWorker>();

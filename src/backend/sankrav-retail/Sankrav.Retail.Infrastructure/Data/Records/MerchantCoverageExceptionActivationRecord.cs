@@ -1,6 +1,6 @@
 namespace Sankrav.Retail.Infrastructure.Data.Records;
 
-internal sealed class MerchantCoverageExceptionActivationRecord
+internal sealed class MerchantCoverageExceptionActivationRecord : ICoverageActivationRecord
 {
     public Guid ExceptionId { get; set; }
     public string Leg { get; set; } = null!;

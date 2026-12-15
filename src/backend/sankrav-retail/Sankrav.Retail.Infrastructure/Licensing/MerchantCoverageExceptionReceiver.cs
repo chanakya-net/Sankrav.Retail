@@ -58,8 +58,21 @@ internal sealed partial class MerchantCoverageExceptionReceiver(
             {
                 return Error.Conflict("Coverage.ExceptionCommandMismatch");
             }
+        }
+        else if (!await DecideAsync(c, body, proof, ct))
+        {
+            return Error.Conflict("Coverage.ExceptionCommandMismatch");
+        }
 
-            var statementAt = transportClock.GetUtcNow();
+        // One transport instant decides expiry and schedules any requeue; an expired command rolls back either way.
+        var transportNow = transportClock.GetUtcNow();
+        if (transportNow >= proof.ExpiresAt)
+        {
+            return Error.Unauthorized("Coverage.ExceptionReplayed");
+        }
+
+        if (prior is not null)
+        {
             await db.Set<Sankrav.Retail.Infrastructure.Data.Records.EntitlementOutboxRecord>()
                 .Where(
                     row => row.AccountId == c.AccountId
@@ -70,18 +83,9 @@ internal sealed partial class MerchantCoverageExceptionReceiver(
                     setters => setters
                 .SetProperty(row => row.Status, "Pending")
                 .SetProperty(row => row.Attempts, 0)
-                .SetProperty(row => row.NextAttemptAt, statementAt)
+                .SetProperty(row => row.NextAttemptAt, transportNow)
                 .SetProperty(row => row.LastFailure, (System.String?)null),
                     ct);
-        }
-        else if (!await DecideAsync(c, body, proof, ct))
-        {
-            return Error.Conflict("Coverage.ExceptionCommandMismatch");
-        }
-
-        if (transportClock.GetUtcNow() >= proof.ExpiresAt)
-        {
-            return Error.Unauthorized("Coverage.ExceptionReplayed");
         }
 
         await tx.CommitAsync(ct);

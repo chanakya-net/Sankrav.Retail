@@ -24,9 +24,11 @@ public static partial class Errors
         public static Error QuantityMustBePositive =>
             Error.Validation("Inventory.QuantityMustBePositive", "Quantity must be greater than zero.");
 
+        public const string QuantityPrecisionExceededCode = "Inventory.QuantityPrecisionExceeded";
+
         public static Error QuantityPrecisionExceeded(string unit, int scale) =>
             Error.Validation(
-                "Inventory.QuantityPrecisionExceeded",
+                QuantityPrecisionExceededCode,
                 $"Quantity is measured in {unit} and allows {DecimalPlaces(scale)}.");
 
         public static Error ItemNotFound =>

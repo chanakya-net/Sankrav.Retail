@@ -3,7 +3,6 @@ using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Storage;
 using Sankrav.Retail.Application.Features.Exports.Jobs;
-using Sankrav.Retail.Application.Features.Exports.Sales.Queries.ExportSales;
 using Sankrav.Retail.Application.Features.Exports.Sales.Services;
 using Sankrav.Retail.Application.Features.Exports.Tally;
 using Sankrav.Retail.Domain.Entities;
@@ -16,10 +15,9 @@ namespace Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
 internal sealed class TallyBatchExportStreamingProducer(
     ApplicationDbContext db,
-    ITallyProfileStore profiles,
     TallyExportTracking tracking,
     TallyExportSnapshotSource source,
-    TallyExportCatalog catalog,
+    TallyLedgerPreparer ledgerPreparer,
     TallyExportXml xml,
     ITenantFileStore fileStore,
     TimeProvider clock) : IExportStreamingProducer
@@ -171,7 +169,11 @@ internal sealed class TallyBatchExportStreamingProducer(
             return Errors.Shop.ShopNotFound;
         }
 
-        var ledgerContext = await PrepareLedgersAsync(shop.Id, settings, run.Parameters.Scope, cancellationToken);
+        var ledgerContext = await ledgerPreparer.PrepareAsync(
+            shop.Id,
+            settings,
+            run.Parameters.Scope,
+            cancellationToken);
         if (ledgerContext.IsError)
         {
             return ledgerContext.Errors;
@@ -203,38 +205,6 @@ internal sealed class TallyBatchExportStreamingProducer(
         return written.IsError ? written.Errors : new StreamedTallyBatch(ledgers, written.Value);
     }
 
-    private async Task<ErrorOr<(TallyProfileDto Profile, TallyLedgerResolver Ledgers, int RemainingBudget)>> PrepareLedgersAsync(
-        Guid shopId,
-        ShopTallySettings settings,
-        TallyExportScope scope,
-        CancellationToken cancellationToken)
-    {
-        var mappings = await profiles.GetMappingsAsync(shopId, cancellationToken);
-        var profile = TallyProfileProjection.Project(settings, mappings);
-        var frozen = await tracking.ReadPartyNamesAsync(
-            shopId,
-            (int)ExportReadLimits.SourceRows - mappings.Count,
-            cancellationToken);
-        var masterBudget = (int)ExportReadLimits.SourceRows - mappings.Count - frozen.Count;
-        if (masterBudget < 0)
-        {
-            return Errors.Export.ReadLimitExceeded(
-                ExportReadLimits.SourceRows,
-                mappings.Count + frozen.Count,
-                "tally",
-                "xml");
-        }
-
-        var ledgers = new TallyLedgerResolver(profile, frozen, scope);
-        var parties = await catalog.SeedPartiesAsync(shopId, ledgers, masterBudget, cancellationToken);
-        if (parties.IsError)
-        {
-            return parties.Errors;
-        }
-
-        return (profile, ledgers, masterBudget - parties.Value);
-    }
-
     private static ErrorOr<TallyBatchJobParameters> ParseParameters(string parametersJson)
     {
         var parsedDoc = ExportJobParameterReader.ParseObject(parametersJson);
@@ -245,31 +215,10 @@ internal sealed class TallyBatchExportStreamingProducer(
 
         using var document = parsedDoc.Value;
         var root = document.RootElement;
-        if (!ExportJobParameterReader.TryGetRequiredDate(root, "from", out var from)
-            || !ExportJobParameterReader.TryGetRequiredDate(root, "to", out var to))
+        var range = TallyJobParameters.Read(root);
+        if (range.IsError)
         {
-            return Errors.ExportJob.InvalidParameters;
-        }
-
-        if (from == DateOnly.MinValue || to == DateOnly.MaxValue)
-        {
-            return Errors.TallyExport.SelectionInvalid;
-        }
-
-        if (SalesExportRange.Validate(from, to) is { } rangeError)
-        {
-            return rangeError;
-        }
-
-        if (!ExportJobParameterReader.TryGetOptionalString(root, "scope", out var rawScope))
-        {
-            return Errors.ExportJob.InvalidParameters;
-        }
-
-        var scopeText = rawScope ?? nameof(TallyExportScope.All);
-        if (!TallyStreamingHelpers.TryParseNonOpeningScope(scopeText, out var scope))
-        {
-            return Errors.TallyExport.SelectionInvalid;
+            return range.Errors;
         }
 
         if (!ExportJobParameterReader.TryGetRequiredString(root, "mode", out var modeText)
@@ -278,7 +227,11 @@ internal sealed class TallyBatchExportStreamingProducer(
             return Errors.TallyExport.SelectionInvalid;
         }
 
-        return new TallyBatchJobParameters(from, to, scope, mode);
+        return new TallyBatchJobParameters(
+            range.Value.From,
+            range.Value.To,
+            range.Value.Scope,
+            mode);
     }
 
     private sealed record TallyBatchJobParameters(

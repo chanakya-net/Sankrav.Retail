@@ -1,5 +1,6 @@
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Common.Gst;
 using Sankrav.Retail.Application.Common.Licensing;
 using Sankrav.Retail.Application.Common.Time;
@@ -24,19 +25,13 @@ public sealed class GetServicesQueryHandler(
         GetServicesQuery query,
         CancellationToken cancellationToken)
     {
-        var caller = await userRepository.GetByIdWithDetailsAsync(query.UserId, cancellationToken);
-        if (caller is null)
+        var callerMembership = await userRepository.FindShopMembershipAsync(query.UserId, query.ActiveShopId, cancellationToken);
+        if (callerMembership.IsError)
         {
-            return Errors.Auth.UserNotFound;
+            return callerMembership.FirstError;
         }
 
-        var callerMembership = caller.ShopMemberships.FirstOrDefault(sm => sm.ShopId == query.ActiveShopId);
-        if (callerMembership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
-
-        if (callerMembership.Role is not (ShopRole.Owner or ShopRole.Manager))
+        if (callerMembership.Value.Role is not (ShopRole.Owner or ShopRole.Manager))
         {
             return Errors.Service.UserIsNotOwnerOrManager;
         }
@@ -57,7 +52,7 @@ public sealed class GetServicesQueryHandler(
         var gstGaps = await ComputeGapsAsync(query, services, minimumHsnDigits, cancellationToken);
         var filtered = ApplyGapFilter(services, query.GstGap, minimumHsnDigits);
 
-        return new ServiceCatalogResultDto(filtered.Select(ToDto).ToList(), gstGaps);
+        return new ServiceCatalogResultDto(filtered.Select(ServiceDto.From).ToList(), gstGaps);
     }
 #pragma warning restore CA1062
 
@@ -106,17 +101,4 @@ public sealed class GetServicesQueryHandler(
         return services.Where(s =>
             GstGapRules.Matches(gap.Value, s.IsActive, s.SupplyClass, s.HsnCode, s.TaxRatePercent == 0m, minDigits));
     }
-
-    private static ServiceDto ToDto(Service service) =>
-        new(
-            service.Id,
-            service.Code,
-            service.Name,
-            service.Description,
-            service.Price,
-            service.HsnCode,
-            service.TaxRatePercent,
-            service.TaxIncluded,
-            service.IsActive,
-            service.SupplyClass);
 }

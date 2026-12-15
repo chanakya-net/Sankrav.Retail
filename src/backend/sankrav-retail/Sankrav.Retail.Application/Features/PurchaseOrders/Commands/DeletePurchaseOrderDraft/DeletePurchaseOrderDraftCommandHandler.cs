@@ -2,6 +2,7 @@ using Sankrav.Retail.Application.Common.Posting;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Application.Common.Licensing;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
@@ -22,19 +23,13 @@ public sealed class DeletePurchaseOrderDraftCommandHandler(
         DeletePurchaseOrderDraftCommand command,
         CancellationToken cancellationToken)
     {
-        var actor = await userRepository.GetByIdWithDetailsAsync(command.ActorUserId, cancellationToken);
-        if (actor is null)
+        var membership = await userRepository.FindShopMembershipAsync(command.ActorUserId, command.ActiveShopId, cancellationToken);
+        if (membership.IsError)
         {
-            return Errors.Auth.UserNotFound;
+            return membership.FirstError;
         }
 
-        var membership = actor.ShopMemberships.FirstOrDefault(sm => sm.ShopId == command.ActiveShopId);
-        if (membership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
-
-        if (membership.Role != ShopRole.Owner && membership.Role != ShopRole.Manager)
+        if (membership.Value.Role != ShopRole.Owner && membership.Value.Role != ShopRole.Manager)
         {
             return Errors.PurchaseOrder.UserCannotMutatePurchaseOrder;
         }

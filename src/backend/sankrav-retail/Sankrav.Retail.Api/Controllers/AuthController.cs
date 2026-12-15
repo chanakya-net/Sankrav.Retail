@@ -1,6 +1,7 @@
 using Sankrav.Retail.Application.Common.Licensing;
 using Sankrav.Retail.Api.Extensions;
 using Sankrav.Retail.Api.Middleware.RateLimiting;
+using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Features.Auth.Commands.Login;
 using Sankrav.Retail.Application.Features.Auth.Commands.RefreshToken;
 using Sankrav.Retail.Application.Features.Auth.Commands.RequestPasswordReset;
@@ -48,7 +49,7 @@ public sealed class AuthController(IMessageBus bus) : ControllerBase
             new RequestPasswordResetCommand(request.Email),
             cancellationToken);
 
-        if (result.IsError && result.FirstError.Code == "Auth.EmailDeliveryUnavailable")
+        if (result.IsError && result.FirstError.Code == Errors.Auth.EmailDeliveryUnavailableCode)
         {
             return StatusCode(
                 StatusCodes.Status503ServiceUnavailable,

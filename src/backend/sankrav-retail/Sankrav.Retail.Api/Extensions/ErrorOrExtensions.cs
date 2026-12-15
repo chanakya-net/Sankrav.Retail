@@ -33,6 +33,8 @@ public static class ErrorOrExtensions
             StatusCode = StatusCodes.Status503ServiceUnavailable,
         };
 
+    public static IActionResult ToProblemResult(this Error error) => new List<Error> { error }.ToProblemResult();
+
 #pragma warning disable CA1062 // An explicit null guard on errors would change exception behavior.
     public static IActionResult ToProblemResult(this List<Error> errors)
     {

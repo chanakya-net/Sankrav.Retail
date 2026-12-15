@@ -34,8 +34,7 @@ public sealed class CreditNotesController : AuthenticatedControllerBase
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -52,8 +51,7 @@ public sealed class CreditNotesController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetCreditNoteByCode(string code, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -70,8 +68,7 @@ public sealed class CreditNotesController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetCreditNotePrintByCode(string code, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -92,8 +89,7 @@ public sealed class CreditNotesController : AuthenticatedControllerBase
         [FromBody] VoidCreditNoteRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

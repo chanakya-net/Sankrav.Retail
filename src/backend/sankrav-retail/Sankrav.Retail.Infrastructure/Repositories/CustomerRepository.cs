@@ -5,7 +5,6 @@ using Sankrav.Retail.Domain.ValueObjects;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
 using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Sankrav.Retail.Infrastructure.Repositories;
 
@@ -128,8 +127,7 @@ internal sealed class CustomerRepository(ApplicationDbContext context)
                 .ToListAsync(cancellationToken);
         }
         // Npgsql counts a lock timeout as transient, so the execution strategy hands it back wrapped.
-        catch (Exception ex) when ((ex as PostgresException ?? ex.InnerException as PostgresException)?.SqlState == PostgresErrorCodes
-            .LockNotAvailable)
+        catch (Exception ex) when (PostgresLockFailures.IsLockTimeout(ex))
         {
             // The statement failed, so the transaction is now aborted; the caller rolls it back.
             return RowLockOutcome.TimedOut;

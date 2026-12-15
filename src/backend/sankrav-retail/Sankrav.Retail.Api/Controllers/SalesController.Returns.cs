@@ -23,8 +23,7 @@ public sealed partial class SalesController : AuthenticatedControllerBase
         [FromBody] PreviewSaleReturnRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -59,8 +58,7 @@ public sealed partial class SalesController : AuthenticatedControllerBase
         [FromBody] RecordSaleReturnRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -108,8 +106,7 @@ public sealed partial class SalesController : AuthenticatedControllerBase
         [FromBody] VoidSaleReturnRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -132,8 +129,7 @@ public sealed partial class SalesController : AuthenticatedControllerBase
         Guid saleReturnId,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

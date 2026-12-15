@@ -12,6 +12,9 @@ public static partial class Errors
         public static Error Forbidden =>
             Error.Forbidden("ShopSetup.Forbidden", "An active membership in the requested shop is required.");
 
+        /// <summary>Set on the expected-version validation failure, which keeps FluentValidation's own message.</summary>
+        public const string InvalidVersionCode = "ShopSetup.InvalidVersion";
+
         public static Error InvoiceSeriesInvalid =>
             Error.Validation("ShopSetup.InvoiceSeriesInvalid", "Choose a valid invoice series.");
 

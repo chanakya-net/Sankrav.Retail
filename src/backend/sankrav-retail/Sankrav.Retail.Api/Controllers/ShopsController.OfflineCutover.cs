@@ -15,8 +15,7 @@ public sealed partial class ShopsController
     [LicenceAction(LicenceAction.BasicShopSetup)]
     public async Task<IActionResult> GetOfflineCutoverStatus(Guid shopId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -34,8 +33,7 @@ public sealed partial class ShopsController
     [SuspensionAtSource]
     public async Task<IActionResult> StartOfflineCutover(Guid shopId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -53,8 +51,7 @@ public sealed partial class ShopsController
     [SuspensionAtSource]
     public async Task<IActionResult> CancelOfflineCutover(Guid shopId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }

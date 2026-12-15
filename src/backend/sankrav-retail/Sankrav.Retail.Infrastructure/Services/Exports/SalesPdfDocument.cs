@@ -281,7 +281,7 @@ internal sealed class SalesPdfDocument : IDocument
                 {
                     _cancellationToken.ThrowIfCancellationRequested();
                     rowIndex++;
-                    var background = rowIndex % 2 == 0 ? Colors.Grey.Lighten5 : Colors.White;
+                    var background = RowBackground(rowIndex);
 
                     table.Cell().Element(
                         c => TableCell(c, background)).Text(entry.BusinessDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
@@ -325,16 +325,14 @@ internal sealed class SalesPdfDocument : IDocument
         {
             _cancellationToken.ThrowIfCancellationRequested();
             rowIndex++;
-            var zebra = rowIndex % 2 == 0;
-            var background = zebra ? Colors.Grey.Lighten5 : Colors.White;
+            var background = RowBackground(rowIndex);
 
-            table.Cell().Element(
-                c => TableCell(c, background)).Text(
-                        row.InvoiceNumber + (row
-                            .Status
-                                == "Cancelled"
-                                    ? $" — Cancelled ({row.CancellationReference}, {row.CancellationBusinessDate:yyyy-MM-dd})"
-                                    : string.Empty));
+            var invoiceLabel = InvoiceLabel(
+                row.InvoiceNumber,
+                row.Status,
+                row.CancellationReference,
+                row.CancellationBusinessDate);
+            table.Cell().Element(c => TableCell(c, background)).Text(invoiceLabel);
             table.Cell().Element(c => TableCell(c, background)).Text(row.BusinessDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
             table.Cell().Element(c => TableCell(c, background)).Text(row.CustomerName ?? string.Empty);
             table.Cell().Element(
@@ -372,16 +370,14 @@ internal sealed class SalesPdfDocument : IDocument
         {
             _cancellationToken.ThrowIfCancellationRequested();
             rowIndex++;
-            var zebra = rowIndex % 2 == 0;
-            var background = zebra ? Colors.Grey.Lighten5 : Colors.White;
+            var background = RowBackground(rowIndex);
 
-            table.Cell().Element(
-                c => TableCell(c, background)).Text(
-                        row.InvoiceNumber + (row
-                            .Status
-                                == "Cancelled"
-                                    ? $" — Cancelled ({row.CancellationReference}, {row.CancellationBusinessDate:yyyy-MM-dd})"
-                                    : string.Empty));
+            var invoiceLabel = InvoiceLabel(
+                row.InvoiceNumber,
+                row.Status,
+                row.CancellationReference,
+                row.CancellationBusinessDate);
+            table.Cell().Element(c => TableCell(c, background)).Text(invoiceLabel);
             table.Cell().Element(c => TableCell(c, background)).Text(row.ItemName);
             table.Cell().Element(
                 c => TableCell(c, background).AlignRight()).Text(row.SalesQuantity.ToString("N2", CultureInfo.InvariantCulture));
@@ -414,6 +410,18 @@ internal sealed class SalesPdfDocument : IDocument
             }
         });
     }
+
+    private static string RowBackground(int rowIndex) =>
+        rowIndex % 2 == 0 ? Colors.Grey.Lighten5 : Colors.White;
+
+    private static string InvoiceLabel(
+        string invoiceNumber,
+        string status,
+        string? cancellationReference,
+        DateOnly? cancellationBusinessDate) =>
+        invoiceNumber + (status == "Cancelled"
+            ? $" — Cancelled ({cancellationReference}, {cancellationBusinessDate:yyyy-MM-dd})"
+            : string.Empty);
 
     private static IContainer TableCell(IContainer container, string background) =>
         container

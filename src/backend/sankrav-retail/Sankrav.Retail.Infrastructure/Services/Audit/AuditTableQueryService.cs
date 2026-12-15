@@ -92,7 +92,13 @@ internal sealed class AuditTableQueryService : IAuditTableQueryService
     private readonly string _tableNamePrefix;
 
     public AuditTableQueryService(IOptions<AuditOptions> options)
-        : this(CreateServiceClient(options.Value), options.Value.TableNamePrefix)
+        : this(
+            AzureStorageClients.CreateTableServiceClient(
+                options.Value.ConnectionString,
+                options.Value.TableServiceUri,
+                options.Value.ManagedIdentityClientId,
+                "Audit:TableServiceUri must be configured for Azure audit table queries."),
+            options.Value.TableNamePrefix)
     {
     }
 
@@ -160,22 +166,6 @@ internal sealed class AuditTableQueryService : IAuditTableQueryService
     private static bool IsTableNotFound(RequestFailedException ex) =>
         ex.Status == 404
         || string.Equals(ex.ErrorCode, "TableNotFound", StringComparison.OrdinalIgnoreCase);
-
-    private static TableServiceClient CreateServiceClient(AuditOptions options)
-    {
-        if (!string.IsNullOrWhiteSpace(options.ConnectionString))
-        {
-            return new TableServiceClient(options.ConnectionString);
-        }
-
-        if (string.IsNullOrWhiteSpace(options.TableServiceUri))
-        {
-            throw new InvalidOperationException("Audit:TableServiceUri must be configured for Azure audit table queries.");
-        }
-
-        var credential = AzureCredentials.Create(options.ManagedIdentityClientId);
-        return new TableServiceClient(new Uri(options.TableServiceUri), credential);
-    }
 }
 
 internal sealed class DisabledAuditTableQueryService : IAuditTableQueryService

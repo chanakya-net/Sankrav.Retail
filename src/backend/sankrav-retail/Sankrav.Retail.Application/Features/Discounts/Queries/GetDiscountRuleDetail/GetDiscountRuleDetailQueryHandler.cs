@@ -1,6 +1,7 @@
 using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Features.Discounts.DTOs;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
@@ -18,22 +19,16 @@ public sealed class GetDiscountRuleDetailQueryHandler(
         GetDiscountRuleDetailQuery query,
         CancellationToken cancellationToken)
     {
-        var user = await userRepository.GetByIdAsync(query.UserId, cancellationToken);
-        if (user is null)
+        var access = await ShopMemberAccess.LoadAsync(
+            userRepository,
+            shopRepository,
+            query.UserId,
+            query.ShopId,
+            Errors.User.NotFound,
+            cancellationToken);
+        if (access.IsError)
         {
-            return Errors.User.NotFound;
-        }
-
-        var shop = await shopRepository.GetByIdAsync(query.ShopId, cancellationToken);
-        if (shop is null)
-        {
-            return Errors.Shop.ShopNotFound;
-        }
-
-        var membership = await shopRepository.GetMembershipAsync(query.UserId, query.ShopId, cancellationToken);
-        if (membership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
+            return access.FirstError;
         }
 
         var rule = await discountRuleRepository.GetByIdAsync(query.RuleId, cancellationToken);
@@ -42,29 +37,8 @@ public sealed class GetDiscountRuleDetailQueryHandler(
             return Errors.Discount.DiscountRuleNotFound;
         }
 
-        return ToDto(rule);
+        return DiscountRuleDto.From(rule);
     }
 #pragma warning restore CA1062
-
-    private static DiscountRuleDto ToDto(DiscountRule rule) =>
-        new(
-            rule.Id,
-            rule.RuleType,
-            rule.Name,
-            rule.Description,
-            rule.InventoryBatchId,
-            rule.Percentage,
-            rule.ThresholdAmount,
-            rule.StartsAt,
-            rule.EndsAt,
-            rule.IsActive,
-            rule.DisabledAt,
-            rule.DisabledReason,
-            rule.BelowCostConfirmed,
-            rule.BelowCostConfirmationReason,
-            rule.ReplacesRuleId,
-            rule.ReplacedByRuleId,
-            rule.CreatedAt,
-            rule.UpdatedAt);
 }
 

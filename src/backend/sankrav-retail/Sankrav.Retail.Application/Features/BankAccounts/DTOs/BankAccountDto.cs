@@ -1,3 +1,5 @@
+using Sankrav.Retail.Domain.Entities;
+
 namespace Sankrav.Retail.Application.Features.BankAccounts.DTOs;
 
 public sealed record BankAccountDto(
@@ -6,4 +8,14 @@ public sealed record BankAccountDto(
     string AccountNumber,
     string? AccountType,
     string? IfscCode,
-    string? AccountHolderName);
+    string? AccountHolderName)
+{
+    internal static BankAccountDto From(BankAccount bankAccount) =>
+        new(
+            bankAccount.Id,
+            bankAccount.BankName,
+            bankAccount.AccountNumber,
+            bankAccount.AccountType?.ToString(),
+            bankAccount.IfscCode,
+            bankAccount.AccountHolderName);
+}

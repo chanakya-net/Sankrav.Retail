@@ -29,8 +29,7 @@ public sealed partial class InventoryController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetInventoryBatches(CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -56,8 +55,7 @@ public sealed partial class InventoryController : AuthenticatedControllerBase
         CancellationToken cancellationToken = default)
 #pragma warning restore IB1004
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -92,8 +90,7 @@ public sealed partial class InventoryController : AuthenticatedControllerBase
         CancellationToken cancellationToken = default)
 #pragma warning restore IB1004
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -122,8 +119,7 @@ public sealed partial class InventoryController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.NewTrading)]
     public async Task<IActionResult> AddInventory([FromBody] AddInventoryRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -165,26 +161,19 @@ public sealed partial class InventoryController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.NewTrading)]
     public async Task<IActionResult> AddInventoryBatch([FromBody] AddInventoryBatchRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
 
         if (request.Items.Count == 0)
         {
-            return new List<Error>
-            {
-                Errors.Inventory.BatchEmpty
-            }.ToProblemResult();
+            return Errors.Inventory.BatchEmpty.ToProblemResult();
         }
 
         if (request.Items.Count > 100)
         {
-            return new List<Error>
-            {
-                Errors.Inventory.BatchLimitExceeded
-            }.ToProblemResult();
+            return Errors.Inventory.BatchLimitExceeded.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<AddInventoryBatchResultDto>>(
@@ -220,7 +209,7 @@ public sealed partial class InventoryController : AuthenticatedControllerBase
 
         if (result.IsError)
         {
-            return result.Errors.ToList().ToProblemResult();
+            return result.Errors.ToProblemResult();
         }
 
         var response = ToBatchResponse(result.Value);

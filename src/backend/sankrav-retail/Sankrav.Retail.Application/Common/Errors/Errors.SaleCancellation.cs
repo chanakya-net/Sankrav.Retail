@@ -5,8 +5,10 @@ public static partial class Errors
 {
     public static class SaleCancellation
     {
+        public const string PostingDisabledCode = "SaleCancellation.PostingDisabled";
+
         public static Error PostingDisabled => Error.Failure(
-            "SaleCancellation.PostingDisabled",
+            PostingDisabledCode,
             "Sale cancellation posting is disabled for this shop.");
         public static Error Forbidden => Error.Forbidden(
             "SaleCancellation.Forbidden",

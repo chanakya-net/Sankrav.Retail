@@ -1,6 +1,7 @@
 using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Features.SupplierLedger.DTOs;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
 
@@ -18,16 +19,10 @@ public sealed class GetSupplierEntriesQueryHandler(
         GetSupplierEntriesQuery query,
         CancellationToken cancellationToken)
     {
-        var caller = await userRepository.GetByIdWithDetailsAsync(query.UserId, cancellationToken);
-        if (caller is null)
+        var callerMembership = await userRepository.FindShopMembershipAsync(query.UserId, query.ActiveShopId, cancellationToken);
+        if (callerMembership.IsError)
         {
-            return Errors.Auth.UserNotFound;
-        }
-
-        var callerMembership = caller.ShopMemberships.FirstOrDefault(sm => sm.ShopId == query.ActiveShopId);
-        if (callerMembership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
+            return callerMembership.FirstError;
         }
 
         var supplier = await supplierRepository.GetByIdAsync(query.SupplierId, cancellationToken);

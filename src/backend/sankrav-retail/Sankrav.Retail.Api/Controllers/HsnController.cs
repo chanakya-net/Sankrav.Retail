@@ -22,8 +22,7 @@ public sealed class HsnController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.BasicShopSetup)]
     public async Task<IActionResult> LookupHsn([FromBody] LookupHsnRequest request, CancellationToken cancellationToken)
     {
-        var authCheck = CheckAuthAndShop();
-        if (authCheck is not null)
+        if (CheckAuthAndShop() is { } authCheck)
         {
             return authCheck;
         }
@@ -32,7 +31,7 @@ public sealed class HsnController : AuthenticatedControllerBase
             new LookupHsnQuery(request.ProductName, UserId!.Value, ActiveShopId!.Value),
             cancellationToken);
 
-        return result.Match(Ok, errors => errors.ToProblemResult());
+        return result.ToActionResult(Ok);
     }
 #pragma warning restore CA1062
 }

@@ -52,17 +52,12 @@ internal sealed class PurchaseOrderRepository(ApplicationDbContext context)
             .AsSplitQuery()
             .FirstOrDefaultAsync(po => po.Id == purchaseOrderId, cancellationToken);
 
-    public async Task<PurchaseOrder?> GetReceiptDetailAsync(
+    // The receipt detail loads the same graph as GetByShopAndIdAsync: lines, receipts, receipt lines and batches.
+    public Task<PurchaseOrder?> GetReceiptDetailAsync(
         Guid shopId,
         Guid purchaseOrderId,
         CancellationToken cancellationToken = default) =>
-        await DbSet
-            .Include(po => po.Lines)
-            .Include(po => po.Receipts)
-                .ThenInclude(r => r.Lines)
-                    .ThenInclude(l => l.InventoryBatch)
-            .AsSplitQuery()
-            .FirstOrDefaultAsync(po => po.ShopId == shopId && po.Id == purchaseOrderId, cancellationToken);
+        GetByShopAndIdAsync(shopId, purchaseOrderId, cancellationToken);
 
     public async Task<PurchaseOrder?> GetReceiptDetailForUpdateAsync(
         Guid shopId,

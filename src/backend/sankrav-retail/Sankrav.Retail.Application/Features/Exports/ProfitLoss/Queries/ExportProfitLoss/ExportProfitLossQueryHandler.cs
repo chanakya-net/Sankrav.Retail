@@ -1,5 +1,5 @@
-using Sankrav.Retail.Application.Features.Sales.DTOs;
 using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Time;
@@ -25,24 +25,19 @@ public sealed class ExportProfitLossQueryHandler(
         ExportProfitLossQuery query,
         CancellationToken cancellationToken)
     {
-        var user = await userRepository.GetByIdAsync(query.UserId, cancellationToken);
-        if (user is null)
+        var access = await ShopMemberAccess.LoadAsync(
+            userRepository,
+            shopRepository,
+            query.UserId,
+            query.ShopId,
+            Errors.General.NotFound("user", query.UserId),
+            cancellationToken);
+        if (access.IsError)
         {
-            return Errors.General.NotFound(nameof(user), query.UserId);
+            return access.FirstError;
         }
 
-        var shop = await shopRepository.GetByIdAsync(query.ShopId, cancellationToken);
-        if (shop is null)
-        {
-            return Errors.Shop.ShopNotFound;
-        }
-
-        var membership = await shopRepository.GetMembershipAsync(query.UserId, query.ShopId, cancellationToken);
-        if (membership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
-
+        var (user, shop, membership) = access.Value;
         if (membership.Role == ShopRole.Staff)
         {
             return Errors.Export.UserIsNotOwnerOrManager;
@@ -52,7 +47,7 @@ public sealed class ExportProfitLossQueryHandler(
         var from = query.From ?? to.AddDays(-6);
         if (!ProfitLossExportRange.IsValid(from, to))
         {
-            return Error.Validation(ProfitLossExportRange.ErrorCode, ProfitLossExportRange.Message);
+            return Errors.ExportsProfitLoss.InvalidDateRange;
         }
 
         var report = await reportBuilder.BuildAsync(
@@ -75,41 +70,13 @@ public sealed class ExportProfitLossQueryHandler(
         ProfitLossReportBuildResult report)
     {
         return new ProfitLossExportDatasetDto(
-            new ProfitLossExportMetadataDto(
-                shop.Name,
-                shop.Address,
-                $"{user.FirstName} {user.LastName}".Trim(),
-                DateTimeOffset.UtcNow,
-                report.From,
-                report.To,
-                report.Type,
-                report.Search,
-                query.Format ?? "xlsx", shop.BusinessTimeZoneId),
-            new ProfitLossExportSummaryDto(
-                report.Summary.NetProfitAfterTax,
-                report.Summary.RevenueIncludingTax,
-                report.Summary.TotalCost,
-                report.Summary.AverageMarginPercent,
-                report.Summary.InvoiceCount,
-                report.Summary.ReturnCount,
-                report.Summary.AdjustmentCount,
-                report.Summary.Economics,
-                report.Summary.CancellationAmount,
-                report.Summary.CancellationCount),
-            report.Items.Select(ToExportRow).ToList());
+            ProfitLossExportProjection.ToMetadata(
+                shop,
+                user,
+                report,
+                query.Format ?? "xlsx",
+                DateTimeOffset.UtcNow),
+            ProfitLossExportProjection.ToSummary(report.Summary),
+            report.Items.Select(ProfitLossExportProjection.ToRow).ToList());
     }
-
-    private static ProfitLossExportRowDto ToExportRow(ProfitLossReportItemDto row) =>
-        new ProfitLossExportRowDto(
-            row.ReferenceNumber,
-            row.OccurredAt,
-            row.RowType,
-            row.PartyName,
-            row.TotalCost,
-            row.WastageCost,
-            row.RevenueBeforeTax,
-            row.RevenueAfterTax,
-            row.ProfitBeforeTax,
-            row.ProfitAfterTax,
-            row.MarginPercent, row.Economics, row.IsReversal);
 }

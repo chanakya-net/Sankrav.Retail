@@ -1,6 +1,7 @@
 using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
 
 namespace Sankrav.Retail.Application.Features.Sales.Queries.GetSaleByIdempotencyKey;
@@ -22,22 +23,16 @@ public sealed class GetSaleByIdempotencyKeyQueryHandler(
         GetSaleByIdempotencyKeyQuery query,
         CancellationToken cancellationToken)
     {
-        var user = await userRepository.GetByIdAsync(query.UserId, cancellationToken);
-        if (user is null)
+        var access = await ShopMemberAccess.LoadAsync(
+            userRepository,
+            shopRepository,
+            query.UserId,
+            query.ShopId,
+            Errors.User.NotFound,
+            cancellationToken);
+        if (access.IsError)
         {
-            return Errors.User.NotFound;
-        }
-
-        var shop = await shopRepository.GetByIdAsync(query.ShopId, cancellationToken);
-        if (shop is null)
-        {
-            return Errors.Shop.ShopNotFound;
-        }
-
-        var membership = await shopRepository.GetMembershipAsync(query.UserId, query.ShopId, cancellationToken);
-        if (membership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
+            return access.FirstError;
         }
 
         var normalizedKey = query.IdempotencyKey.Trim();

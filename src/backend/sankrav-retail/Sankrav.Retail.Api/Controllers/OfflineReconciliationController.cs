@@ -37,8 +37,7 @@ public sealed class OfflineReconciliationController : AuthenticatedControllerBas
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -54,8 +53,7 @@ public sealed class OfflineReconciliationController : AuthenticatedControllerBas
     [LicenceAction(LicenceAction.Recovery)]
     public async Task<IActionResult> GetCase(Guid caseId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -78,15 +76,14 @@ public sealed class OfflineReconciliationController : AuthenticatedControllerBas
         [FromBody] ResolveReconciliationCaseRequest? request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
 
         if (request is null)
         {
-            return new List<Error> { Errors.Reconciliation.UnknownAction }.ToProblemResult();
+            return Errors.Reconciliation.UnknownAction.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<ReconciliationCaseDto>>(
@@ -124,8 +121,7 @@ public sealed class OfflineReconciliationController : AuthenticatedControllerBas
         [FromBody] SubmitRecoveryBundleRequest? request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -133,7 +129,7 @@ public sealed class OfflineReconciliationController : AuthenticatedControllerBas
         var bundle = request is null ? null : ReadBundle(request.Bundle);
         if (bundle is null)
         {
-            return new List<Error> { Errors.Recovery.BundleInvalid }.ToProblemResult();
+            return Errors.Recovery.BundleInvalid.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<RecoverySubmissionResultDto>>(

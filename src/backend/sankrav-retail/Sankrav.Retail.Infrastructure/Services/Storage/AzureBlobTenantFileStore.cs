@@ -12,12 +12,17 @@ internal sealed class AzureBlobTenantFileStore : ITenantFileStore, IDisposable
     private const string DefaultContentType = "application/octet-stream";
 
     private readonly BlobContainerClient _containerClient;
-    private readonly bool _createContainerIfNotExists;
-    private readonly SemaphoreSlim _containerInitLock = new(1, 1);
-    private volatile bool _containerInitialized;
+    private readonly BlobContainerInitializer _containerInitializer;
 
     public AzureBlobTenantFileStore(IOptions<FileStorageOptions> options)
-        : this(CreateContainerClient(options.Value), options.Value.CreateContainerIfNotExists)
+        : this(
+            AzureStorageClients.CreateBlobContainerClient(
+                options.Value.ConnectionString,
+                options.Value.BlobServiceUri,
+                options.Value.ManagedIdentityClientId,
+                options.Value.ContainerName,
+                "FileStorage:BlobServiceUri must be configured for AzureBlob."),
+            options.Value.CreateContainerIfNotExists)
     {
     }
 
@@ -26,7 +31,7 @@ internal sealed class AzureBlobTenantFileStore : ITenantFileStore, IDisposable
         bool createContainerIfNotExists = false)
     {
         _containerClient = containerClient;
-        _createContainerIfNotExists = createContainerIfNotExists;
+        _containerInitializer = new BlobContainerInitializer(containerClient, createContainerIfNotExists);
     }
 
     public async Task<Stream> OpenWriteAsync(
@@ -36,7 +41,7 @@ internal sealed class AzureBlobTenantFileStore : ITenantFileStore, IDisposable
         CancellationToken cancellationToken = default)
     {
         TenantFileKeys.Validate(shopId, key);
-        await EnsureContainerAsync(cancellationToken);
+        await _containerInitializer.EnsureCreatedAsync(cancellationToken);
         var blobClient = _containerClient.GetBlobClient(key);
         var options = new BlobOpenWriteOptions
         {
@@ -58,7 +63,7 @@ internal sealed class AzureBlobTenantFileStore : ITenantFileStore, IDisposable
     {
         ArgumentNullException.ThrowIfNull(content);
         TenantFileKeys.Validate(shopId, key);
-        await EnsureContainerAsync(cancellationToken);
+        await _containerInitializer.EnsureCreatedAsync(cancellationToken);
         var blobClient = _containerClient.GetBlobClient(key);
         var options = new BlobUploadOptions
         {
@@ -77,7 +82,7 @@ internal sealed class AzureBlobTenantFileStore : ITenantFileStore, IDisposable
         CancellationToken cancellationToken = default)
     {
         TenantFileKeys.Validate(shopId, key);
-        await EnsureContainerAsync(cancellationToken);
+        await _containerInitializer.EnsureCreatedAsync(cancellationToken);
         var blobClient = _containerClient.GetBlobClient(key);
 
         try
@@ -99,7 +104,7 @@ internal sealed class AzureBlobTenantFileStore : ITenantFileStore, IDisposable
         CancellationToken cancellationToken = default)
     {
         TenantFileKeys.Validate(shopId, key);
-        await EnsureContainerAsync(cancellationToken);
+        await _containerInitializer.EnsureCreatedAsync(cancellationToken);
         var blobClient = _containerClient.GetBlobClient(key);
         await blobClient.DeleteIfExistsAsync(
             DeleteSnapshotsOption.IncludeSnapshots,
@@ -112,7 +117,7 @@ internal sealed class AzureBlobTenantFileStore : ITenantFileStore, IDisposable
         CancellationToken cancellationToken = default)
     {
         var prefix = TenantFileKeys.CategoryPrefix(shopId, category);
-        await EnsureContainerAsync(cancellationToken);
+        await _containerInitializer.EnsureCreatedAsync(cancellationToken);
 
         var entries = new List<TenantFileListEntry>();
         await foreach (var blob in _containerClient.GetBlobsAsync(
@@ -128,51 +133,7 @@ internal sealed class AzureBlobTenantFileStore : ITenantFileStore, IDisposable
         return entries;
     }
 
-    public void Dispose() => _containerInitLock.Dispose();
-
-    private async Task EnsureContainerAsync(CancellationToken cancellationToken)
-    {
-        if (!_createContainerIfNotExists || _containerInitialized)
-        {
-            return;
-        }
-
-        await _containerInitLock.WaitAsync(cancellationToken);
-        try
-        {
-            if (_containerInitialized)
-            {
-                return;
-            }
-
-            await _containerClient.CreateIfNotExistsAsync(
-                PublicAccessType.None,
-                cancellationToken: cancellationToken);
-            _containerInitialized = true;
-        }
-        finally
-        {
-            _containerInitLock.Release();
-        }
-    }
-
-    private static BlobContainerClient CreateContainerClient(FileStorageOptions options)
-    {
-        if (!string.IsNullOrWhiteSpace(options.ConnectionString))
-        {
-            var emulatorClient = new BlobServiceClient(options.ConnectionString);
-            return emulatorClient.GetBlobContainerClient(options.ContainerName);
-        }
-
-        if (string.IsNullOrWhiteSpace(options.BlobServiceUri))
-        {
-            throw new InvalidOperationException("FileStorage:BlobServiceUri must be configured for AzureBlob.");
-        }
-
-        var credential = AzureCredentials.Create(options.ManagedIdentityClientId);
-        var serviceClient = new BlobServiceClient(new Uri(options.BlobServiceUri), credential);
-        return serviceClient.GetBlobContainerClient(options.ContainerName);
-    }
+    public void Dispose() => _containerInitializer.Dispose();
 
     private static string NormalizeContentType(string? contentType) =>
         string.IsNullOrWhiteSpace(contentType) ? DefaultContentType : contentType.Trim();

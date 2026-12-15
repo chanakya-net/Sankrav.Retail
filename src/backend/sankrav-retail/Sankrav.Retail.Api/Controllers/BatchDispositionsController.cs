@@ -17,8 +17,7 @@ public sealed class BatchDispositionsController(IMessageBus bus, BatchDispositio
     [SuspensionAtSource]
     public async Task<IActionResult> Post(Guid id, [FromBody] BatchDispositionRequest request, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -35,8 +34,7 @@ public sealed class BatchDispositionsController(IMessageBus bus, BatchDispositio
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> Get(Guid id, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

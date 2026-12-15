@@ -1,6 +1,5 @@
 using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Common.Licensing;
-using System.Globalization;
 using ErrorOr;
 using Sankrav.Retail.Api.Extensions;
 using Sankrav.Retail.Application.Common.Errors;
@@ -30,8 +29,7 @@ public sealed class PostingPeriodsController(IMessageBus bus) : AuthenticatedCon
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> Get([FromQuery] int? fiscalYear, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -52,15 +50,14 @@ public sealed class PostingPeriodsController(IMessageBus bus) : AuthenticatedCon
         [FromBody] PostingPeriodTransitionRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
 
-        if (!TryParseMonth(period, out var start))
+        if (!MonthRouteValue.TryParseStart(period, out var start))
         {
-            return new List<Error> { Errors.PostingPeriod.PeriodInvalid }.ToProblemResult();
+            return Errors.PostingPeriod.PeriodInvalid.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<PostingPeriodDto>>(
@@ -85,15 +82,14 @@ public sealed class PostingPeriodsController(IMessageBus bus) : AuthenticatedCon
         [FromBody] PostingPeriodTransitionRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
 
-        if (!TryParseMonth(period, out var start))
+        if (!MonthRouteValue.TryParseStart(period, out var start))
         {
-            return new List<Error> { Errors.PostingPeriod.PeriodInvalid }.ToProblemResult();
+            return Errors.PostingPeriod.PeriodInvalid.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<PostingPeriodDto>>(
@@ -110,17 +106,6 @@ public sealed class PostingPeriodsController(IMessageBus bus) : AuthenticatedCon
         return result.ToActionResult(Ok);
     }
 #pragma warning restore CA1062
-
-    private static bool TryParseMonth(string value, out DateOnly start)
-    {
-        start = default;
-        if (value.Length != 7 || value[4] != '-')
-        {
-            return false;
-        }
-
-        return DateOnly.TryParseExact($"{value}-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out start);
-    }
 }
 
 /// <param name="Reason">Why the month is closed or reopened; up to 500 characters.</param>

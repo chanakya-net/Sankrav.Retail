@@ -1,114 +1,11 @@
 using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Model;
 using Sankrav.Retail.Domain.Common;
+using Sankrav.Retail.Infrastructure.Services.GstReturns;
 
 namespace Sankrav.Retail.Infrastructure.Services.Exports.Streaming;
 
 internal static class Gstr1ExcelSaxWriter
 {
-    private static readonly string[] B2bHeaders =
-    [
-        "GSTIN/UIN of Recipient",
-        "Receiver Name",
-        "Invoice Number",
-        "Invoice date",
-        "Invoice Value",
-        "Place Of Supply",
-        "Reverse Charge",
-        "Applicable % of Tax Rate",
-        "Invoice Type",
-        "E-Commerce GSTIN",
-        "Rate",
-        "Taxable Value",
-        "Cess Amount",
-    ];
-
-    private static readonly string[] B2clHeaders =
-    [
-        "Invoice Number",
-        "Invoice date",
-        "Invoice Value",
-        "Place Of Supply",
-        "Applicable % of Tax Rate",
-        "Rate",
-        "Taxable Value",
-        "Cess Amount",
-        "E-Commerce GSTIN",
-    ];
-
-    private static readonly string[] B2csHeaders =
-    [
-        "Type",
-        "Place Of Supply",
-        "Applicable % of Tax Rate",
-        "Rate",
-        "Taxable Value",
-        "Cess Amount",
-        "E-Commerce GSTIN",
-    ];
-
-    private static readonly string[] CdnrHeaders =
-    [
-        "GSTIN/UIN of Recipient",
-        "Receiver Name",
-        "Note Number",
-        "Note Date",
-        "Note Type",
-        "Place Of Supply",
-        "Reverse Charge",
-        "Note Supply Type",
-        "Note Value",
-        "Applicable % of Tax Rate",
-        "Rate",
-        "Taxable Value",
-        "Cess Amount",
-    ];
-
-    private static readonly string[] CdnurHeaders =
-    [
-        "UR Type",
-        "Note Number",
-        "Note Date",
-        "Note Type",
-        "Place Of Supply",
-        "Note Value",
-        "Applicable % of Tax Rate",
-        "Rate",
-        "Taxable Value",
-        "Cess Amount",
-    ];
-
-    private static readonly string[] ExempHeaders =
-    [
-        "Description",
-        "Nil Rated Supplies",
-        "Exempted (other than nil rated/non GST supply)",
-        "Non-GST Supplies",
-    ];
-
-    private static readonly string[] HsnHeaders =
-    [
-        "HSN",
-        "Description",
-        "UQC",
-        "Total Quantity",
-        "Total Value",
-        "Rate",
-        "Taxable Value",
-        "Integrated Tax Amount",
-        "Central Tax Amount",
-        "State/UT Tax Amount",
-        "Cess Amount",
-    ];
-
-    private static readonly string[] DocsHeaders =
-    [
-        "Nature of Document",
-        "Sr. No. From",
-        "Sr. No. To",
-        "Total Number",
-        "Cancelled",
-    ];
-
     public static void Write(Gstr1Report report, Stream destination, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(report);
@@ -129,9 +26,9 @@ internal static class Gstr1ExcelSaxWriter
 
     private static void WriteB2b(SaxWorkbookWriter workbook, IReadOnlyList<Gstr1B2bInvoice> invoices, CancellationToken ct)
     {
-        workbook.WriteSheet("b2b,sez,de", 0, SaxWorkbookWriter.UniformWidths(B2bHeaders.Length, 18), sheet =>
+        workbook.WriteSheet("b2b,sez,de", 0, SaxWorkbookWriter.UniformWidths(Gstr1ExcelHeaders.B2b.Length, 18), sheet =>
         {
-            WriteHeaders(sheet, B2bHeaders);
+            sheet.WriteHeaderRow(1, Gstr1ExcelHeaders.B2b, SaxStyle.Bold);
             var row = 2;
             foreach (var inv in invoices)
             {
@@ -160,9 +57,9 @@ internal static class Gstr1ExcelSaxWriter
 
     private static void WriteB2cl(SaxWorkbookWriter workbook, IReadOnlyList<Gstr1B2clInvoice> invoices, CancellationToken ct)
     {
-        workbook.WriteSheet("b2cl", 0, SaxWorkbookWriter.UniformWidths(B2clHeaders.Length, 18), sheet =>
+        workbook.WriteSheet("b2cl", 0, SaxWorkbookWriter.UniformWidths(Gstr1ExcelHeaders.B2cl.Length, 18), sheet =>
         {
-            WriteHeaders(sheet, B2clHeaders);
+            sheet.WriteHeaderRow(1, Gstr1ExcelHeaders.B2cl, SaxStyle.Bold);
             var row = 2;
             foreach (var inv in invoices)
             {
@@ -187,9 +84,9 @@ internal static class Gstr1ExcelSaxWriter
 
     private static void WriteB2cs(SaxWorkbookWriter workbook, IReadOnlyList<Gstr1B2csRow> rows, CancellationToken ct)
     {
-        workbook.WriteSheet("b2cs", 0, SaxWorkbookWriter.UniformWidths(B2csHeaders.Length, 18), sheet =>
+        workbook.WriteSheet("b2cs", 0, SaxWorkbookWriter.UniformWidths(Gstr1ExcelHeaders.B2cs.Length, 18), sheet =>
         {
-            WriteHeaders(sheet, B2csHeaders);
+            sheet.WriteHeaderRow(1, Gstr1ExcelHeaders.B2cs, SaxStyle.Bold);
             var rowIndex = 2;
             foreach (var item in rows)
             {
@@ -209,9 +106,9 @@ internal static class Gstr1ExcelSaxWriter
 
     private static void WriteCdnr(SaxWorkbookWriter workbook, IReadOnlyList<Gstr1CreditNote> notes, CancellationToken ct)
     {
-        workbook.WriteSheet("cdnr", 0, SaxWorkbookWriter.UniformWidths(CdnrHeaders.Length, 18), sheet =>
+        workbook.WriteSheet("cdnr", 0, SaxWorkbookWriter.UniformWidths(Gstr1ExcelHeaders.Cdnr.Length, 18), sheet =>
         {
-            WriteHeaders(sheet, CdnrHeaders);
+            sheet.WriteHeaderRow(1, Gstr1ExcelHeaders.Cdnr, SaxStyle.Bold);
             var row = 2;
             foreach (var note in notes)
             {
@@ -240,9 +137,9 @@ internal static class Gstr1ExcelSaxWriter
 
     private static void WriteCdnur(SaxWorkbookWriter workbook, IReadOnlyList<Gstr1CreditNote> notes, CancellationToken ct)
     {
-        workbook.WriteSheet("cdnur", 0, SaxWorkbookWriter.UniformWidths(CdnurHeaders.Length, 18), sheet =>
+        workbook.WriteSheet("cdnur", 0, SaxWorkbookWriter.UniformWidths(Gstr1ExcelHeaders.Cdnur.Length, 18), sheet =>
         {
-            WriteHeaders(sheet, CdnurHeaders);
+            sheet.WriteHeaderRow(1, Gstr1ExcelHeaders.Cdnur, SaxStyle.Bold);
             var row = 2;
             foreach (var note in notes)
             {
@@ -268,9 +165,9 @@ internal static class Gstr1ExcelSaxWriter
 
     private static void WriteExemp(SaxWorkbookWriter workbook, IReadOnlyList<Gstr1NilRow> rows, CancellationToken ct)
     {
-        workbook.WriteSheet("exemp", 0, SaxWorkbookWriter.UniformWidths(ExempHeaders.Length, 24), sheet =>
+        workbook.WriteSheet("exemp", 0, SaxWorkbookWriter.UniformWidths(Gstr1ExcelHeaders.Exemp.Length, 24), sheet =>
         {
-            WriteHeaders(sheet, ExempHeaders);
+            sheet.WriteHeaderRow(1, Gstr1ExcelHeaders.Exemp, SaxStyle.Bold);
             var row = 2;
             foreach (var item in rows)
             {
@@ -291,9 +188,9 @@ internal static class Gstr1ExcelSaxWriter
         IReadOnlyList<Gstr1HsnRow> rows,
         CancellationToken ct)
     {
-        workbook.WriteSheet(sheetName, 0, SaxWorkbookWriter.UniformWidths(HsnHeaders.Length, 18), sheet =>
+        workbook.WriteSheet(sheetName, 0, SaxWorkbookWriter.UniformWidths(Gstr1ExcelHeaders.Hsn.Length, 18), sheet =>
         {
-            WriteHeaders(sheet, HsnHeaders);
+            sheet.WriteHeaderRow(1, Gstr1ExcelHeaders.Hsn, SaxStyle.Bold);
             var row = 2;
             foreach (var item in rows)
             {
@@ -318,9 +215,9 @@ internal static class Gstr1ExcelSaxWriter
 
     private static void WriteDocs(SaxWorkbookWriter workbook, IReadOnlyList<Gstr1DocumentSeries> rows, CancellationToken ct)
     {
-        workbook.WriteSheet("docs", 0, SaxWorkbookWriter.UniformWidths(DocsHeaders.Length, 22), sheet =>
+        workbook.WriteSheet("docs", 0, SaxWorkbookWriter.UniformWidths(Gstr1ExcelHeaders.Docs.Length, 22), sheet =>
         {
-            WriteHeaders(sheet, DocsHeaders);
+            sheet.WriteHeaderRow(1, Gstr1ExcelHeaders.Docs, SaxStyle.Bold);
             var row = 2;
             foreach (var item in rows)
             {
@@ -334,17 +231,6 @@ internal static class Gstr1ExcelSaxWriter
                 sheet.EndRow();
             }
         });
-    }
-
-    private static void WriteHeaders(SaxSheetWriter sheet, string[] headers)
-    {
-        sheet.BeginRow(1);
-        for (var i = 0; i < headers.Length; i++)
-        {
-            sheet.WriteText(i + 1, headers[i], SaxStyle.Bold);
-        }
-
-        sheet.EndRow();
     }
 
     private static void WriteDate(SaxSheetWriter sheet, int col, DateOnly date) =>

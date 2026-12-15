@@ -53,7 +53,7 @@ public abstract class AuthenticatedControllerBase : ControllerBase
     {
         if (ActiveShopId is null)
         {
-            return new List<Error> { Errors.Shop.ActiveShopNotSelected }.ToProblemResult();
+            return Errors.Shop.ActiveShopNotSelected.ToProblemResult();
         }
 
         return null;
@@ -77,8 +77,7 @@ public abstract class AuthenticatedControllerBase : ControllerBase
     [NonAction]
     protected IActionResult? CheckAuthAndShop()
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }

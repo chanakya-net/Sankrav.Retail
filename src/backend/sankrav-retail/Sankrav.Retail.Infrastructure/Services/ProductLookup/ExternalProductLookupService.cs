@@ -1,13 +1,12 @@
-using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using ErrorOr;
+using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 using Polly;
 using Polly.CircuitBreaker;
-using Polly.Retry;
 
 namespace Sankrav.Retail.Infrastructure.Services.ProductLookup;
 
@@ -24,32 +23,14 @@ internal sealed class ExternalProductLookupService(
 
     private readonly ResiliencePipeline<HttpResponseMessage> _resiliencePipeline =
         new ResiliencePipelineBuilder<HttpResponseMessage>()
-            .AddRetry(new RetryStrategyOptions<HttpResponseMessage>
-            {
-                MaxRetryAttempts = 2,
-                Delay = TimeSpan.FromMilliseconds(150),
-                BackoffType = DelayBackoffType.Exponential,
-                ShouldHandle = new PredicateBuilder<HttpResponseMessage>()
-                    .Handle<HttpRequestException>()
-                    .Handle<TaskCanceledException>()
-                    .HandleResult(static response =>
-                        response.StatusCode == HttpStatusCode.RequestTimeout
-                        || response.StatusCode == HttpStatusCode.TooManyRequests
-                        || (int)response.StatusCode >= 500),
-            })
+            .AddTransientRetry()
             .AddCircuitBreaker(new CircuitBreakerStrategyOptions<HttpResponseMessage>
             {
                 FailureRatio = 0.5,
                 SamplingDuration = TimeSpan.FromSeconds(circuitBreakerOptions.Value.SamplingDurationSeconds),
                 MinimumThroughput = circuitBreakerOptions.Value.MinimumThroughput,
                 BreakDuration = TimeSpan.FromSeconds(circuitBreakerOptions.Value.BreakDurationSeconds),
-                ShouldHandle = new PredicateBuilder<HttpResponseMessage>()
-                    .Handle<HttpRequestException>()
-                    .Handle<TaskCanceledException>()
-                    .HandleResult(static response =>
-                        response.StatusCode == HttpStatusCode.RequestTimeout
-                        || response.StatusCode == HttpStatusCode.TooManyRequests
-                        || (int)response.StatusCode >= 500),
+                ShouldHandle = ExternalLookupResilience.TransientFailures(),
             })
             .Build();
 
@@ -77,30 +58,22 @@ internal sealed class ExternalProductLookupService(
         }
         catch (BrokenCircuitException)
         {
-            return Error.Failure(
-                code: "product.lookup.circuit_open",
-                description: "External product lookup is temporarily unavailable due to repeated failures.");
+            return Errors.ProductLookup.CircuitOpen;
         }
         catch (HttpRequestException)
         {
-            return Error.Failure(
-                code: "product.lookup.request_failed",
-                description: "External product lookup request failed.");
+            return Errors.ProductLookup.RequestFailed;
         }
         catch (TaskCanceledException)
         {
-            return Error.Failure(
-                code: "product.lookup.timeout",
-                description: "External product lookup timed out.");
+            return Errors.ProductLookup.Timeout;
         }
 
         using var responseDisposable = response;
 
         if (!response.IsSuccessStatusCode)
         {
-            return Error.Failure(
-                code: "product.lookup.failed",
-                description: $"External product lookup failed with status code {(int)response.StatusCode}.");
+            return Errors.ProductLookup.Failed((int)response.StatusCode);
         }
 
         await using var responseStream = await response.Content.ReadAsStreamAsync(cancellationToken);
@@ -111,9 +84,7 @@ internal sealed class ExternalProductLookupService(
         }
         catch (JsonException)
         {
-            return Error.Failure(
-                code: "product.lookup.invalid_response",
-                description: "External product lookup returned an invalid response.");
+            return Errors.ProductLookup.InvalidResponse;
         }
     }
 
@@ -121,17 +92,13 @@ internal sealed class ExternalProductLookupService(
     {
         if (root.ValueKind != JsonValueKind.Object)
         {
-            return Error.Failure(
-                code: "product.lookup.invalid_response",
-                description: "External product lookup returned an invalid response shape.");
+            return Errors.ProductLookup.InvalidResponse;
         }
 
         var normalizedBarcode = barcode.Trim();
         if (!TryGetProductsProperty(root, out var productsArray))
         {
-            return Error.Failure(
-                code: "product.lookup.invalid_response",
-                description: "External product lookup response does not contain products array.");
+            return Errors.ProductLookup.InvalidResponse;
         }
 
         foreach (var product in productsArray.EnumerateArray())

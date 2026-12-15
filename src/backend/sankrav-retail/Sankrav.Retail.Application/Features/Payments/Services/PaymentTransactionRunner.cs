@@ -1,7 +1,7 @@
-using System.Data.Common;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Operations;
+using Sankrav.Retail.Application.Common.Persistence;
 using Sankrav.Retail.Domain.Interfaces;
 
 namespace Sankrav.Retail.Application.Features.Payments.Services;
@@ -58,7 +58,7 @@ internal sealed class PaymentTransactionRunner(
         }
         // A unique index (one reversal per receipt, one receipt per ledger entry) refusing a write
         // that slipped past the locks is the same answer: someone else changed it; refresh and retry.
-        catch (Exception ex) when (SqlStateOf(ex) is LockNotAvailable or DeadlockDetected or UniqueViolation)
+        catch (Exception ex) when (DbExceptionSqlState.Of(ex) is LockNotAvailable or DeadlockDetected or UniqueViolation)
         {
             unitOfWork.ClearChanges();
             return Errors.Payment.Busy;
@@ -92,18 +92,5 @@ internal sealed class PaymentTransactionRunner(
                 unitOfWork.ClearChanges();
             }
         }
-    }
-
-    private static string? SqlStateOf(Exception exception)
-    {
-        for (Exception? current = exception; current is not null; current = current.InnerException)
-        {
-            if (current is DbException { SqlState: { } sqlState })
-            {
-                return sqlState;
-            }
-        }
-
-        return null;
     }
 }

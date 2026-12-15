@@ -32,7 +32,7 @@ public sealed class Gstr3bController(IMessageBus bus) : AuthenticatedControllerB
 
         if (!Gstr3bPeriod.TryParse(period, out var parsed))
         {
-            return Problems(Errors.Gstr3b.PeriodInvalid);
+            return Errors.Gstr3b.PeriodInvalid.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<Gstr3bWorksheetDto>>(
@@ -53,7 +53,7 @@ public sealed class Gstr3bController(IMessageBus bus) : AuthenticatedControllerB
 
         if (!Gstr3bPeriod.TryParse(period, out var parsed))
         {
-            return Problems(Errors.Gstr3b.PeriodInvalid);
+            return Errors.Gstr3b.PeriodInvalid.ToProblemResult();
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<Gstr3bExportResult>>(
@@ -80,17 +80,17 @@ public sealed class Gstr3bController(IMessageBus bus) : AuthenticatedControllerB
 
         if (!Gstr3bPeriod.TryParse(period, out var parsed))
         {
-            return Problems(Errors.Gstr3b.PeriodInvalid);
+            return Errors.Gstr3b.PeriodInvalid.ToProblemResult();
         }
 
         if (!TryParseEnum<Gstr3bRowCode>(request.Row, out var row))
         {
-            return Problems(AdjustmentErrors.RowNotAdjustable);
+            return AdjustmentErrors.RowNotAdjustable.ToProblemResult();
         }
 
         if (!TryParseEnum<Gstr3bAdjustmentBasis>(request.Basis, out var basis))
         {
-            return Problems(AdjustmentErrors.BasisNotAllowed);
+            return AdjustmentErrors.BasisNotAllowed.ToProblemResult();
         }
 
         var amounts = new Gstr3bAmounts(request.TaxableValue.GetValueOrDefault(),
@@ -119,8 +119,6 @@ public sealed class Gstr3bController(IMessageBus bus) : AuthenticatedControllerB
 #pragma warning restore CA1062
 
     private Gstr3bActor Actor() => new(ActiveShopId!.Value, UserId!.Value, SessionClaims.TryRead(User));
-
-    private static IActionResult Problems(Error error) => new List<Error> { error }.ToProblemResult();
 
     private static bool TryParseEnum<T>(string? text, out T value) where T : struct, Enum =>
         Enum.TryParse(text, ignoreCase: true, out value)

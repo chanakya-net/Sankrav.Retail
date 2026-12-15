@@ -5,6 +5,7 @@ using Sankrav.Retail.Application.Features.Expiry;
 using Sankrav.Retail.Application.Common.Time;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
 using Sankrav.Retail.Application.Features.Sales.DTOs;
 using Sankrav.Retail.Application.Features.Sales.Services;
@@ -34,23 +35,19 @@ public sealed class PreviewSaleQueryHandler(
             return Errors.Sale.ItemsRequired;
         }
 
-        var user = await userRepository.GetByIdAsync(query.ActorUserId, cancellationToken);
-        if (user is null)
+        var access = await ShopMemberAccess.LoadAsync(
+            userRepository,
+            shopRepository,
+            query.ActorUserId,
+            query.ShopId,
+            Errors.User.NotFound,
+            cancellationToken);
+        if (access.IsError)
         {
-            return Errors.User.NotFound;
+            return access.FirstError;
         }
 
-        var shop = await shopRepository.GetByIdAsync(query.ShopId, cancellationToken);
-        if (shop is null)
-        {
-            return Errors.Shop.ShopNotFound;
-        }
-
-        var membership = await shopRepository.GetMembershipAsync(query.ActorUserId, query.ShopId, cancellationToken);
-        if (membership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
+        var shop = access.Value.Shop;
 
         var mode = SalesGstPolicy.From(shop.TaxRegime);
         var recordSaleItems = MapToRecordSaleItems(query);

@@ -6,6 +6,7 @@ using Sankrav.Retail.Application.Features.Tills.Services;
 using Sankrav.Retail.Domain.ValueObjects;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Common.Posting;
 using Sankrav.Retail.Application.Features.Expenses.DTOs;
 using Sankrav.Retail.Domain.Entities;
@@ -33,19 +34,13 @@ public sealed class CorrectExpenseCommandHandler(
         CorrectExpenseCommand command,
         CancellationToken cancellationToken)
     {
-        var actor = await userRepository.GetByIdWithDetailsAsync(command.UserId, cancellationToken);
-        if (actor is null)
+        var membership = await userRepository.FindActiveShopMembershipAsync(command.UserId, command.ShopId, cancellationToken);
+        if (membership.IsError)
         {
-            return Errors.Auth.UserNotFound;
+            return membership.FirstError;
         }
 
-        var membership = actor.ShopMemberships.FirstOrDefault(sm => sm.ShopId == command.ShopId);
-        if (membership is null || !membership.IsActive)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
-
-        if (membership.Role is not (ShopRole.Owner or ShopRole.Manager))
+        if (membership.Value.Role is not (ShopRole.Owner or ShopRole.Manager))
         {
             return Errors.Expense.Forbidden;
         }
