@@ -139,6 +139,11 @@ val detektTool = configurations.create("detektTool")
 
 dependencies {
     implementation(libs.activity)
+    constraints {
+        implementation(libs.guava.android) {
+            because("CameraX pulls in Guava affected by CVE-2026-102554")
+        }
+    }
     implementation(libs.camera.compose)
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)
