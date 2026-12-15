@@ -9,8 +9,7 @@ import { ExpensesActions } from '../state/expenses.actions';
 import { ExpensesFacade } from '../state/expenses.facade';
 import { expensesFeature } from '../state/expenses.reducer';
 import { selectExpensesQuery } from '../state/expenses.selectors';
-import { CorrectExpenseOverlayComponent } from './correct-expense-overlay.component';
-import { RecordExpenseOverlayComponent } from './record-expense-overlay.component';
+import { ExpenseFormOverlayComponent } from './expense-form-overlay.component';
 
 const expense: ExpenseDto = {
   id: 'expense-original',
@@ -31,8 +30,7 @@ describe('expense overlay refresh against the real store', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        RecordExpenseOverlayComponent,
-        CorrectExpenseOverlayComponent,
+        ExpenseFormOverlayComponent,
         TranslocoTestingModule.forRoot({ langs: {}, preloadLangs: true }),
       ],
       providers: [...disabledTillProviders(), provideStore(), provideState(expensesFeature)],
@@ -57,11 +55,11 @@ describe('expense overlay refresh against the real store', () => {
 
       const openOverlay = () => {
         if (kind === 'record') {
-          const fixture = TestBed.createComponent(RecordExpenseOverlayComponent);
+          const fixture = TestBed.createComponent(ExpenseFormOverlayComponent);
           fixture.detectChanges();
           return fixture;
         }
-        const fixture = TestBed.createComponent(CorrectExpenseOverlayComponent);
+        const fixture = TestBed.createComponent(ExpenseFormOverlayComponent);
         fixture.componentInstance.expenseId = expense.id;
         fixture.componentInstance.originalExpense = expense;
         fixture.detectChanges();

@@ -8,10 +8,10 @@ import { of } from 'rxjs';
 import { ShopGstCatalogueContextService } from '../../../shared/gst/shop-gst-catalogue-context.service';
 import { InventoryService } from '../../inventory/services/inventory.service';
 import { ServiceService } from '../services/service.service';
-import { EditServiceOverlayComponent } from './edit-service-overlay.component';
+import { ServiceFormOverlayComponent } from './service-form-overlay.component';
 
 // eslint-disable-next-line max-lines-per-function -- Keep Vitest registration order and the shared suite scope intact.
-describe('EditServiceOverlayComponent', () => {
+describe('ServiceFormOverlayComponent', () => {
   const noGst = signal(false);
   const lookupProfile = signal<object | null>({});
   const serviceService = {
@@ -33,7 +33,7 @@ describe('EditServiceOverlayComponent', () => {
     inventoryService.lookupHsn.mockClear();
     TestBed.configureTestingModule({
       imports: [
-        EditServiceOverlayComponent,
+        ServiceFormOverlayComponent,
         ReactiveFormsModule,
         TranslocoTestingModule.forRoot({ langs: {}, preloadLangs: true }),
       ],
@@ -51,7 +51,7 @@ describe('EditServiceOverlayComponent', () => {
   });
 
   it('initializes the form with service values and read-only code', () => {
-    const fixture = TestBed.createComponent(EditServiceOverlayComponent);
+    const fixture = TestBed.createComponent(ServiceFormOverlayComponent);
     const component = fixture.componentInstance;
     component.service = {
       serviceId: 'srv-1',
@@ -82,7 +82,7 @@ describe('EditServiceOverlayComponent', () => {
   });
 
   it('renders through the shared PrimeNG editor dialog controls', async () => {
-    const fixture = TestBed.createComponent(EditServiceOverlayComponent);
+    const fixture = TestBed.createComponent(ServiceFormOverlayComponent);
     const component = fixture.componentInstance;
     component.service = {
       serviceId: 'srv-1',
@@ -113,7 +113,7 @@ describe('EditServiceOverlayComponent', () => {
   });
 
   it('submits an update payload without changing the code', async () => {
-    const fixture = TestBed.createComponent(EditServiceOverlayComponent);
+    const fixture = TestBed.createComponent(ServiceFormOverlayComponent);
     const component = fixture.componentInstance;
     component.service = {
       serviceId: 'srv-1',
@@ -152,7 +152,7 @@ describe('EditServiceOverlayComponent', () => {
   });
 
   it('renders validation feedback for every blocking edit field', () => {
-    const fixture = TestBed.createComponent(EditServiceOverlayComponent);
+    const fixture = TestBed.createComponent(ServiceFormOverlayComponent);
     const component = fixture.componentInstance;
     component.service = {
       serviceId: 'srv-1',
@@ -201,7 +201,7 @@ describe('EditServiceOverlayComponent', () => {
   });
 
   it('matches the backend price and description constraints', () => {
-    const fixture = TestBed.createComponent(EditServiceOverlayComponent);
+    const fixture = TestBed.createComponent(ServiceFormOverlayComponent);
     const component = fixture.componentInstance;
 
     component.form.patchValue({

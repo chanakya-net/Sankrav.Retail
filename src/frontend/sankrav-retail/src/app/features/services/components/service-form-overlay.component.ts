@@ -1,4 +1,3 @@
-import type { GstSupplyClass } from '../../../shared/gst/gst-supply-class';
 import {
   type OnInit,
   ChangeDetectionStrategy,
@@ -6,6 +5,7 @@ import {
   Component,
   DestroyRef,
   EventEmitter,
+  Input,
   Output,
   inject,
   signal,
@@ -13,9 +13,19 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { LucideCheck, LucidePlus } from '@lucide/angular';
 import { IbButtonDirective, IbDialogComponent, IbErrorBannerComponent } from '@sankrav.retail/ui';
-import { LucidePlus } from '@lucide/angular';
 
+import { InputValidators } from '../../../shared/forms/input-validation';
+import { GstClassificationFieldsComponent } from '../../../shared/gst/gst-classification-fields.component';
+import {
+  bindGstClassificationControls,
+  gstClassificationValidator,
+} from '../../../shared/gst/gst-classification-form';
+import { type GstSupplyClass, normalizeSupplyClass } from '../../../shared/gst/gst-supply-class';
+import { ShopGstCatalogueContextService } from '../../../shared/gst/shop-gst-catalogue-context.service';
+import { hasProblemCode } from '../../../shared/utils/problem-code.util';
+import { nullableTrimmed } from '../../../shared/utils/string.util';
 import { DefinitionAccessNoticeComponent } from '../../billing/status/definition-access-notice.component';
 import { OperatingAccessHintService } from '../../billing/status/operating-access-hint.service';
 import {
@@ -25,15 +35,11 @@ import {
 import { HsnSuggestionPopupComponent } from '../../inventory/components/hsn-suggestion-popup/hsn-suggestion-popup.component';
 import { HsnSuggestionLookupService } from '../../inventory/services/hsn-suggestion-lookup.service';
 import type { HsnSuggestion } from '../../inventory/services/inventory.models';
+import type { Service } from '../services/service.models';
 import { ServiceService } from '../services/service.service';
-import { InputValidators } from '../../../shared/forms/input-validation';
-import { GstClassificationFieldsComponent } from '../../../shared/gst/gst-classification-fields.component';
-import { bindGstClassificationControls, gstClassificationValidator } from '../../../shared/gst/gst-classification-form';
-import { ShopGstCatalogueContextService } from '../../../shared/gst/shop-gst-catalogue-context.service';
-import { hasProblemCode } from '../../../shared/utils/problem-code.util';
 
 @Component({
-  selector: 'app-add-service-overlay',
+  selector: 'app-service-form-overlay',
   standalone: true,
   imports: [
     DefinitionAccessNoticeComponent,
@@ -41,17 +47,18 @@ import { hasProblemCode } from '../../../shared/utils/problem-code.util';
     IbButtonDirective,
     IbDialogComponent,
     IbErrorBannerComponent,
+    LucideCheck,
     LucidePlus,
     GstClassificationFieldsComponent,
     HsnSuggestionPopupComponent,
     TranslocoPipe,
   ],
   providers: [HsnSuggestionLookupService],
-  templateUrl: './add-service-overlay.component.html',
-  styleUrl: './add-service-overlay.component.scss',
+  templateUrl: './service-form-overlay.component.html',
+  styleUrl: './service-form-overlay.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AddServiceOverlayComponent implements OnInit {
+export class ServiceFormOverlayComponent implements OnInit {
   readonly definitionAccess = inject(OperatingAccessHintService);
   private readonly formBuilder = inject(FormBuilder);
   private readonly serviceService = inject(ServiceService);
@@ -63,6 +70,7 @@ export class AddServiceOverlayComponent implements OnInit {
   readonly isSubmitting = signal(false);
   readonly serverError = signal('');
 
+  @Input() service?: Service;
   @Output() readonly closeRequested = new EventEmitter<void>();
   @Output() readonly saved = new EventEmitter<void>();
 
@@ -81,6 +89,14 @@ export class AddServiceOverlayComponent implements OnInit {
     },
   );
 
+  get isEdit(): boolean {
+    return !!this.service;
+  }
+
+  get idPrefix(): 'edit-service' | 'add-service' {
+    return this.isEdit ? 'edit-service' : 'add-service';
+  }
+
   constructor() {
     bindGstClassificationControls({
       form: this.form,
@@ -98,6 +114,18 @@ export class AddServiceOverlayComponent implements OnInit {
 
   ngOnInit(): void {
     this.serverError.set('');
+    if (!this.service) {
+      return;
+    }
+    this.form.patchValue({
+      name: this.service.name,
+      description: this.service.description ?? '',
+      price: this.service.price,
+      taxIncluded: this.service.taxIncluded,
+      supplyClass: normalizeSupplyClass(this.service.supplyClass),
+      taxRatePercent: this.service.taxRatePercent,
+      hsnCode: this.service.hsnCode ?? '',
+    });
   }
 
   onClose(): void {
@@ -122,7 +150,7 @@ export class AddServiceOverlayComponent implements OnInit {
   }
 
   async onSubmit(): Promise<void> {
-    if (this.isSubmitting() || this.definitionAccess.blockingMessage()) {
+    if (this.isSubmitting() || (!this.isEdit && this.definitionAccess.blockingMessage())) {
       return;
     }
 
@@ -135,12 +163,21 @@ export class AddServiceOverlayComponent implements OnInit {
     this.isSubmitting.set(true);
     this.serverError.set('');
 
+    if (this.service) {
+      this.submitUpdate(this.service.serviceId);
+      return;
+    }
+
+    this.submitAdd(scope);
+  }
+
+  private submitAdd(scope: ReturnType<OperatingAccessHintService['scope']>): void {
     this.serviceService
       .addService({
         name: this.form.controls.name.value.trim(),
-        description: this.nullableTrimmed(this.form.controls.description.value),
+        description: nullableTrimmed(this.form.controls.description.value),
         price: Number(this.form.controls.price.value),
-        hsnCode: this.gstContext.noGst() ? null : this.nullableTrimmed(this.form.controls.hsnCode.value),
+        hsnCode: this.gstContext.noGst() ? null : nullableTrimmed(this.form.controls.hsnCode.value),
         supplyClass: this.gstContext.noGst() ? 'Taxable' : this.form.controls.supplyClass.value,
         taxRatePercent: this.gstContext.noGst() ? 0 : Number(this.form.controls.taxRatePercent.value),
         taxIncluded: !this.gstContext.noGst() && this.form.controls.taxIncluded.value,
@@ -157,24 +194,62 @@ export class AddServiceOverlayComponent implements OnInit {
           this.closeRequested.emit();
         },
         error: (error: unknown) => {
-          const fallback = hasProblemCode(error, 'Service.SupplyClassInvalid')
-            ? 'errors.service.supplyClassInvalid'
-            : hasProblemCode(error, 'Service.HsnCodeInvalid')
-              ? 'services.validation.hsnSacPattern'
-              : 'services.saveFailed';
           this.serverError.set(
-            this.definitionAccess.creationError(error, scope, fallback) ?? '',
+            this.definitionAccess.creationError(error, scope, this.resolveSaveError(error)) ?? '',
           );
           this.isSubmitting.set(false);
         },
       });
   }
 
+  private submitUpdate(serviceId: string): void {
+    this.serviceService
+      .updateService(serviceId, {
+        name: this.form.controls.name.value.trim(),
+        description: nullableTrimmed(this.form.controls.description.value),
+        price: Number(this.form.controls.price.value),
+        ...(this.gstContext.noGst()
+          ? {}
+          : {
+              hsnCode: nullableTrimmed(this.form.controls.hsnCode.value),
+              supplyClass: this.form.controls.supplyClass.value,
+              taxRatePercent: Number(this.form.controls.taxRatePercent.value),
+              taxIncluded: this.form.controls.taxIncluded.value,
+            }),
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.saved.emit();
+          this.closeRequested.emit();
+          this.isSubmitting.set(false);
+        },
+        error: (error: unknown) => {
+          this.serverError.set(this.resolveSaveError(error));
+          this.isSubmitting.set(false);
+        },
+      });
+  }
+
+  private resolveSaveError(error: unknown): string {
+    if (hasProblemCode(error, 'Service.SupplyClassInvalid')) {
+      return 'errors.service.supplyClassInvalid';
+    }
+    if (hasProblemCode(error, 'Service.HsnCodeInvalid')) {
+      return 'services.validation.hsnSacPattern';
+    }
+    return 'services.saveFailed';
+  }
+
   private async lookupHsn(): Promise<void> {
     const profile = this.gstContext.salesHsnLookupContext();
     const name = this.form.controls.name.value;
     const only = await this.hsnLookup.lookup(name);
-    if (only && profile === this.gstContext.salesHsnLookupContext() && name === this.form.controls.name.value) {
+    if (
+      only &&
+      profile === this.gstContext.salesHsnLookupContext() &&
+      name === this.form.controls.name.value
+    ) {
       fillUntouchedFromHsnSuggestion(
         only,
         this.form.controls.hsnCode,
@@ -182,10 +257,5 @@ export class AddServiceOverlayComponent implements OnInit {
         this.form.controls.supplyClass,
       );
     }
-  }
-
-  private nullableTrimmed(value: string): string | null {
-    const normalized = value.trim();
-    return normalized.length > 0 ? normalized : null;
   }
 }

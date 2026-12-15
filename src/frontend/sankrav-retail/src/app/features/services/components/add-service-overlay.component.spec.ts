@@ -8,10 +8,10 @@ import { of } from 'rxjs';
 import { ShopGstCatalogueContextService } from '../../../shared/gst/shop-gst-catalogue-context.service';
 import { InventoryService } from '../../inventory/services/inventory.service';
 import { ServiceService } from '../services/service.service';
-import { AddServiceOverlayComponent } from './add-service-overlay.component';
+import { ServiceFormOverlayComponent } from './service-form-overlay.component';
 
 // eslint-disable-next-line max-lines-per-function -- Keep Vitest registration order and the shared suite scope intact.
-describe('AddServiceOverlayComponent', () => {
+describe('ServiceFormOverlayComponent', () => {
   const noGst = signal(false);
   const lookupProfile = signal<object | null>({});
   const serviceService = {
@@ -45,7 +45,7 @@ describe('AddServiceOverlayComponent', () => {
     inventoryService.lookupHsn.mockClear();
     TestBed.configureTestingModule({
       imports: [
-        AddServiceOverlayComponent,
+        ServiceFormOverlayComponent,
         ReactiveFormsModule,
         TranslocoTestingModule.forRoot({ langs: {}, preloadLangs: true }),
       ],
@@ -63,7 +63,7 @@ describe('AddServiceOverlayComponent', () => {
   });
 
   it('starts with an empty add form', () => {
-    const fixture = TestBed.createComponent(AddServiceOverlayComponent);
+    const fixture = TestBed.createComponent(ServiceFormOverlayComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -79,7 +79,7 @@ describe('AddServiceOverlayComponent', () => {
   });
 
   it('renders through the shared PrimeNG editor dialog controls', async () => {
-    const fixture = TestBed.createComponent(AddServiceOverlayComponent);
+    const fixture = TestBed.createComponent(ServiceFormOverlayComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -98,7 +98,7 @@ describe('AddServiceOverlayComponent', () => {
   });
 
   it('submits a create payload without a service code', async () => {
-    const fixture = TestBed.createComponent(AddServiceOverlayComponent);
+    const fixture = TestBed.createComponent(ServiceFormOverlayComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -126,7 +126,7 @@ describe('AddServiceOverlayComponent', () => {
   });
 
   it('rejects invalid submissions', async () => {
-    const fixture = TestBed.createComponent(AddServiceOverlayComponent);
+    const fixture = TestBed.createComponent(ServiceFormOverlayComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -137,7 +137,7 @@ describe('AddServiceOverlayComponent', () => {
   });
 
   it('matches the backend price and description constraints', () => {
-    const fixture = TestBed.createComponent(AddServiceOverlayComponent);
+    const fixture = TestBed.createComponent(ServiceFormOverlayComponent);
     const component = fixture.componentInstance;
 
     component.form.patchValue({
@@ -151,7 +151,7 @@ describe('AddServiceOverlayComponent', () => {
   });
 
   it('renders specific validation feedback with accessible control descriptions', () => {
-    const fixture = TestBed.createComponent(AddServiceOverlayComponent);
+    const fixture = TestBed.createComponent(ServiceFormOverlayComponent);
     const component = fixture.componentInstance;
     component.form.patchValue({
       name: 'N'.repeat(181),
@@ -186,7 +186,7 @@ describe('AddServiceOverlayComponent', () => {
   });
 
   it('drops invalid semantics from numeric controls once they are valid', () => {
-    const fixture = TestBed.createComponent(AddServiceOverlayComponent);
+    const fixture = TestBed.createComponent(ServiceFormOverlayComponent);
     const component = fixture.componentInstance;
     component.form.patchValue({ price: -1, taxRatePercent: 101 });
     component.form.markAllAsTouched();
@@ -208,7 +208,7 @@ describe('AddServiceOverlayComponent', () => {
   });
 
   it('fills HSN and tax rate from the only lookup result for the service name', async () => {
-    const fixture = TestBed.createComponent(AddServiceOverlayComponent);
+    const fixture = TestBed.createComponent(ServiceFormOverlayComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -232,7 +232,7 @@ describe('AddServiceOverlayComponent', () => {
         ],
       }),
     );
-    const fixture = TestBed.createComponent(AddServiceOverlayComponent);
+    const fixture = TestBed.createComponent(ServiceFormOverlayComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
