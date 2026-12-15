@@ -34,8 +34,7 @@ public sealed class PaymentsController(IMessageBus bus) : AuthenticatedControlle
         [FromQuery] DateOnly? paymentDate,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -52,8 +51,7 @@ public sealed class PaymentsController(IMessageBus bus) : AuthenticatedControlle
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetReceipt(Guid receiptId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -74,8 +72,7 @@ public sealed class PaymentsController(IMessageBus bus) : AuthenticatedControlle
         [FromBody] AllocatePaymentRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -102,8 +99,7 @@ public sealed class PaymentsController(IMessageBus bus) : AuthenticatedControlle
         [FromBody] ReversePaymentRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

@@ -18,8 +18,7 @@ public sealed class ShopTallySettingsController(IMessageBus bus) : Authenticated
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> Get(Guid shopId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -40,8 +39,7 @@ public sealed class ShopTallySettingsController(IMessageBus bus) : Authenticated
         [FromBody] UpdateShopTallySettingsRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }

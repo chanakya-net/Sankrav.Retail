@@ -34,8 +34,7 @@ public sealed class ExportsController : AuthenticatedControllerBase
         [FromQuery] DateOnly? endDate = null,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -62,8 +61,7 @@ public sealed class ExportsController : AuthenticatedControllerBase
         [FromQuery] string format = "xlsx",
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

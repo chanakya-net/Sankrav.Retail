@@ -40,8 +40,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetSetup(Guid shopId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -55,8 +54,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetSetupSample(Guid shopId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -70,8 +68,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetSetupPreferences(Guid shopId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -94,8 +91,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
         [FromBody] UpdateShopSetupPreferencesRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -112,8 +108,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetTillSettings(Guid shopId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -133,8 +128,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
         [FromBody] UpdateShopTillSettingsRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -151,8 +145,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.Authentication)]
     public async Task<IActionResult> GetMyShops(CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -168,8 +161,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetShopDetails(Guid shopId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -187,14 +179,12 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
     [SuspensionAtSource]
     public async Task<IActionResult> CreateShop([FromBody] CreateShopRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
 
-        var session = CheckSession();
-        if (session is not null)
+        if (CheckSession() is { } session)
         {
             return session;
         }
@@ -235,8 +225,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
         [FromBody] DeclareShopTaxProfileRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -264,14 +253,12 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.Authentication)]
     public async Task<IActionResult> SwitchActiveShop([FromBody] SwitchActiveShopRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
 
-        var session = CheckSession();
-        if (session is not null)
+        if (CheckSession() is { } session)
         {
             return session;
         }
@@ -289,8 +276,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.Authentication)]
     public async Task<IActionResult> SetDefaultShop([FromBody] SetDefaultShopRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -309,8 +295,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
     [SuspensionAtSource]
     public async Task<IActionResult> UpdateShop(Guid shopId, [FromBody] UpdateShopRequest request, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -349,8 +334,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
         [FromBody] UpdateShopMembershipRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -391,8 +375,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
         [FromBody] InviteShopMemberRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -409,8 +392,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetShopInvitations(Guid shopId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -427,8 +409,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.MemberRemoval)]
     public async Task<IActionResult> RevokeShopInvitation(Guid shopId, Guid invitationId, CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -449,8 +430,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
         [FromBody] UpdateShopBankDetailsRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }

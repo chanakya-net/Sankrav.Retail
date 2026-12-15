@@ -35,8 +35,7 @@ public sealed class InvitationsController : AuthenticatedControllerBase
         [FromBody] AcceptInvitationRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }

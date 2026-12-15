@@ -21,8 +21,7 @@ public sealed class ExpiryPoliciesController(IMessageBus bus, ExpiryPolicyServic
     public Task<IActionResult> GetItem(Guid id, CancellationToken ct) => Read(id, ct);
     private async Task<IActionResult> Read(Guid? id, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -42,8 +41,7 @@ public sealed class ExpiryPoliciesController(IMessageBus bus, ExpiryPolicyServic
         CancellationToken ct) => Update(id, request, ct);
     private async Task<IActionResult> Update(Guid? id, ExpiryPolicyUpdateRequest request, CancellationToken ct)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -60,8 +58,7 @@ public sealed class ExpiryPoliciesController(IMessageBus bus, ExpiryPolicyServic
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> Readiness([FromQuery] int page = 1, [FromQuery] int pageSize = 50, CancellationToken ct = default)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

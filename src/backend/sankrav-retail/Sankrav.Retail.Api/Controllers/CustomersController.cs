@@ -36,8 +36,7 @@ public sealed class CustomersController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetCustomers(CancellationToken cancellationToken)
     {
-        var shop = CheckShop();
-        if (shop is not null)
+        if (CheckShop() is { } shop)
         {
             return shop;
         }
@@ -55,8 +54,7 @@ public sealed class CustomersController : AuthenticatedControllerBase
         [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckShop();
-        if (auth is not null)
+        if (CheckShop() is { } auth)
         {
             return auth;
         }
@@ -72,8 +70,7 @@ public sealed class CustomersController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetById(Guid customerId, CancellationToken cancellationToken)
     {
-        var auth = CheckShop();
-        if (auth is not null)
+        if (CheckShop() is { } auth)
         {
             return auth;
         }
@@ -89,8 +86,7 @@ public sealed class CustomersController : AuthenticatedControllerBase
     [SuspensionAtSource(CheckRecovery = true)]
     public async Task<IActionResult> AddCustomer([FromBody] AddCustomerRequest request, CancellationToken cancellationToken)
     {
-        var shop = CheckShop();
-        if (shop is not null)
+        if (CheckShop() is { } shop)
         {
             return shop;
         }
@@ -133,8 +129,7 @@ public sealed class CustomersController : AuthenticatedControllerBase
         [FromBody] EditCustomerRequest request,
         CancellationToken cancellationToken)
     {
-        var shop = CheckShop();
-        if (shop is not null)
+        if (CheckShop() is { } shop)
         {
             return shop;
         }
@@ -176,8 +171,7 @@ public sealed class CustomersController : AuthenticatedControllerBase
         [FromQuery] DateOnly? to,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }
@@ -195,8 +189,7 @@ public sealed class CustomersController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetCustomerCredit(Guid customerId, CancellationToken cancellationToken)
     {
-        var shop = CheckShop();
-        if (shop is not null)
+        if (CheckShop() is { } shop)
         {
             return shop;
         }
@@ -217,8 +210,7 @@ public sealed class CustomersController : AuthenticatedControllerBase
         [FromBody] RecordCustomerPaymentRequest request,
         CancellationToken cancellationToken)
     {
-        var auth = CheckAuthAndShop();
-        if (auth is not null)
+        if (CheckAuthAndShop() is { } auth)
         {
             return auth;
         }

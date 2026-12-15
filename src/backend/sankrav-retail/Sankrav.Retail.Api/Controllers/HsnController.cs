@@ -22,8 +22,7 @@ public sealed class HsnController : AuthenticatedControllerBase
     [LicenceAction(LicenceAction.BasicShopSetup)]
     public async Task<IActionResult> LookupHsn([FromBody] LookupHsnRequest request, CancellationToken cancellationToken)
     {
-        var authCheck = CheckAuthAndShop();
-        if (authCheck is not null)
+        if (CheckAuthAndShop() is { } authCheck)
         {
             return authCheck;
         }

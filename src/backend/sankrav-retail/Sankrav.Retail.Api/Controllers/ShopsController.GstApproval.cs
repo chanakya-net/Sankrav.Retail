@@ -37,8 +37,7 @@ public sealed partial class ShopsController
         [FromQuery] int limit = 50,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -61,8 +60,7 @@ public sealed partial class ShopsController
         [FromBody] ApproveItemSalesGstHttpRequest request,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
@@ -100,8 +98,7 @@ public sealed partial class ShopsController
         [FromBody] ApproveServiceSalesGstHttpRequest request,
         CancellationToken cancellationToken = default)
     {
-        var auth = CheckAuth();
-        if (auth is not null)
+        if (CheckAuth() is { } auth)
         {
             return auth;
         }
