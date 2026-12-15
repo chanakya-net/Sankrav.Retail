@@ -1,4 +1,3 @@
-using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using ErrorOr;
@@ -7,7 +6,6 @@ using Sankrav.Retail.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 using Polly;
 using Polly.CircuitBreaker;
-using Polly.Retry;
 
 namespace Sankrav.Retail.Infrastructure.Services.ProductLookup;
 
@@ -24,32 +22,14 @@ internal sealed class ExternalProductLookupService(
 
     private readonly ResiliencePipeline<HttpResponseMessage> _resiliencePipeline =
         new ResiliencePipelineBuilder<HttpResponseMessage>()
-            .AddRetry(new RetryStrategyOptions<HttpResponseMessage>
-            {
-                MaxRetryAttempts = 2,
-                Delay = TimeSpan.FromMilliseconds(150),
-                BackoffType = DelayBackoffType.Exponential,
-                ShouldHandle = new PredicateBuilder<HttpResponseMessage>()
-                    .Handle<HttpRequestException>()
-                    .Handle<TaskCanceledException>()
-                    .HandleResult(static response =>
-                        response.StatusCode == HttpStatusCode.RequestTimeout
-                        || response.StatusCode == HttpStatusCode.TooManyRequests
-                        || (int)response.StatusCode >= 500),
-            })
+            .AddTransientRetry()
             .AddCircuitBreaker(new CircuitBreakerStrategyOptions<HttpResponseMessage>
             {
                 FailureRatio = 0.5,
                 SamplingDuration = TimeSpan.FromSeconds(circuitBreakerOptions.Value.SamplingDurationSeconds),
                 MinimumThroughput = circuitBreakerOptions.Value.MinimumThroughput,
                 BreakDuration = TimeSpan.FromSeconds(circuitBreakerOptions.Value.BreakDurationSeconds),
-                ShouldHandle = new PredicateBuilder<HttpResponseMessage>()
-                    .Handle<HttpRequestException>()
-                    .Handle<TaskCanceledException>()
-                    .HandleResult(static response =>
-                        response.StatusCode == HttpStatusCode.RequestTimeout
-                        || response.StatusCode == HttpStatusCode.TooManyRequests
-                        || (int)response.StatusCode >= 500),
+                ShouldHandle = ExternalLookupResilience.TransientFailures(),
             })
             .Build();
 
