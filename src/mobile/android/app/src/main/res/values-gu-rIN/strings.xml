@@ -96,7 +96,7 @@
     <string name="review_shop">આગળ વધતાં પહેલાં વિગતો તપાસો અને જરૂર હોય તો બદલો.</string>
     <string name="shop_recovery">બીજી દુકાન બનાવતાં પહેલાં હાલની દુકાન પસંદ કરો અથવા સહાયનો સંપર્ક કરો.</string>
     <string name="refresh">સેટઅપ રિફ્રેશ કરો</string>
-    <string name="trial_title">દુકાનની અજમાયશ શરૂ કરો</string>
+    <string name="trial_title">ફ્રી ટ્રાયલથી શરૂ કરો</string>
     <string name="trial_terms">અજમાયશની શરતોનું સંસ્કરણ (નીતિ સુધારો)</string>
     <string name="trial_no_charge">કાર્ડની જરૂર નથી. કોઈ સ્વચાલિત ચાર્જ કે વધારાનો સમય નથી.</string>
     <string name="trial_accept">હું અજમાયશની આ શરતો સ્વીકારું છું.</string>
@@ -421,6 +421,9 @@
     <string name="login">લૉગિન કરો</string>
     <string name="reset_description">પાસવર્ડ રીસેટ કરવાની લિંક મેળવવા માટે તમારા ખાતાનું ઇમેઇલ સરનામું દાખલ કરો.</string>
     <string name="browser_handoff">બ્રાઉઝરમાં લિંક ખોલીને પ્રક્રિયા પૂરી કરો. પછી સાઇન ઇન કરવા અહીં પાછા આવો.</string>
+    <string name="trial_status">ટ્રાયલની સ્થિતિ</string>
+    <string name="trial_check_hint">નવી સક્રિયકરણ વિનંતી મોકલ્યા વિના સ્થિતિ તપાસવા રિફ્રેશ કરો.</string>
+    <string name="trial_unconfirmed">ટ્રાયલ શરૂ થઈ છે કે નહીં તેની પુષ્ટિ થઈ શકી નથી.</string>
     <string name="trial_start">ટ્રાયલ શરૂ કરો</string>
     <string name="trial_ineligible">આ દુકાન ટ્રાયલ માટે પાત્ર નથી.</string>
     <string name="access_denied">તમને આ કરવાની પરવાનગી નથી.</string>

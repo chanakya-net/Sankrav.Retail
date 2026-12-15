@@ -47,7 +47,7 @@ struct BrandPanelView: View {
                     sidebarStep(step)
                 }
             }
-        case .trial where isLinkingAccount:
+        case .trial where model.trial.isLinkingAccount:
             VStack(alignment: .leading, spacing: Measure.small) {
                 Text("billing_account").font(TypeScale.headline)
                 Text("billing_intro")
@@ -56,19 +56,14 @@ struct BrandPanelView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         case .trial:
-            HighlightCard {
-                Text("trial_title")
-                    .font(TypeScale.headline)
-                    .foregroundStyle(brand.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("trial_capabilities")
-                    .font(TypeScale.footnote)
-                    .foregroundStyle(brand.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("trial_no_charge")
-                    .font(TypeScale.footnote)
-                    .foregroundStyle(brand.primaryInk)
-                    .fixedSize(horizontal: false, vertical: true)
+            if let shop = model.account?.shop {
+                HStack(spacing: Measure.small) {
+                    ShopMonogram(name: shop.shopName)
+                    Text(verbatim: shop.shopName)
+                        .font(TypeScale.headline)
+                        .foregroundStyle(brand.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         case .selection:
             VStack(alignment: .leading, spacing: Measure.compact) {
@@ -86,11 +81,6 @@ struct BrandPanelView: View {
                 .foregroundStyle(brand.ink2)
                 .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    private var isLinkingAccount: Bool {
-        if case .affiliation = model.trial { return true }
-        return false
     }
 
     private func sidebarStep(_ step: ShopStep) -> some View {

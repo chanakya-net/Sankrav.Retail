@@ -96,7 +96,7 @@
     <string name="review_shop">ಮುಂದುವರಿಯುವ ಮೊದಲು ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಅಗತ್ಯವಿದ್ದರೆ ಬದಲಾಯಿಸಿ.</string>
     <string name="shop_recovery">ಮತ್ತೊಂದು ಅಂಗಡಿ ರಚಿಸುವ ಮೊದಲು ಈಗಿರುವ ಅಂಗಡಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಸಹಾಯವಾಣಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ.</string>
     <string name="refresh">ಸೆಟಪ್ ರಿಫ್ರೆಶ್ ಮಾಡಿ</string>
-    <string name="trial_title">ಅಂಗಡಿಯ ಪ್ರಯೋಗಾವಧಿ ಆರಂಭಿಸಿ</string>
+    <string name="trial_title">ಉಚಿತ ಟ್ರಯಲ್‌ನೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಿ</string>
     <string name="trial_terms">ಪ್ರಯೋಗಾವಧಿಯ ನಿಯಮಗಳ ಆವೃತ್ತಿ (ನೀತಿ ಪರಿಷ್ಕರಣೆ)</string>
     <string name="trial_no_charge">ಕಾರ್ಡ್ ಅಗತ್ಯವಿಲ್ಲ. ಸ್ವಯಂಚಾಲಿತ ಶುಲ್ಕ ಅಥವಾ ಹೆಚ್ಚುವರಿ ಅವಧಿ ಇಲ್ಲ.</string>
     <string name="trial_accept">ಈ ಪ್ರಯೋಗಾವಧಿಯ ನಿಯಮಗಳನ್ನು ಒಪ್ಪುತ್ತೇನೆ.</string>
@@ -421,6 +421,9 @@
     <string name="login">ಲಾಗಿನ್ ಮಾಡಿ</string>
     <string name="reset_description">ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ಪಡೆಯಲು ನಿಮ್ಮ ಖಾತೆಯ ಇಮೇಲ್ ನಮೂದಿಸಿ.</string>
     <string name="browser_handoff">ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಲಿಂಕ್ ತೆರೆದು ಪ್ರಕ್ರಿಯೆ ಪೂರ್ಣಗೊಳಿಸಿ. ನಂತರ ಸೈನ್ ಇನ್ ಮಾಡಲು ಇಲ್ಲಿಗೆ ಮರಳಿ.</string>
+    <string name="trial_status">ಪ್ರಯೋಗಾವಧಿಯ ಸ್ಥಿತಿ</string>
+    <string name="trial_check_hint">ಹೊಸ ಸಕ್ರಿಯಗೊಳಿಸುವ ವಿನಂತಿಯನ್ನು ಕಳುಹಿಸದೆ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಲು ರಿಫ್ರೆಶ್ ಮಾಡಿ.</string>
+    <string name="trial_unconfirmed">ಪ್ರಯೋಗಾವಧಿ ಪ್ರಾರಂಭವಾಗಿದೆಯೇ ಎಂದು ಖಚಿತಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="trial_start">ಪ್ರಯೋಗ ಆರಂಭಿಸಿ</string>
     <string name="trial_ineligible">ಈ ಅಂಗಡಿಗೆ ಪ್ರಯೋಗ ಲಭ್ಯವಿಲ್ಲ.</string>
     <string name="access_denied">ಇದನ್ನು ಮಾಡಲು ನಿಮಗೆ ಅನುಮತಿ ಇಲ್ಲ.</string>

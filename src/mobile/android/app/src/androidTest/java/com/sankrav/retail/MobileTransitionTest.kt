@@ -68,6 +68,7 @@ internal class MobileTransitionTest {
     private var fold by mutableStateOf<Fold?>(null)
     private var state by mutableStateOf(RetailState(appearance = Appearance()))
     private var submissions = 0
+    private val trialEvents = mutableListOf<TrialAction>()
     private val billingEvents = mutableListOf<BillingAction>()
     private val events = RetailEvents({}, ::auth, ::shops, ::trial, ::billing)
 
@@ -112,8 +113,11 @@ internal class MobileTransitionTest {
     }
 
     private fun trial(action: TrialAction) {
-        val offer = (state.stage as Stage.Trial).state as TrialState.Offer
-        if (action == TrialAction.Toggle) state = state.copy(stage = Stage.Trial(offer.copy(checked = !offer.checked)))
+        trialEvents.add(action)
+        if (action == TrialAction.Toggle) {
+            val offer = (state.stage as Stage.Trial).state as TrialState.Offer
+            state = state.copy(stage = Stage.Trial(offer.copy(checked = !offer.checked)))
+        }
         if (action == TrialAction.Accept) submit()
     }
 
@@ -313,6 +317,30 @@ internal class MobileTransitionTest {
         resize(small)
         field("create-shop").assertIsNotEnabled()
         assertEquals(1, submissions)
+    }
+
+    @Test
+    fun trialMemberLimitShowsTheReasonAndPolicyWithoutAnActivationControl() {
+        val policy = TrialPolicy("policy", 2, "terms", 5, 1, false)
+        val preview = Preview("shop-id", policy, false, "MemberCap", "2030-01-01T00:00:00Z", 6)
+        setup(Stage.Trial(TrialState.Offer(preview)))
+        compose.onNodeWithText("The shop exceeds the active member limit.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("6 / 5").performScrollTo().assertIsDisplayed()
+        resize(large)
+        compose.onNodeWithTag("start-trial").assertDoesNotExist()
+        compose.onNodeWithText("I accept these trial terms.").assertDoesNotExist()
+        compose.onNodeWithText("Refresh status").performScrollTo().performClick()
+        assertEquals(listOf(TrialAction.Refresh), trialEvents)
+    }
+
+    @Test
+    fun unconfirmedTrialCanOnlyCheckStatusUntilRetryIsAvailable() {
+        setup(Stage.Trial(TrialState.Unknown))
+        compose.onNodeWithText("Retry the same activation").assertDoesNotExist()
+        compose.onNodeWithText("Refresh status").performScrollTo().performClick()
+        compose.runOnIdle { state = state.copy(stage = Stage.Trial(TrialState.Retry)) }
+        compose.onNodeWithText("Retry the same activation").performScrollTo().performClick()
+        assertEquals(listOf(TrialAction.Refresh, TrialAction.Retry), trialEvents)
     }
 
     @Test

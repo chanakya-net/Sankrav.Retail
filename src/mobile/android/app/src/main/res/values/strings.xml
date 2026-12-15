@@ -96,7 +96,7 @@
     <string name="review_shop">Review them and make any changes before continuing.</string>
     <string name="shop_recovery">Select an existing shop or contact support before creating another shop.</string>
     <string name="refresh">Refresh setup</string>
-    <string name="trial_title">Start a shop trial</string>
+    <string name="trial_title">Start with a free trial</string>
     <string name="trial_terms">Trial terms version (policy revision)</string>
     <string name="trial_no_charge">No card required. No automatic charge or grace period.</string>
     <string name="trial_accept">I accept these trial terms.</string>
@@ -421,6 +421,9 @@
     <string name="login">Log in</string>
     <string name="reset_description">Enter your account email to get a password reset link.</string>
     <string name="browser_handoff">Open the link in your browser, finish there, then return here to sign in.</string>
+    <string name="trial_status">Trial status</string>
+    <string name="trial_check_hint">Refresh to check the status without sending a new activation request.</string>
+    <string name="trial_unconfirmed">We couldn’t confirm whether the trial started.</string>
     <string name="trial_start">Start trial</string>
     <string name="trial_ineligible">This shop is not eligible for a trial.</string>
     <string name="access_denied">You do not have permission to do this.</string>

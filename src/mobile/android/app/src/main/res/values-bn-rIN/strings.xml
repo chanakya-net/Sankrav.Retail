@@ -96,7 +96,7 @@
     <string name="review_shop">এগোনোর আগে তথ্য দেখে প্রয়োজনে বদলে নিন।</string>
     <string name="shop_recovery">অন্য দোকান তৈরি করার আগে একটি বিদ্যমান দোকান বেছে নিন বা সহায়তা দলের সঙ্গে যোগাযোগ করুন।</string>
     <string name="refresh">সেটআপ রিফ্রেশ করুন</string>
-    <string name="trial_title">দোকানের ট্রায়াল শুরু করুন</string>
+    <string name="trial_title">ফ্রি ট্রায়াল দিয়ে শুরু করুন</string>
     <string name="trial_terms">ট্রায়ালের শর্তের সংস্করণ (নীতির সংশোধন)</string>
     <string name="trial_no_charge">কার্ডের প্রয়োজন নেই। স্বয়ংক্রিয় চার্জ বা অতিরিক্ত সময় নেই।</string>
     <string name="trial_accept">আমি ট্রায়ালের এই শর্তগুলি গ্রহণ করছি।</string>
@@ -421,6 +421,9 @@
     <string name="login">লগইন করুন</string>
     <string name="reset_description">পাসওয়ার্ড রিসেটের লিঙ্ক পেতে আপনার অ্যাকাউন্টের ইমেল লিখুন।</string>
     <string name="browser_handoff">ব্রাউজারে লিঙ্কটি খুলে কাজটি শেষ করুন। তারপর সাইন ইন করতে এখানে ফিরুন।</string>
+    <string name="trial_status">ট্রায়ালের অবস্থা</string>
+    <string name="trial_check_hint">নতুন অ্যাক্টিভেশন অনুরোধ না পাঠিয়ে অবস্থা জানতে রিফ্রেশ করুন।</string>
+    <string name="trial_unconfirmed">ট্রায়াল শুরু হয়েছে কি না তা নিশ্চিত করা যায়নি।</string>
     <string name="trial_start">ট্রায়াল শুরু করুন</string>
     <string name="trial_ineligible">এই দোকানটি ট্রায়ালের জন্য যোগ্য নয়।</string>
     <string name="access_denied">আপনার এই কাজের অনুমতি নেই।</string>

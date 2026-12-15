@@ -96,7 +96,7 @@
     <string name="review_shop">पुढे जाण्यापूर्वी माहिती तपासा आणि आवश्यक ते बदल करा.</string>
     <string name="shop_recovery">दुसरे दुकान तयार करण्यापूर्वी विद्यमान दुकान निवडा किंवा सहाय्याशी संपर्क साधा.</string>
     <string name="refresh">सेटअप रिफ्रेश करा</string>
-    <string name="trial_title">दुकानाची चाचणी सुरू करा</string>
+    <string name="trial_title">मोफत चाचणीने सुरुवात करा</string>
     <string name="trial_terms">चाचणी अटींची आवृत्ती (धोरण सुधारणा)</string>
     <string name="trial_no_charge">कार्ड आवश्यक नाही. स्वयंचलित शुल्क किंवा वाढीव कालावधी नाही.</string>
     <string name="trial_accept">मी चाचणीच्या या अटी स्वीकारतो.</string>
@@ -421,6 +421,9 @@
     <string name="login">लॉगिन करा</string>
     <string name="reset_description">पासवर्ड रीसेट करण्याची लिंक मिळवण्यासाठी तुमच्या खात्याचा ईमेल पत्ता टाका.</string>
     <string name="browser_handoff">ब्राउझरमध्ये लिंक उघडून प्रक्रिया पूर्ण करा. नंतर साइन इन करण्यासाठी इथे परत या.</string>
+    <string name="trial_status">चाचणी कालावधीची स्थिती</string>
+    <string name="trial_check_hint">नवीन सक्रियण विनंती न पाठवता स्थिती तपासण्यासाठी रिफ्रेश करा.</string>
+    <string name="trial_unconfirmed">चाचणी कालावधी सुरू झाला आहे की नाही याची पुष्टी करता आली नाही.</string>
     <string name="trial_start">चाचणी सुरू करा</string>
     <string name="trial_ineligible">हे दुकान चाचणीसाठी पात्र नाही.</string>
     <string name="access_denied">तुम्हाला हे करण्याची परवानगी नाही.</string>
