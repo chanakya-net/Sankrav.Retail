@@ -16875,65 +16875,6 @@
         }
       }
     },
-    "party_gst_hint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Look up their registration or enter the details yourself."
-          }
-        },
-        "bn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "তাঁদের নিবন্ধন খুঁজুন বা নিজে তথ্য লিখুন।"
-          }
-        },
-        "gu-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "તેમની નોંધણી શોધો અથવા જાતે વિગતો દાખલ કરો."
-          }
-        },
-        "hi-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "उनका पंजीकरण खोजें या विवरण स्वयं दर्ज करें।"
-          }
-        },
-        "kn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ಅವರ ನೋಂದಣಿಯನ್ನು ಹುಡುಕಿ ಅಥವಾ ವಿವರಗಳನ್ನು ನೀವೇ ನಮೂದಿಸಿ."
-          }
-        },
-        "ml-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "അവരുടെ രജിസ്ട്രേഷൻ കണ്ടെത്തുക അല്ലെങ്കിൽ വിവരങ്ങൾ സ്വയം നൽകുക."
-          }
-        },
-        "mr-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "त्यांची नोंदणी शोधा किंवा तपशील स्वतः भरा."
-          }
-        },
-        "ta-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "அவர்களின் பதிவைத் தேடுங்கள் அல்லது விவரங்களை நீங்களே உள்ளிடுங்கள்."
-          }
-        },
-        "te-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "వారి నమోదును వెతకండి లేదా వివరాలను మీరే నమోదు చేయండి."
-          }
-        }
-      }
-    },
     "party_gst_registered": {
       "extractionState": "manual",
       "localizations": {
@@ -18995,65 +18936,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "సరఫరాదారిని జోడించండి"
-          }
-        }
-      }
-    },
-    "supplier_add_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Create a supplier that is shared across all your shops."
-          }
-        },
-        "bn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "একজন সরবরাহকারী তৈরি করুন যা আপনার সব দোকানে শেয়ার হবে।"
-          }
-        },
-        "gu-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "તમામ દુકાનોમાં વહેંચાયેલ સપ્લાયર બનાવો."
-          }
-        },
-        "hi-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "एक ऐसा आपूर्तिकर्ता बनाएं जो आपकी सभी दुकानों में साझा हो।"
-          }
-        },
-        "kn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ನಿಮ್ಮ ಎಲ್ಲಾ ಅಂಗಡಿಗಳಲ್ಲಿ ಹಂಚಿಕೆ ಆಗುವ ಪೂರೈಕೆದಾರರನ್ನು ರಚಿಸಿ."
-          }
-        },
-        "ml-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "നിങ്ങളുടെ എല്ലാ കടകളിലും പങ്കിടുന്ന വിതരണക്കാരനെ സൃഷ്ടിക്കുക."
-          }
-        },
-        "mr-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सर्व दुकानांमध्ये सामायिक केलेला पुरवठादार तयार करा."
-          }
-        },
-        "ta-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "உங்கள் அனைத்து கடைகளிலும் பகிரப்படும் விநியோகஸ்தரை உருவாக்கவும்."
-          }
-        },
-        "te-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "మీ అన్ని దుకాణాల్లో భాగస్వామ్యం అయ్యే సరఫరాదారిని సృష్టించండి."
           }
         }
       }
@@ -25367,6 +25249,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "రీసెట్ లింక్ పంపండి"
+          }
+        }
+      }
+    },
+    "supplier_add_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a supplier to the current shop."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বর্তমান দোকানে একজন সরবরাহকারী যোগ করুন।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "હાલની દુકાનમાં સપ્લાયર ઉમેરો."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मौजूदा दुकान में सप्लायर जोड़ें।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಪ್ರಸ್ತುತ ಅಂಗಡಿಗೆ ಪೂರೈಕೆದಾರರನ್ನು ಸೇರಿಸಿ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിലവിലെ കടയിലേക്ക് ഒരു വിതരണക്കാരനെ ചേർക്കുക."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सध्याच्या दुकानात पुरवठादार जोडा."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "தற்போதைய கடைக்கு ஒரு சப்ளையரைச் சேர்க்கவும்."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ప్రస్తుత దుకాణానికి సరఫరాదారుని జోడించండి."
           }
         }
       }

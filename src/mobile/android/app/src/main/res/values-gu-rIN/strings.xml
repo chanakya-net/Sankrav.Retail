@@ -286,7 +286,6 @@
     <string name="common_active">સક્રિય</string>
     <string name="common_inactive">નિષ્ક્રિય</string>
     <string name="party_gst_title">શું તમારી પાસે તેમનો GST નંબર છે?</string>
-    <string name="party_gst_hint">તેમની નોંધણી શોધો અથવા જાતે વિગતો દાખલ કરો.</string>
     <string name="party_gst_registered">મારી પાસે તેમનો GST નંબર છે</string>
     <string name="party_gst_registered_hint">તેમનું નોંધાયેલ નામ અને સરનામું શોધો.</string>
     <string name="party_gst_unregistered">મારી પાસે તેમનો GST નંબર નથી</string>
@@ -322,7 +321,6 @@
     <string name="customer_credit_staff_readonly">ફક્ત માલિક અથવા મેનેજર ક્રેડિટ સેટિંગ બદલી શકે છે.</string>
     <string name="customer_is_active">સક્રિય છે</string>
     <string name="supplier_add">સપ્લાયર ઉમેરો</string>
-    <string name="supplier_add_desc">તમામ દુકાનોમાં વહેંચાયેલ સપ્લાયર બનાવો.</string>
     <string name="supplier_empty">કોઈ સપ્લાયર મળ્યા નહીં</string>
     <string name="supplier_empty_desc">તમારો પ્રથમ સપ્લાયર ઉમેરીને શરૂ કરો.</string>
     <string name="supplier_preferred">પ્રાધાન્ય</string>
@@ -430,4 +428,5 @@
     <string name="register_account">એકાઉન્ટ બનાવો</string>
     <string name="reset_password">તમારો પાસવર્ડ રીસેટ કરો</string>
     <string name="send_reset">રીસેટ લિંક મોકલો</string>
+    <string name="supplier_add_desc">હાલની દુકાનમાં સપ્લાયર ઉમેરો.</string>
 </resources>

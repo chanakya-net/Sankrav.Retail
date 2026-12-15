@@ -286,7 +286,6 @@
     <string name="common_active">చురుకుగా</string>
     <string name="common_inactive">నిష్క్రియ</string>
     <string name="party_gst_title">వారి GST నంబరు మీ వద్ద ఉందా?</string>
-    <string name="party_gst_hint">వారి నమోదును వెతకండి లేదా వివరాలను మీరే నమోదు చేయండి.</string>
     <string name="party_gst_registered">వారి GST నంబరు నా వద్ద ఉంది</string>
     <string name="party_gst_registered_hint">వారి నమోదిత పేరు, చిరునామాను వెతకండి.</string>
     <string name="party_gst_unregistered">వారి GST నంబరు నా వద్ద లేదు</string>
@@ -322,7 +321,6 @@
     <string name="customer_credit_staff_readonly">యజమాని లేదా మేనేజర్ మాత్రమే క్రెడిట్ సెట్టింగ్‌లు మార్చగలరు.</string>
     <string name="customer_is_active">సక్రియంగా ఉంది</string>
     <string name="supplier_add">సరఫరాదారిని జోడించండి</string>
-    <string name="supplier_add_desc">మీ అన్ని దుకాణాల్లో భాగస్వామ్యం అయ్యే సరఫరాదారిని సృష్టించండి.</string>
     <string name="supplier_empty">సరఫరాదారులు లేరు</string>
     <string name="supplier_empty_desc">మీ మొదటి సరఫరాదారిని జోడించి ప్రారంభించండి.</string>
     <string name="supplier_preferred">ప్రాధాన్యమైనది</string>
@@ -430,4 +428,5 @@
     <string name="register_account">ఖాతా సృష్టించండి</string>
     <string name="reset_password">మీ పాస్‌వర్డ్‌ను రీసెట్ చేయండి</string>
     <string name="send_reset">రీసెట్ లింక్ పంపండి</string>
+    <string name="supplier_add_desc">ప్రస్తుత దుకాణానికి సరఫరాదారుని జోడించండి.</string>
 </resources>

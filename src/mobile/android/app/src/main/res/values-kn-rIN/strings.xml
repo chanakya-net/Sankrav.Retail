@@ -286,7 +286,6 @@
     <string name="common_active">ಸಕ್ರಿಯ</string>
     <string name="common_inactive">ನಿಷ್ಕ್ರಿಯ</string>
     <string name="party_gst_title">ಅವರ GST ಸಂಖ್ಯೆ ನಿಮ್ಮ ಬಳಿ ಇದೆಯೇ?</string>
-    <string name="party_gst_hint">ಅವರ ನೋಂದಣಿಯನ್ನು ಹುಡುಕಿ ಅಥವಾ ವಿವರಗಳನ್ನು ನೀವೇ ನಮೂದಿಸಿ.</string>
     <string name="party_gst_registered">ಅವರ GST ಸಂಖ್ಯೆ ನನ್ನ ಬಳಿ ಇದೆ</string>
     <string name="party_gst_registered_hint">ಅವರ ನೋಂದಾಯಿತ ಹೆಸರು ಮತ್ತು ವಿಳಾಸವನ್ನು ಹುಡುಕಿ.</string>
     <string name="party_gst_unregistered">ಅವರ GST ಸಂಖ್ಯೆ ನನ್ನ ಬಳಿ ಇಲ್ಲ</string>
@@ -322,7 +321,6 @@
     <string name="customer_credit_staff_readonly">ಮಾಲೀಕ ಅಥವಾ ವ್ಯವಸ್ಥಾಪಕರು ಮಾತ್ರ ಕ್ರೆಡಿಟ್ ಸೆಟ್ಟಿಂಗ್ ಬದಲಿಸಬಹುದು.</string>
     <string name="customer_is_active">ಸಕ್ರಿಯವಾಗಿದೆ</string>
     <string name="supplier_add">ಪೂರೈಕೆದಾರರನ್ನು ಸೇರಿಸಿ</string>
-    <string name="supplier_add_desc">ನಿಮ್ಮ ಎಲ್ಲಾ ಅಂಗಡಿಗಳಲ್ಲಿ ಹಂಚಿಕೆ ಆಗುವ ಪೂರೈಕೆದಾರರನ್ನು ರಚಿಸಿ.</string>
     <string name="supplier_empty">ಯಾವುದೇ ಪೂರೈಕೆದಾರರು ಕಂಡುಬಂದಿಲ್ಲ</string>
     <string name="supplier_empty_desc">ನಿಮ್ಮ ಮೊದಲ ಪೂರೈಕೆದಾರರನ್ನು ಸೇರಿಸಿ ಪ್ರಾರಂಭಿಸಿ.</string>
     <string name="supplier_preferred">ಆದ್ಯತೆ</string>
@@ -430,4 +428,5 @@
     <string name="register_account">ಖಾತೆ ರಚಿಸಿ</string>
     <string name="reset_password">ನಿಮ್ಮ ಪಾಸ್ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ</string>
     <string name="send_reset">ರಿಸೆಟ್ ಲಿಂಕ್ ಕಳುಹಿಸಿ</string>
+    <string name="supplier_add_desc">ಪ್ರಸ್ತುತ ಅಂಗಡಿಗೆ ಪೂರೈಕೆದಾರರನ್ನು ಸೇರಿಸಿ.</string>
 </resources>
