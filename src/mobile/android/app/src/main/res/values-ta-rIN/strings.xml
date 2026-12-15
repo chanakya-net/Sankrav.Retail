@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sankrav Retail</string>
-    <string name="login">உள்நுழை</string>
-    <string name="login_title">இப்போது உள்நுழைக</string>
     <string name="identifier">மின்னஞ்சல் அல்லது மொபைல் எண்</string>
     <string name="email">மின்னஞ்சல் முகவரி</string>
     <string name="password">கடவுச்சொல்</string>
@@ -10,11 +8,8 @@
     <string name="last_name">கடைசி பெயர்</string>
     <string name="phone">தொலைபேசி எண்</string>
     <string name="signup">பதிவு செய்</string>
-    <string name="register_account">கணக்கு உருவாக்கு</string>
     <string name="welcome">உங்கள் Sankrav Retail பணிமனையை தொடங்குங்கள்.</string>
     <string name="forgot_password">கடவுச்சொல்லை மறந்துவிட்டீர்களா?</string>
-    <string name="reset_password">உங்கள் கடவுச்சொல்லை மீட்டமைக்கவும்</string>
-    <string name="send_reset">மீட்டமைப்பு இணைப்பை அனுப்பவும்</string>
     <string name="reset_sent">உங்கள் மின்னஞ்சல் எங்கள் பதிவுகளில் இருந்தால், கடவுச்சொல் மீட்டமைப்பு இணைப்பை அனுப்புவோம்.</string>
     <string name="back_to_login">உள்நுழைவு பக்கத்திற்குத் திரும்பு</string>
     <string name="throttled">மிக அதிக முயற்சிகள். தயவுசெய்து பிறகு மீண்டும் முயற்சிக்கவும்.</string>
@@ -398,6 +393,9 @@
     <string name="replace_barcode">இது தற்போதைய பார்கோடை மாற்றும். அதை மாற்றவா?</string>
     <string name="replace_code">மாற்றவும்</string>
     <string name="keep_barcode">தற்போதைய நிலையில் வைத்திருங்கள்</string>
+    <string name="login_title">Sankrav Retail இல் உள்நுழையவும்</string>
+    <string name="login">உள்நுழைக</string>
+    <string name="reset_description">கடவுச்சொல்லை மீட்டமைக்கும் இணைப்பைப் பெற உங்கள் கணக்கின் மின்னஞ்சல் முகவரியை உள்ளிடவும்.</string>
     <string name="browser_handoff">உலாவியில் இணைப்பைத் திறந்து செயல்முறையை முடிக்கவும். பிறகு உள்நுழைய இங்கே திரும்பவும்.</string>
     <string name="trial_start">சோதனையைத் தொடங்கு</string>
     <string name="trial_ineligible">இந்தக் கடை சோதனைக்குத் தகுதியற்றது.</string>
@@ -429,4 +427,7 @@
     <string name="camera_unavailable">கேமரா கிடைக்கவில்லை. அமைப்புகளில் கேமராவை அனுமதிக்கவும் அல்லது பார்கோடை உள்ளிடவும்.</string>
     <string name="scan_invalid">பார்கோடு தவறானது. மீண்டும் ஸ்கேன் செய்யவும் அல்லது உள்ளிடவும்.</string>
     <string name="product_generate_barcode">பார்கோடை உருவாக்கவும்</string>
+    <string name="register_account">கணக்கு உருவாக்கு</string>
+    <string name="reset_password">உங்கள் கடவுச்சொல்லை மீட்டமைக்கவும்</string>
+    <string name="send_reset">மீட்டமைப்பு இணைப்பை அனுப்பவும்</string>
 </resources>

@@ -1,6 +1,4 @@
 {
-  "login": "auth.loginCta",
-  "login_title": "auth.loginNow",
   "identifier": "auth.loginIdentifierLabel",
   "email": "auth.emailAddress",
   "password": "auth.password",
@@ -8,11 +6,8 @@
   "last_name": "common.lastName",
   "phone": "auth.phoneNumber",
   "signup": "register.signUp",
-  "register_account": "register.createAccount",
   "welcome": "register.subtitle",
   "forgot_password": "auth.forgotPassword.link",
-  "reset_password": "auth.forgotPassword.title",
-  "send_reset": "auth.forgotPassword.submitButton",
   "reset_sent": "auth.forgotPassword.successMessage",
   "back_to_login": "register.backToLogin",
   "throttled": "auth.forgotPassword.rateLimitMessage",

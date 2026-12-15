@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sankrav Retail</string>
-    <string name="login">ലോഗിൻ</string>
-    <string name="login_title">ഇപ്പോൾ ലോഗിൻ ചെയ്യുക</string>
     <string name="identifier">ഇമെയിൽ അല്ലെങ്കിൽ മൊബൈൽ നമ്പർ</string>
     <string name="email">ഇമെയിൽ വിലാസം</string>
     <string name="password">പാസ്‌വേഡ്</string>
@@ -10,11 +8,8 @@
     <string name="last_name">അവസാന പേര്</string>
     <string name="phone">ഫോൺ നമ്പർ</string>
     <string name="signup">സൈൻ അപ്പ്</string>
-    <string name="register_account">അക്കൗണ്ട് സൃഷ്ടിക്കുക</string>
     <string name="welcome">നിങ്ങളുടെ Sankrav Retail വർക്ക്സ്പേസ് ആരംഭിക്കുക.</string>
     <string name="forgot_password">പാസ്‌വേഡ് മറന്നോ?</string>
-    <string name="reset_password">നിങ്ങളുടെ പാസ്‌വേഡ് റീസെറ്റ് ചെയ്യുക</string>
-    <string name="send_reset">റീസെറ്റ് ലിങ്ക് അയയ്ക്കുക</string>
     <string name="reset_sent">നിങ്ങളുടെ ഇമെയിൽ ഞങ്ങളുടെ രേഖകളിൽ ഉണ്ടെങ്കിൽ ഞങ്ങൾ പാസ്‌വേഡ് റീസെറ്റ് ലിങ്ക് അയക്കും.</string>
     <string name="back_to_login">ലോഗിനിലേക്ക് മടങ്ങുക</string>
     <string name="throttled">വളരെ അധികം ശ്രമങ്ങൾ. ദയവായി പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
@@ -398,6 +393,9 @@
     <string name="replace_barcode">ഇത് നിലവിലുള്ള ബാർകോഡിന് പകരമാകും. അത് മാറ്റിസ്ഥാപിക്കണോ?</string>
     <string name="replace_code">മാറ്റിസ്ഥാപിക്കുക</string>
     <string name="keep_barcode">നിലവിലുള്ളത് നിലനിർത്തുക</string>
+    <string name="login_title">Sankrav Retail-ൽ ലോഗിൻ ചെയ്യുക</string>
+    <string name="login">ലോഗിൻ ചെയ്യുക</string>
+    <string name="reset_description">പാസ്‌വേഡ് പുനഃസജ്ജമാക്കാനുള്ള ലിങ്ക് ലഭിക്കാൻ നിങ്ങളുടെ അക്കൗണ്ടിന്റെ ഇമെയിൽ നൽകുക.</string>
     <string name="browser_handoff">ബ്രൗസറിൽ ലിങ്ക് തുറന്ന് നടപടികൾ പൂർത്തിയാക്കുക. തുടർന്ന് സൈൻ ഇൻ ചെയ്യാൻ ഇവിടെ തിരിച്ചെത്തുക.</string>
     <string name="trial_start">ട്രയൽ ആരംഭിക്കുക</string>
     <string name="trial_ineligible">ഈ കടയ്ക്ക് ട്രയലിന് അർഹതയില്ല.</string>
@@ -429,4 +427,7 @@
     <string name="camera_unavailable">ക്യാമറ ലഭ്യമല്ല. ക്രമീകരണങ്ങളിൽ ക്യാമറ അനുവദിക്കുക അല്ലെങ്കിൽ ബാർകോഡ് നൽകുക.</string>
     <string name="scan_invalid">ബാർകോഡ് അസാധുവാണ്. വീണ്ടും സ്കാൻ ചെയ്യുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക.</string>
     <string name="product_generate_barcode">ബാർകോഡ് സൃഷ്ടിക്കുക</string>
+    <string name="register_account">അക്കൗണ്ട് സൃഷ്ടിക്കുക</string>
+    <string name="reset_password">നിങ്ങളുടെ പാസ്‌വേഡ് റീസെറ്റ് ചെയ്യുക</string>
+    <string name="send_reset">റീസെറ്റ് ലിങ്ക് അയയ്ക്കുക</string>
 </resources>

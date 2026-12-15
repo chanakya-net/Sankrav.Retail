@@ -1,20 +1,86 @@
 import SwiftUI
 
+extension IdentityStep {
+    var isEntry: Bool {
+        switch self {
+        case .login, .mail: true
+        case .inbox, .phone, .code: false
+        }
+    }
+}
+
 struct IdentityView: View {
     @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
+    @Environment(\.isExpandedLayout) private var expanded
+    @AccessibilityFocusState private var errorFocused: Bool
+    @State private var passwordVisible = false
 
     var body: some View {
         if model.logoutIncomplete {
             Notice(key: "logout_incomplete", tone: .error)
             MainAction("retry", action: model.logout)
+        } else if model.identity.step.isEntry {
+            ScrollViewReader { scroll in
+                Form {
+                    Section {
+                        entryTitle
+                            .padding(.vertical, Measure.regular)
+                            .padding(.horizontal, Measure.compact)
+                            .listRowBackground(FormSurface.transparent)
+                            .listRowInsets(EdgeInsets())
+                    }
+                    if let notice = model.notice {
+                        Text(LocalizedStringKey(notice))
+                            .foregroundStyle(brand.dangerFg)
+                            .accessibilityFocused($errorFocused)
+                            .id("notice")
+                    }
+                    fields
+                    phoneRetry
+                }
+                .font(.body)
+                .frame(maxWidth: Measure.formWidth)
+                .listSectionSpacing(Measure.section)
+                .scrollContentBackground(.hidden)
+                .scrollDismissesKeyboard(.interactively)
+                .onChange(of: model.notice) { _, notice in
+                    if notice != nil {
+                        scroll.scrollTo("notice", anchor: .top)
+                        errorFocused = true
+                    }
+                }
+            }
         } else {
-            identityForm
+            Heading(model.identity.step.title)
+            phoneRetry
+            fields
         }
     }
 
-    @ViewBuilder private var identityForm: some View {
-        Heading(model.identity.step.title)
+    private var entryTitle: some View {
+        let step = model.identity.step
+        let title = expanded && step == .login ? "login" : step.title
+        return VStack(alignment: .leading, spacing: Measure.medium) {
+            if !expanded {
+                HStack(spacing: Measure.small) {
+                    BrandMark(size: step == .login ? Measure.action : Measure.brandSize)
+                    if step != .login {
+                        Text("app_name").font(TypeScale.brand)
+                    }
+                }
+            }
+            Heading(title)
+            if case .mail(let purpose) = step {
+                Text(purpose == .registration ? "email_description" : "reset_description")
+                    .foregroundStyle(brand.ink2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder private var phoneRetry: some View {
         if model.phoneUnavailable {
             VStack(alignment: .leading, spacing: Measure.small) {
                 if model.notice != "phone_unavailable" {
@@ -30,6 +96,9 @@ struct IdentityView: View {
                     .accessibilityIdentifier("retry_phone")
             }
         }
+    }
+
+    @ViewBuilder private var fields: some View {
         switch model.identity.step {
         case .login: login
         case .mail(let purpose): email(purpose)
@@ -41,41 +110,100 @@ struct IdentityView: View {
 
     @ViewBuilder private var login: some View {
         @Bindable var state = model
-        GroupedSection {
-            FormField(
-                key: "identifier",
-                value: $state.identity.identifier,
-                contentType: .username,
-                keyboard: .emailAddress
-            )
-            PasswordField(password: $state.identity.password, submit: model.login)
-            MainAction("login", action: model.login)
-        }
-        VStack(spacing: Measure.small) {
-            LinkAction("forgot_password") { model.navigate(.mail(.reset)) }
-            if model.phoneEnabled {
-                SecondaryAction("phone_login") { model.navigate(.phone(.login)) }
+        Section {
+            VStack(alignment: .leading, spacing: Measure.small) {
+                entryField("identifier", value: $state.identity.identifier, contentType: .username)
+                Divider()
+                entryField("password", value: $state.identity.password, contentType: .password)
             }
-            SectionDivider()
-            SecondaryAction("signup") { model.navigate(.mail(.registration)) }
+        }
+        Section {
+            VStack(spacing: Measure.small) {
+                submitButton("login", action: model.login)
+                LinkAction("forgot_password") { model.navigate(.mail(.reset)) }
+                if model.phoneEnabled {
+                    LinkAction("phone_login") { model.navigate(.phone(.login)) }
+                }
+            }
+            .buttonStyle(.borderless)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(FormSurface.transparent)
+        }
+        Section {
+            LinkAction("signup") { model.navigate(.mail(.registration)) }
+                .buttonStyle(.borderless)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(FormSurface.transparent)
         }
     }
 
     @ViewBuilder private func email(_ purpose: EmailPurpose) -> some View {
         @Bindable var state = model
-        if purpose == .registration {
-            Text("email_description")
-                .font(TypeScale.subheadline)
-                .foregroundStyle(brand.muted)
-                .fixedSize(horizontal: false, vertical: true)
+        Section {
+            entryField("email", value: $state.identity.email, contentType: .emailAddress)
         }
-        GroupedSection {
-            FormField(key: "email", value: $state.identity.email, contentType: .emailAddress, keyboard: .emailAddress)
-            MainAction(purpose == .registration ? "verify_email" : "send_reset") { model.sendEmail(purpose) }
+        Section {
+            submitButton(purpose == .registration ? "verify_email" : "send_reset") { model.sendEmail(purpose) }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(FormSurface.transparent)
         }
         if purpose == .registration, model.phoneEnabled {
-            SecondaryAction("phone_signup") { model.navigate(.phone(.enrollment)) }
+            Button("phone_signup") { model.navigate(.phone(.enrollment)) }
+                .accessibilityIdentifier("phone_signup")
         }
+    }
+
+    private func entryField(_ key: String, value: Binding<String>, contentType: UITextContentType) -> some View {
+        let password = contentType == .password
+        let submit: (() -> Void)? = password ? { model.login() } : nil
+        return VStack(alignment: .leading, spacing: Measure.none) {
+            Text(LocalizedStringKey(key))
+                .font(TypeScale.subheadline)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(brand.ink2)
+                .padding(.vertical, Measure.micro)
+                .accessibilityHidden(true)
+            HStack(spacing: Measure.compact) {
+                TouchTextField(
+                    key: key,
+                    value: value,
+                    focused: .constant(false),
+                    contentType: contentType,
+                    keyboard: password ? .default : .emailAddress,
+                    secure: password && !passwordVisible,
+                    submit: submit
+                )
+                if password {
+                    Button {
+                        passwordVisible.toggle()
+                    } label: {
+                        Image(systemName: passwordVisible ? "eye.slash" : "eye")
+                            .frame(minWidth: Measure.touch, minHeight: Measure.touch)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(brand.ink2)
+                    .accessibilityLabel(Text(LocalizedStringKey(passwordVisible ? "hide_password" : "show_password")))
+                }
+            }
+        }
+
+    }
+
+    private func submitButton(_ key: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(LocalizedStringKey(key))
+                .font(TypeScale.headline)
+                .padding(.vertical, Measure.micro)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+        }
+        .foregroundStyle(brand.primaryFg)
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        .accessibilityIdentifier(key)
     }
 
     @ViewBuilder private func inbox(_ purpose: EmailPurpose) -> some View {

@@ -58,6 +58,7 @@ import com.sankrav.retail.core.ui.Style
 import com.sankrav.retail.core.ui.Tone
 import com.sankrav.retail.features.auth.AuthAction
 import com.sankrav.retail.features.auth.AuthScreen
+import com.sankrav.retail.features.auth.EntryScreen
 import com.sankrav.retail.features.dashboard.AttentionLevel
 import com.sankrav.retail.features.dashboard.DashboardScreen
 import com.sankrav.retail.features.dashboard.DashboardShellOptions
@@ -158,7 +159,7 @@ internal fun WindowContent(
             val wideCanvas = formWidth >= Scale.twoColumnMin
             val align = if (state.panel == Panel.Settings) Alignment.TopCenter else Alignment.Center
             Box(Modifier.pane(panels.form).testTag("task"), contentAlignment = align) {
-                Form(state, events, wideCanvas)
+                Form(state, events, wideCanvas, panels.companion == null)
             }
         }
     }
@@ -288,6 +289,7 @@ private fun Form(
     state: RetailState,
     events: RetailEvents,
     wideCanvas: Boolean,
+    compact: Boolean,
 ) {
     val key =
         when (val stage = state.stage) {
@@ -299,21 +301,26 @@ private fun Form(
             Stage.Dashboard -> null
         }
     key(state.panel, key) {
-        val scrolling = rememberScrollState()
-        val limit = if (wideCanvas) Scale.expandedForm else Scale.form
-        Column(
-            modifier =
-                Modifier
-                    .widthIn(max = limit)
-                    .fillMaxWidth()
-                    .verticalScroll(scrolling)
-                    .padding(horizontal = Scale.field, vertical = Scale.field),
-            verticalArrangement = Arrangement.spacedBy(Scale.field),
-        ) {
-            BrandHeader(state, events)
-            if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            state.problem?.let { Notice(it.messageId, Tone.Error) }
-            FormBody(state, events)
+        val auth = state.stage as? Stage.Auth
+        if (auth != null && state.panel == Panel.Form && !state.logoutIncomplete && auth.form.step.isEntry) {
+            EntryScreen(auth.form.step, compact, state, events) { Workflow(state, events) }
+        } else {
+            val scrolling = rememberScrollState()
+            val limit = if (wideCanvas) Scale.expandedForm else Scale.form
+            Column(
+                modifier =
+                    Modifier
+                        .widthIn(max = limit)
+                        .fillMaxWidth()
+                        .verticalScroll(scrolling)
+                        .padding(horizontal = Scale.field, vertical = Scale.field),
+                verticalArrangement = Arrangement.spacedBy(Scale.field),
+            ) {
+                BrandHeader(state, events)
+                if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                state.problem?.let { Notice(it.messageId, Tone.Error) }
+                FormBody(state, events)
+            }
         }
     }
 }
@@ -456,10 +463,10 @@ private fun Workflow(
                 Notice(R.string.logout_incomplete, Tone.Error)
                 Action(R.string.retry) { events.shell(ShellAction.Logout) }
             } else {
+                AuthScreen(stage.form, state.phoneAvailable, events.authentication)
                 if (state.phoneUnavailable) {
                     Action(R.string.retry_phone, Style.Link) { events.authentication(AuthAction.CheckPhone) }
                 }
-                AuthScreen(stage.form, state.phoneAvailable, events.authentication)
             }
         }
 

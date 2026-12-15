@@ -60,124 +60,6 @@
         }
       }
     },
-    "login": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LOGIN"
-          }
-        },
-        "bn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "লগইন"
-          }
-        },
-        "gu-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "લૉગિન"
-          }
-        },
-        "hi-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "लॉगिन"
-          }
-        },
-        "kn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ಲಾಗಿನ್"
-          }
-        },
-        "ml-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ലോഗിൻ"
-          }
-        },
-        "mr-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "लॉगिन"
-          }
-        },
-        "ta-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "உள்நுழை"
-          }
-        },
-        "te-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "లాగిన్"
-          }
-        }
-      }
-    },
-    "login_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Login Now"
-          }
-        },
-        "bn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "এখনই লগইন করুন"
-          }
-        },
-        "gu-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "હવે લૉગિન કરો"
-          }
-        },
-        "hi-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अभी लॉगिन करें"
-          }
-        },
-        "kn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ಈಗ ಲಾಗಿನ್ ಮಾಡಿ"
-          }
-        },
-        "ml-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ഇപ്പോൾ ലോഗിൻ ചെയ്യുക"
-          }
-        },
-        "mr-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आता लॉगिन करा"
-          }
-        },
-        "ta-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "இப்போது உள்நுழைக"
-          }
-        },
-        "te-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ఇప్పుడే లాగిన్ అవ్వండి"
-          }
-        }
-      }
-    },
     "identifier": {
       "extractionState": "manual",
       "localizations": {
@@ -591,65 +473,6 @@
         }
       }
     },
-    "register_account": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Create Account"
-          }
-        },
-        "bn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "অ্যাকাউন্ট তৈরি করুন"
-          }
-        },
-        "gu-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "એકાઉન્ટ બનાવો"
-          }
-        },
-        "hi-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "खाता बनाएं"
-          }
-        },
-        "kn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ಖಾತೆ ರಚಿಸಿ"
-          }
-        },
-        "ml-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "അക്കൗണ്ട് സൃഷ്ടിക്കുക"
-          }
-        },
-        "mr-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "खाते तयार करा"
-          }
-        },
-        "ta-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "கணக்கு உருவாக்கு"
-          }
-        },
-        "te-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ఖాతా సృష్టించండి"
-          }
-        }
-      }
-    },
     "welcome": {
       "extractionState": "manual",
       "localizations": {
@@ -764,124 +587,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "పాస్‌వర్డ్ మర్చిపోయారా?"
-          }
-        }
-      }
-    },
-    "reset_password": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reset Your Password"
-          }
-        },
-        "bn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "আপনার পাসওয়ার্ড রিসেট করুন"
-          }
-        },
-        "gu-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "તમારો પાસવર્ડ રીસેટ કરો"
-          }
-        },
-        "hi-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अपना पासवर्ड रीसेट करें"
-          }
-        },
-        "kn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ನಿಮ್ಮ ಪಾಸ್ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ"
-          }
-        },
-        "ml-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "നിങ്ങളുടെ പാസ്‌വേഡ് റീസെറ്റ് ചെയ്യുക"
-          }
-        },
-        "mr-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "तुमचा पासवर्ड रीसेट करा"
-          }
-        },
-        "ta-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "உங்கள் கடவுச்சொல்லை மீட்டமைக்கவும்"
-          }
-        },
-        "te-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "మీ పాస్‌వర్డ్‌ను రీసెట్ చేయండి"
-          }
-        }
-      }
-    },
-    "send_reset": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Send Reset Link"
-          }
-        },
-        "bn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "রিসেট লিঙ্ক পাঠান"
-          }
-        },
-        "gu-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "રીસેટ લિંક મોકલો"
-          }
-        },
-        "hi-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "रीसेट लिंक भेजें"
-          }
-        },
-        "kn-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ರಿಸೆಟ್ ಲಿಂಕ್ ಕಳುಹಿಸಿ"
-          }
-        },
-        "ml-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "റീസെറ്റ് ലിങ്ക് അയയ്ക്കുക"
-          }
-        },
-        "mr-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "रीसेट लिंक पाठवा"
-          }
-        },
-        "ta-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "மீட்டமைப்பு இணைப்பை அனுப்பவும்"
-          }
-        },
-        "te-IN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "రీసెట్ లింక్ పంపండి"
           }
         }
       }
@@ -23483,6 +23188,183 @@
         }
       }
     },
+    "login_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in to Sankrav Retail"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sankrav Retail-এ লগইন করুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sankrav Retailમાં લૉગિન કરો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sankrav Retail में लॉगिन करें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sankrav Retail ಗೆ ಲಾಗಿನ್ ಮಾಡಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sankrav Retail-ൽ ലോഗിൻ ചെയ്യുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sankrav Retail मध्ये लॉगिन करा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sankrav Retail இல் உள்நுழையவும்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sankrav Retailలో లాగిన్ చేయండి"
+          }
+        }
+      }
+    },
+    "login": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "লগইন করুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "લૉગિન કરો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लॉगिन करें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಲಾಗಿನ್ ಮಾಡಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ലോഗിൻ ചെയ്യുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लॉगिन करा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உள்நுழைக"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "లాగిన్ చేయండి"
+          }
+        }
+      }
+    },
+    "reset_description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter your account email to get a password reset link."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পাসওয়ার্ড রিসেটের লিঙ্ক পেতে আপনার অ্যাকাউন্টের ইমেল লিখুন।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "પાસવર્ડ રીસેટ કરવાની લિંક મેળવવા માટે તમારા ખાતાનું ઇમેઇલ સરનામું દાખલ કરો."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पासवर्ड रीसेट लिंक पाने के लिए अपने खाते का ईमेल दर्ज करें।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ಪಡೆಯಲು ನಿಮ್ಮ ಖಾತೆಯ ಇಮೇಲ್ ನಮೂದಿಸಿ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "പാസ്‌വേഡ് പുനഃസജ്ജമാക്കാനുള്ള ലിങ്ക് ലഭിക്കാൻ നിങ്ങളുടെ അക്കൗണ്ടിന്റെ ഇമെയിൽ നൽകുക."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पासवर्ड रीसेट करण्याची लिंक मिळवण्यासाठी तुमच्या खात्याचा ईमेल पत्ता टाका."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கடவுச்சொல்லை மீட்டமைக்கும் இணைப்பைப் பெற உங்கள் கணக்கின் மின்னஞ்சல் முகவரியை உள்ளிடவும்."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "పాస్‌వర్డ్ రీసెట్ లింక్ పొందడానికి మీ ఖాతా ఇమెయిల్‌ను నమోదు చేయండి."
+          }
+        }
+      }
+    },
     "browser_handoff": {
       "extractionState": "manual",
       "localizations": {
@@ -25308,6 +25190,183 @@
           "stringUnit": {
             "state": "translated",
             "value": "బార్‌కోడ్‌ను రూపొందించండి"
+          }
+        }
+      }
+    },
+    "register_account": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create account"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অ্যাকাউন্ট তৈরি করুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "એકાઉન્ટ બનાવો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खाता बनाएं"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಖಾತೆ ರಚಿಸಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "അക്കൗണ്ട് സൃഷ്ടിക്കുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खाते तयार करा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கணக்கு உருவாக்கு"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఖాతా సృష్టించండి"
+          }
+        }
+      }
+    },
+    "reset_password": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset your password"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার পাসওয়ার্ড রিসেট করুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "તમારો પાસવર્ડ રીસેટ કરો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपना पासवर्ड रीसेट करें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನಿಮ್ಮ ಪಾಸ್ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിങ്ങളുടെ പാസ്‌വേഡ് റീസെറ്റ് ചെയ്യുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचा पासवर्ड रीसेट करा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உங்கள் கடவுச்சொல்லை மீட்டமைக்கவும்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీ పాస్‌వర్డ్‌ను రీసెట్ చేయండి"
+          }
+        }
+      }
+    },
+    "send_reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send reset link"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "রিসেট লিঙ্ক পাঠান"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "રીસેટ લિંક મોકલો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रीसेट लिंक भेजें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ರಿಸೆಟ್ ಲಿಂಕ್ ಕಳುಹಿಸಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "റീസെറ്റ് ലിങ്ക് അയയ്ക്കുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रीसेट लिंक पाठवा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "மீட்டமைப்பு இணைப்பை அனுப்பவும்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "రీసెట్ లింక్ పంపండి"
           }
         }
       }

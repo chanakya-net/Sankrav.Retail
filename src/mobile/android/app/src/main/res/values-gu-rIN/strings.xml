@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sankrav Retail</string>
-    <string name="login">લૉગિન</string>
-    <string name="login_title">હવે લૉગિન કરો</string>
     <string name="identifier">ઇમેઇલ અથવા મોબાઇલ નંબર</string>
     <string name="email">ઇમેઇલ સરનામું</string>
     <string name="password">પાસવર્ડ</string>
@@ -10,11 +8,8 @@
     <string name="last_name">અટક</string>
     <string name="phone">ફોન નંબર</string>
     <string name="signup">સાઇન અપ</string>
-    <string name="register_account">એકાઉન્ટ બનાવો</string>
     <string name="welcome">તમારું Sankrav Retail કાર્યક્ષેત્ર શરૂ કરો.</string>
     <string name="forgot_password">પાસવર્ડ ભૂલી ગયા?</string>
-    <string name="reset_password">તમારો પાસવર્ડ રીસેટ કરો</string>
-    <string name="send_reset">રીસેટ લિંક મોકલો</string>
     <string name="reset_sent">જો તમારો ઇમેઇલ અમારા રેકોર્ડમાં હશે તો અમે તમને પાસવર્ડ રીસેટ લિંક મોકલીશું.</string>
     <string name="back_to_login">લૉગિન પર પાછા જાઓ</string>
     <string name="throttled">ઘણા પ્રયાસો થયા છે. કૃપા કરીને પછી ફરી પ્રયાસ કરો.</string>
@@ -398,6 +393,9 @@
     <string name="replace_barcode">આ વર્તમાન બારકોડને બદલશે. તેને બદલો?</string>
     <string name="replace_code">બદલો</string>
     <string name="keep_barcode">વર્તમાન રાખો</string>
+    <string name="login_title">Sankrav Retailમાં લૉગિન કરો</string>
+    <string name="login">લૉગિન કરો</string>
+    <string name="reset_description">પાસવર્ડ રીસેટ કરવાની લિંક મેળવવા માટે તમારા ખાતાનું ઇમેઇલ સરનામું દાખલ કરો.</string>
     <string name="browser_handoff">બ્રાઉઝરમાં લિંક ખોલીને પ્રક્રિયા પૂરી કરો. પછી સાઇન ઇન કરવા અહીં પાછા આવો.</string>
     <string name="trial_start">ટ્રાયલ શરૂ કરો</string>
     <string name="trial_ineligible">આ દુકાન ટ્રાયલ માટે પાત્ર નથી.</string>
@@ -429,4 +427,7 @@
     <string name="camera_unavailable">કૅમેરો ઉપલબ્ધ નથી. સેટિંગ્સમાં કૅમેરાની મંજૂરી આપો અથવા બારકોડ જાતે દાખલ કરો.</string>
     <string name="scan_invalid">અમાન્ય બારકોડ. ફરી સ્કૅન કરો અથવા જાતે દાખલ કરો.</string>
     <string name="product_generate_barcode">બારકોડ બનાવો</string>
+    <string name="register_account">એકાઉન્ટ બનાવો</string>
+    <string name="reset_password">તમારો પાસવર્ડ રીસેટ કરો</string>
+    <string name="send_reset">રીસેટ લિંક મોકલો</string>
 </resources>

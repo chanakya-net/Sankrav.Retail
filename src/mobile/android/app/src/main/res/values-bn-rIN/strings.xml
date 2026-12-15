@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sankrav Retail</string>
-    <string name="login">লগইন</string>
-    <string name="login_title">এখনই লগইন করুন</string>
     <string name="identifier">ইমেল বা মোবাইল নম্বর</string>
     <string name="email">ইমেল ঠিকানা</string>
     <string name="password">পাসওয়ার্ড</string>
@@ -10,11 +8,8 @@
     <string name="last_name">নামের শেষ অংশ</string>
     <string name="phone">ফোন নম্বর</string>
     <string name="signup">সাইন আপ</string>
-    <string name="register_account">অ্যাকাউন্ট তৈরি করুন</string>
     <string name="welcome">আপনার Sankrav Retail ওয়ার্কস্পেস শুরু করুন।</string>
     <string name="forgot_password">পাসওয়ার্ড ভুলে গেছেন?</string>
-    <string name="reset_password">আপনার পাসওয়ার্ড রিসেট করুন</string>
-    <string name="send_reset">রিসেট লিঙ্ক পাঠান</string>
     <string name="reset_sent">আপনার ইমেইল আমাদের রেকর্ডে থাকলে আমরা আপনাকে পাসওয়ার্ড রিসেট লিঙ্ক পাঠাব।</string>
     <string name="back_to_login">লগইনে ফিরে যান</string>
     <string name="throttled">অতিরিক্ত চেষ্টা করা হয়েছে। অনুগ্রহ করে পরে আবার চেষ্টা করুন।</string>
@@ -398,6 +393,9 @@
     <string name="replace_barcode">এটি বর্তমান বারকোড প্রতিস্থাপন করবে। এটা প্রতিস্থাপন?</string>
     <string name="replace_code">প্রতিস্থাপন করুন</string>
     <string name="keep_barcode">বর্তমান রাখুন</string>
+    <string name="login_title">Sankrav Retail-এ লগইন করুন</string>
+    <string name="login">লগইন করুন</string>
+    <string name="reset_description">পাসওয়ার্ড রিসেটের লিঙ্ক পেতে আপনার অ্যাকাউন্টের ইমেল লিখুন।</string>
     <string name="browser_handoff">ব্রাউজারে লিঙ্কটি খুলে কাজটি শেষ করুন। তারপর সাইন ইন করতে এখানে ফিরুন।</string>
     <string name="trial_start">ট্রায়াল শুরু করুন</string>
     <string name="trial_ineligible">এই দোকানটি ট্রায়ালের জন্য যোগ্য নয়।</string>
@@ -429,4 +427,7 @@
     <string name="camera_unavailable">ক্যামেরা উপলব্ধ নয়। সেটিংসে ক্যামেরার অনুমতি দিন বা বারকোড লিখুন।</string>
     <string name="scan_invalid">বারকোড সঠিক নয়। আবার স্ক্যান করুন বা লিখুন।</string>
     <string name="product_generate_barcode">বারকোড তৈরি করুন</string>
+    <string name="register_account">অ্যাকাউন্ট তৈরি করুন</string>
+    <string name="reset_password">আপনার পাসওয়ার্ড রিসেট করুন</string>
+    <string name="send_reset">রিসেট লিঙ্ক পাঠান</string>
 </resources>
