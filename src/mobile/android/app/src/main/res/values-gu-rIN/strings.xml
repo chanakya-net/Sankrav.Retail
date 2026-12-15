@@ -126,7 +126,6 @@
     <string name="einvoice_warning">જે દુકાનોએ ઇ-ઇન્વૉઇસ જારી કરવાના હોય તેમના માટે બિલિંગ ઉપલબ્ધ નથી: IRN બનાવવાનું હજી સપોર્ટેડ નથી.</string>
     <string name="billing_account">બિલિંગ ખાતું</string>
     <string name="billing_create">બિલિંગ ખાતું બનાવો</string>
-    <string name="billing_name">બિલિંગ ખાતાનું નામ</string>
     <string name="billing_choose">બિલિંગ ખાતું પસંદ કરો</string>
     <string name="affiliation_consent">દુકાનના માલિકની સંમતિ</string>
     <string name="affiliation_none">કવરેજ વિના જોડાણ</string>
@@ -429,4 +428,5 @@
     <string name="camera_unavailable">કૅમેરો ઉપલબ્ધ નથી. સેટિંગ્સમાં કૅમેરાની મંજૂરી આપો અથવા બારકોડ જાતે દાખલ કરો.</string>
     <string name="scan_invalid">અમાન્ય બારકોડ. ફરી સ્કૅન કરો અથવા જાતે દાખલ કરો.</string>
     <string name="product_generate_barcode">બારકોડ બનાવો</string>
+    <string name="billing_name">બિલિંગ ખાતાનું નામ</string>
 </resources>

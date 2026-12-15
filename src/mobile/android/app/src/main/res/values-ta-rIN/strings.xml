@@ -126,7 +126,6 @@
     <string name="einvoice_warning">மின்-விலைப்பட்டியல்களை வழங்க வேண்டிய கடைகளுக்கு பில்லிங் கிடைக்காது: IRN உருவாக்கம் இன்னும் ஆதரிக்கப்படவில்லை.</string>
     <string name="billing_account">பில்லிங் கணக்கு</string>
     <string name="billing_create">பில்லிங் கணக்கை உருவாக்கு</string>
-    <string name="billing_name">பில்லிங் கணக்கின் பெயர்</string>
     <string name="billing_choose">பில்லிங் கணக்கைத் தேர்வுசெய்யவும்</string>
     <string name="affiliation_consent">கடை உரிமையாளரின் ஒப்புதல்</string>
     <string name="affiliation_none">சேவைப் பாதுகாப்பு இல்லாமல் இணைத்தல்</string>
@@ -429,4 +428,5 @@
     <string name="camera_unavailable">கேமரா கிடைக்கவில்லை. அமைப்புகளில் கேமராவை அனுமதிக்கவும் அல்லது பார்கோடை உள்ளிடவும்.</string>
     <string name="scan_invalid">பார்கோடு தவறானது. மீண்டும் ஸ்கேன் செய்யவும் அல்லது உள்ளிடவும்.</string>
     <string name="product_generate_barcode">பார்கோடை உருவாக்கவும்</string>
+    <string name="billing_name">பில்லிங் கணக்கின் பெயர்</string>
 </resources>

@@ -90,13 +90,17 @@ expect 'ignore change selects repository checks' mobile_checks true .gitignore
 expect 'nested ignore change selects repository checks' mobile_checks true src/mobile/ios/.gitignore
 expect 'ignore change skips iOS' mobile_ios false .gitignore
 expect 'ignore change skips Android' mobile_android false .gitignore
+expect 'web i18n change selects repository checks' mobile_checks true src/frontend/sankrav-retail/public/assets/i18n/hi-IN.json
+expect 'web i18n change skips iOS' mobile_ios false src/frontend/sankrav-retail/public/assets/i18n/hi-IN.json
+expect 'web i18n change skips Android' mobile_android false src/frontend/sankrav-retail/public/assets/i18n/hi-IN.json
+expect 'web i18n change still selects merchant web' merchant_web true src/frontend/sankrav-retail/public/assets/i18n/hi-IN.json
 expect 'licensing private API skips mobile' mobile_checks false "$licensing_change"
 expect 'unrelated licensing contracts' mobile_checks false tests/contracts/licensing/refund-request-v1.json
 for input in "$merchant_change" src/backend/shared/Sankrav.Retail.Shared.Web/SafeErrorFactory.cs \
   tests/contracts/licensing/shop-trial-v1.json tests/contracts/licensing/offline-permit-v1.json \
   tests/contracts/licensing/offline-permit-delivery-v1.json tests/contracts/quantity-units-v1.json \
   tests/contracts/offline-invoice-arithmetic-v1.json tests/contracts/mobile/onboarding-v1.json \
-  src/frontend/shared/ui/styles/tokens.css src/frontend/sankrav-retail/public/assets/i18n/hi-IN.json \
+  src/frontend/shared/ui/styles/tokens.css \
   src/frontend/sankrav-retail/public/icons/install-icon-maskable.svg src/frontend/sankrav-retail/public/icons/icon-512x512.png \
   src/mobile/theme.json scripts/quality/mobile-assets.mjs \
   scripts/quality/mobile/security.mjs .github/workflows/mobile.yml .github/scripts/detect-changed-projects.sh; do

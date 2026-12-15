@@ -126,7 +126,6 @@
     <string name="einvoice_warning">ഇ-ഇൻവോയ്സുകൾ നൽകേണ്ട കടകൾക്ക് ബില്ലിംഗ് ലഭ്യമല്ല: IRN സൃഷ്ടിക്കൽ ഇതുവരെ പിന്തുണയ്ക്കുന്നില്ല.</string>
     <string name="billing_account">ബില്ലിംഗ് അക്കൗണ്ട്</string>
     <string name="billing_create">ബില്ലിംഗ് അക്കൗണ്ട് സൃഷ്ടിക്കുക</string>
-    <string name="billing_name">ബില്ലിംഗ് അക്കൗണ്ടിന്റെ പേര്</string>
     <string name="billing_choose">ബില്ലിങ് അക്കൗണ്ട് തിരഞ്ഞെടുക്കുക</string>
     <string name="affiliation_consent">കടയുടമയുടെ സമ്മതം</string>
     <string name="affiliation_none">കവറേജ് ഇല്ലാതെ ബന്ധിപ്പിക്കൽ</string>
@@ -429,4 +428,5 @@
     <string name="camera_unavailable">ക്യാമറ ലഭ്യമല്ല. ക്രമീകരണങ്ങളിൽ ക്യാമറ അനുവദിക്കുക അല്ലെങ്കിൽ ബാർകോഡ് നൽകുക.</string>
     <string name="scan_invalid">ബാർകോഡ് അസാധുവാണ്. വീണ്ടും സ്കാൻ ചെയ്യുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക.</string>
     <string name="product_generate_barcode">ബാർകോഡ് സൃഷ്ടിക്കുക</string>
+    <string name="billing_name">ബില്ലിംഗ് അക്കൗണ്ടിന്റെ പേര്</string>
 </resources>
