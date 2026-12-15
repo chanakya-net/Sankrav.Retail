@@ -41,7 +41,7 @@ internal static class SalesExcelLineItemSaxWriter
         CancellationToken cancellationToken)
     {
         SalesSaxMetadataWriter.WriteMetadata(writer, dataset.Metadata);
-        WriteHeaders(writer, SalesSaxMetadataWriter.HeaderRowNumber);
+        writer.WriteHeaderRow(SalesSaxMetadataWriter.HeaderRowNumber, Headers, SaxStyle.Header);
 
         var firstDataRow = SalesSaxMetadataWriter.HeaderRowNumber + 1;
         var dataRow = firstDataRow;
@@ -69,7 +69,7 @@ internal static class SalesExcelLineItemSaxWriter
 #pragma warning restore IB1004
     {
         SalesSaxMetadataWriter.WriteMetadata(writer, metadata);
-        WriteHeaders(writer, SalesSaxMetadataWriter.HeaderRowNumber);
+        writer.WriteHeaderRow(SalesSaxMetadataWriter.HeaderRowNumber, Headers, SaxStyle.Header);
 
         var firstDataRow = SalesSaxMetadataWriter.HeaderRowNumber + 1;
         var dataRow = firstDataRow;
@@ -110,17 +110,6 @@ internal static class SalesExcelLineItemSaxWriter
 
         WriteTotalsRow(writer, dataRow - firstDataRow, firstDataRow, dataRow + 1, sums);
         writer.SetAutoFilter(SalesSaxMetadataWriter.HeaderRowNumber, ColumnCount);
-    }
-
-    private static void WriteHeaders(SaxSheetWriter writer, int headerRow)
-    {
-        writer.BeginRow(headerRow);
-        for (var i = 0; i < Headers.Length; i++)
-        {
-            writer.WriteText(i + 1, Headers[i], SaxStyle.Header);
-        }
-
-        writer.EndRow();
     }
 
     private static void WriteRow(

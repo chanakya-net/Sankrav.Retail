@@ -92,7 +92,7 @@ internal static class Gstr2bWorkbookSaxWriter
     {
         workbook.WriteSheet("Summary", 1, [27, 22, 22], sheet =>
         {
-            WriteHeaders(sheet, SummaryHeaders);
+            sheet.WriteHeaderRow(1, SummaryHeaders, SaxStyle.Bold);
             var row = 2;
             WriteTextRow(sheet, row++, "Period", summary.Period);
             WriteTextRow(sheet, row++, "Recipient GSTIN", summary.RecipientGstin);
@@ -120,7 +120,7 @@ internal static class Gstr2bWorkbookSaxWriter
     {
         workbook.WriteSheet("Matches", 1, SaxWorkbookWriter.UniformWidths(MatchesHeaders.Length, 22), sheet =>
         {
-            WriteHeaders(sheet, MatchesHeaders);
+            sheet.WriteHeaderRow(1, MatchesHeaders, SaxStyle.Bold);
             var row = 2;
             foreach (var match in matches)
             {
@@ -154,7 +154,7 @@ internal static class Gstr2bWorkbookSaxWriter
         double[] widths = [22, 34, 22, 22, 22, 22, 45, 22, 22];
         workbook.WriteSheet("Cases", 1, widths, sheet =>
         {
-            WriteHeaders(sheet, CasesHeaders);
+            sheet.WriteHeaderRow(1, CasesHeaders, SaxStyle.Bold);
             var row = 2;
             foreach (var item in cases)
             {
@@ -181,7 +181,7 @@ internal static class Gstr2bWorkbookSaxWriter
     {
         workbook.WriteSheet("Other portal documents", 1, SaxWorkbookWriter.UniformWidths(ArchiveHeaders.Length, 22), sheet =>
         {
-            WriteHeaders(sheet, ArchiveHeaders);
+            sheet.WriteHeaderRow(1, ArchiveHeaders, SaxStyle.Bold);
             var row = 2;
             foreach (var line in archived)
             {
@@ -209,7 +209,7 @@ internal static class Gstr2bWorkbookSaxWriter
         double[] widths = [22, 22, 22, 22, 22, 55, 22];
         workbook.WriteSheet("IMS advice", 1, widths, sheet =>
         {
-            WriteHeaders(sheet, AdviceHeaders);
+            sheet.WriteHeaderRow(1, AdviceHeaders, SaxStyle.Bold);
             var row = 2;
             foreach (var match in report.Matches)
             {
@@ -232,17 +232,6 @@ internal static class Gstr2bWorkbookSaxWriter
                 SaxStyle.Italic);
             sheet.EndRow();
         });
-    }
-
-    private static void WriteHeaders(SaxSheetWriter sheet, string[] headers)
-    {
-        sheet.BeginRow(1);
-        for (var i = 0; i < headers.Length; i++)
-        {
-            sheet.WriteText(i + 1, headers[i], SaxStyle.Bold);
-        }
-
-        sheet.EndRow();
     }
 
     private static void WriteTextRow(SaxSheetWriter sheet, int row, string label, string value)

@@ -28,7 +28,7 @@ internal static class Gstr1ExcelSaxWriter
     {
         workbook.WriteSheet("b2b,sez,de", 0, SaxWorkbookWriter.UniformWidths(Gstr1ExcelHeaders.B2b.Length, 18), sheet =>
         {
-            WriteHeaders(sheet, Gstr1ExcelHeaders.B2b);
+            sheet.WriteHeaderRow(1, Gstr1ExcelHeaders.B2b, SaxStyle.Bold);
             var row = 2;
             foreach (var inv in invoices)
             {
@@ -59,7 +59,7 @@ internal static class Gstr1ExcelSaxWriter
     {
         workbook.WriteSheet("b2cl", 0, SaxWorkbookWriter.UniformWidths(Gstr1ExcelHeaders.B2cl.Length, 18), sheet =>
         {
-            WriteHeaders(sheet, Gstr1ExcelHeaders.B2cl);
+            sheet.WriteHeaderRow(1, Gstr1ExcelHeaders.B2cl, SaxStyle.Bold);
             var row = 2;
             foreach (var inv in invoices)
             {
@@ -86,7 +86,7 @@ internal static class Gstr1ExcelSaxWriter
     {
         workbook.WriteSheet("b2cs", 0, SaxWorkbookWriter.UniformWidths(Gstr1ExcelHeaders.B2cs.Length, 18), sheet =>
         {
-            WriteHeaders(sheet, Gstr1ExcelHeaders.B2cs);
+            sheet.WriteHeaderRow(1, Gstr1ExcelHeaders.B2cs, SaxStyle.Bold);
             var rowIndex = 2;
             foreach (var item in rows)
             {
@@ -108,7 +108,7 @@ internal static class Gstr1ExcelSaxWriter
     {
         workbook.WriteSheet("cdnr", 0, SaxWorkbookWriter.UniformWidths(Gstr1ExcelHeaders.Cdnr.Length, 18), sheet =>
         {
-            WriteHeaders(sheet, Gstr1ExcelHeaders.Cdnr);
+            sheet.WriteHeaderRow(1, Gstr1ExcelHeaders.Cdnr, SaxStyle.Bold);
             var row = 2;
             foreach (var note in notes)
             {
@@ -139,7 +139,7 @@ internal static class Gstr1ExcelSaxWriter
     {
         workbook.WriteSheet("cdnur", 0, SaxWorkbookWriter.UniformWidths(Gstr1ExcelHeaders.Cdnur.Length, 18), sheet =>
         {
-            WriteHeaders(sheet, Gstr1ExcelHeaders.Cdnur);
+            sheet.WriteHeaderRow(1, Gstr1ExcelHeaders.Cdnur, SaxStyle.Bold);
             var row = 2;
             foreach (var note in notes)
             {
@@ -167,7 +167,7 @@ internal static class Gstr1ExcelSaxWriter
     {
         workbook.WriteSheet("exemp", 0, SaxWorkbookWriter.UniformWidths(Gstr1ExcelHeaders.Exemp.Length, 24), sheet =>
         {
-            WriteHeaders(sheet, Gstr1ExcelHeaders.Exemp);
+            sheet.WriteHeaderRow(1, Gstr1ExcelHeaders.Exemp, SaxStyle.Bold);
             var row = 2;
             foreach (var item in rows)
             {
@@ -190,7 +190,7 @@ internal static class Gstr1ExcelSaxWriter
     {
         workbook.WriteSheet(sheetName, 0, SaxWorkbookWriter.UniformWidths(Gstr1ExcelHeaders.Hsn.Length, 18), sheet =>
         {
-            WriteHeaders(sheet, Gstr1ExcelHeaders.Hsn);
+            sheet.WriteHeaderRow(1, Gstr1ExcelHeaders.Hsn, SaxStyle.Bold);
             var row = 2;
             foreach (var item in rows)
             {
@@ -217,7 +217,7 @@ internal static class Gstr1ExcelSaxWriter
     {
         workbook.WriteSheet("docs", 0, SaxWorkbookWriter.UniformWidths(Gstr1ExcelHeaders.Docs.Length, 22), sheet =>
         {
-            WriteHeaders(sheet, Gstr1ExcelHeaders.Docs);
+            sheet.WriteHeaderRow(1, Gstr1ExcelHeaders.Docs, SaxStyle.Bold);
             var row = 2;
             foreach (var item in rows)
             {
@@ -231,17 +231,6 @@ internal static class Gstr1ExcelSaxWriter
                 sheet.EndRow();
             }
         });
-    }
-
-    private static void WriteHeaders(SaxSheetWriter sheet, string[] headers)
-    {
-        sheet.BeginRow(1);
-        for (var i = 0; i < headers.Length; i++)
-        {
-            sheet.WriteText(i + 1, headers[i], SaxStyle.Bold);
-        }
-
-        sheet.EndRow();
     }
 
     private static void WriteDate(SaxSheetWriter sheet, int col, DateOnly date) =>

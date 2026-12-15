@@ -54,6 +54,17 @@ internal sealed class SaxSheetWriter : IDisposable
         _writer.WriteEndElement();
     }
 
+    public void WriteHeaderRow(int rowNumber, ReadOnlySpan<string> headers, uint style)
+    {
+        BeginRow(rowNumber);
+        for (var i = 0; i < headers.Length; i++)
+        {
+            WriteText(i + 1, headers[i], style);
+        }
+
+        EndRow();
+    }
+
     public void WriteText(int column, string? value, uint style = SaxStyle.Default)
     {
         var sanitized = SanitizeXmlText(value ?? string.Empty);
