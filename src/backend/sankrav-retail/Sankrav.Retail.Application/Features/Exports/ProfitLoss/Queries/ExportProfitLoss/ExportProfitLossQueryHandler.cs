@@ -1,4 +1,3 @@
-using Sankrav.Retail.Application.Features.Sales.DTOs;
 using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
@@ -75,41 +74,13 @@ public sealed class ExportProfitLossQueryHandler(
         ProfitLossReportBuildResult report)
     {
         return new ProfitLossExportDatasetDto(
-            new ProfitLossExportMetadataDto(
-                shop.Name,
-                shop.Address,
-                $"{user.FirstName} {user.LastName}".Trim(),
-                DateTimeOffset.UtcNow,
-                report.From,
-                report.To,
-                report.Type,
-                report.Search,
-                query.Format ?? "xlsx", shop.BusinessTimeZoneId),
-            new ProfitLossExportSummaryDto(
-                report.Summary.NetProfitAfterTax,
-                report.Summary.RevenueIncludingTax,
-                report.Summary.TotalCost,
-                report.Summary.AverageMarginPercent,
-                report.Summary.InvoiceCount,
-                report.Summary.ReturnCount,
-                report.Summary.AdjustmentCount,
-                report.Summary.Economics,
-                report.Summary.CancellationAmount,
-                report.Summary.CancellationCount),
-            report.Items.Select(ToExportRow).ToList());
+            ProfitLossExportProjection.ToMetadata(
+                shop,
+                user,
+                report,
+                query.Format ?? "xlsx",
+                DateTimeOffset.UtcNow),
+            ProfitLossExportProjection.ToSummary(report.Summary),
+            report.Items.Select(ProfitLossExportProjection.ToRow).ToList());
     }
-
-    private static ProfitLossExportRowDto ToExportRow(ProfitLossReportItemDto row) =>
-        new ProfitLossExportRowDto(
-            row.ReferenceNumber,
-            row.OccurredAt,
-            row.RowType,
-            row.PartyName,
-            row.TotalCost,
-            row.WastageCost,
-            row.RevenueBeforeTax,
-            row.RevenueAfterTax,
-            row.ProfitBeforeTax,
-            row.ProfitAfterTax,
-            row.MarginPercent, row.Economics, row.IsReversal);
 }

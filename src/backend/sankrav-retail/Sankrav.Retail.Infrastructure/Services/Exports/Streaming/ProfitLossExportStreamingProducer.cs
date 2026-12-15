@@ -86,45 +86,10 @@ internal sealed class ProfitLossExportStreamingProducer(
         string format,
         DateTimeOffset generatedAt)
     {
-        var metadata = new ProfitLossExportMetadataDto(
-            shop.Name,
-            shop.Address,
-            $"{user.FirstName} {user.LastName}".Trim(),
-            generatedAt,
-            report.From,
-            report.To,
-            report.Type,
-            report.Search,
-            format,
-            shop.BusinessTimeZoneId);
-
-        var summary = new ProfitLossExportSummaryDto(
-            report.Summary.NetProfitAfterTax,
-            report.Summary.RevenueIncludingTax,
-            report.Summary.TotalCost,
-            report.Summary.AverageMarginPercent,
-            report.Summary.InvoiceCount,
-            report.Summary.ReturnCount,
-            report.Summary.AdjustmentCount,
-            report.Summary.Economics,
-            report.Summary.CancellationAmount,
-            report.Summary.CancellationCount);
-
+        var metadata = ProfitLossExportProjection.ToMetadata(shop, user, report, format, generatedAt);
+        var summary = ProfitLossExportProjection.ToSummary(report.Summary);
         var rows = report.Items
-            .Select(static row => new ProfitLossExportRowDto(
-                row.ReferenceNumber,
-                row.OccurredAt,
-                row.RowType,
-                row.PartyName,
-                row.TotalCost,
-                row.WastageCost,
-                row.RevenueBeforeTax,
-                row.RevenueAfterTax,
-                row.ProfitBeforeTax,
-                row.ProfitAfterTax,
-                row.MarginPercent,
-                row.Economics,
-                row.IsReversal))
+            .Select(ProfitLossExportProjection.ToRow)
             .ToAsyncEnumerable();
 
         return (metadata, summary, rows);
