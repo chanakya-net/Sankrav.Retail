@@ -1,6 +1,7 @@
 using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Common.Posting;
 using Sankrav.Retail.Application.Features.Inventory.DTOs;
 using Sankrav.Retail.Application.Features.Inventory.Services;
@@ -41,19 +42,16 @@ public sealed class CreateAdjustmentCommandHandler(
                 .ToList();
         }
 
-        var actor = await userRepository.GetByIdWithDetailsAsync(command.ActorUserId, cancellationToken);
-        if (actor is null)
+        var actorMembership = await userRepository.FindActiveShopMembershipAsync(
+            command.ActorUserId,
+            command.ActiveShopId,
+            cancellationToken);
+        if (actorMembership.IsError)
         {
-            return Errors.Auth.UserNotFound;
+            return actorMembership.FirstError;
         }
 
-        var actorMembership = actor.ShopMemberships.FirstOrDefault(sm => sm.ShopId == command.ActiveShopId);
-        if (actorMembership is null || !actorMembership.IsActive)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
-
-        if (actorMembership.Role is not (ShopRole.Owner or ShopRole.Manager))
+        if (actorMembership.Value.Role is not (ShopRole.Owner or ShopRole.Manager))
         {
             return Errors.Inventory.UserIsNotOwnerOrManager;
         }

@@ -1,5 +1,6 @@
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
 
@@ -14,19 +15,13 @@ internal static class PaymentAuthorization
         Guid shopId,
         CancellationToken cancellationToken)
     {
-        var actor = await userRepository.GetByIdWithDetailsAsync(actorUserId, cancellationToken);
-        if (actor is null)
+        var membership = await userRepository.FindActiveShopMembershipAsync(actorUserId, shopId, cancellationToken);
+        if (membership.IsError)
         {
-            return Errors.Auth.UserNotFound;
+            return membership.FirstError;
         }
 
-        var membership = actor.ShopMemberships.FirstOrDefault(sm => sm.ShopId == shopId);
-        if (membership is null || !membership.IsActive)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
-
-        return membership.Role;
+        return membership.Value.Role;
     }
 
     public static async Task<ErrorOr<Success>> RequireOwnerOrManagerAsync(

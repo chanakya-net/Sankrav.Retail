@@ -3,6 +3,7 @@ using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Features.PurchaseOrders.DTOs;
 using Sankrav.Retail.Application.Features.PurchaseOrders.Services;
 using Sankrav.Retail.Domain.Enums;
@@ -24,19 +25,13 @@ public sealed class ClosePurchaseOrderCommandHandler(
         ClosePurchaseOrderCommand command,
         CancellationToken cancellationToken)
     {
-        var actor = await userRepository.GetByIdWithDetailsAsync(command.ActorUserId, cancellationToken);
-        if (actor is null)
+        var membership = await userRepository.FindShopMembershipAsync(command.ActorUserId, command.ActiveShopId, cancellationToken);
+        if (membership.IsError)
         {
-            return Errors.Auth.UserNotFound;
+            return membership.FirstError;
         }
 
-        var membership = actor.ShopMemberships.FirstOrDefault(sm => sm.ShopId == command.ActiveShopId);
-        if (membership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
-
-        if (membership.Role is not (ShopRole.Owner or ShopRole.Manager))
+        if (membership.Value.Role is not (ShopRole.Owner or ShopRole.Manager))
         {
             return Errors.PurchaseOrder.UserCannotMutatePurchaseOrder;
         }
