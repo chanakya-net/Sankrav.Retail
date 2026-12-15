@@ -8,20 +8,17 @@ struct RetailRootView: View {
     @Binding var appearance: Brightness
     @Binding var palette: String
     @Binding var language: String
+    @State private var showingPreferences = false
     @State private var confirmingDeletion = false
     @AccessibilityFocusState private var errorFocused: Bool
 
     var body: some View {
+        @Bindable var state = model
         GeometryReader { proxy in
             if let shop = model.dashboardShop {
                 DashboardView(
                     shop: shop,
-                    preferences: PreferencesMenu(
-                        appearance: $appearance,
-                        palette: $palette,
-                        language: $language,
-                        showsLabel: true
-                    ),
+                    preferences: PreferencesMenu(showsLabel: true) { showingPreferences = true },
                     confirmingDeletion: $confirmingDeletion
                 )
                 .id(shop.id)
@@ -39,6 +36,17 @@ struct RetailRootView: View {
         .background {
             if model.destination == .identity {
                 FormSurface.grouped.ignoresSafeArea()
+            }
+        }
+        .sheet(isPresented: $showingPreferences) {
+            AppearanceSettings(appearance: $appearance, palette: $palette, language: $language)
+                .environment(\.locale, Locale(identifier: language))
+                .modifier(MerchantStyle(palette: palette))
+                .preferredColorScheme(appearance.scheme)
+        }
+        .sheet(isPresented: $state.showingShopPicker) {
+            if let account = model.account {
+                ShopSwitchSheet(account: account)
             }
         }
         .confirmationDialog("delete_account", isPresented: $confirmingDeletion, titleVisibility: .visible) {
@@ -122,7 +130,10 @@ struct RetailRootView: View {
     }
 
     private var workflowAlignment: Alignment {
-        model.destination == .shop || model.destination == .trial ? .top : .center
+        switch model.destination {
+        case .shop, .trial, .selection: .top
+        default: .center
+        }
     }
 
     private var canvasWidth: CGFloat {
@@ -168,10 +179,10 @@ struct RetailRootView: View {
             }
             Spacer()
             if model.busy { ProgressView().accessibilityLabel(Text("loading")) }
-            PreferencesMenu(appearance: $appearance, palette: $palette, language: $language)
+            PreferencesMenu { showingPreferences = true }
             if let account = model.account {
                 Menu {
-                    if account.memberships.count > 1 {
+                    if account.shop != nil && account.memberships.count > 1 {
                         Button("switch_shop") { model.chooseShop() }
                     }
                     Button("logout") { model.logout() }
@@ -214,44 +225,113 @@ struct RetailRootView: View {
 
 struct PreferencesMenu: View {
     @Environment(\.brand) private var brand
-    @Binding var appearance: Brightness
-    @Binding var palette: String
-    @Binding var language: String
-
     var showsLabel = false
+    let open: () -> Void
 
     var body: some View {
-        Menu {
-            Picker("language", selection: $language) {
-                ForEach(Languages.supported, id: \.self) { code in
-                    let name = Locale(identifier: code).localizedString(forLanguageCode: String(code.prefix(2)))
-                    Text(verbatim: name ?? code).tag(code)
-                }
-            }
-            .pickerStyle(.menu)
-            Picker("theme", selection: $appearance) {
-                ForEach(Brightness.allCases, id: \.self) { choice in
-                    Text(LocalizedStringKey(choice.rawValue)).tag(choice)
-                }
-            }
-            Picker("palette", selection: $palette) {
-                ForEach(BrandTokens.palettes, id: \.id) { option in
-                    Text(verbatim: option.name).tag(option.id)
-                }
-            }
-            .pickerStyle(.menu)
-        } label: {
+        Button(action: open) {
             if showsLabel {
-                DashboardRow(key: "appearance", symbol: "slider.horizontal.3")
+                DashboardRow(key: "appearance_language", symbol: "slider.horizontal.3")
             } else {
-                Image(systemName: "globe")
+                Image(systemName: "slider.horizontal.3")
                     .font(TypeScale.title3)
                     .foregroundStyle(brand.ink2)
                     .frame(minWidth: Measure.touch, minHeight: Measure.touch)
                     .contentShape(Rectangle())
             }
         }
-        .accessibilityLabel(Text("appearance"))
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("appearance_language"))
         .accessibilityIdentifier("preferencesMenu")
+    }
+}
+
+struct AppearanceSettings: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.brand) private var brand
+    @Binding var appearance: Brightness
+    @Binding var palette: String
+    @Binding var language: String
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("theme") {
+                    if textSize.isAccessibilitySize {
+                        modes.pickerStyle(.inline)
+                    } else {
+                        modes.pickerStyle(.segmented)
+                    }
+                }
+                Section {
+                    NavigationLink {
+                        languagePicker
+                    } label: {
+                        LabeledContent("language") { Text(verbatim: languageName(language)) }
+                    }
+                    .accessibilityIdentifier("settings-language")
+                }
+                Section("palette") {
+                    Picker("palette", selection: $palette) {
+                        ForEach(BrandTokens.palettes, id: \.id) { option in
+                            let colors = BrandTokens.resolve(palette: option.id, dark: scheme == .dark)
+                            HStack(spacing: Measure.medium) {
+                                Circle()
+                                    .fill(colors.primary)
+                                    .frame(width: Measure.iconMedium, height: Measure.iconMedium)
+                                    .accessibilityHidden(true)
+                                if option.id == "ib-default" {
+                                    Text("palette_default")
+                                } else {
+                                    Text(verbatim: option.name)
+                                }
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                            .tag(option.id)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.inline)
+                }
+            }
+            .font(.body)
+            .navigationTitle(Text(verbatim: Locale(identifier: language).catalogValue("appearance")))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("done") { dismiss() } }
+            }
+        }
+        .tint(brand.primaryInk)
+    }
+
+    private var modes: some View {
+        Picker("theme", selection: $appearance) {
+            ForEach(Brightness.allCases, id: \.self) { choice in
+                Text(LocalizedStringKey(choice.rawValue)).tag(choice)
+            }
+        }
+        .labelsHidden()
+    }
+
+    private var languagePicker: some View {
+        List {
+            Picker("language", selection: $language) {
+                ForEach(Languages.supported, id: \.self) { code in
+                    Text(verbatim: languageName(code)).tag(code)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.inline)
+        }
+        .font(.body)
+        .navigationTitle(Text(verbatim: Locale(identifier: language).catalogValue("language")))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func languageName(_ code: String) -> String {
+        let locale = Locale(identifier: code)
+        return locale.localizedString(forLanguageCode: String(code.prefix(2))) ?? code
     }
 }

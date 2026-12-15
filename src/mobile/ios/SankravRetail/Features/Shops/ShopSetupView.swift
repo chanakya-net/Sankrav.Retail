@@ -302,42 +302,100 @@ struct ShopSetupView: View {
     }
 }
 
-struct ShopSelectionView: View {
+extension Membership {
+    var roleKey: String {
+        switch role {
+        case "Owner": "shop_role_owner"
+        case "Manager": "shop_role_manager"
+        default: "shop_role_staff"
+        }
+    }
+}
+
+struct ShopSwitchSheet: View {
+    @Environment(\.locale) private var locale
     @Environment(RetailModel.self) private var model
-    @Environment(\.brand) private var brand
+    @Environment(\.dismiss) private var dismiss
+    let account: Account
+
+    var body: some View {
+        NavigationStack {
+            List(account.memberships) { shop in
+                ShopChoice(shop: shop, current: shop.shopId == account.activeShopID)
+            }
+            .disabled(model.busy)
+            .navigationTitle(Text(verbatim: locale.catalogValue("switch_shop")))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("cancel") { dismiss() }
+                }
+            }
+        }
+    }
+}
+
+struct ShopSelectionView: View {
     let choices: [Membership]
 
     var body: some View {
         Heading("select_shop")
-        AdaptiveRow(split: .equal) {
+        GroupedRows {
             ForEach(choices) { shop in
-                Button {
-                    model.select(shop)
-                } label: {
-                    HStack(spacing: Measure.regular) {
-                        ShopMonogram(name: shop.shopName)
-                        VStack(alignment: .leading, spacing: Measure.micro) {
-                            Text(verbatim: shop.shopName)
-                                .font(TypeScale.headline)
-                                .foregroundStyle(brand.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                            if let city = shop.city {
-                                Text(verbatim: city)
-                                    .font(TypeScale.subheadline)
-                                    .foregroundStyle(brand.muted)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        .multilineTextAlignment(.leading)
-                        Spacer(minLength: Measure.small)
-                        Image(systemName: "chevron.forward")
-                            .font(TypeScale.subheadline)
-                            .foregroundStyle(brand.muted)
-                            .accessibilityHidden(true)
-                    }
-                    .modifier(CardRowSurface(selected: false))
-                }
+                ShopChoice(shop: shop, current: false)
             }
         }
+    }
+}
+
+private struct ShopChoice: View {
+    @Environment(RetailModel.self) private var model
+    @Environment(\.brand) private var brand
+    let shop: Membership
+    let current: Bool
+
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        if current {
+            row.accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isSelected)
+        } else {
+            Button {
+                model.select(shop)
+            } label: {
+                row
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("shop-choice")
+        }
+    }
+
+    private var row: some View {
+        HStack(spacing: Measure.medium) {
+            if !textSize.isAccessibilitySize { ShopMonogram(name: shop.shopName) }
+            VStack(alignment: .leading, spacing: Measure.micro) {
+                Text(verbatim: shop.shopName).font(.headline).foregroundStyle(brand.ink)
+                Text(LocalizedStringKey(shop.roleKey))
+                    .font(.subheadline)
+                    .foregroundStyle(brand.muted)
+                if let city = shop.city?.nonempty {
+                    Text(verbatim: city).font(.subheadline).foregroundStyle(brand.muted)
+                }
+                if current {
+                    Text("current_shop").font(.subheadline.bold()).foregroundStyle(brand.primaryInk)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: Measure.small)
+            if !textSize.isAccessibilitySize {
+                Image(systemName: current ? "checkmark" : "chevron.forward")
+                    .foregroundStyle(current ? brand.primaryInk : brand.muted)
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(minHeight: Measure.touch)
+        .contentShape(Rectangle())
     }
 }

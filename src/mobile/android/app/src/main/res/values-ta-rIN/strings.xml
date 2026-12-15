@@ -35,6 +35,11 @@
     <string name="session_expired">கடை செயல்பாட்டிற்கு உங்கள் அமர்வு சரிபார்க்கப்படவில்லை. மீண்டும் உள்நுழையவும்.</string>
     <string name="logout">வெளியேறு</string>
     <string name="language">மொழி</string>
+    <string name="settings_account">கணக்கு</string>
+    <string name="palette_default">இயல்புநிலை</string>
+    <string name="shop_role_owner">உரிமையாளர்</string>
+    <string name="shop_role_manager">மேலாளர்</string>
+    <string name="shop_role_staff">ஸ்டாஃப்</string>
     <string name="appearance">தோற்றம்</string>
     <string name="theme">தீம்</string>
     <string name="palette">வண்ணத் தட்டு</string>
@@ -417,6 +422,9 @@
     <string name="keep_barcode">தற்போதைய நிலையில் வைத்திருங்கள்</string>
     <string name="product_generate_short">உருவாக்கு</string>
     <string name="product_filters">வடிகட்டிகள்</string>
+    <string name="current_shop">தற்போதைய கடை</string>
+    <string name="font_licenses">எழுத்துரு உரிமங்கள்</string>
+    <string name="appearance_language">தோற்றமும் மொழியும்</string>
     <string name="affiliation_pending">கடை இணைக்கப்படுகிறது…</string>
     <string name="affiliation_none">இந்தக் கடையை இணைப்பதால் சோதனைக் காலம் தொடங்காது, சந்தா வசதியும் சேர்க்கப்படாது.</string>
     <string name="login_title">Sankrav Retail இல் உள்நுழையவும்</string>

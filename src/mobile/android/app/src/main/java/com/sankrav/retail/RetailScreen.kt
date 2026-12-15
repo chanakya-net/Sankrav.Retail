@@ -70,6 +70,7 @@ import com.sankrav.retail.features.parties.SuppliersScreen
 import com.sankrav.retail.features.products.ProductsScreen
 import com.sankrav.retail.features.shops.ShopOutline
 import com.sankrav.retail.features.shops.ShopScreen
+import com.sankrav.retail.features.shops.ShopStep
 import com.sankrav.retail.features.subscription.SubscriptionAction
 import com.sankrav.retail.features.subscription.SubscriptionScreen
 import com.sankrav.retail.features.trial.BillingScreen
@@ -140,14 +141,15 @@ internal fun WindowContent(
     fold: Fold?,
 ) {
     CompositionLocalProvider(LocalBusy provides state.busy, LocalThrottle provides state.coolingDown) {
-        if (state.stage == Stage.Dashboard) {
-            val dashboard = rememberSaveableStateHolder()
-            if (state.panel == Panel.Form) {
-                dashboard.SaveableStateProvider("dashboard") {
-                    DashboardWorkspace(state, events, fold)
-                }
-                return@CompositionLocalProvider
+        val dashboard =
+            key(state.account?.sessionId, state.account?.activeShopId, state.account?.activeShop?.role) {
+                rememberSaveableStateHolder()
             }
+        if (state.stage == Stage.Dashboard && state.panel == Panel.Form) {
+            dashboard.SaveableStateProvider("dashboard") {
+                DashboardWorkspace(state, events, fold)
+            }
+            return@CompositionLocalProvider
         }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val panels = arrange(DpSize(maxWidth, maxHeight), fold, LocalDensity.current.fontScale)
@@ -159,10 +161,14 @@ internal fun WindowContent(
             val formWidth = panels.form.right - panels.form.left
             val wideCanvas = formWidth >= Scale.twoColumnMin
             val top =
-                state.panel == Panel.Settings || state.shopPhase != null || state.stage is Stage.Billing || state.stage is Stage.Trial
+                state.panel == Panel.Settings || state.stage is Stage.Setup || state.stage is Stage.Billing || state.stage is Stage.Trial
             val align = if (top) Alignment.TopCenter else Alignment.Center
             Box(Modifier.pane(panels.form).testTag("task"), contentAlignment = align) {
-                Form(state, events, wideCanvas, panels.companion == null)
+                if (state.panel == Panel.Settings) {
+                    FormBody(state, events)
+                } else {
+                    Form(state, events, wideCanvas, panels.companion == null)
+                }
             }
         }
     }
@@ -275,9 +281,8 @@ private fun Companion(
                     }
                 }
             }
-            val phase = state.shopPhase
-            if (phase != null) return@Column ShopOutline(phase)
-            if (summary == null) return@Column
+            state.shopPhase?.let { return@Column ShopOutline(it) }
+            if (summary == null || state.panel == Panel.Settings || state.stage is Stage.Setup) return@Column
             SectionCard(tonal = true) { Text(stringResource(summary), style = MaterialTheme.typography.bodyMedium, color = colors.ink2) }
         }
         if (showDivider) {
@@ -356,7 +361,8 @@ private fun BrandHeader(
                     )
                 }
             }
-            if (!compact && state.stage is Stage.Trial) {
+            val picking = (state.stage as? Stage.Setup)?.form?.step == ShopStep.Picker
+            if (picking || (!compact && state.stage is Stage.Trial)) {
                 Spacer(Modifier.weight(1f))
             } else {
                 val creatingShop = state.shopPhase != null && state.panel == Panel.Form
@@ -381,7 +387,7 @@ private fun BrandHeader(
                             contentColor = colors.ink,
                         ),
                 ) {
-                    Icon(painterResource(R.drawable.preferences), stringResource(R.string.appearance))
+                    Icon(painterResource(R.drawable.preferences), stringResource(R.string.appearance_language))
                 }
             }
         }
@@ -396,15 +402,12 @@ private fun FormBody(
 ) {
     when (state.panel) {
         Panel.Settings -> {
-            state.appearance?.let { style -> SettingsScreen(style) { events.shell(ShellAction.Style(it)) } }
-            if (state.account != null) {
-                AdaptiveColumns(
-                    first = { Action(R.string.delete_account, Style.Outlined) { events.shell(ShellAction.Delete) } },
-                    second = { Action(R.string.done) { events.shell(ShellAction.Back) } },
-                )
-            } else {
-                Action(R.string.done) { events.shell(ShellAction.Back) }
-            }
+            SettingsScreen(
+                appearance = state.appearance ?: return,
+                update = { events.shell(ShellAction.Style(it)) },
+                dismiss = { events.shell(ShellAction.Back) },
+                deleteAccount = if (state.account != null) ({ events.shell(ShellAction.Delete) }) else null,
+            )
         }
 
         Panel.Deletion -> {
@@ -481,7 +484,7 @@ private fun Workflow(
         }
 
         is Stage.Setup -> {
-            ShopScreen(stage.form, events.setup)
+            ShopScreen(stage.form, events.setup, state.account?.activeShopId)
         }
 
         is Stage.Billing -> {

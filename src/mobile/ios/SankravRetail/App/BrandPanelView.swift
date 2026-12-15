@@ -68,15 +68,7 @@ struct BrandPanelView: View {
                 }
             }
         case .selection:
-            VStack(alignment: .leading, spacing: Measure.compact) {
-                Text("select_shop")
-                    .font(TypeScale.headline)
-                    .foregroundStyle(brand.ink)
-                Text("welcome")
-                    .font(TypeScale.footnote)
-                    .foregroundStyle(brand.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            EmptyView()
         default:
             Text("welcome")
                 .font(TypeScale.subheadline)

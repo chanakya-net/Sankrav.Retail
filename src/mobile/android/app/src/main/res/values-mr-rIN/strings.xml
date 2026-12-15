@@ -35,6 +35,11 @@
     <string name="session_expired">दुकान ऑपरेशनसाठी तुमचे सत्र सत्यापित करणे अशक्य. कृपया पुन्हा साइन इन करा.</string>
     <string name="logout">लॉगआउट</string>
     <string name="language">भाषा</string>
+    <string name="settings_account">खाते</string>
+    <string name="palette_default">डीफॉल्ट</string>
+    <string name="shop_role_owner">मालक</string>
+    <string name="shop_role_manager">व्यवस्थापक</string>
+    <string name="shop_role_staff">कर्मचारी</string>
     <string name="appearance">देखावा</string>
     <string name="theme">थीम</string>
     <string name="palette">रंग पॅलेट</string>
@@ -417,6 +422,9 @@
     <string name="keep_barcode">चालू ठेवा</string>
     <string name="product_generate_short">निर्माण करा</string>
     <string name="product_filters">फिल्टर</string>
+    <string name="current_shop">सध्याचे दुकान</string>
+    <string name="font_licenses">फॉन्ट परवाने</string>
+    <string name="appearance_language">स्वरूप आणि भाषा</string>
     <string name="affiliation_pending">दुकान लिंक होत आहे…</string>
     <string name="affiliation_none">हे दुकान लिंक केल्याने चाचणी कालावधी सुरू होणार नाही किंवा सबस्क्रिप्शन कव्हरेज जोडले जाणार नाही.</string>
     <string name="login_title">Sankrav Retail मध्ये लॉगिन करा</string>

@@ -35,6 +35,11 @@
     <string name="session_expired">കട പ്രവർത്തനത്തിനായി നിങ്ങളുടെ സെഷൻ സ്ഥിരീകരിക്കാൻ കഴിഞ്ഞില്ല. ദയവായി വീണ്ടും സൈൻ-ഇൻ ചെയ്യുക.</string>
     <string name="logout">ലോഗ്ഔട്ട്</string>
     <string name="language">ഭാഷ</string>
+    <string name="settings_account">അക്കൗണ്ട്</string>
+    <string name="palette_default">ഡീഫോൾട്ട്</string>
+    <string name="shop_role_owner">ഉടമ</string>
+    <string name="shop_role_manager">മാനേജർ</string>
+    <string name="shop_role_staff">സ്റ്റാഫ്</string>
     <string name="appearance">രൂപം</string>
     <string name="theme">തീം</string>
     <string name="palette">നിറങ്ങളുടെ പാലറ്റ്</string>
@@ -417,6 +422,9 @@
     <string name="keep_barcode">നിലവിലുള്ളത് നിലനിർത്തുക</string>
     <string name="product_generate_short">സൃഷ്ടിക്കുക</string>
     <string name="product_filters">ഫിൽട്ടറുകൾ</string>
+    <string name="current_shop">നിലവിലെ കട</string>
+    <string name="font_licenses">ഫോണ്ട് ലൈസൻസുകൾ</string>
+    <string name="appearance_language">രൂപവും ഭാഷയും</string>
     <string name="affiliation_pending">കട ലിങ്ക് ചെയ്യുന്നു…</string>
     <string name="affiliation_none">ഈ കട ലിങ്ക് ചെയ്താൽ ട്രയൽ തുടങ്ങുകയോ സബ്‌സ്‌ക്രിപ്‌ഷൻ പരിരക്ഷ ലഭിക്കുകയോ ഇല്ല.</string>
     <string name="login_title">Sankrav Retail-ൽ ലോഗിൻ ചെയ്യുക</string>

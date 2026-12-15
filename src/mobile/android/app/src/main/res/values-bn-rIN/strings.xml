@@ -35,6 +35,11 @@
     <string name="session_expired">দোকান কার্যক্রমের জন্য সেশন যাচাই করা যায়নি। আবার সাইন-ইন করুন।</string>
     <string name="logout">লগআউট</string>
     <string name="language">ভাষা</string>
+    <string name="settings_account">অ্যাকাউন্ট</string>
+    <string name="palette_default">ডিফল্ট</string>
+    <string name="shop_role_owner">মালিক</string>
+    <string name="shop_role_manager">ম্যানেজার</string>
+    <string name="shop_role_staff">স্টাফ</string>
     <string name="appearance">চেহারা</string>
     <string name="theme">থিম</string>
     <string name="palette">রঙের প্যালেট</string>
@@ -417,6 +422,9 @@
     <string name="keep_barcode">বর্তমান রাখুন</string>
     <string name="product_generate_short">তৈরি করুন</string>
     <string name="product_filters">ফিল্টার</string>
+    <string name="current_shop">বর্তমান দোকান</string>
+    <string name="font_licenses">ফন্ট লাইসেন্স</string>
+    <string name="appearance_language">চেহারা ও ভাষা</string>
     <string name="affiliation_pending">দোকান লিঙ্ক করা হচ্ছে…</string>
     <string name="affiliation_none">এই দোকানটি লিঙ্ক করলে ট্রায়াল শুরু হবে না বা সাবস্ক্রিপশন কভারেজ যোগ হবে না।</string>
     <string name="login_title">Sankrav Retail-এ লগইন করুন</string>

@@ -288,6 +288,57 @@ final class LayoutTests: XCTestCase {
         XCTAssertNil(AdaptiveRegions(size: inner, reserved: [], largeText: true).aside)
     }
 
+    func testMoreListsOnlyPermittedDestinationsOutsideTheTabBar() {
+        XCTAssertEqual(BottomTabCatalog.moreItems(role: "Owner").map(\.id), ["nav_products", "nav_subscription"])
+        XCTAssertEqual(BottomTabCatalog.moreItems(role: "Manager").map(\.id), ["nav_products"])
+        XCTAssertTrue(BottomTabCatalog.moreItems(role: "Staff").isEmpty)
+        XCTAssertTrue(BottomTabCatalog.moreItems(role: nil).isEmpty)
+    }
+
+    func testShopPickerCancelPreservesTrialAndOnlyAnotherShopCanSwitch() async throws {
+        let device = TestDevice()
+        let other = UUID()
+        let shops = """
+            [{"shopId":"\(device.shop)","shopName":"Market","role":"Owner"},
+             {"shopId":"\(other)","shopName":"Branch","role":"Owner"}]
+            """
+        let login = String(decoding: device.login().data, as: UTF8.self)
+            .replacingOccurrences(of: device.memberships, with: shops)
+        await device.api.add(.reply(device.reply(login)), .reply(preview(device)))
+        _ = try await device.session.passwordLogin(identifier: "owner@example.test", password: "fixture")
+        let screen = try await setup(device)
+        defer { screen.close() }
+        let model = screen.model
+        let original = model.trial
+        let account = try XCTUnwrap(model.account)
+        model.consent = true
+        model.chooseShop()
+        XCTAssertTrue(model.showingShopPicker)
+        model.select(try XCTUnwrap(account.shop))
+        XCTAssertFalse(model.busy)
+        model.showingShopPicker = false
+        XCTAssertEqual(model.trial, original)
+        XCTAssertTrue(model.consent)
+        let before = await device.api.writes(to: "shops/switch")
+        XCTAssertEqual(before, 0)
+        let switched = device.reply(
+            """
+            {"accessToken":"next","accessTokenExpiresAt":"2099-02-09T14:21:00Z","activeShopId":"\(other)","shops":\(shops)}
+            """
+        )
+        let offer = String(decoding: preview(device).data, as: UTF8.self)
+            .replacingOccurrences(of: device.shop.uuidString, with: other.uuidString)
+        await device.api.add(.reply(switched), .reply(device.reply(offer)))
+        model.chooseShop()
+        model.select(try XCTUnwrap(account.memberships.last))
+        try await model.awaitReady()
+        XCTAssertEqual(model.account?.activeShopID, other)
+        XCTAssertFalse(model.showingShopPicker)
+        XCTAssertFalse(model.consent)
+        let after = await device.api.writes(to: "shops/switch")
+        XCTAssertEqual(after, 1)
+    }
+
     func testDashboardSelectionClosesTheDrawerAndTracksItsSection() {
         var navigation = DashboardNavigation()
         for section in DashboardNavigation.sections {

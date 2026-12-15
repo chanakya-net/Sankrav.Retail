@@ -9,6 +9,11 @@ struct NativeBottomTabItem: Identifiable {
 }
 
 enum BottomTabCatalog {
+    static func moreItems(role: String?) -> [DashboardNavigation.MenuItem] {
+        let pinned = Set(tabs(role: role, attention: .none).compactMap(\.destination))
+        return DashboardNavigation.availableSections(for: role).flatMap(\.items).filter { !pinned.contains($0.id) }
+    }
+
     static func tabs(role: String?, attention: AttentionLevel) -> [NativeBottomTabItem] {
         let normalized = role?.trimmed.lowercased() ?? "staff"
         let isOwner = normalized == "owner"
@@ -49,6 +54,7 @@ struct DashboardSlimRailView: View {
     let attention: AttentionLevel
     let onSelectDestination: (String) -> Void
     let onExpandGroup: (String) -> Void
+    let openPreferences: () -> Void
 
     var body: some View {
         let activeGroup = DashboardNavigation.groupID(for: selection)
@@ -76,7 +82,7 @@ struct DashboardSlimRailView: View {
                     symbol: "slider.horizontal.3",
                     selected: false,
                     attention: .none
-                ) { onExpandGroup("nav_shop_settings") }
+                ) { openPreferences() }
             }
             .padding(.horizontal, Measure.micro)
             .padding(.vertical, Measure.medium)
@@ -200,6 +206,8 @@ struct DashboardRow: View {
 }
 
 struct DashboardMoreListView: View {
+    @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var textSize
     @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
     let shop: Membership
@@ -208,84 +216,80 @@ struct DashboardMoreListView: View {
     @Binding var confirmingDeletion: Bool
     let motion: Animation?
 
-    private var isOwner: Bool { shop.role == "Owner" }
-
     var body: some View {
-        let groups = DashboardNavigation.availableSections(for: shop.role)
+        let items = BottomTabCatalog.moreItems(role: shop.role)
         NavigationStack {
             List {
                 Section {
-                    if isOwner {
-                        Button {
-                            withAnimation(motion) { navigation.select("nav_subscription") }
-                        } label: {
-                            HStack {
-                                Label("nav_subscription", systemImage: "creditcard")
-                                    .foregroundStyle(brand.ink)
-                                Spacer()
-                                AttentionDotView(level: model.subscription.attention)
-                            }
+                    HStack(spacing: Measure.medium) {
+                        if !textSize.isAccessibilitySize { ShopMonogram(name: shop.shopName) }
+                        VStack(alignment: .leading, spacing: Measure.micro) {
+                            Text(verbatim: shop.shopName).font(.headline)
+                            Text(LocalizedStringKey(shop.roleKey)).font(.subheadline).foregroundStyle(brand.muted)
                         }
+                        .fixedSize(horizontal: false, vertical: true)
                     }
-                }
-                Section {
-                    ForEach(groups) { group in
-                        disclosureGroup(group)
-                    }
-                }
-                Section {
-                    preferences.disabled(model.busy)
                     if let account = model.account, account.memberships.count > 1 {
                         Button(action: model.chooseShop) {
                             Label("switch_shop", systemImage: "arrow.left.arrow.right")
-                                .foregroundStyle(brand.ink)
                         }
                         .disabled(model.busy)
                     }
+                }
+                if !items.isEmpty {
+                    Section {
+                        ForEach(items) { item in
+                            Button {
+                                withAnimation(motion) { navigation.select(item.id) }
+                            } label: {
+                                HStack {
+                                    if textSize.isAccessibilitySize {
+                                        Text(LocalizedStringKey(item.id))
+                                    } else {
+                                        Label(LocalizedStringKey(item.id), systemImage: item.symbol)
+                                    }
+                                    Spacer()
+                                    if item.id == "nav_subscription" {
+                                        AttentionDotView(level: model.subscription.attention)
+                                    }
+                                    if !textSize.isAccessibilitySize {
+                                        Image(systemName: "chevron.forward")
+                                            .font(.footnote)
+                                            .foregroundStyle(.tertiary)
+                                            .accessibilityHidden(true)
+                                    }
+                                }
+                            }
+                            .accessibilityIdentifier(item.id)
+                        }
+                    }
+                }
+                Section {
+                    Button(action: preferences.open) {
+                        Label("appearance_language", systemImage: "slider.horizontal.3")
+                    }
+                    .accessibilityIdentifier("preferencesMenu")
+                    .disabled(model.busy)
+                }
+                Section {
                     Button(role: .destructive, action: model.logout) {
                         Label("logout", systemImage: "rectangle.portrait.and.arrow.right")
+                            .foregroundStyle(brand.dangerFg)
                     }
                     .disabled(model.busy)
                 }
             }
+            .font(.body)
+            .tint(brand.primaryInk)
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(brand.bg)
-            .navigationTitle(Text(verbatim: shop.shopName))
+            .navigationTitle(Text(verbatim: locale.catalogValue("nav_more")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    accountMenu
-                }
+                ToolbarItem(placement: .topBarTrailing) { accountMenu }
             }
         }
-    }
-
-    private func disclosureGroup(_ group: DashboardNavigation.MenuGroup) -> some View {
-        let expanded = Binding<Bool>(
-            get: { navigation.expanded == group.id },
-            set: { next in withAnimation(motion) { navigation.expanded = next ? group.id : nil } }
-        )
-        return DisclosureGroup(isExpanded: expanded) {
-            ForEach(group.items) { item in
-                Button {
-                    withAnimation(motion) { navigation.select(item.id) }
-                } label: {
-                    DashboardSubmenuRow(
-                        key: item.id,
-                        symbol: item.symbol,
-                        selected: navigation.selection == item.id,
-                        attention: item.id == "nav_subscription" ? model.subscription.attention : .none
-                    )
-                }
-                .buttonStyle(.plain)
-            }
-        } label: {
-            Label(LocalizedStringKey(group.id), systemImage: group.symbol)
-                .font(TypeScale.headline)
-                .foregroundStyle(brand.ink)
-        }
-        .tint(brand.primaryInk)
     }
 
     private var accountMenu: some View {
