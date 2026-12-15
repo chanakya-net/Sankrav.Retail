@@ -24,4 +24,4 @@ public sealed record EditCustomerCommand(
     int? CreditTermsDays = null,
     Guid? ActorUserId = null,
     CustomerRegistrationType? RegistrationType = null,
-    string? Uin = null);
+    string? Uin = null) : ICustomerDetailsCommand;
