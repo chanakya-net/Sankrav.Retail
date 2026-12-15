@@ -28,26 +28,38 @@ struct TouchTextField: UIViewRepresentable {
     }
 
     func updateUIView(_ field: UITextField, context: Context) {
-        field.accessibilityIdentifier = key
         context.coordinator.component = self
         let brand = context.environment.brand
         let label = context.environment.locale.catalogValue(key)
-        field.accessibilityLabel = label
-        field.textColor = UIColor(brand.ink)
-        field.tintColor = UIColor(brand.primary)
-        field.textContentType = contentType
-        field.keyboardType = keyboard
-        field.autocapitalizationType = uppercase ? .allCharacters : .none
-        field.returnKeyType = submit == nil ? .done : .go
-        field.isEnabled = context.environment.isEnabled
-        let font = UIFont(name: "IBMPlexSans-Regular", size: 17) ?? UIFont.preferredFont(forTextStyle: .body)
-        field.font = UIFontMetrics(forTextStyle: .body).scaledFont(for: font, compatibleWith: field.traitCollection)
+        let baseFont = UIFont(name: "IBMPlexSans-Regular", size: 17) ?? UIFont.preferredFont(forTextStyle: .body)
+        let scaledFont = UIFontMetrics(forTextStyle: .body)
+            .scaledFont(for: baseFont, compatibleWith: field.traitCollection)
+        assign(field, \.accessibilityIdentifier, key)
+        assign(field, \.accessibilityLabel, label)
+        assign(field, \.textColor, UIColor(brand.ink))
+        assign(field, \.tintColor, UIColor(brand.primary))
+        assign(field, \.textContentType, contentType)
+        assign(field, \.keyboardType, keyboard)
+        assign(field, \.autocapitalizationType, uppercase ? .allCharacters : .none)
+        assign(field, \.returnKeyType, submit == nil ? .done : .go)
+        assign(field, \.isEnabled, context.environment.isEnabled)
+        assign(field, \.font, scaledFont)
         if field.isSecureTextEntry != secure {
             let selection = field.selectedTextRange
             field.isSecureTextEntry = secure
             field.selectedTextRange = selection
         }
         if field.text != value, field.markedTextRange == nil { field.text = value }
+    }
+
+    private func assign<Value: Equatable>(
+        _ field: UITextField,
+        _ path: ReferenceWritableKeyPath<UITextField, Value>,
+        _ value: Value
+    ) {
+        if field[keyPath: path] != value {
+            field[keyPath: path] = value
+        }
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextField, context: Context) -> CGSize? {
