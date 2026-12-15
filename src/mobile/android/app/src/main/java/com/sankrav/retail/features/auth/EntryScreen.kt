@@ -22,6 +22,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -56,7 +57,12 @@ internal fun EntryScreen(
                         enabled = !state.busy,
                         modifier = Modifier.size(Scale.target),
                     ) {
-                        Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.back_to_login))
+                        val label =
+                            when (step) {
+                                AuthStep.Register, AuthStep.Forgot, AuthStep.PhoneLogin -> R.string.back_to_login
+                                else -> R.string.back
+                            }
+                        Icon(painterResource(R.drawable.ic_arrow_back), stringResource(label))
                     }
                 }
             },
@@ -80,7 +86,7 @@ internal fun EntryScreen(
                     .padding(Scale.section),
             verticalArrangement = Arrangement.spacedBy(Scale.gap),
         ) {
-            if (compact) {
+            if (compact && (!step.isVerification || LocalDensity.current.fontScale <= 1.5f)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Scale.sm),

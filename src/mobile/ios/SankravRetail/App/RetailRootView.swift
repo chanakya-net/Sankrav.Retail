@@ -37,7 +37,7 @@ struct RetailRootView: View {
             }
         }
         .background {
-            if model.destination == .identity && model.identity.step.isEntry {
+            if model.destination == .identity {
                 FormSurface.grouped.ignoresSafeArea()
             }
         }
@@ -67,7 +67,7 @@ struct RetailRootView: View {
     }
 
     @ViewBuilder private func taskPane(compact: Bool) -> some View {
-        if model.destination == .identity && !model.logoutIncomplete && model.identity.step.isEntry {
+        if model.destination == .identity && !model.logoutIncomplete {
             VStack(spacing: Measure.none) {
                 headerControls(compact: false)
                     .padding(.horizontal, Measure.regular)

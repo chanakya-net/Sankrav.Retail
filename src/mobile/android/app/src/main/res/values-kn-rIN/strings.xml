@@ -22,6 +22,8 @@
     <string name="resend">ಪರಿಶೀಲನಾ ಇಮೇಲ್ ಮತ್ತೆ ಕಳುಹಿಸಿ</string>
     <string name="verify_email">ಪರಿಶೀಲನಾ ಇಮೇಲ್ ಕಳುಹಿಸಿ</string>
     <string name="use_email">ಇಮೇಲ್ ಸೈನ್ ಇನ್‌ಗೆ ಹೋಗಿ</string>
+    <string name="phone_sign_in_title">ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆಯಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
+    <string name="code_sent_to">ನಾವು ಕೋಡ್ ಕಳುಹಿಸಿದ್ದೇವೆ</string>
     <string name="phone_login">ಫೋನ್ ಸಂಖ್ಯೆ ಬಳಸಿ</string>
     <string name="send_code">ಕೋಡ್ ಕಳುಹಿಸಿ</string>
     <string name="resend_code">ಹೊಸ ಕೋಡ್ ಕಳುಹಿಸಿ</string>
@@ -126,7 +128,7 @@
     <string name="trial_outside">ಸಮ್ಮತಿ ಸಕ್ರಿಯಗೊಳಿಸುವ ಅವಧಿಯ ಹೊರಗಿದೆ.</string>
     <string name="phone_signup">ಫೋನ್‌ನಿಂದ ಖಾತೆ ರಚಿಸಿ</string>
     <string name="phone_hint">ದೇಶದ ಕೋಡ್ ಸಹಿತ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ, ಅಥವಾ 10 ಅಂಕಿಯ ಭಾರತೀಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.</string>
-    <string name="phone_resend_in">ನೀವು ಹೊಸ ಕೋಡ್ ಕೇಳಬಹುದು</string>
+    <string name="finish_signup">ಖಾತೆ ರಚನೆ ಪೂರ್ಣಗೊಳಿಸಿ</string>
     <string name="email_description">ಇಮೇಲ್ ನಮೂದಿಸಿ. ಪರಿಶೀಲನಾ ಲಿಂಕ್ ತೆರೆದ ನಂತರ ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಮತ್ತು ಹೆಸರು ಆಯ್ಕೆಮಾಡಿ.</string>
     <string name="email_unavailable">ಪರಿಶೀಲನಾ ಇಮೇಲ್ ಲಭ್ಯವಿಲ್ಲ ಅಥವಾ ಈ ವಿಳಾಸ ಬಳಸಲಾಗದು. ನಂತರ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಬೆಂಬಲ ಸಂಪರ್ಕಿಸಿ.</string>
     <string name="gst_fetched">GST ನೋಂದಣಿಯಿಂದ ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಲಾಗಿದೆ</string>
@@ -420,7 +422,8 @@
     <string name="login_title">Sankrav Retail ಗೆ ಲಾಗಿನ್ ಮಾಡಿ</string>
     <string name="login">ಲಾಗಿನ್ ಮಾಡಿ</string>
     <string name="reset_description">ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ಪಡೆಯಲು ನಿಮ್ಮ ಖಾತೆಯ ಇಮೇಲ್ ನಮೂದಿಸಿ.</string>
-    <string name="browser_handoff">ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಲಿಂಕ್ ತೆರೆದು ಪ್ರಕ್ರಿಯೆ ಪೂರ್ಣಗೊಳಿಸಿ. ನಂತರ ಸೈನ್ ಇನ್ ಮಾಡಲು ಇಲ್ಲಿಗೆ ಮರಳಿ.</string>
+    <string name="browser_handoff">ಪಾಸ್‌ವರ್ಡ್ ಹೊಂದಿಸಲು ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಲಿಂಕ್ ತೆರೆಯಿರಿ. ನಂತರ ಸೈನ್ ಇನ್ ಮಾಡಲು ಇಲ್ಲಿಗೆ ಮರಳಿ.</string>
+    <string name="phone_resend_in">ಮತ್ತೆ ಕಳುಹಿಸಲು ಬಾಕಿ</string>
     <string name="trial_status">ಪ್ರಯೋಗಾವಧಿಯ ಸ್ಥಿತಿ</string>
     <string name="trial_check_hint">ಹೊಸ ಸಕ್ರಿಯಗೊಳಿಸುವ ವಿನಂತಿಯನ್ನು ಕಳುಹಿಸದೆ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಲು ರಿಫ್ರೆಶ್ ಮಾಡಿ.</string>
     <string name="trial_unconfirmed">ಪ್ರಯೋಗಾವಧಿ ಪ್ರಾರಂಭವಾಗಿದೆಯೇ ಎಂದು ಖಚಿತಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
@@ -437,6 +440,9 @@
     <string name="storage_unavailable">ಸುರಕ್ಷಿತ ಸಂಗ್ರಹ ಲಭ್ಯವಿಲ್ಲ.</string>
     <string name="invalid_code">ಕೋಡ್ ತಪ್ಪಾಗಿದೆ, ಅವಧಿ ಮೀರಿದೆ ಅಥವಾ ಈಗಾಗಲೇ ಬಳಸಲಾಗಿದೆ.</string>
     <string name="logout_incomplete">ಲಾಗ್ ಔಟ್ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ. ಸಾಧನ ಹಂಚುವ ಮೊದಲು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="enter_code">ಕೋಡ್ ನಮೂದಿಸಿ</string>
+    <string name="code_expired">ಈ ಕೋಡ್ ಅವಧಿ ಮುಗಿದಿದೆ. ಮುಂದುವರಿಯಲು ಹೊಸ ಕೋಡ್ ವಿನಂತಿಸಿ.</string>
+    <string name="resend_reset">ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ಮತ್ತೆ ಕಳುಹಿಸಿ</string>
     <string name="retry_phone">ಫೋನ್ ಸೈನ್ ಇನ್ ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ</string>
     <string name="gst_check_status">ಸಕ್ರಿಯ GST ನೋಂದಣಿ ದೃಢಪಟ್ಟಿಲ್ಲ. ವಿವರ ಪರಿಶೀಲಿಸಿ.</string>
     <string name="sub_renew_web">ವ್ಯಾಪಾರಿ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಯೋಜನೆಗಳನ್ನು ನೋಡಿ.</string>

@@ -250,7 +250,8 @@ private fun Companion(
 ) {
     val colors = LocalBrand.current
     val summary =
-        when (state.stage) {
+        when (val stage = state.stage) {
+            is Stage.Auth -> if (stage.form.step.isVerification) null else R.string.welcome
             is Stage.Trial -> null
             is Stage.Setup -> R.string.shop_setup
             is Stage.Billing -> R.string.billing_intro
@@ -306,7 +307,7 @@ private fun Form(
         }
     key(state.panel, key) {
         val auth = state.stage as? Stage.Auth
-        if (auth != null && state.panel == Panel.Form && !state.logoutIncomplete && auth.form.step.isEntry) {
+        if (auth != null && state.panel == Panel.Form && !state.logoutIncomplete) {
             EntryScreen(auth.form.step, compact, state, events) { Workflow(state, events) }
         } else {
             val scrolling = rememberScrollState()

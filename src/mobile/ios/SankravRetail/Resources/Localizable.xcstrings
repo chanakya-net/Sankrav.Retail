@@ -1299,6 +1299,124 @@
         }
       }
     },
+    "phone_sign_in_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with your phone number"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ফোন নম্বর দিয়ে সাইন ইন করুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "તમારા ફોન નંબરથી સાઇન ઇન કરો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने फ़ोन नंबर से साइन इन करें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆಯಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിങ്ങളുടെ ഫോൺ നമ്പർ ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमच्या फोन नंबरने साइन इन करा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உங்கள் தொலைபேசி எண்ணைப் பயன்படுத்தி உள்நுழையவும்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీ ఫోన్ నంబర్‌తో సైన్ ఇన్ చేయండి"
+          }
+        }
+      }
+    },
+    "code_sent_to": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We sent a code to"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আমরা কোড পাঠিয়েছি"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "અમે કોડ આ નંબર પર મોકલ્યો છે"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हमने कोड इस नंबर पर भेजा है"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನಾವು ಕೋಡ್ ಕಳುಹಿಸಿದ್ದೇವೆ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഞങ്ങൾ കോഡ് അയച്ചത്"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आम्ही कोड पाठवला आहे"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "நாங்கள் குறியீட்டை அனுப்பியுள்ளோம்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మేము కోడ్ పంపింది"
+          }
+        }
+      }
+    },
     "phone_login": {
       "extractionState": "manual",
       "localizations": {
@@ -7435,61 +7553,61 @@
         }
       }
     },
-    "phone_resend_in": {
+    "finish_signup": {
       "extractionState": "manual",
       "localizations": {
         "en-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can ask for a new code in"
+            "value": "Complete account setup"
           }
         },
         "bn-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনি নতুন কোড চাইতে পারবেন"
+            "value": "অ্যাকাউন্ট তৈরি সম্পূর্ণ করুন"
           }
         },
         "gu-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "તમે નવો કોડ માગી શકશો"
+            "value": "ખાતાની ગોઠવણી પૂરી કરો"
           }
         },
         "hi-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "आप नया कोड माँग सकते हैं"
+            "value": "खाता सेटअप पूरा करें"
           }
         },
         "kn-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "ನೀವು ಹೊಸ ಕೋಡ್ ಕೇಳಬಹುದು"
+            "value": "ಖಾತೆ ರಚನೆ ಪೂರ್ಣಗೊಳಿಸಿ"
           }
         },
         "ml-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "പുതിയ കോഡ് ചോദിക്കാനാകും"
+            "value": "അക്കൗണ്ട് സജ്ജീകരണം പൂർത്തിയാക്കുക"
           }
         },
         "mr-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "तुम्ही नवीन कोड मागू शकता"
+            "value": "खाते तयार करणे पूर्ण करा"
           }
         },
         "ta-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "புதிய குறியீட்டைக் கேட்கலாம்"
+            "value": "கணக்கு அமைப்பை முடிக்கவும்"
           }
         },
         "te-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "మీరు కొత్త కోడ్ అడగవచ్చు"
+            "value": "ఖాతా ఏర్పాటు పూర్తి చేయండి"
           }
         }
       }
@@ -24787,55 +24905,114 @@
         "en-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open the link in your browser, finish there, then return here to sign in."
+            "value": "Open the link in your browser to set your password, then return here to sign in."
           }
         },
         "bn-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "ব্রাউজারে লিঙ্কটি খুলে কাজটি শেষ করুন। তারপর সাইন ইন করতে এখানে ফিরুন।"
+            "value": "পাসওয়ার্ড সেট করতে ব্রাউজারে লিঙ্কটি খুলুন। তারপর সাইন ইন করতে এখানে ফিরুন।"
           }
         },
         "gu-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "બ્રાઉઝરમાં લિંક ખોલીને પ્રક્રિયા પૂરી કરો. પછી સાઇન ઇન કરવા અહીં પાછા આવો."
+            "value": "પાસવર્ડ સેટ કરવા માટે બ્રાઉઝરમાં લિંક ખોલો. પછી સાઇન ઇન કરવા અહીં પાછા આવો."
           }
         },
         "hi-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "ब्राउज़र में लिंक खोलकर प्रक्रिया पूरी करें। फिर साइन इन करने के लिए यहाँ लौटें।"
+            "value": "पासवर्ड सेट करने के लिए ब्राउज़र में लिंक खोलें। फिर साइन इन करने के लिए यहाँ लौटें।"
           }
         },
         "kn-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಲಿಂಕ್ ತೆರೆದು ಪ್ರಕ್ರಿಯೆ ಪೂರ್ಣಗೊಳಿಸಿ. ನಂತರ ಸೈನ್ ಇನ್ ಮಾಡಲು ಇಲ್ಲಿಗೆ ಮರಳಿ."
+            "value": "ಪಾಸ್‌ವರ್ಡ್ ಹೊಂದಿಸಲು ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಲಿಂಕ್ ತೆರೆಯಿರಿ. ನಂತರ ಸೈನ್ ಇನ್ ಮಾಡಲು ಇಲ್ಲಿಗೆ ಮರಳಿ."
           }
         },
         "ml-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "ബ്രൗസറിൽ ലിങ്ക് തുറന്ന് നടപടികൾ പൂർത്തിയാക്കുക. തുടർന്ന് സൈൻ ഇൻ ചെയ്യാൻ ഇവിടെ തിരിച്ചെത്തുക."
+            "value": "പാസ്‌വേഡ് സജ്ജമാക്കാൻ ബ്രൗസറിൽ ലിങ്ക് തുറക്കുക. തുടർന്ന് സൈൻ ഇൻ ചെയ്യാൻ ഇവിടെ തിരിച്ചെത്തുക."
           }
         },
         "mr-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "ब्राउझरमध्ये लिंक उघडून प्रक्रिया पूर्ण करा. नंतर साइन इन करण्यासाठी इथे परत या."
+            "value": "पासवर्ड सेट करण्यासाठी ब्राउझरमध्ये लिंक उघडा. नंतर साइन इन करण्यासाठी इथे परत या."
           }
         },
         "ta-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "உலாவியில் இணைப்பைத் திறந்து செயல்முறையை முடிக்கவும். பிறகு உள்நுழைய இங்கே திரும்பவும்."
+            "value": "கடவுச்சொல்லை அமைக்க உலாவியில் இணைப்பைத் திறக்கவும். பிறகு உள்நுழைய இங்கே திரும்பவும்."
           }
         },
         "te-IN": {
           "stringUnit": {
             "state": "translated",
-            "value": "బ్రౌజర్‌లో లింక్ తెరిచి ప్రక్రియ పూర్తి చేయండి. ఆపై సైన్ ఇన్ చేయడానికి ఇక్కడికి తిరిగి రండి."
+            "value": "పాస్‌వర్డ్ సెట్ చేయడానికి బ్రౌజర్‌లో లింక్ తెరవండి. ఆపై సైన్ ఇన్ చేయడానికి ఇక్కడికి తిరిగి రండి."
+          }
+        }
+      }
+    },
+    "phone_resend_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resend in"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আবার পাঠাতে বাকি"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ફરી મોકલવામાં બાકી"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दोबारा भेजने में शेष"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಮತ್ತೆ ಕಳುಹಿಸಲು ಬಾಕಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "വീണ്ടും അയയ്ക്കാൻ ബാക്കി"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पुन्हा पाठवण्यासाठी शिल्लक"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "மீண்டும் அனுப்ப மீதமுள்ள நேரம்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మళ్లీ పంపడానికి మిగిలిన సమయం"
           }
         }
       }
@@ -25780,6 +25957,183 @@
           "stringUnit": {
             "state": "translated",
             "value": "లాగౌట్ పూర్తి కాలేదు. పరికరాన్ని పంచుకునే ముందు మళ్లీ ప్రయత్నించండి."
+          }
+        }
+      }
+    },
+    "enter_code": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the code"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কোডটি লিখুন"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "કોડ દાખલ કરો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोड दर्ज करें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಕೋಡ್ ನಮೂದಿಸಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "കോഡ് നൽകുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोड प्रविष्ट करा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "குறியீட்டை உள்ளிடவும்"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కోడ్ నమోదు చేయండి"
+          }
+        }
+      }
+    },
+    "code_expired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This code has expired. Request a new code to continue."
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই কোডটির মেয়াদ শেষ হয়েছে। চালিয়ে যেতে নতুন কোড নিন।"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આ કોડની સમયમર્યાદા પૂરી થઈ ગઈ છે. આગળ વધવા માટે નવો કોડ માગો."
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस कोड की समय सीमा समाप्त हो गई है। आगे बढ़ने के लिए नया कोड मँगाएँ।"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಈ ಕೋಡ್ ಅವಧಿ ಮುಗಿದಿದೆ. ಮುಂದುವರಿಯಲು ಹೊಸ ಕೋಡ್ ವಿನಂತಿಸಿ."
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഈ കോഡിന്റെ കാലാവധി കഴിഞ്ഞു. തുടരാൻ പുതിയ കോഡ് ആവശ്യപ്പെടുക."
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या कोडची मुदत संपली आहे. पुढे जाण्यासाठी नवीन कोड मागवा."
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்தக் குறியீடு காலாவதியானது. தொடரப் புதிய குறியீட்டைக் கோரவும்."
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ కోడ్ గడువు ముగిసింది. కొనసాగించడానికి కొత్త కోడ్‌ను అభ్యర్థించండి."
+          }
+        }
+      }
+    },
+    "resend_reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resend reset link"
+          }
+        },
+        "bn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "রিসেট লিঙ্ক আবার পাঠান"
+          }
+        },
+        "gu-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "રીસેટ લિંક ફરી મોકલો"
+          }
+        },
+        "hi-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रीसेट लिंक फिर से भेजें"
+          }
+        },
+        "kn-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ಮತ್ತೆ ಕಳುಹಿಸಿ"
+          }
+        },
+        "ml-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "റീസെറ്റ് ലിങ്ക് വീണ്ടും അയയ്ക്കുക"
+          }
+        },
+        "mr-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रीसेट लिंक पुन्हा पाठवा"
+          }
+        },
+        "ta-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "மீட்டமைப்பு இணைப்பை மீண்டும் அனுப்பு"
+          }
+        },
+        "te-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "రీసెట్ లింక్ మళ్లీ పంపండి"
           }
         }
       }
