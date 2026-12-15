@@ -6,38 +6,6 @@ namespace Sankrav.Retail.Infrastructure.Services.GstReturns;
 
 internal static class Gstr1ExcelSummaryRenderer
 {
-    private static readonly string[] ExempHeaders =
-    [
-        "Description",
-        "Nil Rated Supplies",
-        "Exempted (other than nil rated/non GST supply)",
-        "Non-GST Supplies",
-    ];
-
-    private static readonly string[] HsnHeaders =
-    [
-        "HSN",
-        "Description",
-        "UQC",
-        "Total Quantity",
-        "Total Value",
-        "Rate",
-        "Taxable Value",
-        "Integrated Tax Amount",
-        "Central Tax Amount",
-        "State/UT Tax Amount",
-        "Cess Amount",
-    ];
-
-    private static readonly string[] DocsHeaders =
-    [
-        "Nature of Document",
-        "Sr. No. From",
-        "Sr. No. To",
-        "Total Number",
-        "Cancelled",
-    ];
-
     public static void Render(XLWorkbook workbook, Gstr1Report report, CancellationToken cancellationToken)
     {
         RenderExemp(workbook, report.Exemp, cancellationToken);
@@ -99,7 +67,7 @@ internal static class Gstr1ExcelSummaryRenderer
         CancellationToken cancellationToken)
     {
         var sheet = workbook.Worksheets.Add("exemp");
-        WriteHeaders(sheet, ExempHeaders);
+        WriteHeaders(sheet, Gstr1ExcelHeaders.Exemp);
 
         var row = 2;
         foreach (var item in rows)
@@ -120,7 +88,7 @@ internal static class Gstr1ExcelSummaryRenderer
         CancellationToken cancellationToken)
     {
         var sheet = workbook.Worksheets.Add(sheetName);
-        WriteHeaders(sheet, HsnHeaders);
+        WriteHeaders(sheet, Gstr1ExcelHeaders.Hsn);
 
         var row = 2;
         foreach (var item in rows)
@@ -148,7 +116,7 @@ internal static class Gstr1ExcelSummaryRenderer
         CancellationToken cancellationToken)
     {
         var sheet = workbook.Worksheets.Add("docs");
-        WriteHeaders(sheet, DocsHeaders);
+        WriteHeaders(sheet, Gstr1ExcelHeaders.Docs);
 
         var row = 2;
         foreach (var item in rows)
