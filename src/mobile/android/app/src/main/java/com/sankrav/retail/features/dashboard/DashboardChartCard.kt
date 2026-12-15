@@ -2,6 +2,8 @@ package com.sankrav.retail.features.dashboard
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.snapping.SnapPosition
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -9,12 +11,14 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.SliderState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,9 +28,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import com.sankrav.retail.R
 import com.sankrav.retail.core.ui.SegmentedChoice
@@ -156,20 +167,54 @@ private fun ChartPlot(
             Text(range.low.axisLabel(), style = DashboardType.micro, color = colors.muted)
         }
         BoxWithConstraints(Modifier.weight(1f)) {
-            val width = maxWidth
+            val minWidth = Scale.control * LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val visibleDays = (maxWidth / minWidth).toInt().coerceIn(1, points.size)
+            val width = maxOf(minWidth, maxWidth / visibleDays)
             val palette = PlotColors(colors.primary, expense, colors.border, colors.muted, colors.primarySoft)
-            val plot =
-                remember(points, active, width, palette) {
-                    chartImage(points, range, active, width, palette)
+            val scroll = rememberLazyListState(initialFirstVisibleItemIndex = active)
+            LaunchedEffect(points, active, maxWidth, width) {
+                val layout = scroll.layoutInfo
+                val item = layout.visibleItemsInfo.firstOrNull { it.index == active }
+                if (item == null || item.offset < 0 || item.offset + item.size > layout.viewportEndOffset) {
+                    scroll.scrollToItem(active)
                 }
-            Column {
-                Image(
-                    imageVector = plot,
-                    contentDescription = null,
-                    contentScale = ContentScale.FillBounds,
-                    modifier = Modifier.fillMaxWidth().height(Scale.barHeight).testTag("dashboard-chart-plot"),
-                )
-                if (points.size > 1) DaySlider(points, active, select)
+            }
+            Column(Modifier.daySelection(points, active, select)) {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth().testTag("dashboard-chart-plot").selectableGroup(),
+                    state = scroll,
+                    flingBehavior = rememberSnapFlingBehavior(scroll, SnapPosition.Start),
+                ) {
+                    itemsIndexed(points) { index, point ->
+                        val selected = active == index
+                        val image =
+                            remember(points, index, selected, width, palette) {
+                                chartDayImage(points, range, index, selected, width, palette)
+                            }
+                        val description = point.spokenAmount()
+                        Column(
+                            modifier =
+                                Modifier
+                                    .width(width)
+                                    .selectable(selected, role = Role.RadioButton) { select(index) }
+                                    .semantics { contentDescription = description },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Image(
+                                imageVector = image,
+                                contentDescription = null,
+                                contentScale = ContentScale.FillBounds,
+                                modifier = Modifier.fillMaxWidth().height(Scale.barHeight),
+                            )
+                            Text(
+                                point.dayLabel,
+                                style = if (selected) DashboardType.microStrong else DashboardType.micro,
+                                color = if (selected) colors.primaryInk else colors.muted,
+                                modifier = Modifier.padding(vertical = Scale.sm).clearAndSetSemantics {},
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -178,40 +223,21 @@ private fun ChartPlot(
 private fun BigDecimal.axisLabel() = formatInr(this, if (stripTrailingZeros().scale() <= 0) 0 else 2)
 
 @Composable
-private fun DaySlider(
+private fun Modifier.daySelection(
     points: List<ChartPoint>,
     active: Int,
     select: (Int) -> Unit,
-) {
+): Modifier {
     val spoken = points[active].spokenAmount()
-    val colors = LocalBrand.current
-    val slider = remember(points.size) { SliderState(active.toFloat(), points.size - 2, 0f..points.lastIndex.toFloat()) }
-    LaunchedEffect(active, slider) { slider.value = active.toFloat() }
-    Column {
-        Slider(
-            state = slider,
-            colors =
-                SliderDefaults.colors(
-                    thumbColor = colors.primary,
-                    activeTrackColor = colors.primarySoft,
-                    inactiveTrackColor = colors.surface2,
-                    activeTickColor = colors.primaryInk,
-                    inactiveTickColor = colors.muted,
-                ),
-            onValueChange = { value ->
-                slider.value = value
-                select(value.roundToInt().coerceIn(points.indices))
-            },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = Scale.target)
-                    .testTag("dashboard-chart-day")
-                    .semantics { stateDescription = spoken },
-        )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(points.first().dayLabel, style = DashboardType.label, color = LocalBrand.current.muted)
-            Text(points.last().dayLabel, style = DashboardType.label, color = LocalBrand.current.muted)
+    return testTag("dashboard-chart-day").semantics {
+        stateDescription = spoken
+        if (points.size > 1) {
+            progressBarRangeInfo = ProgressBarRangeInfo(active.toFloat(), 0f..points.lastIndex.toFloat(), points.size - 2)
+            setProgress { value ->
+                val next = value.roundToInt().coerceIn(points.indices)
+                if (next != active) select(next)
+                next != active
+            }
         }
     }
 }

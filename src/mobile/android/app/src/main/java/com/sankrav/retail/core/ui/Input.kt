@@ -1,8 +1,6 @@
 package com.sankrav.retail.core.ui
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -10,9 +8,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -26,7 +23,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -173,43 +169,32 @@ internal fun PasswordInput(
 ) {
     val caption = stringResource(label)
     val binding = rememberInputBinding(caption, text, tag, change)
-    val colors = LocalBrand.current
     val toggleLabel = stringResource(if (masked) R.string.show_password else R.string.hide_password)
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Scale.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        OutlinedSecureTextField(
-            state = binding.state,
-            modifier = binding.modifier.weight(1f),
-            enabled = !LocalBusy.current,
-            label = { Text(caption, modifier = Modifier.clearAndSetSemantics {}) },
-            textObfuscationMode = if (masked) TextObfuscationMode.Hidden else TextObfuscationMode.Visible,
-            shape = Scale.corner,
-            colors = fieldColors(),
-            keyboardOptions =
-                KeyboardOptions(
-                    keyboardType = KeyboardType.Password,
-                    autoCorrectEnabled = false,
-                    imeAction = ImeAction.Done,
-                ),
-        )
-        FilledTonalIconButton(
-            onClick = onToggle,
-            enabled = !LocalBusy.current,
-            modifier = Modifier.size(Scale.control),
-            shape = Scale.corner,
-            colors =
-                IconButtonDefaults.filledTonalIconButtonColors(
-                    containerColor = colors.surface2,
-                    contentColor = colors.ink,
-                ),
-        ) {
-            Icon(
-                painter = painterResource(if (masked) R.drawable.ic_visibility else R.drawable.ic_visibility_off),
-                contentDescription = toggleLabel,
-            )
-        }
-    }
+    OutlinedSecureTextField(
+        state = binding.state,
+        modifier = binding.modifier.fillMaxWidth(),
+        enabled = !LocalBusy.current,
+        label = { Text(caption, modifier = Modifier.clearAndSetSemantics {}) },
+        textObfuscationMode = if (masked) TextObfuscationMode.Hidden else TextObfuscationMode.Visible,
+        shape = Scale.corner,
+        colors = fieldColors(),
+        keyboardOptions =
+            KeyboardOptions(
+                keyboardType = KeyboardType.Password,
+                autoCorrectEnabled = false,
+                imeAction = ImeAction.Done,
+            ),
+        trailingIcon = {
+            IconButton(
+                onClick = onToggle,
+                enabled = !LocalBusy.current,
+                modifier = Modifier.size(Scale.target),
+            ) {
+                Icon(
+                    painter = painterResource(if (masked) R.drawable.ic_visibility else R.drawable.ic_visibility_off),
+                    contentDescription = toggleLabel,
+                )
+            }
+        },
+    )
 }

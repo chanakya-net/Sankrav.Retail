@@ -43,6 +43,7 @@ final class RetailModel {
     @ObservationIgnored var shopTask: Task<Void, Never>?
     var consent = false
     var billingName = ""
+    var showingShopPicker = false
     @ObservationIgnored private var poll: Task<Void, Never>?
     @ObservationIgnored var dashboardTask: Task<Void, Never>?
     @ObservationIgnored var workspaceTasks = WorkspaceTasks()
@@ -184,16 +185,34 @@ final class RetailModel {
         deletionNotice = nil
     }
 
+    var canSwitchShop: Bool {
+        guard let account, account.shop != nil, account.memberships.count > 1 else { return false }
+        switch destination {
+        case .trial, .uncertain, .recovery, .shop: return true
+        case .startup, .identity, .selection: return false
+        }
+    }
+
     func chooseShop() {
-        guard !busy, let account, account.memberships.count > 1 else { return }
-        destination = .selection(account.memberships)
-        resetTrial()
-        notice = nil
+        guard !busy, canSwitchShop else { return }
+        showingShopPicker = true
     }
 
     func select(_ membership: Membership) {
-        guard let account, case .selection(let available) = destination, available.contains(membership) else { return }
+        guard !busy, let account else { return }
+        let switching = showingShopPicker
+        if switching {
+            guard canSwitchShop, account.memberships.contains(membership),
+                membership.shopId != account.activeShopID
+            else { return }
+        } else {
+            guard case .selection(let available) = destination, available.contains(membership) else { return }
+        }
         execute {
+            if switching {
+                self.destination = .selection(account.memberships)
+                self.resetTrial()
+            }
             let next = try await self.session.switchShop(membership.shopId, for: account)
             try await self.open(next)
         }
@@ -392,6 +411,7 @@ final class RetailModel {
     }
 
     private func resetTrial() {
+        showingShopPicker = false
         poll?.cancel()
         dashboardTask?.cancel()
         resetWorkspace()

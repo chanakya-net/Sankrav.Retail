@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct PartyFormHeaderView: View {
+    @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.brand) private var brand
     let titleKey: String
     let subtitleKey: String
@@ -15,14 +16,18 @@ struct PartyFormHeaderView: View {
                     .frame(minWidth: Measure.touch, minHeight: Measure.touch)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel(Text("back"))
+            .accessibilityLabel(Text("close"))
             .accessibilityIdentifier("party-back")
             VStack(alignment: .leading, spacing: Measure.none) {
-                Heading(titleKey)
-                Text(LocalizedStringKey(subtitleKey))
-                    .font(DashboardTypeScale.micro)
-                    .foregroundStyle(brand.muted)
-                    .lineLimit(2)
+                if textSize.isAccessibilitySize {
+                    Text(LocalizedStringKey(titleKey)).font(.headline).accessibilityAddTraits(.isHeader)
+                } else {
+                    Heading(titleKey)
+                    Text(LocalizedStringKey(subtitleKey))
+                        .font(DashboardTypeScale.micro)
+                        .foregroundStyle(brand.muted)
+                        .lineLimit(2)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -76,24 +81,29 @@ struct PartyStepStripView: View {
 }
 
 struct PartyCardHeaderView: View {
+    @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.brand) private var brand
     let titleKey: String
     var actionKey: String?
     var onAction: (() -> Void)?
 
     var body: some View {
-        HStack(spacing: Measure.small) {
+        let layout =
+            textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Measure.small))
+            : AnyLayout(HStackLayout(spacing: Measure.small))
+        layout {
             Text(LocalizedStringKey(titleKey))
                 .font(DashboardTypeScale.sectionTitle)
                 .foregroundStyle(brand.ink)
-                .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let actionKey, let onAction {
                 Button(action: onAction) {
                     Text(LocalizedStringKey(actionKey))
                         .font(DashboardTypeScale.bodyStrong)
                         .foregroundStyle(brand.primaryInk)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .buttonStyle(.plain)
             }
@@ -144,6 +154,7 @@ struct PartyToggleRowView: View {
 }
 
 struct PartyFooterBarView: View {
+    @Environment(\.brand) private var brand
     let submitKey: String
     let submitId: String
     let submitting: Bool
@@ -151,26 +162,48 @@ struct PartyFooterBarView: View {
     let onCancel: () -> Void
     let onSubmit: () -> Void
 
+    var secondaryKey: LocalizedStringKey = "cancel"
+    var submitIcon: String? = "checkmark.circle.fill"
+
     var body: some View {
-        HStack {
-            Button(action: onCancel) {
-                Text("cancel")
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                secondary.fixedSize()
+                Spacer(minLength: Measure.small)
+                primary.fixedSize()
             }
-            .buttonStyle(.bordered)
-            .disabled(submitting)
-            Spacer(minLength: Measure.small)
-            Button(action: onSubmit) {
-                HStack(spacing: Measure.compact) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(DashboardTypeScale.bodyStrong)
-                    Text(LocalizedStringKey(submitKey))
-                }
+            VStack(spacing: Measure.small) {
+                primary
+                secondary
             }
-            .buttonStyle(.borderedProminent)
-            .disabled(submitting || !canSubmit)
-            .accessibilityIdentifier(submitId)
         }
+        .frame(maxWidth: .infinity)
         .modifier(BottomFooterBarSurface())
+    }
+
+    private var secondary: some View {
+        Button(secondaryKey, action: onCancel)
+            .buttonStyle(.bordered)
+            .tint(brand.ink2)
+            .disabled(submitting)
+    }
+
+    private var primary: some View {
+        Button(action: onSubmit) {
+            HStack(spacing: Measure.compact) {
+                if let submitIcon {
+                    Image(systemName: submitIcon)
+                        .font(DashboardTypeScale.bodyStrong)
+                        .accessibilityHidden(true)
+                }
+                Text(LocalizedStringKey(submitKey))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .buttonStyle(.borderedProminent)
+        .foregroundStyle(brand.primaryFg)
+        .disabled(submitting || !canSubmit)
+        .accessibilityIdentifier(submitId)
     }
 }
 
@@ -263,5 +296,18 @@ struct PartyBadgeView: View {
                 RoundedRectangle(cornerRadius: Measure.pillRadius)
                     .stroke(border, lineWidth: Measure.hairline)
             }
+    }
+}
+
+struct DirectorySearch: ViewModifier {
+    let enabled: Bool
+    @Binding var text: String
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.searchable(text: $text, prompt: Text("common_search"))
+        } else {
+            content
+        }
     }
 }

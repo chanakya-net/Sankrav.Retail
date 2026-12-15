@@ -334,7 +334,6 @@ private fun DashboardPage(
     ) {
         if (context.wideBody) {
             WideDashboardSplit(
-                shop = context.shop,
                 dashboard = dashboard,
                 leftScroll = context.scroll,
                 onAction = onAction,
@@ -357,7 +356,6 @@ private fun DashboardPage(
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
                 DashboardCompactBody(
-                    shop = context.shop,
                     dashboard = dashboard,
                     showInlinePeriod = context.showInlinePeriodBar,
                     onAction = onAction,
@@ -369,7 +367,6 @@ private fun DashboardPage(
 
 @Composable
 private fun WideDashboardSplit(
-    shop: String,
     dashboard: DashboardState,
     leftScroll: ScrollState,
     onAction: (DashboardAction) -> Unit,
@@ -404,7 +401,7 @@ private fun WideDashboardSplit(
                     PeriodFilterBar(dashboard, showPeriodToggle = false, onAction = onAction)
                 }
                 if (overview == null) return@Column
-                HeroEarningsCard(shop, overview, dashboard.detailsExpanded) { onAction(DashboardAction.ToggleDetails) }
+                HeroEarningsCard(overview, dashboard.detailsExpanded) { onAction(DashboardAction.ToggleDetails) }
 
                 SecondaryKpiGrid(overview)
             }
@@ -433,7 +430,6 @@ private fun WideDashboardSplit(
 
 @Composable
 private fun DashboardCompactBody(
-    shop: String,
     dashboard: DashboardState,
     showInlinePeriod: Boolean,
     onAction: (DashboardAction) -> Unit,
@@ -450,7 +446,7 @@ private fun DashboardCompactBody(
     }
     PeriodFilterBar(dashboard, showPeriodToggle = showInlinePeriod, onAction = onAction)
     val overview = dashboard.overview ?: return
-    HeroEarningsCard(shop, overview, dashboard.detailsExpanded) { onAction(DashboardAction.ToggleDetails) }
+    HeroEarningsCard(overview, dashboard.detailsExpanded) { onAction(DashboardAction.ToggleDetails) }
 
     SecondaryKpiGrid(overview)
     DashboardChartCard(

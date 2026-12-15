@@ -15,7 +15,7 @@ enum ShopStep: Int, CaseIterable, Codable {
 
     var shortTitle: String {
         switch self {
-        case .registration: "gstin"
+        case .registration: "shop_registration"
         case .details: "shop_setup"
         case .review: "gst_review"
         }

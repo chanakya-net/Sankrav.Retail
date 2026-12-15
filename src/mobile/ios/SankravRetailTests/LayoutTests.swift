@@ -89,6 +89,69 @@ final class LayoutTests: XCTestCase {
         XCTAssertNil(try device.vault.read(.session))
     }
 
+    func testVerificationCodeSurvivesResizeButIsClearedForANewChallenge() async throws {
+        let device = TestDevice()
+        await device.api.add(.reply(device.reply(#"{"enabled":true}"#)))
+        let screen = try await setup(device)
+        defer { screen.close() }
+        let model = screen.model
+        let challenge = PhoneChallenge(
+            challengeId: UUID(),
+            maskedDestination: "••••1234",
+            resendAllowedAt: .distantPast,
+            expiresAt: .now.addingTimeInterval(300)
+        )
+        model.identity.move(to: .code(.enrollment, challenge))
+        try await screen.resize(outer)
+        let code = try screen.input("code_label")
+        XCTAssertEqual(code.textContentType, .oneTimeCode)
+        code.text = "001234"
+        code.sendActions(for: .editingChanged)
+        model.identity.firstName = "Ananya"
+        try await screen.resize(inner)
+        XCTAssertEqual(try screen.input("code_label").text, "001234")
+        let next = PhoneChallenge(
+            challengeId: UUID(),
+            maskedDestination: challenge.maskedDestination,
+            resendAllowedAt: .distantPast,
+            expiresAt: challenge.expiresAt
+        )
+        model.identity.move(to: .code(.enrollment, next))
+        try await screen.resize(outer)
+        XCTAssertEqual(try screen.input("code_label").text, "")
+        XCTAssertEqual(try screen.input("first_name").text, "Ananya")
+        let writes = await device.api.writes(to: "auth/phone/enrollment/request")
+        XCTAssertEqual(writes, 0)
+    }
+
+    func testManualGSTEntryPreservesShopAndFocusThroughResizing() async throws {
+        let device = TestDevice()
+        _ = try await device.authenticated(ownsShop: false)
+        let screen = try await setup(device)
+        defer { screen.close() }
+        let model = screen.model
+        model.shop.chooseRegistration(true)
+        try await screen.resize(outer)
+        let gstin = try screen.input("gstin")
+        gstin.text = "29AAACF7412K1ZI"
+        gstin.sendActions(for: .editingChanged)
+        model.manualDetails()
+        try await screen.resize(outer)
+        XCTAssertEqual(model.shop.stateCode, "29")
+        let name = try screen.input("shop_name")
+        XCTAssertTrue(name.becomeFirstResponder())
+        defer { name.resignFirstResponder() }
+        name.text = "Market"
+        name.sendActions(for: .editingChanged)
+        for size in [inner, short, outer] {
+            try await screen.resize(size)
+            XCTAssertTrue(try screen.input("shop_name") === name)
+            XCTAssertTrue(name.isFirstResponder)
+            XCTAssertEqual(model.shop.name, "Market")
+            XCTAssertEqual(model.shop.normalizedGST, "29AAACF7412K1ZI")
+        }
+    }
+
     func testShopEditsReviewAndInFlightSaveRetainOneIdentity() async throws {
         let device = TestDevice()
         _ = try await device.authenticated(ownsShop: false)
@@ -122,6 +185,26 @@ final class LayoutTests: XCTestCase {
         XCTAssertEqual(model.account?.activeShopID, device.shop)
         let count = await device.api.writes(to: "shops")
         XCTAssertEqual(count, 1)
+    }
+
+    func testTrialOfferRequiresNewConsentAfterRefresh() async throws {
+        let device = TestDevice()
+        _ = try await device.authenticated()
+        await device.api.add(.reply(preview(device)), .reply(preview(device)))
+        let screen = try await setup(device)
+        defer { screen.close() }
+        let model = screen.model
+        try await screen.resize(outer)
+        XCTAssertEqual(model.trial.taskTitle, "trial_title")
+        model.consent = true
+        model.refreshTrial()
+        try await model.awaitReady()
+        try await screen.resize(inner)
+        XCTAssertEqual(model.trial.taskTitle, "trial_title")
+        XCTAssertFalse(model.consent)
+        model.acceptTrial()
+        let writes = await device.api.writes(to: device.trialPath)
+        XCTAssertEqual(writes, 0)
     }
 
     func testOwnerConsentAndPendingOperationSurviveResizeAndSuspension() async throws {
@@ -203,6 +286,102 @@ final class LayoutTests: XCTestCase {
         XCTAssertNil(AdaptiveRegions(size: short, reserved: [], largeText: false).aside)
         XCTAssertNotNil(AdaptiveRegions(size: inner, reserved: [], largeText: false).aside)
         XCTAssertNil(AdaptiveRegions(size: inner, reserved: [], largeText: true).aside)
+    }
+
+    func testMoreListsOnlyPermittedDestinationsOutsideTheTabBar() {
+        XCTAssertEqual(BottomTabCatalog.moreItems(role: "Owner").map(\.id), ["nav_products", "nav_subscription"])
+        XCTAssertEqual(BottomTabCatalog.moreItems(role: "Manager").map(\.id), ["nav_products"])
+        XCTAssertTrue(BottomTabCatalog.moreItems(role: "Staff").isEmpty)
+        XCTAssertTrue(BottomTabCatalog.moreItems(role: nil).isEmpty)
+    }
+
+    private func signInWithTwoShops(_ device: TestDevice) async throws -> (other: UUID, shops: String) {
+        let other = UUID()
+        let shops = """
+            [{"shopId":"\(device.shop)","shopName":"Market","role":"Owner"},
+             {"shopId":"\(other)","shopName":"Branch","role":"Owner"}]
+            """
+        let login = String(decoding: device.login().data, as: UTF8.self)
+            .replacingOccurrences(of: device.memberships, with: shops)
+        await device.api.add(.reply(device.reply(login)))
+        _ = try await device.session.passwordLogin(identifier: "owner@example.test", password: "fixture")
+        return (other, shops)
+    }
+
+    func testShopPickerCanSwitchAfterOpeningTheActiveShopFails() async throws {
+        let device = TestDevice()
+        let (other, shops) = try await signInWithTwoShops(device)
+        device.vault.failWrites(to: .draft(device.user))
+        let screen = try await setup(device)
+        defer { screen.close() }
+        let model = screen.model
+        XCTAssertEqual(model.destination, .uncertain)
+        XCTAssertEqual(model.notice, "storage_unavailable")
+        device.vault.failWrites(to: nil)
+        model.chooseShop()
+        XCTAssertTrue(model.showingShopPicker)
+        try await switchToOtherShop(model, device: device, other: other, shops: shops)
+    }
+
+    func testThrottledShopPickerKeepsCurrentShopAndDoesNotSendASwitch() async throws {
+        let device = TestDevice()
+        _ = try await signInWithTwoShops(device)
+        var rejection = device.reply("{}", status: 429)
+        rejection.retryAfter = Date().addingTimeInterval(60)
+        await device.api.add(.reply(rejection))
+        let screen = try await setup(device)
+        defer { screen.close() }
+        let model = screen.model
+        XCTAssertEqual(model.retryAt, rejection.retryAfter)
+        model.chooseShop()
+        XCTAssertTrue(model.showingShopPicker)
+        model.select(try XCTUnwrap(model.account?.memberships.last))
+        try await model.awaitReady()
+        XCTAssertTrue(model.showingShopPicker)
+        XCTAssertEqual(model.account?.activeShopID, device.shop)
+        let writes = await device.api.writes(to: "shops/switch")
+        XCTAssertEqual(writes, 0)
+    }
+
+    func testShopPickerCancelPreservesTrialAndOnlyAnotherShopCanSwitch() async throws {
+        let device = TestDevice()
+        let (other, shops) = try await signInWithTwoShops(device)
+        await device.api.add(.reply(preview(device)))
+        let screen = try await setup(device)
+        defer { screen.close() }
+        let model = screen.model
+        let original = model.trial
+        let account = try XCTUnwrap(model.account)
+        model.consent = true
+        model.chooseShop()
+        XCTAssertTrue(model.showingShopPicker)
+        model.select(try XCTUnwrap(account.shop))
+        XCTAssertFalse(model.busy)
+        model.showingShopPicker = false
+        XCTAssertEqual(model.trial, original)
+        XCTAssertTrue(model.consent)
+        let before = await device.api.writes(to: "shops/switch")
+        XCTAssertEqual(before, 0)
+        model.chooseShop()
+        try await switchToOtherShop(model, device: device, other: other, shops: shops)
+    }
+
+    private func switchToOtherShop(_ model: RetailModel, device: TestDevice, other: UUID, shops: String) async throws {
+        let switched = device.reply(
+            """
+            {"accessToken":"next","accessTokenExpiresAt":"2099-02-09T14:21:00Z","activeShopId":"\(other)","shops":\(shops)}
+            """
+        )
+        let offer = String(decoding: preview(device).data, as: UTF8.self)
+            .replacingOccurrences(of: device.shop.uuidString, with: other.uuidString)
+        await device.api.add(.reply(switched), .reply(device.reply(offer)))
+        model.select(try XCTUnwrap(model.account?.memberships.last))
+        try await model.awaitReady()
+        XCTAssertEqual(model.account?.activeShopID, other)
+        XCTAssertFalse(model.showingShopPicker)
+        XCTAssertFalse(model.consent)
+        let after = await device.api.writes(to: "shops/switch")
+        XCTAssertEqual(after, 1)
     }
 
     func testDashboardSelectionClosesTheDrawerAndTracksItsSection() {

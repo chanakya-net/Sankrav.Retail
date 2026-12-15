@@ -2,230 +2,120 @@ package com.sankrav.retail.features.dashboard
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.semantics
 import com.sankrav.retail.R
-import com.sankrav.retail.theme.DashboardType
 import com.sankrav.retail.theme.LocalBrand
 import com.sankrav.retail.theme.Scale
 import java.math.BigDecimal
 
-private const val COMPACT_GRID_MAX_FONT_SCALE = 1.35f
-
 @Composable
 internal fun HeroEarningsCard(
-    shopName: String,
     overview: DashboardOverviewDto,
     detailsExpanded: Boolean,
     onToggleDetails: () -> Unit,
 ) {
     val colors = LocalBrand.current
-    val rangeText =
-        if (overview.startDate.isNotBlank() && overview.endDate.isNotBlank()) {
-            formatDateRangeLabel(overview.startDate, overview.endDate)
-        } else {
-            stringResource(R.string.dashboard_subtitle)
-        }
-    val stacked = LocalDensity.current.fontScale > COMPACT_GRID_MAX_FONT_SCALE
-    Surface(
+    Card(
         modifier = Modifier.fillMaxWidth().testTag("dashboard-hero"),
         shape = Scale.card,
-        color = colors.primarySoft,
-        contentColor = colors.primaryInk,
-        border = BorderStroke(Scale.stroke, colors.primaryBorder),
+        colors = CardDefaults.cardColors(containerColor = colors.primarySoft, contentColor = colors.ink),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(Scale.cardPad),
-            verticalArrangement = Arrangement.spacedBy(Scale.tilePad),
+            modifier = Modifier.padding(horizontal = Scale.gap, vertical = Scale.field),
+            verticalArrangement = Arrangement.spacedBy(Scale.field),
         ) {
-            Text(
-                text = shopName,
-                style = DashboardType.sectionTitle,
-                color = colors.primaryInk,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            HeroMetricsBlock(overview, rangeText, stacked)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val stacked = maxWidth < Scale.factsThreeColMin * LocalDensity.current.fontScale
+                if (stacked) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
+                        SalesRevenue(overview)
+                        MetricRow(R.string.dashboard_invoices, formatCount(overview.salesCount))
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Scale.sm)) {
+                        SalesRevenue(overview, Modifier.weight(2f))
+                        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.End) {
+                            Text(stringResource(R.string.dashboard_invoices), style = MaterialTheme.typography.bodySmall)
+                            Text(formatCount(overview.salesCount), style = MaterialTheme.typography.headlineSmall)
+                        }
+                    }
+                }
+            }
             HorizontalDivider(color = colors.primaryBorder)
-            EconomicsSummaryBlock(overview, stacked)
+            ProfitSummary(overview)
+            MetricRow(
+                R.string.dashboard_cancellations,
+                "${formatInr(overview.cancellationAmount)} · ${formatCount(overview.cancellationCount)}",
+            )
             EconomicsDisclosure(overview, detailsExpanded, onToggleDetails)
         }
     }
 }
 
 @Composable
-private fun HeroMetricsBlock(
+private fun SalesRevenue(
     overview: DashboardOverviewDto,
-    rangeText: String,
-    stacked: Boolean,
+    modifier: Modifier = Modifier,
 ) {
+    Column(modifier.testTag("sales-revenue-card").semantics(mergeDescendants = true) {}) {
+        Text(stringResource(R.string.dashboard_sales_revenue), style = MaterialTheme.typography.bodySmall)
+        Text(
+            formatInr(overview.salesRevenue),
+            style = MaterialTheme.typography.headlineLarge,
+            color = LocalBrand.current.primaryInk,
+        )
+    }
+}
+
+@Composable
+private fun ProfitSummary(overview: DashboardOverviewDto) {
     val colors = LocalBrand.current
     val delta = overview.profitChangePercent
-    val revenueTile = @Composable { modifier: Modifier ->
-        HeroStatSurface(
-            label = R.string.dashboard_sales_revenue,
-            value = formatInr(overview.salesRevenue),
-            valueColor = colors.primary,
-            subtitle = rangeText,
-            subtitleColor = colors.muted,
-            modifier = modifier.testTag("sales-revenue-card"),
-        )
-    }
-    val profitTile = @Composable { modifier: Modifier ->
-        val deltaText = delta?.let { "${formatSignedPercent(it)} ${stringResource(R.string.dashboard_vs_previous)}" }
-        val deltaColor =
-            when {
-                delta == null -> colors.muted
-                delta > BigDecimal.ZERO -> colors.successFg
-                delta < BigDecimal.ZERO -> colors.dangerFg
-                else -> colors.muted
-            }
-        HeroStatSurface(
-            label = R.string.dashboard_gross_profit,
-            value = formatInr(overview.tradingProfit),
-            valueColor = colors.successFg,
-            subtitle = deltaText,
-            subtitleColor = deltaColor,
-            modifier = modifier.testTag("gross-profit-card"),
-        )
-    }
-    if (stacked) {
-        Column(verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
-            revenueTile(Modifier.fillMaxWidth())
-            profitTile(Modifier.fillMaxWidth())
+    val deltaColor =
+        when {
+            delta == null -> colors.ink2
+            delta > BigDecimal.ZERO -> colors.successFg
+            delta < BigDecimal.ZERO -> colors.dangerFg
+            else -> colors.ink2
         }
-    } else {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Scale.sm),
-        ) {
-            revenueTile(Modifier.weight(1f))
-            profitTile(Modifier.weight(1f))
+    Column(Modifier.testTag("gross-profit-card").semantics(mergeDescendants = true) {}) {
+        MetricRow(R.string.dashboard_gross_profit, formatInr(overview.tradingProfit))
+        if (delta != null) {
+            val comparison = "${formatSignedPercent(delta)} ${stringResource(R.string.dashboard_vs_previous)}"
+            Text(comparison, style = MaterialTheme.typography.bodySmall, color = deltaColor)
         }
     }
-}
-
-@Composable
-private fun HeroStatSurface(
-    @StringRes label: Int,
-    value: String,
-    valueColor: Color,
-    subtitle: String?,
-    subtitleColor: Color,
-    modifier: Modifier,
-) {
-    val colors = LocalBrand.current
-    Surface(
-        modifier = modifier,
-        shape = Scale.tile,
-        color = colors.surface,
-        border = BorderStroke(Scale.stroke, colors.primaryBorder),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(Scale.tilePad),
-            verticalArrangement = Arrangement.spacedBy(Scale.pillPad),
-        ) {
-            Text(
-                text = stringResource(label),
-                style = DashboardType.micro,
-                color = colors.muted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = value,
-                style = DashboardType.heroValue,
-                color = valueColor,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = DashboardType.microStrong,
-                    color = subtitleColor,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun EconomicsSummaryBlock(
-    overview: DashboardOverviewDto,
-    stacked: Boolean,
-) {
-    val colors = LocalBrand.current
     val economics = overview.economics
-    val operating = economics?.operatingProfit
-    val statusRes = operatingStatusRes(economics?.operatingProfitStatus)
-    val operatingBlock = @Composable { modifier: Modifier ->
-        if (operating != null) {
-            Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Scale.pillPad)) {
-                Text(stringResource(R.string.dashboard_operating_profit), style = DashboardType.micro, color = colors.muted)
-                Text(formatInr(operating, decimals = 2), style = DashboardType.econValue, color = colors.ink, maxLines = 1)
-                if (statusRes != null) {
-                    Text(
-                        text = stringResource(statusRes),
-                        style = DashboardType.micro,
-                        color = colors.ink2,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+    economics?.operatingProfit?.let { profit ->
+        Column(Modifier.semantics(mergeDescendants = true) {}) {
+            MetricRow(R.string.dashboard_operating_profit, formatInr(profit, decimals = 2))
+            operatingStatusRes(economics.operatingProfitStatus)?.let {
+                Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = colors.ink2)
             }
-        }
-    }
-    val cancelBlock = @Composable { modifier: Modifier ->
-        val summary = "${formatInr(overview.cancellationAmount)} · ${formatCount(overview.cancellationCount)}"
-        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Scale.pillPad)) {
-            Text(
-                text = stringResource(R.string.dashboard_cancellations),
-                style = DashboardType.micro,
-                color = colors.muted,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(summary, style = DashboardType.econValue, color = colors.ink, maxLines = 1)
-        }
-    }
-    if (stacked || operating == null) {
-        Column(verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
-            operatingBlock(Modifier.fillMaxWidth())
-            cancelBlock(Modifier.fillMaxWidth())
-        }
-    } else {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Scale.field),
-        ) {
-            operatingBlock(Modifier.weight(1f))
-            cancelBlock(Modifier.weight(1f))
         }
     }
 }
@@ -242,41 +132,42 @@ private fun EconomicsDisclosure(
             ?.limitations
             ?.mapNotNull(::limitationRes)
             .orEmpty()
-    val headerText =
-        if (limitations.isNotEmpty()) {
-            "${stringResource(R.string.dashboard_cost_basis)} · ${stringResource(R.string.dashboard_calc_details)}"
-        } else {
-            stringResource(R.string.dashboard_cost_basis)
-        }
-    Column(verticalArrangement = Arrangement.spacedBy(Scale.xs)) {
+    Column {
         HorizontalDivider(color = colors.primaryBorder)
-        if (limitations.isNotEmpty()) {
+        if (limitations.isEmpty()) {
+            Text(
+                stringResource(R.string.dashboard_cost_basis),
+                modifier = Modifier.padding(top = Scale.sm),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.ink2,
+            )
+        } else {
             TextButton(
                 onClick = onToggle,
                 modifier = Modifier.fillMaxWidth().heightIn(min = Scale.target).testTag("dashboard-calc-details"),
             ) {
-                Text(
-                    text = headerText,
-                    style = DashboardType.microStrong,
-                    color = colors.primaryInk,
-                    modifier = Modifier.weight(1f),
-                )
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.dashboard_calc_details), color = colors.primaryInk)
+                    Text(
+                        stringResource(R.string.dashboard_cost_basis),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.ink2,
+                    )
+                }
                 Icon(
-                    painter = painterResource(R.drawable.ic_chevron_right),
+                    painterResource(R.drawable.ic_chevron_right),
                     contentDescription = null,
-                    modifier = Modifier.size(Scale.iconSm),
+                    modifier = Modifier.size(Scale.icon).rotate(if (expanded) -90f else 90f),
                     tint = colors.primaryInk,
                 )
             }
             AnimatedVisibility(expanded) {
                 Column(verticalArrangement = Arrangement.spacedBy(Scale.xs)) {
-                    limitations.forEach { resId ->
-                        Text(stringResource(resId), style = DashboardType.micro, color = colors.ink2)
+                    limitations.forEach { key ->
+                        Text(stringResource(key), style = MaterialTheme.typography.bodySmall, color = colors.ink2)
                     }
                 }
             }
-        } else {
-            Text(headerText, style = DashboardType.micro, color = colors.ink2)
         }
     }
 }
@@ -284,59 +175,47 @@ private fun EconomicsDisclosure(
 @Composable
 internal fun SecondaryKpiGrid(overview: DashboardOverviewDto) {
     val colors = LocalBrand.current
+    val stockTint = if (overview.lowStockItemCount > 0) colors.dangerFg else colors.ink
     val items =
         listOf(
-            Triple(R.string.dashboard_invoices, formatCount(overview.salesCount), colors.ink),
-            Triple(R.string.dashboard_low_stock, formatCount(overview.lowStockItemCount), colors.dangerFg),
+            Triple(R.string.dashboard_low_stock, formatCount(overview.lowStockItemCount), stockTint),
             Triple(R.string.dashboard_stock_value, formatInr(overview.stockValue), colors.ink),
-            Triple(R.string.dashboard_customer_due, formatInr(overview.customerCreditDue), colors.warnFg),
+            Triple(R.string.dashboard_customer_due, formatInr(overview.customerCreditDue), colors.ink),
             Triple(R.string.dashboard_supplier_payables, formatInr(overview.supplierPayables), colors.ink),
-            Triple(R.string.dashboard_expenses, formatInr(overview.netExpense), colors.dangerFg),
+            Triple(R.string.dashboard_expenses, formatInr(overview.netExpense), colors.ink),
         )
-    val singleColumn = LocalDensity.current.fontScale > COMPACT_GRID_MAX_FONT_SCALE
-    Column(verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
-        val rows = if (singleColumn) items.map { listOf(it) } else items.chunked(2)
-        rows.forEach { rowItems ->
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(Scale.sm),
-            ) {
-                rowItems.forEach { (label, value, tint) ->
-                    KpiTile(label, value, tint, Modifier.weight(1f).fillMaxHeight())
-                }
+    Card(
+        shape = Scale.card,
+        colors = CardDefaults.cardColors(containerColor = colors.surface, contentColor = colors.ink),
+    ) {
+        Column(Modifier.padding(horizontal = Scale.gap, vertical = Scale.xs)) {
+            items.forEachIndexed { index, (label, value, tint) ->
+                if (index > 0) HorizontalDivider(color = colors.border)
+                MetricRow(label, value, Modifier.padding(vertical = Scale.sm), tint)
             }
         }
     }
 }
 
 @Composable
-private fun KpiTile(
+private fun MetricRow(
     @StringRes label: Int,
     value: String,
-    valueColor: Color,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
+    tint: Color = LocalBrand.current.ink,
 ) {
-    val colors = LocalBrand.current
-    Surface(
-        modifier = modifier,
-        shape = Scale.tile,
-        color = colors.surface,
-        border = BorderStroke(Scale.stroke, colors.border),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(Scale.tilePad),
-            verticalArrangement = Arrangement.spacedBy(Scale.pillPad),
-        ) {
-            Text(
-                text = stringResource(label),
-                style = DashboardType.micro,
-                color = colors.muted,
-            )
-            Text(
-                text = value,
-                style = DashboardType.kpiValue,
-                color = valueColor,
-            )
+    val type = MaterialTheme.typography
+    BoxWithConstraints(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+        if (maxWidth < Scale.factsThreeColMin * LocalDensity.current.fontScale) {
+            Column {
+                Text(stringResource(label), style = type.bodySmall, color = LocalBrand.current.ink2)
+                Text(value, style = type.titleSmall, color = tint)
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Scale.sm)) {
+                Text(stringResource(label), Modifier.weight(1f), style = type.bodySmall, color = LocalBrand.current.ink2)
+                Text(value, style = type.titleSmall, color = tint)
+            }
         }
     }
 }

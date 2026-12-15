@@ -3,6 +3,7 @@ import SwiftUI
 struct CustomersView: View {
     @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
+    @Environment(\.dynamicTypeSize) private var textSize
     let isOwner: Bool
     let canManageCredit: Bool
     let wideBody: Bool
@@ -17,7 +18,11 @@ struct CustomersView: View {
 
     private var directoryView: some View {
         NavigationStack {
-            ZStack(alignment: .bottomTrailing) {
+            let layout =
+                textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .trailing, spacing: Measure.none))
+                : AnyLayout(ZStackLayout(alignment: .bottomTrailing))
+            layout {
                 ScrollView {
                     VStack(alignment: .leading, spacing: Measure.regular) {
                         if model.parties.customersLoading {
@@ -26,7 +31,16 @@ struct CustomersView: View {
                         }
                         if let errorKey = model.parties.errorKey { Notice(key: errorKey, tone: .error) }
                         if model.parties.pending != nil {
-                            Text("party_save_unknown")
+                            Notice(key: "party_save_unknown", tone: .attention)
+                            if model.parties.pending == .customer {
+                                VStack(alignment: .leading, spacing: Measure.micro) {
+                                    Text("recovery_draft").font(.subheadline).foregroundStyle(brand.muted)
+                                    Text(verbatim: model.parties.customerDraft.name)
+                                        .font(.headline)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                if !model.parties.customers.isEmpty { Text("recovery_matches").font(.headline) }
+                            }
                         }
                         if model.parties.customers.isEmpty && !model.parties.customersLoading
                             && model.parties.errorKey == nil
@@ -35,11 +49,13 @@ struct CustomersView: View {
                                 Text("customer_empty")
                                     .font(DashboardTypeScale.sectionTitle)
                                     .foregroundStyle(brand.ink)
-                                Text("customer_empty_desc")
-                                    .font(TypeScale.subheadline)
-                                    .foregroundStyle(brand.muted)
-                                Button("customer_add", action: model.openAddCustomer)
-                                    .disabled(model.parties.pending != nil)
+                                if model.parties.pending == nil && model.parties.customerSearch.trimmed.isEmpty
+                                    && model.parties.customerPage == 1
+                                {
+                                    Text("customer_empty_desc")
+                                        .font(TypeScale.subheadline)
+                                        .foregroundStyle(brand.muted)
+                                }
                             }
                         } else {
                             let columns = Array(repeating: GridItem(.flexible()), count: wideBody ? 2 : 1)
@@ -60,55 +76,56 @@ struct CustomersView: View {
                             .disabled(model.parties.customersLoading)
                         }
                         if model.parties.pending == .customer {
-                            Text(verbatim: model.parties.customerDraft.name)
-                            Group {
-                                Button("party_found") { model.resolveParty(.customer, resume: false) }
-                                Button("party_review_retry") { model.resolveParty(.customer, resume: true) }
-                                    .disabled(model.parties.customerHasNext)
+                            RecoveryActions(
+                                matches: !model.parties.customers.isEmpty,
+                                hasNext: model.parties.customerHasNext
+                            ) { found in
+                                model.resolveParty(.customer, resume: !found)
                             }
-                            .buttonStyle(.bordered)
                             .disabled(!model.parties.canResolve(.customer))
                         }
                     }
                     .padding(.horizontal, Measure.regular)
                     .padding(.top, Measure.regular)
-                    .padding(.bottom, Measure.fabClearance)
+                    .padding(
+                        .bottom,
+                        textSize.isAccessibilitySize || model.parties.pending != nil
+                            ? Measure.regular : Measure.fabClearance
+                    )
                 }
                 .scrollDismissesKeyboard(.interactively)
-                .refreshable { model.refreshCustomers() }
-
-                Button(action: model.openAddCustomer) {
-                    HStack(spacing: Measure.compact) {
-                        Image(systemName: "plus")
-                            .font(DashboardTypeScale.bodyStrong)
-                        Text("customer_add")
-                    }
+                .scrollBounceBehavior(.always)
+                .refreshable {
+                    if !model.parties.customersLoading { model.refreshCustomers() }
+                    await model.workspaceTasks.customers?.value
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(model.parties.pending != nil)
-                .padding(Measure.regular)
-                .accessibilityIdentifier("add-customer-button")
+
+                if model.parties.pending == nil {
+                    Button(action: model.openAddCustomer) {
+                        HStack(spacing: Measure.compact) {
+                            Image(systemName: "plus")
+                                .font(DashboardTypeScale.bodyStrong)
+                            Text("customer_add")
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .foregroundStyle(brand.primaryFg)
+                    .padding(Measure.regular)
+                    .accessibilityIdentifier("add-customer-button")
+                }
             }
             .background(brand.bg)
             .navigationTitle(Text("nav_customers"))
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(
-                text: Binding(
-                    get: { model.parties.customerSearch },
-                    set: { if model.parties.pending == nil { model.browseCustomers(page: 1, search: $0) } }
-                ),
-                prompt: Text("common_search")
+            .modifier(
+                DirectorySearch(
+                    enabled: model.parties.pending == nil,
+                    text: Binding(
+                        get: { model.parties.customerSearch },
+                        set: { if model.parties.pending == nil { model.browseCustomers(page: 1, search: $0) } }
+                    )
+                )
             )
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: model.refreshCustomers) {
-                        Image(systemName: "arrow.clockwise")
-                    }
-                    .disabled(model.parties.customersLoading)
-                    .accessibilityLabel(Text("refresh"))
-                    .accessibilityIdentifier("customers-refresh")
-                }
-            }
         }
     }
 
@@ -140,9 +157,13 @@ struct CustomersView: View {
                     .foregroundStyle(brand.ink2)
             }
             SectionDivider()
-            HStack {
+            let layout =
+                textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Measure.small))
+                : AnyLayout(HStackLayout(spacing: Measure.small))
+            layout {
                 amountDetail("customer_credit_limit", amount: customer.creditLimit)
-                Spacer()
+                if !textSize.isAccessibilitySize { Spacer() }
                 amountDetail("dashboard_customer_due", amount: customer.outstandingDue)
             }
         }
@@ -163,6 +184,7 @@ struct CustomersView: View {
 private struct AddCustomerView: View {
     @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
+    @Environment(\.dynamicTypeSize) private var textSize
     let isOwner: Bool
     let canManageCredit: Bool
     let wideBody: Bool
@@ -176,7 +198,9 @@ private struct AddCustomerView: View {
                 subtitleKey: "customer_add_desc",
                 onBack: model.closeAddCustomer
             )
-            PartyStepStripView(onStepTwo: draft.step == .form, stepTwoKey: "customer_form_title")
+            if !textSize.isAccessibilitySize {
+                PartyStepStripView(onStepTwo: draft.step == .form, stepTwoKey: "customer_form_title")
+            }
             let operation: PartyOperation = draft.step == .lookup ? .customerLookup : .customerSave
             if let deadline = model.parties.throttled[operation] {
                 HStack {
@@ -189,46 +213,34 @@ private struct AddCustomerView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, Measure.micro)
             }
-            if draft.step != .form {
+            if draft.step == .form {
+                formStepBody
+            } else {
                 PartyGstStepView(
                     step: draft.step,
-                    registeredChoice: draft.registeredChoice,
                     lookupGstin: $bindable.parties.customerDraft.lookupGstin,
                     lookupExpired: draft.lookupExpired,
                     submitting: model.parties.submitting,
                     coolingDown: model.parties.throttled.keys.contains(.customerLookup),
                     errorKey: model.parties.errorKey,
-                    wideBody: wideBody,
-                    onSelectChoice: { choice in
-                        model.parties.customerDraft.registeredChoice = choice
-                        if !choice { model.parties.customerDraft.lookupGstin = "" }
+                    onChooseLookup: {
+                        model.parties.customerDraft.registeredChoice = true
+                        model.parties.customerDraft.step = .lookup
                     },
-                    onContinueChoice: continueFromChoice,
+                    onChooseManual: {
+                        model.parties.customerDraft.registeredChoice = false
+                        model.parties.customerDraft.lookupGstin = ""
+                        model.parties.customerDraft.useManualEntry()
+                    },
                     onBackToChoice: { model.parties.customerDraft.step = .choice },
                     onLookup: model.lookupCustomerGST,
-                    onSkipManual: skipToManual,
+                    onSkipManual: { model.parties.customerDraft.useManualEntry() },
                     onCancel: model.closeAddCustomer
                 )
-                .onChange(of: draft.lookupGstin) {
-                    model.invalidateCustomerLookup()
-                }
-            } else {
-                formStepBody
+                .onChange(of: draft.lookupGstin) { model.invalidateCustomerLookup() }
             }
         }
         .disabled(model.parties.writing)
-    }
-
-    private func continueFromChoice() {
-        if model.parties.customerDraft.registeredChoice == true {
-            model.parties.customerDraft.step = .lookup
-        } else {
-            skipToManual()
-        }
-    }
-
-    private func skipToManual() {
-        model.parties.customerDraft.useManualEntry()
     }
 
     private var formStepBody: some View {
@@ -335,19 +347,21 @@ private struct AddCustomerView: View {
                 Text(LocalizedStringKey(draft.creditPolicyMode.hintKey))
                     .font(DashboardTypeScale.body)
                     .foregroundStyle(brand.muted)
-                PrefixedFormField(
-                    key: "customer_credit_limit",
-                    prefix: PartyConstants.rupeePrefix,
-                    value: $bindable.parties.customerDraft.creditLimit
-                )
-                FormField(
-                    key: "customer_credit_terms",
-                    value: $bindable.parties.customerDraft.creditTermsDays,
-                    keyboard: .numberPad
-                )
-                Text("customer_credit_terms_hint")
-                    .font(DashboardTypeScale.micro)
-                    .foregroundStyle(brand.muted)
+                if draft.creditPolicyMode == .enforced {
+                    PrefixedFormField(
+                        key: "customer_credit_limit",
+                        prefix: PartyConstants.rupeePrefix,
+                        value: $bindable.parties.customerDraft.creditLimit
+                    )
+                    FormField(
+                        key: "customer_credit_terms",
+                        value: $bindable.parties.customerDraft.creditTermsDays,
+                        keyboard: .numberPad
+                    )
+                    Text("customer_credit_terms_hint")
+                        .font(DashboardTypeScale.micro)
+                        .foregroundStyle(brand.muted)
+                }
             }
             if isOwner && draft.registrationType != .uin {
                 PartyCrossCheckRowView(

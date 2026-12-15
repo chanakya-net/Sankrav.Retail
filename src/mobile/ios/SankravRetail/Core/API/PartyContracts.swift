@@ -267,7 +267,9 @@ enum PartyLogic {
             return "validation_failed"
         }
         if let taxError = validateCustomerTax(draft) { return taxError }
-        if canManageCredit, let creditError = validateCustomerCredit(draft) { return creditError }
+        if canManageCredit, draft.creditPolicyMode == .enforced, let creditError = validateCustomerCredit(draft) {
+            return creditError
+        }
         let alsoSupplier = isOwner && draft.alsoAddAsSupplier && draft.registrationType != .uin
         if alsoSupplier {
             let missing =
@@ -295,7 +297,7 @@ enum PartyLogic {
         guard let paise = GSTRegistration.parseCreditLimitPaise(draft.creditLimit) else {
             return "validation_failed"
         }
-        if draft.creditPolicyMode == .enforced && paise <= 0 { return "customer_credit_enforced_err" }
+        if paise <= 0 { return "customer_credit_enforced_err" }
         let rawTerms = draft.creditTermsDays.trimmed
         if !rawTerms.isEmpty {
             guard let days = Int(rawTerms), (0...PartyConstants.maxCreditTermsDays).contains(days) else {
@@ -343,9 +345,10 @@ enum PartyLogic {
         let state =
             draft.stateCode.trimmed.nonempty
             ?? (taxId.count >= 2 ? String(taxId.prefix(2)) : nil)
-        let paise = canManageCredit ? (GSTRegistration.parseCreditLimitPaise(draft.creditLimit) ?? 0) : nil
-        let limit = paise.map { Decimal($0) / Decimal(100) }
-        let terms = canManageCredit ? Int(draft.creditTermsDays.trimmed) : nil
+        let enforced = canManageCredit && draft.creditPolicyMode == .enforced
+        let paise = enforced ? GSTRegistration.parseCreditLimitPaise(draft.creditLimit) ?? 0 : 0
+        let limit = canManageCredit ? Decimal(paise) / Decimal(100) : nil
+        let terms = enforced ? Int(draft.creditTermsDays.trimmed) : nil
         let regType =
             (!taxId.isEmpty && draft.registrationType != .automatic)
             ? draft.registrationType.rawValue

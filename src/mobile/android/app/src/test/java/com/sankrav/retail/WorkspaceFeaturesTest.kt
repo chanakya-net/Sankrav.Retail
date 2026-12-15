@@ -172,6 +172,20 @@ internal class WorkspaceFeaturesTest {
     }
 
     @Test
+    fun noCreditIgnoresHiddenDraftValues() {
+        val draft = CustomerDraft(name = "Meera", phoneNumber = "9876543210", creditLimit = "8500", creditTermsDays = "30")
+        val invalid = draft.copy(creditLimit = "1.234", creditTermsDays = "999")
+        assertNull(validateCustomerDraft(invalid, isOwner = true, canManageCredit = true))
+        val payload = buildAddCustomerJson(draft, isOwner = true, canManageCredit = true)
+        assertEquals("0.00", payload["creditLimit"].toString())
+        assertNull(payload["creditTermsDays"])
+        val enforced = draft.copy(creditPolicyMode = CreditPolicyMode.Enforced)
+        val restored = buildAddCustomerJson(enforced, isOwner = true, canManageCredit = true)
+        assertEquals("8500.00", restored["creditLimit"].toString())
+        assertEquals("30", restored["creditTermsDays"].toString())
+    }
+
+    @Test
     fun supplierValidationAndPartyClientLookupWorkEndToEnd() =
         runTest {
             val badPan =

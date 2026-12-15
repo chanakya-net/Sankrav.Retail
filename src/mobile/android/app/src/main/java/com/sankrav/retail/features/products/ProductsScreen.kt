@@ -1,21 +1,26 @@
 package com.sankrav.retail.features.products
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -30,22 +35,30 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import com.sankrav.retail.R
 import com.sankrav.retail.core.ui.Action
-import com.sankrav.retail.core.ui.ChoiceChips
 import com.sankrav.retail.core.ui.Detail
 import com.sankrav.retail.core.ui.Heading
 import com.sankrav.retail.core.ui.Input
@@ -55,6 +68,7 @@ import com.sankrav.retail.core.ui.Style
 import com.sankrav.retail.core.ui.Tone
 import com.sankrav.retail.theme.LocalBrand
 import com.sankrav.retail.theme.Scale
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -72,6 +86,9 @@ internal fun ProductsScreen(
         ProductEditor(state, send)
         return
     }
+    val grid = rememberLazyGridState()
+    val search = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
     val canRefresh = state.canRefresh
     val refreshLabel = stringResource(R.string.refresh)
     Column(Modifier.fillMaxSize()) {
@@ -93,23 +110,31 @@ internal fun ProductsScreen(
                     }
                 },
         ) {
-            ProductGrid(state, wide, send)
+            ProductGrid(state, wide, grid, search, send)
         }
-        if (!state.pending && !state.cooling) CatalogueActions(send)
+        if (!state.pending && !state.cooling) {
+            CatalogueActions(send) {
+                scope.launch {
+                    grid.scrollToItem(0)
+                    search.requestFocus()
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun CatalogueActions(send: (ProductAction) -> Unit) {
+private fun CatalogueActions(
+    send: (ProductAction) -> Unit,
+    manual: () -> Unit,
+) {
     val colors = LocalBrand.current
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Scale.gap, vertical = Scale.sm),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(shape = Scale.pill, color = colors.primarySoft, contentColor = colors.primaryInk) {
-            ScanButton(enabled = true, send = send)
-        }
+        ScanButton(enabled = true, send = send, manual = manual, modifier = Modifier.padding(end = Scale.field))
         ExtendedFloatingActionButton(
             onClick = { send(ProductAction.Add) },
             modifier = Modifier.weight(1f, fill = false).testTag("add-product"),
@@ -123,38 +148,40 @@ private fun CatalogueActions(send: (ProductAction) -> Unit) {
 
 @Composable
 private fun CatalogueHeader(
+    search: FocusRequester,
     state: ProductsState,
     send: (ProductAction) -> Unit,
 ) {
     val colors = LocalBrand.current
     Surface(color = colors.surface) {
         Column(Modifier.fillMaxWidth().padding(horizontal = Scale.gap, vertical = Scale.sm)) {
-            Row(
-                modifier = Modifier.padding(vertical = Scale.xs),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Scale.sm),
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Heading(R.string.nav_products)
-                state.total?.let {
-                    Surface(shape = Scale.pill, color = colors.primarySoft, contentColor = colors.primaryInk) {
+                Row(
+                    modifier = Modifier.heightIn(min = Scale.target),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Scale.sm),
+                ) {
+                    Heading(R.string.nav_products)
+                    state.total?.let {
                         Text(
                             NumberFormat.getIntegerInstance().format(it),
-                            Modifier.padding(horizontal = Scale.field, vertical = Scale.xs),
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.muted,
                         )
                     }
                 }
+                if (!state.pending) CatalogueFilter(state, send)
             }
             if (!state.pending) {
                 CompositionLocalProvider(LocalBusy provides state.cooling) {
                     key(state.barcodeRevision) {
-                        Input(R.string.product_name_or_barcode, state.search, tag = "product-search") {
-                            send(ProductAction.Search(it))
-                        }
-                    }
-                    Row(Modifier.padding(top = Scale.sm).horizontalScroll(rememberScrollState())) {
-                        ChoiceChips(ProductFilter.entries.map { stringResource(it.label) }, state.filter.ordinal) {
-                            send(ProductAction.Filter(ProductFilter.entries[it]))
+                        Box(Modifier.fillMaxWidth().focusRequester(search)) {
+                            Input(R.string.product_name_or_barcode, state.search, tag = "product-search") {
+                                send(ProductAction.Search(it))
+                            }
                         }
                     }
                 }
@@ -165,19 +192,68 @@ private fun CatalogueHeader(
 }
 
 @Composable
+private fun CatalogueFilter(
+    state: ProductsState,
+    send: (ProductAction) -> Unit,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val label = stringResource(R.string.product_filters)
+    val active = stringResource(state.filter.label)
+    Box {
+        FilledTonalButton(
+            onClick = { expanded = true },
+            enabled = !state.cooling,
+            modifier =
+                Modifier.heightIn(min = Scale.target).testTag("product-filter").semantics {
+                    contentDescription = label
+                    stateDescription = active
+                },
+        ) {
+            Text(active)
+            Icon(
+                painterResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                modifier = Modifier.padding(start = Scale.sm).size(Scale.icon).rotate(90f),
+            )
+        }
+        DropdownMenu(expanded = expanded && !state.cooling, onDismissRequest = { expanded = false }) {
+            ProductFilter.entries.forEach { option ->
+                val current = state.filter == option
+                DropdownMenuItem(
+                    text = { Text(stringResource(option.label)) },
+                    modifier = Modifier.semantics { selected = current },
+                    trailingIcon = {
+                        if (current) {
+                            Icon(painterResource(R.drawable.ic_check_circle), null, tint = LocalBrand.current.primaryInk)
+                        }
+                    },
+                    onClick = {
+                        expanded = false
+                        if (!current) send(ProductAction.Filter(option))
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun ProductGrid(
     state: ProductsState,
     wide: Boolean,
+    grid: LazyGridState,
+    search: FocusRequester,
     send: (ProductAction) -> Unit,
 ) {
     LazyVerticalGrid(
+        state = grid,
         columns = GridCells.Fixed(if (wide) 2 else 1),
         modifier = Modifier.fillMaxSize().testTag("catalogue"),
         contentPadding = PaddingValues(bottom = Scale.field),
         horizontalArrangement = Arrangement.spacedBy(Scale.field),
         verticalArrangement = Arrangement.spacedBy(Scale.sm),
     ) {
-        item(span = { GridItemSpan(maxLineSpan) }) { Column { CatalogueHeader(state, send) } }
+        item(span = { GridItemSpan(maxLineSpan) }) { Column { CatalogueHeader(search, state, send) } }
         if (state.pending || state.saved != null || state.error != null || state.total == 0) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 ProductNotices(state, send)
@@ -201,7 +277,13 @@ private fun ProductNotices(
     Column(Modifier.padding(horizontal = Scale.field), verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
         if (state.pending) {
             Notice(R.string.party_save_unknown, Tone.Warning)
-            state.edit?.draft?.let { Text(it.name + " · " + it.barcode, color = LocalBrand.current.ink) }
+            state.edit?.draft?.let {
+                Detail(R.string.recovery_draft, it.name)
+                Text(it.barcode, style = MaterialTheme.typography.bodyMedium, color = LocalBrand.current.ink2)
+            }
+        }
+        if (state.pending && state.rows.isNotEmpty()) {
+            Text(stringResource(R.string.recovery_matches), style = MaterialTheme.typography.titleSmall)
         }
         state.saved?.let {
             Notice(R.string.product_saved, Tone.Success)
@@ -213,9 +295,13 @@ private fun ProductNotices(
                 send(ProductAction.Refresh)
             }
         }
-        if (state.total == 0 && state.error == null) {
+        if (state.total == 0 && state.error == null && !state.loading) {
             val empty = state.search.isBlank() && state.filter == ProductFilter.All
-            Notice(if (empty) R.string.product_no_items_found else R.string.product_empty)
+            if (state.pending) {
+                Text(stringResource(R.string.product_empty))
+            } else {
+                Notice(if (empty) R.string.product_no_items_found else R.string.product_empty)
+            }
         }
     }
 }
@@ -225,7 +311,7 @@ private fun ProductFooter(
     state: ProductsState,
     send: (ProductAction) -> Unit,
 ) {
-    Column(Modifier.padding(horizontal = Scale.field)) {
+    Column(Modifier.padding(horizontal = Scale.field), verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
         if (state.page > 1 || state.hasNext) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(enabled = state.canRefresh && state.page > 1, onClick = { send(ProductAction.Page(state.page - 1)) }) {
@@ -238,7 +324,10 @@ private fun ProductFooter(
         }
         if (state.pending && state.total != null && state.canRefresh && state.error == null) {
             if (state.rows.isNotEmpty()) Action(R.string.party_found) { send(ProductAction.Found) }
-            if (!state.hasNext) Action(R.string.party_review_retry) { send(ProductAction.Review) }
+            if (!state.hasNext) {
+                val style = if (state.rows.isEmpty()) Style.Primary else Style.Outlined
+                Action(R.string.party_review_retry, style) { send(ProductAction.Review) }
+            }
         }
     }
 }
@@ -248,17 +337,15 @@ private fun ProductCard(product: Product) {
     val colors = LocalBrand.current
     var expanded by rememberSaveable { mutableStateOf(false) }
     Surface(onClick = { expanded = !expanded }, shape = Scale.card, color = colors.surface, contentColor = colors.ink) {
-        Column(Modifier.padding(Scale.cardPad), verticalArrangement = Arrangement.spacedBy(Scale.field)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Scale.field)) {
-                Surface(Modifier.size(Scale.badge), shape = Scale.corner, color = colors.primarySoft, contentColor = colors.primaryInk) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(painterResource(R.drawable.ic_inventory), null, Modifier.size(Scale.iconLg))
-                    }
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(product.name, style = MaterialTheme.typography.titleSmall)
-                    Text(product.barcode, style = MaterialTheme.typography.bodySmall, color = colors.muted)
-                }
+        Column(Modifier.padding(Scale.cardPad), verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
+            val largeText = LocalDensity.current.fontScale > 1.3f
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(Scale.xs),
+                maxItemsInEachRow = if (largeText) 1 else 2,
+            ) {
+                Text(product.name, style = MaterialTheme.typography.titleSmall)
                 product.unitPrice?.let {
                     val price = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("en-IN")).format(it)
                     val priceLabel = stringResource(R.string.product_unit_price)
@@ -266,17 +353,21 @@ private fun ProductCard(product: Product) {
                         price,
                         style = MaterialTheme.typography.titleSmall,
                         color = colors.primaryInk,
-                        modifier = Modifier.weight(0.6f).spokenValue(priceLabel, price),
-                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                        modifier = Modifier.spokenValue(priceLabel, price),
                     )
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Scale.sm)) {
+            Text(product.barcode, style = MaterialTheme.typography.bodySmall, color = colors.ink2)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(Scale.xs),
+            ) {
                 val quantity = product.currentStock.stripTrailingZeros().toPlainString() + " " + product.uom
                 val stockLabel = stringResource(R.string.product_current_stock)
                 Text(
                     quantity,
-                    Modifier.weight(1f).spokenValue(stockLabel, quantity),
+                    Modifier.align(Alignment.CenterVertically).spokenValue(stockLabel, quantity),
                     style = MaterialTheme.typography.labelLarge,
                 )
                 StockPill(product)

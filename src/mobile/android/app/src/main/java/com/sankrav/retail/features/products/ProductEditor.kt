@@ -1,24 +1,25 @@
 package com.sankrav.retail.features.products
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -28,17 +29,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import com.sankrav.retail.R
 import com.sankrav.retail.core.ui.Action
 import com.sankrav.retail.core.ui.ChoiceChips
+import com.sankrav.retail.core.ui.Detail
 import com.sankrav.retail.core.ui.Heading
 import com.sankrav.retail.core.ui.Input
 import com.sankrav.retail.core.ui.LocalBusy
@@ -57,7 +64,7 @@ internal fun ProductEditor(
     val draft = state.edit?.draft ?: return
     val busy = state.saving || state.loading
     val colors = LocalBrand.current
-    state.replacementBarcode?.let { BarcodeConfirmation(it, send) }
+    state.replacementBarcode?.let { BarcodeConfirmation(draft.barcode, it, send) }
     BackHandler { if (!state.saving) send(ProductAction.Cancel) }
     CompositionLocalProvider(LocalBusy provides busy) {
         Column(Modifier.fillMaxSize()) {
@@ -108,13 +115,18 @@ private fun IdentityCard(
 ) {
     SectionCard {
         Input(R.string.product_name, draft.name, tag = "product-name") { send(ProductAction.Edit { d -> d.copy(name = it) }) }
-        Column(verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
+        val barcode = remember { FocusRequester() }
+        Column(Modifier.focusRequester(barcode), verticalArrangement = Arrangement.spacedBy(Scale.sm)) {
             key(state.barcodeRevision) {
                 Input(R.string.product_barcode, draft.barcode, tag = "product-barcode") {
                     send(ProductAction.Edit { d -> d.copy(barcode = it) })
                 }
             }
-            BarcodeActions(enabled = !LocalBusy.current && !state.cooling && state.mode != null, send = send)
+            BarcodeActions(
+                enabled = !LocalBusy.current && !state.cooling && state.mode != null,
+                send = send,
+                manual = { barcode.requestFocus() },
+            )
         }
         Input(R.string.product_description, draft.description, tag = "product-description") {
             send(ProductAction.Edit { d -> d.copy(description = it) })
@@ -135,28 +147,30 @@ private fun IdentityCard(
 private fun BarcodeActions(
     enabled: Boolean,
     send: (ProductAction) -> Unit,
+    manual: () -> Unit,
 ) {
-    val colors = LocalBrand.current
-    val target = Modifier.size(Scale.control).background(colors.primarySoft, Scale.pill)
-    Row(
+    val generateLabel = stringResource(R.string.product_generate_barcode)
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Scale.gap, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(Scale.sm),
     ) {
-        CompositionLocalProvider(LocalContentColor provides colors.primaryInk) {
-            ScanButton(enabled = enabled, send = send, modifier = target)
-            IconButton(
-                enabled = enabled,
-                onClick = { send(ProductAction.Generate) },
-                modifier = target.testTag("product-generate"),
-            ) {
-                Icon(painterResource(R.drawable.ic_generate_barcode), stringResource(R.string.product_generate_barcode))
-            }
+        ScanButton(enabled = enabled, send = send, manual = manual)
+        FilledTonalButton(
+            enabled = enabled,
+            onClick = { send(ProductAction.Generate) },
+            modifier = Modifier.heightIn(min = Scale.control).testTag("product-generate").semantics { contentDescription = generateLabel },
+            contentPadding = PaddingValues(horizontal = Scale.field, vertical = Scale.sm),
+        ) {
+            Icon(painterResource(R.drawable.ic_generate_barcode), null, Modifier.size(Scale.icon))
+            Text(stringResource(R.string.product_generate_short), modifier = Modifier.padding(start = Scale.sm))
         }
     }
 }
 
 @Composable
 private fun BarcodeConfirmation(
+    current: String,
     code: String,
     send: (ProductAction) -> Unit,
 ) {
@@ -164,7 +178,12 @@ private fun BarcodeConfirmation(
     AlertDialog(
         onDismissRequest = keep,
         title = { Text(stringResource(R.string.replace_barcode)) },
-        text = { Text(code) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Scale.field)) {
+                Detail(R.string.current_barcode, current)
+                Detail(R.string.new_barcode, code)
+            }
+        },
         dismissButton = {
             TextButton(onClick = keep, modifier = Modifier.testTag("keep-barcode")) {
                 Text(stringResource(R.string.keep_barcode))
@@ -190,11 +209,9 @@ private fun UnitCard(
         key(selection.intValue) {
             Input(R.string.product_unit, draft.unit, tag = "product-unit") { send(ProductAction.Edit { d -> d.copy(unit = it) }) }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState())) {
-            ChoiceChips(units, units.indexOf(draft.normalizedUnit)) {
-                selection.intValue++
-                send(ProductAction.Edit { d -> d.copy(unit = units[it]) })
-            }
+        ChoiceChips(units, units.indexOf(draft.normalizedUnit)) {
+            selection.intValue++
+            send(ProductAction.Edit { d -> d.copy(unit = units[it]) })
         }
         val fixed = draft.fixedScale
         if (fixed == null) {

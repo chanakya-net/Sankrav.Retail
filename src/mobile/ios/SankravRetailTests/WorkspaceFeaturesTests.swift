@@ -169,6 +169,20 @@ final class WorkspaceFeaturesTests: XCTestCase {
         XCTAssertEqual(payload.alsoAddAsSupplier, true)
     }
 
+    func testNoCreditIgnoresHiddenDraftValues() {
+        var draft = CustomerDraft(name: "Rao", phoneNumber: "9876543210", creditLimit: "1.234", creditTermsDays: "999")
+        XCTAssertNil(PartyLogic.validateCustomer(draft, isOwner: true, canManageCredit: true))
+        draft.creditLimit = "8500"
+        draft.creditTermsDays = "30"
+        let payload = PartyLogic.buildCustomerPayload(draft, isOwner: true, canManageCredit: true)
+        XCTAssertEqual(payload.creditLimit, .zero)
+        XCTAssertNil(payload.creditTermsDays)
+        draft.creditPolicyMode = .enforced
+        let restored = PartyLogic.buildCustomerPayload(draft, isOwner: true, canManageCredit: true)
+        XCTAssertEqual(restored.creditLimit, 8500)
+        XCTAssertEqual(restored.creditTermsDays, 30)
+    }
+
     func testSupplierValidationLookupAndNullableSystemSupplierDecoding() async throws {
         let overseas = SupplierDraft(
             step: .form,

@@ -1,45 +1,81 @@
 import SwiftUI
 
+extension LinkState {
+    var heading: String {
+        switch self {
+        case .accounts(let accounts): accounts.isEmpty ? "billing_create_title" : "billing_choose"
+        case .confirm: "billing_link_shop"
+        case .review, .applied: "billing_account"
+        case .consent(let detail):
+            switch detail.status {
+            case "AwaitingConsent": "affiliation_waiting"
+            case "Granted": "affiliation_granted"
+            case "Accepted": "affiliation_pending"
+            default: "billing_account"
+            }
+        case .interrupted(let intent):
+            switch intent.action {
+            case .create: "billing_create_title"
+            case .request: "affiliation_request"
+            case .decide: "affiliation_consent"
+            }
+        case .awaitingConsentRead: "affiliation_consent"
+        }
+    }
+}
+
 struct AffiliationView: View {
     @Environment(RetailModel.self) private var model
     @Environment(\.brand) private var brand
     let state: LinkState
 
     var body: some View {
-        Text("affiliation_consent")
-            .font(TypeScale.title3)
-            .foregroundStyle(brand.ink)
-            .fixedSize(horizontal: false, vertical: true)
+        Heading(state.heading)
         switch state {
         case .accounts(let accounts):
             choices(accounts)
         case .confirm(let account):
-            GroupedRows(header: "billing_account") {
-                Fact(key: "billing_account") { Text(verbatim: account.name) }
-            }
-            Notice(key: "affiliation_none")
+            permissionNote
+            linkDetails(account.name, shop: model.account?.shop?.shopName)
             MainAction("affiliation_request") { model.link(.request(account)) }
         case .consent(let detail):
             consent(detail)
         case .interrupted(let intent):
-            Notice(key: "affiliation_pending", tone: .attention)
-            retryDetails(intent.action)
+            Notice(key: "billing_unconfirmed", tone: .attention)
+            GroupedRows { retryDetails(intent.action) }
             MainAction("retry") { model.link(intent.action) }
-        case .awaitingConsentRead: Notice(key: "affiliation_pending", tone: .attention)
+        case .awaitingConsentRead:
+            Notice(key: "billing_unconfirmed", tone: .attention)
         case .review:
             Notice(key: "affiliation_review", tone: .attention)
         case .applied:
             Notice(key: "affiliation_applied", tone: .success)
+            coverageNote
         }
-        LinkAction("affiliation_refresh", action: model.refreshTrial)
+        if refreshOnly {
+            MainAction("affiliation_refresh", action: model.refreshTrial)
+        } else {
+            LinkAction("affiliation_refresh", action: model.refreshTrial)
+        }
+    }
+
+    private var refreshOnly: Bool {
+        switch state {
+        case .awaitingConsentRead, .review, .applied: true
+        case .consent(let detail):
+            !LinkDecision.grant.allowed(for: detail.status) && !LinkDecision.accept.allowed(for: detail.status)
+        case .accounts, .confirm, .interrupted: false
+        }
     }
 
     @ViewBuilder private func retryDetails(_ action: BillingAction) -> some View {
         switch action {
         case .create(let name):
-            Fact(key: "billing_create") { Text(verbatim: name) }
+            Fact(key: "billing_account") { Text(verbatim: name) }
         case .request(let account):
-            Fact(key: "affiliation_request") { Text(verbatim: account.name) }
+            Fact(key: "billing_account") { Text(verbatim: account.name) }
+            if let shop = model.account?.shop { Fact(key: "shop_name") { Text(verbatim: shop.shopName) } }
+            coverageNote
         case .decide(let request, let decision):
             let label =
                 switch decision {
@@ -48,23 +84,35 @@ struct AffiliationView: View {
                 case .revoke: "affiliation_revoke"
                 }
             Fact(key: label) { Text(verbatim: request.accountName) }
+            if let shop = model.account?.shop { Fact(key: "shop_name") { Text(verbatim: shop.shopName) } }
         }
     }
 
     @ViewBuilder private func choices(_ accounts: [BillingAccount]) -> some View {
-        Notice(key: "trial_affiliation")
-        if !accounts.isEmpty {
+        if accounts.isEmpty {
+            newBillingAccount()
+        } else {
             AdaptiveRow(split: .equal) {
-                GroupedRows(header: "billing_choose") {
+                GroupedRows {
                     ForEach(accounts) { account in
                         Button {
                             model.selectBilling(account)
                         } label: {
                             HStack(spacing: Measure.small) {
-                                Text(verbatim: account.name)
-                                    .font(TypeScale.body)
-                                    .foregroundStyle(brand.ink)
-                                    .fixedSize(horizontal: false, vertical: true)
+                                VStack(alignment: .leading, spacing: Measure.micro) {
+                                    Text(verbatim: account.name)
+                                        .font(.headline)
+                                        .foregroundStyle(brand.ink)
+                                    Text(
+                                        LocalizedStringKey(
+                                            account.role == "Owner" ? "billing_owner_role" : "billing_manager_role"
+                                        )
+                                    )
+                                    .font(.subheadline)
+                                    .foregroundStyle(brand.muted)
+                                }
+                                .fixedSize(horizontal: false, vertical: true)
+                                .multilineTextAlignment(.leading)
                                 Spacer(minLength: Measure.small)
                                 Image(systemName: "chevron.forward")
                                     .font(TypeScale.subheadline)
@@ -75,44 +123,67 @@ struct AffiliationView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                     }
                 }
-                newBillingAccount
+                newBillingAccount(header: "billing_another")
             }
-        } else {
-            newBillingAccount
         }
     }
 
-    @ViewBuilder private var newBillingAccount: some View {
+    private func newBillingAccount(header: String? = nil) -> some View {
         @Bindable var state = model
-        GroupedSection(header: "billing_create") {
+        return GroupedSection(header: header) {
             FormField(key: "billing_name", value: $state.billingName, contentType: .organizationName)
+            Text("billing_create_hint")
+                .font(TypeScale.subheadline)
+                .foregroundStyle(brand.muted)
+                .fixedSize(horizontal: false, vertical: true)
             MainAction("billing_create") { model.link(.create(model.billingName)) }
                 .disabled(model.billingName.trimmed.isEmpty)
         }
     }
 
-    @ViewBuilder private func consent(_ detail: LinkConsent) -> some View {
-        GroupedRows(header: "affiliation_consent") {
-            Fact(key: "billing_account") { Text(verbatim: detail.request.accountName) }
-            Fact(key: "shop_name") { Text(verbatim: detail.shopName) }
-            Text(verbatim: detail.ownerName)
-                .font(TypeScale.subheadline)
-                .foregroundStyle(brand.ink2)
-                .fixedSize(horizontal: false, vertical: true)
+    private var permissionNote: some View {
+        Text("billing_permission_hint")
+            .font(TypeScale.subheadline)
+            .foregroundStyle(brand.ink2)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var coverageNote: some View {
+        Text("affiliation_none")
+            .font(TypeScale.subheadline)
+            .foregroundStyle(brand.ink2)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func linkDetails(_ name: String, shop: String?, owner: String? = nil) -> some View {
+        GroupedRows {
+            Fact(key: "billing_account") { Text(verbatim: name) }
+            if let shop { Fact(key: "shop_name") { Text(verbatim: shop) } }
+            if let owner { Fact(key: "billing_shop_owner") { Text(verbatim: owner) } }
+            coverageNote
         }
-        Notice(key: "affiliation_none")
+    }
+
+    @ViewBuilder private func consent(_ detail: LinkConsent) -> some View {
+        if detail.status == "AwaitingConsent" { permissionNote }
+        linkDetails(detail.request.accountName, shop: detail.shopName, owner: detail.ownerName)
         switch detail.status {
         case "AwaitingConsent":
-            Notice(key: "affiliation_waiting")
             MainAction("affiliation_grant") { model.link(.decide(detail.request, .grant)) }
         case "Granted":
-            Notice(key: "affiliation_granted")
             MainAction("affiliation_accept") { model.link(.decide(detail.request, .accept)) }
-            LinkAction("affiliation_revoke") { model.link(.decide(detail.request, .revoke)) }
+            Button(role: .destructive) {
+                model.link(.decide(detail.request, .revoke))
+            } label: {
+                Text("affiliation_revoke")
+            }
+            .buttonStyle(SecondaryActionStyle())
+            .accessibilityIdentifier("affiliation_revoke")
         case "Accepted":
-            Notice(key: "affiliation_pending", tone: .attention)
+            EmptyView()
         default:
             Notice(key: "affiliation_review", tone: .attention)
         }
