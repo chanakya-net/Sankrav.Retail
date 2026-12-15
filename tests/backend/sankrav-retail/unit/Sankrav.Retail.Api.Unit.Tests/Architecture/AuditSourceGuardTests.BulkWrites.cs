@@ -156,7 +156,7 @@ public sealed partial class AuditSourceGuardTests
             "NotAudited: Billing replacement consent idempotency receipt.",
         ["Sankrav.Retail.Infrastructure/Billing/ShopAffiliationDelivery.cs::DeliverAsync"] =
             "NotAudited: Billing affiliation delivery receipt.",
-        ["Sankrav.Retail.Infrastructure/Billing/TrialActivationDelivery.cs::TryDeliverAsync"] =
+        ["Sankrav.Retail.Infrastructure/Billing/TrialActivationDelivery.cs::DeliverAsync"] =
             "NotAudited: Billing trial activation delivery receipt.",
     };
 
