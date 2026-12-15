@@ -5,6 +5,7 @@ using Sankrav.Retail.Application.Common.Posting;
 using Sankrav.Retail.Domain.Interfaces;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Features.Sales.Services;
 using Sankrav.Retail.Application.Features.Sales.Services.Pricing;
 using Sankrav.Retail.Application.Features.Sales.DTOs;
@@ -31,23 +32,19 @@ public sealed class SearchSellablesQueryHandler(
         SearchSellablesQuery query,
         CancellationToken cancellationToken)
     {
-        var user = await userRepository.GetByIdAsync(query.UserId, cancellationToken);
-        if (user is null)
+        var access = await ShopMemberAccess.LoadAsync(
+            userRepository,
+            shopRepository,
+            query.UserId,
+            query.ShopId,
+            Errors.Auth.UserNotFound,
+            cancellationToken);
+        if (access.IsError)
         {
-            return Errors.Auth.UserNotFound;
+            return access.FirstError;
         }
 
-        var shop = await shopRepository.GetByIdAsync(query.ShopId, cancellationToken);
-        if (shop is null)
-        {
-            return Errors.Shop.ShopNotFound;
-        }
-
-        var membership = await shopRepository.GetMembershipAsync(query.UserId, query.ShopId, cancellationToken);
-        if (membership is null)
-        {
-            return Errors.Shop.MembershipNotFound;
-        }
+        var shop = access.Value.Shop;
 
         return await PostingTransaction.RunAsync<IReadOnlyList<SellableDto>>(
             unitOfWork,
