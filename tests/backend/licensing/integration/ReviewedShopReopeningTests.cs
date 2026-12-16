@@ -56,7 +56,7 @@ public sealed partial class ReviewedShopReopeningTests(LicensingPostgreSqlFixtur
         var (owner, account) = await OpenShopAsync(fixture, at, paid);
         if (till)
         {
-            await RestrictionPropagationTests.OpenTillAsync(owner);
+            await RestrictionPropagationTests.EnableTillSettingsAsync(owner);
         }
 
         return (owner, account, await CloseShopAsync(owner, account));

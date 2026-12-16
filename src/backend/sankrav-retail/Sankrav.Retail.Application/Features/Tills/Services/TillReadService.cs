@@ -24,15 +24,6 @@ public sealed class TillReadService(ITillRepository tills, IShopRepository shops
             false,
             clock.Today(shop.BusinessTimeZoneId));
     }
-    public async Task<ErrorOr<IReadOnlyList<TillDto>>> TillsAsync(Guid shopId, Guid actorId, CancellationToken ct)
-    {
-        if (await shops.GetActiveRoleAsync(actorId, shopId, ct) is null)
-        {
-            return TillErrors.Forbidden;
-        }
-
-        return (await tills.ListTillsAsync(shopId, ct)).Select(x => new TillDto(x.Id, x.Name)).ToArray();
-    }
     public async Task<ErrorOr<TillPage<TillSessionDto>>> SessionsAsync(Guid shopId, Guid actorId, TillSessionState? state,
         DateOnly? date, (int Page, int PageSize) pagination, CancellationToken ct)
     {

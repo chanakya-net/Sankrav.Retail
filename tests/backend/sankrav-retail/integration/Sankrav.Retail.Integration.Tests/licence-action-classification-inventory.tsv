@@ -190,15 +190,13 @@ handler	Sankrav.Retail.Application.Features.Suppliers.Queries.GetSupplier.GetSup
 handler	Sankrav.Retail.Application.Features.Suppliers.Queries.GetSupplierDirectory.GetSupplierDirectoryQueryHandler.HandleAsync	History	history	-
 handler	Sankrav.Retail.Application.Features.Suppliers.Queries.GetSuppliers.GetSuppliersQueryHandler.HandleAsync	History	history	-
 handler	Sankrav.Retail.Application.Features.Tills.Commands.CloseTill.CloseTillCommandHandler.HandleAsync	TillCompletion	till-completion	-
-handler	Sankrav.Retail.Application.Features.Tills.Commands.CreateTill.CreateTillCommandHandler.HandleAsync	OperationalCapacity	operational-capacity	-
-handler	Sankrav.Retail.Application.Features.Tills.Commands.OpenTill.OpenTillCommandHandler.HandleAsync	OperationalCapacity	operational-capacity	-
+handler	Sankrav.Retail.Application.Features.Tills.Commands.OpenPersonalTill.OpenPersonalTillCommandHandler.HandleAsync	OperationalCapacity	operational-capacity	-
 handler	Sankrav.Retail.Application.Features.Tills.Commands.RecordTillCashMovement.RecordTillCashMovementCommandHandler.HandleAsync	OperationalCapacity	operational-capacity	-
 handler	Sankrav.Retail.Application.Features.Tills.Commands.ReviewTillClose.ReviewTillCloseCommandHandler.HandleAsync	TillCompletion	till-completion	-
 handler	Sankrav.Retail.Application.Features.Tills.Queries.GetTillCapabilities.GetTillCapabilitiesQueryHandler.HandleAsync	History	history	-
 handler	Sankrav.Retail.Application.Features.Tills.Queries.GetTillOperation.GetTillOperationQueryHandler.HandleAsync	Recovery	recovery	-
 handler	Sankrav.Retail.Application.Features.Tills.Queries.GetTillSession.GetTillSessionQueryHandler.HandleAsync	History	history	-
 handler	Sankrav.Retail.Application.Features.Tills.Queries.GetTillSessions.GetTillSessionsQueryHandler.HandleAsync	History	history	-
-handler	Sankrav.Retail.Application.Features.Tills.Queries.GetTills.GetTillsQueryHandler.HandleAsync	History	history	-
 handler	Sankrav.Retail.Application.Features.Users.Commands.AcceptShopInvitation.AcceptShopInvitationCommandHandler.HandleAsync	OperationalCapacity	operational-capacity	-
 handler	Sankrav.Retail.Application.Features.Users.Commands.ChangeMyPassword.ChangeMyPasswordCommandHandler.HandleAsync	Authentication	authentication	-
 handler	Sankrav.Retail.Application.Features.Users.Commands.CompleteInvitationOnboarding.CompleteInvitationOnboardingCommandHandler.HandleAsync	OperationalCapacity	operational-capacity	-
@@ -386,7 +384,6 @@ route	GET /api/suppliers	History	history	protected/request
 route	GET /api/suppliers/directory	History	history	protected/request
 route	GET /api/suppliers/{supplierId:guid}	History	history	protected/request
 route	GET /api/suppliers/{supplierId:guid}/ledger	History	history	protected/request
-route	GET /api/tills	History	history	protected/request
 route	GET /api/tills/capabilities	History	history	protected/request
 route	GET /api/tills/operations/{type}/{key}	Recovery	recovery	protected/request
 route	GET /api/tills/sessions	History	history	protected/request
@@ -547,11 +544,10 @@ route	POST /api/supplier-returns/preview	SourceCorrection	source-correction	prot
 route	POST /api/supplier-returns/{id:guid}/credit	SourceCorrection	source-correction	protected/request
 route	POST /api/suppliers	OperationalCapacity	operational-capacity	protected/recover-then-source
 route	POST /api/suppliers/{supplierId:guid}/payments	DueSettlement	due-settlement	protected/request
-route	POST /api/tills	OperationalCapacity	operational-capacity	protected/source
+route	POST /api/tills/sessions	OperationalCapacity	operational-capacity	protected/source
 route	POST /api/tills/sessions/{id:guid}/cash-movements	OperationalCapacity	operational-capacity	protected/source
 route	POST /api/tills/sessions/{id:guid}/close	TillCompletion	till-completion	protected/source
 route	POST /api/tills/sessions/{id:guid}/review	TillCompletion	till-completion	protected/source
-route	POST /api/tills/{id:guid}/sessions	OperationalCapacity	operational-capacity	protected/source
 route	POST /api/users/me/change-password	Authentication	authentication	protected/request
 route	POST /api/users/me/sessions/revoke-all	Authentication	authentication	protected/request
 route	POST /internal/licensing/v1/capacity-reductions/consume	InternalService	internal	anonymous/request

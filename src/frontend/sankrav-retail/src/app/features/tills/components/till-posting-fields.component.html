@@ -31,25 +31,6 @@
       </select>
     </label>
 
-    @if (context.selected()?.cashierId !== context.owner()?.userId) {
-      <label class="ib-field">
-        <span class="ib-label">
-          {{ 'tills.overrideReason' | transloco }}
-          <span class="ib-required" aria-hidden="true"></span>
-        </span>
-        <input
-          type="text"
-          class="ib-input"
-          [disabled]="disabled"
-          maxlength="500"
-          [placeholder]="'common.placeholders.reason' | transloco"
-          [ngModel]="context.overrideReason()"
-          (ngModelChange)="context.overrideReason.set($event)"
-          [ngModelOptions]="{ standalone: true }"
-        />
-      </label>
-    }
-
     @if (evidence) {
       <div class="ib-form-grid">
         <label class="ib-field">

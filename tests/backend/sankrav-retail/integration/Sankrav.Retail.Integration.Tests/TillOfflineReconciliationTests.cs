@@ -84,7 +84,7 @@ public sealed partial class TillOfflineReconciliationTests(PostgreSqlTestFixture
         var original = await app.Db.TillCloses.AsNoTracking().SingleAsync(x => x.SessionId == session.Id);
         var closeBytes = JsonSerializer.Serialize(original);
         var envelope = await app.Db.OfflineSubmissions.AsNoTracking().SingleAsync(x => x.ShopId == owner.ShopId);
-        var current = await app.OpenAsync(owner.ShopId, owner.UserId, session.TillId);
+        var current = await app.OpenAsync(owner.ShopId, owner.UserId);
         using var resolved = await ResolveTillAsync(client, owner, caseId, detail.GetProperty("version").GetUInt32(), payload);
         Assert.True(resolved.IsSuccessStatusCode, await resolved.Content.ReadAsStringAsync());
         var body = await resolved.Content.ReadFromJsonAsync<JsonElement>();
@@ -346,21 +346,12 @@ public sealed partial class TillOfflineReconciliationTests(PostgreSqlTestFixture
         Assert.Equal(9m, (await app.Db.InventoryBatches.SingleAsync(x => x.ShopId == owner.ShopId)).Quantity);
     }
 
-    [Theory]
-    [InlineData("tender")]
-    [InlineData("override")]
-    public async Task UnstorableFrozenTillText_RefusedBeforeEnvelope(string field)
+    [Fact]
+    public async Task UnstorableFrozenTillText_RefusedBeforeEnvelope()
     {
         using var client = CreateClient();
         var (owner, payload, _) = await ArrangeAsync(client);
-        if (field == "tender")
-        {
-            payload["tenderLines"]![0]!["externalReference"] = "bad\0reference";
-        }
-        else
-        {
-            payload["till"]!["overrideReason"] = "bad\0reason";
-        }
+        payload["tenderLines"]![0]!["externalReference"] = "bad\0reference";
 
         var result = await SyncAsync(client, owner.Token, payload);
         Assert.Equal("Sale.OfflineTextInvalid", result.GetProperty("errors")[0].GetProperty("code").GetString());

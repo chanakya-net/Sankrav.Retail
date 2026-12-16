@@ -29,15 +29,22 @@ final class LayoutTests: XCTestCase {
         initial.sendActions(for: .editingChanged)
         let position = try XCTUnwrap(initial.position(from: initial.beginningOfDocument, offset: 3))
         initial.selectedTextRange = initial.textRange(from: position, to: position)
-        for size in [inner, outer, inner, short, inner, outer] {
+        var prefix = "sam"
+        let sizes = [inner, outer, inner, short, inner, outer]
+        for (size, character) in zip(sizes, "abcdef") {
             try await screen.resize(size)
             let current = try screen.input("identifier")
             XCTAssertTrue(current === initial)
             XCTAssertTrue(current.isFirstResponder)
-            XCTAssertEqual(current.text, "sample")
-            XCTAssertEqual(screen.model.identity.identifier, "sample")
+            XCTAssertEqual(current.text, prefix + "ple")
+            XCTAssertEqual(screen.model.identity.identifier, prefix + "ple")
             let selection = try XCTUnwrap(current.selectedTextRange)
-            XCTAssertEqual(current.offset(from: current.beginningOfDocument, to: selection.start), 3)
+            XCTAssertTrue(selection.isEmpty)
+            XCTAssertEqual(current.offset(from: current.beginningOfDocument, to: selection.start), prefix.count)
+            current.insertText(String(character))
+            prefix.append(character)
+            XCTAssertEqual(current.text, prefix + "ple")
+            XCTAssertEqual(screen.model.identity.identifier, prefix + "ple")
             XCTAssertGreaterThanOrEqual(current.bounds.height, Measure.touch)
         }
         let count = await device.api.writes(to: "auth/login")

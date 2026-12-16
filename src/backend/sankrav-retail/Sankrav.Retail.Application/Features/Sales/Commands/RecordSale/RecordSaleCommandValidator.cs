@@ -34,15 +34,6 @@ public sealed class RecordSaleCommandValidator : AbstractValidator<RecordSaleCom
                     { ErrorCode = Errors.Till.SessionRequired.Code });
             }
 
-            if (command.Till?.OverrideReason?.Trim().Length > 500)
-            {
-                context.AddFailure(
-                    new FluentValidation.Results.ValidationFailure(
-                        nameof(command.Till),
-                        Errors.Till.OverrideReasonRequired.Description)
-                    { ErrorCode = Errors.Till.OverrideReasonRequired.Code });
-            }
-
             if (command.TenderLines is not null)
             {
                 var valid = SaleTenderPolicy.Validate(command.PaymentMethod, command.PaidAmount, command.TenderLines);

@@ -17,8 +17,7 @@ public sealed class TillSessionListTests(PostgreSqlTestFixture fixture)
         var connection = database.MigratorConnectionString;
         var (shop, owner, cashier, other) = await SeedAsync(connection);
         await using var app = new TillTestContext(connection);
-        var till = await app.CreateAsync(shop, owner);
-        var first = await app.OpenAsync(shop, cashier, till.Id);
+        var first = await app.OpenAsync(shop, cashier);
         var closed = Success(await app.Lifecycle.CloseAsync(
             new(shop, cashier, first.Id, 990m, "short ten", first.Version, "count"),
             default));
@@ -26,7 +25,7 @@ public sealed class TillSessionListTests(PostgreSqlTestFixture fixture)
             new(shop, owner, first.Id, "count acknowledged", closed.Version, "review"),
             default));
         app.Time.Now = app.Time.Now.AddMinutes(1);
-        var second = await app.OpenAsync(shop, other, till.Id);
+        var second = await app.OpenAsync(shop, other);
         var moved = Success(await app.Lifecycle.MoveAsync(
             new(shop, other, second.Id, -1m, 300m, "bank drop", second.Version, "move"),
             default));
@@ -57,8 +56,8 @@ public sealed class TillSessionListTests(PostgreSqlTestFixture fixture)
         var connection = database.MigratorConnectionString;
         var (shop, owner, cashier, other) = await SeedAsync(connection);
         await using var app = new TillTestContext(connection);
-        var first = await app.OpenAsync(shop, cashier, (await app.CreateAsync(shop, owner)).Id);
-        var second = await app.OpenAsync(shop, other, (await app.CreateAsync(shop, owner, "Back")).Id);
+        var first = await app.OpenAsync(shop, cashier);
+        var second = await app.OpenAsync(shop, other, "Back");
         var commands = 0;
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseNpgsql(connection)

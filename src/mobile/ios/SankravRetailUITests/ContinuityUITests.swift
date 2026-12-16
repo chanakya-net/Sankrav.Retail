@@ -19,29 +19,19 @@ final class ContinuityUITests: XCTestCase {
     func testEditingSurvivesPortraitLandscapePortraitAndTheReverse() async throws {
         let app = setup()
         let field = app.textFields["identifier"]
-        var expected = ""
-        let edits: [(UIDeviceOrientation, String)] = [
-            (.portrait, "a"), (.landscapeLeft, "b"), (.portrait, "c"),
-            (.landscapeLeft, "d"), (.portrait, "e"), (.landscapeLeft, "f"),
+        // Exercise actual device rotation without switching between simulated hardware
+        // and software keyboards. LayoutTests checks each edit, focus and cursor in UIKit.
+        let draft = "abcdef"
+        field.tap()
+        field.typeText(draft)
+        try await assertInput(field, matching: draft)
+        let turns: [UIDeviceOrientation] = [
+            .landscapeLeft, .portrait, .landscapeLeft, .portrait, .landscapeLeft, .portrait,
         ]
-        for (direction, character) in edits {
+        for direction in turns {
             rotate(app, to: direction)
             XCTAssertTrue(field.waitForExistence(timeout: 12))
-            if expected.isEmpty {
-                field.tap()
-            } else {
-                try await assertInput(field, matching: expected)
-            }
-            // Rotation can hide the software keyboard. Send exactly one key to the
-            // current responder without tapping the field again or retrying input.
-            let key = app.keys[character]
-            if key.wait(for: \.isHittable, toEqual: true, timeout: 8) {
-                key.tap()
-            } else {
-                app.typeKey(character, modifierFlags: [])
-            }
-            expected += character
-            try await assertInput(field, matching: expected)
+            try await assertInput(field, matching: draft)
             XCTAssertTrue(app.buttons["login"].exists)
         }
     }

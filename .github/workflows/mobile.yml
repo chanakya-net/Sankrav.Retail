@@ -29,6 +29,9 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
       - package.json
       - bun.lock
       - "!**/*.md"
+  # Scheduled and manual runs have no diff base and validate both platforms.
+  schedule:
+    - cron: "47 20 * * *"
   workflow_dispatch:
 
 permissions:

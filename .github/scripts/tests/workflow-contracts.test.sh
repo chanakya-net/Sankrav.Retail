@@ -299,6 +299,8 @@ detect_script = File.read(File.join(root, ".github", "scripts", "detect-changed-
 assert(triggers(mobile).fetch("pull_request") == { "branches" => ["main"] },
        "Mobile validation must always return a PR result")
 assert(mobile.fetch("permissions") == { "contents" => "read" }, "Mobile builds cannot request write permissions")
+assert(triggers(mobile).fetch("schedule").any? { |entry| entry.fetch("cron").match?(/\A\d+ \d+ \* \* \*\z/) },
+       "Run full native regression daily")
 mobile_paths = triggers(mobile).dig("push", "paths")
 %w[
   .github/workflows/mobile.yml .github/scripts/detect-changed-projects.sh .gitignore

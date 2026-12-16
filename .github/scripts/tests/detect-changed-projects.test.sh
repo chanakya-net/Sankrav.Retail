@@ -96,7 +96,21 @@ expect 'web i18n change skips Android' mobile_android false src/frontend/sankrav
 expect 'web i18n change still selects merchant web' merchant_web true src/frontend/sankrav-retail/public/assets/i18n/hi-IN.json
 expect 'licensing private API skips mobile' mobile_checks false "$licensing_change"
 expect 'unrelated licensing contracts' mobile_checks false tests/contracts/licensing/refund-request-v1.json
-for input in "$merchant_change" src/backend/shared/Sankrav.Retail.Shared.Web/SafeErrorFactory.cs \
+retail=src/backend/sankrav-retail/Sankrav.Retail
+for input in src/frontend/licensing/src/app/app.ts "$retail.Api/Controllers/TillsController.cs" \
+  "$retail.Api/Controllers/SalesController.Offline.cs" "$retail.Application/Features/Tills/Commands/OpenPersonalTill.cs" \
+  "$retail.Application/Common/Errors/Errors.Till.cs" "$retail.Domain/Common/Errors.Till.cs" \
+  "$retail.Infrastructure/Migrations/Update.cs" src/backend/sankrav-retail/Dockerfile; do
+  expect "$input skips native builds" mobile_checks false "$input"
+done
+expect 'till API still runs merchant backend' backend_suites "[${merchant_suite}]" "$retail.Api/Controllers/TillsController.cs"
+expect 'till and web translations only need shared checks' mobile_android false \
+  "$retail.Api/Controllers/TillsController.cs" src/frontend/sankrav-retail/public/assets/i18n/en-IN.json
+for input in "$retail.Api/Controllers/BillingController.Status.cs" "$retail.Api/Controllers/ShopsController.Requests.cs" \
+  "$retail.Application/Common/Errors/Errors.Auth.cs" \
+  "$retail.Api/Controllers/ItemsController.cs" "$retail.Api/Controllers/EmailOwnershipController.cs" \
+  "$retail.Application/Features/Dashboard/Queries/GetDashboard/GetDashboardQuery.cs" "$retail.Domain/Common/GstStateCodes.cs" \
+  "$merchant_change" src/backend/shared/Sankrav.Retail.Shared.Web/SafeErrorFactory.cs \
   tests/contracts/licensing/shop-trial-v1.json tests/contracts/licensing/offline-permit-v1.json \
   tests/contracts/licensing/offline-permit-delivery-v1.json tests/contracts/quantity-units-v1.json \
   tests/contracts/offline-invoice-arithmetic-v1.json tests/contracts/mobile/onboarding-v1.json \

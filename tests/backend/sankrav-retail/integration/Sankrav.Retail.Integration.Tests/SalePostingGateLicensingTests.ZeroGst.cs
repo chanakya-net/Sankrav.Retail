@@ -81,8 +81,7 @@ public sealed partial class SalePostingGateLicensingTests
         await TillTestContext.OptInAsync(Migrator, binding.Shop);
         await using var tills = new TillTestContext(Migrator, new TillTestClock { Now = _clock.Now });
         var actor = await tills.Db.ShopMemberships.Where(x => x.ShopId == binding.Shop).Select(x => x.UserId).SingleAsync(Ct);
-        var till = await tills.CreateAsync(binding.Shop, actor);
-        var session = await tills.OpenAsync(binding.Shop, actor, till.Id);
+        var session = await tills.OpenAsync(binding.Shop, actor);
         var sale = SaleRequest(goods);
         var request = new
         {

@@ -33,6 +33,7 @@ internal sealed class TillSessionConfiguration : IEntityTypeConfiguration<TillSe
         b.Property(x => x.OverrideReason).HasMaxLength(500);
         b.Property(x => x.OpeningFloat).HasColumnType("numeric");
         b.HasIndex(x => new { x.ShopId, x.TillId }).IsUnique().HasFilter("state = 1");
+        b.HasIndex(x => new { x.ShopId, x.CashierId }).IsUnique().HasFilter("state = 1");
         b.HasIndex(x => new { x.ShopId, x.CashierId, x.BusinessDate });
         b.HasOne<Till>().WithMany().HasPrincipalKey(x => new { x.Id, x.ShopId })
             .HasForeignKey(x => new { Id = x.TillId, x.ShopId }).OnDelete(DeleteBehavior.Restrict);

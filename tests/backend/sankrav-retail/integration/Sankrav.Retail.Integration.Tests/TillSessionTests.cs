@@ -33,14 +33,15 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
         await using var db = await fixture.AcquireDatabaseAsync();
         var (shop, owner, _, _) = await SeedAsync(db.MigratorConnectionString);
         await using var app = new TillTestContext(db.MigratorConnectionString);
-        var session = await app.OpenAsync(shop, owner, (await app.CreateAsync(shop, owner)).Id);
+        var session = await app.OpenAsync(shop, owner);
         if (overdue)
         {
             app.Time.Now = app.Time.Now.AddDays(1);
         }
 
-        var command = new Sankrav.Retail.Application.Features.Tills.Commands.CloseTill.CloseTillCommand(shop, owner, session.Id, 1000m,
-            overdue ? "Forgotten drawer counted" : null, session.Version, "role-replay", FinalizeOverdue: overdue);
+        var command = new Sankrav.Retail.Application.Features.Tills.Commands.CloseTill.CloseTillCommand(shop, owner, session.Id,
+            overdue ? 990m : 1000m,
+            overdue ? "Forgotten drawer counted short" : null, session.Version, "role-replay", FinalizeOverdue: overdue);
         Success(await app.Lifecycle.CloseAsync(command, default));
         await app.Db.Database.ExecuteSqlAsync($"UPDATE shop_memberships SET role=3 WHERE shop_id={shop} AND user_id={owner}");
         app.Db.ChangeTracker.Clear();
@@ -48,7 +49,7 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
         var replay = await app.Lifecycle.CloseAsync(command, default);
         if (overdue)
         {
-            Assert.Equal("Till.Forbidden", replay.FirstError.Code);
+            Assert.Equal("Till.OverdueVarianceRequiresOwner", replay.FirstError.Code);
         }
         else
         {
@@ -64,18 +65,13 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
         await using var db = await fixture.AcquireDatabaseAsync();
         var (shop, owner, cashier, other) = await SeedAsync(db.MigratorConnectionString);
         await using var app = new TillTestContext(db.MigratorConnectionString);
-        var session = await app.OpenAsync(shop, cashier, (await app.CreateAsync(shop, owner)).Id);
+        var session = await app.OpenAsync(shop, cashier);
         await app.Db.Database.ExecuteSqlAsync($"UPDATE shop_memberships SET status={status} WHERE shop_id={shop} AND user_id={cashier}");
         app.Db.ChangeTracker.Clear();
         Assert.Equal(
             "Till.OverrideReasonRequired",
             (await app.Lifecycle.CloseAsync(
                 new(shop, owner, session.Id, 1000m, null, session.Version, "missing-override"),
-                default)).FirstError.Code);
-        Assert.Equal(
-            "Till.Forbidden",
-            (await app.Lifecycle.OpenAsync(
-                new(shop, owner, session.TillId, cashier, 0m, "inactive-open", "Cashier left"),
                 default)).FirstError.Code);
         var closed = await app.Lifecycle.CloseAsync(
             new(shop, owner, session.Id, 1000m, null, session.Version, "finalize-removed", "Cashier left; counted drawer"),
@@ -86,9 +82,9 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
         Assert.Equal(session.BusinessDate, saved.Close.BusinessDate);
         Assert.Equal("Cashier left; counted drawer", saved.Close.OverrideReason);
         Assert.Equal(
-            "Till.Forbidden",
+            "Till.CashierMismatch",
             (await app.Lifecycle.MoveAsync(
-                new(shop, owner, session.Id, 1m, 1m, "No trading", saved.Version, "blocked-trading", "Cashier left"),
+                new(shop, owner, session.Id, 1m, 1m, "No trading", saved.Version, "blocked-trading"),
                 default)).FirstError.Code);
         Assert.Equal(
             "Till.Forbidden",
@@ -120,16 +116,13 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
         await using var db = await fixture.AcquireDatabaseAsync();
         var (shop, owner, cashier, other) = await SeedAsync(db.MigratorConnectionString);
         await using var app = new TillTestContext(db.MigratorConnectionString);
-        var till = await app.CreateAsync(shop, owner);
-        var session = await app.OpenAsync(shop, cashier, till.Id);
+        var session = await app.OpenAsync(shop, cashier);
         var wrongCashier = await app.Lifecycle.MoveAsync(new(shop, other, session.Id, 1m, 10m, "float", session.Version, "other"), default);
         Assert.Equal("Till.CashierMismatch", wrongCashier.FirstError.Code);
         var wrongShop = await app.Lifecycle.CloseAsync(
             new(Guid.NewGuid(), owner, session.Id, 1000m, null, session.Version, "wrong-shop"),
             default);
         Assert.Equal("Till.Forbidden", wrongShop.FirstError.Code);
-        var wrongTill = await app.Lifecycle.OpenAsync(new(shop, cashier, Guid.NewGuid(), cashier, 0m, "wrong-till"), default);
-        Assert.Equal("Till.NotFound", wrongTill.FirstError.Code);
         var lookup = await app.Reads.OperationAsync(
             shop,
             other,
@@ -143,36 +136,32 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
     }
 
     [Fact]
-    public async Task ManagerOverride_RequiresReason()
+    public async Task OwnerOverride_AppliesToCloseOnlyAndRejectsCrossUserPosting()
     {
         await using var db = await fixture.AcquireDatabaseAsync();
         var (shop, owner, cashier, _) = await SeedAsync(db.MigratorConnectionString);
         await using var app = new TillTestContext(db.MigratorConnectionString);
-        var till = await app.CreateAsync(shop, owner);
-        var missing = await app.Lifecycle.OpenAsync(new(shop, owner, till.Id, cashier, 1000m, "override-open"), default);
-        Assert.Equal("Till.OverrideReasonRequired", missing.FirstError.Code);
-        var session = await app.OpenAsync(shop, cashier, till.Id);
+        var session = await app.OpenAsync(shop, cashier);
         var move = await app.Lifecycle.MoveAsync(new(shop, owner, session.Id, 1m, 10m, "float", session.Version, "override-move"), default);
-        Assert.Equal("Till.OverrideReasonRequired", move.FirstError.Code);
-        var posted = Success(
-            await app.Lifecycle.MoveAsync(
-                new(shop, owner, session.Id, 1m, 10m, "float", session.Version, "override-move", "cashier assistance"),
+        Assert.Equal("Till.CashierMismatch", move.FirstError.Code);
+        var missingCloseReason = await app.Lifecycle.CloseAsync(
+            new(shop, owner, session.Id, 1000m, null, session.Version, "override-close-missing"),
+            default);
+        Assert.Equal("Till.OverrideReasonRequired", missingCloseReason.FirstError.Code);
+        var closed = Success(
+            await app.Lifecycle.CloseAsync(
+                new(shop, owner, session.Id, 1000m, null, session.Version, "override-close", "cashier left early"),
                 default));
-        var detail = Success(await app.Reads.SessionAsync(shop, owner, session.Id, 1, 20, default));
-        Assert.Equal(1010m, posted.ExpectedCash);
-        Assert.Equal("cashier assistance", Assert.Single(detail.Sources.Items).OverrideReason);
-        Assert.Equal("override-move", Assert.Single(detail.Sources.Items).OperationKey);
-        Assert.Equal("float", Assert.Single(detail.Sources.Items).Reason);
+        Assert.Equal("cashier left early", closed.Close!.OverrideReason);
     }
 
     [Fact]
     public async Task MovementChangesVersion_StaleCloseRejected()
     {
         await using var db = await fixture.AcquireDatabaseAsync();
-        var (shop, owner, cashier, _) = await SeedAsync(db.MigratorConnectionString);
+        var (shop, _, cashier, _) = await SeedAsync(db.MigratorConnectionString);
         await using var app = new TillTestContext(db.MigratorConnectionString);
-        var till = await app.CreateAsync(shop, owner);
-        var session = await app.OpenAsync(shop, cashier, till.Id);
+        var session = await app.OpenAsync(shop, cashier);
         var moved = Success(
             await app.Lifecycle.MoveAsync(new(shop, cashier, session.Id, -1m, 300m, "bank drop", session.Version, "move"), default));
         Assert.NotEqual(session.Version, moved.Version);
@@ -188,7 +177,7 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
         await using var db = await fixture.AcquireDatabaseAsync();
         var (shop, owner, cashier, _) = await SeedAsync(db.MigratorConnectionString);
         await using var app = new TillTestContext(db.MigratorConnectionString);
-        var session = await app.OpenAsync(shop, cashier, (await app.CreateAsync(shop, owner)).Id);
+        var session = await app.OpenAsync(shop, cashier);
         var closed = Success(
             await app.Lifecycle.CloseAsync(new(shop, cashier, session.Id, 990m, "short ten", session.Version, "count"), default));
         Assert.True(closed.AwaitingReview);
@@ -218,7 +207,7 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
         await using var db = await fixture.AcquireDatabaseAsync();
         var (shop, owner, cashier, _) = await SeedAsync(db.MigratorConnectionString);
         await using var app = new TillTestContext(db.MigratorConnectionString);
-        var session = await app.OpenAsync(shop, cashier, (await app.CreateAsync(shop, owner)).Id);
+        var session = await app.OpenAsync(shop, cashier);
         app.Time.Now = app.Time.Now.AddDays(1);
         Assert.Equal(
             "Till.Overdue",
@@ -226,13 +215,13 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
                 new(shop, cashier, session.Id, 1m, 10m, "float", session.Version, "late-move"),
                 default)).FirstError.Code);
         Assert.Equal(
-            "Till.Forbidden",
+            "Till.OverdueVarianceRequiresOwner",
             (await app.Lifecycle.CloseAsync(
-                new(shop, cashier, session.Id, 1000m, "late count", session.Version, "late-staff", FinalizeOverdue: true),
+                new(shop, cashier, session.Id, 990m, "late count short", session.Version, "late-staff", FinalizeOverdue: true),
                 default)).FirstError.Code);
         var closed = Success(
             await app.Lifecycle.CloseAsync(
-                new(shop, owner, session.Id, 1000m, "late count", session.Version, "late-manager", "cashier absent", true),
+                new(shop, owner, session.Id, 990m, "late count short", session.Version, "late-owner", "cashier absent", true),
                 default));
         Assert.True(closed.Close!.IsOverdue);
         Assert.Equal(session.BusinessDate, closed.Close.BusinessDate);
@@ -245,7 +234,7 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
         await using var db = await fixture.AcquireDatabaseAsync();
         var (shop, owner, cashier, _) = await SeedAsync(db.MigratorConnectionString);
         await using var app = new TillTestContext(db.MigratorConnectionString);
-        var session = await app.OpenAsync(shop, cashier, (await app.CreateAsync(shop, owner)).Id);
+        var session = await app.OpenAsync(shop, cashier);
         await TillTestContext.SetTrackingAsync(db.MigratorConnectionString, shop, false);
         await using (var transaction = await app.Db.Database.BeginTransactionAsync())
         {
@@ -269,8 +258,7 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
         await using var db = await fixture.AcquireDatabaseAsync();
         var (shop, owner, cashier, _) = await SeedAsync(db.MigratorConnectionString);
         await using var app = new TillTestContext(db.MigratorConnectionString);
-        var till = await app.CreateAsync(shop, owner);
-        var session = await app.OpenAsync(shop, cashier, till.Id);
+        var session = await app.OpenAsync(shop, cashier);
         var request = new RecordTillCashMovementCommand(shop, cashier, session.Id, 1m, 100m, "float", session.Version, "move-replay");
         var moved = Success(await app.Lifecycle.MoveAsync(request, default));
         var closeRequest = new CloseTillCommand(shop, cashier, session.Id, 1100m, null, moved.Version, "close-replay");
@@ -299,7 +287,7 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
         await using var db = await fixture.AcquireDatabaseAsync();
         var (shop, owner, cashier, _) = await SeedAsync(db.MigratorConnectionString);
         await using var app = new TillTestContext(db.MigratorConnectionString);
-        var dto = await app.OpenAsync(shop, cashier, (await app.CreateAsync(shop, owner)).Id);
+        var dto = await app.OpenAsync(shop, cashier);
         await using var tx = await app.Db.Database.BeginTransactionAsync();
         Success(await app.Periods.AuthorizeForWriteAsync(shop, dto.BusinessDate));
         var session = Success(await app.Posting.AcquireAsync(shop, cashier, new(dto.Id), dto.BusinessDate))!;
@@ -343,7 +331,7 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
         await using var db = await fixture.AcquireDatabaseAsync();
         var (shop, owner, cashier, _) = await SeedAsync(db.MigratorConnectionString);
         await using var app = new TillTestContext(db.MigratorConnectionString);
-        var dto = await app.OpenAsync(shop, cashier, (await app.CreateAsync(shop, owner)).Id);
+        var dto = await app.OpenAsync(shop, cashier);
         await using (var tx = await app.Db.Database.BeginTransactionAsync())
         {
             Success(await app.Periods.AuthorizeForWriteAsync(shop, dto.BusinessDate));
@@ -379,8 +367,7 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
         Assert.Equal(-10m, closed.Close!.Variance);
         Assert.Equal(6, closed.Close.LastMovementSequence);
         Assert.Equal(6, closed.Close.Totals.MovementCount);
-        await app.CreateAsync(shop, owner, "Second");
-        var next = await app.OpenAsync(shop, cashier, dto.TillId);
+        var next = await app.OpenAsync(shop, cashier, "Second");
         Success(await app.Lifecycle.MoveAsync(new(shop, cashier, next.Id, 1m, 50m, "next float", next.Version, "next-move"), default));
         var historical = Success(await app.Reads.SessionAsync(shop, owner, dto.Id, 1, 20, default));
         Assert.True(
@@ -395,7 +382,7 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
         await using var db = await fixture.AcquireDatabaseAsync();
         var (shop, owner, cashier, _) = await SeedAsync(db.MigratorConnectionString);
         await using var app = new TillTestContext(db.MigratorConnectionString);
-        var dto = await app.OpenAsync(shop, cashier, (await app.CreateAsync(shop, owner)).Id);
+        var dto = await app.OpenAsync(shop, cashier);
         app.Time.Now = new DateTimeOffset(2026, 12, 1, 6, 0, 0, TimeSpan.Zero);
         var period = await app.Db.PostingPeriods.SingleAsync(x => x.ShopId == shop);
         Success(period.Close(owner, app.Clock.UtcNow, app.Clock.Today("Asia/Kolkata"), "month ended"));
@@ -421,7 +408,7 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
         await using var db = await fixture.AcquireDatabaseAsync();
         var (shop, owner, cashier, other) = await SeedAsync(db.MigratorConnectionString);
         await using var app = new TillTestContext(db.MigratorConnectionString);
-        var dto = await app.OpenAsync(shop, cashier, (await app.CreateAsync(shop, owner)).Id);
+        var dto = await app.OpenAsync(shop, cashier);
         string missing;
         string differentCashier;
         string mismatch;
@@ -466,17 +453,11 @@ public sealed class TillSessionTests(PostgreSqlTestFixture fixture)
             $"/api/shops/{shopId}/till-settings",
             new { enabled = true, expectedVersion = 0, reason = "Start daily counts", confirmed = true });
         settingsEnabled.EnsureSuccessStatusCode();
-        using var dbScope = factory.Services.CreateScope();
-        var db = dbScope.ServiceProvider.GetRequiredService<Sankrav.Retail.Infrastructure.Data.ApplicationDbContext>();
-        var ownerId = (await db.ShopMemberships.SingleAsync(x => x.ShopId == shopId)).UserId;
         var capability = await client.GetFromJsonAsync<JsonElement>("/api/tills/capabilities");
         Assert.True(capability.GetProperty("enabled").GetBoolean());
-        var tillResponse = await client.PostAsJsonAsync("/api/tills", new { name = "Front", operationKey = "create" });
-        Assert.Equal(HttpStatusCode.OK, tillResponse.StatusCode);
-        var till = await tillResponse.Content.ReadFromJsonAsync<TillDto>();
         var opened = await client.PostAsJsonAsync(
-            $"/api/tills/{till!.Id}/sessions",
-            new { cashierId = ownerId, openingFloat = 1000m, operationKey = "open" });
+            "/api/tills/sessions",
+            new { name = "Front", openingFloat = 1000m, operationKey = "open" });
         Assert.Equal(HttpStatusCode.OK, opened.StatusCode);
         var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
         jsonOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());

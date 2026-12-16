@@ -1,18 +1,16 @@
 using FluentValidation;
 using Sankrav.Retail.Domain.ValueObjects;
 
-namespace Sankrav.Retail.Application.Features.Tills.Commands.OpenTill;
+namespace Sankrav.Retail.Application.Features.Tills.Commands.OpenPersonalTill;
 
-public sealed class OpenTillCommandValidator : AbstractValidator<OpenTillCommand>
+public sealed class OpenPersonalTillCommandValidator : AbstractValidator<OpenPersonalTillCommand>
 {
-    public OpenTillCommandValidator()
+    public OpenPersonalTillCommandValidator()
     {
         RuleFor(x => x.ShopId).NotEmpty();
         RuleFor(x => x.ActorUserId).NotEmpty();
         RuleFor(x => x.OperationKey).NotEmpty().Must(x => x is not null && x.Trim().Length <= 128);
-        RuleFor(x => x.TillId).NotEmpty();
-        RuleFor(x => x.CashierId).NotEmpty();
+        RuleFor(x => x.Name).NotEmpty().Must(x => x is not null && x.Trim().Length <= 100);
         RuleFor(x => x.OpeningFloat).Must(x => TillMoney.IsValid(x) && x >= 0);
-        RuleFor(x => x.OverrideReason).MaximumLength(500);
     }
 }

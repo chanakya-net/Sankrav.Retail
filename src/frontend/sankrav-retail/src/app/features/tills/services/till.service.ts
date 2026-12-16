@@ -16,7 +16,6 @@ import {
 } from '../../../core/services/financial-operation-intent.service';
 import { TillDraftService } from './till-draft.service';
 import type {
-  Till,
   TillCapabilities,
   TillSession,
   TillSessionDetail,
@@ -32,14 +31,6 @@ export class TillService {
   private readonly base = `${API_BASE_URL}/tills`;
   capabilities() {
     return this.http.get<TillCapabilities>(`${this.base}/capabilities`);
-  }
-  members() {
-    return this.http.get<
-      { userId: string; firstName: string; lastName: string; email?: string | null; status: string }[]
-    >(`${API_BASE_URL}/users`);
-  }
-  tills() {
-    return this.http.get<Till[]>(this.base);
   }
   sessions(page = 1, state = '') {
     return this.http.get<TillPage<TillSession>>(`${this.base}/sessions`, {

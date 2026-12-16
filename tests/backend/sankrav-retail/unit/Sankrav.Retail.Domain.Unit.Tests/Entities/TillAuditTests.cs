@@ -11,11 +11,18 @@ public sealed class TillAuditTests
     {
         var shop = Guid.NewGuid();
         var actor = Guid.NewGuid();
-        var till = Till.Create(shop, "  Front desk  ", actor, DateTimeOffset.UtcNow).Value;
+        var till = Till.CreatePersonal(shop, actor, "  Front desk  ", DateTimeOffset.UtcNow).Value;
         Assert.Equal("FRONT DESK", till.NormalizedName);
         Assert.Equal("Front desk", till.Name);
-        Assert.True(Till.Create(Guid.Empty, "desk", actor, DateTimeOffset.UtcNow).IsError);
-        Assert.True(Till.Create(shop, " ", actor, DateTimeOffset.UtcNow).IsError);
+        Assert.Equal(actor, till.OwnerUserId);
+        Assert.True(Till.CreatePersonal(Guid.Empty, actor, "desk", DateTimeOffset.UtcNow).IsError);
+        Assert.True(Till.CreatePersonal(shop, Guid.Empty, "desk", DateTimeOffset.UtcNow).IsError);
+        Assert.True(Till.CreatePersonal(shop, actor, " ", DateTimeOffset.UtcNow).IsError);
+
+        Assert.False(till.Rename("  Counter 2  ").IsError);
+        Assert.Equal("Counter 2", till.Name);
+        Assert.Equal("COUNTER 2", till.NormalizedName);
+        Assert.True(till.Rename(" ").IsError);
     }
 
     [Fact]

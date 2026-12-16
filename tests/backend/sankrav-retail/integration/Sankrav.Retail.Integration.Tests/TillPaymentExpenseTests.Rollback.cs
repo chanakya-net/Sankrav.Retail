@@ -41,7 +41,7 @@ public sealed partial class TillPaymentExpenseTests
         using var recovery = await setup.Client.GetAsync(
             $"/api/financial-operations/expense-record/{expense["operationKey"]!.GetValue<string>()}");
         recovery.EnsureSuccessStatusCode();
-        payment["till"]!["overrideReason"] = "changed";
+        payment["till"]!["sessionId"] = Guid.NewGuid();
         expense["tenderLine"]!["method"] = "Upi";
         using var conflictPayment = await setup.Client.PostAsJsonAsync($"/api/customers/{setup.Customer}/payments", payment);
         using var conflictExpense = await setup.Client.PostAsJsonAsync("/api/expenses", expense);
@@ -252,7 +252,7 @@ public sealed partial class TillPaymentExpenseTests
 #pragma warning disable CA2000 // Keep the resource available for the full test fixture lifetime.
         var app = new TillTestContext(factory.MigratorConnectionString, new TillTestClock { Now = DateTimeOffset.UtcNow });
 #pragma warning restore CA2000
-        var session = await app.OpenAsync(shop.Id, actor, (await app.CreateAsync(shop.Id, actor)).Id);
+        var session = await app.OpenAsync(shop.Id, actor);
         return new(factory, client, app, shop.Id, actor, customer.Id, session);
     }
 

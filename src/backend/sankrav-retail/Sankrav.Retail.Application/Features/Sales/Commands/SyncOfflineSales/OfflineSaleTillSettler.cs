@@ -241,7 +241,7 @@ public sealed class OfflineSaleTillSettler(
         }
         else if (till.NormalSession is { } session)
         {
-            var attached = sale.AttachTillSettlement(session.Id, request.Sale.Till!.OverrideReason, request.Sale.TenderLines ?? []);
+            var attached = sale.AttachTillSettlement(session.Id, null, request.Sale.TenderLines ?? []);
             if (attached.IsError)
             {
                 return attached.Errors;

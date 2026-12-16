@@ -36,7 +36,6 @@ internal sealed class TillSessionPolicy : ITillSessionPolicy
         Guid shopId,
         Guid actorId,
         Guid cashierId,
-        string? overrideReason,
         CancellationToken ct = default)
     {
         var role = await _shops.GetActiveRoleAsync(actorId, shopId, ct);
@@ -45,27 +44,7 @@ internal sealed class TillSessionPolicy : ITillSessionPolicy
             return TillErrors.Forbidden;
         }
 
-        if (actorId == cashierId)
-        {
-            return Result.Success;
-        }
-
-        if (role is not (ShopRole.Owner or ShopRole.Manager))
-        {
-            return TillErrors.CashierMismatch;
-        }
-
-        if (await _shops.GetActiveRoleAsync(cashierId, shopId, ct) is null)
-        {
-            return TillErrors.Forbidden;
-        }
-
-        if (string.IsNullOrWhiteSpace(overrideReason) || overrideReason.Trim().Length > 500)
-        {
-            return TillErrors.OverrideReasonRequired;
-        }
-
-        return Result.Success;
+        return actorId == cashierId ? Result.Success : TillErrors.CashierMismatch;
     }
 
     public ErrorOr<Success> ValidateTradingDate(TillSession session, DateOnly sourceDate, DateOnly today)

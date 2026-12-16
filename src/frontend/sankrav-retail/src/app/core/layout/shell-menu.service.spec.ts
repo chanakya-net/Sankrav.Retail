@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ShopGstCatalogueContextService, type GstReturnsCapability } from '../../shared/gst/shop-gst-catalogue-context.service';
 import { LocalizationService } from '../i18n/localization.service';
 import { ShopSubscriptionCueService } from '../../features/billing/status/shop-subscription-cue.service';
+import { TillContextService } from '../../features/tills/services/till-context.service';
 import { ShopPermissionsService } from './shop-permissions.service';
 import { ShellMenuService, type ShellMenuItem as MenuItem } from './shell-menu.service';
 
@@ -17,6 +18,7 @@ describe('ShellMenuService', () => {
   const currentLanguage = signal('en');
   const needsAttention = signal(false);
   const capability = signal<GstReturnsCapability>({ status: 'ready', allowed: true });
+  const tillsEnabled = signal(true);
 
   const permissionsService = {
     isOwnerOfActiveShop: computed(() => ['owner'].includes(roleSignal().toLowerCase())),
@@ -45,6 +47,7 @@ describe('ShellMenuService', () => {
     currentLanguage.set('en');
     needsAttention.set(false);
     capability.set({ status: 'ready', allowed: true });
+    tillsEnabled.set(true);
     TestBed.resetTestingModule();
   });
 
@@ -57,6 +60,7 @@ describe('ShellMenuService', () => {
         { provide: ShopPermissionsService, useValue: permissionsService },
         { provide: LocalizationService, useValue: localizationService },
         { provide: ShopSubscriptionCueService, useValue: { needsAttention } },
+        { provide: TillContextService, useValue: { enabled: tillsEnabled } },
       ],
     });
 
@@ -320,6 +324,28 @@ describe('ShellMenuService', () => {
       const storeGroup = service.navGroups().find((group) => group.id === 'shop-settings');
       expect(storeGroup?.items.some((item) => item.id === 'audit-log')).toBe(false);
       expect(hasLabel(service.mainMenuItems(), 'i18n:shell.auditLog')).toBe(false);
+    }
+  });
+
+  it('hides Tills & day close from every role when till tracking is disabled and reveals it once enabled', () => {
+    const service = createService();
+    tillsEnabled.set(false);
+
+    for (const role of ['Owner', 'Manager', 'Staff']) {
+      roleSignal.set(role);
+      const financeGroup = service.navGroups().find((group) => group.id === 'finance');
+      expect(financeGroup?.items.some((item) => item.id === 'tills')).toBeFalsy();
+      expect(hasLabel(service.mainMenuItems(), 'i18n:tills.title')).toBe(false);
+    }
+
+    expect(service.navGroups().some((group) => group.id === 'finance')).toBe(false);
+
+    tillsEnabled.set(true);
+    for (const role of ['Owner', 'Manager', 'Staff']) {
+      roleSignal.set(role);
+      const financeGroup = service.navGroups().find((group) => group.id === 'finance');
+      expect(financeGroup?.items.some((item) => item.id === 'tills' && item.route === '/tills')).toBe(true);
+      expect(hasLabel(service.mainMenuItems(), 'i18n:tills.title')).toBe(true);
     }
   });
 });

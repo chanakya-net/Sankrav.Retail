@@ -19,10 +19,9 @@ public interface ITillRepository
     /// <summary>Shared shop gate held to source commit, after period fences and before business locks.</summary>
     Task<RowLockOutcome> LockSettingsActorAsync(Guid actorId, CancellationToken ct = default);
     Task<RowLockOutcome> LockSettingsReadAsync(Guid shopId, CancellationToken ct = default);
-    Task<Till?> GetTillAsync(Guid shopId, Guid tillId, CancellationToken ct = default);
-    Task<IReadOnlyList<Till>> ListTillsAsync(Guid shopId, CancellationToken ct = default);
+    Task<Till?> GetPersonalTillAsync(Guid shopId, Guid ownerUserId, CancellationToken ct = default);
     Task<TillSession?> GetSessionAsync(Guid shopId, Guid sessionId, CancellationToken ct = default);
-    Task<TillSession?> GetOpenSessionAsync(Guid shopId, Guid tillId, CancellationToken ct = default);
+    Task<TillSession?> GetOpenSessionForCashierAsync(Guid shopId, Guid cashierId, CancellationToken ct = default);
 #pragma warning disable IB1004 // Preserve interface and implementation signatures.
     Task<(IReadOnlyList<TillSession> Items, int TotalCount)> ListSessionsAsync(Guid shopId, Guid? cashierId,
         TillSessionState? state, DateOnly? businessDate, int page, int pageSize, CancellationToken ct = default);

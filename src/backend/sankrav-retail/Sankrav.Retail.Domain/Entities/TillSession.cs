@@ -88,6 +88,12 @@ public sealed class TillSession : BaseEntity
         SourceCount++;
         return Result.Success;
     }
+    public decimal ExpectedCash(TillTotals totals)
+    {
+        ArgumentNullException.ThrowIfNull(totals);
+        return OpeningFloat + totals.RecordedTenderTotals.GetValueOrDefault(ReceiptTenderMethod.Cash);
+    }
+
 #pragma warning disable IB1004 // Preserve domain call sites, named arguments and default values.
 #pragma warning disable CA1062 // An explicit null guard on totals would change exception behavior.
     public ErrorOr<TillClose> Close(TillTotals totals, decimal countedCash, Guid actorId, DateTimeOffset now, DateOnly today,
@@ -109,10 +115,10 @@ public sealed class TillSession : BaseEntity
         }
 
         var overdue = today > BusinessDate;
-        var expected = OpeningFloat + totals.RecordedTenderTotals.GetValueOrDefault(ReceiptTenderMethod.Cash);
+        var expected = ExpectedCash(totals);
         if (reason?.Trim().Length > 500 || ((expected != countedCash || overdue) && string.IsNullOrWhiteSpace(reason)))
         {
-            return Error.Validation("Till.ReasonRequired", "Variance and overdue finalization require a reason.");
+            return Common.Errors.Till.CloseReasonRequired;
         }
 
         if (overdue && !finalizeOverdue)
