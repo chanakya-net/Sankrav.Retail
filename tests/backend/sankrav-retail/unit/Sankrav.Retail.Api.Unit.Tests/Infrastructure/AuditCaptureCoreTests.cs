@@ -209,7 +209,7 @@ public sealed class AuditCaptureCoreTests
         Assert.False(harness.Buffer.HasEvents);
 
         // Unrelated subsequent save must NOT pick up the stale staged event.
-        var till = Till.Create(ShopA, "Counter 1", UserId, DateTimeOffset.UtcNow).Value;
+        var till = Till.CreatePersonal(ShopA, UserId, "Counter 1", DateTimeOffset.UtcNow).Value;
         context.Tills.Add(till);
         await context.SaveChangesAsync();
 

@@ -56,7 +56,9 @@ public sealed class TillSessionTests
     {
         var session = Open();
         var totals = TillTotals.From([], []);
-        Assert.True(session.Close(totals, 999m, Actor, Now, Today, null, true, false).IsError);
+        var missingReason = session.Close(totals, 999m, Actor, Now, Today, null, true, false);
+        Assert.Equal("Till.CloseReasonRequired", missingReason.FirstError.Code);
+        Assert.Equal(1000m, session.ExpectedCash(totals));
         Assert.True(session.Close(totals, 1000m, Actor, Now.AddDays(1), Today.AddDays(1), "late", false, false).IsError);
         var close = session.Close(totals, 1000m, Actor, Now.AddDays(1), Today.AddDays(1), "late count", false, true);
         Assert.True(close.Value.IsOverdue);
@@ -86,6 +88,20 @@ public sealed class TillSessionTests
             (Now, Now), ("float top-up", null), new());
         Assert.True(source.IsError);
         Assert.True(session.Close(TillTotals.From([], []), 1000m, manager, Now, Today, null, false, false).IsError);
+    }
+
+    [Fact]
+    public void TillRename_RejectsBlankOrOverlongNameWithAccurateMessage()
+    {
+        var till = Till.CreatePersonal(Shop, Actor, "Counter 1", Now).Value;
+        var blank = till.Rename("   ");
+        Assert.Equal("Till.NameInvalid", blank.FirstError.Code);
+        Assert.DoesNotContain("creator", blank.FirstError.Description, StringComparison.OrdinalIgnoreCase);
+
+        var ok = till.Rename("  Counter 2  ");
+        Assert.False(ok.IsError);
+        Assert.Equal("Counter 2", till.Name);
+        Assert.Equal("COUNTER 2", till.NormalizedName);
     }
 
     private static TillSourceRecord Source(TillSession session, decimal issued = 0, decimal redeemed = 0, decimal due = 0) =>

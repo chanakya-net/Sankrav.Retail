@@ -112,18 +112,71 @@ describe('TillContextService verified owner selection', () => {
     await expect(evidence).rejects.toThrow('tills.capabilityUnknown');
     http.verify();
   });
-  it('never selects the first open drawer and freezes only explicit own same-day offline evidence', async () => {
+  it('auto-selects own same-day open drawer and never auto-selects overdue or another cashier', async () => {
     const { context, http } = setup();
-    await verify(context, http);
+    await tick();
+    (await vi.waitFor(() => http.expectOne((r) => r.url.endsWith('/capabilities')))).flush({
+      enabled: true,
+      mixedTenderEnabled: false,
+      businessDate: today(),
+    });
+    await tick();
+    (await vi.waitFor(() => http.expectOne((r) => r.url.endsWith('/sessions')))).flush({
+      items: [
+        { ...session(), id: 'other-user', cashierId: 'someone-else' },
+        { ...session(), id: 'overdue-own', businessDate: '2026-01-01' },
+      ],
+      page: 1,
+      pageSize: 20,
+      totalCount: 2,
+    });
+    await tick();
     expect(context.selected()).toBeNull();
     expect(() => context.saleEvidence(1, 10)).toThrow();
-    context.select('drawer');
+
+    const refreshed = context.refresh();
+    await tick();
+    (await vi.waitFor(() => http.expectOne((r) => r.url.endsWith('/capabilities')))).flush({
+      enabled: true,
+      mixedTenderEnabled: false,
+      businessDate: today(),
+    });
+    await tick();
+    (await vi.waitFor(() => http.expectOne((r) => r.url.endsWith('/sessions')))).flush({
+      items: [session()],
+      page: 1,
+      pageSize: 20,
+      totalCount: 1,
+    });
+    await refreshed;
+    expect(context.selected()?.id).toBe('drawer');
     expect(await context.offlineEvidence(1, 10)).toEqual({
-      till: { sessionId: 'drawer', overrideReason: null },
+      till: { sessionId: 'drawer' },
       tillBusinessDate: today(),
       tillCashierId: 'u',
       tenderLines: [{ method: 'Cash', appliedAmount: 10 }],
     });
+    http.verify();
+  });
+
+  it('filters trading sessions strictly to the signed-in cashier for every role including Owner', async () => {
+    const { context, http } = setup();
+    await tick();
+    (await vi.waitFor(() => http.expectOne((r) => r.url.endsWith('/capabilities')))).flush({
+      enabled: true,
+      mixedTenderEnabled: false,
+      businessDate: today(),
+    });
+    await tick();
+    (await vi.waitFor(() => http.expectOne((r) => r.url.endsWith('/sessions')))).flush({
+      items: [{ ...session(), id: 'staff-drawer', cashierId: 'staff-1' }, session()],
+      page: 1,
+      pageSize: 20,
+      totalCount: 2,
+    });
+    await tick();
+    expect(context.sessions().map((x) => x.id)).toEqual(['drawer']);
+    expect(context.selected()?.id).toBe('drawer');
     http.verify();
   });
   it('restores a previously verified own drawer after offline reload without opening it', async () => {
@@ -153,15 +206,16 @@ describe('TillContextService verified owner selection', () => {
     await expect(context.offlineEvidence(1, 10)).rejects.toThrow();
     http.verify();
   });
-  it('refuses overdue or another cashier for offline trading even with manager override', async () => {
+  it('refuses overdue or another cashier for both online and offline trading', async () => {
     const { context, http } = setup();
     await verify(context, http);
     context.select('drawer');
     context.selected.update((s) => ({ ...requiredValue(s), businessDate: '2026-01-01' }));
+    expect(() => context.posting()).toThrow('tills.sessionRequired');
     await expect(context.offlineEvidence(1, 10)).rejects.toThrow();
     context.selected.set({ ...session(), cashierId: 'other' });
-    context.overrideReason.set('Manager override');
-    await expect(context.offlineEvidence(1, 10)).rejects.toThrow();
+    expect(() => context.posting()).toThrow('tills.ownSessionRequired');
+    await expect(context.offlineEvidence(1, 10)).rejects.toThrow('tills.ownSessionRequired');
     http.verify();
   });
   it('clears selection/capability on scope switch and ignores the left owner response', async () => {
@@ -221,6 +275,61 @@ describe('TillContextService verified owner selection', () => {
     await tick();
     context.select('second-page');
     expect((await context.offlineEvidence(1, 10)).till?.sessionId).toBe('second-page');
+    http.verify();
+  });
+  it('keeps enabled true when offline after a previously verified load', async () => {
+    const { context, http } = setup();
+    await verify(context, http);
+    expect(context.enabled()).toBe(true);
+    TestBed.resetTestingModule();
+
+    const reloaded = setup();
+    await tick();
+    (await vi.waitFor(() => reloaded.http.expectOne((r) => r.url.endsWith('/capabilities')))).error(
+      new ProgressEvent('offline'),
+    );
+    await tick();
+    expect(reloaded.context.enabled()).toBe(true);
+    expect(reloaded.context.error()).toBe(true);
+    reloaded.http.verify();
+  });
+  it('replaces a preserved other-user or overdue selection with own same-day session on refresh', async () => {
+    const { context, http } = setup();
+    await verify(context, http);
+
+    context.selected.set({ ...session(), id: 'foreign-drawer', cashierId: 'other-user' });
+    const firstRefresh = context.refresh();
+    await tick();
+    (await vi.waitFor(() => http.expectOne((r) => r.url.endsWith('/capabilities')))).flush({
+      enabled: true,
+      mixedTenderEnabled: false,
+      businessDate: today(),
+    });
+    (await vi.waitFor(() => http.expectOne((r) => r.url.endsWith('/sessions')))).flush({
+      items: [{ ...session(), id: 'foreign-drawer', cashierId: 'other-user' }, session()],
+      page: 1,
+      pageSize: 20,
+      totalCount: 2,
+    });
+    await firstRefresh;
+    expect(context.selected()?.id).toBe('drawer');
+
+    context.selected.set({ ...session(), id: 'overdue-drawer', businessDate: '2026-01-01' });
+    const secondRefresh = context.refresh();
+    await tick();
+    (await vi.waitFor(() => http.expectOne((r) => r.url.endsWith('/capabilities')))).flush({
+      enabled: true,
+      mixedTenderEnabled: false,
+      businessDate: today(),
+    });
+    (await vi.waitFor(() => http.expectOne((r) => r.url.endsWith('/sessions')))).flush({
+      items: [{ ...session(), id: 'overdue-drawer', businessDate: '2026-01-01' }, session()],
+      page: 1,
+      pageSize: 20,
+      totalCount: 2,
+    });
+    await secondRefresh;
+    expect(context.selected()?.id).toBe('drawer');
     http.verify();
   });
 });

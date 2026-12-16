@@ -22,7 +22,7 @@ public sealed partial class EnforcementAcceptanceTests
 
         var expected = mode == "Security" ? HttpStatusCode.Forbidden : HttpStatusCode.OK;
         string[] history = ["/api/sales", "/api/customers", "/api/suppliers", "/api/expenses",
-            "/api/purchase-orders", "/api/dashboard", "/api/inventory/batches", "/api/tills", "/api/services"];
+            "/api/purchase-orders", "/api/dashboard", "/api/inventory/batches", "/api/tills/sessions", "/api/services"];
         foreach (var route in history)
         {
             using var response = await client.GetAsync(route);

@@ -210,14 +210,9 @@ public sealed partial class ExpiryOnlineSalesTests
         var batch = await Receive(client, barcode, new(2020, 1, 1));
         await Policy(client, "Block");
         await TillTestContext.OptInAsync(_factory.MigratorConnectionString, seed.Shop);
-        using var tillResponse = await client.PostAsJsonAsync(
-            "/api/tills",
-            new { name = "Expiry test till", operationKey = Guid.NewGuid().ToString() });
-        Assert.True(tillResponse.IsSuccessStatusCode, await tillResponse.Content.ReadAsStringAsync());
-        var tillId = (await tillResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
         using var opened = await client.PostAsJsonAsync(
-            $"/api/tills/{tillId}/sessions",
-            new { cashierId = seed.Actor, openingFloat = 100, operationKey = Guid.NewGuid().ToString() });
+            "/api/tills/sessions",
+            new { name = "Expiry test till", openingFloat = 100, operationKey = Guid.NewGuid().ToString() });
         Assert.True(opened.IsSuccessStatusCode, await opened.Content.ReadAsStringAsync());
         var session = await opened.Content.ReadFromJsonAsync<JsonElement>();
         var sessionId = session.GetProperty("id").GetGuid();

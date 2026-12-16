@@ -385,7 +385,7 @@ public sealed partial class SaleCancellationTests
         await TillTestContext.OptInAsync(factory.MigratorConnectionString, s.ShopId);
         var app = new TillTestContext(factory.MigratorConnectionString,
             new TillTestClock { Now = factory.Services.GetRequiredService<IBusinessClock>().UtcNow });
-        var session = await app.OpenAsync(s.ShopId, s.ActorId, (await app.CreateAsync(s.ShopId, s.ActorId)).Id);
+        var session = await app.OpenAsync(s.ShopId, s.ActorId);
         return (s, app, session);
     }
     private static System.Text.Json.Nodes.JsonObject ReturnRequest(

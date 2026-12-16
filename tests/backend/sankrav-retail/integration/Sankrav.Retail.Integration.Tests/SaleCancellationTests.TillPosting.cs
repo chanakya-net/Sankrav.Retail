@@ -29,21 +29,22 @@ public sealed partial class SaleCancellationTests
     public async Task TillSourceParentIdentity_RespectsRoleTenantAndVoidedReturn(bool cancellation, bool voidReturn)
 #pragma warning restore CA1506
     {
-        var (s, app, originalSession) = await TillReturnSetupAsync();
+        var (s, app, session) = await TillReturnSetupAsync();
         await using var owned = app;
         var staff = User.CreateWithEmail($"till-reader-{Guid.NewGuid():N}@example.test", "hash", "Reader", "Staff");
         app.Db.AddRange(staff, ShopMembership.Create(s.ShopId, staff.Id, ShopRole.Staff, false));
         await app.Db.SaveChangesAsync();
-        TillTestContext.Success(
-            await app.Lifecycle.CloseAsync(
-                new(s.ShopId, s.ActorId, originalSession.Id, 1000m, null, originalSession.Version, "close-before-staff-reader"),
-                default));
-        var session = TillTestContext.Success(
-            await app.Lifecycle.OpenAsync(
-                new(s.ShopId, s.ActorId, originalSession.TillId, staff.Id, 1000m, "staff-reader-open", "Manager opening for cashier"),
-                default));
+        var staffSession = await app.OpenAsync(s.ShopId, staff.Id, "Staff Counter");
+        var crossUserRequest = cancellation ? JsonSerializer.SerializeToNode(Request(s))!.AsObject() : ReturnRequest(s, staffSession.Id);
+        crossUserRequest["till"] = JsonSerializer.SerializeToNode(new { sessionId = staffSession.Id });
+        using var crossUserResponse = await s.Client.PostAsJsonAsync(
+            cancellation ? $"/api/sales/{s.Sale.Id}/cancellations" : $"/api/sales/{s.Sale.Id}/returns",
+            crossUserRequest);
+        Assert.Equal(HttpStatusCode.Forbidden, crossUserResponse.StatusCode);
+        Assert.Contains("Till.CashierMismatch", await crossUserResponse.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+
         var request = cancellation ? JsonSerializer.SerializeToNode(Request(s))!.AsObject() : ReturnRequest(s, session.Id);
-        request["till"] = JsonSerializer.SerializeToNode(new { sessionId = session.Id, overrideReason = "Manager posting for cashier" });
+        request["till"] = JsonSerializer.SerializeToNode(new { sessionId = session.Id });
         using var response = await s.Client.PostAsJsonAsync(
             cancellation ? $"/api/sales/{s.Sale.Id}/cancellations" : $"/api/sales/{s.Sale.Id}/returns",
             request);
@@ -57,11 +58,7 @@ public sealed partial class SaleCancellationTests
                 {
                     reason = "Entered incorrectly",
                     operationKey = "reader-void",
-                    settlementEvidence = new
-                    {
-                        disposition = "NoPhysicalMovement",
-                        reason = "No payout recovery"
-                    }
+                    settlementEvidence = new { disposition = "NoPhysicalMovement", reason = "No payout recovery" }
                 });
             Assert.True(voided.IsSuccessStatusCode, await voided.Content.ReadAsStringAsync());
         }
@@ -74,9 +71,8 @@ public sealed partial class SaleCancellationTests
             Assert.Equal(s.Sale.Id, parent.GetGuid());
             Assert.NotEqual(s.Sale.Id, row.GetProperty("sourceId").GetGuid());
         }
-        var staffDetail = TillTestContext.Success(await app.Reads.SessionAsync(s.ShopId, staff.Id, session.Id, 1, 20, default));
-        var staffJson = JsonSerializer.SerializeToElement(staffDetail, TillSourceJsonOptions);
-        Assert.Equal(JsonValueKind.Null, staffJson.GetProperty("sources").GetProperty("items")[0].GetProperty("parentSaleId").ValueKind);
+        var staffDenied = await app.Reads.SessionAsync(s.ShopId, staff.Id, session.Id, 1, 20, default);
+        Assert.Equal("Till.Forbidden", staffDenied.FirstError.Code);
         var foreign = await TillTestContext.SeedAsync(factory.MigratorConnectionString);
         var actualSource = await app.Db.TillSourceRecords.SingleAsync(x => x.SessionId == session.Id);
         var foreignReferences = await app.Tills.GetSourceReferencesAsync(
@@ -87,6 +83,33 @@ public sealed partial class SaleCancellationTests
         var hidden = await app.Reads.SessionAsync(foreign.ShopId, foreign.Owner, session.Id, 1, 20, default);
         Assert.True(hidden.IsError);
         Assert.Equal("Till.SessionNotFound", hidden.FirstError.Code);
+    }
+
+    [Fact]
+    public async Task StaffReadingOwnSession_HidesReturnParentSaleId()
+    {
+        var (s, app, session) = await TillReturnSetupAsync();
+        await using var owned = app;
+        using var returned = await s.Client.PostAsJsonAsync($"/api/sales/{s.Sale.Id}/returns", ReturnRequest(s, session.Id));
+        Assert.True(returned.IsSuccessStatusCode, await returned.Content.ReadAsStringAsync());
+
+        var membership = await app.Db.ShopMemberships.SingleAsync(x => x.ShopId == s.ShopId && x.UserId == s.ActorId);
+        membership.ChangeAuthority(ShopRole.Staff, MembershipStatus.Active);
+        await app.Db.SaveChangesAsync();
+        var email = await app.Db.Users.Where(x => x.Id == s.ActorId).Select(x => x.Email!).SingleAsync();
+        using var login = await s.Client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = "Pass123!Aa" });
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        var staffToken = (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
+        s.Client.DefaultRequestHeaders.Authorization = new("Bearer", staffToken);
+
+        using var httpDetail = await s.Client.GetAsync($"/api/tills/sessions/{session.Id}");
+        Assert.Equal(HttpStatusCode.OK, httpDetail.StatusCode);
+        var json = await httpDetail.Content.ReadFromJsonAsync<JsonElement>();
+        foreach (var kind in new[] { "movements", "sources" })
+        {
+            var row = Assert.Single(json.GetProperty(kind).GetProperty("items").EnumerateArray());
+            Assert.Equal(JsonValueKind.Null, row.GetProperty("parentSaleId").ValueKind);
+        }
     }
 
     [Fact]
@@ -175,9 +198,9 @@ public sealed partial class SaleCancellationTests
             await app.Lifecycle.CloseAsync(
                 new(s.ShopId, s.ActorId, current.Id, 1000m, null, current.Version, "close-before-void"),
                 default));
-        session = await app.OpenAsync(s.ShopId, s.ActorId, current.TillId);
+        session = await app.OpenAsync(s.ShopId, s.ActorId);
 
-        using var response = await s.Client.PostAsJsonAsync($"/api/sales/returns/{id}/void", new
+        var voidPayload = new
         {
             reason = "Return entered in error",
             operationKey = "void-key",
@@ -188,7 +211,8 @@ public sealed partial class SaleCancellationTests
                 reason = "Operator checked payout recovery",
                 tender = recovered ? new { method = "Cash", appliedAmount = 200m } : null
             }
-        });
+        };
+        using var response = await s.Client.PostAsJsonAsync($"/api/sales/returns/{id}/void", voidPayload);
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
         var movements = await app.Db.TillMovements.Where(x => x.ShopId == s.ShopId).ToArrayAsync();
         Assert.Equal(recovered ? 2 : 1, movements.Length);
@@ -211,18 +235,7 @@ public sealed partial class SaleCancellationTests
                 new(s.ShopId, s.ActorId, fresh.Id, recovered ? 1200m : 1000m, null, fresh.Version, "close-after-void"),
                 default));
         await TillTestContext.SetTrackingAsync(factory.MigratorConnectionString, s.ShopId, false);
-        using var replay = await s.Client.PostAsJsonAsync($"/api/sales/returns/{id}/void", new
-        {
-            reason = "Return entered in error",
-            operationKey = "void-key",
-            till = recovered ? new { sessionId = session.Id } : null,
-            settlementEvidence = new
-            {
-                disposition = recovered ? "MoneyReceived" : "NoPhysicalMovement",
-                reason = "Operator checked payout recovery",
-                tender = recovered ? new { method = "Cash", appliedAmount = 200m } : null
-            }
-        });
+        using var replay = await s.Client.PostAsJsonAsync($"/api/sales/returns/{id}/void", voidPayload);
         Assert.Equal(HttpStatusCode.NoContent, replay.StatusCode);
         Assert.Equal(recovered ? 2 : 1, await app.Db.TillMovements.CountAsync());
     }
@@ -392,11 +405,7 @@ public sealed partial class SaleCancellationTests
             {
                 disposition = "MoneyReceived",
                 reason = "Full payout recovered",
-                tender = new
-                {
-                    method = "Upi",
-                    appliedAmount = 200m
-                }
+                tender = new { method = "Upi", appliedAmount = 200m }
             }
         };
         await app.Db.Database.ExecuteSqlRawAsync(

@@ -213,10 +213,15 @@ public sealed partial class OfflinePermitIssuanceLicensingTests
         var zone = await db.Shops.Where(x => x.Id == actor.Shop).Select(x => x.BusinessTimeZoneId).SingleAsync(Ct);
         var date = DateOnly.FromDateTime(
             TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById(zone)).DateTime).AddDays(-daysAgo);
-        var till = Till.Create(actor.Shop, $"Front {Guid.NewGuid():N}"[..20], actor.User, now).Value;
+        var till = await db.Tills.SingleOrDefaultAsync(x => x.ShopId == actor.Shop && x.OwnerUserId == actor.User, Ct);
+        if (till is null)
+        {
+            till = Till.CreatePersonal(actor.Shop, actor.User, $"Front {Guid.NewGuid():N}"[..20], now).Value;
+            db.Add(till);
+        }
         var session = TillSession.Open(actor.Shop, till.Id, actor.User, till.Name, "Fixture Owner", actor.User, now, date, zone,
             0m, null).Value;
-        db.AddRange(till, session);
+        db.Add(session);
         await db.SaveChangesAsync(Ct);
         return session.Id;
     }

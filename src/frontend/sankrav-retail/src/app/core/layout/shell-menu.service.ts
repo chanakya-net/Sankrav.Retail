@@ -34,6 +34,7 @@ import {
 } from '../i18n/language.constants';
 import { LocalizationService } from '../i18n/localization.service';
 import { ShopSubscriptionCueService } from '../../features/billing/status/shop-subscription-cue.service';
+import { TillContextService } from '../../features/tills/services/till-context.service';
 import { ShopPermissionsService } from './shop-permissions.service';
 import { ShopGstCatalogueContextService } from '../../shared/gst/shop-gst-catalogue-context.service';
 
@@ -51,6 +52,7 @@ export type * from './shell-menu.models';
 export class ShellMenuService {
   private readonly permissions = inject(ShopPermissionsService);
   private readonly gstContext = inject(ShopGstCatalogueContextService);
+  private readonly tillContext = inject(TillContextService);
 
   private canUseGstReturns(): boolean {
     const capability = this.gstContext.capability();
@@ -110,7 +112,9 @@ export class ShellMenuService {
     if (this.permissions.isOwnerOfActiveShop()) {
       items.push(this.menuLink('shell.auditLog', 'pi pi-history', '/audit'));
     }
-    items.push(this.menuLink('tills.title', 'pi pi-money-bill', '/tills'));
+    if (this.tillContext.enabled()) {
+      items.push(this.menuLink('tills.title', 'pi pi-money-bill', '/tills'));
+    }
     items.push(this.menuLink('shell.subscription', 'pi pi-credit-card', '/billing'));
     return items;
   });
@@ -351,15 +355,16 @@ export class ShellMenuService {
   }
 
   private buildFinanceItems(): ShellNavItem[] {
-    const items: ShellNavItem[] = [
-      {
+    const items: ShellNavItem[] = [];
+    if (this.tillContext.enabled()) {
+      items.push({
         id: 'tills',
         label: this.t('tills.title'),
         route: '/tills',
         icon: LucideBanknote.icon,
         shortcut: ['Alt', 'Shift', 'T'],
-      },
-    ];
+      });
+    }
     if (this.permissions.canManageExpenses()) {
       items.push({
         id: 'expenses',

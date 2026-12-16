@@ -68,7 +68,7 @@ public sealed partial class RestrictionPropagationTests
         var account = await LinkAsync(fixture, shop);
         await fixture.DrainAsync(source: true);
         await fixture.DrainAsync(source: false);
-        await OpenTillAsync(shop);
+        await EnableTillSettingsAsync(shop);
         if (enrolled)
         {
             await EnrollAsync(fixture, shop);
@@ -128,7 +128,7 @@ public sealed partial class RestrictionPropagationTests
         var account = await LinkAsync(fixture, shop);
         await fixture.DrainAsync(source: true);
         await fixture.DrainAsync(source: false);
-        await OpenTillAsync(shop);
+        await EnableTillSettingsAsync(shop);
         await EnrollAsync(fixture, shop);
         using var first = await WriteTillAsync(shop, "committed", "Committed till");
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
@@ -166,7 +166,7 @@ public sealed partial class RestrictionPropagationTests
     }
 
     internal static Task<HttpResponseMessage> WriteTillAsync(Merchant shop, string key, string name) =>
-        shop.Client.PostAsJsonAsync("/api/tills", new { name, operationKey = key });
+        shop.Client.PostAsJsonAsync("/api/tills/sessions", new { name, openingFloat = 0, operationKey = key });
 
     private static Task<HttpResponseMessage> ReadAuthorityAsync(Merchant shop) =>
         shop.Client.GetAsync(new Uri($"/api/licensing/shops/{shop.ShopId:D}/trading-authority", UriKind.Relative));

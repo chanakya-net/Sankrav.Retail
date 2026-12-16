@@ -145,7 +145,7 @@ public sealed class AuditSlice2aIntegrationTests(PostgreSqlTestFixture fixture)
 
         await uow.BeginTransactionAsync();
         await tenantScope.EnterAsync(shopId, CancellationToken.None);
-        db.Tills.Add(Till.Create(shopId, "Front Desk", actorId, DateTimeOffset.UtcNow).Value);
+        db.Tills.Add(Till.CreatePersonal(shopId, actorId, "Front Desk", DateTimeOffset.UtcNow).Value);
         await uow.SaveChangesAsync();
         await uow.CommitTransactionAsync();
 

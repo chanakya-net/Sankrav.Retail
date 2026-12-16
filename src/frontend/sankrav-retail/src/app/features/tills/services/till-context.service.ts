@@ -45,7 +45,6 @@ export class TillContextService {
         this.sessions.set([]);
         this.error.set(false);
         this.restored = false;
-        this.overrideReason.set('');
         if (owner?.shopId) void this.refresh();
       }
     });
@@ -89,10 +88,25 @@ export class TillContextService {
           rows.push(...page.items);
         }
         if (!current()) return;
-        const sessions = [...new Map(rows.map((x) => [x.id, x])).values()];
+        const deduped = [...new Map(rows.map((x) => [x.id, x])).values()];
+        const sessions = deduped.filter((x) => x.cashierId === owner.userId);
         this.sessions.set(sessions);
         const old = this.selected();
-        this.selected.set(sessions.find((x) => x.id === old?.id) ?? null);
+        const preserved =
+          old &&
+          old.cashierId === owner.userId &&
+          old.state === 'Open' &&
+          old.businessDate === cap.businessDate
+            ? (sessions.find((x) => x.id === old.id) ?? null)
+            : null;
+        const ownSameDay =
+          sessions.find(
+            (x) =>
+              x.cashierId === owner.userId &&
+              x.state === 'Open' &&
+              x.businessDate === cap.businessDate,
+          ) ?? null;
+        this.selected.set(preserved ?? ownSameDay);
       }
       await this.persistVerified(owner);
     } catch {
@@ -131,7 +145,6 @@ export class TillContextService {
       throw new Error('tills.capabilityUnknown');
     return frozen;
   }
-  // eslint-disable-next-line complexity -- Preserve the priority of session and cashier refusals.
   posting(
     offline = false,
   ): { till: TillPostingContext; tillBusinessDate: string; tillCashierId: string } | null {
@@ -154,16 +167,13 @@ export class TillContextService {
       session.businessDate !== today
     )
       throw new Error('tills.sessionRequired');
-    if (offline && session.cashierId !== owner?.userId) throw new Error('tills.ownSessionRequired');
-    if (session.cashierId !== owner?.userId && !this.overrideReason().trim())
-      throw new Error('tills.overrideRequired');
+    if (session.cashierId !== owner?.userId) throw new Error('tills.ownSessionRequired');
     return {
-      till: { sessionId: session.id, overrideReason: this.overrideReason().trim() || null },
+      till: { sessionId: session.id },
       tillBusinessDate: session.businessDate,
       tillCashierId: session.cashierId,
     };
   }
-  readonly overrideReason = signal('');
   saleEvidence(
     method: string | number,
     paid: number,

@@ -9,7 +9,6 @@ export interface TenderLine {
 }
 export interface TillPostingContext {
   sessionId: string;
-  overrideReason?: string | null;
 }
 export interface TillSettlementEvidence {
   disposition: 'NoPhysicalMovement' | 'MoneyReceived' | 'MoneyPaid';
@@ -20,10 +19,6 @@ export interface TillCapabilities {
   enabled: boolean;
   mixedTenderEnabled: false;
   businessDate: string;
-}
-export interface Till {
-  id: string;
-  name: string;
 }
 export interface TillTotals {
   recordedTenderTotals: Record<string, number>;

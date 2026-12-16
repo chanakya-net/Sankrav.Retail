@@ -123,7 +123,7 @@ describe('offline-sale-sync.mapper', () => {
 
   it('preserves all four frozen till fields while keeping absent till fields and arithmetic unchanged', () => {
     const evidence = {
-      till: { sessionId: 'original-session', overrideReason: null },
+      till: { sessionId: 'original-session' },
       tenderLines: [
         { method: 'Cash' as const, appliedAmount: 200, cashTendered: 500, change: 300 },
       ],

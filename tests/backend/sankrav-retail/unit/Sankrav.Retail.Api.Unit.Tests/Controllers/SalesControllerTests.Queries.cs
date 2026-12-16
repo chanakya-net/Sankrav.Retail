@@ -1,4 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
+using System.Reflection;
 using System.Security.Claims;
 using ErrorOr;
 using System.Text;
@@ -24,6 +25,7 @@ using Sankrav.Retail.Application.Features.Sales.Queries.PreviewSale;
 using Sankrav.Retail.Application.Features.Sales.Queries.PreviewSaleReturn;
 using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.ValueObjects;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
@@ -271,6 +273,17 @@ public sealed partial class SalesControllerTests
                 && q.Items.Count == 1
                 && q.Items[0].SaleItemId == saleItemId),
             Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public void PreviewSale_HasOwnerManagerOrStaffPolicy()
+    {
+        var method = typeof(SalesController).GetMethod(nameof(SalesController.PreviewSale));
+        Assert.NotNull(method);
+        var authorize = method
+            .GetCustomAttributes<AuthorizeAttribute>()
+            .FirstOrDefault(a => a.Policy == "OwnerManagerOrStaff");
+        Assert.NotNull(authorize);
     }
 
     [Fact]

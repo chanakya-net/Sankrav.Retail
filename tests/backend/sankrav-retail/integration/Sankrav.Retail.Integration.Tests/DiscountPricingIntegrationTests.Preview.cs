@@ -332,4 +332,105 @@ public sealed partial class DiscountPricingIntegrationTests
         Assert.Equal(0m, preview.GetProperty("totalDiscountAmount").GetDecimal());
         Assert.Equal(100m, preview.GetProperty("totalAmount").GetDecimal());
     }
+
+    [Fact]
+    public async Task PreviewSale_AsStaff_ReturnsPreviewWithTotalsAndDiscounts()
+    {
+        using var client = CreateClient();
+        var (ownerToken, staffToken) = await CreateShopWithStaffAsync(client);
+
+        var barcode = UniqueBarcode();
+        var inbound = await AddInventoryAsync(
+            client,
+            ownerToken,
+            barcode,
+            batchNumber: "B-STAFF-PREVIEW-001",
+            quantity: 5m,
+            costPrice: 80m,
+            salesPrice: 100m,
+            taxRatePercent: 0m,
+            taxIncluded: false);
+        var batchId = inbound.GetProperty("inventoryBatchId").GetGuid();
+
+        await CreateDiscountRuleAsync(client, ownerToken, new
+        {
+            ruleType = "BatchPercentage",
+            name = "10% staff preview",
+            description = (string?)null,
+            percentage = 10m,
+            thresholdAmount = (decimal?)null,
+            inventoryBatchId = batchId,
+            startsAt = (DateTimeOffset?)null,
+            endsAt = (DateTimeOffset?)null,
+            belowCostConfirmed = false,
+            belowCostConfirmationReason = (string?)null,
+        });
+
+        var preview = await PreviewSaleAsync(client, staffToken, new
+        {
+            saleDiscount = new { type = (int)InstantDiscountType.None, value = 0m },
+            items = new[]
+            {
+                new
+                {
+                    inventoryBatchId = batchId,
+                    barcode,
+                    batchNumber = "B-STAFF-PREVIEW-001",
+                    itemName = "Test Item",
+                    quantity = 1m,
+                    costPrice = 80m,
+                    salesPrice = 100m,
+                    mrp = 120m,
+                    taxRatePercent = 0m,
+                    isPriceIncludingTax = false,
+                    itemDiscount = new { type = (int)InstantDiscountType.None, value = 0m },
+                    clientLineKey = "staff-line-1",
+                },
+            },
+        });
+
+        Assert.Equal(10m, preview.GetProperty("totalDiscountAmount").GetDecimal());
+        Assert.Equal(90m, preview.GetProperty("totalAmount").GetDecimal());
+    }
+
+    private static async Task<(string OwnerToken, string StaffToken)> CreateShopWithStaffAsync(HttpClient client)
+    {
+        var token = await RegisterAsync(client);
+        using var shopReq = new HttpRequestMessage(HttpMethod.Post, "/api/shops");
+        shopReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        shopReq.Content = JsonContent.Create(new
+        {
+            name = $"Shop {Guid.NewGuid():N}",
+            address = "42 MG Road",
+            city = "Bengaluru",
+            state = "Karnataka",
+            pincode = "560001",
+            gstNumber = TestTaxProfile.NewGstin(),
+            taxProfile = TestTaxProfile.Regular,
+        });
+        using var shopResp = await client.SendAsync(shopReq);
+        shopResp.EnsureSuccessStatusCode();
+        var shopBody = await shopResp.Content.ReadFromJsonAsync<JsonElement>();
+        var ownerToken = shopBody.GetProperty("accessToken").GetString()!;
+        var shopId = shopBody.GetProperty("activeShopId").GetGuid();
+
+        var staffEmail = UniqueEmail();
+        using var addStaff = new HttpRequestMessage(HttpMethod.Post, "/api/users");
+        addStaff.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerToken);
+        addStaff.Content = JsonContent.Create(new
+        {
+            shopIds = new[] { shopId },
+            email = staffEmail,
+            firstName = "Preview",
+            lastName = "Staff",
+            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
+            password = "Pass123!Aa",
+            confirmPassword = "Pass123!Aa",
+            role = "Staff",
+        });
+        using var staffCreated = await client.SeedVerifiedStaffAsync(addStaff);
+        staffCreated.EnsureSuccessStatusCode();
+        var staffToken = await SignInAsync(client, staffEmail);
+        return (ownerToken, staffToken);
+    }
 }

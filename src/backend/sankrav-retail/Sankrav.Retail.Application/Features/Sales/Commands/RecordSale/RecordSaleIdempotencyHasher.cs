@@ -65,7 +65,7 @@ internal static class RecordSaleIdempotencyHasher
                 : new RecordSaleCreditOverrideIdempotencyPayload(
                     Normalize(command.CreditOverride.Reason),
                     command.CreditOverride.ObservedExposure),
-            command.Till is null ? null : command.Till with { OverrideReason = Normalize(command.Till.OverrideReason) },
+            command.Till,
             command.TenderLines?.Select(
                 line => line is null ? null! : line with { ExternalReference = Normalize(line.ExternalReference) }).ToArray(),
             command.ExpiryApprovals?.Select(x => x is null ? null! : x with { Reason = Normalize(x.Reason)! }).ToArray(),
