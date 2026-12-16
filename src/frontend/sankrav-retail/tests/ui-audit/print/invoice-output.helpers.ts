@@ -303,6 +303,16 @@ async function assertTotalsRow(
 
 export async function assertNoClippingOrOverlap(page: Page): Promise<void> {
   const result = await page.locator('article.invoice').evaluate((article) => {
+    const articleRect = article.getBoundingClientRect();
+    const style = getComputedStyle(article);
+    const contentLeft =
+      articleRect.left +
+      parseFloat(style.borderLeftWidth) +
+      parseFloat(style.paddingLeft);
+    const contentRight =
+      articleRect.right -
+      parseFloat(style.borderRightWidth) -
+      parseFloat(style.paddingRight);
     const elements = Array.from(
       article.querySelectorAll<HTMLElement>(
         '.invoice__header, .invoice__customer, .invoice__items, .invoice__totals',
@@ -314,6 +324,18 @@ export async function assertNoClippingOrOverlap(page: Page): Promise<void> {
       clipped:
         element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth,
     }));
+    const horizontalOverflow = boxes
+      .filter(
+        (box) => box.rect.left < contentLeft - 0.5 || box.rect.right > contentRight + 0.5,
+      )
+      .map((box) => ({
+        name: box.name,
+        overflowRightPx: Math.round((box.rect.right - contentRight) * 10) / 10,
+      }));
+    const scrollWrap = article.querySelector<HTMLElement>('.invoice__items-scroll');
+    const itemsScrollOverflow = scrollWrap
+      ? scrollWrap.scrollWidth > scrollWrap.clientWidth + 1
+      : false;
     const overlap = boxes.some((box, index) =>
       boxes
         .slice(index + 1)
@@ -325,9 +347,16 @@ export async function assertNoClippingOrOverlap(page: Page): Promise<void> {
             box.rect.left < other.rect.right,
         ),
     );
-    return { clipped: boxes.filter((box) => box.clipped).map((box) => box.name), overlap };
+    return {
+      clipped: boxes.filter((box) => box.clipped).map((box) => box.name),
+      horizontalOverflow,
+      itemsScrollOverflow,
+      overlap,
+    };
   });
   expect(result.clipped).toEqual([]);
+  expect(result.horizontalOverflow).toEqual([]);
+  expect(result.itemsScrollOverflow).toBe(false);
   expect(result.overlap).toBe(false);
 }
 

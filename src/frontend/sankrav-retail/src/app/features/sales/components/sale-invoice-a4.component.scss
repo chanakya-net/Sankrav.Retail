@@ -91,20 +91,10 @@
 
   &__col-item {
     width: auto;
-    min-width: 9rem;
   }
 
-  &__col-hsn,
-  &__col-qty,
-  &__col-price,
-  &__col-discount,
-  &__col-taxable,
-  &__col-tax,
-  &__col-tax-amt,
-  &__col-total {
+  &__items th:nth-child(n + 2) {
     width: 1%;
-    text-align: right;
-    white-space: nowrap;
   }
 
   &__header,
