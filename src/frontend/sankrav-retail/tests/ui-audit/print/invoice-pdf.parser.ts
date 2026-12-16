@@ -60,14 +60,26 @@ function parsePdfObjects(pdfText: string): PdfObjectRecord[] {
 
   while ((objectMatch = objectPattern.exec(pdfText)) !== null) {
     const [, objectId, rawBody] = objectMatch;
-    const streamMatch = /stream\r?\n([\s\S]*?)\r?\nendstream/.exec(rawBody);
     objects.push({
       objectId: Number(objectId),
       dictionary: rawBody,
-      stream: streamMatch?.[1],
+      stream: extractObjectStream(rawBody),
     });
   }
   return objects;
+}
+
+function extractObjectStream(rawBody: string): string | undefined {
+  const startMatch = /stream(?:\r\n|\n)/.exec(rawBody);
+  if (!startMatch) return undefined;
+  const streamStart = startMatch.index + startMatch[0].length;
+  const lengthMatch = /\/Length\s+(\d+)\b(?!\s+\d+\s+R)/.exec(rawBody.slice(0, startMatch.index));
+  const declaredLength = lengthMatch ? Number(lengthMatch[1]) : -1;
+  if (declaredLength >= 0 && streamStart + declaredLength <= rawBody.length) {
+    return rawBody.slice(streamStart, streamStart + declaredLength);
+  }
+  const endIndex = rawBody.lastIndexOf('endstream');
+  return endIndex >= streamStart ? rawBody.slice(streamStart, endIndex).replace(/(?:\r\n|\n)$/, '') : undefined;
 }
 
 function parseContents(pageDictionary: string): number[] {

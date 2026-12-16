@@ -49,6 +49,8 @@ for (const format of ['a4', 'thermal'] as const) {
 
 // eslint-disable-next-line max-lines-per-function -- Keep the suite title, hooks and project filters scoped to these tests.
 test.describe('sale-invoice-print (A4 media audit)', () => {
+  test.use({ viewport: { width: 703, height: 1032 } });
+
   test('renders normal document sections, totals, deterministic fonts, and no controls', async ({
     page,
   }) => {

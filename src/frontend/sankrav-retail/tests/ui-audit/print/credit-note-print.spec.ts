@@ -259,6 +259,12 @@ async function assertA4Output(page: Page, minimumPages: number): Promise<void> {
 
 async function assertNoClippingOrOverlap(page: Page): Promise<void> {
   const result = await page.locator('article.credit-note').evaluate((article) => {
+    const articleRect = article.getBoundingClientRect();
+    const style = getComputedStyle(article);
+    const contentLeft =
+      articleRect.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+    const contentRight =
+      articleRect.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
     const elements = Array.from(
       article.querySelectorAll<HTMLElement>(
         '.credit-note__header, .credit-note__panel, .credit-note__totals, .credit-note__markers, .credit-note__terms',
@@ -270,6 +276,9 @@ async function assertNoClippingOrOverlap(page: Page): Promise<void> {
       clipped:
         element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth,
     }));
+    const horizontalOverflow = boxes
+      .filter((box) => box.rect.left < contentLeft - 0.5 || box.rect.right > contentRight + 0.5)
+      .map((box) => box.name);
     const overlap = boxes.some((box, index) =>
       boxes
         .slice(index + 1)
@@ -281,9 +290,14 @@ async function assertNoClippingOrOverlap(page: Page): Promise<void> {
             box.rect.left < other.rect.right,
         ),
     );
-    return { clipped: boxes.filter((box) => box.clipped).map((box) => box.name), overlap };
+    return {
+      clipped: boxes.filter((box) => box.clipped).map((box) => box.name),
+      horizontalOverflow,
+      overlap,
+    };
   });
   expect(result.clipped).toEqual([]);
+  expect(result.horizontalOverflow).toEqual([]);
   expect(result.overlap).toBe(false);
 }
 
