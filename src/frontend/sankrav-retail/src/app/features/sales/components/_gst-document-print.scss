@@ -39,13 +39,19 @@
     font-family: var(--ib-font-display);
   }
 
+  &__items-scroll {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
   &__items {
     width: 100%;
     max-width: 100%;
     table-layout: auto;
     border-collapse: collapse;
     margin: 16px 0;
-    font-size: 9.5pt;
+    font-size: 8.5pt;
     break-inside: avoid;
 
     thead {
@@ -56,16 +62,28 @@
     th,
     td {
       border: 1px solid var(--p-border);
-      padding: 6px 8px;
+      padding: 5px 6px;
       text-align: left;
       color: var(--p-ink);
 
+      &:nth-child(n + 2) {
+        text-align: right;
+      }
+    }
+
+    th {
+      white-space: normal;
+      overflow-wrap: break-word;
+      vertical-align: bottom;
+      line-height: 1.25;
+    }
+
+    td {
       &:first-child {
-        overflow-wrap: break-word;
+        overflow-wrap: anywhere;
       }
 
       &:nth-child(n + 2) {
-        text-align: right;
         white-space: nowrap;
       }
     }
@@ -210,11 +228,11 @@
 
     .invoice__items {
       margin: 10px 0;
-      font-size: 8.5pt;
+      font-size: 8pt;
 
       th,
       td {
-        padding: 4px 6px;
+        padding: 4px 5px;
       }
     }
 
@@ -250,9 +268,21 @@
     padding: 0;
     margin: 0;
 
+    &--classic {
+      padding: 12px 14px;
+    }
+
+    &--compact {
+      padding: 10px 12px;
+    }
+
     h1 {
       font-family: Georgia, 'Times New Roman', serif;
     }
+  }
+
+  .invoice__items-scroll {
+    overflow: visible;
   }
 
   .invoice__items tbody tr {
@@ -261,13 +291,7 @@
 }
 
 @media screen and (max-width: 600px) {
-  .invoice__items-scroll {
-    min-width: 0;
-    max-width: 100%;
-    overflow-x: auto;
-  }
-
   .invoice__items-scroll > .invoice__items {
-    min-width: 42rem;
+    min-width: 36rem;
   }
 }
