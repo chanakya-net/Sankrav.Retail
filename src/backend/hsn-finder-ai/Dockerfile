@@ -35,7 +35,9 @@ WORKDIR /app
 # curl serves the container health check. The service has no database, so no
 # PostgreSQL client library is needed. Upgrade glibc packages until the pinned
 # base digest includes CVE-2026-136270.
-RUN apt-get update \
+# The base ships a standalone Pebble supervisor. These containers launch their entrypoint directly.
+RUN rm -f /usr/bin/pebble \
+    && apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --only-upgrade \
         libc-bin libc-gconv-modules-extra libc6 \
