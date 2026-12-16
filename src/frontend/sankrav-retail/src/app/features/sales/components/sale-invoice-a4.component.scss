@@ -91,6 +91,7 @@
 
   &__col-item {
     width: auto;
+    min-width: 6rem;
   }
 
   &__items th:nth-child(n + 2) {

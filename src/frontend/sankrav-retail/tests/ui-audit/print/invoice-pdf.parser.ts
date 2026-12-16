@@ -73,7 +73,7 @@ function extractObjectStream(rawBody: string): string | undefined {
   const startMatch = /stream(?:\r\n|\n)/.exec(rawBody);
   if (!startMatch) return undefined;
   const streamStart = startMatch.index + startMatch[0].length;
-  const lengthMatch = /\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(rawBody.slice(0, startMatch.index));
+  const lengthMatch = /\/Length\s+(\d+)\b(?!\s+\d+\s+R)/.exec(rawBody.slice(0, startMatch.index));
   const declaredLength = lengthMatch ? Number(lengthMatch[1]) : -1;
   if (declaredLength >= 0 && streamStart + declaredLength <= rawBody.length) {
     return rawBody.slice(streamStart, streamStart + declaredLength);

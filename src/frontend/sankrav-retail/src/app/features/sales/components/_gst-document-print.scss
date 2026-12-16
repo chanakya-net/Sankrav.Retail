@@ -80,7 +80,7 @@
 
     td {
       &:first-child {
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
       }
 
       &:nth-child(n + 2) {
