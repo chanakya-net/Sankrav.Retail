@@ -149,7 +149,7 @@ public class OfflineSaleSyncIdempotencyHasherTests
     {
         var sale = Sale(1, IssuerId) with
         {
-            Till = new TillPostingContext(Guid.NewGuid(), " assistance "),
+            Till = new TillPostingContext(Guid.NewGuid()),
             TillBusinessDate = new DateOnly(2026, 10, 21),
             TillCashierId = IssuerId,
             TenderLines = [new(ReceiptTenderMethod.Cash, 118m, 200m, 82m, " ref ", null)]
@@ -164,8 +164,7 @@ public class OfflineSaleSyncIdempotencyHasherTests
         Assert.Equal(hash, OfflineSaleSyncIdempotencyHasher.ComputeHash(ShopId, "device-1", restored));
         var changes = new[]
         {
-            sale with { Till = new(Guid.NewGuid(), sale.Till.OverrideReason) },
-            sale with { Till = sale.Till with { OverrideReason = "different" } },
+            sale with { Till = new(Guid.NewGuid()) },
             sale with { TillBusinessDate = sale.TillBusinessDate.Value.AddDays(1) },
             sale with { TillCashierId = Guid.NewGuid() },
             sale with { TenderLines = [sale.TenderLines[0] with { CashTendered = 300m, Change = 182m }] },
@@ -177,7 +176,6 @@ public class OfflineSaleSyncIdempotencyHasherTests
         Assert.All(changes, changed => Assert.NotEqual(hash, OfflineSaleSyncIdempotencyHasher.ComputeHash(ShopId, "device-1", changed)));
         var trimmed = sale with
         {
-            Till = sale.Till with { OverrideReason = "assistance" },
             TenderLines = [sale.TenderLines[
             0] with { ExternalReference = "ref" }]
         };

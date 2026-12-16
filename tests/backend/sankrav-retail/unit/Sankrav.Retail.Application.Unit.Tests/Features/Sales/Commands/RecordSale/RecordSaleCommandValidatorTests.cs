@@ -27,10 +27,10 @@ public class RecordSaleCommandValidatorTests
         new("BARCODE-001", "B-01", "Rice", 5m, 80m, 100m, 120m, 18m, false, Guid.NewGuid());
 
     [Fact]
-    public void TillOverrideTooLong_ReportsOverrideReasonRequired()
+    public void TillEmptySessionId_ReportsSessionRequired()
     {
-        var result = _validator.TestValidate(ValidCommand() with { Till = new TillPostingContext(Guid.NewGuid(), new string('x', 501)) });
-        result.ShouldHaveValidationErrorFor(x => x.Till).WithErrorCode("Till.OverrideReasonRequired");
+        var result = _validator.TestValidate(ValidCommand() with { Till = new TillPostingContext(Guid.Empty) });
+        result.ShouldHaveValidationErrorFor(x => x.Till).WithErrorCode("Till.SessionRequired");
     }
 
     [Fact]

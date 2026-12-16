@@ -19,7 +19,6 @@ export function disabledTillProviders() {
         owner: signal({ userId: 'user-1', shopId: 'shop-1' }),
         error: signal(false),
         enabled: signal(false),
-        overrideReason: signal(''),
         posting: () => null,
         saleEvidence: () => ({}),
         offlineEvidence: async () => ({}),

@@ -11,7 +11,6 @@ public interface ITillSessionPolicy
         Guid shopId,
         Guid actorId,
         Guid cashierId,
-        string? overrideReason,
         CancellationToken ct = default);
     ErrorOr<Success> ValidateTradingDate(TillSession session, DateOnly sourceDate, DateOnly today);
 }

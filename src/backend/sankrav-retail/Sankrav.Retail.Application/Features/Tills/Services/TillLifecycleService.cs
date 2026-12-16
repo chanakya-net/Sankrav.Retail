@@ -4,15 +4,12 @@ using Sankrav.Retail.Application.Common.Licensing;
 using Sankrav.Retail.Application.Common.Operations;
 using Sankrav.Retail.Application.Common.Posting;
 using Sankrav.Retail.Application.Common.Time;
-using Sankrav.Retail.Application.Features.Tills.Commands.CreateTill;
-using Sankrav.Retail.Application.Features.Tills.Commands.OpenTill;
 using Sankrav.Retail.Application.Features.Tills.Commands.RecordTillCashMovement;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
 using TillErrors = Sankrav.Retail.Application.Common.Errors.Errors.Till;
-using Sankrav.Retail.Application.Common.Errors;
 
 namespace Sankrav.Retail.Application.Features.Tills.Services;
 
@@ -31,153 +28,6 @@ public sealed partial class TillLifecycleService(
     IShopLicenceFence licenceFence)
 {
 #pragma warning disable CA1062 // An explicit null guard on command would change exception behavior.
-    public async Task<ErrorOr<TillDto>> CreateAsync(CreateTillCommand command, CancellationToken ct)
-    {
-        var validation = Validate(command, new CreateTillCommandValidator());
-        if (validation.Count != 0)
-        {
-            return validation;
-        }
-
-        if (!IsManager(await shops.GetActiveRoleAsync(command.ActorUserId, command.ShopId, ct)))
-        {
-            return TillErrors.Forbidden;
-        }
-
-        var access = await ReceiptAccessAsync(
-            command.ShopId,
-            command.ActorUserId,
-            FinancialOperationType.TillCreate,
-            command.OperationKey,
-            ct);
-        if (access.IsError)
-        {
-            return access.Errors;
-        }
-
-        return await executor.ExecuteAsync<TillDto>(
-            new(
-                command.ShopId,
-                FinancialOperationType.TillCreate,
-                command.OperationKey.Trim())
-            { SuspensionAction = LicenceAction.OperationalCapacity },
-                command.ActorUserId, command.ShopId, FinancialOperationHasher.Compute(
-                    new { command.ActorUserId, Name = command.Name.Trim() }),
-                token => LockCatalogAndCreateAsync(command, token), ct);
-    }
-#pragma warning restore CA1062
-
-#pragma warning disable CA1062 // An explicit null guard on command would change exception behavior.
-    public async Task<ErrorOr<TillSessionDto>> OpenAsync(OpenTillCommand command, CancellationToken ct)
-    {
-        var validation = Validate(command, new OpenTillCommandValidator());
-        if (validation.Count != 0)
-        {
-            return validation;
-        }
-
-        var auth = await policy.AuthorizeAsync(command.ShopId, command.ActorUserId, command.CashierId, command.OverrideReason, ct);
-        if (auth.IsError)
-        {
-            return auth.Errors;
-        }
-
-        var till = await tills.GetTillAsync(command.ShopId, command.TillId, ct);
-        if (till is null)
-        {
-            return TillErrors.NotFound;
-        }
-
-        var access = await ReceiptAccessAsync(
-            command.ShopId,
-            command.ActorUserId,
-            FinancialOperationType.TillOpen,
-            command.OperationKey,
-            ct);
-        if (access.IsError)
-        {
-            return access.Errors;
-        }
-
-        return await executor.ExecuteAsync<TillSessionDto>(
-            new(
-                command.ShopId,
-                FinancialOperationType.TillOpen,
-                command.OperationKey.Trim())
-            { SuspensionAction = LicenceAction.OperationalCapacity },
-                command.ActorUserId,
-                command.TillId,
-                FinancialOperationHasher.Compute(
-                    new
-                    {
-                        command.ActorUserId,
-                        command.TillId,
-                        command.CashierId,
-                        OpeningFloat = FinancialOperationHasher.NormalizeAmount(command.OpeningFloat),
-                        OverrideReason = command.OverrideReason?.Trim()
-                    }),
-                token => LockAndOpenTillAsync(command, till, token), ct);
-    }
-#pragma warning restore CA1062
-
-    private async Task<ErrorOr<TillDto>> LockCatalogAndCreateAsync(
-        CreateTillCommand command,
-        CancellationToken token)
-    {
-        var licence = await licenceFence.EnterAsync(command.ShopId, LicenceAction.OperationalCapacity, token);
-        if (licence.IsError)
-        {
-            return licence.Errors;
-        }
-
-        if (licence.Value.CurrentDecision().EnforcedDenial() is { } denied)
-        {
-            return denied;
-        }
-
-        var locked = await tills.LockCatalogAsync(command.ShopId, token);
-        if (locked != RowLockOutcome.Acquired)
-        {
-            return LockError(locked);
-        }
-
-        if (!await policy.IsEnabledAsync(command.ShopId, token))
-        {
-            return TillErrors.Disabled;
-        }
-
-        if (!IsManager(await shops.GetActiveRoleAsync(command.ActorUserId, command.ShopId, token)))
-        {
-            return TillErrors.Forbidden;
-        }
-
-        if (
-            (
-                await tills.ListTillsAsync(command.ShopId, token)).Any(x => string.Equals(
-                    x.Name,
-                    command.Name.Trim(),
-                    StringComparison.OrdinalIgnoreCase)))
-        {
-            return Errors.Till.NameExists;
-        }
-
-        if (licence.Value.CurrentDecision().EnforcedDenial() is { } currentDenial)
-        {
-            return currentDenial;
-        }
-
-        var till = Till.Create(command.ShopId, command.Name, command.ActorUserId, clock.UtcNow);
-        if (till.IsError)
-        {
-            return till.Errors;
-        }
-
-        await tills.AddTillAsync(till.Value, token);
-        await work.SaveChangesAsync(token);
-        return new TillDto(till.Value.Id, till.Value.Name);
-    }
-
-#pragma warning disable CA1062 // An explicit null guard on command would change exception behavior.
     public async Task<ErrorOr<TillSessionDto>> MoveAsync(RecordTillCashMovementCommand command, CancellationToken ct)
     {
         var validation = Validate(command, new RecordTillCashMovementCommandValidator());
@@ -186,7 +36,7 @@ public sealed partial class TillLifecycleService(
             return validation;
         }
 
-        var authorized = await AuthorizeSessionAsync(command.ShopId, command.ActorUserId, command.SessionId, command.OverrideReason, ct);
+        var authorized = await AuthorizeSessionAsync(command.ShopId, command.ActorUserId, command.SessionId, null, ct);
         if (authorized.IsError)
         {
             return authorized.Errors;
@@ -219,115 +69,11 @@ public sealed partial class TillLifecycleService(
                         command.Direction,
                         Amount = FinancialOperationHasher.NormalizeAmount(command.Amount),
                         Reason = command.Reason.Trim(),
-                        command.ExpectedVersion,
-                        OverrideReason = command.OverrideReason?.Trim()
+                        command.ExpectedVersion
                     }),
                 token => LockAndMoveCashAsync(command, authorized, token), ct);
     }
 #pragma warning restore CA1062
-
-    private async Task<ErrorOr<TillSessionDto>> LockAndOpenTillAsync(
-        OpenTillCommand command,
-        Till till,
-        CancellationToken token)
-    {
-        var licence = await licenceFence.EnterAsync(command.ShopId, LicenceAction.OperationalCapacity, token);
-        if (licence.IsError)
-        {
-            return licence.Errors;
-        }
-
-        if (licence.Value.CurrentDecision().EnforcedDenial() is { } denied)
-        {
-            return denied;
-        }
-
-        if (!await policy.IsEnabledAsync(command.ShopId, token))
-        {
-            return TillErrors.Disabled;
-        }
-
-        var shop = await shops.GetByIdAsync(command.ShopId, token);
-        if (shop is null)
-        {
-            return TillErrors.NotFound;
-        }
-
-        var today = clock.Today(shop.BusinessTimeZoneId);
-        var fence = await periods.AuthorizeForWriteAsync(command.ShopId, today, token);
-        if (fence.IsError)
-        {
-            return fence.Errors;
-        }
-
-        var catalog = await tills.LockCatalogAsync(command.ShopId, token);
-        if (catalog != RowLockOutcome.Acquired)
-        {
-            return LockError(catalog);
-        }
-
-        if (!await policy.IsEnabledAsync(command.ShopId, token))
-        {
-            return TillErrors.Disabled;
-        }
-
-        var locked = await tills.LockTillAsync(command.ShopId, command.TillId, token);
-        if (locked != RowLockOutcome.Acquired)
-        {
-            return LockError(locked);
-        }
-
-        var cashier = await CheckOpeningCashierAsync(command, token);
-        if (cashier.IsError)
-        {
-            return cashier.Errors;
-        }
-
-        if (licence.Value.CurrentDecision().EnforcedDenial() is { } currentDenial)
-        {
-            return currentDenial;
-        }
-
-        var opened = TillSession.Open(command.ShopId, till.Id, command.CashierId, till.Name, cashier.Value, command.ActorUserId,
-            clock.UtcNow, today, shop.BusinessTimeZoneId, command.OpeningFloat, command.OverrideReason);
-        if (opened.IsError)
-        {
-            return opened.Errors;
-        }
-
-        await tills.AddSessionAsync(opened.Value, token);
-        await work.SaveChangesAsync(token);
-        return await builder.BuildAsync(opened.Value, token);
-    }
-
-    private async Task<ErrorOr<string>> CheckOpeningCashierAsync(
-        OpenTillCommand command,
-        CancellationToken token)
-    {
-        var auth = await policy.AuthorizeAsync(
-            command.ShopId,
-            command.ActorUserId,
-            command.CashierId,
-            command.OverrideReason,
-            token);
-        if (auth.IsError)
-        {
-            return auth.Errors;
-        }
-
-        if (await tills.GetOpenSessionAsync(command.ShopId, command.TillId, token) is not null)
-        {
-            return Errors.Till.AlreadyOpen;
-        }
-
-        var names = await users.GetDisplayNamesAsync(command.ShopId, [command.CashierId], token);
-        if (!names.TryGetValue(command.CashierId, out var cashierName))
-        {
-            return TillErrors.Forbidden;
-        }
-
-        return cashierName;
-    }
 
     private async Task<ErrorOr<TillSession>> AuthorizeSessionAsync(
         Guid shopId,
@@ -350,7 +96,7 @@ public sealed partial class TillLifecycleService(
 
         var auth = terminal
             ? await AuthorizeTerminalAsync(shopId, actorId, session.CashierId, reason, ct)
-            : await policy.AuthorizeAsync(shopId, actorId, session.CashierId, reason, ct);
+            : await policy.AuthorizeAsync(shopId, actorId, session.CashierId, ct);
         return auth.IsError ? auth.Errors : session;
     }
 
@@ -385,7 +131,7 @@ public sealed partial class TillLifecycleService(
         var acquired = await posting.AcquireAsync(
             command.ShopId,
             command.ActorUserId,
-            new(command.SessionId, command.OverrideReason),
+            new(command.SessionId),
             original.BusinessDate,
             token);
         if (acquired.IsError)
@@ -445,7 +191,7 @@ public sealed partial class TillLifecycleService(
             return Result.Success;
         }
 
-        if (!IsManager(role))
+        if (!IsOwner(role))
         {
             return TillErrors.CashierMismatch;
         }
@@ -476,14 +222,14 @@ public sealed partial class TillLifecycleService(
         CancellationToken ct)
     {
         var receipt = await receipts.GetCompletedAsync(shopId, type, key.Trim(), ct);
-        if (receipt is not null && receipt.ActorUserId != actorId && !IsManager(await shops.GetActiveRoleAsync(actorId, shopId, ct)))
+        if (receipt is not null && receipt.ActorUserId != actorId && !IsOwner(await shops.GetActiveRoleAsync(actorId, shopId, ct)))
         {
             return TillErrors.Forbidden;
         }
 
         return Result.Success;
     }
-    private static bool IsManager(ShopRole? role) => role is ShopRole.Owner or ShopRole.Manager;
+    private static bool IsOwner(ShopRole? role) => role == ShopRole.Owner;
     private static Error LockError(RowLockOutcome outcome) => outcome == RowLockOutcome.TimedOut ? TillErrors.Busy : TillErrors.NotFound;
     private static List<Error> Validate<T>(T command, AbstractValidator<T> validator) =>
         validator.Validate(command).Errors.Select(x => Error.Validation(x.PropertyName, x.ErrorMessage)).ToList();

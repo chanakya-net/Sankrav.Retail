@@ -357,7 +357,6 @@ const PALETTE_PAGED_PATHS = new Set([
 const PALETTE_ARRAY_PATHS = new Set([
   '/api/services',
   '/api/inventory/batches',
-  '/api/tills',
   '/api/tills/sessions',
 ]);
 

@@ -32,10 +32,18 @@ public sealed partial class TillLifecycleService
         {
             return authorized.Errors;
         }
-        // Requested overdue finalization is a manager action, including saved replay.
-        if (command.FinalizeOverdue && !IsManager(await shops.GetActiveRoleAsync(command.ActorUserId, command.ShopId, ct)))
+
+        if (command.FinalizeOverdue)
         {
-            return TillErrors.Forbidden;
+            var actorRole = await shops.GetActiveRoleAsync(command.ActorUserId, command.ShopId, ct);
+            if (!IsOwner(actorRole))
+            {
+                var existingClose = await tills.GetCloseAsync(command.ShopId, authorized.Value.Id, ct);
+                if (existingClose is not null && existingClose.Variance != 0m)
+                {
+                    return TillErrors.OverdueVarianceRequiresOwner;
+                }
+            }
         }
 
         var access = await ReceiptAccessAsync(
@@ -112,25 +120,27 @@ public sealed partial class TillLifecycleService
         }
 
         var role = await shops.GetActiveRoleAsync(command.ActorUserId, command.ShopId, token);
-        if (command.FinalizeOverdue && !IsManager(role))
-        {
-            return TillErrors.Forbidden;
-        }
-
         var today = clock.Today(session.BusinessTimeZoneId);
-        if (today > session.BusinessDate && (!command.FinalizeOverdue || !IsManager(role)))
+        var isOverdue = today > session.BusinessDate;
+        if (isOverdue && !command.FinalizeOverdue)
         {
             return TillErrors.Overdue;
         }
 
         var totals = await tills.GetTotalsAsync(command.ShopId, session.Id, token);
+        var expected = session.ExpectedCash(totals);
+        if (isOverdue && !IsOwner(role) && command.CountedCash != expected)
+        {
+            return TillErrors.OverdueVarianceRequiresOwner;
+        }
+
         if (licence.Value.CurrentDecision().EnforcedDenial() is { } currentDenial)
         {
             return currentDenial;
         }
 
         var closed = session.Close(totals, command.CountedCash, command.ActorUserId, clock.UtcNow, today,
-            command.Reason, role == ShopRole.Staff, command.FinalizeOverdue, command.OverrideReason);
+            command.Reason, awaitingReview: !IsOwner(role), command.FinalizeOverdue, command.OverrideReason);
         if (closed.IsError)
         {
             return closed.Errors;
@@ -150,7 +160,7 @@ public sealed partial class TillLifecycleService
             return validation;
         }
 
-        if (!IsManager(await shops.GetActiveRoleAsync(command.ActorUserId, command.ShopId, ct)))
+        if (!IsOwner(await shops.GetActiveRoleAsync(command.ActorUserId, command.ShopId, ct)))
         {
             return TillErrors.Forbidden;
         }
@@ -207,7 +217,7 @@ public sealed partial class TillLifecycleService
         }
 
         session = locked.Value;
-        if (!IsManager(await shops.GetActiveRoleAsync(command.ActorUserId, command.ShopId, token)))
+        if (!IsOwner(await shops.GetActiveRoleAsync(command.ActorUserId, command.ShopId, token)))
         {
             return TillErrors.Forbidden;
         }

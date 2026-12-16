@@ -112,13 +112,12 @@ public sealed class TillSettingsTests(PostgreSqlTestFixture fixture)
         await using var db = await fixture.AcquireDatabaseAsync();
         var (shop, owner, cashier, _) = await SeedAsync(db.MigratorConnectionString);
         await using var setup = new TillTestContext(db.MigratorConnectionString);
-        var till = await setup.CreateAsync(shop, owner);
         await using var opener = new TillTestContext(db.MigratorConnectionString);
         await using var changer = new TillTestContext(db.MigratorConnectionString);
         await using var barrier = await TillPostgresBarrier.CreateAsync(db.MigratorConnectionString,
             openingWins ? "till_sessions" : "shop_till_setting_events", shop);
         Task<ErrorOr.ErrorOr<Sankrav.Retail.Application.Features.Tills.TillSessionDto>> Open() =>
-            opener.Lifecycle.OpenAsync(new(shop, cashier, till.Id, cashier, 0m, "settings-race-open"), default);
+            opener.Lifecycle.OpenPersonalAsync(new(shop, cashier, "Front", 0m, "settings-race-open"), default);
         Task<ErrorOr.ErrorOr<ShopTillSettingsDto>> Disable() =>
             Settings(
                 changer).UpdateAsync(
@@ -279,8 +278,7 @@ public sealed class TillSettingsTests(PostgreSqlTestFixture fixture)
         var (shop, owner, cashier, _) = await SeedAsync(db.MigratorConnectionString);
         await using var app = new TillTestContext(db.MigratorConnectionString);
         var service = Settings(app);
-        var till = Success(await app.Lifecycle.CreateAsync(new(shop, owner, "Front", "original-create"), default));
-        var opened = await app.OpenAsync(shop, cashier, till.Id);
+        var opened = Success(await app.Lifecycle.OpenPersonalAsync(new(shop, cashier, "Front", 1000m, "original-open"), default));
         Assert.Equal(1, Success(await service.GetAsync(new(shop, owner, shop), default)).OpenSessionCount);
         Assert.Equal(
             "Till.SettingsBlocked",
@@ -310,9 +308,11 @@ public sealed class TillSettingsTests(PostgreSqlTestFixture fixture)
         Assert.False(disabled.Enabled);
         Assert.Equal(
             "Till.Disabled",
-            (await app.Lifecycle.OpenAsync(new(shop, cashier, till.Id, cashier, 0, "after-disable"), default)).FirstError.Code);
+            (await app.Lifecycle.OpenPersonalAsync(new(shop, cashier, "Front", 0m, "after-disable"), default)).FirstError.Code);
         Assert.Equal(opened.Id, Success(await app.Reads.SessionAsync(shop, owner, opened.Id, 1, 20, default)).Session.Id);
-        Assert.Equal(till.Id, Success(await app.Lifecycle.CreateAsync(new(shop, owner, "Front", "original-create"), default)).Id);
+        Assert.Equal(
+            opened.Id,
+            Success(await app.Lifecycle.OpenPersonalAsync(new(shop, cashier, "Front", 1000m, "original-open"), default)).Id);
     }
 
     [Fact]

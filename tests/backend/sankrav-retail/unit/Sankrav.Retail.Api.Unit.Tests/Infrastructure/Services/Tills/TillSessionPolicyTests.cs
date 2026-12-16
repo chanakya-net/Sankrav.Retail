@@ -35,18 +35,20 @@ public sealed class TillSessionPolicyTests
     }
 
     [Fact]
-    public async Task Authorization_UsesLiveActiveRolesAndRequiresManagerOverrideReason()
+    public async Task Authorization_AllowsOnlyActiveSessionCashierAcrossAllRoles()
     {
         var policy = Create(new());
-        Assert.True((await policy.AuthorizeAsync(_shop, _actor, _actor, null)).IsError);
-        _shops.GetActiveRoleAsync(_actor, _shop, Arg.Any<CancellationToken>()).Returns(ShopRole.Staff);
-        Assert.False((await policy.AuthorizeAsync(_shop, _actor, _actor, null)).IsError);
-        Assert.True((await policy.AuthorizeAsync(_shop, _actor, Guid.NewGuid(), "help")).IsError);
-        _shops.GetActiveRoleAsync(_actor, _shop, Arg.Any<CancellationToken>()).Returns(ShopRole.Manager);
+        Assert.Equal("Till.Forbidden", (await policy.AuthorizeAsync(_shop, _actor, _actor)).FirstError.Code);
+
         var cashier = Guid.NewGuid();
         _shops.GetActiveRoleAsync(cashier, _shop, Arg.Any<CancellationToken>()).Returns(ShopRole.Staff);
-        Assert.True((await policy.AuthorizeAsync(_shop, _actor, cashier, null)).IsError);
-        Assert.False((await policy.AuthorizeAsync(_shop, _actor, cashier, "cover shift")).IsError);
+
+        foreach (var role in new[] { ShopRole.Staff, ShopRole.Manager, ShopRole.Owner })
+        {
+            _shops.GetActiveRoleAsync(_actor, _shop, Arg.Any<CancellationToken>()).Returns(role);
+            Assert.False((await policy.AuthorizeAsync(_shop, _actor, _actor)).IsError);
+            Assert.Equal("Till.CashierMismatch", (await policy.AuthorizeAsync(_shop, _actor, cashier)).FirstError.Code);
+        }
     }
 
     [Fact]

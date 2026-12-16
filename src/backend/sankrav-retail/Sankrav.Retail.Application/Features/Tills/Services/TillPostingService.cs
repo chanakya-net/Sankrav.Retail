@@ -55,7 +55,7 @@ public sealed class TillPostingService(ITillRepository tills, IShopRepository sh
             return TillErrors.SessionNotFound;
         }
 
-        var authorized = await policy.AuthorizeAsync(shopId, actorId, session.CashierId, context.OverrideReason, ct);
+        var authorized = await policy.AuthorizeAsync(shopId, actorId, session.CashierId, ct);
         if (authorized.IsError)
         {
             return authorized.Errors;
@@ -73,7 +73,7 @@ public sealed class TillPostingService(ITillRepository tills, IShopRepository sh
             return TillErrors.SessionNotFound;
         }
 
-        authorized = await policy.AuthorizeAsync(shopId, actorId, session.CashierId, context.OverrideReason, ct);
+        authorized = await policy.AuthorizeAsync(shopId, actorId, session.CashierId, ct);
         if (authorized.IsError)
         {
             return authorized.Errors;
@@ -91,7 +91,7 @@ public sealed class TillPostingService(ITillRepository tills, IShopRepository sh
             return date.Errors;
         }
 
-        _acquired[session.Id] = new(session, actorId, context.OverrideReason?.Trim(), tills.CurrentTransactionId);
+        _acquired[session.Id] = new(session, actorId, tills.CurrentTransactionId);
         return session;
     }
 
@@ -102,7 +102,7 @@ public sealed class TillPostingService(ITillRepository tills, IShopRepository sh
         Guid actorId,
         CancellationToken ct = default)
     {
-        if (!IsHeld(session, actorId, out var acquisition))
+        if (!IsHeld(session, actorId))
         {
             return TillErrors.Forbidden;
         }
@@ -140,7 +140,7 @@ public sealed class TillPostingService(ITillRepository tills, IShopRepository sh
             (source.SourceType, source.SourceId, source.Purpose),
             (source.OperationKey, actorId),
             (source.OccurredAt, clock.UtcNow),
-            (source.Reason, acquisition.Override),
+            (source.Reason, null),
             new(source.StoreCreditIssued, source.StoreCreditRedeemed, source.ReceivableChange));
         if (recorded.IsError)
         {
@@ -216,11 +216,11 @@ public sealed class TillPostingService(ITillRepository tills, IShopRepository sh
     /// The session lock ends with the transaction that took it, so an acquisition from an earlier, committed
     /// or rolled-back transaction no longer proves the session is open.
     /// </summary>
-    private bool IsHeld(TillSession session, Guid actorId, out Acquisition acquisition) =>
-        _acquired.TryGetValue(session.Id, out acquisition!)
+    private bool IsHeld(TillSession session, Guid actorId) =>
+        _acquired.TryGetValue(session.Id, out var acquisition)
         && ReferenceEquals(acquisition.Session, session)
         && acquisition.Actor == actorId
         && acquisition.Transaction == tills.CurrentTransactionId;
 
-    private sealed record Acquisition(TillSession Session, Guid Actor, string? Override, Guid? Transaction);
+    private sealed record Acquisition(TillSession Session, Guid Actor, Guid? Transaction);
 }

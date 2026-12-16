@@ -9,12 +9,14 @@ public sealed class Till : BaseEntity
     public string Name { get; private set; } = string.Empty;
     public string NormalizedName { get; private set; } = string.Empty;
     public Guid CreatedBy { get; private set; }
+    public Guid? OwnerUserId { get; private set; }
     private Till() { }
-    public static ErrorOr<Till> Create(Guid shopId, string name, Guid actorId, DateTimeOffset now)
+
+    public static ErrorOr<Till> CreatePersonal(Guid shopId, Guid ownerUserId, string name, DateTimeOffset now)
     {
-        if (shopId == Guid.Empty || actorId == Guid.Empty || string.IsNullOrWhiteSpace(name) || name.Trim().Length > 100)
+        if (shopId == Guid.Empty || ownerUserId == Guid.Empty || string.IsNullOrWhiteSpace(name) || name.Trim().Length > 100)
         {
-            return Error.Validation("Till.NameInvalid", "A named till and valid shop and creator are required.");
+            return Common.Errors.Till.NameInvalid;
         }
 
         return new Till
@@ -22,8 +24,22 @@ public sealed class Till : BaseEntity
             ShopId = shopId,
             Name = name.Trim(),
             NormalizedName = name.Trim().ToUpperInvariant(),
-            CreatedBy = actorId,
+            CreatedBy = ownerUserId,
+            OwnerUserId = ownerUserId,
             CreatedAt = now
         };
+    }
+
+    public ErrorOr<Success> Rename(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Trim().Length > 100)
+        {
+            return Common.Errors.Till.NameInvalid;
+        }
+
+        var trimmed = name.Trim();
+        Name = trimmed;
+        NormalizedName = trimmed.ToUpperInvariant();
+        return Result.Success;
     }
 }

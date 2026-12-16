@@ -231,8 +231,7 @@ public sealed partial class ExpiryOfflineApiTests
         using var client = seed.Client;
         await TillTestContext.OptInAsync(_migratorConnection, seed.Shop);
         await using var app = new TillTestContext(_migratorConnection, new() { Now = _time.Now.AddSeconds(-1) });
-        var till = await app.CreateAsync(seed.Shop, seed.Actor);
-        var session = await app.OpenAsync(seed.Shop, seed.Actor, till.Id);
+        var session = await app.OpenAsync(seed.Shop, seed.Actor);
         seed.Sale["till"] = new JsonObject { ["sessionId"] = session.Id };
         seed.Sale["tillBusinessDate"] = session.BusinessDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         seed.Sale["tillCashierId"] = seed.Actor;

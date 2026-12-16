@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Sankrav.Retail.Application.Features.Tills;
+using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,16 +23,13 @@ public sealed partial class SaleCancellationTests
     {
         var s = await SeedAsync();
         await TillTestContext.OptInAsync(factory.MigratorConnectionString, s.ShopId);
-        using var created = await s.Client.PostAsJsonAsync("/api/tills", new { name = "Explicit count", operationKey = "create-count" });
-        created.EnsureSuccessStatusCode();
-        var till = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-        var route = $"/api/tills/{till}/sessions";
-        var body = new JsonObject { ["cashierId"] = s.ActorId, ["operationKey"] = "explicit-count" };
+        var route = "/api/tills/sessions";
+        var body = new JsonObject { ["name"] = "Explicit count", ["operationKey"] = "explicit-count" };
         if (!opening)
         {
             using var opened = await s.Client.PostAsJsonAsync(
                 route,
-                new { cashierId = s.ActorId, operationKey = "open-zero", openingFloat = 0m });
+                new { name = "Explicit count", operationKey = "open-zero", openingFloat = 0m });
             opened.EnsureSuccessStatusCode();
             var session = await opened.Content.ReadFromJsonAsync<JsonElement>();
             route = $"/api/tills/sessions/{session.GetProperty("id").GetGuid()}/close";
@@ -57,12 +55,9 @@ public sealed partial class SaleCancellationTests
             });
         await ConfigureDrawerTaxAsync(s, app);
         await app.Db.SaveChangesAsync();
-        using var tillResponse = await s.Client.PostAsJsonAsync("/api/tills", new { name = "Acceptance", operationKey = "accept-create" });
-        tillResponse.EnsureSuccessStatusCode();
-        var till = (await tillResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
         using var openResponse = await s.Client.PostAsJsonAsync(
-            $"/api/tills/{till}/sessions",
-            new { cashierId = s.ActorId, openingFloat = 1000m, operationKey = "accept-open" });
+            "/api/tills/sessions",
+            new { name = "Acceptance", openingFloat = 1000m, operationKey = "accept-open" });
         openResponse.EnsureSuccessStatusCode();
         var session = (await openResponse.Content.ReadFromJsonAsync<TillSessionDto>(TillApiJson))!;
         var item = await app.Db.Items.SingleAsync(x => x.ShopId == s.ShopId);
@@ -350,10 +345,7 @@ public sealed partial class SaleCancellationTests
         await using var owned = app;
         var foreign = await TillTestContext.SeedAsync(factory.MigratorConnectionString);
         await using var other = new TillTestContext(factory.MigratorConnectionString, new() { Now = app.Clock.UtcNow });
-        var otherSession = await other.OpenAsync(
-            foreign.ShopId,
-            foreign.Owner,
-            (await other.CreateAsync(foreign.ShopId, foreign.Owner)).Id);
+        var otherSession = await other.OpenAsync(foreign.ShopId, foreign.Owner);
         using var hidden = await s.Client.GetAsync($"/api/tills/sessions/{otherSession.Id}");
         Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
         using var foreignWrite = await s.Client.PostAsJsonAsync(
@@ -367,10 +359,21 @@ public sealed partial class SaleCancellationTests
                 operationKey = "foreign-write"
             });
         Assert.Equal(HttpStatusCode.NotFound, foreignWrite.StatusCode);
-        using var foreignCashier = await s.Client.PostAsJsonAsync(
-            $"/api/tills/{session.TillId}/sessions",
-            new { cashierId = foreign.Owner, openingFloat = 0m, operationKey = "foreign-cashier", overrideReason = "Forged cashier" });
-        Assert.Equal(HttpStatusCode.Forbidden, foreignCashier.StatusCode);
+        var staff = User.CreateWithEmail($"till-boundary-{Guid.NewGuid():N}@example.test", "hash", "Other", "Staff");
+        app.Db.AddRange(staff, ShopMembership.Create(s.ShopId, staff.Id, ShopRole.Staff, false));
+        await app.Db.SaveChangesAsync();
+        var staffSession = await app.OpenAsync(s.ShopId, staff.Id, "Staff drawer");
+        using var otherCashierMove = await s.Client.PostAsJsonAsync(
+            $"/api/tills/sessions/{staffSession.Id}/cash-movements",
+            new
+            {
+                direction = 1m,
+                amount = 1m,
+                reason = "Cross-cashier move",
+                expectedVersion = staffSession.Version,
+                operationKey = "cross-cashier-move"
+            });
+        Assert.Equal(HttpStatusCode.Forbidden, otherCashierMove.StatusCode);
         var refund = ReturnRequest(s, session.Id);
         refund["refundTender"]!["method"] = 999;
         using var unknownTender = await s.Client.PostAsJsonAsync($"/api/sales/{s.Sale.Id}/returns", refund);

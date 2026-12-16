@@ -227,7 +227,9 @@ public sealed partial class RestrictionPropagationTests(LicensingPostgreSqlFixtu
             using var close = await first.Client.PostAsJsonAsync($"/api/tills/sessions/{till.Session:D}/close",
                 new { countedCash = 50, expectedVersion = till.Version, operationKey = Guid.NewGuid().ToString("N") });
             Assert.True(close.StatusCode == HttpStatusCode.OK, await close.Content.ReadAsStringAsync());
-            using var newTill = await first.Client.PostAsJsonAsync("/api/tills", new { name = "Another till", operationKey = "new-till" });
+            using var newTill = await first.Client.PostAsJsonAsync(
+                "/api/tills/sessions",
+                new { name = "Another till", openingFloat = 50, operationKey = "new-till" });
             Assert.Equal("Licence.TradingRestricted", await CatalogueAdminFixture.CodeAsync(newTill));
             return;
         }
@@ -243,17 +245,18 @@ public sealed partial class RestrictionPropagationTests(LicensingPostgreSqlFixtu
         }
     }
 
-    internal static async Task<(Guid, uint)> OpenTillAsync(Merchant shop)
+    internal static async Task EnableTillSettingsAsync(Merchant shop)
     {
         using var settings = await shop.Client.PutAsJsonAsync($"/api/shops/{shop.ShopId:D}/till-settings",
             new { enabled = true, expectedVersion = 0, reason = "Fixture drawer setup", confirmed = true });
         Assert.True(settings.StatusCode == HttpStatusCode.OK, await settings.Content.ReadAsStringAsync());
-        using var created = await shop.Client.PostAsJsonAsync("/api/tills",
-            new { name = "Fixture till", operationKey = Guid.NewGuid().ToString("N") });
-        Assert.True(created.StatusCode == HttpStatusCode.OK, await created.Content.ReadAsStringAsync());
-        var tillId = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-        using var opened = await shop.Client.PostAsJsonAsync($"/api/tills/{tillId:D}/sessions",
-            new { cashierId = shop.UserId, openingFloat = 50, operationKey = Guid.NewGuid().ToString("N") });
+    }
+
+    internal static async Task<(Guid, uint)> OpenTillAsync(Merchant shop)
+    {
+        await EnableTillSettingsAsync(shop);
+        using var opened = await shop.Client.PostAsJsonAsync("/api/tills/sessions",
+            new { name = "Fixture till", openingFloat = 50, operationKey = Guid.NewGuid().ToString("N") });
         Assert.True(opened.StatusCode == HttpStatusCode.OK, await opened.Content.ReadAsStringAsync());
         var session = await opened.Content.ReadFromJsonAsync<JsonElement>();
         return (session.GetProperty("id").GetGuid(), session.GetProperty("version").GetUInt32());

@@ -141,7 +141,6 @@ async function fixture(
       return state === 'unknown' ? route.abort('failed') : json(route, value);
     }
     if (path.includes('/operations/')) return json(route, { code: 'Operation.NotFound' }, 404);
-    if (path === '/api/tills') return json(route, [{ id: 'till-one', name: 'Front counter' }]);
     if (path === '/api/tills/sessions')
       return json(route, {
         items: state === 'empty' ? [] : [value],
@@ -211,7 +210,7 @@ test('expired access preserves old draft and permits counted close', async ({ pa
   await page.route('**/api/licensing/shops/*/trading-authority', (route) =>
     json(route, activeAuthority()),
   );
-  await page.route('**/api/tills/till-one/sessions', (route) => {
+  await page.route('**/api/tills/sessions', (route) => {
     if (route.request().method() !== 'POST') return route.fallback();
     const body = route.request().postDataJSON();
     opens.push({ key: body.operationKey, body });
@@ -226,7 +225,7 @@ test('expired access preserves old draft and permits counted close', async ({ pa
   await page.goto(`${server.origin}/tills`);
   await page.getByRole('button', { name: 'Open session', exact: true }).click();
   const open = page.locator('.tills-setup-drawer').getByRole('button', { name: 'Open session', exact: true });
-  await page.getByRole('combobox', { name: 'Physical till', exact: true }).selectOption('till-one');
+  await page.getByLabel('Till name', { exact: true }).fill('Front counter');
   await page.getByLabel('Counted opening float', { exact: true }).fill('1000');
   await open.click();
   await expect(page.getByText('An earlier request is unresolved.', { exact: false })).toBeVisible();
@@ -280,7 +279,7 @@ test('manager can review a frozen close after expiry', async ({ page }) => {
   await expect(page.getByText(EXPIRED).first()).toBeVisible();
   await inspect(page);
   await expect(page.locator('.review-confirmed')).toHaveCount(0);
-  await page.getByLabel('Manager review reason', { exact: true }).fill('Count checked');
+  await page.getByLabel('Owner review reason', { exact: true }).fill('Count checked');
   await page.getByRole('button', { name: 'Acknowledge frozen variance' }).click();
   await expect.poll(() => reviews.length).toBe(1);
   expect(reviews[0]).toMatchObject({ reason: 'Count checked', expectedVersion: 7 });

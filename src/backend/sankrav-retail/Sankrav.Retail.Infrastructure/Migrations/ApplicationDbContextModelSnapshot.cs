@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261214171936_AddDualInvoiceFormatPreferences";
+    public override string LastMigrationId => "20261216073105_UserScopedTillSessions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -10617,6 +10617,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(100)")
                     .HasColumnName("normalized_name");
 
+                b.Property<Guid?>("OwnerUserId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("owner_user_id");
+
                 b.Property<Guid>("ShopId")
                     .HasColumnType("uuid")
                     .HasColumnName("shop_id");
@@ -10636,7 +10640,13 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ShopId", "NormalizedName")
                     .IsUnique()
-                    .HasDatabaseName("ix_tills_shop_id_normalized_name");
+                    .HasDatabaseName("ix_tills_shop_id_normalized_name")
+                    .HasFilter("owner_user_id IS NULL");
+
+                b.HasIndex("ShopId", "OwnerUserId")
+                    .IsUnique()
+                    .HasDatabaseName("ix_tills_shop_id_owner_user_id")
+                    .HasFilter("owner_user_id IS NOT NULL");
 
                 b.ToTable("tills", t =>
                     {
@@ -11180,6 +11190,11 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.HasAlternateKey("Id", "ShopId")
                     .HasName("ak_till_sessions_id_shop_id");
+
+                b.HasIndex("ShopId", "CashierId")
+                    .IsUnique()
+                    .HasDatabaseName("ix_till_sessions_shop_id_cashier_id")
+                    .HasFilter("state = 1");
 
                 b.HasIndex("ShopId", "OpenedBy")
                     .HasDatabaseName("ix_till_sessions_shop_id_opened_by");
@@ -15445,6 +15460,13 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired()
                     .HasConstraintName("fk_tills_shop_memberships_shop_id_created_by");
+
+                b.HasOne("Sankrav.Retail.Domain.Entities.ShopMembership", null)
+                    .WithMany()
+                    .HasForeignKey("ShopId", "OwnerUserId")
+                    .HasPrincipalKey("ShopId", "UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_tills_shop_memberships_shop_id_owner_user_id");
             });
 
         modelBuilder.Entity("Sankrav.Retail.Domain.Entities.TillClose", b =>

@@ -196,7 +196,7 @@ public sealed partial class RecordSaleCommandHandler
     {
         if (tillSession is not null)
         {
-            var evidence = sale.AttachTillSettlement(tillSession.Id, command.Till?.OverrideReason, command.TenderLines ?? []);
+            var evidence = sale.AttachTillSettlement(tillSession.Id, null, command.TenderLines ?? []);
             if (evidence.IsError)
             {
                 return evidence.Errors;

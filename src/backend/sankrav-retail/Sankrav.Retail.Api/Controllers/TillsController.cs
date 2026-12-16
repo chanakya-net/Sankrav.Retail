@@ -3,12 +3,10 @@ using System.Text.Json.Serialization;
 using ErrorOr;
 using Sankrav.Retail.Api.Extensions;
 using Sankrav.Retail.Application.Features.Tills;
-using Sankrav.Retail.Application.Features.Tills.Commands.CreateTill;
-using Sankrav.Retail.Application.Features.Tills.Commands.OpenTill;
+using Sankrav.Retail.Application.Features.Tills.Commands.OpenPersonalTill;
 using Sankrav.Retail.Application.Features.Tills.Commands.RecordTillCashMovement;
 using Sankrav.Retail.Application.Features.Tills.Commands.CloseTill;
 using Sankrav.Retail.Application.Features.Tills.Commands.ReviewTillClose;
-using Sankrav.Retail.Application.Features.Tills.Queries.GetTills;
 using Sankrav.Retail.Application.Features.Tills.Queries.GetTillSessions;
 using Sankrav.Retail.Application.Features.Tills.Queries.GetTillSession;
 using Sankrav.Retail.Application.Features.Tills.Queries.GetTillOperation;
@@ -39,35 +37,6 @@ public sealed class TillsController(IMessageBus bus) : AuthenticatedControllerBa
             ct);
         return result.ToActionResult(Ok);
     }
-    [HttpGet]
-    [LicenceAction(LicenceAction.History)]
-    public async Task<IActionResult> Get(CancellationToken ct)
-    {
-        if (CheckAuthAndShop() is { } auth)
-        {
-            return auth;
-        }
-
-        var result = await Bus.InvokeAsync<ErrorOr<IReadOnlyList<TillDto>>>(new GetTillsQuery(ActiveShopId!.Value, UserId!.Value), ct);
-        return result.ToActionResult(Ok);
-    }
-#pragma warning disable CA1062 // Keep model binding and action checks ahead of any null check on request.
-    [HttpPost]
-    [LicenceAction(LicenceAction.OperationalCapacity)]
-    [SuspensionAtSource]
-    public async Task<IActionResult> Create(CreateTillRequest request, CancellationToken ct)
-    {
-        if (CheckAuthAndShop() is { } auth)
-        {
-            return auth;
-        }
-
-        var result = await Bus.InvokeAsync<ErrorOr<TillDto>>(
-            new CreateTillCommand(ActiveShopId!.Value, UserId!.Value, request.Name, request.OperationKey),
-            ct);
-        return result.ToActionResult(Ok);
-    }
-#pragma warning restore CA1062
     [HttpGet("sessions")]
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> Sessions([FromQuery] TillSessionState? state, [FromQuery] DateOnly? businessDate,
@@ -102,10 +71,10 @@ public sealed class TillsController(IMessageBus bus) : AuthenticatedControllerBa
         return result.ToActionResult(Ok);
     }
 #pragma warning disable CA1062 // Keep model binding and action checks ahead of any null check on request.
-    [HttpPost("{id:guid}/sessions")]
+    [HttpPost("sessions")]
     [LicenceAction(LicenceAction.OperationalCapacity)]
     [SuspensionAtSource]
-    public async Task<IActionResult> Open(Guid id, OpenTillRequest request, CancellationToken ct)
+    public async Task<IActionResult> OpenPersonal(OpenPersonalTillRequest request, CancellationToken ct)
     {
         if (CheckAuthAndShop() is { } auth)
         {
@@ -113,8 +82,13 @@ public sealed class TillsController(IMessageBus bus) : AuthenticatedControllerBa
         }
 
         var result = await Bus.InvokeAsync<ErrorOr<TillSessionDto>>(
-            new OpenTillCommand(ActiveShopId!.Value, UserId!.Value, id, request.CashierId,
-                request.OpeningFloat, request.OperationKey, request.OverrideReason), ct);
+            new OpenPersonalTillCommand(
+                ActiveShopId!.Value,
+                UserId!.Value,
+                request.Name,
+                request.OpeningFloat,
+                request.OperationKey),
+            ct);
         return result.ToActionResult(Ok);
     }
 #pragma warning restore CA1062
@@ -138,8 +112,7 @@ public sealed class TillsController(IMessageBus bus) : AuthenticatedControllerBa
                 request.Amount,
                 request.Reason,
                 request.ExpectedVersion,
-                request.OperationKey,
-                request.OverrideReason),
+                request.OperationKey),
             ct);
         return result.ToActionResult(Ok);
     }
@@ -197,20 +170,17 @@ public sealed class TillsController(IMessageBus bus) : AuthenticatedControllerBa
     }
 }
 
-public sealed record CreateTillRequest(string Name, string OperationKey);
-public sealed record OpenTillRequest(
-    Guid CashierId,
+public sealed record OpenPersonalTillRequest(
+    string Name,
     [property: JsonRequired] decimal OpeningFloat,
-    string OperationKey,
-    string? OverrideReason = null);
+    string OperationKey);
 /// <param name="Direction">1 for cash in, -1 for cash out.</param>
 public sealed record TillCashMovementRequest(
     decimal Direction,
     decimal Amount,
     string Reason,
     uint ExpectedVersion,
-    string OperationKey,
-    string? OverrideReason = null);
+    string OperationKey);
 public sealed record CloseTillRequest(
     [property: JsonRequired] decimal CountedCash,
     string? Reason,

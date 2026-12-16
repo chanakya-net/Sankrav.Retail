@@ -158,7 +158,7 @@ public sealed class TillSourcePostingTests(PostgreSqlTestFixture fixture)
         var recovered = await replay.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(saved.GetProperty("saleId").GetGuid(), recovered.GetProperty("saleId").GetGuid());
         Assert.Equal(saved.GetProperty("tenderLines").GetRawText(), recovered.GetProperty("tenderLines").GetRawText());
-        request["till"]!["overrideReason"] = "different evidence";
+        request["till"]!["sessionId"] = Guid.NewGuid();
         using var conflict = await setup.Client.PostAsJsonAsync("/api/sales", request);
         Assert.Contains("Sale.IdempotencyConflict", await conflict.Content.ReadAsStringAsync(), StringComparison.Ordinal);
         Assert.Single(await setup.App.Db.TillMovements.Where(x => x.ShopId == setup.Shop).ToArrayAsync());
@@ -268,7 +268,7 @@ public sealed class TillSourcePostingTests(PostgreSqlTestFixture fixture)
         await using var foreign = new TillTestContext(
             setup.Factory.MigratorConnectionString,
             new TillTestClock { Now = DateTimeOffset.UtcNow });
-        var foreignSession = await foreign.OpenAsync(foreignShop, foreignOwner, (await foreign.CreateAsync(foreignShop, foreignOwner)).Id);
+        var foreignSession = await foreign.OpenAsync(foreignShop, foreignOwner);
         var fk = await Assert.ThrowsAsync<PostgresException>(
             () => setup.App.Db.Database.ExecuteSqlAsync($"UPDATE sales SET till_session_id={foreignSession.Id} WHERE id={sale.Id}"));
         Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, fk.SqlState);
@@ -308,7 +308,7 @@ public sealed class TillSourcePostingTests(PostgreSqlTestFixture fixture)
         var (shop, service, actor) = await SeedSaleAsync(factory, client);
         await OptInAsync(factory.MigratorConnectionString, shop);
         var app = new TillTestContext(factory.MigratorConnectionString, new TillTestClock { Now = DateTimeOffset.UtcNow });
-        var session = await app.OpenAsync(shop, actor, (await app.CreateAsync(shop, actor)).Id);
+        var session = await app.OpenAsync(shop, actor);
         return new(factory, client, app, shop, service, actor, session);
     }
 

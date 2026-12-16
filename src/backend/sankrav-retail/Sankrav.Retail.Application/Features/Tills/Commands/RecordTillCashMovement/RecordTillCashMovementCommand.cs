@@ -8,5 +8,4 @@ public sealed record RecordTillCashMovementCommand(
     decimal Amount,
     string Reason,
     uint ExpectedVersion,
-    string OperationKey,
-    string? OverrideReason = null);
+    string OperationKey);
