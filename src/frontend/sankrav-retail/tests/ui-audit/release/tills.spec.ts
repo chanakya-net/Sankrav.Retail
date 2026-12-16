@@ -142,7 +142,6 @@ async function fixture(
       return state === 'unknown' ? route.abort('failed') : json(route, value);
     }
     if (path.includes('/operations/')) return json(route, { code: 'Operation.NotFound' }, 404);
-    if (path === '/api/tills') return json(route, [{ id: 'till-one', name: 'Front counter' }]);
     if (path === '/api/tills/sessions')
       return json(route, {
         items: state === 'empty' ? [] : [value],
@@ -269,7 +268,7 @@ for (const state of ['empty', 'error', 'overdue', 'closed'] as const)
         await expect(page.getByRole('button', { name: 'Cash in', exact: true })).toHaveCount(0);
       } else {
         await expect(
-          page.getByText('Awaiting manager review', { exact: false }).first(),
+          page.getByText('Awaiting owner review', { exact: false }).first(),
         ).toBeVisible();
         await page.getByRole('link', { name: 'Print frozen close' }).click();
         await expect(page.getByRole('heading', { name: 'Frozen front counter' })).toBeVisible();
@@ -287,11 +286,7 @@ test('unknown movement shows original business facts and reloads the exact reque
   await inspect(page);
   await page.getByRole('button', { name: 'Session details' }).click();
   await page.getByLabel('Amount', { exact: true }).fill('200');
-  await page
-    .getByLabel('Reason (required for transfers, variance or overdue finalization)', {
-      exact: true,
-    })
-    .fill('Float transfer from safe');
+  await page.getByLabel('Transfer reason', { exact: true }).fill('Float transfer from safe');
   await page.getByRole('button', { name: 'Cash in', exact: true }).click();
   await expect(page.getByText('An earlier request is unresolved.', { exact: false })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Cash in', exact: true })).toBeVisible();
@@ -326,13 +321,13 @@ test('Staff opens and counts; manager reviews and prints the frozen close', asyn
       const path = new URL(route.request().url()).pathname;
       if (path.endsWith('/capabilities'))
         return json(route, { enabled: true, mixedTenderEnabled: false, businessDate: today() });
-      if (path === '/api/tills') return json(route, [{ id: 'till-one', name: 'Front counter' }]);
       if (route.request().method() === 'POST') {
         const body = route.request().postDataJSON();
         posts.push({ path, body });
-        if (path === '/api/tills/till-one/sessions')
+        if (path === '/api/tills/sessions')
           current = {
             ...openSession(),
+            tillName: body.name,
             openingFloat: body.openingFloat,
             expectedCash: body.openingFloat,
             recordedTenderTotals: {},
@@ -412,22 +407,18 @@ test('Staff opens and counts; manager reviews and prints the frozen close', asyn
   await expect(page.getByRole('heading', { name: 'Create named till' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Open session', exact: true }).click();
   const opening = page.locator('.tills-setup-drawer');
-  await opening.getByRole('combobox', { name: 'Physical till', exact: true }).selectOption('till-one');
+  await opening.getByLabel('Till name', { exact: true }).fill('Front counter');
   await opening.getByLabel('Counted opening float', { exact: true }).fill('1000');
   await opening.getByRole('button', { name: 'Open session', exact: true }).click();
   await inspect(page);
   await page.getByRole('button', { name: 'Session details' }).click();
   await page.getByLabel('Amount', { exact: true }).fill('20');
-  await page
-    .getByLabel('Reason (required for transfers, variance or overdue finalization)', {
-      exact: true,
-    })
-    .fill('Float from safe');
+  await page.getByLabel('Transfer reason', { exact: true }).fill('Float from safe');
   await page.getByRole('button', { name: 'Cash in', exact: true }).click();
   await expect(page.getByLabel('Amount', { exact: true })).toHaveValue('0');
   await page.getByLabel('Cash actually counted', { exact: true }).fill('1010');
   await page
-    .getByLabel('Reason (required for transfers, variance or overdue finalization)', {
+    .getByLabel('Close reason (required for variance or overdue finalization)', {
       exact: true,
     })
     .fill('Count checked twice');
@@ -447,7 +438,7 @@ test('Staff opens and counts; manager reviews and prints the frozen close', asyn
   await inspect(review);
   await review.getByRole('button', { name: 'Session details' }).click();
   await review
-    .getByLabel('Manager review reason', { exact: true })
+    .getByLabel('Owner review reason', { exact: true })
     .fill('Witnessed recount accepted');
   await review.getByRole('button', { name: 'Acknowledge frozen variance', exact: true }).click();
   await expect(review.locator('p').filter({ hasText: 'Witnessed recount accepted' })).toBeVisible();

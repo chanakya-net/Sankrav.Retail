@@ -224,7 +224,10 @@ internal class DashboardNavigationTest {
         row("English").assertIsSelected()
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithTag("settings-License").performScrollTo().performClick()
-        compose.onNodeWithText("SIL OPEN FONT LICENSE", substring = true, ignoreCase = true).assertExists()
+        // FontLicense reads the bundled resource on Dispatchers.IO, outside Compose idling.
+        val license = hasText("SIL OPEN FONT LICENSE", substring = true, ignoreCase = true)
+        compose.waitUntilAtLeastOneExists(license, 5_000)
+        compose.onNode(license).assertExists()
         row("Done").performClick()
         assertEquals(ShellAction.Back, actions.last())
     }

@@ -18,9 +18,10 @@ import { LucideCircleCheck, LucideRotateCcw, LucideTriangleAlert } from '@lucide
 import { firstValueFrom } from 'rxjs';
 
 import { sameOwner } from '../../../core/context/shop-scope';
-import { OperatingAccessHintService, operatingAccessErrorKey } from '../../billing/status/operating-access-hint.service';
+import { OperatingAccessHintService } from '../../billing/status/operating-access-hint.service';
 import { TillContextService } from '../services/till-context.service';
 import { TillDraftService } from '../services/till-draft.service';
+import { tillActionErrorKey } from '../services/till-errors';
 import type { PendingTillDraftRecord, TillDraftRecord } from '../services/till.models';
 import { TillService } from '../services/till.service';
 
@@ -74,7 +75,6 @@ export class TillPendingActionsComponent implements OnChanges, OnInit {
       return r.pending.payload['direction'] === 1 ? 'tills.cashIn' : 'tills.cashOut';
     }
     const labelMap: Record<string, string> = {
-      create: 'tills.create',
       open: 'tills.open',
       close: 'tills.countedClose',
       review: 'tills.review',
@@ -170,7 +170,7 @@ export class TillPendingActionsComponent implements OnChanges, OnInit {
           cycle.join(':'),
           record.pending.payload,
           path,
-          !['create', 'open', 'cash-movement', 'close', 'review'].includes(action),
+          !['open', 'cash-movement', 'close', 'review'].includes(action),
           undefined,
           true,
         ),
@@ -182,7 +182,7 @@ export class TillPendingActionsComponent implements OnChanges, OnInit {
       }
     } catch (error) {
       this.access.reportRefusal(error, scope);
-      this.errorMessage.set(operatingAccessErrorKey(error) ?? 'tills.unknown');
+      this.errorMessage.set(tillActionErrorKey(error));
       this.error.set(true);
     } finally {
       this.busy.set(false);

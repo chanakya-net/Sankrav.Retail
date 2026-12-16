@@ -19,9 +19,12 @@ internal sealed class TillConfiguration : IEntityTypeConfiguration<Till>
         b.HasAlternateKey(x => new { x.Id, x.ShopId });
         b.Property(x => x.Name).HasMaxLength(100);
         b.Property(x => x.NormalizedName).HasMaxLength(100);
-        b.HasIndex(x => new { x.ShopId, x.NormalizedName }).IsUnique();
+        b.HasIndex(x => new { x.ShopId, x.NormalizedName }).IsUnique().HasFilter("owner_user_id IS NULL");
+        b.HasIndex(x => new { x.ShopId, x.OwnerUserId }).IsUnique().HasFilter("owner_user_id IS NOT NULL");
         b.HasOne<Shop>().WithMany().HasForeignKey(x => x.ShopId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<ShopMembership>().WithMany().HasPrincipalKey(x => new { x.ShopId, x.UserId })
             .HasForeignKey(x => new { x.ShopId, UserId = x.CreatedBy }).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<ShopMembership>().WithMany().HasPrincipalKey(x => new { x.ShopId, x.UserId })
+            .HasForeignKey(x => new { x.ShopId, UserId = x.OwnerUserId }).OnDelete(DeleteBehavior.Restrict);
     }
 }

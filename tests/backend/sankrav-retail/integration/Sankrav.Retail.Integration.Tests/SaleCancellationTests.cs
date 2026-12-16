@@ -24,7 +24,6 @@ namespace Sankrav.Retail.Integration.Tests;
 public sealed partial class SaleCancellationTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
 #pragma warning restore CA1506
 {
-    private static readonly JsonSerializerOptions TillSourceJsonOptions = new(JsonSerializerDefaults.Web);
     private readonly ApiWebApplicationFactory factory = new(fixture, services =>
     {
         services.RemoveAll<IBusinessClock>();

@@ -64,6 +64,34 @@ select_all() {
   hsn_finder=true
 }
 
+# Native clients consume a subset of merchant features. Keep controller partials,
+# request/response types and shared API setup in scope when adding an endpoint.
+select_merchant_mobile_inputs() {
+  case "$1" in
+    Api/Controllers/*)
+      case "${1#Api/Controllers/}" in
+        AccountDeletionRequestsController* | AuthController* | EmailOwnershipController* | PhoneOwnershipController* | \
+          BillingController* | CustomersController* | DashboardController* | ItemsController* | \
+          ShopGstLookupController* | ShopsController* | SuppliersController*) select_mobile ;;
+      esac
+      ;;
+    Application/Features/*)
+      case "${1#Application/Features/}" in
+        Auth/* | Billing/* | Customers/* | Dashboard/* | Items/* | Licensing/* | \
+          Parties/* | Shops/* | Suppliers/*) select_mobile ;;
+      esac
+      ;;
+    Application/Common/Errors/Errors.*.cs)
+      case "${1##*/}" in
+        Errors.Auth* | Errors.Billing* | Errors.Customer* | Errors.Dashboard* | Errors.Item* | Errors.Licen* | \
+          Errors.Operation* | Errors.Party* | Errors.Phone* | Errors.Product* | Errors.RateLimit* | \
+          Errors.Shop* | Errors.Supplier* | Errors.Trial* | Errors.User*) select_mobile ;;
+      esac
+      ;;
+    Api/* | Application/Common/* | Domain/Common/GstStateCodes.cs | Domain/ReadModels/*) select_mobile ;;
+  esac
+}
+
 classify() {
   local path="$1"
 
@@ -84,10 +112,11 @@ classify() {
     .gitignore | */.gitignore | src/frontend/sankrav-retail/public/assets/i18n/*) mobile_checks=true ;;
     src/mobile/android/* | scripts/quality/mobile/android/*) mobile_android=true ;;
     src/mobile/ios/* | scripts/quality/mobile/ios/*) mobile_ios=true ;;
+    src/backend/sankrav-retail/Sankrav.Retail.*) select_merchant_mobile_inputs "${path#src/backend/sankrav-retail/Sankrav.Retail.}" ;;
     src/mobile/* | scripts/quality/mobile* | scripts/quality/scope.mjs | \
       .github/workflows/mobile.yml | .github/scripts/detect-changed-projects.sh | \
       .github/scripts/tests/detect-changed-projects.test.sh | .github/scripts/tests/workflow-contracts.test.sh | \
-      src/backend/sankrav-retail/* | src/backend/shared/* | \
+      src/backend/shared/* | \
       src/frontend/shared/ui/styles/tokens.css | src/frontend/shared/ui/src/theme/* | \
       src/frontend/shared/ui/fonts/* | src/frontend/sankrav-retail/public/icons/* | \
       package.json | bun.lock | \

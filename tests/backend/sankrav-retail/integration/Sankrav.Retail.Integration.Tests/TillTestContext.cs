@@ -2,8 +2,6 @@ using ErrorOr;
 using Sankrav.Retail.Application.Common.Licensing;
 using Sankrav.Retail.Application.Common.Time;
 using Sankrav.Retail.Application.Features.Tills;
-using Sankrav.Retail.Application.Features.Tills.Commands.CreateTill;
-using Sankrav.Retail.Application.Features.Tills.Commands.OpenTill;
 using Sankrav.Retail.Application.Features.Tills.Services;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.Enums;
@@ -105,10 +103,8 @@ internal sealed class TillTestContext : IAsyncDisposable
         return (shop.Id, owner.Id, cashier.Id, other.Id);
     }
 
-    public async Task<TillDto> CreateAsync(Guid shop, Guid owner, string name = "Front") =>
-        Success(await Lifecycle.CreateAsync(new(shop, owner, name, Guid.NewGuid().ToString()), default));
-    public async Task<TillSessionDto> OpenAsync(Guid shop, Guid cashier, Guid till) =>
-        Success(await Lifecycle.OpenAsync(new(shop, cashier, till, cashier, 1000m, Guid.NewGuid().ToString()), default));
+    public async Task<TillSessionDto> OpenAsync(Guid shop, Guid cashier, string name = "Front", decimal openingFloat = 1000m) =>
+        Success(await Lifecycle.OpenPersonalAsync(new(shop, cashier, name, openingFloat, Guid.NewGuid().ToString()), default));
     public static T Success<T>(ErrorOr<T> result)
     {
         Assert.False(result.IsError, result.IsError ? string.Join(",", result.Errors.Select(x => x.Code)) : string.Empty);

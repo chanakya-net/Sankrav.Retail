@@ -77,8 +77,7 @@ public sealed partial class TillOfflineReconciliationTests
         await using var app = new TillTestContext(
             _factory.MigratorConnectionString,
             new() { Now = DateTimeOffset.UtcNow.AddSeconds(-2) });
-        var till = await app.CreateAsync(owner.ShopId, owner.UserId);
-        var session = await app.OpenAsync(owner.ShopId, owner.UserId, till.Id);
+        var session = await app.OpenAsync(owner.ShopId, owner.UserId);
         var payload = JsonSerializer.SerializeToNode(
             Payload(NewClientSaleId(), invoice, stock, 1m, DateTimeOffset.UtcNow.AddSeconds(-1), owner.UserId))!.AsObject();
         payload["till"] = JsonSerializer.SerializeToNode(new { sessionId = session.Id });

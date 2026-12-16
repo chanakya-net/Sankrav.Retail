@@ -35,8 +35,6 @@ public sealed partial class TillSessionGateLicensingTests
         await host.InitializeAsync();
         using var client = CreateClient(host);
         var shop = await CreateShopAsync(client);
-        var token = client.DefaultRequestHeaders.Authorization!.Parameter!;
-        var owner = Guid.Parse(new JwtSecurityToken(token).Claims.Single(x => x.Type == "sub").Value);
         using var settings = await client.PutAsJsonAsync(
             $"/api/shops/{shop}/till-settings",
             new { enabled = true, expectedVersion = 0, reason = "Daily counts", confirmed = true },
@@ -46,12 +44,10 @@ public sealed partial class TillSessionGateLicensingTests
         var end = _clock.Now.Add(ExpiryDelay);
         await ApplyAsync(binding, end);
         await EnforceAsync(shop);
-        using var created = await client.PostAsJsonAsync("/api/tills", new { name = "Front", operationKey = "create" }, Ct);
-        var till = (await ReadSuccessAsync(created)).GetProperty("id").GetGuid();
-        var draft = new { cashierId = owner, openingFloat = 1000m, operationKey = "old-draft" };
+        var draft = new { name = "Front", openingFloat = 1000m, operationKey = "old-draft" };
         using var opened = await client.PostAsJsonAsync(
-            $"/api/tills/{till}/sessions",
-            new { cashierId = owner, openingFloat = 1000m, operationKey = "open" },
+            "/api/tills/sessions",
+            new { name = "Front", openingFloat = 1000m, operationKey = "open" },
             Ct);
         var session = await ReadSuccessAsync(opened);
         Assert.Equal(BusinessDateOf(end), session.GetProperty("businessDate").Deserialize<DateOnly>());
@@ -71,16 +67,12 @@ public sealed partial class TillSessionGateLicensingTests
             Ct);
         await ReadSuccessAsync(closed);
         using var replay = await client.PostAsJsonAsync(
-            $"/api/tills/{till}/sessions",
-            new { cashierId = owner, openingFloat = 1000m, operationKey = "open" },
+            "/api/tills/sessions",
+            new { name = "Front", openingFloat = 1000m, operationKey = "open" },
             Ct);
         Assert.Equal(session.GetProperty("id").GetGuid(), (await ReadSuccessAsync(replay)).GetProperty("id").GetGuid());
         await AssertProblemAsync(
-            await client.PostAsJsonAsync($"/api/tills/{till}/sessions", draft, Ct),
-            HttpStatusCode.Forbidden,
-            "Licence.Expired");
-        await AssertProblemAsync(
-            await client.PostAsJsonAsync("/api/tills", new { name = "Another", operationKey = "old-create" }, Ct),
+            await client.PostAsJsonAsync("/api/tills/sessions", draft, Ct),
             HttpStatusCode.Forbidden,
             "Licence.Expired");
         await using var db = Open(Migrator);
@@ -94,8 +86,6 @@ public sealed partial class TillSessionGateLicensingTests
         await host.InitializeAsync();
         using var client = CreateClient(host);
         var shop = await CreateShopAsync(client);
-        var owner = Guid.Parse(
-            new JwtSecurityToken(client.DefaultRequestHeaders.Authorization!.Parameter!).Claims.Single(x => x.Type == "sub").Value);
         using var settings = await client.PutAsJsonAsync(
             $"/api/shops/{shop}/till-settings",
             new { enabled = true, expectedVersion = 0, reason = "Daily counts", confirmed = true },
@@ -103,15 +93,13 @@ public sealed partial class TillSessionGateLicensingTests
         await ReadSuccessAsync(settings);
         await ApplyAsync(await BindAsync(shop), _clock.Now.AddHours(1));
         await EnforceAsync(shop);
-        using var created = await client.PostAsJsonAsync("/api/tills", new { name = "Counter", operationKey = "create" }, Ct);
-        var till = (await ReadSuccessAsync(created)).GetProperty("id").GetGuid();
         await using var holder = Open(RestrictedRuntimeRole.ConnectionStringFor(Migrator));
         await using var tx = await holder.Database.BeginTransactionAsync(Ct);
         await holder.Database.ExecuteSqlAsync($"SELECT public.take_merchant_licence_fence(NULL::uuid, {shop}, false)", Ct);
         await AssertProblemAsync(
             await client.PostAsJsonAsync(
-                $"/api/tills/{till}/sessions",
-                new { cashierId = owner, openingFloat = 0m, operationKey = "blocked" },
+                "/api/tills/sessions",
+                new { name = "Counter", openingFloat = 0m, operationKey = "blocked" },
                 Ct),
             HttpStatusCode.Conflict,
             "Licence.Busy");
@@ -133,8 +121,7 @@ public sealed partial class TillSessionGateLicensingTests
         app.Time.Now = _clock.Now;
         await app.Db.Database.OpenConnectionAsync(Ct);
         await app.Db.Database.ExecuteSqlAsync($"SELECT set_config('app.active_shop_id', {shop.ToString("D")}, false)", Ct);
-        var till = await app.CreateAsync(shop, owner);
-        var session = await app.OpenAsync(shop, cashier, till.Id);
+        var session = await app.OpenAsync(shop, cashier);
         Assert.Equal(session.BusinessDate, BusinessDateOf(end));
         app.Time.Now = end.AddDays(1);
         var overdue = await app.Lifecycle.CloseAsync(new(shop, cashier, session.Id, 990m, "Counted", session.Version, "late"), Ct);

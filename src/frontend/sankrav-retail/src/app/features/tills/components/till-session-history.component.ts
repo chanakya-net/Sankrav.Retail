@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { IbButtonDirective, IbEmptyStateComponent, IbPaginationComponent, IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideCalendar, LucideUser, LucideWallet } from '@lucide/angular';
-import type { Till, TillSession } from '../services/till.models';
+import type { TillSession } from '../services/till.models';
 
 @Component({
   selector: 'app-till-session-history',
@@ -25,7 +25,6 @@ import type { Till, TillSession } from '../services/till.models';
 })
 export class TillSessionHistoryComponent {
   readonly history = input.required<TillSession[]>();
-  readonly tills = input.required<Till[]>();
   readonly page = input.required<number>();
   readonly total = input.required<number>();
   readonly busy = input.required<boolean>();
@@ -54,9 +53,6 @@ export class TillSessionHistoryComponent {
 
   readonly counterNames = computed(() => {
     const names = new Set<string>();
-    for (const till of this.tills()) {
-      names.add(till.name);
-    }
     for (const session of this.history()) {
       names.add(session.tillName);
     }

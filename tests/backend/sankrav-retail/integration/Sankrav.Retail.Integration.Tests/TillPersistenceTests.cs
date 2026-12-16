@@ -71,7 +71,7 @@ public sealed class TillPersistenceTests(PostgreSqlTestFixture fixture) : IAsync
         var settingEvent = setting.Change(true, user.Id, "Start daily tracking", now);
         context.AddRange(shop, user, membership, setting, settingEvent);
         await context.SaveChangesAsync();
-        var till = Till.Create(shop.Id, "Front", user.Id, now).Value;
+        var till = Till.CreatePersonal(shop.Id, user.Id, "Front", now).Value;
         var session = TillSession.Open(
             shop.Id,
             till.Id,
@@ -218,11 +218,17 @@ public sealed class TillPersistenceTests(PostgreSqlTestFixture fixture) : IAsync
         var duplicateOpen = await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
         Assert.Equal(PostgresErrorCodes.UniqueViolation, ((PostgresException)duplicateOpen.InnerException!).SqlState);
         context.Entry(second).State = EntityState.Detached;
+        var otherUser = User.CreateWithEmail($"till-cross-{Guid.NewGuid():N}@example.test", "hash", "Cross", "Cashier");
         var foreignShop = Shop.Create("Foreign", "address", "city", "state", "560001", null, null, null);
-        var foreignTill = Till.Create(foreignShop.Id, "Other", user.Id, session.OpenedAt).Value;
-        context.AddRange(foreignShop, ShopMembership.Create(foreignShop.Id, user.Id, ShopRole.Owner, false), foreignTill);
+        var foreignTill = Till.CreatePersonal(foreignShop.Id, user.Id, "Other", session.OpenedAt).Value;
+        context.AddRange(
+            otherUser,
+            ShopMembership.Create(shop.Id, otherUser.Id, ShopRole.Staff, false),
+            foreignShop,
+            ShopMembership.Create(foreignShop.Id, user.Id, ShopRole.Owner, false),
+            foreignTill);
         await context.SaveChangesAsync();
-        var crossShop = TillSession.Open(shop.Id, foreignTill.Id, user.Id, "Other", "Cashier", user.Id, session.OpenedAt,
+        var crossShop = TillSession.Open(shop.Id, foreignTill.Id, otherUser.Id, "Other", "Cross Cashier", otherUser.Id, session.OpenedAt,
             session.BusinessDate, "Asia/Kolkata", 0m, null).Value;
         context.Add(crossShop);
         var foreignKey = await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
@@ -263,7 +269,7 @@ public sealed class TillPersistenceTests(PostgreSqlTestFixture fixture) : IAsync
         var now = DateTimeOffset.UtcNow;
         var shop = Shop.Create("Till constraints", "address", "city", "state", "560001", null, null, null);
         var user = User.CreateWithEmail($"till-{Guid.NewGuid():N}@example.test", "hash", "Till", "Cashier");
-        var till = Till.Create(shop.Id, "Front", user.Id, now).Value;
+        var till = Till.CreatePersonal(shop.Id, user.Id, "Front", now).Value;
         var session = TillSession.Open(shop.Id, till.Id, user.Id, till.Name, "Till Cashier", user.Id, now,
             new DateOnly(2026, 11, 8), "Asia/Kolkata", 1000m, null).Value;
         context.AddRange(shop, user, ShopMembership.Create(shop.Id, user.Id, ShopRole.Owner, false), till, session);

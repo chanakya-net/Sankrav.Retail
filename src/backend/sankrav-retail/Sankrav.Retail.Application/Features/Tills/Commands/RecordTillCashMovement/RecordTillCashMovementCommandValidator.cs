@@ -15,6 +15,5 @@ public sealed class RecordTillCashMovementCommandValidator : AbstractValidator<R
         RuleFor(x => x.Amount).Must(x => TillMoney.IsValid(x) && x > 0);
         RuleFor(x => x.Reason).NotEmpty().MaximumLength(500);
         RuleFor(x => x.ExpectedVersion).NotEqual(0u);
-        RuleFor(x => x.OverrideReason).MaximumLength(500);
     }
 }

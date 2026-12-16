@@ -25,9 +25,7 @@ import {
   LucideCircleCheck,
   LucideClock,
   LucideHistory,
-  LucideInfo,
   LucideLock,
-  LucidePlus,
   LucidePrinter,
   LucideRefreshCw,
   LucideUnlock,
@@ -39,15 +37,16 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { sameOwner } from '../../../core/context/shop-scope';
 import { PageSkeletonComponent } from '../../../shared/components/page-skeleton/page-skeleton.component';
 import { DefinitionAccessNoticeComponent } from '../../billing/status/definition-access-notice.component';
-import { OperatingAccessHintService, operatingAccessErrorKey } from '../../billing/status/operating-access-hint.service';
+import { OperatingAccessHintService } from '../../billing/status/operating-access-hint.service';
 import { TillSessionHistoryComponent } from '../components/till-session-history.component';
 import { TillSessionLedgerComponent } from '../components/till-session-ledger.component';
 import { TillSessionLedger } from '../services/till-session-ledger';
 import { TillPendingActionsComponent } from '../components/till-pending-actions.component';
 import { TillContextService } from '../services/till-context.service';
 import { TillDraftService } from '../services/till-draft.service';
+import { tillActionErrorKey } from '../services/till-errors';
 import { tillEvidenceLabel } from '../services/till-labels';
-import type { Till, TillSession } from '../services/till.models';
+import type { TillSession } from '../services/till.models';
 import { TillService } from '../services/till.service';
 
 @Component({
@@ -70,9 +69,7 @@ import { TillService } from '../services/till.service';
     LucideCircleCheck,
     LucideClock,
     LucideHistory,
-    LucideInfo,
     LucideLock,
-    LucidePlus,
     LucidePrinter,
     LucideRefreshCw,
     LucideUnlock,
@@ -103,19 +100,14 @@ export class TillSessionPageComponent {
   private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly manager = computed(() =>
-    ['owner', 'manager'].includes(
+  readonly isOwner = computed(
+    () =>
       (
         this.auth.session()?.shops.find((x) => x.shopId === this.auth.session()?.activeShopId)
           ?.role ?? ''
-      ).toLowerCase(),
-    ),
+      ).toLowerCase() === 'owner',
   );
 
-  readonly members = signal<
-    { userId: string; firstName: string; lastName: string; email?: string | null; status: string }[]
-  >([]);
-  readonly tills = signal<Till[]>([]);
   readonly history = signal<TillSession[]>([]);
   readonly detail = this.ledger.detail;
   readonly error = signal('');
@@ -124,18 +116,56 @@ export class TillSessionPageComponent {
   readonly pending = signal(0);
   readonly page = signal(1);
   readonly total = signal<number | null>(null);
-  readonly setupPanel = signal<'open' | 'create' | null>(null);
+  readonly setupPanel = signal<'open' | null>(null);
 
   readonly openSessionCount = computed(
     () => this.history().filter((session) => session.state === 'Open').length,
   );
+  readonly ownOpenSession = computed(() => {
+    const userId = this.context.owner()?.userId;
+    if (!userId) {
+      return null;
+    }
+    return (
+      this.context.sessions().find((session) => session.state === 'Open' && session.cashierId === userId) ??
+      this.history().find((session) => session.state === 'Open' && session.cashierId === userId) ??
+      null
+    );
+  });
+
+  readonly selectedSession = computed(() => this.detail()?.session ?? null);
+  readonly selectedOverdue = computed(() => {
+    const s = this.selectedSession();
+    return !!s && this.overdue(s);
+  });
+  readonly selectedIsOwn = computed(() => {
+    const s = this.selectedSession();
+    return !!s && this.isOwnSession(s);
+  });
+  readonly selectedCanClose = computed(() => this.selectedIsOwn() || this.isOwner());
+  readonly countedCash = signal<number | null>(null);
+  readonly selectedVariance = computed(() => {
+    const s = this.selectedSession();
+    const counted = this.countedCash();
+    return s && counted !== null ? counted - s.expectedCash : null;
+  });
+  readonly selectedOverdueVarianceBlocked = computed(
+    () =>
+      this.selectedOverdue() &&
+      !this.isOwner() &&
+      this.selectedVariance() !== null &&
+      this.selectedVariance() !== 0,
+  );
+  readonly selectedCloseReasonRequired = computed(
+    () => this.selectedOverdue() || (this.selectedVariance() !== null && this.selectedVariance() !== 0),
+  );
+
   name = '';
-  tillId = '';
-  cashierId = '';
   openingFloat: number | null = null;
   amount = 0;
+  transferReason = '';
+  closeReason = '';
   reason = '';
-  countedCash: number | null = null;
   overrideReason = '';
   finalizeOverdue = false;
 
@@ -167,25 +197,20 @@ export class TillSessionPageComponent {
     this.error.set('');
     try {
       await this.context.refresh();
-      const [tills, sessions, actions, members] = await Promise.all([
-        firstValueFrom(this.api.tills()),
+      const [sessions, actions] = await Promise.all([
         firstValueFrom(this.api.sessions(this.page())),
         this.drafts.list(owner),
-        this.manager() ? firstValueFrom(this.api.members()) : Promise.resolve([]),
       ]);
       if (!sameOwner(owner, this.context.owner())) {
         return;
       }
-      this.members.set(members.filter((x) => x.status === 'Active'));
-      this.tills.set(tills);
       this.history.set(sessions.items);
       this.total.set(sessions.totalCount);
       if (sessions.totalCount === 0) {
         this.page.set(1);
       }
       this.pending.set(actions.filter((x) => x.pending).length);
-      this.cashierId ||= owner.userId;
-      if (!sessions.items.some(session => session.id === this.ledger.selectedId())) {
+      if (!sessions.items.some((session) => session.id === this.ledger.selectedId())) {
         await this.inspect(sessions.items[0]?.id ?? '');
       } else {
         await this.ledger.refresh();
@@ -202,8 +227,10 @@ export class TillSessionPageComponent {
 
   async inspect(id: string): Promise<void> {
     if (this.ledger.selectedId() !== id) {
-      this.countedCash = null;
+      this.countedCash.set(null);
       this.amount = 0;
+      this.transferReason = '';
+      this.closeReason = '';
       this.overrideReason = '';
       this.reason = '';
       this.finalizeOverdue = false;
@@ -223,7 +250,7 @@ export class TillSessionPageComponent {
     if (!owner || this.busy()) {
       return;
     }
-    if (['create', 'open', 'cash-movement'].includes(action) && this.access.blockingMessage()) {
+    if (['open', 'cash-movement'].includes(action) && this.access.blockingMessage()) {
       return;
     }
     const scope = this.access.scope();
@@ -243,58 +270,61 @@ export class TillSessionPageComponent {
         return;
       }
       if (action === 'open') {
+        this.name = '';
         this.openingFloat = null;
+        this.setupPanel.set(null);
       }
       if (action === 'cash-movement') {
         this.amount = 0;
-        this.reason = '';
+        this.transferReason = '';
+      }
+      if (action === 'close') {
+        this.countedCash.set(null);
+        this.closeReason = '';
+        this.overrideReason = '';
+        this.finalizeOverdue = false;
       }
       await this.reload();
     } catch (error) {
       if (sameOwner(owner, this.context.owner())) {
         this.access.reportRefusal(error, scope);
-        this.error.set(operatingAccessErrorKey(error) ?? 'tills.unknown');
+        this.error.set(tillActionErrorKey(error));
       }
     } finally {
       this.busy.set(false);
     }
   }
 
-  create(): void {
-    if (!this.manager() || !this.name.trim()) {
-      return;
-    }
-    void this.act(
-      'create',
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- The session operation requires an active owner.
-      this.context.owner()!.shopId,
-      this.name.trim().toLowerCase(),
-      { name: this.name.trim() },
-      '/tills',
-    );
-  }
-
   open(): void {
-    if (!this.tillId || !this.cashierId || this.openingFloat === null || this.openingFloat < 0) {
+    const owner = this.context.owner();
+    if (!owner) {
       return;
     }
-    const previous = this.history().find((x) => x.tillId === this.tillId);
+    const validationError = this.validateOpen();
+    if (validationError) {
+      this.error.set(validationError);
+      return;
+    }
+    const previous = this.history().find((x) => x.cashierId === owner.userId);
     void this.act(
       'open',
-      this.tillId,
+      owner.userId,
       previous?.id ?? crypto.randomUUID(),
       {
-        cashierId: this.cashierId,
+        name: this.name.trim(),
         openingFloat: this.openingFloat,
-        overrideReason: this.overrideReason || null,
       },
-      `/tills/${this.tillId}/sessions`,
+      '/tills/sessions',
     );
   }
 
   move(direction: 1 | -1): void {
     const s = this.detail()?.session;
-    if (!s || this.overdue(s) || !this.canOperate(s) || this.amount <= 0 || !this.reason.trim()) {
+    if (!s || this.overdue(s) || !this.isOwnSession(s)) {
+      return;
+    }
+    if (!Number.isFinite(this.amount) || this.amount <= 0 || !this.transferReason.trim()) {
+      this.error.set('tills.errors.transferRequired');
       return;
     }
     void this.act(
@@ -304,9 +334,8 @@ export class TillSessionPageComponent {
       {
         direction,
         amount: this.amount,
-        reason: this.reason.trim(),
+        reason: this.transferReason.trim(),
         expectedVersion: s.version,
-        overrideReason: this.overrideReason || null,
       },
       `/tills/sessions/${s.id}/cash-movements`,
     );
@@ -314,28 +343,24 @@ export class TillSessionPageComponent {
 
   close(): void {
     const s = this.detail()?.session;
-    if (s && this.overdue(s) && (!this.manager() || !this.finalizeOverdue || !this.reason.trim())) {
-      this.error.set('tills.overdueWarning');
+    if (!s || !this.canClose(s)) {
       return;
     }
-    if (
-      !s ||
-      this.countedCash === null ||
-      this.countedCash < 0 ||
-      (this.countedCash !== s.expectedCash && !this.reason.trim())
-    ) {
-      this.error.set('tills.varianceReason');
+    const validationError = this.validateClose(s);
+    if (validationError) {
+      this.error.set(validationError);
       return;
     }
+    const overrideReason = !this.isOwnSession(s) ? this.overrideReason.trim() : null;
     void this.act(
       'close',
       s.id,
       'close',
       {
-        countedCash: this.countedCash,
-        reason: this.reason.trim() || null,
+        countedCash: this.countedCash(),
+        reason: this.closeReason.trim() || null,
         expectedVersion: s.version,
-        overrideReason: this.overrideReason || null,
+        overrideReason,
         finalizeOverdue: this.finalizeOverdue,
       },
       `/tills/sessions/${s.id}/close`,
@@ -344,7 +369,11 @@ export class TillSessionPageComponent {
 
   review(): void {
     const s = this.detail()?.session;
-    if (!s || !this.manager() || !this.reason.trim()) {
+    if (!s || !this.isOwner()) {
+      return;
+    }
+    if (!this.reason.trim()) {
+      this.error.set('tills.errors.reviewReasonRequired');
       return;
     }
     void this.act(
@@ -361,8 +390,12 @@ export class TillSessionPageComponent {
     return !!capability && s.state === 'Open' && s.businessDate !== capability.businessDate;
   }
 
-  canOperate(s: TillSession): boolean {
-    return s.cashierId === this.context.owner()?.userId || this.manager();
+  isOwnSession(s: TillSession): boolean {
+    return s.cashierId === this.context.owner()?.userId;
+  }
+
+  canClose(s: TillSession): boolean {
+    return this.isOwnSession(s) || this.isOwner();
   }
 
   onHistoryPageChange(nextPage: number): void {
@@ -370,8 +403,48 @@ export class TillSessionPageComponent {
     void this.reload();
   }
 
-  toggleSetupPanel(panel: 'open' | 'create'): void {
+  toggleSetupPanel(panel: 'open'): void {
+    this.error.set('');
     this.setupPanel.update((current) => (current === panel ? null : panel));
   }
 
+  private validateOpen(): string | null {
+    if (this.ownOpenSession()) {
+      return 'tills.errors.cashierAlreadyOpen';
+    }
+    if (!this.name.trim()) {
+      return 'tills.errors.nameRequired';
+    }
+    if (
+      this.openingFloat === null ||
+      !Number.isFinite(this.openingFloat) ||
+      this.openingFloat < 0
+    ) {
+      return 'tills.errors.openingFloatRequired';
+    }
+    return null;
+  }
+
+  private validateClose(s: TillSession): string | null {
+    const counted = this.countedCash();
+    if (!this.isOwnSession(s) && !this.overrideReason.trim()) {
+      return 'tills.overrideRequired';
+    }
+    if (counted === null || !Number.isFinite(counted) || counted < 0) {
+      return 'tills.varianceReason';
+    }
+    if (this.overdue(s)) {
+      if (!this.isOwner() && counted !== s.expectedCash) {
+        return 'tills.errors.overdueVarianceRequiresOwner';
+      }
+      if (!this.finalizeOverdue || !this.closeReason.trim()) {
+        return 'tills.overdueWarning';
+      }
+      return null;
+    }
+    if (counted !== s.expectedCash && !this.closeReason.trim()) {
+      return 'tills.varianceReason';
+    }
+    return null;
+  }
 }

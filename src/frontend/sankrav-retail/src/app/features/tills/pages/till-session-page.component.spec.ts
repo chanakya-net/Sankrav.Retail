@@ -1,9 +1,10 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { OperatingAccessHintService } from '../../billing/status/operating-access-hint.service';
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { EMPTY, Subject, of } from 'rxjs';
+import { EMPTY, Subject, of, throwError } from 'rxjs';
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
 import { AuthService } from '../../../core/auth/auth.service';
 import { TillSessionPageComponent } from './till-session-page.component';
@@ -17,6 +18,7 @@ const user = signal({
   activeShopId: 's',
   shops: [{ shopId: 's', role: 'Owner' }],
 });
+const openSessions = signal<TillSession[]>([]);
 const restriction = signal<string | null>(null);
 const cap = signal({ enabled: true, mixedTenderEnabled: false, businessDate: '2026-11-08' });
 const drawer = () =>
@@ -59,8 +61,6 @@ function ledgerPage(id: string, page: number, pageSize: number): TillSessionDeta
 // eslint-disable-next-line max-lines-per-function -- Keep Vitest registration order and the shared suite scope intact.
 describe('TillSessionPageComponent lifecycle boundary', () => {
   const api = {
-    members: () => of([{ userId: 'u', firstName: 'Cashier', lastName: 'Name', status: 'Active' }]),
-    tills: () => of([{ id: 't', name: 'Front' }]),
     sessions: () => of({ items: [drawer()], totalCount: 1 }),
     detail: (id: string, page: number, pageSize: number) => of(ledgerPage(id, page, pageSize)),
     execute: vi.fn(() => of(drawer())),
@@ -68,6 +68,7 @@ describe('TillSessionPageComponent lifecycle boundary', () => {
   beforeEach(() => {
     user.set({ user: { id: 'u' }, activeShopId: 's', shops: [{ shopId: 's', role: 'Owner' }] });
     cap.set({ enabled: true, mixedTenderEnabled: false, businessDate: '2026-11-08' });
+    openSessions.set([]);
     api.execute.mockClear();
     restriction.set(null);
     TestBed.configureTestingModule({
@@ -96,7 +97,7 @@ describe('TillSessionPageComponent lifecycle boundary', () => {
             capability: cap,
             enabled: () => cap().enabled,
             error: () => false,
-            sessions: () => [],
+            sessions: openSessions,
             refresh: async () => undefined,
           },
         },
@@ -138,7 +139,8 @@ describe('TillSessionPageComponent lifecycle boundary', () => {
   });
   it('keeps the workbench and entered values during a later refresh', async () => {
     const { page, fixture } = await setup();
-    page.reason = 'Count in progress';
+    page.transferReason = 'Float drop';
+    page.closeReason = 'Count in progress';
     let finishRefresh: () => void = () => undefined;
     vi.spyOn(TestBed.inject(TillContextService), 'refresh')
       .mockReturnValue(new Promise<void>(resolve => {
@@ -148,7 +150,8 @@ describe('TillSessionPageComponent lifecycle boundary', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-page-skeleton')).toBeNull();
     expect(fixture.nativeElement.querySelector('app-till-session-history')).not.toBeNull();
-    expect(page.reason).toBe('Count in progress');
+    expect(page.transferReason).toBe('Float drop');
+    expect(page.closeReason).toBe('Count in progress');
     finishRefresh();
     await pending;
   });
@@ -220,8 +223,10 @@ describe('TillSessionPageComponent lifecycle boundary', () => {
   it('clears a withdrawn session, pending selection and editable drawer values when the history is empty', async () => {
     const { page } = await setup();
     page.amount = 300;
-    page.reason = 'Drawer cash';
-    page.countedCash = 200;
+    page.transferReason = 'Safe transfer';
+    page.closeReason = 'Drawer cash';
+    page.reason = 'Review note';
+    page.countedCash.set(200);
     page.overrideReason = 'Witnessed transfer';
     page.finalizeOverdue = true;
     page.showDetails.set(true);
@@ -230,7 +235,9 @@ describe('TillSessionPageComponent lifecycle boundary', () => {
     expect(page.detail()).toBeNull();
     expect(page.ledger.selectedId()).toBe('');
     expect(page.amount).toBe(0);
-    expect(page.countedCash).toBeNull();
+    expect(page.transferReason).toBe('');
+    expect(page.closeReason).toBe('');
+    expect(page.countedCash()).toBeNull();
     expect(page.overrideReason).toBe('');
     expect(page.reason).toBe('');
     expect(page.finalizeOverdue).toBe(false);
@@ -253,43 +260,48 @@ describe('TillSessionPageComponent lifecycle boundary', () => {
   });
 
   it('blocks new openings after restriction while preserving counted close', async () => {
+    vi.spyOn(api, 'sessions').mockReturnValue(of({ items: [], totalCount: 0 }));
     const { page } = await setup();
     restriction.set('billing.status.tradingAuthority.expired');
-    page.tillId = 't';
-    page.cashierId = 'u';
+    page.name = 'Front';
     page.openingFloat = 0;
     page.open();
     expect(api.execute).not.toHaveBeenCalled();
-    page.countedCash = 120;
+    page.countedCash.set(120);
     page.close();
     expect(api.execute).toHaveBeenCalledWith(expect.anything(), 'close', 'd', 'close', expect.anything(), expect.anything());
   });
-  it('requires an entered opening/count while allowing explicit zero', async () => {
+  it('requires a till name and entered opening float while allowing explicit zero', async () => {
+    vi.spyOn(api, 'sessions').mockReturnValue(of({ items: [], totalCount: 0 }));
     const { page } = await setup();
     expect(page.openingFloat).toBeNull();
-    expect(page.countedCash).toBeNull();
-    page.tillId = 't';
-    page.cashierId = 'u';
+    expect(page.countedCash()).toBeNull();
+    page.name = '   ';
     page.open();
     expect(api.execute).not.toHaveBeenCalled();
+    expect(page.error()).toBe('tills.errors.nameRequired');
+    page.name = 'Counter 1';
+    page.open();
+    expect(api.execute).not.toHaveBeenCalled();
+    expect(page.error()).toBe('tills.errors.openingFloatRequired');
     page.openingFloat = 0;
     page.open();
     expect(api.execute).toHaveBeenCalledWith(
       expect.anything(),
       'open',
-      't',
+      'u',
       expect.anything(),
-      expect.objectContaining({ openingFloat: 0 }),
-      expect.anything(),
+      { name: 'Counter 1', openingFloat: 0 },
+      '/tills/sessions',
     );
   });
   it('blocks a nonzero variance without a reason', async () => {
     const { page } = await setup();
-    page.countedCash = 0;
+    page.countedCash.set(0);
     page.close();
     expect(api.execute).not.toHaveBeenCalled();
     expect(page.error()).toBe('tills.varianceReason');
-    page.reason = 'Count checked';
+    page.closeReason = 'Count checked';
     page.close();
     expect(api.execute).toHaveBeenCalledWith(
       expect.anything(),
@@ -301,47 +313,183 @@ describe('TillSessionPageComponent lifecycle boundary', () => {
     );
   });
   it('cannot open or close while offline', async () => {
+    vi.spyOn(api, 'sessions').mockReturnValue(of({ items: [], totalCount: 0 }));
     const { page } = await setup();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
-    page.tillId = 't';
-    page.cashierId = 'u';
+    page.name = 'Counter 1';
     page.openingFloat = 0;
     page.open();
-    page.countedCash = 120;
+    page.countedCash.set(120);
     page.close();
     expect(api.execute).not.toHaveBeenCalled();
   });
-  it('requires manager overdue finalization and its reason even when variance is zero', async () => {
+  it('allows Staff to close own overdue session only with zero variance and blocks overdue variance for non-owners', async () => {
+    user.set({ user: { id: 'u' }, activeShopId: 's', shops: [{ shopId: 's', role: 'Staff' }] });
     const { page } = await setup();
-    page.detail.update((d) => ({ ...requiredValue(d), session: { ...requiredValue(d).session, businessDate: '2026-11-07' } }));
-    page.countedCash = 120;
+    page.detail.update((d) => ({
+      ...requiredValue(d),
+      session: { ...requiredValue(d).session, businessDate: '2026-11-07' },
+    }));
+    page.countedCash.set(110);
+    page.finalizeOverdue = true;
+    page.closeReason = 'Short ten';
     page.close();
     expect(api.execute).not.toHaveBeenCalled();
+    expect(page.error()).toBe('tills.errors.overdueVarianceRequiresOwner');
+
+    page.countedCash.set(120);
+    page.finalizeOverdue = false;
+    page.close();
+    expect(api.execute).not.toHaveBeenCalled();
+    expect(page.error()).toBe('tills.overdueWarning');
+
     page.finalizeOverdue = true;
-    page.reason = 'Late count witnessed';
+    page.closeReason = 'Closed next morning exact';
     page.close();
     expect(api.execute).toHaveBeenCalledWith(
       expect.anything(),
       'close',
       'd',
       'close',
-      expect.objectContaining({ finalizeOverdue: true, reason: 'Late count witnessed' }),
+      expect.objectContaining({
+        countedCash: 120,
+        finalizeOverdue: true,
+        reason: 'Closed next morning exact',
+      }),
       expect.anything(),
     );
   });
-  it('preserves Staff restrictions on catalog and overdue review', async () => {
+  it('keeps Manager read-only on other staff sessions and reserves review and closing others for Owner', async () => {
+    user.set({ user: { id: 'mgr' }, activeShopId: 's', shops: [{ shopId: 's', role: 'Manager' }] });
     const { page } = await setup();
-    user.set({ user: { id: 'u' }, activeShopId: 's', shops: [{ shopId: 's', role: 'Staff' }] });
-    page.name = 'Back';
-    page.create();
-    page.reason = 'Reviewed';
+    page.detail.update((d) => ({
+      ...requiredValue(d),
+      session: { ...requiredValue(d).session, cashierId: 'staff-1', awaitingReview: true },
+    }));
+    page.countedCash.set(120);
+    page.overrideReason = 'Trying as manager';
+    page.close();
+    page.reason = 'Trying review as manager';
     page.review();
     expect(api.execute).not.toHaveBeenCalled();
+
+    user.set({ user: { id: 'u' }, activeShopId: 's', shops: [{ shopId: 's', role: 'Owner' }] });
+    page.overrideReason = '';
+    page.close();
+    expect(api.execute).not.toHaveBeenCalled();
+    expect(page.error()).toBe('tills.overrideRequired');
+
+    page.overrideReason = 'Staff left mid-shift';
+    page.close();
+    expect(api.execute).toHaveBeenCalledWith(
+      expect.anything(),
+      'close',
+      'd',
+      'close',
+      expect.objectContaining({ overrideReason: 'Staff left mid-shift' }),
+      '/tills/sessions/d/close',
+    );
   });
   it('does not invent overdue status when the business-date capability is unknown', async () => {
     const { page } = await setup();
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- Exercise loss of the active till capability.
     cap.set(null!);
     expect(page.overdue(drawer())).toBe(false);
+  });
+  it('allows Staff to open their own named session directly and prevents opening a second open session', async () => {
+    user.set({ user: { id: 'u' }, activeShopId: 's', shops: [{ shopId: 's', role: 'Staff' }] });
+    vi.spyOn(api, 'sessions').mockReturnValue(of({ items: [], totalCount: 0 }));
+    const { page } = await setup();
+    page.toggleSetupPanel('open');
+    page.name = '  Morning Counter  ';
+    page.openingFloat = 250;
+    page.open();
+    await vi.waitFor(() => expect(page.busy()).toBe(false));
+
+    expect(api.execute).toHaveBeenCalledWith(
+      expect.anything(),
+      'open',
+      'u',
+      expect.anything(),
+      { name: 'Morning Counter', openingFloat: 250 },
+      '/tills/sessions',
+    );
+    expect(page.setupPanel()).toBeNull();
+
+    openSessions.set([drawer()]);
+    page.history.set([]);
+    page.name = 'Second Counter';
+    page.openingFloat = 100;
+    page.open();
+    expect(page.error()).toBe('tills.errors.cashierAlreadyOpen');
+  });
+  it('surfaces definite server error codes instead of masking them as unknown outcomes', async () => {
+    vi.spyOn(api, 'sessions').mockReturnValue(of({ items: [], totalCount: 0 }));
+    const { page } = await setup();
+    api.execute.mockReturnValueOnce(
+      throwError(() => new HttpErrorResponse({ status: 409, error: { code: 'Till.CashierAlreadyOpen' } })),
+    );
+    page.name = 'Counter 1';
+    page.openingFloat = 100;
+    page.open();
+    await vi.waitFor(() => expect(page.busy()).toBe(false));
+    expect(page.error()).toBe('tills.errors.cashierAlreadyOpen');
+
+    api.execute.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 0 })));
+    page.open();
+    await vi.waitFor(() => expect(page.busy()).toBe(false));
+    expect(page.error()).toBe('tills.unknown');
+  });
+  it('shows validation feedback on cash movement and owner review when required fields are empty', async () => {
+    const { page } = await setup();
+    page.amount = 0;
+    page.transferReason = '';
+    page.move(1);
+    expect(page.error()).toBe('tills.errors.transferRequired');
+
+    page.amount = 50;
+    page.transferReason = 'Float from safe';
+    page.move(1);
+    expect(api.execute).toHaveBeenCalledWith(
+      expect.anything(),
+      'cash-movement',
+      'd',
+      '2',
+      expect.objectContaining({ direction: 1, amount: 50, reason: 'Float from safe' }),
+      '/tills/sessions/d/cash-movements',
+    );
+    await vi.waitFor(() => expect(page.busy()).toBe(false));
+    expect(page.transferReason).toBe('');
+
+    api.execute.mockClear();
+    page.reason = '   ';
+    page.review();
+    expect(page.error()).toBe('tills.errors.reviewReasonRequired');
+    expect(api.execute).not.toHaveBeenCalled();
+  });
+
+  it('places transfer and close reason fields inside their own cards before the action buttons', async () => {
+    const { page, fixture } = await setup();
+    page.showDetails.set(true);
+    fixture.detectChanges();
+
+    const subcards = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.tills-subcard'),
+    );
+    expect(subcards).toHaveLength(2);
+    const [transferCard, closeCard] = subcards;
+    const isBefore = (a: Element, b: Element) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+    expect(isBefore(requiredValue(transferCard.querySelector('textarea')), requiredValue(transferCard.querySelector('button')))).toBe(true);
+    expect(transferCard.querySelectorAll('.ib-required')).toHaveLength(2);
+    expect(isBefore(requiredValue(closeCard.querySelector('textarea')), requiredValue(closeCard.querySelector('button')))).toBe(true);
+    expect(closeCard.querySelectorAll('.ib-required')).toHaveLength(1);
+
+    const countedInput = requiredValue(closeCard.querySelector<HTMLInputElement>('input[type="number"]'));
+    countedInput.value = '100';
+    countedInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(closeCard.querySelectorAll('.ib-required')).toHaveLength(2);
   });
 });

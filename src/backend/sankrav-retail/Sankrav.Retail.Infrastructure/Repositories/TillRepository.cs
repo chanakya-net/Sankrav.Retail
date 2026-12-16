@@ -61,14 +61,14 @@ internal sealed class TillRepository(ApplicationDbContext context) : ITillReposi
         Guid shopId,
         CancellationToken ct = default) => LockAsync("shop_gate", shopId, shopId, ct);
 
-    public Task<Till?> GetTillAsync(Guid shopId, Guid tillId, CancellationToken ct = default) =>
-        context.Tills.SingleOrDefaultAsync(x => x.ShopId == shopId && x.Id == tillId, ct);
-    public async Task<IReadOnlyList<Till>> ListTillsAsync(Guid shopId, CancellationToken ct = default) =>
-        await context.Tills.AsNoTracking().Where(x => x.ShopId == shopId).OrderBy(x => x.NormalizedName).ToListAsync(ct);
+    public Task<Till?> GetPersonalTillAsync(Guid shopId, Guid ownerUserId, CancellationToken ct = default) =>
+        context.Tills.SingleOrDefaultAsync(x => x.ShopId == shopId && x.OwnerUserId == ownerUserId, ct);
     public Task<TillSession?> GetSessionAsync(Guid shopId, Guid sessionId, CancellationToken ct = default) =>
         context.TillSessions.SingleOrDefaultAsync(x => x.ShopId == shopId && x.Id == sessionId, ct);
-    public Task<TillSession?> GetOpenSessionAsync(Guid shopId, Guid tillId, CancellationToken ct = default) =>
-        context.TillSessions.SingleOrDefaultAsync(x => x.ShopId == shopId && x.TillId == tillId && x.State == TillSessionState.Open, ct);
+    public Task<TillSession?> GetOpenSessionForCashierAsync(Guid shopId, Guid cashierId, CancellationToken ct = default) =>
+        context.TillSessions.AsNoTracking().SingleOrDefaultAsync(
+            x => x.ShopId == shopId && x.CashierId == cashierId && x.State == TillSessionState.Open,
+            ct);
 
 #pragma warning disable IB1004 // Preserve the existing call contract and argument order.
     public async Task<(IReadOnlyList<TillSession> Items, int TotalCount)> ListSessionsAsync(Guid shopId, Guid? cashierId,

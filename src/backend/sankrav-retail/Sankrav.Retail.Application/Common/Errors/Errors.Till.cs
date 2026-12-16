@@ -32,7 +32,7 @@ public static partial class Errors
         public static Error Closed => SessionClosed;
         public static Error CashierMismatch => Error.Forbidden(
             "Till.CashierMismatch",
-            "Only the assigned cashier or an authorized manager may operate this session.");
+            "You can only use your own till session for this action.");
         public static Error Overdue => Error.Conflict("Till.Overdue", "The till session's business date has ended.");
         public static Error BusinessDateMismatch => Error.Validation(
             "Till.BusinessDateMismatch",
@@ -46,8 +46,15 @@ public static partial class Errors
             "Till.DuplicateSource",
             "This source has already been attributed to a till session.");
 
-        public static Error AlreadyOpen =>
-            Error.Conflict("Till.AlreadyOpen", "This till already has an open session.");
+        public static Error CashierAlreadyOpen =>
+            Error.Conflict(
+                "Till.CashierAlreadyOpen",
+                "You already have an open till session. Close it before opening a new one.");
+
+        public static Error OverdueVarianceRequiresOwner =>
+            Error.Forbidden(
+                "Till.OverdueVarianceRequiresOwner",
+                "An overdue till session with a cash variance can only be closed by the shop owner.");
 
         public static Error AlreadyReviewed =>
             Error.Conflict("Till.AlreadyReviewed", "This immutable close already has a review.");
@@ -55,8 +62,7 @@ public static partial class Errors
         public static Error AmountInvalid =>
             Error.Validation("Till.AmountInvalid", "Expense amount must be positive INR with at most two decimals.");
 
-        public static Error NameExists =>
-            Error.Conflict("Till.NameExists", "A till with this name already exists.");
+        public static Error CloseReasonRequired => DomainErrors.Till.CloseReasonRequired;
 
         public static Error ReasonRequired =>
             Error.Validation("Till.ReasonRequired", "Manual cash transfers require cash and a reason.");
