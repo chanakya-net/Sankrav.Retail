@@ -409,6 +409,9 @@ internal sealed partial class AuthSessionService(
             new UserDto(user.Id, user.Email, user.PhoneNumber, user.FirstName, user.LastName, user.Language),
             activeShopId,
             shops,
-            session.Id);
+            session.Id)
+        {
+            OwnerVerified = session.StrongProof,
+        };
     }
 }

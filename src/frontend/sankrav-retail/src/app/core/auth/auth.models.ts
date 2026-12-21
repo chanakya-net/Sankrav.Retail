@@ -34,6 +34,8 @@ export interface AuthResult {
   readonly shops: readonly UserShop[];
   /** This device's session, so it can recognise itself in its own session list. */
   readonly sessionId?: string | null;
+  /** A hint for the next action. Older sessions fall back to the API's decision. */
+  readonly ownerVerified?: boolean;
 }
 
 /**
@@ -80,6 +82,8 @@ export interface AuthSession {
   readonly activeShopId: string | null;
   readonly shops: readonly UserShop[];
   readonly sessionId?: string | null;
+  /** A hint for the next action. Older sessions fall back to the API's decision. */
+  readonly ownerVerified?: boolean;
 }
 
 export type { ProblemDetails as ApiErrorPayload } from '@sankrav.retail/api';

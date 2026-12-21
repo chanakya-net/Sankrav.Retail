@@ -281,6 +281,8 @@
   @if (showCreateShopOverlayAuto() || showCreateShopOverlayManual()) {
     <app-create-shop-overlay
       [firstShop]="showCreateShopOverlayAuto()"
+      [resumedShop]="resumedShop"
+      (resumeConsumed)="resumedShop = undefined"
       (closeRequested)="onCreateShopOverlayClose()"
       (accountSecurityRequested)="onOpenAccountSecurity()"
       (billingRequested)="onOpenBilling()"

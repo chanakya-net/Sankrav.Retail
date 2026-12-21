@@ -299,6 +299,7 @@ export class AuthSessionService {
       activeShopId: result.activeShopId,
       shops: result.shops ?? [],
       sessionId: result.sessionId ?? null,
+      ownerVerified: result.ownerVerified,
     };
   }
 

@@ -1,3 +1,5 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { OwnerIntent } from '../../../core/auth/owner-intent';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { Action } from '@ngrx/store';
@@ -31,6 +33,7 @@ describe('ShopsEffects', () => {
     updateTaxProfile: vi.fn<ShopService['updateTaxProfile']>(),
   };
 
+  const owner = { offer: vi.fn(), proceed: vi.fn().mockResolvedValue(undefined) };
   const sessionSignal = signal<AuthSession | null>(null);
   const authService = { session: sessionSignal };
   const shopContext = { prepareToLeave: vi.fn<() => Promise<LeaveReadiness>>() };
@@ -47,10 +50,13 @@ describe('ShopsEffects', () => {
     Object.values(shopService).forEach((fn) => fn.mockReset());
     shopContext.prepareToLeave.mockReset().mockResolvedValue({ ok: true });
     sessionSignal.set(null);
+    owner.offer.mockClear();
+    owner.proceed.mockClear();
 
     TestBed.configureTestingModule({
       providers: [
         ShopsEffects,
+        { provide: OwnerIntent, useValue: owner },
         { provide: ShopService, useValue: shopService },
         { provide: AuthService, useValue: authService },
         { provide: ShopContextService, useValue: shopContext },
@@ -67,6 +73,53 @@ describe('ShopsEffects', () => {
   afterEach(() => {
     actions$.complete();
     TestBed.resetTestingModule();
+  });
+
+  const draft = { name: 'Shop', address: 'Road', city: 'Bengaluru', state: 'KA', pincode: '560067' };
+  const weak: AuthSession = {
+    user: { id: 'u1', firstName: 'Shop', lastName: 'Owner', phoneNumber: null, email: 'owner@example.test' },
+    sessionId: 'device', accessToken: 'a', refreshToken: 'r', activeShopId: null, shops: [], rememberMe: true,
+    accessTokenExpiresAt: '', refreshTokenExpiresAt: '', ownerVerified: false,
+  };
+  const refusal = (error: object) => new HttpErrorResponse({ status: 403, error });
+
+  it('prepares verification before sending a shop create for a password-only session', async () => {
+    sessionSignal.set(weak);
+    const output = firstValueFrom(effects.createShop$);
+    actions$.next(ShopsActions.createShopRequested({ payload: draft }));
+    expect(await output).toEqual(ShopsActions.ownerVerificationStarted());
+    expect(shopService.createShop).not.toHaveBeenCalled();
+    expect(owner.offer).toHaveBeenCalledWith(expect.objectContaining({ kind: 'create', payload: draft }));
+    expect(owner.proceed).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['title', 'code'])('guides verification on the API 403 with %s', async (field) => {
+    sessionSignal.set({ ...weak, ownerVerified: undefined });
+    const error = { [field]: 'Account.SecondFactorNeeded', errors: [{ code: 'Account.SecondFactorNeeded' }] };
+    shopService.createShop.mockReturnValue(throwError(() => refusal(error)));
+    const output = firstValueFrom(effects.createShop$);
+    actions$.next(ShopsActions.createShopRequested({ payload: draft }));
+    expect(await output).toEqual(ShopsActions.ownerVerificationStarted());
+    expect(owner.proceed).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a second refusal without a new redirect or another write', async () => {
+    sessionSignal.set({ ...weak, ownerVerified: true });
+    shopService.createShop.mockReturnValue(throwError(() => refusal({ title: 'Account.SecondFactorNeeded' })));
+    const output = firstValueFrom(effects.createShop$);
+    actions$.next(ShopsActions.createShopRequested({ payload: draft, resumed: true }));
+    expect(await output).toEqual(ShopsActions.createShopFailed({ errorMessage: 'account.second-factor-needed' }));
+    expect(shopService.createShop).toHaveBeenCalledTimes(1);
+    expect(owner.offer).not.toHaveBeenCalled();
+  });
+
+  it('recognizes a title-only owner refusal when switching shops', async () => {
+    sessionSignal.set({ ...weak, activeShopId: 'sh2' });
+    shopService.switchActiveShop.mockReturnValue(throwError(() => refusal({ title: 'Account.SecondFactorNeeded' })));
+    const output = firstValueFrom(effects.switchActiveShop$);
+    actions$.next(ShopsActions.switchActiveShopRequested({ shopId: 'sh1' }));
+    expect(await output).toEqual(ShopsActions.ownerVerificationStarted());
+    expect(owner.offer).toHaveBeenCalledWith({ kind: 'switch', shopId: 'sh1' });
   });
 
   it('dispatches loadShopsSucceeded on load success', async () => {

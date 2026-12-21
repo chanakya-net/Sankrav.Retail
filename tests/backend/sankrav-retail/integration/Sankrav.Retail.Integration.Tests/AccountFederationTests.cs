@@ -117,6 +117,22 @@ public sealed class AccountFederationTests(PostgreSqlTestFixture fixture) : IAsy
         Assert.Single(await db.AuthSessions.Where(s => s.RevocationReason == "signed-out").ToListAsync());
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OwnerVerificationHintReflectsSessionProofAcrossRefresh(bool strong)
+    {
+        using var session = await _factory.SignInAsync(Email, "Asha", strong);
+        var auth = await session.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(strong, auth.GetProperty("ownerVerified").GetBoolean());
+        using var client = _factory.CreateClient();
+        var refreshToken = auth.GetProperty("refreshToken").GetString();
+        using var refresh = await client.PostAsJsonAsync("/api/auth/token/refresh", new { refreshToken });
+        refresh.EnsureSuccessStatusCode();
+        var rotated = await refresh.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(strong, rotated.GetProperty("ownerVerified").GetBoolean());
+    }
+
     [Fact]
     public async Task OrdinarySignInDoesNotGrantAuthorityAndOwnerRequiresTwoSteps()
     {
@@ -124,7 +140,9 @@ public sealed class AccountFederationTests(PostgreSqlTestFixture fixture) : IAsy
         var shop = new { name = "Owner", address = "42 MG Road", city = "Bengaluru", state = "Karnataka", pincode = "560001" };
         using var refused = await client.PostAsJsonAsync("/api/shops", shop);
         Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
-        Assert.Contains("Account.SecondFactorNeeded", await refused.Content.ReadAsStringAsync());
+        var problem = await refused.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Account.SecondFactorNeeded", problem.GetProperty("title").GetString());
+        Assert.Equal("Account.SecondFactorNeeded", problem.GetProperty("code").GetString());
         using var strong = await SignedInAsync();
         using var created = await strong.PostAsJsonAsync("/api/shops", shop);
         created.EnsureSuccessStatusCode();

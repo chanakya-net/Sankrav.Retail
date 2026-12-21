@@ -101,6 +101,13 @@ export const shopsReducer = createReducer(
     errorMessage,
   })),
 
+  on(ShopsActions.ownerVerificationStarted, (state) => ({
+    ...state,
+    submitting: false,
+    lastMutationType: null,
+    lastMutationSucceeded: false,
+    errorMessage: '',
+  })),
   on(ShopsActions.createShopRequested, (state) => ({
     ...state,
     submitting: true,

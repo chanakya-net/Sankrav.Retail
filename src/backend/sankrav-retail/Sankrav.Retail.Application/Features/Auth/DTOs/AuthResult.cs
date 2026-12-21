@@ -11,6 +11,9 @@ public sealed record AuthResult(
     /// <summary>The device session this result belongs to, so a client can recognise itself in its own session list.</summary>
     Guid? SessionId = null)
 {
+    /// <summary>UI hint for guided verification. Owner authority is always checked against the live session.</summary>
+    public bool OwnerVerified { get; init; }
+
     /// <summary>Leaves both bearer credentials out, so logging a result cannot leak them.</summary>
     public override string ToString() =>
         $"{nameof(AuthResult)} {{ UserId = {User.Id}, SessionId = {SessionId}, ActiveShopId = {ActiveShopId}, "

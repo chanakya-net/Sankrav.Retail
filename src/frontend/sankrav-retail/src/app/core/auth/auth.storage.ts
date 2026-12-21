@@ -75,6 +75,7 @@ export class AuthStorage {
         // Which device session this is. Dropping it would leave a reloaded tab unable to recognise
         // a renewal another tab made for the same session.
         sessionId: parsed.sessionId ?? null,
+        ownerVerified: typeof parsed.ownerVerified === 'boolean' ? parsed.ownerVerified : undefined,
       };
     } catch {
       storage.removeItem(key);

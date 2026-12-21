@@ -67,7 +67,8 @@ public static class ErrorOrExtensions
         problemDetails.Detail = first.Description;
         problemDetails.Extensions["errors"] = errors.Select(e => new { e.Code, e.Description });
 
-        if (first.Code.StartsWith("Licence.", StringComparison.Ordinal))
+        if (first.Code.StartsWith("Licence.", StringComparison.Ordinal)
+            || first.Code.StartsWith("Account.", StringComparison.Ordinal))
         {
             problemDetails.Extensions["code"] = first.Code;
         }

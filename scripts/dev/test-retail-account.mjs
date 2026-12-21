@@ -135,7 +135,7 @@ async function enroll(target) {
   await target.locator("[data-recovery-codes]").waitFor();
 }
 
-async function appSession(channel, requireMfa) {
+async function appSession(channel) {
   phase = channel + " browser hand-off";
   const app = await context.newPage();
   watch(app);
@@ -160,7 +160,7 @@ async function appSession(channel, requireMfa) {
     channel,
     challenge,
     installationId,
-    requireMfa,
+    requireMfa: false,
     forceFresh: false,
   });
   assert.equal(new URL(signInUrl).origin, origin);
@@ -170,11 +170,6 @@ async function appSession(channel, requireMfa) {
     url.hostname === account || (url.origin === origin && url.pathname === "/login")
   );
   if (new URL(app.url()).pathname === "/Account/ContinueAs") await resume(app);
-  if (requireMfa) {
-    phase = "guided two-step";
-    await enroll(app);
-    await app.locator("#continue-product").click();
-  }
   phase = channel + " verified return";
   const href = await app
     .locator('a[href*="/app-return/"]')
@@ -212,6 +207,61 @@ async function call(path, token, body) {
     },
     { path, token, body },
   );
+}
+
+async function createFirstShop(first) {
+  phase = "first shop form";
+  const posts = [];
+  const starts = [];
+  page.on("request", request => {
+    if (request.method() !== "POST") return;
+    if (request.url() === origin + "/api/shops") posts.push(request.postDataJSON());
+    if (request.url() === origin + "/api/identity/start") starts.push(request.postDataJSON().requireMfa);
+  });
+  await page.getByTestId("create-gst-unregistered").check();
+  await page.getByTestId("create-gst-continue").click();
+  await page.locator("#shop-name").fill("Account smoke");
+  await page.locator("#shop-address").fill("42 Ring Road");
+  await page.locator("#shop-city").fill("Bengaluru");
+  await page.locator("#shop-state").fill("KA");
+  await page.locator("#shop-pincode").fill("560001");
+  await page.getByTestId("create-continue-tax").click();
+  await page.locator("#create-shop-state-code").selectOption("29");
+  await page.locator('[data-regime="Unregistered"]').click();
+  await page.getByTestId("create-continue-invoice").click();
+  phase = "guided owner verification";
+  const submit = page.locator('button[form="create-shop-form"]');
+  assert.equal((await submit.innerText()).trim(), "Continue with Sankrav Account");
+  await submit.click();
+  await page.waitForURL(url => url.hostname === account);
+  assert.equal(posts.length, 0);
+  assert.deepEqual(starts, [true]);
+  await page.locator("#signin-identifier").or(page.locator("#mfa-first-code")).first().waitFor();
+  if (await page.locator("#signin-identifier").isVisible()) {
+    await page.locator("#signin-identifier").fill(email);
+    await page.locator("#signin-password").fill(password);
+    await page.locator("form.auth-form:has(#signin-password) button[type=submit]").click();
+  }
+  phase = "owner enrolment";
+  await enroll(page);
+  assert.equal(posts.length, 0);
+  phase = "resumed shop submission";
+  const created = page.waitForResponse(r => r.request().method() === "POST" && r.url() === origin + "/api/shops");
+  await page.locator("#continue-product").click();
+  assert.equal((await created).status(), 200);
+  await page.waitForURL(url => url.origin === origin && url.pathname === "/shops/setup");
+  const owner = await admitted(page);
+  assert.equal(owner.user.id, first.user.id);
+  assert.equal(owner.ownerVerified, true);
+  assert(owner.activeShopId);
+  assert.equal(posts.length, 1);
+  assert.equal(posts[0].name, "Account smoke");
+  assert.equal(posts[0].taxProfile.taxRegime, "Unregistered");
+  assert.equal(posts[0].state, "KA");
+  assert.equal(posts[0].firstShop, true);
+  assert.deepEqual(starts, [true]);
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("retail.account.owner")), null);
+  return { owner, draft: posts[0] };
 }
 
 async function invite(owner) {
@@ -301,31 +351,17 @@ try {
     await resume(page);
   const first = await admitted(page);
   assert.equal(first.activeShopId, null);
-  const shop = {
-    firstShop: true,
-    name: "Account smoke",
-    address: "42 Ring Road",
-    city: "Bengaluru",
-    state: "Karnataka",
-    pincode: "560001",
-  };
-  phase = "owner check";
-  assert.equal(
-    (await call("shops", first.accessToken, shop)).status,
-    403,
-  );
-  const strong = await appSession("android", true);
-  assert.equal(strong.user.id, first.user.id);
-  phase = "first shop";
-  const created = await call("shops", strong.accessToken, shop);
-  assert([200, 201].includes(created.status));
-  assert(created.data.activeShopId);
+  assert.equal(first.ownerVerified, false);
+  const {owner, draft} = await createFirstShop(first);
   phase = "retry first shop";
-  const retry = await call("shops", created.data.accessToken, shop);
-  assert.equal(retry.data.activeShopId, created.data.activeShopId);
-  const other = await appSession("ios", false);
-  assert.equal(other.user.id, first.user.id);
-  assert.equal(other.activeShopId, created.data.activeShopId);
+  const retry = await call("shops", owner.accessToken, draft);
+  assert.equal(retry.data.activeShopId, owner.activeShopId);
+  const strong = await appSession("android");
+  const other = await appSession("ios");
+  for (const session of [strong, other]) {
+    assert.equal(session.user.id, first.user.id);
+    assert.equal(session.activeShopId, owner.activeShopId);
+  }
   assert.notEqual(other.sessionId, strong.sessionId);
   await invite(retry.data);
   phase = "sign out";

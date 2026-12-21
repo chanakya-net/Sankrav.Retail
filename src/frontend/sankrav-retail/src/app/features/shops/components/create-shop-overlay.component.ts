@@ -31,6 +31,7 @@ import {
 import { Store } from '@ngrx/store';
 import { distinctUntilChanged, map, skip, startWith } from 'rxjs';
 
+import type { OwnerAction } from '../../../core/auth/owner-intent';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ShopContextService } from '../../../core/context/shop-context.service';
 import type { RootState } from '../../../core/state/app.state';
@@ -56,6 +57,8 @@ import { CreateShopTaxFieldsComponent } from './create-shop-tax-fields.component
 import { ShopInvoiceFormatEditorComponent } from './invoice-format/shop-invoice-format-editor.component';
 import type { PreviewShopIdentity } from './invoice-format/shop-invoice-format-preview.util';
 import {
+  DEFAULT_CREDIT_NOTE_SERIES_CODE,
+  DEFAULT_INVOICE_SERIES_CODE,
   applyTaxRegimeChoice,
   matchGstStateCode,
   toOptionalGstin,
@@ -109,12 +112,16 @@ export class CreateShopOverlayComponent implements OnInit {
   readonly serverError = this.store.selectSignal(selectShopsErrorMessage);
 
   @Input() firstShop = true;
+  @Input() resumedShop?: Extract<OwnerAction, { kind: 'create' }>;
+  @Output() readonly resumeConsumed = new EventEmitter<void>();
   @Output() readonly closeRequested = new EventEmitter<void>();
   @Output() readonly billingRequested = new EventEmitter<void>();
   @Output() readonly accountSecurityRequested = new EventEmitter<void>();
 
   readonly licenceStatusKey = computed(() => (this.firstShop ? null : shopSetupStatusKey(this.sourceAccess())));
-  readonly hasTopBanner = computed(() => Boolean(this.licenceStatusKey() || this.serverError()));
+  readonly needsOwnerProof = computed(() =>
+    this.activeStep() === 3 && this.injector.get(AuthService).session()?.ownerVerified === false);
+  readonly hasTopBanner = computed(() => Boolean(this.licenceStatusKey() || this.serverError() || this.needsOwnerProof()));
 
   readonly shopForm = createShopForm(this.formBuilder);
   private readonly gstNumber = toSignal(this.shopForm.controls.gstNumber.valueChanges, { initialValue: '' });
@@ -275,6 +282,30 @@ export class CreateShopOverlayComponent implements OnInit {
     if (!this.firstShop) {
       this.refreshAccess();
     }
+    if (this.resumedShop) {
+      this.restoreVerifiedShop(this.resumedShop);
+    }
+  }
+
+  private restoreVerifiedShop(draft: Extract<OwnerAction, { kind: 'create' }>): void {
+    const { payload, invoiceFormat, logoFile } = draft;
+    this.shopForm.patchValue({
+      name: payload.name, address: payload.address, city: payload.city, state: payload.state, pincode: payload.pincode,
+      contactPerson: payload.contactPerson ?? '', mobileNumber: payload.mobileNumber ?? '', gstNumber: payload.gstNumber ?? '',
+    });
+    const tax = payload.taxProfile;
+    if (tax) {
+      this.shopForm.patchValue({
+        legalName: tax.legalName ?? '', stateCode: tax.stateCode, taxRegime: tax.taxRegime,
+        eInvoiceStatus: tax.eInvoiceStatus ?? '', invoiceSeriesCode: tax.invoiceSeriesCode ?? DEFAULT_INVOICE_SERIES_CODE,
+        creditNoteSeriesCode: tax.creditNoteSeriesCode ?? DEFAULT_CREDIT_NOTE_SERIES_CODE,
+      });
+    }
+    if (invoiceFormat) this.onInvoiceFormatDraftChange({ ...this.invoiceFormatDraft(), ...invoiceFormat });
+    this.logoFile.set(logoFile ?? null);
+    this.activeStep.set(3);
+    this.resumeConsumed.emit();
+    this.store.dispatch(ShopsActions.createShopRequested({ payload, invoiceFormat, logoFile, resumed: true }));
   }
 
   refreshAccess(): void {

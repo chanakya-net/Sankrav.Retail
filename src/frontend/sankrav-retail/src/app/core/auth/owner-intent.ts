@@ -7,14 +7,15 @@ import { AccountNavigation } from './account-navigation';
 import { AuthService } from './auth.service';
 
 const STORAGE = 'retail.account.owner';
-type Action =
+export type OwnerAction =
   | { kind: 'switch'; shopId: string }
   | { kind: 'create'; payload: CreateShopRequest; invoiceFormat?: UpdateShopInvoiceFormatRequest; logoFile?: File | null };
 interface Intent {
   expires: number;
   userId: string;
+  sourceShopId?: string | null;
   key: string;
-  action: Action;
+  action: OwnerAction;
   logo?: { name: string; type: string; content: string };
 }
 
@@ -27,7 +28,7 @@ async function readLogo(file: File) {
 
 @Injectable({ providedIn: 'root' })
 export class OwnerIntent {
-  readonly prompt = signal<Action | null>(null);
+  readonly prompt = signal<OwnerAction | null>(null);
   readonly busy = signal(false);
   readonly failed = signal(false);
   private readonly auth = inject(AuthService);
@@ -35,7 +36,7 @@ export class OwnerIntent {
   private resume?: Intent;
   private sessionId?: string | null;
 
-  offer(action: Action): void {
+  offer(action: OwnerAction): void {
     this.failed.set(false);
     this.sessionId = this.auth.session()?.sessionId;
     this.prompt.set(action);
@@ -74,7 +75,7 @@ export class OwnerIntent {
     const key = crypto.randomUUID();
     const logo = action.kind === 'create' && action.logoFile ? await readLogo(action.logoFile) : undefined;
     const intent: Intent = {
-      key, userId: session.user.id, expires: Date.now() + 300_000, logo,
+      key, userId: session.user.id, sourceShopId: session.activeShopId, expires: Date.now() + 300_000, logo,
       action: action.kind === 'switch' ? action : { ...action, logoFile: null },
     };
     if (this.auth.session()?.sessionId !== this.sessionId) return;
@@ -86,6 +87,7 @@ export class OwnerIntent {
   }
 
   authorize(key: string | undefined, userId: string): void {
+    this.resume = undefined;
     const raw = sessionStorage.getItem(STORAGE);
     sessionStorage.removeItem(STORAGE);
     if (!raw || !key) return;
@@ -95,11 +97,12 @@ export class OwnerIntent {
     }
   }
 
-  take(userId?: string): Action | null {
+  take(userId?: string): OwnerAction | null {
     const intent = this.resume;
     this.resume = undefined;
     if (!intent || intent.userId !== userId || intent.expires <= Date.now()) return null;
     const { action, logo } = intent;
+    if (action.kind === 'create' && intent.sourceShopId !== this.auth.session()?.activeShopId) return null;
     if (action.kind === 'switch' || !logo) return action;
     const bytes = Uint8Array.from(atob(logo.content), (byte) => byte.charCodeAt(0));
     return { ...action, logoFile: new File([bytes], logo.name, { type: logo.type }) };
