@@ -8,7 +8,7 @@ import type { Observable } from 'rxjs';
 import { Subject, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
-import { API_BASE_URL, AUTH_ENDPOINTS, MEMBERSHIP_ENDPOINTS, SHOP_ENDPOINTS } from '../auth/auth.constants';
+import { API_BASE_URL, AUTH_ENDPOINTS, SHOP_ENDPOINTS } from '../auth/auth.constants';
 import { AuthService } from '../auth/auth.service';
 import { ScopeMismatchError, StaleScopeError, scopedRequestContext } from '../context/scoped-request';
 import { ShopContextService } from '../context/shop-context.service';
@@ -248,45 +248,13 @@ describe('authInterceptor', () => {
     });
   });
 
-  it('does not trigger refresh or redirect for reset-password confirmation 401 responses', () => {
-    mockAuthService.getAccessToken.mockReturnValue('test-token');
-    mockAuthService.hasRefreshToken.mockReturnValue(true);
-
-    const req = new HttpRequest('POST', AUTH_ENDPOINTS.confirmPasswordReset, {
-      email: 'user@example.com',
-      token: 'token-123',
-      newPassword: 'Password123!',
-    });
-
-    let capturedError: HttpErrorResponse | undefined;
-    const next = () =>
-      throwError(
-        () =>
-          new HttpErrorResponse({
-            status: 401,
-            url: AUTH_ENDPOINTS.confirmPasswordReset,
-          }),
-      );
-
-    runInterceptor(req, next).subscribe({
-      error: (error) => {
-        capturedError = error;
-      },
-    });
-
-    expect(capturedError?.status).toBe(401);
-    expect(mockAuthService.refreshAccessToken).not.toHaveBeenCalled();
-    expect(mockAuthService.clearSession).not.toHaveBeenCalled();
-    expect(mockRouter.navigateByUrl).not.toHaveBeenCalled();
-  });
-
-  it('sends public invitation onboarding requests without Bearer token and never refreshes on 401', () => {
+  it('sends public account requests without Bearer token and never refreshes on 401', () => {
     mockAuthService.getAccessToken.mockReturnValue('existing-user-token');
     mockAuthService.hasRefreshToken.mockReturnValue(true);
 
     const endpoints = [
-      MEMBERSHIP_ENDPOINTS.invitationOnboardingContext('inv-1'),
-      MEMBERSHIP_ENDPOINTS.completeInvitationOnboarding('inv-1'),
+      API_BASE_URL + '/identity/start', AUTH_ENDPOINTS.revokeToken,
+      API_BASE_URL + '/identity/complete',
     ];
 
     for (const url of endpoints) {
@@ -545,15 +513,14 @@ describe('authInterceptor', () => {
       expect(values).toHaveLength(1);
     });
 
-    it('treats invitation onboarding completion as session-installing across scope transitions', () => {
+    it('treats account completion as session-installing across scope transitions', () => {
       const context = enterShopA();
       const pending = pendingAnswer();
       const values: HttpEvent<unknown>[] = [];
 
       runInterceptor(
-        new HttpRequest('POST', MEMBERSHIP_ENDPOINTS.completeInvitationOnboarding('inv-1'), {
-          token: 'SECRET',
-          password: 'NewPassword123!',
+        new HttpRequest('POST', API_BASE_URL + '/identity/complete', {
+          tabSecret: 'SECRET',
         }),
         pending.next,
       ).subscribe({

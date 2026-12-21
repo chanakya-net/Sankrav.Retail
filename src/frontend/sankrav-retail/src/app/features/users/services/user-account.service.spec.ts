@@ -6,7 +6,7 @@ import { vi } from 'vitest';
 import type { AuthUser } from '../../../core/auth/auth.models';
 import { AuthService } from '../../../core/auth/auth.service';
 import { MEMBERSHIP_ENDPOINTS, USER_ENDPOINTS } from '../../../core/auth/auth.constants';
-import type { ChangeMyPasswordRequest, UpdateMyProfileRequest } from './user-account.service';
+import type { UpdateMyProfileRequest } from './user-account.service';
 import { UserAccountService } from './user-account.service';
 
 // eslint-disable-next-line max-lines-per-function -- Keep Vitest registration order and the shared suite scope intact.
@@ -45,7 +45,7 @@ describe('UserAccountService', () => {
   afterEach(() => httpMock.verify());
 
   it('updateMyProfile sends PUT and adopts the saved profile without a new token', () => {
-    const payload: UpdateMyProfileRequest = { email: 'u@t.com', phoneNumber: null, firstName: 'A', lastName: 'B' };
+    const payload: UpdateMyProfileRequest = { language: 'hi-IN' };
     let completed = false;
 
     service.updateMyProfile(payload).subscribe({ complete: () => (completed = true) });
@@ -55,22 +55,9 @@ describe('UserAccountService', () => {
     expect(req.request.body).toEqual(payload);
     req.flush(savedProfile);
 
-    // Saving a name is not a credential event, so there is no auth result to adopt.
+    // Saving a language is not a credential event, so there is no auth result to adopt.
     expect(authService.applyUser).toHaveBeenCalledWith(savedProfile);
     expect(authService.applyAuthResult).not.toHaveBeenCalled();
-    expect(completed).toBe(true);
-  });
-
-  it('changeMyPassword sends POST to changePassword endpoint', () => {
-    const payload: ChangeMyPasswordRequest = { currentPassword: 'Old1!', newPassword: 'New1234!' };
-    let completed = false;
-
-    service.changeMyPassword(payload).subscribe({ complete: () => (completed = true) });
-
-    const req = httpMock.expectOne(USER_ENDPOINTS.changePassword);
-    expect(req.request.method).toBe('POST');
-    req.flush(null);
-
     expect(completed).toBe(true);
   });
 
@@ -149,7 +136,8 @@ describe('UserAccountService', () => {
     const invitation = {
       invitationId: 'i1',
       shopId: 'sh1',
-      email: 'invited@test.com',
+      maskedEmail: 'i***@test.com',
+      deliveryState: 'Submitted',
       role: 'Manager',
       status: 'Pending',
       expiresAt: '2026-11-01T00:00:00Z',
@@ -186,22 +174,4 @@ describe('UserAccountService', () => {
     expect(completed).toBe(true);
   });
 
-  it('acceptInvitation sends the token in the body, never in the URL', () => {
-    const membership = {
-      userId: 'u9',
-      shopId: 'sh1',
-      displayName: 'Invited Person',
-      role: 'Manager',
-      status: 'Active',
-      version: 0,
-    };
-
-    service.acceptInvitation('i1', 'SECRET-TOKEN').subscribe((res) => expect(res).toEqual(membership));
-
-    const req = httpMock.expectOne(MEMBERSHIP_ENDPOINTS.acceptInvitation('i1'));
-    expect(req.request.method).toBe('POST');
-    expect(req.request.url).not.toContain('SECRET-TOKEN');
-    expect(req.request.body).toEqual({ token: 'SECRET-TOKEN' });
-    req.flush(membership);
-  });
 });

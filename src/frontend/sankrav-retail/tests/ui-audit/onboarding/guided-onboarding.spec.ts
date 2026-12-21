@@ -12,7 +12,7 @@ import {
   receiveSingleLotAndPurchaseOrder,
 } from './onboarding-stock.helpers';
 
-const password = 'Fixture-merchant-42!';
+import { mockAccount } from '../fixtures/auth.fixture';
 const issuedInvoiceVersion = 3;
 
 async function openSetup(page: Page): Promise<void> {
@@ -39,6 +39,7 @@ async function createShop(page: Page, name: string, regime: 'Unregistered' | 'Re
   }
   await page.locator('.create-advanced-summary').click();
   await page.locator('#create-shop-series').fill('R');
+  await page.getByTestId('create-continue-invoice').click();
   const scope = await postAndRead<{ activeShopId: string }>(
     page,
     '/api/shops',
@@ -90,20 +91,10 @@ test('verified owner previews a nonfiscal receipt and issues the first real cash
 // eslint-disable-next-line max-lines-per-function -- Keep the ordered journey in one browser session and trace.
 }, testInfo) => {
   const email = `onboarding-${randomUUID()}@example.test`;
-  await test.step('Verify enrollment through the real account flow', async () => {
-    await page.goto(`${onboarding.origin}/register`);
-    await page.locator('#email').fill(email);
-    const requested = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/auth/enrollment/email/request');
-    await page.getByRole('button', { name: 'Send verification email' }).click();
-    expect((await requested).ok()).toBeTruthy();
-    const { challengeId, token } = await onboarding.mailbox(email);
-    const proof = new URLSearchParams({ purpose: 'enrollment', challengeId, token });
-    await page.goto(`${onboarding.origin}/auth/verify-email#${proof}`);
-    await page.locator('#first-name').fill('Merchant');
-    await page.locator('#last-name').fill('Owner');
-    await page.locator('#chosen-password').fill(password);
-    await page.locator('#confirm-password').fill(password);
-    await page.getByRole('button', { name: 'Complete account setup' }).click();
+  await test.step('Sign in through the synthetic account and real Retail admission', async () => {
+    await mockAccount(page, async () => ({ outcome: 'signed-in', session: await onboarding.signIn(email) }));
+    await page.goto(onboarding.origin + '/login');
+    await page.getByRole('button', { name: 'Continue with Sankrav Account' }).click();
     await expect(page.getByRole('heading', { name: 'Does your shop have a GST number?' })).toBeVisible();
   });
 
@@ -127,9 +118,7 @@ test('verified owner previews a nonfiscal receipt and issues the first real cash
     await page.getByRole('button', { name: 'Open profile menu' }).click();
     await page.getByText('Logout', { exact: true }).click();
     await expect(page).toHaveURL(/\/login$/);
-    await page.locator('input[formcontrolname="identifier"]').fill(email);
-    await page.getByRole('textbox', { name: 'Password', exact: true }).fill(password);
-    await page.locator('form button[type="submit"]').click();
+    await page.getByRole('button', { name: 'Continue with Sankrav Account' }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await openSetup(page);
     await expect(page.getByRole('heading', { name: 'Ready to start billing' })).toBeVisible();

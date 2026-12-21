@@ -3,8 +3,7 @@ import { defineConfig } from '@playwright/test';
 /**
  * Chromium against the real images of an isolated full Compose stack, started by
  * scripts/dev/test-licensing-stack.sh --case browser. Nothing is mocked or intercepted:
- * the merchant web proxies to the merchant API and PostgreSQL, identity mail lands in the
- * stack's own Mailpit, and the admin web is served by its shipping runtime server.
+ * the merchant web proxies to the merchant API and PostgreSQL, and the admin web is served by its shipping runtime server.
  */
 const artifacts = process.env['LICENSING_STACK_ARTIFACTS'] ?? '/tmp/intelibill-licensing-stack-browser';
 
@@ -22,7 +21,7 @@ export default defineConfig({
     locale: 'en-IN',
     timezoneId: 'Asia/Kolkata',
     serviceWorkers: 'allow',
-    trace: 'on',
+    trace: 'off',
     screenshot: 'off',
     video: 'off',
   },

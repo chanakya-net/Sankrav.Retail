@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 /** Shared Chromium fixture for the RazorpayCheckout Razorpay browser phases: login, fixture provider script and evidence. */
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -65,17 +66,7 @@ export async function open(browser: Browser, target = route) {
     await handler.fulfill({ contentType: 'application/javascript', body: FIXTURE_SCRIPT });
   });
   const page = await context.newPage();
-  await page.goto(origin + '/login');
-  await page.locator('#identifier').fill(required('OWNER'));
-  await page.locator('#password').evaluate((input: HTMLInputElement, password) => {
-    input.value = password;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, required('PASSWORD'));
-  const response = page.waitForResponse(result => new URL(result.url()).pathname === '/api/auth/login'
-    && result.request().method() === 'POST');
-  await page.locator('button[type=submit]').click();
-  expect((await response).status()).toBe(200);
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, origin + '/login', required('OWNER'));
   if (target) await page.goto(target);
   return { page, loads };
 }

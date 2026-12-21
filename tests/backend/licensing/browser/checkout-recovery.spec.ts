@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import type { Request } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,16 +27,7 @@ async function signIn(browser: Browser, viewport = desktop) {
   const context = await browser.newContext({ viewport, locale: 'en-IN', timezoneId: 'Asia/Kolkata',
     isMobile: viewport === mobile, hasTouch: viewport === mobile });
   const page = await context.newPage();
-  await page.goto(origin + '/login');
-  await page.locator('#identifier').fill(setting('OWNER'));
-  await page.locator('#password').evaluate((input: HTMLInputElement, password) => {
-    input.value = password;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, setting('PASSWORD'));
-  const login = page.waitForResponse(r => new URL(r.url()).pathname === '/api/auth/login' && r.request().method() === 'POST');
-  await page.locator('button[type=submit]').click();
-  expect((await login).status()).toBe(200);
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, origin + '/login', setting('OWNER'));
   return page;
 }
 

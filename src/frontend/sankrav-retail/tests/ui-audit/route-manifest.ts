@@ -41,17 +41,13 @@ export const ROUTE_MANIFEST: readonly RouteManifestEntry[] = [
   shellRoute('supplier-bills', MANAGEMENT_ROLES),
   shellRoute('supplier-bills/new', MANAGEMENT_ROLES),
   shellRoute('supplier-bills/:billId', MANAGEMENT_ROLES, () => ({ billId: 'ab000000-0000-0000-0000-000000000001' })),
-  publicRoute('auth/verify-email', 'form'),
-  // Phone sign-in and enrollment. Reachable without a session, and it renders its own unavailable
-  // state when the deployment has phone authentication switched off.
-  publicRoute('auth/phone', 'form'),
-  // Opened from an invitation email; the invited person may or may not be signed in yet.
-  publicRoute('invitations/accept', 'form'),
   publicRoute('login', 'form'),
-  publicRoute('forgot-password', 'form'),
+  publicRoute('join', 'form'),
+  publicRoute('app-sign-in', 'form'),
+  { ...publicRoute('app-return/:channel', 'form'), parameterFactory: () => ({ channel: 'android' }) },
+  publicRoute('auth/logout-callback', 'form'),
   publicRoute('account-deletion', 'form'),
-  publicRoute('register', 'form'),
-  publicRoute('reset-password', 'form'),
+
   printRoute('sales/:saleId/print', 'sale-invoice', () => ({ saleId: 'sale-001' })),
   printRoute('sales/returns/:saleReturnId/credit-note/print', 'credit-note', () => ({
     saleReturnId: 'return-001',

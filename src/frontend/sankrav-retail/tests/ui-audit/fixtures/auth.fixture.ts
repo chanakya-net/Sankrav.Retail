@@ -1,8 +1,7 @@
 import type { Page } from '@playwright/test';
 
-import { AUTH_ENDPOINTS, SHOP_ENDPOINTS } from '../../../src/app/core/auth/auth.constants';
+import { SHOP_ENDPOINTS } from '../../../src/app/core/auth/auth.constants';
 import type {
-  ApiErrorPayload,
   AuthResult,
   AuthUser,
 } from '../../../src/app/core/auth/auth.models';
@@ -49,82 +48,25 @@ async function mockEndpoint(page: Page, url: string, options: MockEndpointOption
   });
 }
 
-export function mockLoginSuccess(page: Page): Promise<void> {
-  return mockEndpoint(page, AUTH_ENDPOINTS.login, { status: 200, body: MOCK_AUTH_RESULT });
-}
-
-export function mockLoginDelayed(page: Page, delayMs = 1500): Promise<void> {
-  return mockEndpoint(page, AUTH_ENDPOINTS.login, {
-    status: 200,
-    body: MOCK_AUTH_RESULT,
-    delayMs,
+export async function mockAccount(
+  page: Page,
+  complete: () => Promise<unknown> = async () => ({ outcome: 'signed-in', session: MOCK_AUTH_RESULT }),
+): Promise<void> {
+  const accountPortal = 'https://account.example.test';
+  await page.route('**/api/identity/bootstrap', (route) => route.fulfill({ json: { accountPortal, csrf: 'csrf' } }));
+  await page.route('**/api/identity/{start,invitation}', async (route) => {
+    const url = new URL(page.url());
+    const request = route.request();
+    if (request.headers()['x-csrf'] !== 'csrf' || request.headers()['authorization'] || url.hash) {
+      throw new Error('The account request was not isolated');
+    }
+    const callback = new URL('/login?complete=1', url).href;
+    await page.route(accountPortal + '/sign-in', (redirect) =>
+      redirect.fulfill({ contentType: 'text/html', body: '<script>location.replace(' + JSON.stringify(callback) + ')</script>' }),
+    );
+    return route.fulfill({ json: { navigationUrl: accountPortal + '/sign-in' } });
   });
-}
-
-export function mockLoginError(page: Page): Promise<void> {
-  const error: ApiErrorPayload = { title: 'Auth.InvalidCredentials' };
-  return mockEndpoint(page, AUTH_ENDPOINTS.login, { status: 401, body: error });
-}
-
-export function mockRegisterSuccess(page: Page): Promise<void> {
-  return mockEndpoint(page, AUTH_ENDPOINTS.requestEmailEnrollment, {
-    status: 202,
-    body: { message: 'Accepted' },
-  });
-}
-
-export function mockRegisterDelayed(page: Page, delayMs = 1500): Promise<void> {
-  return mockEndpoint(page, AUTH_ENDPOINTS.requestEmailEnrollment, {
-    status: 202,
-    body: { message: 'Accepted' },
-    delayMs,
-  });
-}
-
-export function mockRegisterError(page: Page): Promise<void> {
-  const error: ApiErrorPayload = { title: 'Auth.EmailDeliveryUnavailable' };
-  return mockEndpoint(page, AUTH_ENDPOINTS.requestEmailEnrollment, { status: 503, body: error });
-}
-
-export function mockForgotPasswordSuccess(page: Page): Promise<void> {
-  return mockEndpoint(page, AUTH_ENDPOINTS.requestPasswordReset, { status: 200, body: {} });
-}
-
-export function mockForgotPasswordDelayed(page: Page, delayMs = 1500): Promise<void> {
-  return mockEndpoint(page, AUTH_ENDPOINTS.requestPasswordReset, {
-    status: 200,
-    body: {},
-    delayMs,
-  });
-}
-
-export function mockForgotPasswordRateLimited(page: Page): Promise<void> {
-  return mockEndpoint(page, AUTH_ENDPOINTS.requestPasswordReset, { status: 429, body: {} });
-}
-
-export function mockForgotPasswordError(page: Page): Promise<void> {
-  return mockEndpoint(page, AUTH_ENDPOINTS.requestPasswordReset, { status: 500, body: {} });
-}
-
-export function mockResetPasswordSuccess(page: Page): Promise<void> {
-  return mockEndpoint(page, AUTH_ENDPOINTS.confirmPasswordReset, { status: 200, body: {} });
-}
-
-export function mockResetPasswordDelayed(page: Page, delayMs = 1500): Promise<void> {
-  return mockEndpoint(page, AUTH_ENDPOINTS.confirmPasswordReset, {
-    status: 200,
-    body: {},
-    delayMs,
-  });
-}
-
-export function mockResetPasswordInvalidToken(page: Page): Promise<void> {
-  const error: ApiErrorPayload = { title: 'Auth.InvalidPasswordResetToken' };
-  return mockEndpoint(page, AUTH_ENDPOINTS.confirmPasswordReset, { status: 401, body: error });
-}
-
-export function mockResetPasswordRateLimited(page: Page): Promise<void> {
-  return mockEndpoint(page, AUTH_ENDPOINTS.confirmPasswordReset, { status: 429, body: {} });
+  await page.route('**/api/identity/complete', async (route) => route.fulfill({ json: await complete() }));
 }
 
 export function mockAuthenticatedShellRequests(page: Page): Promise<void> {
@@ -146,11 +88,11 @@ export async function mockLongTranslation(page: Page, language: SupportedLanguag
 
   await page.route(`**/assets/i18n/${language}.json`, async (route) => {
     const response = await route.fetch();
-    const translation = await response.json() as { auth?: Record<string, unknown> };
+    const translation = await response.json() as { account?: Record<string, unknown> };
 
     await route.fulfill({
       response,
-      json: { ...translation, auth: { ...translation.auth, loginNow: longLabel } },
+      json: { ...translation, account: { ...translation.account, continue: longLabel } },
     });
   });
 

@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
@@ -19,12 +20,7 @@ function reply(page: Page, path: string, method = 'GET') {
 }
 
 async function signIn(page: Page, actor: string) {
-  await page.goto(loopback('WEB') + '/login');
-  await page.locator('#identifier').fill(setting(actor));
-  await page.locator('#password').fill(setting('PASSWORD'));
-  const response = reply(page, '/api/auth/login', 'POST');
-  await page.locator('button[type=submit]').click();
-  expect((await response).status()).toBe(200);
+  await installMerchantSession(page, loopback('WEB') + '/login', setting(actor));
 }
 
 function watchBoundary(contexts: BrowserContext[]) {

@@ -1,14 +1,21 @@
 # Sourced by the guarded disposable full-stack runner.
-identifiers=()
-for field in account other_account payer manager shop_owner staff foreign_user shop membership affiliation term; do
+export RETAIL_ACCOUNT_SESSIONS_FILE="${RETAIL_ACCOUNT_SESSIONS_FILE:?supply the private Retail test sessions for this database}"
+payer="$(python3 - "$RETAIL_ACCOUNT_SESSIONS_FILE" <<'PYCODE'
+import json, sys, uuid
+from pathlib import Path
+owner = json.loads(Path(sys.argv[1]).read_text())["owner@notice-email-delivery.test"]
+assert owner["user"]["email"] == "owner@notice-email-delivery.test"
+print(uuid.UUID(owner["user"]["id"]))
+PYCODE
+)"
+identifiers=(-v "payer=$payer")
+for field in account other_account manager shop_owner staff foreign_user shop membership affiliation term; do
   uuid="$(uuidgen | tr '[:upper:]' '[:lower:]')"
   identifiers+=(-v "$field=$uuid")
   [[ "$field" != account ]] || account="$uuid"
   [[ "$field" != manager ]] || manager="$uuid"
 done
-openssl rand -hex 20 >"$scratch/password"
-hash="$(bun -e 'console.log(await Bun.password.hash((await Bun.stdin.text()).trim(), {algorithm:"bcrypt",cost:10}))' <"$scratch/password")"
-sql intelibill_dev "${identifiers[@]}" -v "hash=$hash" <"$fixture_dir/merchant.sql"
+sql intelibill_dev "${identifiers[@]}" <"$fixture_dir/merchant.sql"
 sql intelibill_licensing_dev "${identifiers[@]}" <"$fixture_dir/licensing.sql"
 compose exec -T -e DOTNET_ENVIRONMENT=Development -e LicensingMigrationDatabase__Host=postgres \
   -e LicensingMigrationDatabase__Database=intelibill_licensing_dev \

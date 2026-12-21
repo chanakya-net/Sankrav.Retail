@@ -18,6 +18,13 @@ internal sealed class MerchantStartupProbeFactory(
     private static readonly string[] ExporterNames = ["OtlpTraceExporter", "OtlpMetricExporter"];
 
 
+    protected override void ConfigureClient(HttpClient client)
+    {
+        base.ConfigureClient(client);
+        MerchantAccountBrowser.ConfigureBrowser(this);
+        AccountTestSession.Factories.Add(client, this);
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseContentRoot(Path.Combine(ProjectPaths.Root, "src/backend/sankrav-retail/Sankrav.Retail.Api"));
@@ -30,8 +37,7 @@ internal sealed class MerchantStartupProbeFactory(
                 ["App:BaseUrl"] = "https://merchant.test",
                 ["Database:RequireRestrictedRuntimeRole"] = "true",
                 ["Database:UseEntraAuth"] = "false",
-                ["Email:Enabled"] = "false",
-                ["PhoneAuth:Enabled"] = "false",
+                ["Account:DisableWorker"] = "true",
                 ["Jwt:SigningMode"] = "Hmac",
                 ["Jwt:Secret"] = "merchant-test-secret-key-at-least-32-chars",
                 ["Jwt:Issuer"] = "merchant.test",
@@ -74,8 +80,11 @@ internal sealed class MerchantStartupProbeFactory(
                 services.AddHttpClient(name).ConfigurePrimaryHttpMessageHandler(() => new LocalTelemetrySink());
             }
 
+            AccountTestSession.ConfigureServices(services);
+            services.AddSingleton<IStartupFilter, MerchantAccountBrowser>();
+            services.AddSingleton<IStartupFilter>(new MerchantBrowserSessions(this));
             var mailWorkers = services.Where(service => service.ServiceType == typeof(IHostedService)
-                && service.ImplementationType?.Name is "IdentityMailWorker" or "IdentitySmsWorker" or "AuditShipperWorker").ToArray();
+                && service.ImplementationType?.Name is "AuditShipperWorker").ToArray();
             foreach (var worker in mailWorkers)
             {
                 services.Remove(worker);

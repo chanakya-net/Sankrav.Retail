@@ -1,3 +1,4 @@
+import { mockAccount } from '../fixtures/auth.fixture';
 import { requiredValue } from '../../helpers/required-value';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -15,9 +16,7 @@ const BUILD = resolve(__dirname, '../../../dist/INVENTORY/browser');
 const DESKTOP = { width: 1440, height: 900 };
 const MOBILE = { width: 390, height: 844 };
 const CAPACITY = 'Licence.MemberCapacityReached';
-const SHOP_FULL = 'This shop has no free member seat right now.';
 const OWNER_FULL = 'All member seats are in use: 3 of 3 taken.';
-const INVITATION = { invitationId: 'invitation-member-seat-capacity', token: 'MEMBER-SEAT-CAPACITY-SECRET-TOKEN' };
 
 type Member = { userId: string; firstName: string; lastName: string; role: string; status: string; version: number };
 type Event = { method: string; path: string; status: number; code?: string; memberCapacity?: unknown };
@@ -38,7 +37,7 @@ function initialMembers(): Member[] {
 
 async function installFixture(page: Page) {
   await accessibilityFixtures(page);
-  const state = { allowance: 3, inviteeSeatFree: false, expireNextAccept: false, members: initialMembers() };
+  const state = { allowance: 3, inviteeSeatFree: false, members: initialMembers() };
   const requests: Event[] = [];
   const respond = (route: Route, body: unknown, status: number, extra: Partial<Event> = {}) => {
     requests.push({ method: route.request().method(), path: new URL(route.request().url()).pathname, status, ...extra });
@@ -55,22 +54,9 @@ async function installFixture(page: Page) {
   })), 200));
   await page.route(`**/api/shops/${SHOP_A}/invitations`, (route) => respond(route, [], 200));
   await page.route('**/api/auth/token/refresh', (route) => respond(route, session(), 200));
-  await page.route('**/api/invitations/*/onboarding/context', (route) =>
-    respond(route, { action: 'SignIn' }, 200),
-  );
-  await page.route(`**/api/invitations/${INVITATION.invitationId}/accept`, (route) => {
-    // The device's access token lapsed in flight: the first answer is a 401, then the renewed
-    // session's replay is judged on the seats like any other attempt.
-    if (state.expireNextAccept) {
-      state.expireNextAccept = false;
-      return respond(route, { status: 401, title: 'Unauthorized' }, 401);
-    }
-    // The invitee is told the shop is full, never how many seats it has.
-    if (!state.inviteeSeatFree) return respond(route, refusal(), 409, { code: CAPACITY });
-    return respond(route, {
-      userId: 'member-new', shopId: SHOP_A, displayName: 'New Member', role: 'Staff', status: 'Active', version: 0,
-    }, 200);
-  });
+  await mockAccount(page, async () => state.inviteeSeatFree
+    ? { outcome: 'signed-in', session: session() }
+    : { outcome: 'access-denied' });
   await page.route(`**/api/shops/${SHOP_A}/members/*`, (route) => {
     const userId = requiredValue(new URL(route.request().url()).pathname.split('/').pop());
     const target = requiredValue(state.members.find((member) => member.userId === userId));
@@ -125,61 +111,19 @@ async function editMember(page: Page, name: string, change: { role?: string; sta
 }
 
 for (const [layout, viewport] of [['desktop', DESKTOP], ['mobile', MOBILE]] as const) {
-  test(`MemberSeatCapacity invitee at a full shop keeps a redeemable invitation on ${layout}`, async ({ page }, info) => {
+  test(`MemberSeatCapacity invitation refusal hides seat usage on ${layout}`, async ({ page }, info) => {
     await page.setViewportSize(viewport);
-    await page.goto(`${server.origin}/invitations/accept#invitationId=${INVITATION.invitationId}&token=${INVITATION.token}`);
-    const accept = page.getByRole('button', { name: 'Accept Invitation' });
-    await expect(accept).toBeEnabled();
-    expect(page.url()).not.toContain(INVITATION.token);
-
-    await accept.click();
-    await expect(page.getByText(SHOP_FULL)).toBeVisible();
+    await page.goto(server.origin + '/join#first-handoff');
+    await expect(page.getByRole('alert')).toContainText('Access denied');
     await expect(page.getByText(/of \d+ taken/)).toHaveCount(0);
-    await expect(accept).toBeEnabled();
-    expect(page.url()).not.toContain(INVITATION.token);
+    expect(page.url()).not.toContain('first-handoff');
     await page.screenshot({ path: info.outputPath(`invitee-shop-full-${layout}.png`) });
 
-    // The owner frees a seat; the same link is then accepted.
+    // The owner frees a seat and the Account service supplies a fresh handoff.
     fixture.state.inviteeSeatFree = true;
-    await accept.click();
-    await expect(page.getByText('Invitation accepted')).toBeVisible();
-    await page.screenshot({ path: info.outputPath(`invitee-accepted-after-seat-freed-${layout}.png`) });
-    const accepts = fixture.requests.filter(({ path }) => path.endsWith('/accept'));
-    expect(accepts).toMatchObject([{ status: 409, code: CAPACITY }, { status: 200 }]);
-    expect(accepts[0].memberCapacity).toBeUndefined();
-  });
-
-  test(`MemberSeatCapacity invitee keeps the renewed session when a refreshed acceptance finds the shop full on ${layout}`,
-    async ({ page }, info) => {
-    await page.setViewportSize(viewport);
-    const acceptPath = `/invitations/accept`;
-    await page.goto(`${server.origin}${acceptPath}#invitationId=${INVITATION.invitationId}&token=${INVITATION.token}`);
-    const accept = page.getByRole('button', { name: 'Accept Invitation' });
-    await expect(accept).toBeEnabled();
-
-    fixture.state.expireNextAccept = true;
-    await accept.click();
-    await expect(page.getByText(SHOP_FULL)).toBeVisible();
-    await expect(page.getByText(/of \d+ taken/)).toHaveCount(0);
-    // Still on the acceptance page with the renewed session, not sent to sign in.
-    expect(new URL(page.url()).pathname).toBe(acceptPath);
-    expect(await page.evaluate(() => localStorage.getItem('inventory.auth.session.local'))).not.toBeNull();
-    await expect(accept).toBeEnabled();
-    await page.screenshot({ path: info.outputPath(`invitee-refreshed-shop-full-${layout}.png`) });
-
-    fixture.state.inviteeSeatFree = true;
-    await accept.click();
-    await expect(page.getByText('Invitation accepted')).toBeVisible();
-    await page.screenshot({ path: info.outputPath(`invitee-refreshed-accepted-after-seat-freed-${layout}.png`) });
-    const sequence = fixture.requests.filter(({ path }) => path.endsWith('/accept') || path.endsWith('/token/refresh'));
-    // The page renews the session once more after joining, to pick up the new membership.
-    expect(sequence.slice(0, 4)).toMatchObject([
-      { path: `/api/invitations/${INVITATION.invitationId}/accept`, status: 401 },
-      { path: '/api/auth/token/refresh', status: 200 },
-      { path: `/api/invitations/${INVITATION.invitationId}/accept`, status: 409, code: CAPACITY },
-      { path: `/api/invitations/${INVITATION.invitationId}/accept`, status: 200 },
-    ]);
-    expect(sequence[2].memberCapacity).toBeUndefined();
+    await page.goto(server.origin + '/join#next-handoff');
+    await expect(page.locator('.app-shell')).toBeVisible();
+    expect(page.url()).not.toContain('next-handoff');
   });
 
   test(`MemberSeatCapacity owner sees seat usage, frees a seat and reinstates on ${layout}`, async ({ page }, info) => {

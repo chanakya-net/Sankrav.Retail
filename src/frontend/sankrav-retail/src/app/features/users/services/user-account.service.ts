@@ -8,16 +8,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { MEMBERSHIP_ENDPOINTS, USER_ENDPOINTS } from '../../../core/auth/auth.constants';
 
 export interface UpdateMyProfileRequest {
-  readonly email: string;
-  readonly phoneNumber: string | null;
-  readonly firstName: string;
-  readonly lastName: string;
-  readonly language?: string;
-}
-
-export interface ChangeMyPasswordRequest {
-  readonly currentPassword: string;
-  readonly newPassword: string;
+  readonly language: string;
 }
 
 export type MembershipRole = 'Manager' | 'Staff';
@@ -67,17 +58,12 @@ export interface InviteMemberRequest {
 export interface ShopInvitation {
   readonly invitationId: string;
   readonly shopId: string;
-  readonly email: string;
+  readonly maskedEmail: string | null;
+  readonly deliveryState: string;
   readonly role: string;
   readonly status: string;
   readonly expiresAt: string;
   readonly createdAt: string;
-}
-
-export type InvitationOnboardingAction = 'SetPassword' | 'SignIn';
-
-export interface InvitationOnboardingContext {
-  readonly action: InvitationOnboardingAction;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -86,16 +72,10 @@ export class UserAccountService {
   private readonly authService = inject(AuthService);
 
   updateMyProfile(payload: UpdateMyProfileRequest): Observable<void> {
-    // The saved profile comes back on its own. Editing a name issues no token, so there is nothing
+    // The saved profile comes back on its own. Editing the language issues no token, so there is nothing
     // for the client to adopt beyond the profile itself.
     return this.http.put<AuthUser>(USER_ENDPOINTS.me, payload).pipe(
       tap((user) => this.authService.applyUser(user)),
-      map(() => void 0)
-    );
-  }
-
-  changeMyPassword(payload: ChangeMyPasswordRequest): Observable<void> {
-    return this.http.post(USER_ENDPOINTS.changePassword, payload).pipe(
       map(() => void 0)
     );
   }
@@ -126,23 +106,5 @@ export class UserAccountService {
       .pipe(map(() => void 0));
   }
 
-  /**
-   * Redeemed by the invited person from their own session. The token travels only in the invitation
-   * email, so it is sent in the body rather than the URL.
-   */
-  acceptInvitation(invitationId: string, token: string): Observable<Membership> {
-    return this.http.post<Membership>(MEMBERSHIP_ENDPOINTS.acceptInvitation(invitationId), {
-      token,
-    });
-  }
 
-  getInvitationOnboardingContext(
-    invitationId: string,
-    token: string,
-  ): Observable<InvitationOnboardingContext> {
-    return this.http.post<InvitationOnboardingContext>(
-      MEMBERSHIP_ENDPOINTS.invitationOnboardingContext(invitationId),
-      { token },
-    );
-  }
 }

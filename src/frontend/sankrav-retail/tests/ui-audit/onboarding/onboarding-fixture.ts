@@ -25,7 +25,7 @@ interface Snapshot {
 
 interface OnboardingFixture {
   readonly origin: string;
-  mailbox(email: string): Promise<{ challengeId: string; token: string }>;
+  signIn(email: string): Promise<unknown>;
   snapshot(shopId: string): Promise<Snapshot>;
   enableOfflineAuthority(shopId: string): Promise<void>;
   seedLegacyBatchRate(shopId: string, batchId: string): Promise<void>;
@@ -121,7 +121,7 @@ async function withOnboardingFixture(use: (fixture: OnboardingFixture) => Promis
     const port = await web.next(/^Web server listening on http:\/\/localhost:(\d+)$/, 10_000);
     await use({
       origin: `http://127.0.0.1:${port}`,
-      mailbox: (email) => reply({ command: 'mailbox', email }),
+      signIn: (email) => reply({ command: 'sign-in', email }),
       snapshot: (shopId) => reply({ command: 'snapshot', shopId }),
       seedLegacyBatchRate: async (shopId, batchId) => { await reply({ command: 'seed-legacy-batch-rate', shopId, batchId }); },
       enableOfflineAuthority: async (shopId) => { await reply({ command: 'enable-offline-authority', shopId }); },

@@ -1,0 +1,105 @@
+import { HttpClient } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { of } from 'rxjs';
+
+import { AccountNavigation, checkedNavigation } from './account-navigation';
+import { digest } from './account-digest';
+import { captureEntry, takeEntry } from './account-entry';
+import { OwnerIntent } from './owner-intent';
+import { AuthService } from './auth.service';
+import { SignOutQueue } from './sign-out-queue';
+
+const portal = 'https://accounts.example.test';
+const csrf = 'csrf';
+const navigationUrl = portal + '/authorize';
+const handoff = 'private-handoff';
+
+function setup(outcome = 'signed-in') {
+  const post = vi.fn((url: string, body: object, options: unknown) => {
+    expect(body).toBeDefined();
+    expect(options).toMatchObject({ headers: { 'X-CSRF': csrf } });
+    if (url.endsWith('/complete')) return of({ outcome });
+    if (url.endsWith('/bind')) return of({ requireMfa: true, forceFresh: true });
+    return of({ navigationUrl });
+  });
+  const get = vi.fn(() => of({ csrf, accountPortal: portal }));
+  const signedIn = vi.fn();
+  TestBed.configureTestingModule({ providers: [
+    { provide: HttpClient, useValue: { post, get } },
+    { provide: AuthService, useValue: { session: () => null } },
+    { provide: SignOutQueue, useValue: { beforeLogin: async () => false, signedIn } },
+  ] });
+  return { post, get, signedIn, account: TestBed.inject(AccountNavigation) };
+}
+
+afterEach(() => {
+  sessionStorage.clear();
+  history.replaceState(null, '', '/');
+  TestBed.resetTestingModule();
+});
+
+describe('Sankrav Account browser flow', () => {
+  it('sends a digest, uses a fresh CSRF token at completion and consumes the tab secret once', async () => {
+    const { post, get, signedIn, account } = setup();
+    expect(await account.start('web', null)).toBe(navigationUrl);
+    expect((await account.complete()).result.outcome).toBe('signed-in');
+    expect((await account.complete()).result.outcome).toBe('restart');
+    expect(signedIn).toHaveBeenCalledTimes(1);
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(post).toHaveBeenCalledTimes(2);
+    const tabSecret = (post.mock.calls[1][1] as { tabSecret: string }).tabSecret;
+    expect(post.mock.calls[0][1]).toEqual({
+      tabDigest: await digest(tabSecret), returnPage: '/login', forceFresh: false, sharedDevice: false, requireMfa: false,
+    });
+    for (const [, , options] of post.mock.calls) {
+      expect(options).toMatchObject({ headers: { 'X-CSRF': csrf }, cache: 'no-store', redirect: 'error' });
+    }
+    expect(JSON.stringify(sessionStorage)).not.toContain(tabSecret);
+  });
+
+  it('removes the join fragment immediately and never persists a handoff', async () => {
+    const { post, account } = setup('access-denied');
+    history.replaceState(null, '', '/join#' + handoff);
+    captureEntry();
+    expect(location.hash).toBe('');
+    await account.start('join', takeEntry());
+    expect(takeEntry()).toBeNull();
+    expect(post.mock.calls[0][0]).toMatch(/identity\/invitation$/);
+    expect(post.mock.calls[0][1]).toEqual({ handoff, tabDigest: expect.any(String) });
+    expect(JSON.stringify(sessionStorage)).not.toContain(handoff);
+    expect((await account.complete()).result.outcome).toBe('access-denied');
+    expect(post).toHaveBeenCalledTimes(2);
+  });
+
+  it('binds the installation first, requests its flags and refuses a web session at app completion', async () => {
+    const { post, signedIn, account } = setup();
+    const attempt = 'x'.repeat(43);
+    await account.start('app', attempt);
+    expect(post.mock.calls[0][0]).toMatch(/app\/bind$/);
+    expect(post.mock.calls[0][1]).toEqual({ attempt });
+    expect(post.mock.calls[1][1]).toMatchObject({ requireMfa: true, forceFresh: true, returnPage: '/app-return' });
+    await expect(account.complete()).rejects.toThrow();
+    expect(signedIn).not.toHaveBeenCalled();
+  });
+
+  it.each(['http://accounts.example.test', portal + '.other.test', 'https://guest@accounts.example.test'])(
+    'rejects an untrusted navigation %s', (url) => expect(() => checkedNavigation(url, portal)).toThrow(),
+  );
+
+  it('resumes an owner action once and only under the initiating account and attempt', () => {
+    setup();
+    const owner = TestBed.inject(OwnerIntent);
+    const action = { kind: 'switch', shopId: 'shop' };
+    const record = JSON.stringify({ action, key: 'nonce', userId: 'user', expires: Date.now() + 60_000 });
+    for (const [key, userId] of [['wrong', 'user'], ['nonce', 'other']]) {
+      sessionStorage.setItem('retail.account.owner', record);
+      owner.authorize(key, userId);
+      expect(owner.take(userId)).toBeNull();
+    }
+    sessionStorage.setItem('retail.account.owner', record);
+    owner.authorize('nonce', 'user');
+    expect(owner.take('user')).toEqual(action);
+    expect(owner.take('user')).toBeNull();
+  });
+});

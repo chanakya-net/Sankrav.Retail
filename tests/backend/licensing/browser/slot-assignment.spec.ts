@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,11 +13,7 @@ function env(name: string) {
 const evidence = env('EVIDENCE_DIR');
 async function login(browser: Browser, who: string) {
   const page = await browser.newPage({ locale: 'en-IN', timezoneId: 'Asia/Kolkata' });
-  await page.goto(env('WEB') + '/login');
-  await page.locator('#identifier').fill(env(who));
-  await page.locator('#password').fill(env('PASSWORD'));
-  await page.locator('button[type=submit]').click();
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, env('WEB') + '/login', env(who));
   return page;
 }
 

@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import { chooseRecord } from './record-picker';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -8,7 +9,6 @@ import { createOwner, origin, signIn, type Enrolled } from './admin-recovery-fix
 const merchant = requiredValue(process.env['ACCESS_STATUS_MERCHANT_WEB']);
 const evidence = requiredValue(process.env['ACCESS_STATUS_EVIDENCE']);
 const account = requiredValue(process.env['ACCESS_STATUS_ACCOUNT']);
-const password = requiredValue(process.env['ACCESS_STATUS_PASSWORD']);
 const time = JSON.parse(readFileSync(join(process.cwd(), '../../../tests/contracts/licensing/time-v1.json'), 'utf8'));
 const ist = (utc: string) => time.display.find((row: { utc: string }) => row.utc === utc).ist as string;
 const paidThrough = ist('2027-02-28T04:30:00Z');
@@ -23,18 +23,7 @@ const basis = (term: Record<string, unknown>) => ({
 });
 
 async function signInMerchant(page: Page, email: string) {
-  await page.goto(merchant + '/login');
-  await page.locator('#identifier').fill(email);
-  await page.locator('#password').evaluate((input: HTMLInputElement, secret) => {
-    if (secret == null) throw new Error('Missing sign-in credential.');
-    input.value = secret;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, password);
-  const signedIn = page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/login'
-    && response.request().method() === 'POST');
-  await page.locator('button[type=submit]').click();
-  expect((await signedIn).status()).toBe(200);
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, merchant + '/login', email);
 }
 
 function statusRead(page: Page, path: string | RegExp) {

@@ -1,3 +1,4 @@
+import { accessUnavailable } from './account-access';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 
@@ -189,7 +190,7 @@ export class AuthTokenService {
         // The server's refusal is final. Nothing stored is adopted after it: a refused credential
         // for this device means the session has ended, and any successor stored for it ended
         // with it. Only the caller decides whether a network failure keeps the session offline.
-        if (!options?.preserveSessionOnError) {
+        if (!options?.preserveSessionOnError && !accessUnavailable(error)) {
           state.clearSession();
         }
         return throwError(() => error);
@@ -278,6 +279,7 @@ export class AuthTokenService {
   }
 
   private async resolveBootstrapRefreshFailure(state: AuthSessionState, error: unknown): Promise<BootstrapSessionStatus> {
+    if (accessUnavailable(error)) return 'ACCESS_PAUSED';
     if (await this.shouldPreserveSessionAfterRefreshFailure(error)) {
       return 'API_UNREACHABLE';
     }
@@ -287,6 +289,7 @@ export class AuthTokenService {
   }
 
   private async shouldPreserveSessionAfterRefreshFailure(error?: unknown): Promise<boolean> {
+    if (accessUnavailable(error)) return true;
     if (error !== undefined && !this.isNetworkRefreshFailure(error)) {
       return false;
     }

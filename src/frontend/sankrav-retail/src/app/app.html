@@ -1,3 +1,9 @@
+@if (access.paused()) {
+  <aside class="ib-auth-alert ib-auth-alert--danger" role="alert">
+    {{ 'account.paused' | transloco }}
+    <button class="ib-button" type="button" [disabled]="retrying()" (click)="retry()">{{ 'identity.tryAgain' | transloco }}</button>
+  </aside>
+}
 @if (hideStandaloneShopData()) {
   <main>
     <p role="alert" data-testid="shop-data-restricted">{{ 'billing.status.suspension.enforcedSecurity' | transloco }}</p>

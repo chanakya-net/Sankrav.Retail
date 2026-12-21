@@ -42,10 +42,7 @@ describe('usersReducer', () => {
       },
       UsersActions.updateProfileRequested({
         payload: {
-          firstName: 'Jane',
-          lastName: 'Doe',
-          email: 'jane@example.com',
-          phoneNumber: null,
+          language: 'hi-IN',
         },
       })
     );
@@ -126,78 +123,12 @@ describe('usersReducer', () => {
     expect(next.lastMutationSucceeded).toBe(false);
   });
 
-  it('sets submitting state when change password is requested', () => {
-    const next = usersReducer(
-      {
-        ...initialState,
-        errorMessage: 'Existing error',
-      },
-      UsersActions.changePasswordRequested({
-        payload: {
-          currentPassword: 'OldPass123!',
-          newPassword: 'NewPass123!',
-        },
-      })
-    );
-
-    expect(next.submitting).toBe(true);
-    expect(next.errorMessage).toBe('');
-    expect(next.lastMutationType).toBe('change-password');
-    expect(next.lastMutationSucceeded).toBe(false);
-  });
-
-  it('sets success state when change password succeeds', () => {
-    const state: UsersState = {
-      ids: [],
-      entities: {},
-      loadingShopUsers: false,
-      submitting: true,
-      errorMessage: 'Old error',
-      lastMutationType: 'change-password',
-      lastMutationSucceeded: false,
-      invitations: [],
-      membershipRefusal: null,
-    };
-
-    const next = usersReducer(state, UsersActions.changePasswordSucceeded());
-
-    expect(next.submitting).toBe(false);
-    expect(next.errorMessage).toBe('');
-    expect(next.lastMutationType).toBe('change-password');
-    expect(next.lastMutationSucceeded).toBe(true);
-  });
-
-  it('sets failed state when change password fails', () => {
-    const state: UsersState = {
-      ids: [],
-      entities: {},
-      loadingShopUsers: false,
-      submitting: true,
-      errorMessage: '',
-      lastMutationType: 'change-password',
-      lastMutationSucceeded: false,
-      invitations: [],
-      membershipRefusal: null,
-    };
-
-    const next = usersReducer(
-      state,
-      UsersActions.changePasswordFailed({
-        errorMessage: 'Current password is incorrect.',
-      })
-    );
-
-    expect(next.submitting).toBe(false);
-    expect(next.errorMessage).toBe('Current password is incorrect.');
-    expect(next.lastMutationType).toBe('change-password');
-    expect(next.lastMutationSucceeded).toBe(false);
-  });
-
-  it('records a sent invitation and supersedes an earlier one for the same address', () => {
+  it('keeps distinct invitations even when masked addresses match', () => {
     const first: ShopInvitation = {
       invitationId: 'i1',
       shopId: 'shop-1',
-      email: 'invited@test.com',
+      maskedEmail: 'i***@test.com',
+      deliveryState: 'Queued',
       role: 'Staff',
       status: 'Pending',
       expiresAt: '2026-11-01T00:00:00Z',
@@ -218,14 +149,15 @@ describe('usersReducer', () => {
     expect(next.submitting).toBe(false);
     expect(next.lastMutationType).toBe('invite-member');
     expect(next.lastMutationSucceeded).toBe(true);
-    expect(next.invitations).toEqual([resent]);
+    expect(next.invitations).toEqual([resent, first]);
   });
 
   it('marks an invitation revoked when it is withdrawn', () => {
     const invitation: ShopInvitation = {
       invitationId: 'i1',
       shopId: 'shop-1',
-      email: 'invited@test.com',
+      maskedEmail: 'i***@test.com',
+      deliveryState: 'Queued',
       role: 'Manager',
       status: 'Pending',
       expiresAt: '2026-11-01T00:00:00Z',
@@ -364,7 +296,7 @@ describe('usersReducer', () => {
       loadingShopUsers: false,
       submitting: false,
       errorMessage: '',
-      lastMutationType: 'change-password',
+      lastMutationType: 'update-profile',
       lastMutationSucceeded: true,
       invitations: [],
       membershipRefusal: null,

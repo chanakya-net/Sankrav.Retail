@@ -114,7 +114,6 @@ public sealed class InvoiceCorrectionBrowserTests(LicensingPostgreSqlFixture dat
             financeTime = s.F.Hosts.Fixture.Clock.GetUtcNow().ToUnixTimeSeconds(),
             sourcePayerEmail = s.Source.Payer.Email,
             destPayerEmail = s.Destination.Payer.Email,
-            merchantPassword = BillingDelegationTests.Password,
             sourceAccount = s.Source.Account,
             destAccount = s.Destination.Account,
             order = doc.Order,

@@ -336,8 +336,7 @@ function isHandledByShellFixture(method: string, path: string): boolean {
     path === '/api/ping' ||
     path === '/api/tills/capabilities' ||
     path === '/api/dashboard' ||
-    path === '/api/auth/phone/availability' ||
-    path === '/api/auth/sign-in-methods' ||
+    path === '/api/identity/bootstrap' ||
     path === '/api/items/stream' ||
     /^\/api\/licensing\/shops\/[^/]+\/(?:trading-authority|status|notices)$/.test(path)
   );

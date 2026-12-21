@@ -3,9 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthStorage } from './auth.storage';
 
 // eslint-disable-next-line max-lines-per-function -- Keep Vitest registration order and the shared suite scope intact.
-describe('AuthStorage remembered identifier', () => {
-  const LAST_IDENTIFIER_KEY = 'inventory.auth.last-identifier';
-  const LAST_EMAIL_KEY = 'inventory.auth.last-email';
+describe('AuthStorage', () => {
 
   let storage: AuthStorage;
   let backingStore: Map<string, string>;
@@ -34,45 +32,11 @@ describe('AuthStorage remembered identifier', () => {
     vi.unstubAllGlobals();
   });
 
-  it('writes remembered identifier to the new key', () => {
-    storage.saveLastIdentifier('user@example.com');
-
-    expect(localStorage.getItem(LAST_IDENTIFIER_KEY)).toBe('user@example.com');
-  });
-
-  it('reads remembered identifier from new key first', () => {
-    localStorage.setItem(LAST_EMAIL_KEY, 'legacy@example.com');
-    localStorage.setItem(LAST_IDENTIFIER_KEY, 'current@example.com');
-
-    expect(storage.getLastIdentifier()).toBe('current@example.com');
-  });
-
-  it('falls back to legacy last-email key when new key is missing', () => {
-    localStorage.setItem(LAST_EMAIL_KEY, 'legacy@example.com');
-
-    expect(storage.getLastIdentifier()).toBe('legacy@example.com');
-  });
-
-  it('returns empty string when neither identifier key exists', () => {
-    expect(storage.getLastIdentifier()).toBe('');
-  });
-
-  it('clears both new and legacy remembered keys', () => {
-    localStorage.setItem(LAST_IDENTIFIER_KEY, 'current@example.com');
-    localStorage.setItem(LAST_EMAIL_KEY, 'legacy@example.com');
-
-    storage.clearLastIdentifier();
-
-    expect(localStorage.getItem(LAST_IDENTIFIER_KEY)).toBeNull();
-    expect(localStorage.getItem(LAST_EMAIL_KEY)).toBeNull();
-  });
-
   it('falls back to signed-out defaults when localStorage access is denied', () => {
     denyLocalStorage();
 
     expect(storage.loadSession()).toBeNull();
     expect(storage.getLanguage()).toBe('en-IN');
-    expect(storage.getLastIdentifier()).toBe('');
   });
 
   it('restores a temporary session when localStorage access is denied', () => {

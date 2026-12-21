@@ -18,8 +18,8 @@ test('merchant login retains its appearance and loads only the auth style kit', 
 }) => {
   const server = await startReleaseServer(merchant);
   try {
-    await page.route('**/api/auth/phone/availability', (route) =>
-      route.fulfill({ json: { enabled: false } }),
+    await page.route('**/api/identity/bootstrap', (route) =>
+      route.fulfill({ json: { accountPortal: 'https://account.example.test', csrf: 'csrf' } }),
     );
     await page.goto(server.origin + '/login');
     await expect(page.locator('.ib-auth-card')).toBeVisible();
@@ -74,8 +74,8 @@ const merchantEntry: ThemeEntry = {
   path: '/login',
   root: 'app-root',
   shell: '.ib-auth-shell',
-  setup: (page) => page.route('**/api/auth/phone/availability', (route) =>
-    route.fulfill({ json: { enabled: false } }),
+  setup: (page) => page.route('**/api/identity/bootstrap', (route) =>
+    route.fulfill({ json: { accountPortal: 'https://account.example.test', csrf: 'csrf' } }),
   ),
 };
 

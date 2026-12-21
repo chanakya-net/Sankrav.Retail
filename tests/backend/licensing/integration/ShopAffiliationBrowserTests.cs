@@ -114,7 +114,6 @@ public sealed class ShopAffiliationBrowserTests(LicensingPostgreSqlFixture datab
         start.Environment["SHOP_AFFILIATION_WEB"] = fixture.Web;
         start.Environment["SHOP_AFFILIATION_PAYER"] = fixture.Payer;
         start.Environment["SHOP_AFFILIATION_OWNER"] = fixture.Owner;
-        start.Environment["SHOP_AFFILIATION_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["SHOP_AFFILIATION_SHOP"] = fixture.Shop.ToString("D");
         start.Environment["SHOP_AFFILIATION_ACCOUNT"] = fixture.Account.ToString("D");
         start.Environment["SHOP_AFFILIATION_EVIDENCE"] = fixture.Evidence;

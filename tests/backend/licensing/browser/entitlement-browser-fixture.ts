@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import { randomUUID } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
@@ -10,19 +11,8 @@ export const evidence = requiredValue(process.env['ENTITLEMENT_DELIVERY_EVIDENCE
 export const account = requiredValue(process.env['ENTITLEMENT_DELIVERY_ACCOUNT']);
 
 export async function merchantSession(page: Page, role: 'owner' | 'staff'): Promise<string> {
-  await page.goto(merchant + '/login');
-  await page.locator('#identifier').fill(requiredValue(process.env[`ENTITLEMENT_DELIVERY_${role.toUpperCase()}_EMAIL`]));
-  await page.locator('#password').evaluate((input: HTMLInputElement, secret) => {
-    input.value = secret;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, requiredValue(process.env['ENTITLEMENT_DELIVERY_MERCHANT_PASSWORD']));
-  const signedIn = page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/login'
-    && response.request().method() === 'POST');
-  await page.locator('button[type=submit]').click();
-  const response = await signedIn;
-  expect(response.status()).toBe(200);
-  await expect(page).not.toHaveURL(/\/login/);
-  return (await response.json()).accessToken;
+  const email = requiredValue(process.env[`ENTITLEMENT_DELIVERY_${role.toUpperCase()}_EMAIL`]);
+  return (await installMerchantSession(page, merchant + '/login', email)).accessToken;
 }
 
 export async function commerce(browser: Browser, staff: Page, staffToken: string, phase: string, ownerState?: string) {

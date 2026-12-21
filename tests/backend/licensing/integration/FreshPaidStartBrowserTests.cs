@@ -78,7 +78,6 @@ public sealed class FreshPaidStartBrowserTests(LicensingPostgreSqlFixture databa
         start.Environment["NODE_PATH"] = Path.Combine(run.Frontend, "node_modules");
         start.Environment["FRESH_PAID_START_MERCHANT_WEB"] = run.Origin;
         start.Environment["FRESH_PAID_START_OWNER"] = run.Owner;
-        start.Environment["FRESH_PAID_START_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["FRESH_PAID_START_EVIDENCE_DIR"] = run.Evidence;
         start.Environment["FRESH_PAID_START_ACCOUNT"] = run.Account.ToString("D");
         start.Environment["FRESH_PAID_START_TERM"] = run.Predecessor?.ToString("D") ?? "";

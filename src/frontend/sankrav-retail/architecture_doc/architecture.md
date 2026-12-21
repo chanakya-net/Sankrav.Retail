@@ -9,6 +9,20 @@ Scope: `src/frontend/sankrav-retail/`. Commands and required checks: [README](..
 - **Pre-send IndexedDB persistence (`FinancialActionDraftStore`)**: money, stock, and commercial mutations persist their `operationKey` and exact payload before sending (aborting if storage fails). Lost responses stay uncertain until checked or retried with the *same* operation key (never mint a new key for the same intent), and unconfirmed records are never evicted by cache cleanup.
 - **Frozen printouts & exact arithmetic**: standalone print views render strictly from frozen issuance snapshots (never live shop/party records). Amounts and quantities use exact scaled integer arithmetic, never binary floating point.
 
+## Sankrav Account
+
+The browser redirects to Sankrav Account only after checking the returned address against the HTTPS origin from
+Retail bootstrap. Retail handles the code exchange. A per-tab secret binds the final result to one sign-in.
+Join and app entries are scrubbed before Angular starts. An installed app must exchange its own code and
+verifier, and the browser never installs an app session. If installed web app storage is lost across a redirect,
+restart in the same browser tab. Never move completion secrets to shared storage to recover that attempt.
+
+The web server accepts the public host only from the configured TLS peer. It replaces forwarded headers,
+preserves that host at the API, blocks private routes and suppresses callback URLs on upstream errors.
+Account pages bypass offline navigation. A stale-evidence outage pauses online access without discarding
+drafts, renewing offline authority or replaying mutations. Sign-out immediately detaches the shop and
+queues only a one-way revocation digest. Two-step continuation is bound to the original user and attempt.
+
 ## Offline selling and client authority guards
 
 Offline sales require an online-enabled shop, a pin-verified signed permit (`IB_OFFLINE_PERMIT_PUBLIC_KEYS`), an active invoice lease, and a promoted catalogue snapshot (`tests/contracts/offline-invoice-document-v3.json`), submitted only by the issuing user:

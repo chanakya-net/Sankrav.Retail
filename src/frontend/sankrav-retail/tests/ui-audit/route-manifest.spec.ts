@@ -13,10 +13,10 @@ import {
 // eslint-disable-next-line max-lines-per-function -- Keep the suite title, hooks and project filters scoped to these tests.
 describe('UI audit route manifest', () => {
   it('catalogs every routed destination exactly once', () => {
-    expect(ROUTE_MANIFEST).toHaveLength(80);
+    expect(ROUTE_MANIFEST).toHaveLength(78);
     expect(new Set(ROUTE_MANIFEST.map((entry) => entry.path))).toHaveLength(ROUTE_MANIFEST.length);
     // Account deletion is discoverable before a customer signs in.
-    expect(ROUTE_MANIFEST.filter((entry) => entry.zone === 'public')).toHaveLength(8);
+    expect(ROUTE_MANIFEST.filter((entry) => entry.zone === 'public')).toHaveLength(6);
     expect(ROUTE_MANIFEST.filter((entry) => entry.zone === 'standalone-print')).toHaveLength(7);
     expect(ROUTE_MANIFEST.filter((entry) => entry.zone === 'wildcard')).toHaveLength(1);
     expect(ROUTE_MANIFEST.filter((entry) => entry.zone === 'shell')).toHaveLength(64);

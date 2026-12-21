@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -16,18 +17,7 @@ const account = setting('ACCOUNT');
 const evidence = setting('EVIDENCE');
 
 async function signIn(page: Page, actor: 'PAYER' | 'OWNER') {
-  await expect(page).toHaveURL(/\/login$/);
-  await page.locator('#identifier').fill(setting(actor));
-  await page.locator('#password').fill(setting('PASSWORD'));
-  const token = page.waitForResponse(reply => new URL(reply.url()).pathname === '/api/auth/login' &&
-    reply.request().method() === 'POST').then(async reply => {
-      expect(reply.status()).toBe(200);
-      return (await reply.json()).accessToken as string;
-    });
-  await page.locator('button[type=submit]').click();
-  const accessToken = await token;
-  await expect(page).not.toHaveURL(/\/login/);
-  return accessToken;
+  return (await installMerchantSession(page, new URL('/login', web).href, setting(actor))).accessToken;
 }
 
 async function respond(page: Page, path: string, action: () => Promise<unknown>) {

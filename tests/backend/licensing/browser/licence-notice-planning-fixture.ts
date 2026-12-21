@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -20,16 +21,7 @@ export const cfg = JSON.parse(readFileSync(join(scratch, 'fixture.json'), 'utf8'
 export async function signInMerchant(browser: Browser, email: string) {
   const context = await browser.newContext();
   const page = await context.newPage();
-  await page.goto(`${merchantWeb}/login`);
-  await page.locator('#identifier').fill(email);
-  await page.locator('#password').evaluate((input: HTMLInputElement, value: string) => {
-    input.value = value;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, cfg.merchantPassword);
-  const login = page.waitForResponse(r => r.url().includes('/api/auth/login') && r.request().method() === 'POST');
-  await page.locator('button[type=submit]').click();
-  expect((await login).status()).toBe(200);
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, `${merchantWeb}/login`, email);
   return { context, page };
 }
 

@@ -93,7 +93,6 @@ public sealed class SimulatorPurchaseBrowserTests(LicensingPostgreSqlFixture dat
         start.Environment["NODE_PATH"] = Path.Combine(run.Frontend, "node_modules");
         start.Environment["SIMULATOR_PURCHASE_MERCHANT_WEB"] = origin;
         start.Environment["SIMULATOR_PURCHASE_OWNER"] = run.Owner;
-        start.Environment["SIMULATOR_PURCHASE_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["SIMULATOR_PURCHASE_EVIDENCE_DIR"] = run.Evidence;
         start.Environment["SIMULATOR_PURCHASE_ACCOUNT"] = run.Quote.AccountId.ToString("D");
         start.Environment["SIMULATOR_PURCHASE_ORDER"] = run.Quote.OrderId.ToString("D");

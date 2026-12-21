@@ -65,11 +65,11 @@ function addDictKeys(dictBody: string, prefix: string, vars: Set<string>): void 
 }
 
 function collectDirectCSharpEnvVars(source: string, vars: Set<string>): void {
-  for (const match of source.matchAll(/\.Environment\["([A-Za-z0-9_]+)"\]\s*=/g)) {
+  for (const match of source.matchAll(/\.Environment\[\s*"([A-Za-z0-9_]+)"\s*\]\s*=/g)) {
     vars.add(match[1]);
   }
   const inlineLoopPattern =
-    /foreach\s*\(var\s*\((\w+),\s*\w+\)\s+in\s+new\s+Dictionary<string,\s*string\??>\s*\{([\s\S]*?)\}\)\s*[\w.]+\.Environment\[\1\]\s*=/g;
+    /foreach\s*\(var\s*\((\w+),\s*\w+\) in new\s+Dictionary<string,\s*string\??>\s*\{([\s\S]*?)\}\)[\s{]*[\w.]+\.Environment\[\1\]\s*=/g;
   for (const match of source.matchAll(inlineLoopPattern)) {
     addDictKeys(match[2], '', vars);
   }
@@ -77,7 +77,7 @@ function collectDirectCSharpEnvVars(source: string, vars: Set<string>): void {
   for (const match of source.matchAll(namedDictPattern)) {
     const dictVar = match[1];
     const loopPattern = new RegExp(
-      `foreach\\s*\\(var\\s*\\((\\w+),\\s*\\w+\\)\\s+in\\s+${dictVar}\\)\\s*[\\w.]+\\.Environment\\[\\1\\]\\s*=`,
+      `foreach\\s*\\(var\\s*\\((\\w+),\\s*\\w+\\)\\s+in\\s+${dictVar}\\)\\s*\\{?\\s*[\\w.]+\\.Environment\\[\\1\\]\\s*=`,
     );
     if (loopPattern.test(source)) {
       addDictKeys(match[2], '', vars);
@@ -92,7 +92,7 @@ function collectPrefixedCSharpEnvVars(
   vars: Set<string>,
 ): void {
   const inlinePrefixedPattern =
-    /new\s+Dictionary<string,\s*string\??>\s*\{([\s\S]*?)\}\s*\)\s*[\w.]+\.Environment\["([A-Za-z0-9_]+)"\s*\+\s*\w+\]\s*=/g;
+    /new\s+Dictionary<string,\s*string\??>\s*\{([\s\S]*?)\}\s*\)\s*\{?\s*[\w.]+\.Environment\["([A-Za-z0-9_]+)"\s*\+\s*\w+\]\s*=/g;
   for (const match of source.matchAll(inlinePrefixedPattern)) {
     addDictKeys(match[1], match[2], vars);
   }

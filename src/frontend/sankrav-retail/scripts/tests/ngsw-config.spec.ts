@@ -140,6 +140,10 @@ describe('ngsw-config.json', () => {
     expect(isNavigationUrl(manifest, '/api/customers')).toBe(false);
     expect(isNavigationUrl(manifest, '/api/sales/123/document')).toBe(false);
     expect(isNavigationUrl(manifest, '/hubs/products')).toBe(false);
+    for (const path of ['/api/identity/start', '/login?complete=1', '/join', '/auth/logout-callback',
+      '/app-sign-in', '/app-return/android', '/app-return/ios', '/.well-known/apple-app-site-association']) {
+      expect(isNavigationUrl(manifest, path)).toBe(false);
+    }
     // Angular's own exclusions are kept: files and harness-style `__` paths.
     expect(isNavigationUrl(manifest, '/assets/i18n/en-IN.json')).toBe(false);
     expect(isNavigationUrl(manifest, '/__harness')).toBe(false);

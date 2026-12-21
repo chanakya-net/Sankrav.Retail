@@ -60,7 +60,6 @@ internal sealed record EntitlementBrowserRun(string Suite, ITestOutputHelper Out
         start.Environment["ENTITLEMENT_DELIVERY_MERCHANT_WEB"] = MerchantOrigin;
         start.Environment["ENTITLEMENT_DELIVERY_OWNER_EMAIL"] = OwnerEmail;
         start.Environment["ENTITLEMENT_DELIVERY_STAFF_EMAIL"] = StaffEmail;
-        start.Environment["ENTITLEMENT_DELIVERY_MERCHANT_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["ADMIN_RECOVERY_PROOF_FILE"] = Proof;
         start.Environment["ENTITLEMENT_DELIVERY_PROVIDER_STATE"] = ProviderState;
         start.Environment["SYNCHRONIZATION_STATUS_SESSION_DIR"] = Path.GetDirectoryName(ProviderState);

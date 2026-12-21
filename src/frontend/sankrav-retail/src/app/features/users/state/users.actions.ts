@@ -1,7 +1,6 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 
 import type {
-  ChangeMyPasswordRequest,
   InviteMemberRequest,
   Membership,
   ShopInvitation,
@@ -13,7 +12,6 @@ import type { MemberCapacity } from '../services/member-capacity';
 
 export type UserMutationType =
   | 'update-profile'
-  | 'change-password'
   | 'invite-member'
   | 'update-membership'
   | 'revoke-invitation';
@@ -25,9 +23,6 @@ export const UsersActions = createActionGroup({
     'Update Profile Succeeded': emptyProps(),
     'Update Profile Failed': props<{ errorMessage: string }>(),
 
-    'Change Password Requested': props<{ payload: ChangeMyPasswordRequest }>(),
-    'Change Password Succeeded': emptyProps(),
-    'Change Password Failed': props<{ errorMessage: string }>(),
 
     'Load Shop Users Requested': emptyProps(),
     'Load Shop Users Succeeded': props<{ users: readonly ShopUser[] }>(),

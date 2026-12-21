@@ -107,6 +107,5 @@ function resolveRouteUrl(entry: RouteManifestEntry): string {
   if (entry.path === '**') return '/ui-audit-not-found';
   const parameters = entry.parameterFactory?.() ?? {};
   const path = entry.path.replaceAll(/:([^/]+)/g, (_match, name: string) => parameters[name] ?? name);
-  if (path === 'reset-password') return `/${path}?token=ui-audit-token&email=audit@example.com`;
   return `/${path}`;
 }

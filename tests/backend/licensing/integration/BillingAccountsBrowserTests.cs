@@ -105,7 +105,6 @@ public sealed class BillingAccountsBrowserTests(LicensingPostgreSqlFixture datab
         playwright.Environment["BILLING_ACCOUNTS_EMAIL_A"] = emailA;
         playwright.Environment["BILLING_ACCOUNTS_EMAIL_B"] = emailB;
         playwright.Environment["BILLING_ACCOUNTS_EMAIL_C"] = emailC;
-        playwright.Environment["BILLING_ACCOUNTS_PASSWORD"] = BillingDelegationTests.Password;
         playwright.Environment["BILLING_ACCOUNTS_SHOP_B"] = shopB.ToString("D");
         playwright.Environment["BILLING_ACCOUNTS_MENU_LABEL"] = "Billing accounts";
         playwright.Environment["BILLING_ACCOUNTS_EVIDENCE"] = evidence;
@@ -131,7 +130,7 @@ public sealed class BillingAccountsBrowserTests(LicensingPostgreSqlFixture datab
 
         var text = await File.ReadAllTextAsync(file, cancellationToken);
         Assert.DoesNotContain("Bearer", text, StringComparison.Ordinal);
-        Assert.DoesNotContain(BillingDelegationTests.Password, text, StringComparison.Ordinal);
+        Assert.DoesNotContain(MerchantAccountBrowser.FixtureKey, text, StringComparison.Ordinal);
         using var document = JsonDocument.Parse(text);
         return document.RootElement.Clone();
     }

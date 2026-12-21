@@ -216,7 +216,6 @@ public sealed partial class RazorpayCheckoutBrowserTests(LicensingPostgreSqlFixt
         start.Environment["NODE_PATH"] = Path.Combine(run.Frontend, "node_modules");
         start.Environment["RAZORPAY_CHECKOUT_MERCHANT_WEB"] = origin;
         start.Environment["RAZORPAY_CHECKOUT_OWNER"] = run.Owner;
-        start.Environment["RAZORPAY_CHECKOUT_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["RAZORPAY_CHECKOUT_EVIDENCE_DIR"] = run.Evidence;
         var scratch = Path.Combine(Path.GetTempPath(), "intelibill-razorpay-checkout-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(scratch);

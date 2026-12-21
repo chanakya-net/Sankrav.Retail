@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import { chooseRecord } from './record-picker';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -61,14 +62,7 @@ async function preview(page: Page, id: string) {
 
 async function merchantSeesPending(context: BrowserContext, secrets: Record<string, string>) {
   const payer = await context.newPage();
-  await payer.goto(merchant + '/login');
-  await payer.locator('#identifier').fill(secrets['merchant']);
-  await payer.locator('#password').evaluate((input: HTMLInputElement, value: string) => {
-    input.value = value;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, secrets['merchantPassword']);
-  await payer.locator('button[type=submit]').click();
-  await expect(payer).not.toHaveURL(/\/login/);
+  await installMerchantSession(payer, merchant + '/login', secrets['merchant']);
   const listed = payer.waitForResponse(r => r.request().method() === 'GET'
     && r.url().includes(`/api/billing/accounts/${account}/refund-requests`));
   await payer.goto(`${merchant}/billing/accounts/${account}/refunds`);

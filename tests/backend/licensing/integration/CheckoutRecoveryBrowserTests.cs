@@ -114,7 +114,6 @@ public sealed class CheckoutRecoveryBrowserTests(LicensingPostgreSqlFixture data
         start.Environment["NODE_PATH"] = Path.Combine(run.Frontend, "node_modules");
         start.Environment["CHECKOUT_RECOVERY_MERCHANT_WEB"] = origin;
         start.Environment["CHECKOUT_RECOVERY_OWNER"] = run.Owner;
-        start.Environment["CHECKOUT_RECOVERY_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["CHECKOUT_RECOVERY_EVIDENCE_DIR"] = run.Evidence;
         start.Environment["CHECKOUT_RECOVERY_ACCOUNT"] = run.Quote.AccountId.ToString("D");
         start.Environment["CHECKOUT_RECOVERY_ORDER"] = run.Quote.OrderId.ToString("D");

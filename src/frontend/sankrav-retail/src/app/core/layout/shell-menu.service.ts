@@ -9,7 +9,6 @@ import {
   LucideFileSpreadsheet,
   LucideFileText,
   LucideHistory,
-  LucideKeyRound,
   LucideLandmark,
   LucideLayers,
   LucideLayoutDashboard,
@@ -157,12 +156,6 @@ export class ShellMenuService {
           actions.closeMenus();
           actions.navigate('/users');
         },
-      },
-      {
-        id: 'password',
-        label: this.t('shell.changePassword'),
-        icon: LucideKeyRound.icon,
-        run: () => actions.onOpenChangePassword(),
       },
     ];
 

@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -37,14 +38,7 @@ async function screenshots(page: Page, name: string) {
 async function signInMerchant(browser: Browser) {
   const login = await browser.newContext();
   const page = await login.newPage();
-  await page.goto(`${merchant}/login`);
-  await page.locator('#identifier').fill(secrets.merchant);
-  await page.locator('#password').evaluate((input: HTMLInputElement, value: string) => {
-    input.value = value;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, secrets.merchantPassword);
-  await page.locator('button[type=submit]').click();
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, `${merchant}/login`, secrets.merchant);
   const state = await login.storageState();
   await login.close();
   return state;

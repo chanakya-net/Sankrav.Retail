@@ -61,7 +61,7 @@ describe('InputValidators', () => {
   });
 
   it('preserves default limits when validator options are partial', () => {
-    const control = new FormControl('a'.repeat(101), InputValidators.password({ required: false }));
+    const control = new FormControl('a'.repeat(257), InputValidators.email({ required: false }));
 
     expect(control.hasError('maxlength')).toBe(true);
   });

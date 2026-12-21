@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -28,16 +29,7 @@ async function open(browser: Browser, viewport = desktop) {
     isMobile: viewport === mobile, hasTouch: viewport === mobile,
   });
   const page = await context.newPage();
-  await page.goto(origin + '/login');
-  await page.locator('#identifier').fill(required('OWNER'));
-  await page.locator('#password').evaluate((input: HTMLInputElement, password) => {
-    input.value = password;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, required('PASSWORD'));
-  const login = page.waitForResponse(r => new URL(r.url()).pathname === '/api/auth/login' && r.request().method() === 'POST');
-  await page.locator('button[type=submit]').click();
-  expect((await login).status()).toBe(200);
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, origin + '/login', required('OWNER'));
   return page;
 }
 

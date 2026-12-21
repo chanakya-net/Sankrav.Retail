@@ -51,7 +51,6 @@ public sealed class ManualPaymentBrowserTests(LicensingPostgreSqlFixture databas
             password = AuditHistoryTests.InviteePassword,
             seed,
             merchantEmail = purchase.Payer.Email,
-            merchantPassword = BillingDelegationTests.Password,
         });
         var fileOptions = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write };
         if (!OperatingSystem.IsWindows())

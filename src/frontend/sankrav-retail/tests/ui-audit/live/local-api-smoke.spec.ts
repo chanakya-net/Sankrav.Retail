@@ -8,7 +8,7 @@ import {
   createRecordTracker,
   createRunPrefix,
   installLiveApiGuard,
-  loginViaApi,
+  readLiveSession,
   loadLiveEnv,
   pingApi,
   requireLiveConfig,
@@ -41,41 +41,18 @@ test.describe('live local API smoke', () => {
     await installLiveApiGuard(page, liveConfig);
     await page.goto('/login');
     await waitForStablePage(page);
-    await page.locator('#identifier').fill(liveConfig.username);
-    await page.locator('#password').fill(liveConfig.password);
-    let loginStatus: number | null = null;
-    let loginFailure: string | null = null;
-    const requestPaths: string[] = [];
-    page.on('request', (request) => {
-      requestPaths.push(`${request.method()} ${new URL(request.url()).pathname}`);
-    });
-    page.on('response', (response) => {
-      const url = new URL(response.url());
-      if (response.request().method() === 'POST' && url.pathname === '/api/auth/login') {
-        loginStatus = response.status();
-      }
-    });
-    page.on('requestfailed', (request) => {
-      if (new URL(request.url()).pathname === '/api/auth/login') {
-        loginFailure = request.failure()?.errorText ?? 'request failed';
-      }
-    });
-    expect(await hasInputValue(page.locator('#identifier'))).toBe(true);
-    expect(await hasInputValue(page.locator('#password'))).toBe(true);
-    await expect(page.locator('button[type="submit"]')).toBeEnabled();
-    await page.locator('button[type="submit"]').click();
-
-    await expect.poll(() => requestPaths).toContain('POST /api/auth/login');
-    await expect
-      .poll(() => ({ loginStatus, loginFailure }))
-      .toEqual({ loginStatus: 200, loginFailure: null });
+    await expect(page.getByRole('button', { name: 'Continue with Sankrav Account' })).toBeVisible();
+    await expect(page.locator('input')).toHaveCount(0);
+    await seedSession(page, readLiveSession(liveConfig.sessionFile));
+    await page.goto('/');
     await expect(page.locator('.app-shell')).toBeVisible();
     await expect(page).not.toHaveURL(/\/login(?:[/?#]|$)/);
   });
 
-  test('shell renders and navigates', async ({ page, request }) => {
-    const session = await loginViaApi(request, liveConfig);
+  test('shell renders and navigates', async ({ page }) => {
+    const session = readLiveSession(liveConfig.sessionFile);
     await installLiveApiGuard(page, liveConfig);
+    await page.goto('/login');
     await seedSession(page, session);
 
     for (const [route, selector] of [
@@ -90,10 +67,11 @@ test.describe('live local API smoke', () => {
     }
   });
 
-  test('inventory create and edit', async ({ page, request }) => {
-    const session = await loginViaApi(request, liveConfig);
+  test('inventory create and edit', async ({ page }) => {
+    const session = readLiveSession(liveConfig.sessionFile);
     mutationAccessToken = session.accessToken;
     await installLiveApiGuard(page, liveConfig);
+    await page.goto('/login');
     await seedSession(page, session);
     await page.goto('/inventory');
     await waitForStablePage(page);
@@ -145,9 +123,10 @@ test.describe('live local API smoke', () => {
     await expect(page.locator('.desktop-table tbody')).toContainText(editedName);
   });
 
-  test('sales history, detail and print', async ({ page, request }) => {
-    const session = await loginViaApi(request, liveConfig);
+  test('sales history, detail and print', async ({ page }) => {
+    const session = readLiveSession(liveConfig.sessionFile);
     await installLiveApiGuard(page, liveConfig);
+    await page.goto('/login');
     await seedSession(page, session);
     const listResponse = page.waitForResponse(
       (response) =>
@@ -185,10 +164,6 @@ test.describe('live local API smoke', () => {
     await expect(page.locator('.screen-controls')).toBeHidden();
   });
 });
-
-async function hasInputValue(locator: Locator): Promise<boolean> {
-  return locator.evaluate((input) => (input as HTMLInputElement).value.length > 0);
-}
 
 async function openAddDialog(
   page: Page,

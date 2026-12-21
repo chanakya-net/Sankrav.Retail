@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { writeEvidence } from './evidence';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -62,14 +63,7 @@ test('merchant-origin requests cross only the authenticated backend boundary', a
     }));
   });
 
-  await page.goto(merchant + '/login');
-  await page.locator('#identifier').fill(setting('EMAIL'));
-  await page.locator('#password').fill(setting('PASSWORD'));
-  const login = page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/login');
-  await page.locator('button[type=submit]').click();
-  const loggedIn = await login;
-  expect(loggedIn.status()).toBe(200);
-  const token = (await loggedIn.json()).accessToken as string;
+  const token = (await installMerchantSession(page, merchant + '/login', setting('EMAIL'))).accessToken;
   expect(typeof token).toBe('string');
 
   const allowed = await pageRead(page, billing(account), token);

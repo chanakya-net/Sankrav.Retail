@@ -82,7 +82,6 @@ describe('ShellMenuService', () => {
         hasShops: true,
         onOpenAddShop: vi.fn(),
         onOpenManageShop: vi.fn(),
-        onOpenChangePassword: vi.fn(),
       })
       .map((item) => item.label);
   }
@@ -216,7 +215,6 @@ describe('ShellMenuService', () => {
       labels: [
         'i18n:identity.profileAndSecurity',
         'i18n:shell.manageUsers',
-        'i18n:shell.changePassword',
         'i18n:shell.addShop',
         'i18n:shell.manageShop',
         'i18n:shell.language',
@@ -228,7 +226,6 @@ describe('ShellMenuService', () => {
       labels: [
         'i18n:identity.profileAndSecurity',
         'i18n:shell.manageUsers',
-        'i18n:shell.changePassword',
         'i18n:shell.manageShop',
         'i18n:shell.language',
         'i18n:shell.logout',
@@ -239,7 +236,6 @@ describe('ShellMenuService', () => {
       labels: [
         'i18n:identity.profileAndSecurity',
         'i18n:shell.manageUsers',
-        'i18n:shell.changePassword',
         'i18n:shell.language',
         'i18n:shell.logout',
       ],

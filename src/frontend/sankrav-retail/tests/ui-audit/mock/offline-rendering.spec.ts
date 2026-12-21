@@ -16,9 +16,9 @@ test.describe('offline-rendering', () => {
       await page.goto('/login');
       await waitForStablePage(page);
 
-      await expect(page.locator('.auth-card')).toBeVisible();
-      await expect(page.locator('#identifier')).toBeVisible();
-      await expect(page.locator('#password')).toBeVisible();
+      await expect(page.locator('.ib-auth-card')).toBeVisible();
+      await expect(page.locator('input')).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Continue with Sankrav Account' })).toBeVisible();
 
       assertNoUnexpectedBrowserFailures(collector.failures);
     } finally {

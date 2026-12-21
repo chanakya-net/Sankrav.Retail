@@ -254,16 +254,6 @@ describe('ShellComponent', () => {
     expect(authService.signOutAndRedirect).not.toHaveBeenCalled();
   });
 
-  it('opens and closes profile overlays from profile actions', () => {
-    const component = setup();
-
-    component.onOpenChangePassword();
-    expect(component.showChangePasswordOverlay()).toBe(true);
-
-    component.onProfileOverlayClose();
-    expect(component.showChangePasswordOverlay()).toBe(false);
-  });
-
   it('navigates to shop settings when manage shop is opened', () => {
     const component = setup();
     const router = TestBed.inject(Router);

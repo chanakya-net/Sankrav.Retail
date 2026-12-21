@@ -39,7 +39,8 @@ const staffUser: ShopUser = {
 const pendingInvitation: ShopInvitation = {
   invitationId: 'i1',
   shopId: 'shop-1',
-  email: 'invited@test.com',
+  maskedEmail: 'i***@test.com',
+  deliveryState: 'Queued',
   role: 'Manager',
   status: 'Pending',
   expiresAt: '2026-11-01T00:00:00Z',
@@ -49,7 +50,8 @@ const pendingInvitation: ShopInvitation = {
 const revokedInvitation: ShopInvitation = {
   ...pendingInvitation,
   invitationId: 'i2',
-  email: 'withdrawn@test.com',
+  maskedEmail: 'i***@test.com',
+  deliveryState: 'Queued',
   status: 'Revoked',
 };
 

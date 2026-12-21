@@ -56,7 +56,6 @@ public sealed class CapacityIncreaseQuoteBrowserTests(LicensingPostgreSqlFixture
         start.Environment["NODE_PATH"] = Path.Combine(run.Frontend, "node_modules");
         start.Environment["CAPACITY_INCREASE_QUOTE_MERCHANT_WEB"] = origin;
         start.Environment["CAPACITY_INCREASE_QUOTE_OWNER"] = run.Owner;
-        start.Environment["CAPACITY_INCREASE_QUOTE_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["CAPACITY_INCREASE_QUOTE_EVIDENCE_DIR"] = run.Evidence;
         start.Environment["CAPACITY_INCREASE_QUOTE_ACCOUNT"] = run.Account.ToString("D");
         start.Environment["CAPACITY_INCREASE_QUOTE_TERM"] = run.Term.ToString("D");

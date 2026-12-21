@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import type { BrowserContext } from '@playwright/test';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -36,16 +37,7 @@ async function capture(page: Page, name: string) {
   }
 }
 async function signInMerchant(page: Page) {
-  await page.goto(merchant + '/login');
-  await page.locator('#identifier').fill(secrets.merchant);
-  await page.locator('#password').evaluate((input: HTMLInputElement, value: string) => {
-    input.value = value;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, secrets.merchantPassword);
-  const response = page.waitForResponse(r => new URL(r.url()).pathname === '/api/auth/login' && r.request().method() === 'POST');
-  await page.locator('button[type=submit]').click();
-  expect((await response).status()).toBe(200);
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, merchant + '/login', secrets.merchant);
 }
 async function signInAdmin(page: Page) {
   await page.goto(admin + '/auth/sign-in');

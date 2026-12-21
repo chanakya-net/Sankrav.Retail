@@ -1,10 +1,11 @@
+import { digest } from './account-digest';
+import { SignOutQueue } from './sign-out-queue';
+import { AccountAccess } from './account-access';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 
-import { type Observable, catchError, map, of, switchMap, tap } from 'rxjs';
+import { type Observable, catchError, from, map, of, switchMap, tap } from 'rxjs';
 
-import { AUTH_ENDPOINTS, MEMBERSHIP_ENDPOINTS } from './auth.constants';
 import type {
   AccessScopeResult,
   AuthResult,
@@ -12,15 +13,6 @@ import type {
   AuthUser,
   ShopPreferenceResult,
   BootstrapSessionStatus,
-  LoginRequest,
-  RegisterWithEmailRequest,
-  AcceptedMessage,
-  ConfirmEmailEnrollmentRequest,
-  ConfirmPhoneEnrollmentRequest,
-  PhoneAuthAvailability,
-  PhoneChallengeReceipt,
-  ReauthenticationProof,
-  SignInMethods,
 } from './auth.models';
 import { AuthStorage } from './auth.storage';
 import { type AuthSessionState, AuthTokenService } from './auth-token.service';
@@ -46,7 +38,8 @@ export interface SessionIdentity {
 
 @Injectable({ providedIn: 'root' })
 export class AuthSessionService {
-  private readonly http = inject(HttpClient);
+  private readonly signOuts = inject(SignOutQueue);
+  private readonly access = inject(AccountAccess);
   private readonly router = inject(Router);
   private readonly storage = inject(AuthStorage);
   private readonly tokenService = inject(AuthTokenService);
@@ -92,116 +85,6 @@ export class AuthSessionService {
     this.tokenService.scheduleProactiveRefresh(this.tokenState(), this.sessionSignal());
   }
 
-  login(identifier: string, password: string, rememberMe: boolean): Observable<AuthSession> {
-    const trimmedIdentifier = identifier.trim();
-    const payload: LoginRequest = { identifier: trimmedIdentifier, password };
-
-    return this.http.post<AuthResult>(AUTH_ENDPOINTS.login, payload).pipe(
-      map((result) => this.toSession(result, rememberMe)),
-      tap((session) => {
-        this.setSession(session);
-        if (rememberMe) {
-          this.storage.saveLastIdentifier(trimmedIdentifier);
-        } else {
-          this.storage.clearLastIdentifier();
-        }
-      }),
-    );
-  }
-
-  registerWithEmail(email: string): Observable<AcceptedMessage> {
-    const payload: RegisterWithEmailRequest = { email: email.trim() };
-    return this.http.post<AcceptedMessage>(AUTH_ENDPOINTS.requestEmailEnrollment, payload);
-  }
-
-  confirmEmailEnrollment(payload: ConfirmEmailEnrollmentRequest): Observable<AuthSession> {
-    return this.http
-      .post<AuthResult>(AUTH_ENDPOINTS.confirmEmailEnrollment, payload)
-      .pipe(
-        map((result) => this.toSession(result, false)),
-        tap((session) => this.setSession(session)),
-      );
-  }
-
-  completeInvitationOnboarding(
-    invitationId: string,
-    token: string,
-    password: string,
-  ): Observable<AuthSession> {
-    return this.http
-      .post<AuthResult>(MEMBERSHIP_ENDPOINTS.completeInvitationOnboarding(invitationId), {
-        token,
-        password,
-      })
-      .pipe(
-        map((result) => this.toSession(result, false)),
-        tap((session) => this.setSession(session)),
-      );
-  }
-
-  getSignInMethods(): Observable<SignInMethods> {
-    return this.http.get<SignInMethods>(AUTH_ENDPOINTS.signInMethods);
-  }
-
-  /** Whether this deployment offers phone sign-in, so the option can be hidden rather than fail. */
-  getPhoneAuthAvailability(): Observable<PhoneAuthAvailability> {
-    return this.http.get<PhoneAuthAvailability>(AUTH_ENDPOINTS.phoneAvailability);
-  }
-
-  requestPhoneChallenge(
-    phoneNumber: string,
-    purpose: 'enrollment' | 'login',
-  ): Observable<PhoneChallengeReceipt> {
-    return this.http.post<PhoneChallengeReceipt>(
-      purpose === 'login' ? AUTH_ENDPOINTS.requestPhoneLogin : AUTH_ENDPOINTS.requestPhoneEnrollment,
-      { phoneNumber: phoneNumber.trim() },
-    );
-  }
-
-  confirmPhoneEnrollment(payload: ConfirmPhoneEnrollmentRequest): Observable<AuthSession> {
-    return this.http.post<AuthResult>(AUTH_ENDPOINTS.confirmPhoneEnrollment, payload).pipe(
-      map((result) => this.toSession(result, false)),
-      tap((session) => this.setSession(session)),
-    );
-  }
-
-  confirmPhoneLogin(challengeId: string, code: string, rememberMe = true): Observable<AuthSession> {
-    return this.http
-      .post<AuthResult>(AUTH_ENDPOINTS.confirmPhoneLogin, { challengeId, code })
-      .pipe(
-        map((result) => this.toSession(result, rememberMe)),
-        tap((session) => this.setSession(session)),
-      );
-  }
-
-  requestPhoneChange(phoneNumber: string, reauthProof: string | null): Observable<PhoneChallengeReceipt> {
-    return this.http.post<PhoneChallengeReceipt>(AUTH_ENDPOINTS.requestPhoneChange, {
-      phoneNumber: phoneNumber.trim(),
-      reauthProof,
-    });
-  }
-
-  confirmPhoneChange(challengeId: string, code: string): Observable<AcceptedMessage> {
-    return this.http.post<AcceptedMessage>(AUTH_ENDPOINTS.confirmPhoneChange, { challengeId, code });
-  }
-
-  reauthenticate(password: string): Observable<ReauthenticationProof> {
-    return this.http.post<ReauthenticationProof>(AUTH_ENDPOINTS.reauthenticate, { password });
-  }
-
-  requestEmailChange(email: string, reauthProof: string): Observable<AcceptedMessage> {
-    return this.http.post<AcceptedMessage>(AUTH_ENDPOINTS.requestEmailChange, {
-      email: email.trim(),
-      reauthProof,
-    });
-  }
-
-  confirmEmailChange(challengeId: string, token: string): Observable<AcceptedMessage> {
-    return this.http
-      .post<AcceptedMessage>(AUTH_ENDPOINTS.confirmEmailChange, { challengeId, token })
-      .pipe(tap(() => this.clearSession()));
-  }
-
   bootstrapSession(): Observable<boolean> {
     return this.bootstrapSessionWithStatus().pipe(map((status) => status === 'READY'));
   }
@@ -223,9 +106,17 @@ export class AuthSessionService {
       return of(void 0);
     }
 
-    return this.tokenService.revokeToken(refreshToken).pipe(
-      catchError(() => of(void 0)),
-      tap(() => this.clearSession()),
+    return from(digest(refreshToken)).pipe(
+      tap((hash) => {
+        this.signOuts.enqueue(hash);
+        this.clearSession();
+      }),
+      switchMap(() => this.signOuts.flush()),
+      catchError(() => {
+        // WebCrypto unavailable. Still end the local session.
+        this.clearSession();
+        return this.tokenService.revokeToken(refreshToken).pipe(catchError(() => of(void 0)));
+      }),
     );
   }
 
@@ -234,18 +125,6 @@ export class AuthSessionService {
       switchMap(() => this.router.navigateByUrl('/login')),
       map(() => void 0),
     );
-  }
-
-  requestAccountDeletion(): Observable<void> {
-    return this.http.post<void>(AUTH_ENDPOINTS.requestAccountDeletion, { confirmed: true });
-  }
-
-  requestPasswordReset(email: string): Observable<void> {
-    return this.http.post<void>(AUTH_ENDPOINTS.requestPasswordReset, { email: email.trim() });
-  }
-
-  resetPassword(email: string, token: string, newPassword: string): Observable<void> {
-    return this.http.post<void>(AUTH_ENDPOINTS.confirmPasswordReset, { email, token, newPassword });
   }
 
   getAccessToken(): string {
@@ -292,11 +171,8 @@ export class AuthSessionService {
     return Date.now() - verifiedAt <= OFFLINE_AUTH_GRACE_WINDOW_MS;
   }
 
-  getLastRememberedIdentifier(): string {
-    return this.storage.getLastIdentifier();
-  }
-
   clearSession(): void {
+    this.access.paused.set(false);
     this.shopContext.transition(null, 'sign-out', () => {
       this.storage.clearSession();
       this.sessionChannel?.postMessage({ type: 'SESSION_CLEARED' });

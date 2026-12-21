@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -16,11 +17,7 @@ async function checkpoint(signal: string, ack: string) {
 }
 async function login(browser: Browser, email: string) {
   const page = await browser.newPage();
-  await page.goto(merchant + '/login');
-  await page.locator('#identifier').fill(email);
-  await page.locator('#password').fill(f.merchantPassword);
-  await page.locator('button[type=submit]').click();
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, merchant + '/login', email);
   return page;
 }
 

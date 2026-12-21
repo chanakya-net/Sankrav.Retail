@@ -222,7 +222,6 @@ public sealed partial class BoundedOfflineAcceptanceTests
         start.Environment["BOUNDED_OFFLINE_ACCEPTANCE_LIVE_SCENARIO"] = scenario;
         start.Environment["BOUNDED_OFFLINE_ACCEPTANCE_ORIGIN"] = origin;
         start.Environment["BOUNDED_OFFLINE_ACCEPTANCE_EMAIL"] = email;
-        start.Environment["BOUNDED_OFFLINE_ACCEPTANCE_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["BOUNDED_OFFLINE_ACCEPTANCE_BARCODE"] = barcode;
         start.Environment["BOUNDED_OFFLINE_ACCEPTANCE_EVIDENCE"] = evidence;
         start.Environment["BOUNDED_OFFLINE_ACCEPTANCE_KEY_ID"] = pinned.KeyId;

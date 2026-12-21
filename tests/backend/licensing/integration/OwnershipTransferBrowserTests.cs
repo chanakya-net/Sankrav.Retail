@@ -87,7 +87,6 @@ public sealed class OwnershipTransferBrowserTests(LicensingPostgreSqlFixture dat
         start.Environment["OWNERSHIP_TRANSFER_OWNER"] = launch.Owner;
         start.Environment["OWNERSHIP_TRANSFER_RECIPIENT"] = launch.Recipient;
         start.Environment["OWNERSHIP_TRANSFER_STRANGER"] = launch.Stranger;
-        start.Environment["OWNERSHIP_TRANSFER_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["OWNERSHIP_TRANSFER_OWNER_SHOP"] = launch.OwnerShop.ToString("D");
         start.Environment["OWNERSHIP_TRANSFER_EVIDENCE"] = launch.Evidence;
 

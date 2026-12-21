@@ -1,3 +1,4 @@
+import { OwnerIntent } from '../../../core/auth/owner-intent';
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { EMPTY, catchError, exhaustMap, from, map, of, switchMap, tap } from 'rxjs';
@@ -13,6 +14,7 @@ import { ShopsActions } from './shops.actions';
 @Injectable()
 export class ShopsEffects {
   private readonly actions$ = inject(Actions);
+  private readonly owner = inject(OwnerIntent);
   private readonly shopService = inject(ShopService);
   private readonly authService = inject(AuthService);
   private readonly shopContext = inject(ShopContextService);
@@ -93,6 +95,11 @@ export class ShopsEffects {
           switchMap((readiness) =>
             readiness.ok
               ? this.shopService.createShop(payload, invoiceFormat, logoFile).pipe(
+                  tap({ error: (failure) => {
+                    if (failure?.error?.code === 'Account.SecondFactorNeeded') {
+                      this.owner.offer({ kind: 'create', payload, invoiceFormat, logoFile });
+                    }
+                  } }),
                   map(() => ShopsActions.createShopSucceeded()),
                   catchError((error: { error?: ApiErrorPayload }) =>
                     of(
@@ -142,6 +149,11 @@ export class ShopsEffects {
           switchMap((readiness) =>
             readiness.ok
               ? this.shopService.switchActiveShop(shopId).pipe(
+                  tap({ error: (failure) => {
+                    if (failure?.error?.code === 'Account.SecondFactorNeeded') {
+                      this.owner.offer({ kind: 'switch', shopId });
+                    }
+                  } }),
                   map(() => ShopsActions.switchActiveShopSucceeded({ shopId })),
                   catchError((error: { error?: ApiErrorPayload }) =>
                     of(

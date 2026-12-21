@@ -73,7 +73,6 @@ public sealed class BillingDelegationBrowserTests(LicensingPostgreSqlFixture dat
         playwright.Environment["BILLING_DELEGATION_ACCOUNT"] = account.ToString("D");
         playwright.Environment["BILLING_DELEGATION_DENIED_ACCOUNT"] = Guid.NewGuid().ToString("D");
         playwright.Environment["BILLING_DELEGATION_EMAIL"] = BillingDelegationTests.Email;
-        playwright.Environment["BILLING_DELEGATION_PASSWORD"] = BillingDelegationTests.Password;
         playwright.Environment["BILLING_DELEGATION_EVIDENCE"] = evidence;
 
         await using var run = new OwnedProcess(playwright);

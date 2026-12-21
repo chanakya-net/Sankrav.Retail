@@ -277,7 +277,9 @@
         @for (invitation of pendingInvitations(); track invitation.invitationId) {
           <li class="invitation-row">
             <div class="invitation-row__info">
-              <span class="invitation-row__email">{{ invitation.email }}</span>
+              <span class="invitation-row__email">
+                @if (invitation.maskedEmail) { {{ invitation.maskedEmail }} · }
+                {{ ('account.' + invitation.deliveryState) | transloco }}</span>
               <ib-tag [tone]="roleTone(invitation.role)">
                 {{ getRoleLabel(invitation.role) | transloco }}
               </ib-tag>
@@ -287,15 +289,6 @@
             </div>
 
             <div class="flex flex-wrap gap-2">
-              <button
-                ibButton
-                variant="secondary"
-                size="sm"
-                type="button"
-                (click)="onResendInvitation(invitation)"
-              >
-                {{ 'users.resendInvitation' | transloco }}
-              </button>
               <button
                 ibButton
                 variant="danger-soft"

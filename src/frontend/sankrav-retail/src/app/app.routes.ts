@@ -22,57 +22,11 @@ export const routes: Routes = [
         (m) => m.TillClosePrintPageComponent,
       ),
   },
-  {
-    path: 'account-deletion',
-    loadComponent: () =>
-      import('./features/auth/pages/account-deletion-page.component').then((m) => m.AccountDeletionPageComponent),
-  },
-  {
-    path: 'auth/verify-email',
-    loadComponent: () =>
-      import('./features/auth/pages/verify-email-page.component').then(
-        (m) => m.VerifyEmailPageComponent,
-      ),
-  },
-  {
-    path: 'auth/phone',
-    loadComponent: () =>
-      import('./features/auth/pages/phone-verification-page.component').then(
-        (m) => m.PhoneVerificationPageComponent,
-      ),
-  },
-  {
-    // Redeemed from the invited person's own session; the single-use token arrives in the
-    // fragment so it never reaches a server log or a referrer header.
-    path: 'invitations/accept',
-    loadComponent: () =>
-      import('./features/users/pages/accept-invitation-page.component').then(
-        (m) => m.AcceptInvitationPageComponent,
-      ),
-  },
-  {
-    path: 'login',
+  ...['login', 'join', 'app-sign-in', 'app-return/:channel', 'auth/logout-callback', 'account-deletion'].map((path) => ({
+    path,
     loadComponent: () =>
       import('./features/auth/pages/login-page.component').then((m) => m.LoginPageComponent),
-  },
-  {
-    path: 'forgot-password',
-    loadComponent: () =>
-      import('./features/auth/pages/forgot-password-page.component').then(
-        (m) => m.ForgotPasswordPageComponent,
-      ),
-  },
-  {
-    path: 'register',
-    loadChildren: () => import('./features/auth/register.routes').then((m) => m.registerRoutes),
-  },
-  {
-    path: 'reset-password',
-    loadComponent: () =>
-      import('./features/auth/pages/reset-password-page.component').then(
-        (m) => m.ResetPasswordPageComponent,
-      ),
-  },
+  })),
   {
     path: 'sales/:saleId/print',
     data: { standaloneShopData: true },

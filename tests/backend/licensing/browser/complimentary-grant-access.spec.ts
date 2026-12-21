@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import { chooseRecord } from './record-picker';
 import { writeFileSync } from 'node:fs';
@@ -9,7 +10,6 @@ const merchant = requiredValue(process.env['COMPLIMENTARY_GRANT_MERCHANT_WEB']);
 const evidence = requiredValue(process.env['COMPLIMENTARY_GRANT_EVIDENCE']);
 const account = requiredValue(process.env['COMPLIMENTARY_GRANT_ACCOUNT']);
 const [tradingShop, paidShop] = requiredValue(process.env['COMPLIMENTARY_GRANT_SHOPS']).split(',');
-const password = requiredValue(process.env['COMPLIMENTARY_GRANT_PASSWORD']);
 const grantPath = `/api/admin/accounts/${account}/grants/complimentary`;
 // Fixture instants: 1 Mar 2027 00:00 IST to 1 Apr 2027 00:00 IST (end-exclusive), entered in IST.
 const courtesyStarts = '1 Mar 2027, 00:00:00 IST';
@@ -55,18 +55,7 @@ async function fillGrant(editor: Locator) {
 }
 
 async function signInMerchant(page: Page, email: string) {
-  await page.goto(merchant + '/login');
-  await page.locator('#identifier').fill(email);
-  await page.locator('#password').evaluate((input: HTMLInputElement, secret) => {
-    if (secret == null) throw new Error('Missing sign-in credential.');
-    input.value = secret;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, password);
-  const signedIn = page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/login'
-    && response.request().method() === 'POST');
-  await page.locator('button[type=submit]').click();
-  expect((await signedIn).status()).toBe(200);
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, merchant + '/login', email);
 }
 
 async function staffStatus(browser: Browser) {

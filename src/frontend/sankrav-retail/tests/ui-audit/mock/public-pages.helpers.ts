@@ -54,11 +54,11 @@ export async function assertAuthLayout(page: Page, viewport: Viewport): Promise<
   const logo = page.locator('.ib-auth-topbar__brand');
   await expect(logo).toHaveAccessibleName('Sankrav Retail');
   await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-  await expect(page.locator('.ib-auth-card form')).toBeVisible();
+  await expect(page.locator('.ib-auth-card .ib-auth-body')).toBeVisible();
   const metrics = await page.evaluate(() => {
     const rect = (selector: string) => document.querySelector<HTMLElement>(selector)?.getBoundingClientRect();
     const card = rect('.ib-auth-card');
-    const form = rect('.ib-auth-card form');
+    const form = rect('.ib-auth-card .ib-auth-body');
     const language = rect('#language');
     const panel = document.querySelector<HTMLElement>('.ib-auth-visual');
     const stage = document.querySelector<HTMLElement>('.ib-auth-stage');
@@ -106,17 +106,8 @@ export async function assertAuthenticatedDestination(page: Page): Promise<void> 
 }
 
 export async function assertActiveLocale(page: Page, language: SupportedLanguage): Promise<void> {
-  await expect(page.locator('#language')).toHaveValue(language);
+  await expect(page.locator('#language')).toHaveValue(language, { timeout: 20_000 });
   await expect(page.locator('.ib-auth-card h1, .ib-auth-card h2').first()).not.toContainText('auth.');
-}
-
-export async function fillRegisterForm(page: Page): Promise<void> {
-  await page.locator('#email').fill('audit@example.com');
-}
-
-export async function fillResetForm(page: Page): Promise<void> {
-  await page.locator('#password').fill('longenough1');
-  await page.locator('#confirmPassword').fill('longenough1');
 }
 
 export function expectedError(url: string, status: number): ExpectedResponse {

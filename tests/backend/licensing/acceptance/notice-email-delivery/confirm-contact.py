@@ -27,8 +27,8 @@ def request(url, values=None, headers=None):
         raise RuntimeError(f"Local fixture request {urllib.parse.urlsplit(url).path} returned {error.code}") from None
 
 
-password = (Path(os.environ["FOUNDATION_AUTHORITY_SCRATCH"]) / "password").read_text().strip()
-session = json.loads(request(merchant + "/api/auth/login", {"identifier": "owner@notice-email-delivery.test", "password": password}))
+sessions = json.loads(Path(os.environ["RETAIL_ACCOUNT_SESSIONS_FILE"]).read_text())
+session = sessions["owner@notice-email-delivery.test"]
 contact = json.loads(request(merchant + "/api/billing/accounts/" + account + "/notice-contacts", {
     "operationKey": str(uuid.uuid4()), "email": address, "locale": "bn-IN", "merchantUserId": None,
 }, {"Authorization": "Bearer " + session["accessToken"]}))

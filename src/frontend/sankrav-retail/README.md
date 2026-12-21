@@ -28,6 +28,8 @@ CI (`.github/workflows/build.yml`) runs `bun run build` and `bun run test --watc
 ## Configuration
 
 `bun run start` calls the merchant API directly at `http://localhost:5277` (`src/environments/environment.ts`).
+For real sign-in, use the [local Account stack](../../backend/sankrav-retail/README.md). A plain development server
+can run mocked browser journeys. Sankrav Account requires the registered HTTPS origin and host-only cookies.
 A production build uses relative `/api` and `/hubs` paths and needs no rebuild when the API moves.
 
 The built server reads:
@@ -37,6 +39,10 @@ The built server reads:
 | `API_ORIGIN` | unset | Merchant API origin. `/api` and `/hubs`, WebSocket upgrades included, are proxied to it. Unset, no proxy is mounted. |
 | `PORT` | `4000` | Listening port. |
 | `WEB_BIND_HOST` | all interfaces | Listening address. |
+| `PUBLIC_ORIGIN` | unset | The registered HTTPS origin served by the TLS edge. |
+| `TRUSTED_EDGE` | unset | IP address of the TLS edge. Required when the public origin is configured. |
+| `ANDROID_PACKAGE`, `ANDROID_CERT_SHA256` | unset | Signed Android package and comma-separated colon-delimited SHA-256 certificate fingerprints for verified links. |
+| `APPLE_APP_ID` | unset | Team ID followed by a period and the signed iOS bundle ID for Universal Links. |
 
 The proxy keeps the API on the page's origin, so there is no CORS configuration. In the Docker stack the app runs
 as `frontend` on `http://127.0.0.1:4000` (`INTELIBILL_WEB_PORT`); see the [root README](../../../README.md).
@@ -84,5 +90,5 @@ Playwright suites under `tests/ui-audit/`. Install the browser once with `bun ru
 | `bun run audit:ui:mocked` | Mocked-API screens and print layouts against the dev server. |
 | `bun run audit:ui:baseline` | Rewrites the mocked screenshot baselines. Only on purpose. |
 | `bun run audit:ui:release` | The production build with service workers on. Build first. Only when explicitly requested. |
-| `bun run audit:ui:live` | A smoke run against a real API. Copy `tests/ui-audit/live/live.env.example` first. |
+| `bun run audit:ui:live` | A smoke run against a real API. Use a private file containing the Retail session from a disposable local sign-in. See `tests/ui-audit/live/live.env.example`. |
 | `bun run audit:ui:onboarding` | Guided onboarding and disconnected receipt parity against a fixture merchant API on its own PostgreSQL. Builds a web bundle with a throwaway permit key. Needs Docker and the .NET SDK. |

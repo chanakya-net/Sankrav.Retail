@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { SHOP_ENDPOINTS } from '../../../src/app/core/auth/auth.constants';
-import { mockAuthenticatedShellRequests, mockLoginSuccess } from '../fixtures/auth.fixture';
+import { mockAuthenticatedShellRequests, mockAccount } from '../fixtures/auth.fixture';
 import { createShellScenario, installShellFixture } from '../fixtures/shell.fixture';
 import { mockExternalRequests } from '../support/audit-page';
 
@@ -31,13 +31,12 @@ test.beforeEach(async ({ page }) => {
 
 async function signInForFirstShop(page: Page): Promise<Locator> {
   await mockAuthenticatedShellRequests(page);
-  await mockLoginSuccess(page);
+  await mockAccount(page);
   await page.goto('/login');
-  await page.locator('#identifier').fill('audit@example.com');
-  await page.locator('#password').fill('correct-horse-battery');
-  await page.locator('button[type="submit"]').click();
+  await page.getByRole('button', { name: 'Continue with Sankrav Account' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('heading', { name: 'Does your shop have a GST number?' })).toBeVisible();
+  const heading = dialog.getByRole('heading', { name: 'Does your shop have a GST number?' });
+  await expect(heading).toBeVisible({ timeout: 20_000 });
   return dialog;
 }
 
@@ -48,6 +47,9 @@ async function openRegisteredLookup(dialog: Locator): Promise<void> {
 }
 
 async function submitShop(page: Page, dialog: Locator) {
+  if (await dialog.getByTestId('create-continue-invoice').isVisible()) {
+    await dialog.getByTestId('create-continue-invoice').click();
+  }
   const request = page.waitForRequest((candidate) => candidate.url() === SHOP_ENDPOINTS.create && candidate.method() === 'POST');
   await dialog.getByRole('button', { name: 'Create Shop', exact: true }).click();
   return (await request).postDataJSON();
@@ -97,7 +99,8 @@ test('prefills a first shop and submits only reviewed data with the matching loo
 
   await expect(dialog.locator('#create-shop-einvoice-source')).toContainText('GST lookup reports e-invoicing is enabled.');
   await expect(dialog.locator('#create-shop-einvoice-input')).toHaveValue('');
-  await expect(dialog.getByRole('button', { name: 'Create Shop', exact: true })).toBeDisabled();
+  await dialog.getByTestId('create-continue-invoice').click();
+  await expect(dialog.getByTestId('create-continue-invoice')).toBeVisible();
   await dialog.locator('#create-shop-einvoice-input').selectOption('BelowThreshold');
 
   expect(await submitShop(page, dialog)).toMatchObject({

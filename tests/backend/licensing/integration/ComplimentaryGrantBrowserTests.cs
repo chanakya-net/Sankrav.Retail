@@ -286,7 +286,6 @@ public sealed class ComplimentaryGrantBrowserTests(LicensingPostgreSqlFixture da
         start.Environment["COMPLIMENTARY_GRANT_MERCHANT_WEB"] = run.Merchant;
         start.Environment["COMPLIMENTARY_GRANT_STAFF_EMAIL"] = run.Seeded.StaffEmail;
         start.Environment["COMPLIMENTARY_GRANT_PAYER_EMAIL"] = run.Seeded.PayerEmail;
-        start.Environment["COMPLIMENTARY_GRANT_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["COMPLIMENTARY_GRANT_ACCOUNT"] = run.Seeded.Account.ToString("D");
         start.Environment["COMPLIMENTARY_GRANT_SHOPS"] = $"{run.Seeded.TradingShop:D},{run.Seeded.PaidShop:D}";
         start.Environment["COMPLIMENTARY_GRANT_EVIDENCE"] = run.Evidence;

@@ -106,7 +106,6 @@ public sealed class PaidCapacityIncreaseBrowserTests(LicensingPostgreSqlFixture 
         start.Environment["NODE_PATH"] = Path.Combine(run.Frontend, "node_modules");
         start.Environment["PAID_CAPACITY_INCREASE_MERCHANT_WEB"] = origin;
         start.Environment["PAID_CAPACITY_INCREASE_OWNER"] = run.Owner;
-        start.Environment["PAID_CAPACITY_INCREASE_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["PAID_CAPACITY_INCREASE_EVIDENCE_DIR"] = run.Evidence;
         start.Environment["PAID_CAPACITY_INCREASE_ACCOUNT"] = run.Account.ToString("D");
         start.Environment["PAID_CAPACITY_INCREASE_TERM"] = run.Term.ToString("D");

@@ -2,7 +2,6 @@ import { type Action, type ActionReducer, createAction, props } from '@ngrx/stor
 
 import { appShellFeatureKey } from '../state/app-shell.reducer';
 import { httpUiFeatureKey } from '../state/http-ui.reducer';
-import { registerFeatureKey } from '../../features/auth/state/register.reducer';
 import type { ScopeChangeReason } from './shop-scope';
 
 export const ShopContextActions = {
@@ -14,7 +13,7 @@ export const ShopContextActions = {
 };
 
 /** Root slices that hold no shop or user data and survive a scope change. */
-const SCOPE_INDEPENDENT_SLICES: readonly string[] = [appShellFeatureKey, httpUiFeatureKey, registerFeatureKey];
+const SCOPE_INDEPENDENT_SLICES: readonly string[] = [appShellFeatureKey, httpUiFeatureKey];
 
 /**
  * Resets every slice except the scope-independent ones when the tab's scope changes. Feature

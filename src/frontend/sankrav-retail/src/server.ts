@@ -1,3 +1,5 @@
+import type { ServerResponse, IncomingMessage } from 'node:http';
+import { isIP, Socket } from 'node:net';
 import express from 'express';
 import { createProxyMiddleware } from 'http-proxy-middleware';
 import { readFileSync } from 'node:fs';
@@ -34,17 +36,98 @@ const app = express();
  */
 const apiOrigin = process.env['API_ORIGIN'];
 
+const publicUrl = process.env['PUBLIC_ORIGIN'] ? new URL(process.env['PUBLIC_ORIGIN']) : null;
+if (publicUrl && (publicUrl.protocol !== 'https:' || publicUrl.href !== publicUrl.origin + '/')) {
+  throw new Error('PUBLIC_ORIGIN must be an HTTPS origin');
+}
+function setForwardedHeaders(req: IncomingMessage): boolean {
+  // No access logger here. Never trust a caller's proxy chain or pass it on to the API.
+  const peer = req.socket.remoteAddress;
+  const edge = process.env['TRUSTED_EDGE'];
+  const trusted = edge && (peer === edge || peer === '::ffff:' + edge);
+  const forwarded = req.headers['x-forwarded-for'];
+  for (const header of Object.keys(req.headers)) {
+    if (header.startsWith('x-forwarded-') || header === 'forwarded') delete req.headers[header];
+  }
+  if (publicUrl) {
+    if (!trusted || req.headers.host?.toLowerCase() !== publicUrl.host) return false;
+    req.headers['x-forwarded-host'] = publicUrl.host;
+    req.headers['x-forwarded-proto'] = 'https';
+  }
+  if (trusted && typeof forwarded === 'string' && isIP(forwarded)) {
+    req.headers['x-forwarded-for'] = forwarded;
+  } else if (peer) {
+    req.headers['x-forwarded-for'] = peer;
+  }
+  return true;
+}
+
+app.use((req, res, next) => {
+  if (!setForwardedHeaders(req)) {
+    res.status(400).end();
+    return;
+  }
+  if (req.path.startsWith('/internal/')) {
+    res.status(404).end();
+    return;
+  }
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  next();
+});
+
+// The default proxy failure message includes req.url, which can contain a callback code.
+function proxyError(_error: Error, _request: IncomingMessage, response: ServerResponse | Socket): void {
+  if ('writeHead' in response && !response.headersSent) {
+    response.writeHead(502, { 'Cache-Control': 'no-store', 'Content-Type': 'text/plain' });
+    response.end('Service unavailable');
+  } else {
+    response.destroy();
+  }
+}
+
+// Preserve the original manual-return document when Chrome ignores an automatic verified-link navigation.
+// Manual links and direct visits get the normal fragment-blind fallback.
+app.get('/app-return/:channel', (req, res, next) => {
+  if (/^[a-z]{1,31}$/.test(req.params.channel) && req.headers.cookie?.split('; ').includes('__Secure-retail-auto=1')) {
+    res.clearCookie('__Secure-retail-auto', { path: req.path, secure: true, sameSite: 'strict' });
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(204).end();
+    return;
+  }
+  next();
+});
+
+app.get('/.well-known/assetlinks.json', (_req, res) => {
+  const packageName = process.env['ANDROID_PACKAGE'] ?? '';
+  const fingerprints = (process.env['ANDROID_CERT_SHA256'] ?? '').split(',').map((v) => v.trim().toUpperCase());
+  if (!/^com\.sankrav\.retail(?:\.staging|\.dev)?$/.test(packageName) ||
+      !fingerprints.every((fp) => /^(?:[A-F0-9]{2}:){31}[A-F0-9]{2}$/.test(fp))) {
+    res.status(404).end();
+    return;
+  }
+  res.json([{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: { namespace: 'android_app', package_name: packageName, sha256_cert_fingerprints: fingerprints },
+  }]);
+});
+
+app.get('/.well-known/apple-app-site-association', (_req, res) => {
+  const appID = process.env['APPLE_APP_ID'] ?? '';
+  if (!/^[A-Z0-9]{10}\.com\.sankrav\.retail(?:\.staging|\.dev)?$/.test(appID)) {
+    res.status(404).end();
+    return;
+  }
+  res.json({ applinks: { apps: [], details: [{ appID, paths: ['/app-return/ios'] }] } });
+});
+
 const apiProxy = apiOrigin
   ? createProxyMiddleware({
       target: apiOrigin,
-      changeOrigin: true,
-      // SignalR upgrades /hubs to a WebSocket; without this the negotiate call
-      // succeeds and the connection that follows it does not.
-      ws: true,
-      // Pass the client address and scheme on, so the API's forwarded-headers
-      // configuration can see past this hop. It is the second proxy in the
-      // chain, after the platform ingress.
-      xfwd: true,
+      changeOrigin: !publicUrl,
+      xfwd: false,
+      on: { error: proxyError },
       pathFilter: ['/api/**', '/hubs/**'],
     })
   : null;
@@ -98,5 +181,11 @@ const server = app.listen({ port, host: process.env['WEB_BIND_HOST'] }, (error?:
 if (apiProxy) {
   // Upgrade requests never reach the Express middleware chain, so the proxy has
   // to be attached to the server's own 'upgrade' event.
-  server.on('upgrade', apiProxy.upgrade);
+  server.on('upgrade', (request, socket, head) => {
+    if (!(socket instanceof Socket) || !request.url?.startsWith('/hubs/') || !setForwardedHeaders(request)) {
+      socket.destroy();
+      return;
+    }
+    apiProxy.upgrade(request, socket, head);
+  });
 }
