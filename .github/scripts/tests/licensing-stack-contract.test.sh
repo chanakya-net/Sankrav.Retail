@@ -73,13 +73,12 @@ edges = {
   "db-runtime-role" => { "merchant-migrate" => "service_completed_successfully" },
   "backend" => {
     "db-runtime-role" => "service_completed_successfully",
-    "mailpit" => "service_started",
     "azurite" => "service_healthy",
   },
   "frontend" => { "backend" => "service_healthy" },
   "licensing-migrate" => { "db-bootstrap" => "service_completed_successfully" },
   "licensing-runtime-role" => { "licensing-migrate" => "service_completed_successfully" },
-  "licensing-api" => { "licensing-runtime-role" => "service_completed_successfully" },
+  "licensing-api" => { "licensing-runtime-role" => "service_completed_successfully", "mailpit" => "service_started" },
   "admin-frontend" => { "licensing-api" => "service_healthy" },
 }
 edges.each do |service, required|
@@ -168,6 +167,8 @@ builds.each do |name, dockerfile|
 end
 
 backend = env(services, "backend")
+assert(!depends(services, "backend").key?("mailpit"), "merchant credentials and invitations are delivered by Account")
+assert(backend.keys.none? { |k| k.start_with?("Email__", "PhoneAuth__", "Identity__") }, "merchant credential delivery settings remain")
 assert(backend["Database__Username"] == "intelibill_app", "merchant API must connect as its restricted runtime role")
 assert(backend["Database__RequireRestrictedRuntimeRole"] == "true", "merchant runtime role guard disabled")
 assert(backend["DistributedCache__CreateIfNotExists"].to_s != "true", "merchant API must not create its cache table")
