@@ -34,7 +34,7 @@ public sealed class CorrectReceiptCostCommandHandlerTests
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>().ClassifiesFailuresLikeEf();
     private readonly IFinancialOperationExecutor _operationExecutor = Substitute.For<IFinancialOperationExecutor>();
 
-    private readonly User _actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+    private readonly User _actor = User.FromAccount("owner@test.com", "Owner User");
     private readonly Shop _shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
     private readonly Guid _supplierId = Guid.NewGuid();
     private readonly InventoryBatch _batch;

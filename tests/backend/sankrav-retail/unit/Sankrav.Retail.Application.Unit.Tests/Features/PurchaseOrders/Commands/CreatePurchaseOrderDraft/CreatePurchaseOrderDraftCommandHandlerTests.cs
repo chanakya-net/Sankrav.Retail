@@ -29,7 +29,7 @@ public class CreatePurchaseOrderDraftCommandHandlerTests
 
     private static (User actor, Shop shop) MakeOwner()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Addr", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         return (actor, shop);
@@ -42,7 +42,7 @@ public class CreatePurchaseOrderDraftCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenStaff_ReturnsForbidden()
     {
-        var actor = User.CreateWithEmail("staff@test.com", "hash", "Staff", "User");
+        var actor = User.FromAccount("staff@test.com", "Staff User");
         var shop = Shop.Create("Main", "Addr", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Staff, true));
 
@@ -70,7 +70,7 @@ public class CreatePurchaseOrderDraftCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenManager_Succeeds()
     {
-        var actor = User.CreateWithEmail("mgr@test.com", "hash", "Mgr", "User");
+        var actor = User.FromAccount("mgr@test.com", "Mgr User");
         var shop = Shop.Create("Main", "Addr", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Manager, true));
 

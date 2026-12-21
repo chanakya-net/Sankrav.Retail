@@ -47,7 +47,7 @@ public class GetInventoryBatchesQueryHandlerTests
     public async Task Handle_WhenShopNotFound_ReturnsError()
     {
         _userRepository.GetByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
-            .Returns(User.CreateWithEmail("user@test.com", "hashedpass", "Test", "User"));
+            .Returns(User.FromAccount("user@test.com", "Test User"));
         _shopRepository.GetByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns((Shop?)null);
 
@@ -64,7 +64,7 @@ public class GetInventoryBatchesQueryHandlerTests
         var userId = Guid.NewGuid();
         var shopId = Guid.NewGuid();
         _userRepository.GetByIdAsync(userId, Arg.Any<CancellationToken>())
-            .Returns(User.CreateWithEmail("user@test.com", "hashedpass", "Test", "User"));
+            .Returns(User.FromAccount("user@test.com", "Test User"));
         _shopRepository.GetByIdAsync(shopId, Arg.Any<CancellationToken>())
             .Returns(Shop.Create("Test Shop", "Addr", "City", "State", "560001", null, null, null));
         _shopRepository.GetMembershipAsync(userId, shopId, Arg.Any<CancellationToken>())
@@ -82,7 +82,7 @@ public class GetInventoryBatchesQueryHandlerTests
     {
         var userId = Guid.NewGuid();
         var shopId = Guid.NewGuid();
-        var user = User.CreateWithEmail("user@test.com", "hashedpass", "Test", "User");
+        var user = User.FromAccount("user@test.com", "Test User");
         var shop = Shop.Create("Test Shop", "Addr", "City", "State", "560001", null, null, null);
         var membership = ShopMembership.Create(shopId, userId, ShopRole.Owner, true);
 
@@ -110,7 +110,7 @@ public class GetInventoryBatchesQueryHandlerTests
         typeof(InventoryBatch).GetProperty(nameof(InventoryBatch.Item))!.SetValue(batch, item);
 
         _userRepository.GetByIdAsync(userId, Arg.Any<CancellationToken>())
-            .Returns(User.CreateWithEmail("user@test.com", "hashedpass", "Test", "User"));
+            .Returns(User.FromAccount("user@test.com", "Test User"));
         _shopRepository.GetByIdAsync(shopId, Arg.Any<CancellationToken>())
             .Returns(Shop.Create("Test Shop", "Addr", "City", "State", "560001", null, null, null));
         _shopRepository.GetMembershipAsync(userId, shopId, Arg.Any<CancellationToken>())

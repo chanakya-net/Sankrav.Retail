@@ -146,7 +146,7 @@ public sealed class VoidCreditNoteCommandHandlerTests
 
     private Fixture Arrange(ShopRole role, bool noteExists = true, bool redeemed = false, bool voided = false)
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var user = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         var membership = ShopMembership.Create(shop.Id, user.Id, role, true);
         user.AddShopMembership(membership);

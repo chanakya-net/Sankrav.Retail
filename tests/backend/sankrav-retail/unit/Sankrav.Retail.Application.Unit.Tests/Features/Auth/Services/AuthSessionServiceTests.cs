@@ -43,6 +43,9 @@ public partial class AuthSessionServiceTests
         _tokens.GenerateAccessTokenAsync(Arg.Any<User>(), Arg.Any<AuthSession>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
             .Returns(("access-token", Now.AddMinutes(15)));
 
+        var access = Substitute.For<IAccountAccess>();
+        access.ValidLockedAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(true);
+        access.VerifyRefreshAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(true);
         return new AuthSessionService(
             _sessions,
             _users,
@@ -51,12 +54,12 @@ public partial class AuthSessionServiceTests
             new FixedEpoch(Epoch),
             _devices,
             new FixedClock(Now),
-            NullLogger<AuthSessionService>.Instance);
+            NullLogger<AuthSessionService>.Instance, access);
     }
 
     private static User VerifiedOwner(out Shop shop, ShopRole role = ShopRole.Owner, MembershipStatus status = MembershipStatus.Active)
     {
-        var user = VerifiedUsers.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var user = User.FromAccount("owner@test.com", "Owner One");
         shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         var membership = ShopMembership.Create(shop.Id, user.Id, role, true);
         if (status != MembershipStatus.Active)
@@ -94,116 +97,48 @@ public partial class AuthSessionServiceTests
             DeviceMetadata.Unknown,
             started,
             started.AddDays(7));
+        session.Bind(Proof());
         _sessions.FindAsync(user.Id, session.Id, Arg.Any<CancellationToken>()).Returns(session);
         _sessions.LockAsync(user.Id, session.Id, Arg.Any<CancellationToken>()).Returns(session);
         return session;
     }
 
+    private static AccountSessionProof Proof() => new(Guid.NewGuid(), "central", 1, Now.AddDays(7), Now, true, "web", null);
+
     // ── Starting a session ───────────────────────────────────────────────────────
 
     [Fact]
-    public async Task StartAsync_WithACurrentProof_CreatesASessionAndItsRefreshFamily()
+    public async Task IssueForProvedAccountAsync_WithACurrentProof_CreatesASessionAndItsRefreshFamily()
     {
         var user = VerifiedOwner(out var shop);
         AccountIs(user);
 
-        var result = await Service().StartAsync(
-            AuthenticationProof.FromPassword(user.Id, user.SecurityVersion, Now),
-            preferredShopId: null,
-            CancellationToken.None);
+        var result = await Service().IssueForProvedAccountAsync(user, new(user.Id, Proof()), null, CancellationToken.None);
 
-        Assert.False(result.IsError);
-        Assert.Equal(shop.Id, result.Value.ActiveShopId);
-        Assert.NotNull(result.Value.SessionId);
+        Assert.Equal(shop.Id, result.ActiveShopId);
+        Assert.NotNull(result.SessionId);
         await _sessions.Received(1).AddAsync(
             Arg.Is<AuthSession>(s => s.UserId == user.Id && s.RecoveryEpoch == Epoch && s.ActiveShopId == shop.Id),
             Arg.Any<CancellationToken>());
         await _refreshTokens.Received(1).AddAsync(
             Arg.Is<RefreshToken>(t =>
-                t.AuthSessionId == result.Value.SessionId &&
+                t.AuthSessionId == result.SessionId &&
                 t.ParentTokenId == null &&
                 t.SecurityVersion == user.SecurityVersion &&
-                t.TokenHash == RefreshTokenSecrets.Hash(result.Value.RefreshToken)),
+                t.TokenHash == RefreshTokenSecrets.Hash(result.RefreshToken)),
             Arg.Any<CancellationToken>());
     }
 
-    /// <summary>
-    /// Password verification is deliberately slow, so a reset can commit while it runs. The proof
-    /// names the version it was checked against and is refused once the account has moved past it,
-    /// rather than being stamped with whatever the version is by the time the lock is taken.
-    /// </summary>
     [Fact]
-    public async Task StartAsync_WhenTheAccountMovedPastTheProof_RefusesIt()
+    public async Task IssueForProvedAccountAsync_RejectsProofForAnotherUser()
     {
-        var user = VerifiedOwner(out _);
-        AccountIs(user, Authority(user, securityVersion: user.SecurityVersion + 1));
-
-        var result = await Service().StartAsync(
-            AuthenticationProof.FromPassword(user.Id, user.SecurityVersion, Now),
-            preferredShopId: null,
-            CancellationToken.None);
-
-        Assert.True(result.IsError);
-        Assert.Equal(Errors.Auth.InvalidCredentials.Code, result.FirstError.Code);
-        await _sessions.DidNotReceive().AddAsync(Arg.Any<AuthSession>(), Arg.Any<CancellationToken>());
-    }
-
-    [Fact]
-    public async Task StartAsync_WhenTheAccountWasDisabled_RefusesTheProof()
-    {
-        var user = VerifiedOwner(out _);
-        AccountIs(user, Authority(user, loginEnabled: false));
-
-        var result = await Service().StartAsync(
-            AuthenticationProof.FromPassword(user.Id, user.SecurityVersion, Now),
-            preferredShopId: null,
-            CancellationToken.None);
-
-        Assert.True(result.IsError);
-        Assert.Equal(Errors.Auth.InvalidCredentials.Code, result.FirstError.Code);
-        await _sessions.DidNotReceive().AddAsync(Arg.Any<AuthSession>(), Arg.Any<CancellationToken>());
-    }
-
-    /// <summary>
-    /// A registration proof belongs to an account this same transaction is inserting, so there is no
-    /// earlier version to compare it against.
-    /// </summary>
-    [Fact]
-    public async Task StartAsync_WithARegistrationProof_DoesNotCompareVersions()
-    {
-        var user = VerifiedOwner(out _);
-        AccountIs(user, Authority(user, securityVersion: 9));
-
-        var result = await Service().StartAsync(
-            AuthenticationProof.FromRegistration(user.Id, Now),
-            preferredShopId: null,
-            CancellationToken.None);
-
-        Assert.False(result.IsError);
-    }
-
-    [Fact]
-    public async Task StartAsync_WhenTheTransactionCannotCommit_ReportsFailureRatherThanAToken()
-    {
-        var user = VerifiedOwner(out _);
-        AccountIs(user);
+        var owner = VerifiedOwner(out _);
         var service = Service();
-        _sessions.CommitAsync(Arg.Any<CancellationToken>()).Returns(false);
-
-        var result = await service.StartAsync(
-            AuthenticationProof.FromPassword(user.Id, user.SecurityVersion, Now),
-            preferredShopId: null,
-            CancellationToken.None);
-
-        Assert.True(result.IsError);
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            service.IssueForProvedAccountAsync(owner, new(Guid.NewGuid(), Proof()), null, CancellationToken.None));
+        await _sessions.DidNotReceive().AddAsync(Arg.Any<AuthSession>(), Arg.Any<CancellationToken>());
     }
 
-    // ── Rotating inside a session ────────────────────────────────────────────────
-
-    /// <summary>
-    /// The presented credential is used up and exactly one successor joins the chain behind it, in
-    /// the same session. What the client receives is the secret; what is stored is only its hash.
-    /// </summary>
     [Fact]
     public async Task RotateAsync_ConsumesThePresentedCredentialAndAddsOneChild()
     {

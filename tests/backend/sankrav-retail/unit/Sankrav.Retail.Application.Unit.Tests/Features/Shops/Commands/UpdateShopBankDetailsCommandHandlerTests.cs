@@ -16,7 +16,7 @@ public class UpdateShopBankDetailsCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenPrimaryAccountExists_UpdatesAccount()
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var user = User.FromAccount("owner@test.com", "Owner One");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         var account = BankAccount.Create(shop.Id, "Old Bank", "111", BankAccountType.Savings, "SBIN0001111", "Old Holder");
         var session = _setup.Member(shop.Id, user, ShopRole.Owner, shop);

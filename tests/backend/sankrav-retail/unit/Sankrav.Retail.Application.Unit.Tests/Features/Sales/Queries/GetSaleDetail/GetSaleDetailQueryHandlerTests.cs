@@ -67,7 +67,7 @@ public partial class GetSaleDetailQueryHandlerTests
     }
 
     private static User MakeUser() =>
-        User.CreateWithEmail("test@test.com", "hash", "Test", "User");
+        User.FromAccount("test@test.com", "Test User");
 
     private static Shop MakeShop() =>
         Shop.Create("Test Shop", "123 Main St", "City", "State", "560001", null, null, null);

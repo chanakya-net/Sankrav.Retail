@@ -28,7 +28,7 @@ public partial class ReassignBatchSupplierCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenOwnerAndSystemSupplier_ReassignsBatchAndLedger()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         owner.AddShopMembership(ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true));
 
@@ -90,7 +90,7 @@ public partial class ReassignBatchSupplierCommandHandlerTests
     [Fact]
     public async Task HandleAsync_MovesCostAdjustmentsAndReceiptValueWithTheReceipt()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         owner.AddShopMembership(ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true));
 
@@ -171,7 +171,7 @@ public partial class ReassignBatchSupplierCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenBatchVoided_IsRefused()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         owner.AddShopMembership(ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true));
         var batch = InventoryBatch.Create(
@@ -229,7 +229,7 @@ public partial class ReassignBatchSupplierCommandHandlerTests
         InventoryBatch Batch,
         PurchaseReceiptValue Receipt) ArrangeReceiptUnderPlaceholder()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         owner.AddShopMembership(ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true));
         var placeholder = Supplier.CreateUnknownSystemSupplier(shop.Id);

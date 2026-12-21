@@ -218,7 +218,7 @@ public sealed class RecordSaleReturnGstCreditNoteTests
         TaxRegime taxRegime)
 #pragma warning restore CA1506
     {
-        var user = User.CreateWithEmail("owner@example.com", "hash", "Owner", "User");
+        var user = User.FromAccount("owner@example.com", "Owner User");
         var shop = Shop.Create("Main Shop", "42 MG Road", "Bengaluru", "Karnataka", "560001", null, null, null);
         Assert.False(shop.DeclareTaxProfile(
             "Main Shop Pvt Ltd",

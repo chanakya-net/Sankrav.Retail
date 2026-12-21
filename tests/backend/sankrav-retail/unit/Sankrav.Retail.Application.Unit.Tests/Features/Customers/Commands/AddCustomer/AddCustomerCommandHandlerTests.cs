@@ -65,7 +65,7 @@ public class AddCustomerCommandHandlerTests
 
     private SessionClaims AddMember(Guid shopId, ShopRole role = ShopRole.Owner)
     {
-        var user = User.CreateWithEmail($"{role}@test.com".ToLowerInvariant(), "hash", role.ToString(), "User");
+        var user = User.FromAccount($"{role}@test.com".ToLowerInvariant(), $"{role} User");
         user.AddShopMembership(ShopMembership.Create(shopId, user.Id, role, role == ShopRole.Owner));
         _userRepository.GetByIdWithDetailsAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
         return new(user.Id, Guid.NewGuid(), 0, 0, shopId, role.ToString());

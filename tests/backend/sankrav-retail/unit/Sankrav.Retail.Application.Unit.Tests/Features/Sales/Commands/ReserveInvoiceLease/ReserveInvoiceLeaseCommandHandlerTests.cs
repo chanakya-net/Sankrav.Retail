@@ -66,7 +66,7 @@ public class ReserveInvoiceLeaseCommandHandlerTests
         bool declared = true,
         EInvoiceStatus eInvoice = EInvoiceStatus.BelowThreshold)
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "Karnataka", "560001", null, null, Gstin);
         if (declared)
         {

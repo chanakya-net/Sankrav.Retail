@@ -46,7 +46,7 @@ public partial class ExportSalesQueryHandlerTests
             _readStore);
 
     private static User MakeUser() =>
-        User.CreateWithEmail("export@test.com", "hash", "Export", "User");
+        User.FromAccount("export@test.com", "Export User");
 
     private static Shop MakeShop() =>
         Shop.Create("Test Shop", "123 Main St", "City", "State", "560001", null, null, null);

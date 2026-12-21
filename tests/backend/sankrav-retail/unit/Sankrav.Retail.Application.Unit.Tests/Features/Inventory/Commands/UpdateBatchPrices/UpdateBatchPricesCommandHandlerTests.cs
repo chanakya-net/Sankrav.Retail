@@ -26,7 +26,7 @@ public sealed class UpdateBatchPricesCommandHandlerTests
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>().ClassifiesFailuresLikeEf();
     private readonly IMessageBus _messageBus = Substitute.For<IMessageBus>();
 
-    private readonly User _actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+    private readonly User _actor = User.FromAccount("owner@test.com", "Owner User");
     private readonly Shop _shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
     private readonly InventoryBatch _batch;
 

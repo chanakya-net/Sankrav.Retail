@@ -19,7 +19,7 @@ public class GetPurchaseOrderDetailQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenPoNotFound_ReturnsNotFound()
     {
-        var actor = User.CreateWithEmail("staff@test.com", "hash", "S", "U");
+        var actor = User.FromAccount("staff@test.com", "S U");
         var shop = Shop.Create("Main", "Addr", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Staff, true));
 
@@ -45,7 +45,7 @@ public class GetPurchaseOrderDetailQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenFound_ReturnsDetailDto()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "O", "U");
+        var actor = User.FromAccount("owner@test.com", "O U");
         var shop = Shop.Create("Main", "Addr", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -88,7 +88,7 @@ public class GetPurchaseOrderDetailQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenActorNotMember_ReturnsMembershipError()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "O", "U");
+        var actor = User.FromAccount("owner@test.com", "O U");
         var shop = Shop.Create("Main", "Addr", "City", "State", "560001", null, null, null);
         _userRepository.GetByIdWithDetailsAsync(actor.Id, Arg.Any<CancellationToken>()).Returns(actor);
 
@@ -112,7 +112,7 @@ public class GetPurchaseOrderDetailQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenPoBelongsToAnotherShop_ReturnsNotFound()
     {
-        var actor = User.CreateWithEmail("staff@test.com", "hash", "S", "U");
+        var actor = User.FromAccount("staff@test.com", "S U");
         var activeShop = Shop.Create("Active Shop", "Addr", "City", "State", "560001", null, null, null);
         var otherShop = Shop.Create("Other Shop", "Addr", "City", "State", "560002", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(activeShop.Id, actor.Id, ShopRole.Staff, true));
@@ -144,7 +144,7 @@ public class GetPurchaseOrderDetailQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenItemsLoaded_PopulatesSavedTaxDefaultsIncludingZeroPercentExempt()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "O", "U");
+        var actor = User.FromAccount("owner@test.com", "O U");
         var shop = Shop.Create("Main", "Addr", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 

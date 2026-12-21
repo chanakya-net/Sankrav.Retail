@@ -28,7 +28,7 @@ public class StreamItemsQueryHandlerTests
     [Fact]
     public async Task ValidateAccessAsync_WhenCallerNotMemberOfActiveShop_ReturnsMembershipNotFoundError()
     {
-        var caller = User.CreateWithEmail("user@test.com", "hash", "Test", "User");
+        var caller = User.FromAccount("user@test.com", "Test User");
         _userRepository.GetByIdWithDetailsAsync(caller.Id, Arg.Any<CancellationToken>()).Returns(caller);
 
         var result = await Service().ValidateAccessAsync(caller.Id, Guid.NewGuid(), CancellationToken.None);
@@ -40,7 +40,7 @@ public class StreamItemsQueryHandlerTests
     [Fact]
     public async Task ValidateAccessAsync_WhenCallerIsMemberOfActiveShop_ReturnsSuccess()
     {
-        var caller = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var caller = User.FromAccount("owner@test.com", "Owner One");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         var membership = ShopMembership.Create(shop.Id, caller.Id, ShopRole.Owner, true);
         caller.AddShopMembership(membership);
@@ -54,7 +54,7 @@ public class StreamItemsQueryHandlerTests
     [Fact]
     public async Task ValidateAccessAsync_WhenCallerIsManagerOfShop_ReturnsSuccess()
     {
-        var caller = User.CreateWithEmail("manager@test.com", "hash", "Manager", "One");
+        var caller = User.FromAccount("manager@test.com", "Manager One");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         var membership = ShopMembership.Create(shop.Id, caller.Id, ShopRole.Manager, false);
         caller.AddShopMembership(membership);

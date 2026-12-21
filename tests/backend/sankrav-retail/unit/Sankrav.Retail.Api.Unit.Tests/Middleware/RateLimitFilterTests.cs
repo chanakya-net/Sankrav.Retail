@@ -182,8 +182,7 @@ public sealed class RateLimitFilterTests
     private static RateLimitFilter CreateFilter(RecordingStore store, RateLimitPolicy policy, RateLimitingOptions? options = null)
     {
         var wrapped = Microsoft.Extensions.Options.Options.Create(options ?? new RateLimitingOptions { BucketKey = Key });
-        var phones = Substitute.For<IPhoneAuthPolicy>();
-        var budgets = new RateBudgetFactory(wrapped, new RateLimitKeyHasher(wrapped), phones);
+        var budgets = new RateBudgetFactory(wrapped, new RateLimitKeyHasher(wrapped));
 #pragma warning disable CA2000 // Keep the resource available for the full test fixture lifetime.
         return new RateLimitFilter(
             store,

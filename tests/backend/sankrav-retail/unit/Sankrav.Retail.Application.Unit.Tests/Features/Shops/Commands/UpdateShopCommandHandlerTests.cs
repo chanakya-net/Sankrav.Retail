@@ -46,7 +46,7 @@ public class UpdateShopCommandHandlerTests
 
     private UpdateShopCommandHandler Handler() => new(_fixture.Access, Substitute.For<IBankAccountRepository>());
 
-    private static User NewUser() => User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+    private static User NewUser() => User.FromAccount("owner@test.com", "Owner One");
 
     private static UpdateShopCommand Command(Guid actor, Guid shop) =>
         new(actor, shop, " Main Shop ", " 42 MG Road ", " Bengaluru ", " Karnataka ", " 560001 ",

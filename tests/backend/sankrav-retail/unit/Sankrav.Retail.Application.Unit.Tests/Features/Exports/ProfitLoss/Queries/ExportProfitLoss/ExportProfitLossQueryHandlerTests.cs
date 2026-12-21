@@ -17,7 +17,7 @@ public sealed class ExportProfitLossQueryHandlerTests
     {
         var userRepository = Substitute.For<IUserRepository>();
         var shopRepository = Substitute.For<IShopRepository>();
-        var user = User.CreateWithEmail("export@test.com", "hash", "Export", "User");
+        var user = User.FromAccount("export@test.com", "Export User");
         var shop = Shop.Create("Test Shop", "123 Main St", "City", "State", "560001", null, null, null);
         userRepository.GetByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
         shopRepository.GetByIdAsync(shop.Id, Arg.Any<CancellationToken>()).Returns(shop);

@@ -24,7 +24,7 @@ public class UpdateItemCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenItemNotFound_ReturnsNotFound()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -41,7 +41,7 @@ public class UpdateItemCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenUserIsNotOwnerOrManager_ReturnsForbidden()
     {
-        var actor = User.CreateWithEmail("staff@test.com", "hash", "Staff", "User");
+        var actor = User.FromAccount("staff@test.com", "Staff User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Staff, true));
 
@@ -60,7 +60,7 @@ public class UpdateItemCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenBarcodeAlreadyExists_ReturnsConflict()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -83,7 +83,7 @@ public class UpdateItemCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenBarcodeUnchanged_AllowsUpdate()
     {
-        var actor = User.CreateWithEmail("manager@test.com", "hash", "Manager", "User");
+        var actor = User.FromAccount("manager@test.com", "Manager User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Manager, true));
 
@@ -109,7 +109,7 @@ public class UpdateItemCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenValid_UpdatesItem()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -143,7 +143,7 @@ public class UpdateItemCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenItemFromDifferentShop_ReturnsNotFound()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop1 = Shop.Create("Shop1", "Address", "City", "State", "560001", null, null, null);
         var shop2 = Shop.Create("Shop2", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop1.Id, actor.Id, ShopRole.Owner, true));
@@ -163,7 +163,7 @@ public class UpdateItemCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenItemIsDeactivated_PublishesApplicabilityEvent()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -195,7 +195,7 @@ public class UpdateItemCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenOnlyDescriptionChanges_DoesNotPublishApplicabilityEvent()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -223,7 +223,7 @@ public class UpdateItemCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenUnitChangeHitsStockHistory_ReturnsConflictAndSavesNothing()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         var item = Item.Create(shop.Id, "Rice", null, "kg", "111", true, actor.Id);
@@ -249,7 +249,7 @@ public class UpdateItemCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenUnitUnchanged_DoesNotLoadStockHistory()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         var item = Item.Create(shop.Id, "Rice", null, "kg", "111", true, actor.Id);

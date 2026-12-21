@@ -30,7 +30,7 @@ public class GetMyShopsQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenUserHasNoMemberships_ReturnsEmptyList()
     {
-        var user = User.CreateWithEmail("user@test.com", "pass", "Test", "User");
+        var user = User.FromAccount("user@test.com", "Test User");
         _userRepository.GetByIdWithDetailsAsync(user.Id, Arg.Any<CancellationToken>())
             .Returns(user);
 

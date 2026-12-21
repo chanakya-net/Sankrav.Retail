@@ -204,7 +204,7 @@ public sealed partial class ResolveReconciliationCaseCommandHandlerTests
     [Fact]
     public async Task InactiveOrMissingMembership_Refused()
     {
-        var outsider = User.CreateWithEmail("outsider@test.com", "hash", "Out", "Sider");
+        var outsider = User.FromAccount("outsider@test.com", "Out Sider");
         _userRepository.GetByIdWithDetailsAsync(outsider.Id, Arg.Any<CancellationToken>()).Returns(outsider);
         var issue = Case(ReconciliationIssueType.PricingVariance, "offline_sync.pricing_variance");
 

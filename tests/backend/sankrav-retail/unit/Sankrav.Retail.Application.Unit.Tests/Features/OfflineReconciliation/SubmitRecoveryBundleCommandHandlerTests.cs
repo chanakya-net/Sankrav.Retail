@@ -39,8 +39,8 @@ public sealed partial class SubmitRecoveryBundleCommandHandlerTests
     private readonly IFinancialOperationExecutor _executor = Substitute.For<IFinancialOperationExecutor>();
 
     private readonly Shop _shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
-    private readonly User _owner = User.CreateWithEmail("owner@test.com", "hash", "Olive", "Owner");
-    private readonly User _staff = User.CreateWithEmail("staff@test.com", "hash", "Sam", "Staff");
+    private readonly User _owner = User.FromAccount("owner@test.com", "Olive Owner");
+    private readonly User _staff = User.FromAccount("staff@test.com", "Sam Staff");
     private readonly Guid _formerMemberId = Guid.NewGuid();
     private readonly Guid _batchId = Guid.NewGuid();
     private readonly InvoiceLease _lease;

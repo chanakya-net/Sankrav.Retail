@@ -25,7 +25,7 @@ public partial class AddInventoryCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenSupplierMissingInRequest_UsesSystemSupplierAndReceiptNote()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -57,7 +57,7 @@ public partial class AddInventoryCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenSystemSupplierMissing_ReturnsSystemSupplierNotFound()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -79,7 +79,7 @@ public partial class AddInventoryCommandHandlerTests
     public async Task HandleAsync_WhenConcurrencyConflictOnFirstAttempt_RetriesAndSucceeds()
     {
         SetupSystemSupplierLookup();
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         var item = Item.Create(shop.Id, "Rice", null, "kg", "111", true, actor.Id);
@@ -120,7 +120,7 @@ public partial class AddInventoryCommandHandlerTests
     public async Task HandleAsync_WhenConcurrencyExhaustsAllRetries_ReturnsUpdateConflictError()
     {
         SetupSystemSupplierLookup();
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         var item = Item.Create(shop.Id, "Rice", null, "kg", "111", true, actor.Id);
@@ -150,7 +150,7 @@ public partial class AddInventoryCommandHandlerTests
     public async Task HandleAsync_WhenSingleRequest_CompletesInOneAttempt()
     {
         SetupSystemSupplierLookup();
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -176,7 +176,7 @@ public partial class AddInventoryCommandHandlerTests
     public async Task HandleAsync_WhenFractionOfWholeUnitItem_ReturnsQuantityPrecisionExceeded()
     {
         SetupSystemSupplierLookup();
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         var existing = Item.Create(shop.Id, "Rice", "d", "PCS", "111", true, actor.Id);
@@ -196,7 +196,7 @@ public partial class AddInventoryCommandHandlerTests
     public async Task HandleAsync_WhenFractionOfKgIntoNewItem_Succeeds()
     {
         SetupSystemSupplierLookup();
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         _userRepository.GetByIdWithDetailsAsync(actor.Id, Arg.Any<CancellationToken>()).Returns(actor);
@@ -286,7 +286,7 @@ public partial class AddInventoryCommandHandlerTests
     public async Task ClosedPeriod_RefusesIntake_OnTheBusinessDateOfItsPerformedTime()
     {
         SetupSystemSupplierLookup();
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         _userRepository.GetByIdWithDetailsAsync(actor.Id, Arg.Any<CancellationToken>()).Returns(actor);

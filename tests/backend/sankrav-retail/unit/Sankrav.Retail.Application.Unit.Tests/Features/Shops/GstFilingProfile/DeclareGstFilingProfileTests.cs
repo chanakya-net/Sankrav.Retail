@@ -43,7 +43,7 @@ public sealed class DeclareGstFilingProfileTests
 
     private (Shop Shop, User Owner, Application.Common.Security.SessionClaims Session) ArrangeRegularShop()
     {
-        var owner = User.CreateWithEmail("owner@example.test", "hash", "Asha", "Rao");
+        var owner = User.FromAccount("owner@example.test", "Asha Rao");
         var shop = Shop.Create("Green Mart", "42 MG Road", "Bengaluru", "Karnataka", "560001", null, null, null);
         var declared = shop.DeclareTaxProfile(
             "Green Mart",
@@ -200,7 +200,7 @@ public sealed class DeclareGstFilingProfileTests
     public async Task Query_StaffRole_IsDenied()
     {
         var (shop, _, _) = ArrangeRegularShop();
-        var staff = User.CreateWithEmail("staff@example.test", "hash", "Sam", "Staff");
+        var staff = User.FromAccount("staff@example.test", "Sam Staff");
         _setup.Member(shop.Id, staff, ShopRole.Staff, shop);
 
         var sut = CreateQuerySut();

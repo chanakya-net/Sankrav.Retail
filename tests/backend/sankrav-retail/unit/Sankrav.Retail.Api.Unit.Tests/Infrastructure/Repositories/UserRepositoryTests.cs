@@ -12,9 +12,10 @@ public sealed class UserRepositoryTests
     public async Task GetDisplayNamesAsync_NamesKnownUsersAndFallsBackToEmail()
     {
         await using var context = await CreateContextAsync();
-        var named = User.CreateWithEmail("olive@test.com", "hash", "Olive", "Owner");
-        var unnamed = User.CreateWithEmail("sam@test.com", "hash", " ", " ");
-        var outsider = User.CreateWithEmail("out@test.com", "hash", "Out", "Sider");
+        var named = User.FromAccount("olive@test.com", "Olive Owner");
+        var unnamed = User.FromAccount("sam@test.com", "Sam");
+        context.Entry(unnamed).Property(user => user.FirstName).CurrentValue = "";
+        var outsider = User.FromAccount("out@test.com", "Out Sider");
         var shopId = Guid.NewGuid();
         await context.Users.AddRangeAsync(named, unnamed, outsider);
         await context.ShopMemberships.AddRangeAsync(

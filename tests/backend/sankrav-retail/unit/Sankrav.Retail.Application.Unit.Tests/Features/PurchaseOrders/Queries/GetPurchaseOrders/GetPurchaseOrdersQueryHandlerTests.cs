@@ -25,7 +25,7 @@ public class GetPurchaseOrdersQueryHandlerTests
     [Fact]
     public async Task HandleAsync_ValidMember_ReturnsList()
     {
-        var actor = User.CreateWithEmail("staff@test.com", "hash", "S", "U");
+        var actor = User.FromAccount("staff@test.com", "S U");
         var shop = Shop.Create("Main", "Addr", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Staff, true));
 
@@ -59,7 +59,7 @@ public class GetPurchaseOrdersQueryHandlerTests
     [Fact]
     public async Task HandleAsync_NormalizesPaginationAndPassesFilters()
     {
-        var actor = User.CreateWithEmail("manager@test.com", "hash", "M", "U");
+        var actor = User.FromAccount("manager@test.com", "M U");
         var shop = Shop.Create("Main", "Addr", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Manager, true));
 
@@ -99,7 +99,7 @@ public class GetPurchaseOrdersQueryHandlerTests
     [Fact]
     public async Task HandleAsync_MapsSupplierFieldsAndReceivedProgress()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "O", "U");
+        var actor = User.FromAccount("owner@test.com", "O U");
         var shop = Shop.Create("Main", "Addr", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 

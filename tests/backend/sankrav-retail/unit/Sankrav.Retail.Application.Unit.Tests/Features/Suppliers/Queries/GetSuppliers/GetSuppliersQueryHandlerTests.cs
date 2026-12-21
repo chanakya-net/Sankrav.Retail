@@ -17,7 +17,7 @@ public class GetSuppliersQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenCallerNotInActiveShop_ReturnsForbidden()
     {
-        var caller = User.CreateWithEmail("member@test.com", "hash", "Member", "One");
+        var caller = User.FromAccount("member@test.com", "Member One");
         _userRepository.GetByIdWithDetailsAsync(caller.Id, Arg.Any<CancellationToken>()).Returns(caller);
 
         var handler = new GetSuppliersQueryHandler(_userRepository, _supplierRepository, _supplierLedgerEntryRepository);
@@ -30,7 +30,7 @@ public class GetSuppliersQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenSupplierHasRecordAdjustedEntries_ReturnsReducedBalanceDue()
     {
-        var caller = User.CreateWithEmail("caller@test.com", "hash", "Caller", "One");
+        var caller = User.FromAccount("caller@test.com", "Caller One");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
 
         var callerMembership = ShopMembership.Create(shop.Id, caller.Id, ShopRole.Manager, false);
@@ -64,7 +64,7 @@ public class GetSuppliersQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenValid_ReturnsShopSuppliers()
     {
-        var caller = User.CreateWithEmail("manager@test.com", "hash", "Manager", "One");
+        var caller = User.FromAccount("manager@test.com", "Manager One");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
 
         var managerMembership = ShopMembership.Create(shop.Id, caller.Id, ShopRole.Manager, false);

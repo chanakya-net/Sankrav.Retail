@@ -146,44 +146,6 @@ public sealed class RateLimitPolicyResolverTests
         Assert.Equal(4, policy.BackoffMinutes);
     }
 
-    [Fact]
-    public void Resolve_WhenPasswordResetRequestEndpoint_ReturnsCorrectRateLimit()
-    {
-        var resolver = CreateResolver();
-        var actionDescriptor = new ControllerActionDescriptor
-        {
-            ControllerTypeInfo = typeof(Sankrav.Retail.Api.Controllers.AuthController).GetTypeInfo(),
-            MethodInfo = typeof(Sankrav.Retail.Api.Controllers.AuthController).GetMethod(
-                nameof(Sankrav.Retail.Api.Controllers.AuthController.RequestPasswordReset))!
-        };
-
-        var policy = resolver.Resolve(CreateContext(actionDescriptor));
-
-        Assert.False(policy.IsDisabled);
-        Assert.Equal(5, policy.Limit);
-        Assert.Equal(15, policy.PeriodInMinutes);
-        Assert.Equal(15, policy.BackoffMinutes);
-    }
-
-    [Fact]
-    public void Resolve_WhenPasswordResetConfirmEndpoint_ReturnsCorrectRateLimit()
-    {
-        var resolver = CreateResolver();
-        var actionDescriptor = new ControllerActionDescriptor
-        {
-            ControllerTypeInfo = typeof(Sankrav.Retail.Api.Controllers.AuthController).GetTypeInfo(),
-            MethodInfo = typeof(Sankrav.Retail.Api.Controllers.AuthController).GetMethod(
-                nameof(Sankrav.Retail.Api.Controllers.AuthController.ResetPassword))!
-        };
-
-        var policy = resolver.Resolve(CreateContext(actionDescriptor));
-
-        Assert.False(policy.IsDisabled);
-        Assert.Equal(5, policy.Limit);
-        Assert.Equal(15, policy.PeriodInMinutes);
-        Assert.Equal(15, policy.BackoffMinutes);
-    }
-
     /// <summary>
     /// Local relaxation drops the per-endpoint hardening back to the configured
     /// default. It does not switch limiting off: a runaway loop in development is
@@ -203,9 +165,9 @@ public sealed class RateLimitPolicyResolverTests
         var resolver = new RateLimitPolicyResolver(options);
         var actionDescriptor = new ControllerActionDescriptor
         {
-            ControllerTypeInfo = typeof(Sankrav.Retail.Api.Controllers.EmailOwnershipController).GetTypeInfo(),
-            MethodInfo = typeof(Sankrav.Retail.Api.Controllers.EmailOwnershipController)
-                .GetMethod(nameof(Sankrav.Retail.Api.Controllers.EmailOwnershipController.RequestEmail))!
+            ControllerTypeInfo = typeof(Sankrav.Retail.Api.Controllers.AccountController).GetTypeInfo(),
+            MethodInfo = typeof(Sankrav.Retail.Api.Controllers.AccountController)
+                .GetMethod(nameof(Sankrav.Retail.Api.Controllers.AccountController.Start))!
         };
 
         var policy = resolver.Resolve(CreateContext(actionDescriptor));
@@ -253,32 +215,15 @@ public sealed class RateLimitPolicyResolverTests
         var resolver = CreateResolver();
         var actionDescriptor = new ControllerActionDescriptor
         {
-            ControllerTypeInfo = typeof(Sankrav.Retail.Api.Controllers.EmailOwnershipController).GetTypeInfo(),
-            MethodInfo = typeof(Sankrav.Retail.Api.Controllers.EmailOwnershipController)
-                .GetMethod(nameof(Sankrav.Retail.Api.Controllers.EmailOwnershipController.RequestEmail))!
+            ControllerTypeInfo = typeof(Sankrav.Retail.Api.Controllers.AccountController).GetTypeInfo(),
+            MethodInfo = typeof(Sankrav.Retail.Api.Controllers.AccountController)
+                .GetMethod(nameof(Sankrav.Retail.Api.Controllers.AccountController.Start))!
         };
 
         var policy = resolver.Resolve(CreateContext(actionDescriptor));
 
-        Assert.Equal(5, policy.Limit);
-        Assert.Equal(15, policy.PeriodInMinutes);
-        Assert.Equal(15, policy.BackoffMinutes);
-    }
-
-    [Fact]
-    public void Resolve_WhenEndpointDeclaresSubject_CarriesSubjectAndFailClosed()
-    {
-        var resolver = CreateResolver();
-        var actionDescriptor = new ControllerActionDescriptor
-        {
-            ControllerTypeInfo = typeof(Sankrav.Retail.Api.Controllers.AuthController).GetTypeInfo(),
-            MethodInfo = typeof(Sankrav.Retail.Api.Controllers.AuthController).GetMethod(
-                nameof(Sankrav.Retail.Api.Controllers.AuthController.RequestPasswordReset))!
-        };
-
-        var policy = resolver.Resolve(CreateContext(actionDescriptor));
-
-        Assert.Equal(RateLimitSubject.Destination, policy.Subject);
+        Assert.Equal(30, policy.Limit);
+        Assert.Equal(5, policy.PeriodInMinutes);
         Assert.True(policy.FailClosed);
     }
 
@@ -299,15 +244,15 @@ public sealed class RateLimitPolicyResolverTests
         var resolver = new RateLimitPolicyResolver(options);
         var actionDescriptor = new ControllerActionDescriptor
         {
-            ControllerTypeInfo = typeof(Sankrav.Retail.Api.Controllers.AuthController).GetTypeInfo(),
-            MethodInfo = typeof(Sankrav.Retail.Api.Controllers.AuthController).GetMethod(
-                nameof(Sankrav.Retail.Api.Controllers.AuthController.Login))!
+            ControllerTypeInfo = typeof(Sankrav.Retail.Api.Controllers.ShopsController).GetTypeInfo(),
+            MethodInfo = typeof(Sankrav.Retail.Api.Controllers.ShopsController).GetMethod(
+                nameof(Sankrav.Retail.Api.Controllers.ShopsController.InviteShopMember))!
         };
 
         var policy = resolver.Resolve(CreateContext(actionDescriptor));
 
         Assert.Equal(100, policy.Limit);
-        Assert.Equal(RateLimitSubject.Account, policy.Subject);
+        Assert.Equal(RateLimitSubject.Destination, policy.Subject);
         Assert.True(policy.FailClosed);
     }
 
@@ -318,21 +263,6 @@ public sealed class RateLimitPolicyResolverTests
 
         Assert.Equal(RateLimitSubject.None, policy.Subject);
         Assert.False(policy.FailClosed);
-    }
-
-    [Fact]
-    public void Resolve_WhenChangingPassword_CountsTheSignedInAccountAndFailsClosed()
-    {
-        var policy = CreateResolver().Resolve(CreateContext(new ControllerActionDescriptor
-        {
-            ControllerTypeInfo = typeof(Sankrav.Retail.Api.Controllers.UsersController).GetTypeInfo(),
-            MethodInfo = typeof(Sankrav.Retail.Api.Controllers.UsersController).GetMethod(
-                nameof(Sankrav.Retail.Api.Controllers.UsersController.ChangeMyPassword))!
-        }));
-
-        Assert.Equal((5, 15, 15), (policy.Limit, policy.PeriodInMinutes, policy.BackoffMinutes));
-        Assert.Equal(RateLimitSubject.Account, policy.Subject);
-        Assert.True(policy.FailClosed);
     }
 
     [Fact]

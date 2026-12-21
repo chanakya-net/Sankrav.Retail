@@ -29,7 +29,7 @@ public class GetItemsQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenCallerNotInActiveShop_ReturnsForbidden()
     {
-        var caller = User.CreateWithEmail("member@test.com", "hash", "Member", "One");
+        var caller = User.FromAccount("member@test.com", "Member One");
         _userRepository.GetByIdWithDetailsAsync(caller.Id, Arg.Any<CancellationToken>()).Returns(caller);
 
         var handler = CreateSut();
@@ -42,8 +42,8 @@ public class GetItemsQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenValid_ReturnsPagedCatalogAndSummary()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
-        var manager = User.CreateWithEmail("manager@test.com", "hash", "Manager", "One");
+        var owner = User.FromAccount("owner@test.com", "Owner One");
+        var manager = User.FromAccount("manager@test.com", "Manager One");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
 
         var ownerMembership = ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true);
@@ -153,7 +153,7 @@ public class GetItemsQueryHandlerTests
     [Fact]
     public async Task HandleAsync_ForRegularShopAboveFiveCrore_PassesSixDigitMinimumAndGapFilter()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var owner = User.FromAccount("owner@test.com", "Owner One");
         var shop = Shop.Create("Main", "Address", "City", "Karnataka", "560001", null, null, "29AAPFU0939F1ZR");
         Assert.False(shop.DeclareTaxProfile(
             "Main Pvt Ltd",

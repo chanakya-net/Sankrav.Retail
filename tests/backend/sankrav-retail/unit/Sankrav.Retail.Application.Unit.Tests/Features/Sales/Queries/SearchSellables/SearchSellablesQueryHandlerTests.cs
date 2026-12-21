@@ -30,7 +30,7 @@ public sealed class SearchSellablesQueryHandlerTests
             ExpiryTestDoubles.UnitOfWork());
 
     private static User MakeUser() =>
-        User.CreateWithEmail("billing@test.com", "hash", "Billing", "User");
+        User.FromAccount("billing@test.com", "Billing User");
 
     private static Shop MakeShop() =>
         Shop.Create("Test Shop", "123 Main St", "City", "State", "560001", null, null, null);

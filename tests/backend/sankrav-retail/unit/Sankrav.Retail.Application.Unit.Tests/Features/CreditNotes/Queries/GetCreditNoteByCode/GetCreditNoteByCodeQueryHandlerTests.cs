@@ -233,9 +233,9 @@ public sealed class GetCreditNoteByCodeQueryHandlerTests
     {
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
 
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
-        var manager = User.CreateWithEmail("manager@test.com", "hash", "Manager", "User");
-        var staff = User.CreateWithEmail("staff@test.com", "hash", "Staff", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
+        var manager = User.FromAccount("manager@test.com", "Manager User");
+        var staff = User.FromAccount("staff@test.com", "Staff User");
 
         var ownerMembership = ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true);
         var managerMembership = ShopMembership.Create(shop.Id, manager.Id, ShopRole.Manager, false);

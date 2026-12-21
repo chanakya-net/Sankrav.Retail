@@ -18,7 +18,7 @@ public sealed class GetSalesQueryHandlerTests
     private GetSalesQueryHandler CreateHandler() => new(_userRepository, _shopRepository, _saleRepository, BusinessTestDoubles.RealClock());
 
     private static User MakeUser() =>
-        User.CreateWithEmail("sales@test.com", "hash", "Sales", "User");
+        User.FromAccount("sales@test.com", "Sales User");
 
     private static Shop MakeShop() =>
         Shop.Create("Test Shop", "123 Main St", "City", "State", "560001", null, null, null);

@@ -74,7 +74,7 @@ public partial class VoidBatchCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenBatchNotFound_ReturnsError()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -94,7 +94,7 @@ public partial class VoidBatchCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenSourceSupplierMissing_RefusesWithoutLedger()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -117,7 +117,7 @@ public partial class VoidBatchCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenFreeReceipt_VoidsWithoutZeroReversal()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -160,7 +160,7 @@ public partial class VoidBatchCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenPayableRoundsToZeroReversal_RefusesInsteadOfLeavingItOwed()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -200,7 +200,7 @@ public partial class VoidBatchCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenNoSalesYet_SubtractsOriginalQuantity()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -236,7 +236,7 @@ public partial class VoidBatchCommandHandlerTests
     [Fact]
     public async Task HandleAsync_VerifiesPerformedAtIsSet()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -272,7 +272,7 @@ public partial class VoidBatchCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenBatchAlreadyVoided_ReturnsError()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -305,7 +305,7 @@ public partial class VoidBatchCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenPartlySold_RefusesWithoutTouchingStockOrPayable()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -347,7 +347,7 @@ public partial class VoidBatchCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenSoldAndReturned_RefusesEvenThoughQuantityIsWhole()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -407,7 +407,7 @@ public partial class VoidBatchCommandHandlerTests
     public async Task HandleAsync_WhenUnconsumedWithSupplier_ReversesWholeReceiptInOneSave()
 #pragma warning restore CA1506
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 

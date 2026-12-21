@@ -21,7 +21,7 @@ public class AddItemCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenBarcodeExists_ReturnsConflict()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -40,7 +40,7 @@ public class AddItemCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenValid_CreatesItem()
     {
-        var actor = User.CreateWithEmail("manager@test.com", "hash", "Manager", "User");
+        var actor = User.FromAccount("manager@test.com", "Manager User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Manager, true));
 
@@ -77,7 +77,7 @@ public class AddItemCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenValid_CreatedItemHasItemCreatedDomainEvent()
     {
-        var actor = User.CreateWithEmail("manager@test.com", "hash", "Manager", "User");
+        var actor = User.FromAccount("manager@test.com", "Manager User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Manager, true));
 

@@ -39,7 +39,7 @@ public class CorrectExpenseCommandHandlerTests
 
     private static User CreateActor(Guid userId, Guid shopId, ShopRole role)
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var user = User.FromAccount("owner@test.com", "Owner User");
         typeof(User).GetProperty("Id")!.SetValue(user, userId);
         var shop = Shop.Create("Main", "Addr", "City", "State", "560001", null, null, null);
         typeof(Shop).GetProperty("Id")!.SetValue(shop, shopId);

@@ -54,7 +54,7 @@ internal sealed class ShopSetupAccessFixture
 
     public SessionClaims Owner(Guid shopId)
     {
-        var user = User.CreateWithEmail("bank@example.test", "hash", "Bank", "Owner");
+        var user = User.FromAccount("bank@example.test", "Bank Owner");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         return Member(shopId, user, ShopRole.Owner, shop);
     }

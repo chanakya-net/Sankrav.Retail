@@ -109,7 +109,7 @@ public partial class SalesExportDatasetBuilderTests
         Shop.Create("Test Shop", "123 Main St", "City", "State", "560001", null, null, null);
 
     private static User MakeUser() =>
-        User.CreateWithEmail("test@test.com", "hash", "John", "Doe");
+        User.FromAccount("test@test.com", "John Doe");
 
     private static Item MakeItem(Guid shopId) =>
         Item.Create(shopId, "Test Item", "Desc", "unit", "barcode", true, Guid.NewGuid());

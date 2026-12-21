@@ -19,7 +19,7 @@ public sealed class GetSaleByIdempotencyKeyQueryHandlerTests
 
     private (User User, Shop Shop) ArrangeMember()
     {
-        var user = User.CreateWithEmail("cashier@test.com", "hash", "Cash", "Ier");
+        var user = User.FromAccount("cashier@test.com", "Cash Ier");
         var shop = Shop.Create("Shop", "Address", "City", "State", "560001", null, null, null);
         _userRepository.GetByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
         _shopRepository.GetByIdAsync(shop.Id, Arg.Any<CancellationToken>()).Returns(shop);

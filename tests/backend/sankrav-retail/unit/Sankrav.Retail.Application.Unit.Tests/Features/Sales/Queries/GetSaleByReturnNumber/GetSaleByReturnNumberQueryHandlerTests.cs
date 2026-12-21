@@ -19,7 +19,7 @@ public sealed class GetSaleByReturnNumberQueryHandlerTests
     [Fact]
     public async Task Handle_WhenReturnNumberExistsInActiveShop_ReturnsOriginalSaleId()
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var user = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Shop", "Address", "City", "State", "560001", null, null, null);
         var saleId = Guid.NewGuid();
         var saleReturn = SaleReturn.Record(
@@ -58,7 +58,7 @@ public sealed class GetSaleByReturnNumberQueryHandlerTests
     [Fact]
     public async Task Handle_WhenReturnNumberMissingInActiveShop_ReturnsNotFound()
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var user = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Shop", "Address", "City", "State", "560001", null, null, null);
         _userRepository.GetByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
         _shopRepository.GetByIdAsync(shop.Id, Arg.Any<CancellationToken>()).Returns(shop);

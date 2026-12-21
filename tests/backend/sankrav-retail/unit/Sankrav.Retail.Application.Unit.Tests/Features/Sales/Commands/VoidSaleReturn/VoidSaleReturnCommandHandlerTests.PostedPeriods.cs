@@ -28,7 +28,7 @@ public sealed partial class VoidSaleReturnCommandHandlerTests
         decimal batchQuantity = 10m,
         decimal inventoryQuantity = 20m)
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var user = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Shop", "Address", "City", "State", "560001", null, null, null);
         var customerId = Guid.NewGuid();
         var itemId = Guid.NewGuid();

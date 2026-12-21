@@ -148,5 +148,5 @@ public sealed class PrintBarcodeLabelsCommandHandlerTests
         new(actorUserId, activeShopId, items);
 
     private static User CreateActor(string email) =>
-        User.CreateWithEmail(email, "hash", "First", "Last");
+        User.FromAccount(email, "First Last");
 }

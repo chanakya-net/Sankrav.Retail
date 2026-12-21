@@ -32,17 +32,6 @@ public sealed class RateBudgetFactoryTests
     }
 
     [Fact]
-    public void PhoneFormats_ShareKey()
-    {
-        var factory = CreateFactory();
-
-        var a = factory.Create(Context(new Subject("+91 98765 43210")), DestinationPolicy).Subject;
-        var b = factory.Create(Context(new Subject("+919876543210")), DestinationPolicy).Subject;
-
-        Assert.Equal(a.Select(x => x.Key), b.Select(x => x.Key));
-    }
-
-    [Fact]
     public void DifferentRecordIds_ShareRouteBudget()
     {
         var factory = CreateFactory();
@@ -171,10 +160,8 @@ public sealed class RateBudgetFactoryTests
     private static RateBudgetFactory CreateFactory(RateLimitingOptions? options = null)
     {
         options ??= new RateLimitingOptions { BucketKey = CurrentKey };
-        var phones = Substitute.For<IPhoneAuthPolicy>();
-        phones.DefaultCountryCode.Returns("+91");
         var wrapped = Microsoft.Extensions.Options.Options.Create(options);
-        return new RateBudgetFactory(wrapped, new RateLimitKeyHasher(wrapped), phones);
+        return new RateBudgetFactory(wrapped, new RateLimitKeyHasher(wrapped));
     }
 
     private static ActionExecutingContext Context(

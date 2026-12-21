@@ -36,7 +36,7 @@ public sealed class CreateAdjustmentCommandHandlerTests
     [Fact]
     public async Task HandleAsync_DecreaseDamagedStock_UpdatesBatchInventoryAndPersistsAdjustment()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -102,7 +102,7 @@ public sealed class CreateAdjustmentCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WithNonUtcPerformedAt_NormalizesPersistedTimestampsToUtc()
     {
-        var actor = User.CreateWithEmail("owner-offset@test.com", "hash", "Owner", "Offset");
+        var actor = User.FromAccount("owner-offset@test.com", "Owner Offset");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -150,7 +150,7 @@ public sealed class CreateAdjustmentCommandHandlerTests
     [Fact]
     public async Task HandleAsync_DecreaseMoreThanBatchQuantity_ReturnsInsufficientBatchStock()
     {
-        var actor = User.CreateWithEmail("manager@test.com", "hash", "Manager", "User");
+        var actor = User.FromAccount("manager@test.com", "Manager User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Manager, true));
 
@@ -187,7 +187,7 @@ public sealed class CreateAdjustmentCommandHandlerTests
     [Fact]
     public async Task HandleAsync_IncreaseFoundStockOnZeroQuantityBatch_UpdatesBatchInventoryAndCreatesInboundTransaction()
     {
-        var actor = User.CreateWithEmail("manager@test.com", "hash", "Manager", "User");
+        var actor = User.FromAccount("manager@test.com", "Manager User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Manager, true));
 
@@ -228,7 +228,7 @@ public sealed class CreateAdjustmentCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenActorIsStaff_ReturnsForbidden()
     {
-        var actor = User.CreateWithEmail("staff@test.com", "hash", "Staff", "User");
+        var actor = User.FromAccount("staff@test.com", "Staff User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Staff, true));
 
@@ -258,7 +258,7 @@ public sealed class CreateAdjustmentCommandHandlerTests
         InventoryAdjustmentDirection direction,
         InventoryAdjustmentReason reason)
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -302,7 +302,7 @@ public sealed class CreateAdjustmentCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenTheBatchItemIsMissing_RefusesWithoutPosting()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         var batch = InventoryBatch.Create(
@@ -338,7 +338,7 @@ public sealed class CreateAdjustmentCommandHandlerTests
     [InlineData("PCS", 0.5, false)]
     public async Task HandleAsync_AppliesItemQuantityScale(string uom, double quantity, bool accepted)
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         var item = Item.Create(shop.Id, "Rice", "d", uom, "BC-1", true, actor.Id);
@@ -385,7 +385,7 @@ public sealed class CreateAdjustmentCommandHandlerTests
     [Fact]
     public async Task ClosedPeriod_RefusesAdjustment_OnItsPerformedDate_AndChangesNothing()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         var itemId = Guid.NewGuid();
