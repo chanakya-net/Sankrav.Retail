@@ -193,7 +193,7 @@ public sealed partial class ExpiryOnlineSalesTests
             Content = JsonContent.Create(new
             {
                 email = staffEmail,
-                password = "Pass123!Aa",
+
                 firstName = "Expiry",
                 lastName = "Staff",
                 phoneNumber = (string?)null,

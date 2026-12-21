@@ -6,9 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Sankrav.Retail.Integration.Tests;
 
 /// <summary>
-/// Every merchant business route is an MVC controller action. Outside the controllers the host maps only its health
-/// probes, its three SignalR hubs (each with its negotiate endpoint) and, in Development, the OpenAPI document and the
-/// Scalar reference, so a business route added as a Minimal API endpoint fails here.
+/// Every merchant business route is an MVC action. The shared Account adapter owns the browser protocol and private
+/// receivers. Only those exact paths and the host infrastructure may use non-MVC endpoints.
 /// </summary>
 [Collection(IntegrationTestGroup.Name)]
 public sealed class MerchantBusinessRouteDeclarationTests(PostgreSqlTestFixture fixture)
@@ -26,6 +25,12 @@ public sealed class MerchantBusinessRouteDeclarationTests(PostgreSqlTestFixture 
 
     private static readonly string[] OutsideControllers =
     [
+        "/api/identity/start",
+        "/api/identity/invitation",
+        "/api/identity/callback",
+        "/api/identity/complete",
+        "/internal/identity/events",
+        "/internal/identity/backchannel-logout",
         "/health/live",
         "/health/ready",
         .. Hubs,
@@ -34,7 +39,7 @@ public sealed class MerchantBusinessRouteDeclarationTests(PostgreSqlTestFixture 
     ];
 
     [Fact]
-    public async Task Only_health_probes_hubs_and_development_references_are_mapped_outside_controllers()
+    public async Task Only_host_infrastructure_and_the_account_adapter_are_mapped_outside_controllers()
     {
         using var factory = new ApiWebApplicationFactory(fixture);
         await factory.InitializeAsync();

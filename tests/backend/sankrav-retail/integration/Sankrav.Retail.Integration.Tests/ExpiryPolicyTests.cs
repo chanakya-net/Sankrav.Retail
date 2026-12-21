@@ -95,14 +95,7 @@ public sealed class ExpiryPolicyTests(PostgreSqlTestFixture fixture) : IAsyncLif
     private async Task<HttpClient> CreateShopAsync()
     {
         var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
-        using var enrollment = await client.EnrollAsync(
-            new
-            {
-                email = $"expiry-api-{Guid.NewGuid():N}@example.test",
-                password = "Pass123!Aa",
-                firstName = "Expiry",
-                lastName = "Owner"
-            });
+        using var enrollment = await client.SignInAsync($"expiry-api-{Guid.NewGuid():N}@example.test", "Expiry Owner");
         Assert.True(enrollment.IsSuccessStatusCode, await enrollment.Content.ReadAsStringAsync());
         var signed = await enrollment.Content.ReadFromJsonAsync<JsonElement>();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", signed.GetProperty("accessToken").GetString());

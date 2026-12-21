@@ -350,8 +350,7 @@ public sealed class TillSourcePostingTests(PostgreSqlTestFixture fixture)
     private static async Task<HttpClient> OpenShopAsync(ApiWebApplicationFactory factory)
     {
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
-        using var registered = await client.EnrollAsync(
-            new { email = $"till-sale-{Guid.NewGuid():N}@example.test", password = "Pass123!Aa", firstName = "Till", lastName = "Owner" });
+        using var registered = await client.SignInAsync($"till-sale-{Guid.NewGuid():N}@example.test", "Till Owner");
         registered.EnsureSuccessStatusCode();
         var auth = await registered.Content.ReadFromJsonAsync<JsonElement>();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.GetProperty("accessToken").GetString());

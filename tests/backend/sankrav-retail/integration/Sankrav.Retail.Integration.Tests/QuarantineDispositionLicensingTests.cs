@@ -257,7 +257,7 @@ public sealed partial class QuarantineDispositionLicensingTests : ExpiryDisposit
     {
         var email = $"quarantine-disposition-{Guid.NewGuid():N}@fixture.test";
         var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
-        using var enrollment = await client.EnrollAsync(new { email, password = "Pass123!Aa", firstName = "Test", lastName = "Manager" });
+        using var enrollment = await client.SignInAsync(email, "Test Manager");
         enrollment.EnsureSuccessStatusCode();
 #pragma warning disable CA2000 // The request payload must remain available until the send completes.
         var member = new Shop(client, (await enrollment.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!);
@@ -265,12 +265,8 @@ public sealed partial class QuarantineDispositionLicensingTests : ExpiryDisposit
         var shopId = ShopId(shop);
         using var invited = await SendAsync(shop, HttpMethod.Post, $"/api/shops/{shopId}/invitations", new { email, role = "Manager" });
         Assert.True(invited.IsSuccessStatusCode, await invited.Content.ReadAsStringAsync());
-        var invitation = await IdentityTestMailbox.ReadInvitationAsync(Factory, email);
-        using var accepted = await SendAsync(
-            member,
-            HttpMethod.Post,
-            $"/api/invitations/{invitation.Id}/accept",
-            new { token = invitation.Token });
+        var invitation = await AccountTestSession.ReadInvitationAsync(Factory, email);
+        using var accepted = await client.SignInAsync(email, handoff: invitation.Token);
         Assert.True(accepted.IsSuccessStatusCode, await accepted.Content.ReadAsStringAsync());
         using var scoped = await SendAsync(member, HttpMethod.Post, "/api/shops/switch", new { shopId });
         Assert.True(scoped.IsSuccessStatusCode, await scoped.Content.ReadAsStringAsync());

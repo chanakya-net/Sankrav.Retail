@@ -47,13 +47,7 @@ public abstract partial class BusinessPostingPeriodTestBase
         });
 
         var email = $"business-period-{Guid.NewGuid():N}@test.com";
-        var enrolled = await client.EnrollAsync(new
-        {
-            email,
-            password = "Pass123!Aa",
-            firstName = "Period",
-            lastName = "Owner",
-        });
+        var enrolled = await client.SignInAsync(email, "Period Owner");
         enrolled.EnsureSuccessStatusCode();
         var enrolledBody = await enrolled.Content.ReadFromJsonAsync<JsonElement>();
         var token = enrolledBody.GetProperty("accessToken").GetString()!;

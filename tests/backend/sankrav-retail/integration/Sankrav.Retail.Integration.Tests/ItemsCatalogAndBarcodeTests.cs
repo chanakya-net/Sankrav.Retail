@@ -155,8 +155,8 @@ public sealed class ItemsCatalogAndBarcodeTests(PostgreSqlTestFixture fixture) :
         using var client = CreateClient();
         var token = await RegisterAsync(client);
         var (shopId, ownerToken) = await CreateShopAsyncWithId(client, token);
-        var (_, email, password) = await AddUserAsync(client, ownerToken, shopId, "Manager");
-        var managerToken = await LoginAsync(client, email, password);
+        var (_, email) = await AddUserAsync(client, ownerToken, shopId, "Manager");
+        var managerToken = await LoginAsync(client, email);
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/items/barcodes/generate");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", managerToken);
@@ -173,8 +173,8 @@ public sealed class ItemsCatalogAndBarcodeTests(PostgreSqlTestFixture fixture) :
         using var client = CreateClient();
         var token = await RegisterAsync(client);
         var (shopId, ownerToken) = await CreateShopAsyncWithId(client, token);
-        var (_, staffEmail, staffPassword) = await AddUserAsync(client, ownerToken, shopId, "Staff");
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var (_, staffEmail) = await AddUserAsync(client, ownerToken, shopId, "Staff");
+        var staffToken = await LoginAsync(client, staffEmail);
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/items/barcodes/generate");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", staffToken);
@@ -294,8 +294,8 @@ public sealed class ItemsCatalogAndBarcodeTests(PostgreSqlTestFixture fixture) :
         using var client = CreateClient();
         var token = await RegisterAsync(client);
         var (shopId, ownerToken) = await CreateShopAsyncWithId(client, token);
-        var (_, staffEmail, staffPassword) = await AddUserAsync(client, ownerToken, shopId, "Staff");
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var (_, staffEmail) = await AddUserAsync(client, ownerToken, shopId, "Staff");
+        var staffToken = await LoginAsync(client, staffEmail);
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/items/barcodes/labels");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", staffToken);

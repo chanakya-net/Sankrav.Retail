@@ -45,14 +45,16 @@ public sealed class RequestTelemetryIntegrationTests(PostgreSqlTestFixture fixtu
         new RequestTelemetryMetrics(otherMeter).RecordDatabaseTelemetry(
             new RequestDatabaseTelemetry(), HttpMethods.Get, "<unmatched>", StatusCodes.Status404NotFound);
 
+        using var signIn = await client.SignInAsync($"telemetry-{Guid.NewGuid():N}@test.com");
+        var auth = await signIn.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
         var registrationResponse = await client.PostAsJsonAsync(
-            "/api/auth/enrollment/email/request",
-            new { email = $"telemetry-{Guid.NewGuid():N}@test.com" });
+            "/api/auth/token/refresh",
+            new { refreshToken = auth.GetProperty("refreshToken").GetString() });
 
         Assert.Equal(HttpStatusCode.OK, pingResponse.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, unauthorizedResponse.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, notFoundResponse.StatusCode);
-        Assert.Equal(HttpStatusCode.Accepted, registrationResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, registrationResponse.StatusCode);
 
         AssertRequestTelemetry(
             capture,
@@ -71,8 +73,8 @@ public sealed class RequestTelemetryIntegrationTests(PostgreSqlTestFixture fixtu
             expectedCommandCount: 0);
 
         var registration = capture.SingleFor(
-            route: "api/auth/enrollment/email/request",
-            statusCode: StatusCodes.Status202Accepted);
+            route: "api/auth/token/refresh",
+            statusCode: StatusCodes.Status200OK);
         Assert.True(registration.DatabaseDurationSeconds >= 0);
         Assert.True(registration.CommandCount > 0);
     }

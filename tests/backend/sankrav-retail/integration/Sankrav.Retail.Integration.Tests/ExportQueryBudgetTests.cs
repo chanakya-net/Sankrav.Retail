@@ -262,7 +262,7 @@ public sealed partial class ExportQueryBudgetTests(PostgreSqlTestFixture fixture
     private async Task<Seed> SeedAsync(int lines, bool outsideWindow = false)
     {
         await using var db = Owner();
-        var user = User.CreateWithEmail($"export-{Guid.NewGuid():N}@example.com", "hash", "Export", "User");
+        var user = User.FromAccount($"export-{Guid.NewGuid():N}@example.com", "Export User");
         var shop = Shop.Create("Export test", "Address", "City", "State", "560001", null, null, null);
         var service = Service.Create(shop.Id, "SVC", "Frozen service", null, 1m, null, 0, false, true, user.Id);
         var items = Enumerable.Range(

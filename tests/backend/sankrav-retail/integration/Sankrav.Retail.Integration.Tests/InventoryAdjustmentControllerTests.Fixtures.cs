@@ -20,14 +20,7 @@ public sealed partial class InventoryAdjustmentControllerTests
 
     private static async Task<string> RegisterAsync(HttpClient client)
     {
-        var response = await client.EnrollAsync(new
-        {
-            email = UniqueEmail(),
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "User",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}"
-        });
+        var response = await client.SignInAsync(UniqueEmail(), "Test User");
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("accessToken").GetString()!;
@@ -122,7 +115,7 @@ public sealed partial class InventoryAdjustmentControllerTests
         string role)
     {
         var email = UniqueEmail();
-        const string password = "StaffPass1!";
+
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/users");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerToken);
@@ -133,18 +126,14 @@ public sealed partial class InventoryAdjustmentControllerTests
             firstName = role,
             lastName = "Member",
             phoneNumber = UniquePhone(),
-            password,
-            confirmPassword = password,
+
+
             role,
         });
         using var response = await client.SeedVerifiedStaffAsync(request);
         response.EnsureSuccessStatusCode();
 
-        var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new
-        {
-            identifier = email,
-            password,
-        });
+        var loginResponse = await client.SignInAsync(email);
         loginResponse.EnsureSuccessStatusCode();
         var loginBody = await loginResponse.Content.ReadFromJsonAsync<JsonElement>();
         return loginBody.GetProperty("accessToken").GetString()!;
@@ -152,7 +141,7 @@ public sealed partial class InventoryAdjustmentControllerTests
 
     private static async Task SeedSimpleAdjustmentAsync(ApplicationDbContext db, Guid shopId)
     {
-        var performer = User.CreateWithEmail($"history-simple-{Guid.NewGuid():N}@test.com", "hash", "History", "Viewer");
+        var performer = User.FromAccount($"history-simple-{Guid.NewGuid():N}@test.com", "History Viewer");
         db.Users.Add(performer);
         var item = Item.Create(shopId, $"Simple Item {Guid.NewGuid():N}", null, "kg", $"SIMPLE-{Guid.NewGuid():N}", true, performer.Id);
         var batch = InventoryBatch.Create(

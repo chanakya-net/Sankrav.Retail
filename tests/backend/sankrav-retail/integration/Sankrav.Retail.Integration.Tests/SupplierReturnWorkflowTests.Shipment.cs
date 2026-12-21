@@ -146,7 +146,7 @@ public sealed partial class SupplierReturnWorkflowTests
             email = (await db.Users.SingleAsync(u => u.Id == membership.UserId)).Email;
             await db.SaveChangesAsync();
         }
-        var login = await JsonAsync(await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = "Pass123!Aa" }));
+        var login = await JsonAsync(await client.SignInAsync(email!));
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.GetProperty("accessToken").GetString());
         var detail = await JsonAsync(await client.GetAsync($"/api/purchase-receipts/{x.Receipt}"));
         var key = Guid.NewGuid().ToString();

@@ -27,7 +27,7 @@ public sealed partial class InventoryAdjustmentControllerTests
         using (var scope = _factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            var performer = User.CreateWithEmail($"history-performer-{Guid.NewGuid():N}@test.com", "hash", "History", "Actor");
+            var performer = User.FromAccount($"history-performer-{Guid.NewGuid():N}@test.com", "History Actor");
             db.Users.Add(performer);
 
             var item = Item.Create(shopId, $"Filtered Item {Guid.NewGuid():N}", null, "kg", $"HIST-{Guid.NewGuid():N}", true, performer.Id);
@@ -256,13 +256,13 @@ public sealed partial class InventoryAdjustmentControllerTests
         var token = await RegisterAsync(client);
         var (shopId, ownerToken) = await CreateShopAsync(client, token);
         var performerEmail = $"fallback-performer-{Guid.NewGuid():N}@test.com";
-        var voidedByPhone = UniquePhone();
+        var voidedByEmail = $"void-{Guid.NewGuid():N}@test.com";
 
         using (var scope = _factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            var performer = User.CreateWithEmail(performerEmail, "hash", string.Empty, string.Empty);
-            var voidedBy = User.CreateWithPhone(voidedByPhone, string.Empty, string.Empty);
+            var performer = User.FromAccount(performerEmail, performerEmail);
+            var voidedBy = User.FromAccount(voidedByEmail, voidedByEmail);
             db.Users.AddRange(performer, voidedBy);
 
             var item = Item.Create(shopId, $"Voided Item {Guid.NewGuid():N}", null, "kg", $"VOID-{Guid.NewGuid():N}", true, performer.Id);
@@ -318,14 +318,14 @@ public sealed partial class InventoryAdjustmentControllerTests
             await db.SaveChangesAsync();
         }
 
-        await VerifyDefaultAdjustmentHistoryAsync(client, ownerToken, performerEmail, voidedByPhone);
+        await VerifyDefaultAdjustmentHistoryAsync(client, ownerToken, performerEmail, voidedByEmail);
     }
 
     private static async Task VerifyDefaultAdjustmentHistoryAsync(
         HttpClient client,
         string ownerToken,
         string performerEmail,
-        string voidedByPhone)
+        string voidedByEmail)
     {
         using var defaultRequest = new HttpRequestMessage(HttpMethod.Get, "/api/inventory/adjustments");
         defaultRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerToken);
@@ -345,7 +345,7 @@ public sealed partial class InventoryAdjustmentControllerTests
         Assert.True(row.GetProperty("isVoided").GetBoolean());
         Assert.Equal("Wrong adjustment", row.GetProperty("voidReason").GetString());
         Assert.Equal(performerEmail, row.GetProperty("performedByDisplayName").GetString());
-        Assert.Equal(voidedByPhone, row.GetProperty("voidedByDisplayName").GetString());
+        Assert.Equal(voidedByEmail, row.GetProperty("voidedByDisplayName").GetString());
 #pragma warning disable xUnit2024 // Keep the original assertion and its failure diagnostics.
         Assert.True(row.GetProperty("voidedAt").ValueKind == JsonValueKind.String);
 #pragma warning restore xUnit2024

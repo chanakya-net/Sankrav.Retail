@@ -47,13 +47,13 @@ public abstract partial class SalesControllerTestBase
         Assert.Equal(HttpStatusCode.OK, recordResponse.StatusCode);
     }
 
-    private protected static async Task<(Guid UserId, string Email, string Password)> AddShopUserAsync(
+    private protected static async Task<(Guid UserId, string Email)> AddShopUserAsync(
         HttpClient client,
         string ownerToken,
         Guid shopId)
     {
         var email = $"member-{Guid.NewGuid():N}@test.com";
-        var password = "Pass123!Aa";
+
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/users");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerToken);
@@ -64,15 +64,15 @@ public abstract partial class SalesControllerTestBase
             firstName = "Shop",
             lastName = "Member",
             phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-            password,
-            confirmPassword = password,
+
+
             role = "Staff",
         });
 
         using var response = await client.SeedVerifiedStaffAsync(request);
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        return (body.GetProperty("userId").GetGuid(), email, password);
+        return (body.GetProperty("userId").GetGuid(), email);
     }
 
     private protected static async Task<IReadOnlyList<JsonElement>> ReadNdjsonAsync(HttpResponseMessage response)
@@ -106,13 +106,9 @@ public abstract partial class SalesControllerTestBase
         return body.EnumerateArray().First().GetProperty("shopId").GetGuid();
     }
 
-    private protected static async Task<string> LoginAsync(HttpClient client, string email, string password)
+    private protected static async Task<string> LoginAsync(HttpClient client, string email)
     {
-        var response = await client.PostAsJsonAsync("/api/auth/login", new
-        {
-            identifier = email,
-            password,
-        });
+        var response = await client.SignInAsync(email);
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("accessToken").GetString()!;

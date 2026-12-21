@@ -314,12 +314,12 @@ public sealed class PartyGstLookupTests : IAsyncLifetime, IDisposable
     private static async Task<string> CreateStaffAsync(HttpClient client, string ownerToken, Guid shopId)
     {
         var email = $"party-test-staff-{Guid.NewGuid():N}@test.com";
-        const string password = "Pass123!Aa";
+
         using var seed = AuthedPost("/api/users", ownerToken, new
         {
             email,
-            password,
-            confirmPassword = password,
+
+
             firstName = "Test",
             lastName = "Staff",
             phoneNumber = "+919876543211",
@@ -328,7 +328,7 @@ public sealed class PartyGstLookupTests : IAsyncLifetime, IDisposable
         });
         using var seeded = await client.SeedVerifiedStaffAsync(seed);
         seeded.EnsureSuccessStatusCode();
-        using var login = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password });
+        using var login = await client.SignInAsync(email);
         login.EnsureSuccessStatusCode();
         return (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
     }

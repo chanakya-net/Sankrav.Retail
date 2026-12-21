@@ -46,14 +46,7 @@ public sealed partial class ProfitLossControllerTests(PostgreSqlTestFixture fixt
     private static async Task<(string AccessToken, string Email)> RegisterAsync(HttpClient client)
     {
         var email = UniqueEmail();
-        var response = await client.EnrollAsync(new
-        {
-            email,
-            password = "Pass123!Aa",
-            firstName = "PL",
-            lastName = "Tester",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-        });
+        var response = await client.SignInAsync(email, "PL Tester");
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return (body.GetProperty("accessToken").GetString()!, email);
@@ -80,14 +73,14 @@ public sealed partial class ProfitLossControllerTests(PostgreSqlTestFixture fixt
         return (body.GetProperty("activeShopId").GetGuid(), body.GetProperty("accessToken").GetString()!);
     }
 
-    private static async Task<(Guid UserId, string Email, string Password)> AddShopUserAsync(
+    private static async Task<(Guid UserId, string Email)> AddShopUserAsync(
         HttpClient client,
         string ownerToken,
         Guid shopId,
         string role)
     {
         var email = UniqueEmail();
-        var password = "StaffPass1!";
+
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/users");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerToken);
@@ -98,24 +91,20 @@ public sealed partial class ProfitLossControllerTests(PostgreSqlTestFixture fixt
             firstName = "Shop",
             lastName = role,
             phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-            password,
-            confirmPassword = password,
+
+
             role,
         });
 
         using var response = await client.SeedVerifiedStaffAsync(request);
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        return (body.GetProperty("userId").GetGuid(), email, password);
+        return (body.GetProperty("userId").GetGuid(), email);
     }
 
-    private static async Task<string> LoginAsync(HttpClient client, string email, string password)
+    private static async Task<string> LoginAsync(HttpClient client, string email)
     {
-        var response = await client.PostAsJsonAsync("/api/auth/login", new
-        {
-            identifier = email,
-            password,
-        });
+        var response = await client.SignInAsync(email);
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("accessToken").GetString()!;

@@ -441,8 +441,8 @@ public sealed partial class PurchaseOrderReceivingTests(PostgreSqlTestFixture fi
         var supplier = await CreateSupplierAsync(client, owner, "Authority supplier");
         var (poId, lineId) = await CreatePlacedSingleLinePoAsync(client, owner, supplier, "Authority");
         var shopId = await GetShopIdFromTokenAsync(client, owner);
-        var user = await AddUserAsync(client, owner, shopId, revoked ? "Manager" : "Staff");
-        var memberToken = await LoginAsync(client, user.Email, user.Password);
+        var memberEmail = await AddUserAsync(client, owner, shopId, revoked ? "Manager" : "Staff");
+        var memberToken = await LoginAsync(client, memberEmail);
         var operation = Guid.NewGuid();
         var lot = Lot(lineId, "A", 1, 10);
         (await PostLotsAsync(client, owner, poId, [lot], operation)).EnsureSuccessStatusCode();
@@ -450,7 +450,7 @@ public sealed partial class PurchaseOrderReceivingTests(PostgreSqlTestFixture fi
         {
             await using var scope = _factory.Services.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            var member = await db.Users.SingleAsync(u => u.Email == user.Email);
+            var member = await db.Users.SingleAsync(u => u.Email == memberEmail);
             var membership = await db.ShopMemberships.SingleAsync(m => m.UserId == member.Id && m.ShopId == shopId);
             membership.ChangeAuthority(ShopRole.Manager, MembershipStatus.Removed);
             await db.SaveChangesAsync();

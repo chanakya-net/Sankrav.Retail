@@ -31,13 +31,7 @@ public sealed class SellableSearchTests(PostgreSqlTestFixture fixture) : IAsyncL
             BaseAddress = new("https://localhost"),
             AllowAutoRedirect = false,
         });
-        using var enrolled = await client.EnrollAsync(new
-        {
-            email = $"sellable-search-{Guid.NewGuid():N}@example.test",
-            password = "Pass123!Aa",
-            firstName = "Search",
-            lastName = "Owner",
-        });
+        using var enrolled = await client.SignInAsync($"sellable-search-{Guid.NewGuid():N}@example.test", "Search Owner");
         Assert.True(enrolled.IsSuccessStatusCode, await enrolled.Content.ReadAsStringAsync());
 
         var auth = await enrolled.Content.ReadFromJsonAsync<JsonElement>();

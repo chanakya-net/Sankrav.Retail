@@ -1,11 +1,7 @@
 # kind	entry point	licence action	action group	request classification
 handler	Sankrav.Retail.Application.Features.Audit.Commands.RebuildAuditTable.RebuildAuditTableCommandHandler.HandleAsync	History	history	-
 handler	Sankrav.Retail.Application.Features.Audit.Queries.ListRecentAuditEvents.ListRecentAuditEventsQueryHandler.HandleAsync	History	history	-
-handler	Sankrav.Retail.Application.Features.Auth.Commands.Login.LoginCommandHandler.HandleAsync	Authentication	authentication	-
 handler	Sankrav.Retail.Application.Features.Auth.Commands.RefreshToken.RefreshTokenCommandHandler.HandleAsync	Authentication	authentication	-
-handler	Sankrav.Retail.Application.Features.Auth.Commands.RequestAccountDeletion.RequestAccountDeletionCommandHandler.HandleAsync	Authentication	authentication	-
-handler	Sankrav.Retail.Application.Features.Auth.Commands.RequestPasswordReset.RequestPasswordResetCommandHandler.HandleAsync	Authentication	authentication	-
-handler	Sankrav.Retail.Application.Features.Auth.Commands.ResetPassword.ResetPasswordCommandHandler.HandleAsync	Authentication	authentication	-
 handler	Sankrav.Retail.Application.Features.Auth.Commands.RevokeToken.RevokeTokenCommandHandler.HandleAsync	Authentication	authentication	-
 handler	Sankrav.Retail.Application.Features.BankAccounts.Commands.AddBankAccount.AddBankAccountCommandHandler.HandleAsync	OperationalCapacity	operational-capacity	-
 handler	Sankrav.Retail.Application.Features.BankAccounts.Commands.DeleteBankAccount.DeleteBankAccountCommandHandler.HandleAsync	OperationalCapacity	operational-capacity	-
@@ -197,14 +193,10 @@ handler	Sankrav.Retail.Application.Features.Tills.Queries.GetTillCapabilities.Ge
 handler	Sankrav.Retail.Application.Features.Tills.Queries.GetTillOperation.GetTillOperationQueryHandler.HandleAsync	Recovery	recovery	-
 handler	Sankrav.Retail.Application.Features.Tills.Queries.GetTillSession.GetTillSessionQueryHandler.HandleAsync	History	history	-
 handler	Sankrav.Retail.Application.Features.Tills.Queries.GetTillSessions.GetTillSessionsQueryHandler.HandleAsync	History	history	-
-handler	Sankrav.Retail.Application.Features.Users.Commands.AcceptShopInvitation.AcceptShopInvitationCommandHandler.HandleAsync	OperationalCapacity	operational-capacity	-
-handler	Sankrav.Retail.Application.Features.Users.Commands.ChangeMyPassword.ChangeMyPasswordCommandHandler.HandleAsync	Authentication	authentication	-
-handler	Sankrav.Retail.Application.Features.Users.Commands.CompleteInvitationOnboarding.CompleteInvitationOnboardingCommandHandler.HandleAsync	OperationalCapacity	operational-capacity	-
 handler	Sankrav.Retail.Application.Features.Users.Commands.InviteShopMember.InviteShopMemberCommandHandler.HandleAsync	OperationalCapacity	operational-capacity	-
 handler	Sankrav.Retail.Application.Features.Users.Commands.RevokeShopInvitation.RevokeShopInvitationCommandHandler.HandleAsync	MemberRemoval	billing-and-member-removal	-
 handler	Sankrav.Retail.Application.Features.Users.Commands.UpdateMyProfile.UpdateMyProfileCommandHandler.HandleAsync	Authentication	authentication	-
 handler	Sankrav.Retail.Application.Features.Users.Commands.UpdateShopMembership.UpdateShopMembershipCommandHandler.HandleAsync	OperationalCapacity	operational-capacity	-
-handler	Sankrav.Retail.Application.Features.Users.Queries.GetInvitationOnboardingContext.GetInvitationOnboardingContextQueryHandler.HandleAsync	Authentication	authentication	-
 handler	Sankrav.Retail.Application.Features.Users.Queries.GetShopInvitations.GetShopInvitationsQueryHandler.HandleAsync	History	history	-
 handler	Sankrav.Retail.Application.Features.Users.Queries.GetShopUsers.GetShopUsersQueryHandler.HandleAsync	History	history	-
 reconciliation	AcknowledgeVariance	Recovery	recovery	-
@@ -229,8 +221,6 @@ route	DELETE /api/shops/{shopId:guid}/tax-profile/offline-cutover	BasicShopSetup
 route	DELETE /api/suppliers/{supplierId:guid}	SourceCorrection	source-correction	protected/request
 route	DELETE /api/users/me/sessions/{sessionId:guid}	Authentication	authentication	protected/request
 route	GET /api/audit/events	History	history	protected/request
-route	GET /api/auth/phone/availability	Authentication	authentication	protected/request
-route	GET /api/auth/sign-in-methods	Authentication	authentication	protected/request
 route	GET /api/bank-accounts	History	history	protected/request
 route	GET /api/billing/accounts	Billing	authentication-or-billing	protected/request
 route	GET /api/billing/accounts/{accountId:guid}/access	Billing	authentication-or-billing	protected/request
@@ -320,6 +310,8 @@ route	GET /api/gst-returns/{returnType}/{period}	History	history	protected/reque
 route	GET /api/gst-returns/{returnType}/{period}/gstr1	History	history	protected/request
 route	GET /api/gst-returns/{returnType}/{period}/gstr1/export	History	history	protected/request
 route	GET /api/gst/outward-ledger/gaps	History	history	protected/request
+route	GET /api/identity/bootstrap	Authentication	authentication	protected/request
+route	GET /api/identity/callback	Authentication	authentication	protected/request
 route	GET /api/inventory/adjustments	History	history	protected/request
 route	GET /api/inventory/batches	History	history	protected/request
 route	GET /api/inventory/batches/available	History	history	protected/request
@@ -399,21 +391,6 @@ route	PATCH /api/items/{itemId:guid}	OperationalCapacity	operational-capacity	pr
 route	PATCH /api/services/{serviceId:guid}	OperationalCapacity	operational-capacity	protected/request
 route	PATCH /api/shops/{shopId:guid}/members/{targetUserId:guid}	OperationalCapacity	operational-capacity	protected/source
 route	POST /api/audit/tables/rebuild	History	history	protected/request
-route	POST /api/auth/account-deletion-requests	Authentication	authentication	protected/request
-route	POST /api/auth/email-change/confirm	Authentication	authentication	protected/request
-route	POST /api/auth/email-change/request	Authentication	authentication	protected/request
-route	POST /api/auth/enrollment/email/confirm	Authentication	authentication	protected/request
-route	POST /api/auth/enrollment/email/request	Authentication	authentication	protected/request
-route	POST /api/auth/login	Authentication	authentication	protected/request
-route	POST /api/auth/password-reset/confirm	Authentication	authentication	protected/request
-route	POST /api/auth/password-reset/request	Authentication	authentication	protected/request
-route	POST /api/auth/phone/change/confirm	Authentication	authentication	protected/request
-route	POST /api/auth/phone/change/request	Authentication	authentication	protected/request
-route	POST /api/auth/phone/enrollment/confirm	Authentication	authentication	protected/request
-route	POST /api/auth/phone/enrollment/request	Authentication	authentication	protected/request
-route	POST /api/auth/phone/login/confirm	Authentication	authentication	protected/request
-route	POST /api/auth/phone/login/request	Authentication	authentication	protected/request
-route	POST /api/auth/reauthenticate	Authentication	authentication	protected/request
 route	POST /api/auth/token/refresh	Authentication	authentication	protected/request
 route	POST /api/auth/token/revoke	Authentication	authentication	protected/request
 route	POST /api/bank-accounts	OperationalCapacity	operational-capacity	protected/source
@@ -478,6 +455,12 @@ route	POST /api/gst-returns/{returnType}/{period}/file	SourceCorrection	source-c
 route	POST /api/gst-returns/{returnType}/{period}/prepare	SourceCorrection	source-correction	protected/request
 route	POST /api/gst/outward-ledger/backfill	OperationalCapacity	operational-capacity	protected/source
 route	POST /api/hsn/lookup	BasicShopSetup	basic-shop-setup	protected/request
+route	POST /api/identity/app/bind	Authentication	authentication	protected/request
+route	POST /api/identity/app/complete	Authentication	authentication	protected/request
+route	POST /api/identity/app/start	Authentication	authentication	protected/request
+route	POST /api/identity/complete	Authentication	authentication	protected/request
+route	POST /api/identity/invitation	Authentication	authentication	protected/request
+route	POST /api/identity/start	Authentication	authentication	protected/request
 route	POST /api/inventory/adjustments/{adjustmentId:guid}/void	SourceCorrection	source-correction	protected/request
 route	POST /api/inventory/batches/{batchId:guid}/adjust	GeneralStock	general-stock	protected/request
 route	POST /api/inventory/batches/{batchId:guid}/count	GeneralStock	general-stock	protected/recover-then-source
@@ -487,9 +470,6 @@ route	POST /api/inventory/batches/{id:guid}/dispositions	SafetyDisposition	safet
 route	POST /api/inventory/inbound	NewTrading	new-trading	protected/request
 route	POST /api/inventory/inbound/batch	NewTrading	new-trading	protected/recover-then-source
 route	POST /api/inventory/receipts/{receiptValueId:guid}/cost-corrections	SourceCorrection	source-correction	protected/request
-route	POST /api/invitations/{invitationId:guid}/accept	OperationalCapacity	operational-capacity	protected/source
-route	POST /api/invitations/{invitationId:guid}/onboarding/complete	OperationalCapacity	operational-capacity	anonymous/source
-route	POST /api/invitations/{invitationId:guid}/onboarding/context	Authentication	authentication	anonymous/request
 route	POST /api/items	OperationalCapacity	operational-capacity	protected/recover-then-source
 route	POST /api/items/barcodes/generate	OperationalCapacity	operational-capacity	protected/request
 route	POST /api/items/barcodes/labels	History	history	protected/request
@@ -548,8 +528,9 @@ route	POST /api/tills/sessions	OperationalCapacity	operational-capacity	protecte
 route	POST /api/tills/sessions/{id:guid}/cash-movements	OperationalCapacity	operational-capacity	protected/source
 route	POST /api/tills/sessions/{id:guid}/close	TillCompletion	till-completion	protected/source
 route	POST /api/tills/sessions/{id:guid}/review	TillCompletion	till-completion	protected/source
-route	POST /api/users/me/change-password	Authentication	authentication	protected/request
 route	POST /api/users/me/sessions/revoke-all	Authentication	authentication	protected/request
+route	POST /internal/identity/backchannel-logout	InternalService	internal	protected/request
+route	POST /internal/identity/events	InternalService	internal	protected/request
 route	POST /internal/licensing/v1/capacity-reductions/consume	InternalService	internal	anonymous/request
 route	POST /internal/licensing/v1/capacity-reductions/manifest	InternalService	internal	anonymous/request
 route	POST /internal/licensing/v1/capacity-reductions/reserve	InternalService	internal	anonymous/request
@@ -589,6 +570,7 @@ writer	Sankrav.Retail.Api.Internal.LicenceAuthorityNotifications	InternalService
 writer	Sankrav.Retail.Api.Services.Realtime.RealtimeRevocationWorker	InternalService	internal	-
 writer	Sankrav.Retail.Api.Startup.ApplicationModelWarmupService	InternalService	internal	-
 writer	Sankrav.Retail.Application.Features.Sales.Commands.SyncOfflineSales.OfflineSalePoster	Recovery	recovery	-
+writer	Sankrav.Retail.Infrastructure.Account.AccountWorker	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Billing.BillingChangeHintListener	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Billing.ShopAffiliationDeliveryWorker	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Billing.ShopRegistrationWorker	InternalService	internal	-
@@ -596,9 +578,6 @@ writer	Sankrav.Retail.Infrastructure.Billing.TrialActivationDeliveryWorker	Inter
 writer	Sankrav.Retail.Infrastructure.Data.RuntimeRoleGuard	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Licensing.MerchantEntitlementDelivery	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Services.Audit.AuditShipperWorker	InternalService	internal	-
-writer	Sankrav.Retail.Infrastructure.Services.Auth.IdentityMailWorker	InternalService	internal	-
-writer	Sankrav.Retail.Infrastructure.Services.Auth.IdentitySmsWorker	InternalService	internal	-
-writer	Sankrav.Retail.Infrastructure.Services.Auth.PendingInvitationUserCleanupWorker	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Services.Exports.ExportJobRetentionWorker	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Services.Exports.ExportJobWorker	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Services.Exports.TallyExportRetentionWorker	InternalService	internal	-

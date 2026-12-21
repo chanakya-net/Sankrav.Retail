@@ -178,14 +178,7 @@ public sealed class FractionalQuantityTests(PostgreSqlTestFixture fixture) : IAs
 
     private static async Task<string> CreateShopTokenAsync(HttpClient client)
     {
-        var enroll = await client.EnrollAsync(new
-        {
-            email = $"fractional-{Guid.NewGuid():N}@test.com",
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "User",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-        });
+        var enroll = await client.SignInAsync($"fractional-{Guid.NewGuid():N}@test.com", "Test User");
         enroll.EnsureSuccessStatusCode();
         var enrolled = await enroll.Content.ReadFromJsonAsync<JsonElement>();
         var token = enrolled.GetProperty("accessToken").GetString()!;

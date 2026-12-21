@@ -42,14 +42,7 @@ public abstract class PurchaseOrdersControllerTestBase(PostgreSqlTestFixture fix
 
     private protected static async Task<string> RegisterAsync(HttpClient client)
     {
-        var response = await client.EnrollAsync(new
-        {
-            email = UniqueEmail(),
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "User",
-            phoneNumber = UniquePhone(),
-        });
+        var response = await client.SignInAsync(UniqueEmail(), "Test User");
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("accessToken").GetString()!;
@@ -74,13 +67,9 @@ public abstract class PurchaseOrdersControllerTestBase(PostgreSqlTestFixture fix
         return body.GetProperty("accessToken").GetString()!;
     }
 
-    private protected static async Task<string> LoginAsync(HttpClient client, string email, string password)
+    private protected static async Task<string> LoginAsync(HttpClient client, string email)
     {
-        var response = await client.PostAsJsonAsync("/api/auth/login", new
-        {
-            identifier = email,
-            password,
-        });
+        var response = await client.SignInAsync(email);
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("accessToken").GetString()!;
@@ -96,14 +85,14 @@ public abstract class PurchaseOrdersControllerTestBase(PostgreSqlTestFixture fix
         return body.EnumerateArray().First().GetProperty("shopId").GetGuid();
     }
 
-    private protected static async Task<(string Email, string Password)> AddUserAsync(
+    private protected static async Task<string> AddUserAsync(
         HttpClient client,
         string ownerToken,
         Guid shopId,
         string role)
     {
         var userEmail = UniqueEmail();
-        var userPassword = "Pass123!Aa";
+
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/users");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerToken);
@@ -114,20 +103,20 @@ public abstract class PurchaseOrdersControllerTestBase(PostgreSqlTestFixture fix
             firstName = "Shop",
             lastName = role,
             phoneNumber = UniquePhone(),
-            password = userPassword,
-            confirmPassword = userPassword,
+
+
             role,
         });
         using var response = await client.SeedVerifiedStaffAsync(request);
         response.EnsureSuccessStatusCode();
 
-        return (userEmail, userPassword);
+        return userEmail;
     }
 
-    private protected static async Task<(string Email, string Password)> AddStaffAsync(HttpClient client, string ownerToken, Guid shopId) =>
+    private protected static async Task<string> AddStaffAsync(HttpClient client, string ownerToken, Guid shopId) =>
         await AddUserAsync(client, ownerToken, shopId, "Staff");
 
-    private protected static async Task<(string Email, string Password)> AddManagerAsync(
+    private protected static async Task<string> AddManagerAsync(
         HttpClient client,
         string ownerToken,
         Guid shopId) =>

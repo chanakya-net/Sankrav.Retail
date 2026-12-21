@@ -74,46 +74,6 @@ public sealed partial class RateLimitIntegrationTests
     /// Everything a caller can observe except the per-request trace id: status, the limit headers,
     /// and the body's title, detail and message, with Retry-After apart because it is a countdown.
     /// </summary>
-    private static async Task<(string Visible, int? RetryAfter)> PublicOutcomeAsync(HttpResponseMessage response)
-    {
-        static string Header(HttpResponseMessage r, string name) =>
-            r.Headers.TryGetValues(name, out var values) ? string.Join(",", values) : "-";
-
-        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        static string Field(JsonElement root, string name) =>
-            root.TryGetProperty(name, out var value) ? value.ToString() : "-";
-
-        var visible = string.Join(
-            "|",
-            ((int)response.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture),
-            Header(response, "X-RateLimit-Limit"),
-            Header(response, "X-RateLimit-Remaining"),
-            Field(body.RootElement, "title"),
-            Field(body.RootElement, "detail"),
-            Field(body.RootElement, "message"));
-        var retryAfter = response.Headers.RetryAfter?.Delta is { } delta ? (int?)delta.TotalSeconds : null;
-        return (visible, retryAfter);
-    }
-
-    private static async Task<Guid> SeedVerifiedUserAsync(WebApplicationFactory<Program> factory, string email)
-    {
-        using var scope = factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
-        var user = User.CreateWithEmail(email, hasher.Hash(Password), "Rate", "Limit");
-        user.VerifyEmail(email);
-        db.Users.Add(user);
-        await db.SaveChangesAsync();
-        return user.Id;
-    }
-
-    private static async Task<int> CountResetTokensAsync(WebApplicationFactory<Program> factory, Guid userId)
-    {
-        using var scope = factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        return await db.Set<PasswordResetToken>().CountAsync(x => x.UserId == userId);
-    }
-
     private async Task<List<string>> ReadBucketsAsync()
     {
         await using var connection = new NpgsqlConnection(_factory.MigratorConnectionString);

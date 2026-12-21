@@ -163,7 +163,7 @@ public abstract partial class BusinessPostingPeriodTestBase(
 
     private protected static async Task<Shop> SwitchTokenAsync(Shop shop)
     {
-        using var login = await shop.Client.PostAsJsonAsync("/api/auth/login", new { identifier = shop.Email, password = "Pass123!Aa" });
+        using var login = await shop.Client.SignInAsync(shop.Email);
         var loginBody = await login.Content.ReadAsStringAsync();
         Assert.True(login.StatusCode == HttpStatusCode.OK, loginBody);
         var signedIn = shop with { Token = JsonElement.Parse(loginBody).GetProperty("accessToken").GetString()! };

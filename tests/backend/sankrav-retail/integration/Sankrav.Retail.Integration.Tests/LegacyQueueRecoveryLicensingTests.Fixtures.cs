@@ -75,6 +75,7 @@ public sealed partial class LegacyQueueRecoveryLicensingTests
         bool seed671dBatch = true)
 #pragma warning restore IB1004
     {
+        Assert.Same(host, AccountTestSession.Factory(client));
         var scope = vectors.GetProperty("scope");
         var shopId = scope.GetProperty("shopId").GetGuid();
         var userId = scope.GetProperty("userId").GetGuid();
@@ -83,7 +84,7 @@ public sealed partial class LegacyQueueRecoveryLicensingTests
         var v6 = vectors.GetProperty("v1FrozenDocument");
         var evidenceAt = applyAt <= At("2027-01-20T11:50:00Z") ? applyAt : At("2027-01-20T11:20:00Z");
 
-        await SeedPinnedIdentityAndCatalogAsync(host, shopId, userId, email, v7, v6, evidenceAt, seed7ff1Batch, seed671dBatch);
+        await SeedPinnedIdentityAndCatalogAsync(shopId, userId, email, v7, v6, evidenceAt, seed7ff1Batch, seed671dBatch);
         var session = await LoginPinnedOwnerAsync(client, email, shopId, applyAt.AddDays(400));
 
         _clock.Now = applyAt;
@@ -122,7 +123,6 @@ public sealed partial class LegacyQueueRecoveryLicensingTests
 
 #pragma warning disable IB1004 // Keep existing fixture arguments and test data bindings.
     private async Task SeedPinnedIdentityAndCatalogAsync(
-        ApiWebApplicationFactory host,
         Guid shopId,
         Guid userId,
         string email,
@@ -133,12 +133,18 @@ public sealed partial class LegacyQueueRecoveryLicensingTests
         bool seed671dBatch)
 #pragma warning restore IB1004
     {
-        using var diScope = host.Services.CreateScope();
-        var hasher = diScope.ServiceProvider.GetRequiredService<IPasswordHasher>();
         await using var db = Open(Migrator);
 
-        var user = User.CreateWithEmail(email, hasher.Hash(OwnerPassword), "Frozen", "Owner");
-        user.VerifyEmail(email);
+        var user = User.FromAccount(email, "Frozen Owner");
+        db.Add(new AccountLink
+        {
+            Id = Guid.NewGuid(),
+            Issuer = "https://accounts.sankrav.test:8443",
+            Subject = SyntheticAccounts.SubjectFor(email),
+            UserId = userId,
+            LinkedAt = evidenceAt,
+        });
+
         db.Entry(user).Property(x => x.Id).CurrentValue = userId;
         db.Users.Add(user);
 
@@ -209,7 +215,7 @@ public sealed partial class LegacyQueueRecoveryLicensingTests
         _clock.Now = EntitlementSnapshotsV1.Instant(TimeProvider.System);
         try
         {
-            using var login = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = OwnerPassword }, Ct);
+            using var login = await client.SignInAsync(email);
             var initialToken = (await ReadSuccessAsync(login)).GetProperty("accessToken").GetString()!;
             await SwitchClientShopAsync(client, initialToken, shopId, authUntil);
             var token = client.DefaultRequestHeaders.Authorization!.Parameter!;

@@ -26,7 +26,6 @@ namespace Sankrav.Retail.Integration.Tests;
 [Collection("Integration Tests")]
 public sealed partial class RateLimitIntegrationTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
 {
-    private const string Password = "Correct-Horse-9!";
 
     private readonly ApiWebApplicationFactory _factory = new(fixture);
 
@@ -40,41 +39,21 @@ public sealed partial class RateLimitIntegrationTests(PostgreSqlTestFixture fixt
     }
 
     [Fact]
-    public async Task Login_ShouldBeRateLimited_AfterExceedingLimit()
+    public async Task StartAndInvitationShareOneAddressBudgetWithoutStoringRawIdentifiers()
     {
         using var scopeFactory = CreateRateLimitFactory();
-        var client = scopeFactory.CreateClient();
-        var loginRequest = new LoginRequest("test@example.com", "Password123!");
-
-        for (int i = 0; i < 10; i++)
+        using var client = scopeFactory.CreateClient();
+        client.BaseAddress = new Uri("https://retail.sankrav.test:9443");
+        const string address = "198.51.100.90";
+        for (var i = 0; i < 30; i++)
         {
-            var response = await client.PostAsJsonAsync("api/auth/login", loginRequest);
-            Assert.NotEqual((HttpStatusCode)429, response.StatusCode);
+            using var response = await PostAsync(client, "/api/identity/start", new { }, address);
+            Assert.NotEqual(HttpStatusCode.TooManyRequests, response.StatusCode);
         }
-
-        var rateLimitedResponse = await client.PostAsJsonAsync("api/auth/login", loginRequest);
-
-        Assert.Equal((HttpStatusCode)429, rateLimitedResponse.StatusCode);
-    }
-
-    [Fact]
-    public async Task Login_ShouldTriggerBackoff_WhenLimitExceeded()
-    {
-        using var scopeFactory = CreateRateLimitFactory();
-        var client = scopeFactory.CreateClient();
-        var loginRequest = new LoginRequest("test@example.com", "Password123!");
-
-        for (int i = 0; i < 11; i++)
-        {
-            await client.PostAsJsonAsync("api/auth/login", loginRequest);
-        }
-
-        var blockedResponse = await client.PostAsJsonAsync("api/auth/login", loginRequest);
-
-        Assert.Equal((HttpStatusCode)429, blockedResponse.StatusCode);
-
-        var content = await blockedResponse.Content.ReadAsStringAsync();
-        Assert.Contains("Rate limit reached or backoff in effect", content);
+        using var blocked = await PostAsync(client, "/api/identity/invitation", new { }, address);
+        Assert.Equal(HttpStatusCode.TooManyRequests, blocked.StatusCode);
+        Assert.NotNull(blocked.Headers.RetryAfter);
+        Assert.DoesNotContain(await ReadBucketsAsync(), bucket => bucket.Contains(address, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -174,124 +153,6 @@ public sealed partial class RateLimitIntegrationTests(PostgreSqlTestFixture fixt
     }
 
     [Fact]
-    public async Task RotatingIps_CannotExceedDestinationBudget()
-    {
-        using var scopeFactory = CreateRateLimitFactory();
-        var client = scopeFactory.CreateClient();
-        var userId = await SeedVerifiedUserAsync(scopeFactory, "owner@shop.test");
-
-        var statuses = new List<HttpStatusCode>();
-        for (var i = 1; i <= 10; i++)
-        {
-            var response = await PostAsync(
-                client,
-                "api/auth/password-reset/request",
-                new { email = "owner@shop.test" },
-                peer: $"198.51.100.{i}");
-            statuses.Add(response.StatusCode);
-        }
-
-        Assert.Equal(3, statuses.Count(s => s == HttpStatusCode.OK));
-        Assert.Equal(7, statuses.Count(s => s == HttpStatusCode.TooManyRequests));
-        Assert.Equal(3, await CountResetTokensAsync(scopeFactory, userId));
-    }
-
-    [Fact]
-    public async Task EmailCaseAndWhitespace_ShareBudget()
-    {
-        using var scopeFactory = CreateRateLimitFactory(new() { ["RateLimiting:Account:Limit"] = "3" });
-        var client = scopeFactory.CreateClient();
-        string[] variants = [" User@Example.com ", "user@example.com", "USER@EXAMPLE.COM", "user@Example.com "];
-
-        var statuses = new List<HttpStatusCode>();
-        for (var i = 0; i < variants.Length; i++)
-        {
-            var response = await PostAsync(
-                client,
-                "api/auth/login",
-                new { identifier = variants[i], password = "wrong-password" },
-                peer: $"203.0.113.{i + 1}");
-            statuses.Add(response.StatusCode);
-        }
-
-        Assert.All(statuses.Take(3), s => Assert.NotEqual(HttpStatusCode.TooManyRequests, s));
-        Assert.Equal(HttpStatusCode.TooManyRequests, statuses[3]);
-    }
-
-    [Fact]
-    public async Task UnknownAndKnownDestination_HaveSamePublicOutcome()
-    {
-        using var scopeFactory = CreateRateLimitFactory();
-        var client = scopeFactory.CreateClient();
-        await SeedVerifiedUserAsync(scopeFactory, "known@shop.test");
-        var peer = 0;
-
-        async Task<List<(string Visible, int? RetryAfter)>> ObserveAsync(string email)
-        {
-            var outcomes = new List<(string Visible, int? RetryAfter)>();
-            for (var i = 0; i < 4; i++)
-            {
-                var response = await PostAsync(client, "api/auth/password-reset/request", new { email }, peer: $"192.0.2.{++peer}");
-                outcomes.Add(await PublicOutcomeAsync(response));
-            }
-
-            return outcomes;
-        }
-
-        var known = await ObserveAsync("known@shop.test");
-        var unknown = await ObserveAsync("nobody@shop.test");
-
-        Assert.Equal(known.Select(o => o.Visible), unknown.Select(o => o.Visible));
-        Assert.StartsWith("200|", known[0].Visible, StringComparison.Ordinal);
-        Assert.StartsWith("429|", known[3].Visible, StringComparison.Ordinal);
-        // Retry-After counts down from each destination's own first request, so the two can
-        // differ by the second that elapsed between them; what must not differ is its presence.
-        Assert.All(known.Zip(unknown), pair =>
-        {
-            Assert.Equal(pair.First.RetryAfter is null, pair.Second.RetryAfter is null);
-            Assert.InRange(Math.Abs((pair.First.RetryAfter ?? 0) - (pair.Second.RetryAfter ?? 0)), 0, 2);
-        });
-    }
-
-    [Fact]
-    public async Task PersistedBuckets_ContainNoRawIdentifiers()
-    {
-        using var scopeFactory = CreateRateLimitFactory();
-        var client = scopeFactory.CreateClient();
-
-        await PostAsync(client, "api/auth/password-reset/request", new { email = "secret.person@shop.test" }, peer: "198.51.100.77");
-        await PostAsync(
-            client,
-            "api/auth/login",
-            new { identifier = "secret.person@shop.test", password = "wrong-password" },
-            peer: "198.51.100.77");
-
-        var rows = await ReadBucketsAsync();
-        Assert.NotEmpty(rows);
-        Assert.All(rows, row =>
-        {
-            Assert.DoesNotContain("secret.person", row, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("198.51.100.77", row, StringComparison.Ordinal);
-        });
-    }
-
-    [Fact]
-    public async Task MissingBody_StillConsumesAddressBudget()
-    {
-        using var scopeFactory = CreateRateLimitFactory();
-        var client = scopeFactory.CreateClient();
-
-        var statuses = new List<HttpStatusCode>();
-        for (var i = 0; i < 11; i++)
-        {
-            statuses.Add((await PostAsync(client, "api/auth/login", new { }, peer: "198.51.100.90")).StatusCode);
-        }
-
-        Assert.All(statuses.Take(10), s => Assert.Equal(HttpStatusCode.BadRequest, s));
-        Assert.Equal(HttpStatusCode.TooManyRequests, statuses[10]);
-    }
-
-    [Fact]
     public async Task UntrustedForwardedFor_DoesNotCreateFreshBucket()
     {
         using var scopeFactory = CreateRateLimitFactory(new()
@@ -370,23 +231,10 @@ public sealed partial class RateLimitIntegrationTests(PostgreSqlTestFixture fixt
                     unreachable, Microsoft.Extensions.Options.Options.Create(new RateLimitStoreOptions { CommandTimeoutSeconds = 1 })));
             });
             var client = scopeFactory.CreateClient();
-            var userId = await SeedVerifiedUserAsync(scopeFactory, "outage@shop.test");
-
-            var reset = await PostAsync(
-                client,
-                "api/auth/password-reset/request",
-                new { email = "outage@shop.test" },
-                peer: "198.51.100.20");
-            var login = await PostAsync(
-                client,
-                "api/auth/login",
-                new { identifier = "outage@shop.test", password = Password },
-                peer: "198.51.100.20");
+            client.BaseAddress = new Uri("https://retail.sankrav.test:9443");
+            using var login = await PostAsync(client, "/api/identity/start", new { }, "198.51.100.20");
             var business = await GetAsync(client, "api/rate-limit-test/default", peer: "198.51.100.20");
 
-            Assert.Equal(HttpStatusCode.ServiceUnavailable, reset.StatusCode);
-            Assert.Equal("RateLimit.Unavailable", (await reset.Content.ReadFromJsonAsync<ProblemDetails>())!.Title);
-            Assert.Equal(0, await CountResetTokensAsync(scopeFactory, userId));
             Assert.Equal(HttpStatusCode.ServiceUnavailable, login.StatusCode);
             Assert.DoesNotContain("accessToken", await login.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
             Assert.Equal(HttpStatusCode.OK, business.StatusCode);

@@ -31,8 +31,6 @@ public sealed partial class ApiWebApplicationFactory
         PostgreSqlContainer container,
         string database,
         string runtimeConnectionString,
-        bool enableIdentityMail,
-        bool enablePhoneAuth,
         int? maxPoolSize,
         bool productionLockBudgets)
 #pragma warning restore IB1004
@@ -40,16 +38,7 @@ public sealed partial class ApiWebApplicationFactory
         configBuilder.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["App:BaseUrl"] = "https://inventory.test",
-            ["Email:Enabled"] = enableIdentityMail.ToString(),
-            ["Email:Host"] = "localhost",
-            ["Email:Port"] = "1025",
-            ["Email:LocalCapture"] = "true",
-            ["Email:FromEmail"] = "tests@intelibill.test",
-            ["Email:FromName"] = "Integration tests",
-            ["Identity:OutboxKey"] = IdentityTestMailbox.Key,
-            ["Identity:PhoneCodeKey"] = IdentityTestPhone.CodeKey,
-            ["PhoneAuth:Enabled"] = enablePhoneAuth.ToString(),
-            ["PhoneAuth:LocalCapture"] = "true",
+            ["Account:DisableWorker"] = "true",
             ["ConnectionStrings:DefaultConnection"] = runtimeConnectionString,
             ["Database:Host"] = container.Hostname,
             ["Database:Port"] = container.GetMappedPublicPort(5432).ToString(CultureInfo.InvariantCulture),
@@ -100,7 +89,7 @@ public sealed partial class ApiWebApplicationFactory
         services.AddSingleton<IAtomicRateLimitStore, UnlimitedRateLimitStore>();
         services.AddSingleton<IStartupFilter, RateLimitTestPeers.StartupFilter>();
 
-        FastPasswordHashing.Use(services);
+        AccountTestSession.ConfigureServices(services);
         services.ConfigureHttpClientDefaults(http => http.SetHandlerLifetime(Timeout.InfiniteTimeSpan));
 
         services.AddHttpClient("OtlpTraceExporter")
@@ -109,8 +98,6 @@ public sealed partial class ApiWebApplicationFactory
             .ConfigurePrimaryHttpMessageHandler(static () => new NoOpOtlpHandler());
 
         RemoveBackgroundWorkers(services, enableRealtimeRevocationWorker);
-        services.RemoveAll<IEmailService>();
-        services.AddSingleton<IEmailService, TestEmailService>();
 
         if (PregeneratedHandlers.Enabled)
         {

@@ -96,7 +96,7 @@ public sealed partial class ShopSetupGateLicensingTests
         using var b = CreateClient(host);
         var email = $"shop-setup-gate-race-{Guid.NewGuid():N}@fixture.test";
         await RegisterAsync(a, email);
-        using var login = await b.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = "Pass123!Aa" }, Ct);
+        using var login = await b.SignInAsync(email);
         b.DefaultRequestHeaders.Authorization = new("Bearer", (await ReadSuccessAsync(login)).GetProperty("accessToken").GetString());
 
         var results = await Task.WhenAll(a.PostAsJsonAsync("/api/shops", Profile("A", "First location"), Ct),

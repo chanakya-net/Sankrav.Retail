@@ -20,7 +20,6 @@ namespace Sankrav.Retail.Integration.Tests;
 [Collection("Integration Tests")]
 public sealed partial class MembershipLifecycleIntegrationTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
 {
-    private const string SharedPassword = "Pass123!Aa";
 
     private readonly ApiWebApplicationFactory _factory = new(fixture);
 
@@ -47,14 +46,7 @@ public sealed partial class MembershipLifecycleIntegrationTests(PostgreSqlTestFi
     private static async Task<(Guid UserId, string Email, string AccessToken)> EnrollAsync(HttpClient client, string prefix)
     {
         var email = UniqueEmail(prefix);
-        var response = await client.EnrollAsync(new
-        {
-            email,
-            password = SharedPassword,
-            firstName = "Verified",
-            lastName = "Account",
-            phoneNumber = UniquePhone(),
-        });
+        var response = await client.SignInAsync(email, "Verified Account");
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return (
@@ -134,14 +126,14 @@ public sealed partial class MembershipLifecycleIntegrationTests(PostgreSqlTestFi
 
         var after = await ReadUserAsync(sharedUserId);
         Assert.Equal(before.Email, after.Email);
-        Assert.Equal(before.PasswordHash, after.PasswordHash);
+        Assert.Equal(before.SecurityVersion, after.SecurityVersion);
         Assert.Equal(before.PhoneNumber, after.PhoneNumber);
         Assert.Equal(before.FirstName, after.FirstName);
         Assert.Equal(before.LastName, after.LastName);
         Assert.True(after.IsLoginEnabled, "Shop A must not be able to disable the account that owns shop B.");
 
         // The recovery identity still belongs to its owner: they can still authenticate.
-        var login = await client.PostAsJsonAsync("/api/auth/login", new { identifier = sharedEmail, password = SharedPassword });
+        var login = await client.SignInAsync(sharedEmail);
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
     }
 
@@ -194,13 +186,8 @@ public sealed partial class MembershipLifecycleIntegrationTests(PostgreSqlTestFi
         return await client.SendAsync(request);
     }
 
-    private static async Task<HttpResponseMessage> AcceptAsync(HttpClient client, string accessToken, Guid invitationId, string token)
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/invitations/{invitationId}/accept");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-        request.Content = JsonContent.Create(new { token });
-        return await client.SendAsync(request);
-    }
+    private Task<HttpResponseMessage> AcceptAsync(string email, string handoff) =>
+        _factory.Services.GetRequiredService<SyntheticAccounts>().CompleteAsync(_factory, "Test User", email, handoff);
 
 #pragma warning disable IB1004 // Keep existing fixture arguments and test data bindings.
     private static async Task<HttpResponseMessage> PatchMembershipAsync(

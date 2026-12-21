@@ -39,26 +39,15 @@ public sealed partial class SalesExportsControllerTests(PostgreSqlTestFixture fi
 
     private static async Task<string> RegisterAsync(HttpClient client)
     {
-        var response = await client.EnrollAsync(new
-        {
-            email = UniqueEmail(),
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "User",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}"
-        });
+        var response = await client.SignInAsync(UniqueEmail(), "Test User");
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("accessToken").GetString()!;
     }
 
-    private static async Task<string> LoginAsync(HttpClient client, string email, string password)
+    private static async Task<string> LoginAsync(HttpClient client, string email)
     {
-        var response = await client.PostAsJsonAsync("/api/auth/login", new
-        {
-            identifier = email,
-            password
-        });
+        var response = await client.SignInAsync(email);
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("accessToken").GetString()!;
@@ -168,14 +157,14 @@ public sealed partial class SalesExportsControllerTests(PostgreSqlTestFixture fi
         return (saleId, sale.Items[0].Id);
     }
 
-    private static async Task<(string Email, string Password, string RoleToken)> AddShopUserAsync(
+    private static async Task<(string Email, string RoleToken)> AddShopUserAsync(
         HttpClient client,
         string ownerToken,
         Guid shopId,
         string role)
     {
         var email = UniqueEmail();
-        var password = "StaffPass1!";
+
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/users");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerToken);
@@ -186,16 +175,16 @@ public sealed partial class SalesExportsControllerTests(PostgreSqlTestFixture fi
             firstName = "Store",
             lastName = "Member",
             phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-            password,
-            confirmPassword = password,
+
+
             role
         });
 
         using var response = await client.SeedVerifiedStaffAsync(request);
         response.EnsureSuccessStatusCode();
 
-        var token = await LoginAsync(client, email, password);
-        return (email, password, token);
+        var token = await LoginAsync(client, email);
+        return (email, token);
     }
 
     private static async Task<HttpResponseMessage> ExportSalesAsync(

@@ -315,7 +315,7 @@ public sealed partial class SaleCancellationTests
             await db.SaveChangesAsync();
             var email = (await db.Users.SingleAsync(x => x.Id == s.ActorId)).Email;
             s.Client.DefaultRequestHeaders.Authorization = null;
-            var login = await s.Client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = "Pass123!Aa" });
+            var login = await s.Client.SignInAsync(email!);
             login.EnsureSuccessStatusCode();
             var token = (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
             s.Client.DefaultRequestHeaders.Authorization = new("Bearer", token);

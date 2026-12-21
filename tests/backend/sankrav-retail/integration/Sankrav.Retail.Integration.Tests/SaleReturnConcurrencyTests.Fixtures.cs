@@ -132,13 +132,7 @@ public sealed partial class SaleReturnConcurrencyTests
             AllowAutoRedirect = false,
         });
 
-        var enrolled = await client.EnrollAsync(new
-        {
-            email = $"returns-{Guid.NewGuid():N}@test.com",
-            password = "Pass123!Aa",
-            firstName = "Return",
-            lastName = "Owner",
-        });
+        var enrolled = await client.SignInAsync($"returns-{Guid.NewGuid():N}@test.com", "Return Owner");
         enrolled.EnsureSuccessStatusCode();
         var token = (await enrolled.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
 

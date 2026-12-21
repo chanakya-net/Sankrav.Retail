@@ -316,14 +316,7 @@ public sealed partial class TallyInventoryOpeningReadTests(PostgreSqlTestFixture
 
     private static async Task<Guid> CreateShopAsync(HttpClient client, CancellationToken ct)
     {
-        var registration = await JsonAsync(await client.EnrollAsync(new
-        {
-            email = $"tally-inventory-{Guid.NewGuid():N}@test.com",
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "Owner",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-        }), ct);
+        var registration = await JsonAsync(await client.SignInAsync($"tally-inventory-{Guid.NewGuid():N}@test.com", "Test Owner"), ct);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
             "Bearer", registration.GetProperty("accessToken").GetString());
 

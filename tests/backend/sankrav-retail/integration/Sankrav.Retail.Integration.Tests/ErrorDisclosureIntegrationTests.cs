@@ -123,14 +123,7 @@ public sealed class ErrorDisclosureIntegrationTests : IAsyncLifetime, IDisposabl
 
     private static async Task<string> SignInWithShopAsync(HttpClient client)
     {
-        var enrolled = await client.EnrollAsync(new
-        {
-            email = $"disclosure-{Guid.NewGuid():N}@test.com",
-            password = "Pass123!Aa",
-            firstName = "Disclosure",
-            lastName = "Probe",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-        });
+        var enrolled = await client.SignInAsync($"disclosure-{Guid.NewGuid():N}@test.com", "Disclosure Probe");
         enrolled.EnsureSuccessStatusCode();
         var accessToken = (await enrolled.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
 

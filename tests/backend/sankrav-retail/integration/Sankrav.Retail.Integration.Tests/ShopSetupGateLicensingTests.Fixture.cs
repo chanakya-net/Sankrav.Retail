@@ -71,13 +71,7 @@ public sealed partial class ShopSetupGateLicensingTests(PostgreSqlTestFixture fi
 
     private static async Task RegisterAsync(HttpClient client, string? email = null)
     {
-        using var enroll = await client.EnrollAsync(new
-        {
-            email = email ?? $"shop-setup-gate-{Guid.NewGuid():N}@fixture.test",
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "Owner"
-        });
+        using var enroll = await client.SignInAsync(email ?? $"shop-setup-gate-{Guid.NewGuid():N}@fixture.test", "Test Owner");
         client.DefaultRequestHeaders.Authorization = new("Bearer", (await ReadSuccessAsync(enroll)).GetProperty("accessToken").GetString());
     }
 

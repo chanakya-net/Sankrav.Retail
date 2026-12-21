@@ -22,7 +22,7 @@ public sealed class LedgerAggregateTests(PostgreSqlTestFixture fixture) : IAsync
     public async Task LedgerBalances_AllEntryTypesAgree_AndAggregateInSql()
     {
         await using var owner = Owner();
-        var user = User.CreateWithEmail($"ledger-{Guid.NewGuid():N}@test.com", "hash", "Ledger", "Reader");
+        var user = User.FromAccount($"ledger-{Guid.NewGuid():N}@test.com", "Ledger Reader");
         var shop = Shop.Create("Ledger", "Road", "City", "State", "560001", null, null, null);
         var other = Shop.Create("Foreign", "Road", "City", "State", "560001", null, null, null);
         var customer = Customer.Create(shop.Id, "Positive", "123", null);
@@ -255,7 +255,7 @@ public sealed class LedgerAggregateTests(PostgreSqlTestFixture fixture) : IAsync
         // The extension is the authoritative sign contract, including unknown future persisted enum values.
         Assert.Throws<ArgumentOutOfRangeException>(() => ((CustomerLedgerEntryType)999).ToBalanceDelta(10m));
         await using var owner = Owner();
-        var user = User.CreateWithEmail($"unknown-{Guid.NewGuid():N}@test.com", "hash", "Ledger", "Reader");
+        var user = User.FromAccount($"unknown-{Guid.NewGuid():N}@test.com", "Ledger Reader");
         var shop = Shop.Create("Unknown", "Road", "City", "State", "560001", null, null, null);
         var customer = Customer.Create(shop.Id, "Unknown", "123", null);
         owner.AddRange(user, shop, customer, ShopMembership.Create(shop.Id, user.Id, ShopRole.Owner, true));

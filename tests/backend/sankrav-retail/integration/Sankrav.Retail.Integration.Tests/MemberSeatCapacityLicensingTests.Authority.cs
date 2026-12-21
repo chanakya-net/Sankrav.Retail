@@ -40,7 +40,7 @@ public sealed partial class MemberSeatCapacityLicensingTests
             response = await pending;
         }
 
-        var body = await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Users.InvitationNotAcceptable");
+        var body = await AssertJoinDeniedAsync(response);
         AssertNoCapacityDetail(body);
         Assert.Null(await MembershipAsync(merchant.Shop, invitee.UserId));
         Assert.Null(await AcceptedAtAsync(offer.Id));
@@ -48,7 +48,7 @@ public sealed partial class MemberSeatCapacityLicensingTests
     }
 
     [Fact]
-    public async Task AcceptanceFromASessionRevokedWhileQueuedIsRefused()
+    public async Task AcceptanceFromAnAccountDisabledWhileQueuedIsRefused()
     {
         using var host = CreateHost();
         await host.InitializeAsync();
@@ -57,9 +57,12 @@ public sealed partial class MemberSeatCapacityLicensingTests
         var invitee = await EnrollAsync(client, "revoked");
         var offer = await InviteAsync(host, client, merchant, invitee.Email);
 
-        var response = await WhileRevokingAsync(invitee, () => AcceptAsync(client, invitee, offer));
-
-        AssertNoCapacityDetail(await AssertProblemAsync(response, HttpStatusCode.Unauthorized, "Auth.SessionInvalidated"));
+        await using var hold = await RowHold.BeginAsync(Migrator,
+            $"UPDATE users SET is_login_enabled=false WHERE id='{invitee.UserId}'");
+        var pending = AcceptAsync(client, invitee, offer);
+        await WaitForBlockedByAsync(pending, hold);
+        await hold.ReleaseAsync();
+        await AssertJoinDeniedAsync(await pending);
         Assert.Null(await MembershipAsync(merchant.Shop, invitee.UserId));
         Assert.Null(await AcceptedAtAsync(offer.Id));
         Assert.Equal(2, await CountActiveAsync(merchant.Shop));
@@ -91,19 +94,22 @@ public sealed partial class MemberSeatCapacityLicensingTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task AcceptanceFromASessionExpiringWhileQueuedIsRefused(bool full)
+    public async Task AcceptanceWithHandoffExpiringWhileQueuedIsRefused(bool full)
     {
         using var host = CreateHost();
         await host.InitializeAsync();
         using var client = CreateClient(host);
-        // The grant and the offer outlast the device session; only the session's deadline passes.
+        // The evidence from the provider expires while the shop lock is held.
         var merchant = await MerchantAsync(client, allowance: 3, active: full ? 2 : 1);
         var invitee = await EnrollAsync(client, "session-expiring");
         var offer = await InviteAsync(host, client, merchant, invitee.Email);
 
-        var response = await WhileSessionExpiresAsync(merchant.Shop, invitee, () => AcceptAsync(client, invitee, offer));
-
-        AssertNoCapacityDetail(await AssertProblemAsync(response, HttpStatusCode.Unauthorized, "Auth.SessionInvalidated"));
+        await using var holder = await HoldShopRowAsync(merchant.Shop);
+        var pending = AcceptAsync(client, invitee, offer);
+        await WaitForShopWaitersAsync(holder, 1);
+        _clock.Now = _clock.Now.AddSeconds(61);
+        await holder.ReleaseAsync();
+        await AssertJoinDeniedAsync(await pending);
         Assert.Null(await MembershipAsync(merchant.Shop, invitee.UserId));
         Assert.Null(await AcceptedAtAsync(offer.Id));
         Assert.Null(await RevokedAtAsync(offer.Id));

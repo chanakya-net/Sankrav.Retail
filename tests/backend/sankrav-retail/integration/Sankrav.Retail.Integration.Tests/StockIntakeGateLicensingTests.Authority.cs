@@ -102,8 +102,8 @@ public sealed partial class StockIntakeGateLicensingTests
         var userId = Guid.Parse(ownerToken.Subject);
         await using var db = Open(Migrator);
         var email = await db.Users.Where(user => user.Id == userId).Select(user => user.Email).SingleAsync(Ct);
-        var login = await PostAsync(device, "/api/auth/login", new { identifier = email, password = "Pass123!Aa" });
-        device.DefaultRequestHeaders.Authorization = new("Bearer", login.GetProperty("accessToken").GetString());
+        var login = await device.SignInAsync(email!);
+        device.DefaultRequestHeaders.Authorization = new("Bearer", (await ReadSuccessAsync(login)).GetProperty("accessToken").GetString());
         var switched = await PostAsync(device, "/api/shops/switch", new { shopId = shop });
         var token = switched.GetProperty("accessToken").GetString();
         device.DefaultRequestHeaders.Authorization = new("Bearer", token);

@@ -114,15 +114,7 @@ public sealed class SaleCancellationReportingTests(PostgreSqlTestFixture fixture
     private async Task<(HttpClient client, Guid actor, Guid shop)> EnrollCancellationOwnerAsync()
     {
         var client = factory.CreateClient(new() { BaseAddress = new("https://localhost") });
-        var registration = await client.EnrollAsync(
-            new
-            {
-                email = $"cancel-{Guid.NewGuid():N}@test.com",
-                password = "Pass123!Aa",
-                firstName = "Cancel",
-                lastName = "Owner",
-                phoneNumber = $"+91{Random.Shared.NextInt64(1000000000, 9999999999)}"
-            });
+        var registration = await client.SignInAsync($"cancel-{Guid.NewGuid():N}@test.com", "Cancel Owner");
         registration.EnsureSuccessStatusCode();
         var token = (await registration.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
         client.DefaultRequestHeaders.Authorization = new("Bearer", token);

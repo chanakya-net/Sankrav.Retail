@@ -128,14 +128,7 @@ public sealed class MissingShopContextTests(PostgreSqlTestFixture fixture) : IAs
 
     private static async Task<(Guid UserId, Guid ShopId)> CreateShopAsync(HttpClient client)
     {
-        var enrolled = await client.EnrollAsync(new
-        {
-            email = $"rls-ctx-{Guid.NewGuid():N}@test.com",
-            password = "Pass123!Aa",
-            firstName = "Verified",
-            lastName = "Account",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-        });
+        var enrolled = await client.SignInAsync($"rls-ctx-{Guid.NewGuid():N}@test.com", "Verified Account");
         enrolled.EnsureSuccessStatusCode();
         var account = await enrolled.Content.ReadFromJsonAsync<JsonElement>();
         var userId = account.GetProperty("user").GetProperty("id").GetGuid();

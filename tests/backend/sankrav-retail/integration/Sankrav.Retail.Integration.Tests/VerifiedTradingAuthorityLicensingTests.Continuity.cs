@@ -166,13 +166,7 @@ public sealed partial class VerifiedTradingAuthorityLicensingTests
 
     private static async Task<(Guid Shop, string Token)> EnrollShopAsync(HttpClient client)
     {
-        using var enroll = await client.EnrollAsync(new
-        {
-            email = $"verified-trading-authority-{Guid.NewGuid():N}@example.test",
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "Owner"
-        });
+        using var enroll = await client.SignInAsync($"verified-trading-authority-{Guid.NewGuid():N}@example.test", "Test Owner");
         client.DefaultRequestHeaders.Authorization = new("Bearer", (await ReadSuccessAsync(enroll)).GetProperty("accessToken").GetString());
         using var created = await client.PostAsJsonAsync("/api/shops", new
         {

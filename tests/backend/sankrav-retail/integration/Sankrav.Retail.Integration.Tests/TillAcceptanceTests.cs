@@ -359,7 +359,7 @@ public sealed partial class SaleCancellationTests
                 operationKey = "foreign-write"
             });
         Assert.Equal(HttpStatusCode.NotFound, foreignWrite.StatusCode);
-        var staff = User.CreateWithEmail($"till-boundary-{Guid.NewGuid():N}@example.test", "hash", "Other", "Staff");
+        var staff = User.FromAccount($"till-boundary-{Guid.NewGuid():N}@example.test", "Other Staff");
         app.Db.AddRange(staff, ShopMembership.Create(s.ShopId, staff.Id, ShopRole.Staff, false));
         await app.Db.SaveChangesAsync();
         var staffSession = await app.OpenAsync(s.ShopId, staff.Id, "Staff drawer");

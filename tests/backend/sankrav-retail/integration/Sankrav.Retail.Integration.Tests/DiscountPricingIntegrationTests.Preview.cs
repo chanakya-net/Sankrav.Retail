@@ -424,8 +424,8 @@ public sealed partial class DiscountPricingIntegrationTests
             firstName = "Preview",
             lastName = "Staff",
             phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-            password = "Pass123!Aa",
-            confirmPassword = "Pass123!Aa",
+
+
             role = "Staff",
         });
         using var staffCreated = await client.SeedVerifiedStaffAsync(addStaff);

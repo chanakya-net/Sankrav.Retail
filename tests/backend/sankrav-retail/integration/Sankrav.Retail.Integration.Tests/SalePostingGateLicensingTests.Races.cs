@@ -153,7 +153,7 @@ public sealed partial class SalePostingGateLicensingTests
     {
         await using var db = Open(Migrator);
         var email = await db.Users.Where(x => x.Id == userId).Select(x => x.Email).SingleAsync(Ct);
-        using var login = await device.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = "Pass123!Aa" }, Ct);
+        using var login = await device.SignInAsync(email!);
         device.DefaultRequestHeaders.Authorization = new("Bearer", (await ReadSuccessAsync(login)).GetProperty("accessToken").GetString());
         using var switched = await device.PostAsJsonAsync("/api/shops/switch", new { shopId = shop }, Ct);
         var token = (await ReadSuccessAsync(switched)).GetProperty("accessToken").GetString()!;

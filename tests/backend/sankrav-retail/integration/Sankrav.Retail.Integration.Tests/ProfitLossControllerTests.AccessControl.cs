@@ -66,8 +66,8 @@ public sealed partial class ProfitLossControllerTests
         using var client = CreateClient();
         var (token, _) = await RegisterAsync(client);
         var (shopId, ownerToken) = await CreateShopAsync(client, token, "PL Manager Shop");
-        var (_, managerEmail, managerPassword) = await AddShopUserAsync(client, ownerToken, shopId, "Manager");
-        var managerToken = await LoginAsync(client, managerEmail, managerPassword);
+        var (_, managerEmail) = await AddShopUserAsync(client, ownerToken, shopId, "Manager");
+        var managerToken = await LoginAsync(client, managerEmail);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/sales/profit-loss");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", managerToken);
@@ -82,8 +82,8 @@ public sealed partial class ProfitLossControllerTests
         using var client = CreateClient();
         var (token, _) = await RegisterAsync(client);
         var (shopId, ownerToken) = await CreateShopAsync(client, token, "PL Staff Shop");
-        var (_, staffEmail, staffPassword) = await AddShopUserAsync(client, ownerToken, shopId, "Staff");
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var (_, staffEmail) = await AddShopUserAsync(client, ownerToken, shopId, "Staff");
+        var staffToken = await LoginAsync(client, staffEmail);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/sales/profit-loss");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", staffToken);
@@ -259,8 +259,8 @@ public sealed partial class ProfitLossControllerTests
         using var client = CreateClient();
         var (token, _) = await RegisterAsync(client);
         var (shopId, ownerToken) = await CreateShopAsync(client, token, "PL Export Staff Shop");
-        var (_, staffEmail, staffPassword) = await AddShopUserAsync(client, ownerToken, shopId, "Staff");
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var (_, staffEmail) = await AddShopUserAsync(client, ownerToken, shopId, "Staff");
+        var staffToken = await LoginAsync(client, staffEmail);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/exports/profit-loss");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", staffToken);

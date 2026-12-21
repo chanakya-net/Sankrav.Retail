@@ -34,14 +34,7 @@ public sealed class ProtectedResponseCacheIntegrationTests(PostgreSqlTestFixture
         await factory.InitializeAsync();
         using var client = CreateClient(factory);
 
-        var enrolled = await client.EnrollAsync(new
-        {
-            email = $"no-store-{Guid.NewGuid():N}@test.com",
-            password = "Pass123!Aa",
-            firstName = "Cache",
-            lastName = "Probe",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-        });
+        var enrolled = await client.SignInAsync($"no-store-{Guid.NewGuid():N}@test.com", "Cache Probe");
         Assert.Equal(HttpStatusCode.OK, enrolled.StatusCode);
         var accessToken = (await enrolled.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString();
 

@@ -95,8 +95,8 @@ public sealed partial class SupplierReturnGateLicensingTests
         var email = await db.Users.Where(x => x.Id == membership.UserId).Select(x => x.Email).SingleAsync(Ct);
         membership.SetRole(ShopRole.Staff);
         await db.SaveChangesAsync(Ct);
-        var login = await PostAsync(client, "/api/auth/login", new { identifier = email, password = "Pass123!Aa" });
-        client.DefaultRequestHeaders.Authorization = new("Bearer", login.GetProperty("accessToken").GetString());
+        var login = await client.SignInAsync(email!);
+        client.DefaultRequestHeaders.Authorization = new("Bearer", (await ReadSuccessAsync(login)).GetProperty("accessToken").GetString());
 
         await AssertProblemAsync(await client.PostAsJsonAsync(route, body, Ct), HttpStatusCode.Forbidden, "SupplierReturn.Forbidden");
         var payload = JsonSerializer.SerializeToElement(body);

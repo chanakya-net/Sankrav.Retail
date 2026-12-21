@@ -27,8 +27,8 @@ public sealed partial class SalesOfflineSyncTests
         var ownerToken = await CreateShopAsync(client, token);
         var shopId = await GetShopIdFromTokenAsync(client, ownerToken);
 
-        var (memberUserId, email, password) = await AddShopUserAsync(client, ownerToken, shopId);
-        var memberToken = await LoginAsync(client, email, password);
+        var (memberUserId, email) = await AddShopUserAsync(client, ownerToken, shopId);
+        var memberToken = await LoginAsync(client, email);
 
         await using (var scope = _factory.Services.CreateAsyncScope())
         {

@@ -31,7 +31,8 @@ public sealed partial class MemberSeatCapacityLicensingTests
         }
 
         _output.WriteLine("Final-seat acceptances: {0}", string.Join(", ", responses.Select(x => (int)x.StatusCode)));
-        await AssertOneAdmittedAsync(responses);
+        await AssertJoinedAsync(responses[0]);
+        await AssertJoinDeniedAsync(responses[1]);
         Assert.Equal(3, await CountActiveAsync(merchant.Shop));
         var loser = await MembershipAsync(merchant.Shop, second.UserId);
         Assert.Null(loser);
@@ -91,11 +92,16 @@ public sealed partial class MemberSeatCapacityLicensingTests
         var responses = await Task.WhenAll(acceptance, reinstatement);
 
         _output.WriteLine("Accept vs reinstate: {0}", string.Join(", ", responses.Select(x => (int)x.StatusCode)));
-        await AssertOneAdmittedAsync(responses);
         Assert.Equal(3, await CountActiveAsync(merchant.Shop));
-        if (!responses[0].IsSuccessStatusCode)
+        if (responses[1].IsSuccessStatusCode)
         {
+            await AssertJoinDeniedAsync(responses[0]);
             Assert.Null(await AcceptedAtAsync(offer.Id));
+        }
+        else
+        {
+            await AssertJoinedAsync(responses[0]);
+            await AssertProblemAsync(responses[1], HttpStatusCode.Conflict, CapacityCode);
         }
     }
 

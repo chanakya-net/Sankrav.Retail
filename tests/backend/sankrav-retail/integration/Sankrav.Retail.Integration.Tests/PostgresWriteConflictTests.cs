@@ -54,8 +54,6 @@ public sealed class PostgresWriteConflictTests(PostgreSqlTestFixture fixture) : 
     [Theory]
     [InlineData(nameof(AuthSessionRepository))]
     [InlineData(nameof(MembershipAuthorityRepository))]
-    [InlineData(nameof(EmailOwnershipChallengeRepository))]
-    [InlineData(nameof(PhoneChallengeRepository))]
     public async Task AuthorityCommit_PropagatesTransactionFailures(string repository)
     {
         await using var writer = CreateContext();
@@ -66,8 +64,6 @@ public sealed class PostgresWriteConflictTests(PostgreSqlTestFixture fixture) : 
         {
             nameof(AuthSessionRepository) => new AuthSessionRepository(contender, work).CommitAsync,
             nameof(MembershipAuthorityRepository) => new MembershipAuthorityRepository(contender, work).CommitAsync,
-            nameof(EmailOwnershipChallengeRepository) => new EmailOwnershipChallengeRepository(contender, work).CommitAsync,
-            nameof(PhoneChallengeRepository) => new PhoneChallengeRepository(contender, work).CommitAsync,
             _ => throw new ArgumentOutOfRangeException(nameof(repository))
         };
         await using var transaction = await contender.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead);
@@ -111,7 +107,7 @@ public sealed class PostgresWriteConflictTests(PostgreSqlTestFixture fixture) : 
 
     private static async Task<User> CreateUserAsync(ApplicationDbContext db)
     {
-        var user = User.CreateWithEmail($"{Guid.NewGuid():N}@example.test", "hash", "Test", "User");
+        var user = User.FromAccount($"{Guid.NewGuid():N}@example.test", "Test User");
         db.Users.Add(user);
         await db.SaveChangesAsync();
         return user;

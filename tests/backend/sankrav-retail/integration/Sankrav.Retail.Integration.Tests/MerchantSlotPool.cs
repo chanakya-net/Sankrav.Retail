@@ -181,6 +181,7 @@ internal sealed class PooledMerchantHost : WebApplicationFactory<Program>
             direct.AllowedShopIds = [.. cancellation.AllowedShopIds];
         }
 
+        Services.GetRequiredService<SyntheticAccounts>().Reset();
         _database.Bind(_placeholder);
         _clock.Use(null);
         _runtimeIdentityOutsideRequests = false;
@@ -194,8 +195,6 @@ internal sealed class PooledMerchantHost : WebApplicationFactory<Program>
             getDatabaseName: () => _database.DatabaseName,
             getMigratorConnectionString: () => _database.MigratorConnectionString,
             getRuntimeConnectionString: () => _database.RuntimeConnectionString,
-            enableIdentityMail: true,
-            enablePhoneAuth: true,
             maxPoolSize: null,
             runtimeIdentityOutsideRequests: () => _runtimeIdentityOutsideRequests,
             productionLockBudgets: false,
@@ -226,32 +225,17 @@ internal sealed class PooledMerchantHost : WebApplicationFactory<Program>
         services.PostConfigure<HealthCheckServiceOptions>(options =>
         {
             var replaced = options.Registrations
-                .Where(static r => r.Name is "postgres" or "identity-mail")
+                .Where(static r => r.Name == "postgres")
                 .ToArray();
             foreach (var registration in replaced)
             {
                 options.Registrations.Remove(registration);
-                if (registration.Name == "postgres")
-                {
-                    options.Registrations.Add(new HealthCheckRegistration(
-                        registration.Name,
-                        _ => new SwappablePostgresHealthCheck(database),
-                        registration.FailureStatus,
-                        registration.Tags,
-                        registration.Timeout));
-                }
-                else
-                {
-                    options.Registrations.Add(new HealthCheckRegistration(
-                        registration.Name,
-                        sp => new SwappableIdentityMailReadinessCheck(
-                            sp.GetRequiredService<IIdentityMailOutbox>(),
-                            database,
-                            sp.GetRequiredService<IHostEnvironment>()),
-                        registration.FailureStatus,
-                        registration.Tags,
-                        registration.Timeout));
-                }
+                options.Registrations.Add(new HealthCheckRegistration(
+                    registration.Name,
+                    _ => new SwappablePostgresHealthCheck(database),
+                    registration.FailureStatus,
+                    registration.Tags,
+                    registration.Timeout));
             }
         });
     }
@@ -275,65 +259,6 @@ internal sealed class PooledMerchantHost : WebApplicationFactory<Program>
             catch (Exception exception) when (exception is NpgsqlException or InvalidOperationException or TimeoutException)
             {
                 return HealthCheckResult.Unhealthy("PostgreSQL is not reachable.", exception);
-            }
-        }
-    }
-
-    private sealed class SwappableIdentityMailReadinessCheck(
-        IIdentityMailOutbox outbox,
-        SwappableMerchantDatabase database,
-        IHostEnvironment environment) : IHealthCheck
-    {
-        private const int MaxAttempts = 5;
-        private static readonly TimeSpan BacklogThreshold = TimeSpan.FromMinutes(5);
-
-        public async Task<HealthCheckResult> CheckHealthAsync(
-            HealthCheckContext context,
-            CancellationToken cancellationToken = default)
-        {
-            if (!outbox.Enabled)
-            {
-                return environment.IsDevelopment() || environment.IsEnvironment("Testing")
-                    ? HealthCheckResult.Degraded("Identity mail delivery is not configured.")
-                    : HealthCheckResult.Unhealthy("Identity mail delivery is not configured.");
-            }
-
-            try
-            {
-                await using var connection = new NpgsqlConnection(database.RuntimeConnectionString);
-                await connection.OpenAsync(cancellationToken);
-                await using var command = new NpgsqlCommand("""
-                    SELECT count(*) FILTER (WHERE attempts >= $1),
-                           coalesce(extract(epoch FROM now() - min(created_at) FILTER (WHERE attempts < $1)), 0)
-                    FROM identity_mail
-                    WHERE completed_at IS NULL AND expires_at > now()
-                    """, connection);
-                command.Parameters.AddWithValue(MaxAttempts);
-                await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-                await reader.ReadAsync(cancellationToken);
-                var exhausted = reader.GetInt64(0);
-                var oldestPending = TimeSpan.FromSeconds(
-                    Convert.ToDouble(reader.GetValue(1), CultureInfo.InvariantCulture));
-                var data = new Dictionary<string, object>
-                {
-                    ["exhausted"] = exhausted,
-                    ["oldestPendingSeconds"] = (long)oldestPending.TotalSeconds,
-                };
-                if (exhausted > 0)
-                {
-                    return HealthCheckResult.Degraded("Identity mail has messages that exhausted their delivery attempts.", data: data);
-                }
-
-                if (oldestPending > BacklogThreshold)
-                {
-                    return HealthCheckResult.Degraded("Identity mail delivery is behind.", data: data);
-                }
-
-                return HealthCheckResult.Healthy(data: data);
-            }
-            catch (Exception exception) when (exception is NpgsqlException or InvalidOperationException or TimeoutException)
-            {
-                return HealthCheckResult.Degraded("Identity mail queue state is unavailable.");
             }
         }
     }

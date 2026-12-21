@@ -91,7 +91,7 @@ public sealed partial class VerifiedTradingAuthorityLicensingTests(PostgreSqlTes
     {
         await using var db = CreateDb(owner: true);
         var shop = Shop.Create("P04 Test Shop", "42 MG Road", "Bengaluru", "Karnataka", "560001", null, null, null);
-        var owner = User.CreateWithEmail($"verified-trading-authority-{Guid.NewGuid():N}@fixture.test", "fixture", "Fixture", "Owner");
+        var owner = User.FromAccount($"verified-trading-authority-{Guid.NewGuid():N}@fixture.test", "Fixture Owner");
         var membership = ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, isDefault: true);
         db.AddRange(shop, owner, membership);
         await db.SaveChangesAsync(Ct);

@@ -285,7 +285,7 @@ public sealed class AuditSlice5IntegrationTests(PostgreSqlTestFixture fixture)
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
     [Fact]
-    public async Task AuthLifecycle_RecordsSignInSignOutPasswordChangeAndSessionRevocationWithoutPii()
+    public async Task AuthLifecycle_RecordsSignInSignOutAndSessionRevocationWithoutPii()
 #pragma warning restore CA1506
     {
         await using var factory = new ApiWebApplicationFactory(fixture);
@@ -293,16 +293,7 @@ public sealed class AuditSlice5IntegrationTests(PostgreSqlTestFixture fixture)
 
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         var email = $"audit-auth-{Guid.NewGuid():N}@example.com";
-        const string initialPassword = "InitialSecret#Password1";
-        const string updatedPassword = "UpdatedSecret#Password2";
-
-        using var enrolled = await client.EnrollAsync(new
-        {
-            email,
-            password = initialPassword,
-            firstName = "Audit",
-            lastName = "Tester",
-        });
+        using var enrolled = await client.SignInAsync(email, "Audit Tester");
         enrolled.EnsureSuccessStatusCode();
         var enrolledJson = await enrolled.Content.ReadFromJsonAsync<JsonElement>();
         var enrollRefreshToken = enrolledJson.GetProperty("refreshToken").GetString()!;
@@ -313,29 +304,12 @@ public sealed class AuditSlice5IntegrationTests(PostgreSqlTestFixture fixture)
         using var signOutResp = await client.PostAsJsonAsync("/api/auth/token/revoke", new { refreshToken = enrollRefreshToken });
         Assert.Equal(HttpStatusCode.NoContent, signOutResp.StatusCode);
 
-        // Sign in again with password.
-        using var loginResp = await client.PostAsJsonAsync(
-            "/api/auth/login",
-            new { identifier = email, password = initialPassword });
+        // Sign in again and end every session.
+        using var loginResp = await client.SignInAsync(email);
         loginResp.EnsureSuccessStatusCode();
         var loginJson = await loginResp.Content.ReadFromJsonAsync<JsonElement>();
         var loginToken = loginJson.GetProperty("accessToken").GetString()!;
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", loginToken);
-
-        // Change password -> User.CredentialChanged.
-        using var changePwResp = await client.PostAsJsonAsync(
-            "/api/users/me/change-password",
-            new { currentPassword = initialPassword, newPassword = updatedPassword });
-        changePwResp.EnsureSuccessStatusCode();
-
-        // Sign in with new password and revoke all sessions -> Session.Revoked.
-        using var login2Resp = await client.PostAsJsonAsync(
-            "/api/auth/login",
-            new { identifier = email, password = updatedPassword });
-        login2Resp.EnsureSuccessStatusCode();
-        var login2Token = (await login2Resp.Content.ReadFromJsonAsync<JsonElement>())
-            .GetProperty("accessToken").GetString()!;
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login2Token);
 
         using var revokeAllResp = await client.PostAsync("/api/users/me/sessions/revoke-all", content: null);
         Assert.Equal(HttpStatusCode.NoContent, revokeAllResp.StatusCode);
@@ -351,14 +325,11 @@ public sealed class AuditSlice5IntegrationTests(PostgreSqlTestFixture fixture)
         Assert.Contains(rows, r => r.Payload.Contains(AuditActions.UserRegistered, StringComparison.Ordinal));
         Assert.Contains(rows, r => r.Payload.Contains(AuditActions.UserSignedIn, StringComparison.Ordinal));
         Assert.Contains(rows, r => r.Payload.Contains(AuditActions.UserSignedOut, StringComparison.Ordinal));
-        Assert.Contains(rows, r => r.Payload.Contains(AuditActions.UserCredentialChanged, StringComparison.Ordinal));
         Assert.Contains(rows, r => r.Payload.Contains(AuditActions.SessionRevoked, StringComparison.Ordinal));
 
         Assert.All(rows, row =>
         {
             Assert.DoesNotContain(email, row.Payload, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain(initialPassword, row.Payload, StringComparison.Ordinal);
-            Assert.DoesNotContain(updatedPassword, row.Payload, StringComparison.Ordinal);
             Assert.DoesNotContain(enrollRefreshToken, row.Payload, StringComparison.Ordinal);
         });
     }

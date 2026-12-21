@@ -17,7 +17,6 @@ namespace Sankrav.Retail.Integration.Tests;
 public sealed partial class ShopSetupGateLicensingTests
 #pragma warning restore CA1506
 {
-    private const string Password = "Pass123!Aa";
 
     [Fact]
     public async Task ExpiryUpdateHonoursAnAuthorityChangeThatCommitsFirst()
@@ -162,7 +161,7 @@ public sealed partial class ShopSetupGateLicensingTests
 
     private static async Task LoginAsync(HttpClient client, string email)
     {
-        using var login = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = Password }, Ct);
+        using var login = await client.SignInAsync(email);
         client.DefaultRequestHeaders.Authorization = new("Bearer", (await ReadSuccessAsync(login)).GetProperty("accessToken").GetString());
     }
 

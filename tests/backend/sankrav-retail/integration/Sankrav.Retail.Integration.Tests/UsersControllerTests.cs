@@ -31,14 +31,7 @@ public sealed class UsersControllerTests(PostgreSqlTestFixture fixture) : IAsync
     private static async Task<(string AccessToken, string Email)> RegisterAsync(HttpClient client)
     {
         var email = UniqueEmail();
-        var response = await client.EnrollAsync(new
-        {
-            email,
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "User",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}"
-        });
+        var response = await client.SignInAsync(email, "Test User");
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return (body.GetProperty("accessToken").GetString()!, email);
@@ -138,22 +131,22 @@ public sealed class UsersControllerTests(PostgreSqlTestFixture fixture) : IAsync
             phoneNumber = (string?)null,
             firstName = "Updated",
             lastName = "Profile",
-            language = "en-IN"
+            language = "hi-IN"
         });
         var response = await client.SendAsync(request);
 
-        // The saved profile comes back on its own: editing a name is not a credential event, so the
-        // response carries no token and the session it arrived on carries on unchanged.
+        // Only language is editable. The profile cannot overwrite verified Account data or issue new tokens.
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var payload = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain("accessToken", payload, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("refreshToken", payload, StringComparison.OrdinalIgnoreCase);
         var body = JsonElement.Parse(payload);
-        Assert.Equal("Updated", body.GetProperty("firstName").GetString());
+        Assert.Equal("Test", body.GetProperty("firstName").GetString());
+        Assert.Equal("hi-IN", body.GetProperty("language").GetString());
     }
 
     [Fact]
-    public async Task UpdateMyProfile_WithEmailTakenByOtherUser_Returns409()
+    public async Task UpdateMyProfile_CannotChangeAccountEmail()
     {
         using var client = CreateClient();
 
@@ -161,7 +154,7 @@ public sealed class UsersControllerTests(PostgreSqlTestFixture fixture) : IAsync
         var (_, existingEmail) = await RegisterAsync(client);
 
         // Register user B and try to claim user A's email
-        var (tokenB, _) = await RegisterAsync(client);
+        var (tokenB, originalEmail) = await RegisterAsync(client);
 
         using var request = new HttpRequestMessage(HttpMethod.Put, "/api/users/me");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", tokenB);
@@ -175,80 +168,8 @@ public sealed class UsersControllerTests(PostgreSqlTestFixture fixture) : IAsync
         });
         var response = await client.SendAsync(request);
 
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-    }
-
-    // ── POST /api/users/me/change-password ───────────────────────────────────────
-
-    [Fact]
-    public async Task ChangeMyPassword_WithoutAuth_Returns401()
-    {
-        using var client = CreateClient();
-
-        var response = await client.PostAsJsonAsync("/api/users/me/change-password", new
-        {
-            currentPassword = "Pass123!Aa",
-            newPassword = "NewPass456!"
-        });
-
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task ChangeMyPassword_WithCorrectCurrentPassword_Returns200()
-    {
-        using var client = CreateClient();
-        var email = UniqueEmail();
-        var registerResponse = await client.EnrollAsync(new
-        {
-            email,
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "User",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}"
-        });
-        var body = await registerResponse.Content.ReadFromJsonAsync<JsonElement>();
-        var token = body.GetProperty("accessToken").GetString()!;
-
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/users/me/change-password");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        request.Content = JsonContent.Create(new
-        {
-            currentPassword = "Pass123!Aa",
-            newPassword = "NewPass456!"
-        });
-        var response = await client.SendAsync(request);
-
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var responseBody = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Contains("changed", responseBody.GetProperty("message").GetString(), StringComparison.OrdinalIgnoreCase);
-    }
-
-    [Fact]
-    public async Task ChangeMyPassword_WithIncorrectCurrentPassword_Returns401()
-    {
-        using var client = CreateClient();
-        var email = UniqueEmail();
-        var registerResponse = await client.EnrollAsync(new
-        {
-            email,
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "User",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}"
-        });
-        var body = await registerResponse.Content.ReadFromJsonAsync<JsonElement>();
-        var token = body.GetProperty("accessToken").GetString()!;
-
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/users/me/change-password");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        request.Content = JsonContent.Create(new
-        {
-            currentPassword = "WrongCurrentPassword!",
-            newPassword = "NewPass456!"
-        });
-        var response = await client.SendAsync(request);
-
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        var profile = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(originalEmail, profile.GetProperty("email").GetString());
     }
 }

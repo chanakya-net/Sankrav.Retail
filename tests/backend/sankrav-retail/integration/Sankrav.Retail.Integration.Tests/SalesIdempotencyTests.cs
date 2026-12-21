@@ -268,8 +268,8 @@ public sealed class SalesIdempotencyTests(PostgreSqlTestFixture fixture) : Sales
         var ownerLookup = await GetSaleByIdempotencyKeyAsync(client, ownerToken, idempotencyKey);
         Assert.Equal(HttpStatusCode.OK, ownerLookup.StatusCode);
 
-        var (_, staffEmail, staffPassword) = await AddShopUserAsync(client, ownerToken, shopId);
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var (_, staffEmail) = await AddShopUserAsync(client, ownerToken, shopId);
+        var staffToken = await LoginAsync(client, staffEmail);
         var staffLookup = await GetSaleByIdempotencyKeyAsync(client, staffToken, idempotencyKey);
         Assert.Equal(HttpStatusCode.NotFound, staffLookup.StatusCode);
 

@@ -22,17 +22,16 @@ public sealed partial class MembershipLifecycleIntegrationTests
         var (shopId, ownerShopToken) = await CreateShopAsync(client, ownerToken);
 
         var (invitedUserId, invitedEmail, _) = await EnrollAsync(client, "invited");
-        var (bystanderUserId, _, bystanderToken) = await EnrollAsync(client, "bystander");
+        var (bystanderUserId, bystanderEmail, _) = await EnrollAsync(client, "bystander");
 
         var invited = await InviteAsync(client, ownerShopToken, shopId, invitedEmail);
         Assert.Equal(HttpStatusCode.Created, invited.StatusCode);
-        var (invitationId, token) = await IdentityTestMailbox.ReadInvitationAsync(_factory, invitedEmail);
+        var (invitationId, token) = await AccountTestSession.ReadInvitationAsync(_factory, invitedEmail);
 
         // A different verified account holding the link must not be able to redeem it.
-        var response = await AcceptAsync(client, bystanderToken, invitationId, token);
+        var response = await AcceptAsync(bystanderEmail, token);
 
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-        Assert.Contains("Users.InvitationWrongAccount", await response.Content.ReadAsStringAsync());
+        await SyntheticAccounts.AssertDeniedAsync(response);
         Assert.Equal(0, await CountMembershipsAsync(shopId, bystanderUserId));
         Assert.Equal(0, await CountMembershipsAsync(shopId, invitedUserId));
     }
@@ -46,7 +45,7 @@ public sealed partial class MembershipLifecycleIntegrationTests
 
         var (invitedUserId, invitedEmail, invitedToken) = await EnrollAsync(client, "invited");
         (await InviteAsync(client, ownerShopToken, shopId, invitedEmail)).EnsureSuccessStatusCode();
-        var (invitationId, token) = await IdentityTestMailbox.ReadInvitationAsync(_factory, invitedEmail);
+        var (invitationId, token) = await AccountTestSession.ReadInvitationAsync(_factory, invitedEmail);
 
         // Two clients redeem the same link at once. The barrier makes both requests leave
         // together, so this exercises the row lock rather than just replay rejection.
@@ -55,20 +54,19 @@ public sealed partial class MembershipLifecycleIntegrationTests
             .Select(async _ =>
             {
                 await released.Task;
-                return await AcceptAsync(client, invitedToken, invitationId, token);
+                return await AcceptAsync(invitedEmail, token);
             })
             .ToList();
         released.SetResult();
         var responses = await Task.WhenAll(attempts);
 
-        Assert.Equal(1, responses.Count(r => r.StatusCode == HttpStatusCode.OK));
+        var results = await Task.WhenAll(responses.Select(r => r.Content.ReadFromJsonAsync<JsonElement>()));
+        var accepted = Assert.Single(results, r => r.GetProperty("outcome").GetString() == "signed-in");
+        Assert.Equal(3, results.Count(r => r.GetProperty("outcome").GetString() == "access-denied"));
         Assert.Equal(1, await CountMembershipsAsync(shopId, invitedUserId));
-
-        var accepted = responses.Single(r => r.StatusCode == HttpStatusCode.OK);
-        var membership = await accepted.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal(shopId, membership.GetProperty("shopId").GetGuid());
-        Assert.Equal("Manager", membership.GetProperty("role").GetString());
-        Assert.Equal("Active", membership.GetProperty("status").GetString());
+        var session = accepted.GetProperty("session");
+        Assert.Equal(shopId, session.GetProperty("activeShopId").GetGuid());
+        Assert.Equal("Manager", session.GetProperty("shops")[0].GetProperty("role").GetString());
     }
 
     [Fact]
@@ -80,17 +78,16 @@ public sealed partial class MembershipLifecycleIntegrationTests
 
         var (invitedUserId, invitedEmail, invitedToken) = await EnrollAsync(client, "invited");
         (await InviteAsync(client, ownerShopToken, shopId, invitedEmail)).EnsureSuccessStatusCode();
-        var (invitationId, token) = await IdentityTestMailbox.ReadInvitationAsync(_factory, invitedEmail);
+        var (invitationId, token) = await AccountTestSession.ReadInvitationAsync(_factory, invitedEmail);
 
         using var revoke = new HttpRequestMessage(HttpMethod.Delete, $"/api/shops/{shopId}/invitations/{invitationId}");
         revoke.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerShopToken);
         var revoked = await client.SendAsync(revoke);
         Assert.Equal(HttpStatusCode.NoContent, revoked.StatusCode);
 
-        var response = await AcceptAsync(client, invitedToken, invitationId, token);
+        var response = await AcceptAsync(invitedEmail, token);
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Contains("Users.InvitationNotAcceptable", await response.Content.ReadAsStringAsync());
+        await SyntheticAccounts.AssertDeniedAsync(response);
         Assert.Equal(0, await CountMembershipsAsync(shopId, invitedUserId));
     }
 
@@ -108,17 +105,16 @@ public sealed partial class MembershipLifecycleIntegrationTests
         Assert.Equal(HttpStatusCode.OK, suspended.StatusCode);
 
         (await InviteAsync(client, ownerShopToken, shopId, memberEmail)).EnsureSuccessStatusCode();
-        var (invitationId, token) = await IdentityTestMailbox.ReadInvitationAsync(_factory, memberEmail);
+        var (invitationId, token) = await AccountTestSession.ReadInvitationAsync(_factory, memberEmail);
 
         // The owner changes their mind before the invitation is redeemed. The authority version
         // moves, so the grant issued under the previous decision is void.
         var changed = await PatchMembershipAsync(client, ownerShopToken, shopId, memberUserId, "Staff", "Suspended", 1);
         Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
 
-        var response = await AcceptAsync(client, memberToken, invitationId, token);
+        var response = await AcceptAsync(memberEmail, token);
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Contains("Users.InvitationNotAcceptable", await response.Content.ReadAsStringAsync());
+        await SyntheticAccounts.AssertDeniedAsync(response);
 
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -237,7 +233,7 @@ public sealed partial class MembershipLifecycleIntegrationTests
     /// </summary>
     private static async Task<JsonElement> SignInAsync(HttpClient client, string email)
     {
-        var response = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = SharedPassword });
+        var response = await client.SignInAsync(email);
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<JsonElement>();
     }
@@ -347,20 +343,21 @@ public sealed partial class MembershipLifecycleIntegrationTests
         var (invitedUserId, invitedEmail, invitedToken) = await EnrollAsync(client, "invited");
 
         (await InviteAsync(client, ownerShopToken, shopId, invitedEmail, "Staff")).EnsureSuccessStatusCode();
-        var (firstId, firstToken) = await IdentityTestMailbox.ReadInvitationAsync(_factory, invitedEmail);
+        var (firstId, firstToken) = await AccountTestSession.ReadInvitationAsync(_factory, invitedEmail);
 
         (await InviteAsync(client, ownerShopToken, shopId, invitedEmail, "Manager")).EnsureSuccessStatusCode();
-        var (secondId, secondToken) = await IdentityTestMailbox.ReadInvitationAsync(_factory, invitedEmail);
+        var (secondId, secondToken) = await AccountTestSession.ReadInvitationAsync(_factory, invitedEmail);
         Assert.NotEqual(firstId, secondId);
 
         // The superseded link is dead, so a resend never leaves two redeemable offers.
-        var stale = await AcceptAsync(client, invitedToken, firstId, firstToken);
-        Assert.Equal(HttpStatusCode.BadRequest, stale.StatusCode);
-        Assert.Contains("Users.InvitationNotAcceptable", await stale.Content.ReadAsStringAsync());
+        var stale = await AcceptAsync(invitedEmail, firstToken);
+        await SyntheticAccounts.AssertDeniedAsync(stale);
 
-        var accepted = await AcceptAsync(client, invitedToken, secondId, secondToken);
+        var accepted = await AcceptAsync(invitedEmail, secondToken);
         Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
-        Assert.Equal("Manager", (await accepted.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("role").GetString());
+        var result = await accepted.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("signed-in", result.GetProperty("outcome").GetString());
+        Assert.Equal("Manager", result.GetProperty("session").GetProperty("shops")[0].GetProperty("role").GetString());
         Assert.Equal(1, await CountMembershipsAsync(shopId, invitedUserId));
     }
 }

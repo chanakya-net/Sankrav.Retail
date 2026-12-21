@@ -22,7 +22,6 @@ namespace Sankrav.Retail.Integration.Tests;
 public sealed partial class TenantRowLevelSecurityTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
 #pragma warning restore CA1506
 {
-    private const string SharedPassword = "Pass123!Aa";
 
     private readonly ApiWebApplicationFactory _factory = new(fixture);
 
@@ -42,18 +41,10 @@ public sealed partial class TenantRowLevelSecurityTests(PostgreSqlTestFixture fi
         AllowAutoRedirect = false,
     });
 
-    private static string UniquePhone() => $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}";
 
     internal static async Task<(Guid ShopId, string AccessToken)> CreateShopWithTokenAsync(HttpClient client, string prefix)
     {
-        var enrolled = await client.EnrollAsync(new
-        {
-            email = $"rls-tenant-{prefix}-{Guid.NewGuid():N}@test.com",
-            password = SharedPassword,
-            firstName = "Verified",
-            lastName = "Account",
-            phoneNumber = UniquePhone(),
-        });
+        var enrolled = await client.SignInAsync($"rls-tenant-{prefix}-{Guid.NewGuid():N}@test.com", "Verified Account");
         enrolled.EnsureSuccessStatusCode();
         var account = await enrolled.Content.ReadFromJsonAsync<JsonElement>();
 

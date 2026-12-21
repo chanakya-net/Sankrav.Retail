@@ -370,7 +370,7 @@ public sealed class ExportJobsIntegrationTests(PostgreSqlTestFixture fixture)
     private static async Task<string> CreateStaffTokenAsync(HttpClient client, string ownerToken, Guid shopId)
     {
         var email = $"staff-{Guid.NewGuid():N}@intelibill.test";
-        var password = "StaffPass1!";
+
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/users");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerToken);
@@ -381,15 +381,15 @@ public sealed class ExportJobsIntegrationTests(PostgreSqlTestFixture fixture)
             firstName = "Staff",
             lastName = "Tester",
             phoneNumber = $"+91{Random.Shared.NextInt64(6_000_000_000, 9_999_999_999)}",
-            password,
-            confirmPassword = password,
+
+
             role = "Staff",
         });
 
         using var createResponse = await client.SeedVerifiedStaffAsync(request);
         createResponse.EnsureSuccessStatusCode();
 
-        using var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password });
+        using var loginResponse = await client.SignInAsync(email);
         loginResponse.EnsureSuccessStatusCode();
         var body = await loginResponse.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("accessToken").GetString()!;

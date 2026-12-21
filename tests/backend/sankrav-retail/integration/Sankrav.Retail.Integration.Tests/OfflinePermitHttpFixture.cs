@@ -40,7 +40,6 @@ public abstract partial class OfflinePermitHttpFixture(PostgreSqlTestFixture fix
 #pragma warning restore CA1506
 {
     private protected const string Device = "permit-lease-binding-device";
-    private protected const string OwnerPassword = "Pass123!Aa";
     private protected readonly ITestOutputHelper _output = output;
     private protected readonly TestClock _clock = new(EntitlementSnapshotsV1.Instant(TimeProvider.System));
     private protected readonly PermitKey _keyA = new("permit-lease-binding-key-a", RSA.Create(2048));
@@ -94,7 +93,7 @@ public abstract partial class OfflinePermitHttpFixture(PostgreSqlTestFixture fix
     {
         _clock.Now = EntitlementSnapshotsV1.Instant(TimeProvider.System);
         var email = $"permit-lease-binding-{Guid.NewGuid():N}@fixture.test";
-        using var enroll = await client.EnrollAsync(new { email, password = OwnerPassword, firstName = "Test", lastName = "Owner" });
+        using var enroll = await client.SignInAsync(email, "Test Owner");
         client.DefaultRequestHeaders.Authorization = new("Bearer", (await ReadSuccessAsync(enroll)).GetProperty("accessToken").GetString());
         using var created = await client.PostAsJsonAsync("/api/shops", new
         {
@@ -142,10 +141,7 @@ public abstract partial class OfflinePermitHttpFixture(PostgreSqlTestFixture fix
 #pragma warning disable CA2000 // Keep the transport alive for its consuming client or fixture.
             var client = CreateClient(host);
 #pragma warning restore CA2000
-            using var login = await client.PostAsJsonAsync(
-                "/api/auth/login",
-                new { identifier = actor.Email, password = OwnerPassword },
-                Ct);
+            using var login = await client.SignInAsync(actor.Email);
             await SwitchClientShopAsync(
                 client,
                 (await ReadSuccessAsync(login)).GetProperty("accessToken").GetString()!,
@@ -165,13 +161,7 @@ public abstract partial class OfflinePermitHttpFixture(PostgreSqlTestFixture fix
 #pragma warning disable CA2000 // Keep the transport alive for its consuming client or fixture.
             var client = CreateClient(host);
 #pragma warning restore CA2000
-            using var enroll = await client.EnrollAsync(new
-            {
-                email = $"permit-lease-binding-staff-{Guid.NewGuid():N}@fixture.test",
-                password = OwnerPassword,
-                firstName = "Shop",
-                lastName = "Staff",
-            });
+            using var enroll = await client.SignInAsync($"permit-lease-binding-staff-{Guid.NewGuid():N}@fixture.test", "Shop Staff");
             var enrollToken = (await ReadSuccessAsync(enroll)).GetProperty("accessToken").GetString()!;
             var userId = Guid.Parse(new JwtSecurityToken(enrollToken).Claims.Single(x => x.Type == "sub").Value);
             await using (var db = Open(Migrator))
@@ -217,7 +207,11 @@ public abstract partial class OfflinePermitHttpFixture(PostgreSqlTestFixture fix
     private protected async Task PinAuthEndAsync(Guid session, DateTimeOffset sessionEnd, DateTimeOffset? refreshEnd = null)
     {
         await using var db = Open(Migrator);
-        await db.Database.ExecuteSqlAsync($"UPDATE auth_sessions SET expires_at = {sessionEnd} WHERE id = {session}", Ct);
+        // Long-running simulations pin both the Retail and provider deadlines.
+        await db.Database.ExecuteSqlAsync($"""
+            UPDATE auth_sessions SET expires_at = {sessionEnd}, provider_expires_at = {sessionEnd}
+            WHERE id = {session}
+            """, Ct);
         await db.Database.ExecuteSqlAsync(
             $"UPDATE refresh_tokens SET expires_at = {refreshEnd ?? sessionEnd} WHERE auth_session_id = {session}", Ct);
     }

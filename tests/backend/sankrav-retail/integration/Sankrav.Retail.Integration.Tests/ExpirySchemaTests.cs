@@ -36,7 +36,7 @@ public sealed class ExpirySchemaTests(PostgreSqlTestFixture fixture) : IAsyncLif
     {
         await using var db = Db();
         var shop = Shop.Create("Expiry schema", "address", "city", "state", "560001", null, null, null);
-        var actor = User.CreateWithEmail($"expiry-schema-{Guid.NewGuid():N}@example.test", "hash", "Schema", "Owner");
+        var actor = User.FromAccount($"expiry-schema-{Guid.NewGuid():N}@example.test", "Schema Owner");
         var item = Item.Create(shop.Id, "Historical goods", null, "pcs", Guid.NewGuid().ToString(), true, actor.Id);
         var batch = InventoryBatch.Create(
             shop.Id,

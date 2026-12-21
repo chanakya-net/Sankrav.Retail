@@ -63,13 +63,7 @@ public sealed partial class ExpenseRecordingGateLicensingTests(PostgreSqlTestFix
 
     private static async Task RegisterAsync(HttpClient client)
     {
-        using var enroll = await client.EnrollAsync(new
-        {
-            email = $"expense-recording-gate-{Guid.NewGuid():N}@fixture.test",
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "Owner"
-        });
+        using var enroll = await client.SignInAsync($"expense-recording-gate-{Guid.NewGuid():N}@fixture.test", "Test Owner");
         client.DefaultRequestHeaders.Authorization = new("Bearer", (await ReadSuccessAsync(enroll)).GetProperty("accessToken").GetString());
     }
 

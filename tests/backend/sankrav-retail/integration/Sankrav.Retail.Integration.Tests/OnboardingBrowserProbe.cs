@@ -3,17 +3,9 @@ using Npgsql;
 
 namespace Sankrav.Retail.Integration.Tests;
 
-/// <summary>Read-only inspection of the isolated onboarding fixture's captured mail and posting facts.</summary>
+/// <summary>Read-only inspection of the isolated onboarding fixture's posting facts.</summary>
 public static class OnboardingBrowserProbe
 {
-#pragma warning disable CA1062 // An explicit null guard on factory would change exception behavior.
-    public static async Task<object> ReadEnrollmentAsync(ApiWebApplicationFactory factory, string email)
-    {
-        var (challengeId, token) = await IdentityTestMailbox.ReadAsync(factory, email);
-        return new { challengeId, token };
-    }
-#pragma warning restore CA1062
-
     public static async Task<JsonElement> ReadSnapshotAsync(string connectionString, Guid shop)
     {
         const string sql = """
@@ -36,9 +28,7 @@ public static class OnboardingBrowserProbe
               'allocations', (SELECT count(*) FROM payment_allocations WHERE shop_id = @shop),
               'till', (SELECT count(*) FROM till_movements WHERE shop_id = @shop),
               'operations', (SELECT count(*) FROM operation_receipts WHERE shop_id = @shop),
-              'preferences', (SELECT to_jsonb(t) FROM shop_setup_preferences t WHERE shop_id = @shop),
-              'mail', (SELECT count(*) FROM identity_mail),
-              'sms', (SELECT count(*) FROM identity_sms)
+              'preferences', (SELECT to_jsonb(t) FROM shop_setup_preferences t WHERE shop_id = @shop)
             )::text
             """;
         await using var connection = new NpgsqlConnection(connectionString);

@@ -65,7 +65,7 @@ public sealed class TillPersonalSessionTests(PostgreSqlTestFixture fixture)
     {
         await using var db = await fixture.AcquireDatabaseAsync();
         var (shop, owner, staff, _) = await SeedAsync(db.MigratorConnectionString);
-        var manager = User.CreateWithEmail($"till-manager-{Guid.NewGuid():N}@example.test", "hash", "Shop", "Manager");
+        var manager = User.FromAccount($"till-manager-{Guid.NewGuid():N}@example.test", "Shop Manager");
         await using var app = new TillTestContext(db.MigratorConnectionString);
         app.Db.AddRange(manager, ShopMembership.Create(shop, manager.Id, ShopRole.Manager, false));
         await app.Db.SaveChangesAsync();
@@ -208,14 +208,7 @@ public sealed class TillPersonalSessionTests(PostgreSqlTestFixture fixture)
         using var factory = new ApiWebApplicationFactory(fixture);
         await factory.InitializeAsync();
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
-        var registered = await client.EnrollAsync(
-            new
-            {
-                email = $"personal-till-{Guid.NewGuid():N}@example.test",
-                password = "Pass123!Aa",
-                firstName = "Personal",
-                lastName = "Cashier"
-            });
+        var registered = await client.SignInAsync($"personal-till-{Guid.NewGuid():N}@example.test", "Personal Cashier");
         registered.EnsureSuccessStatusCode();
         var auth = await registered.Content.ReadFromJsonAsync<JsonElement>();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.GetProperty("accessToken").GetString());

@@ -42,7 +42,7 @@ public sealed partial class ExpiryOfflineTests(PostgreSqlTestFixture fixture) : 
     {
         await using var db = Db();
         var shop = Shop.Create("Offline expiry", "address", "city", "state", "560001", null, null, null);
-        var owner = User.CreateWithEmail($"offline-expiry-{Guid.NewGuid():N}@example.test", "hash", "Owner", "Name");
+        var owner = User.FromAccount($"offline-expiry-{Guid.NewGuid():N}@example.test", "Owner Name");
         var item = Item.Create(shop.Id, "Expiry product", null, "pcs", Guid.NewGuid().ToString(), true, owner.Id);
         var batch = InventoryBatch.Create(shop.Id, item.Id, "lot", 10, 1, 2, 2, 0, false, IssueDate.AddDays(1), null, null, owner.Id).Value;
         db.AddRange(shop, owner, item, batch, ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, false));

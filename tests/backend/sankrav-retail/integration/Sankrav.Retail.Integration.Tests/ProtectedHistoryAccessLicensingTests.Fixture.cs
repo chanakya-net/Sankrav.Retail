@@ -56,13 +56,7 @@ public sealed partial class ProtectedHistoryAccessLicensingTests(PostgreSqlTestF
 
     private static async Task<Guid> CreateShopAsync(HttpClient client)
     {
-        using var enrollment = await client.EnrollAsync(new
-        {
-            email = $"protected-history-access-{Guid.NewGuid():N}@example.test",
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "Owner",
-        });
+        using var enrollment = await client.SignInAsync($"protected-history-access-{Guid.NewGuid():N}@example.test", "Test Owner");
         client.DefaultRequestHeaders.Authorization = new(
             "Bearer",
             (await ReadSuccessAsync(enrollment)).GetProperty("accessToken").GetString());
