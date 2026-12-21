@@ -7,6 +7,7 @@ import { AccountAccess } from '../../../core/auth/account-access';
 import { captureEntry, takeEntry } from '../../../core/auth/account-entry';
 import { AccountNavigation } from '../../../core/auth/account-navigation';
 import { AuthService } from '../../../core/auth/auth.service';
+import { rememberCoverageShare } from '../../../core/auth/pending-coverage-share';
 import { OwnerIntent } from '../../../core/auth/owner-intent';
 import { LocalizationService } from '../../../core/i18n/localization.service';
 import { LoginPageComponent } from './login-page.component';
@@ -15,7 +16,7 @@ const origin = 'https://retail.example.test';
 const accountPortal = 'https://account.example.test';
 const destination = accountPortal + '/sign-in';
 
-async function setup(path: string, query: Record<string, string>, result?: object, hash = '') {
+async function setup(path: string, query: Record<string, string>, result?: object, hash = '', signedOut = false) {
   const assign = vi.fn();
   vi.stubGlobal('location', { origin, assign, pathname: '/' + path, hash });
   if (hash) captureEntry();
@@ -24,8 +25,15 @@ async function setup(path: string, query: Record<string, string>, result?: objec
     bootstrap: vi.fn().mockResolvedValue({ accountPortal }),
     complete: vi.fn().mockResolvedValue({ result }),
     discard: vi.fn(),
+    signedOut: () => signedOut,
   };
-  const auth = { applyAuthResult: vi.fn(), isAuthenticated: () => false, session: () => null };
+  let session: { ownerVerified: boolean; shops: unknown[] } | null = null;
+  const auth = {
+    applyAuthResult: vi.fn(value => { session = value; }),
+    isAuthenticated: () => !!session,
+    session: () => session,
+    needsShopSetup: () => session?.shops.length === 0,
+  };
   const owner = { authorize: vi.fn(), busy: () => false, failed: () => false, pendingKey: vi.fn(), proceed: vi.fn() };
   const router = { navigateByUrl: vi.fn() };
   const snapshot = { routeConfig: { path }, queryParamMap: convertToParamMap(query) };
@@ -55,6 +63,43 @@ afterEach(() => {
 });
 
 describe('Retail Account entry', () => {
+  it('starts sign-in on opening Retail and stays signed out after explicit logout', async () => {
+    const { account, assign } = await setup('login', {});
+    expect(account.start).toHaveBeenCalledExactlyOnceWith('web', null, false);
+    expect(assign).toHaveBeenCalledWith(destination);
+    TestBed.resetTestingModule();
+    const signedOut = await setup('login', {}, undefined, '', true);
+    expect(signedOut.account.start).not.toHaveBeenCalled();
+  });
+
+  it('returns a shopless billing recipient to their link without starting Owner setup', async () => {
+    const shared = '/billing/share/account/11111111-1111-4111-8111-111111111111';
+    rememberCoverageShare(shared);
+    const session = { user: { id: 'user' }, ownerVerified: false, shops: [] };
+    const { router, account } = await setup('login', { complete: '1' }, { outcome: 'signed-in', session });
+    expect(account.start).not.toHaveBeenCalled();
+    expect(router.navigateByUrl).toHaveBeenCalledWith(shared, { replaceUrl: true });
+  });
+
+  it.each([
+    [false, [], true],
+    [false, [{ role: 'Staff' }], false],
+    [true, [], false],
+  ] as const)('guides first-shop setup before routing, verified=%s shops=%j', async (ownerVerified, shops, guide) => {
+    const session = { user: { id: 'user' }, ownerVerified, shops };
+    const { account, router, assign } = await setup('login', { complete: '1' }, { outcome: 'signed-in', session });
+    if (guide) {
+      expect(account.start).toHaveBeenCalledExactlyOnceWith('web', null, true);
+      expect(assign).toHaveBeenCalledWith(destination);
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+    } else {
+      expect(account.start).not.toHaveBeenCalled();
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/', { replaceUrl: true });
+    }
+  });
+});
+
+describe('Retail Account callbacks', () => {
   it('sends a join handoff only once and never renders or stores it', async () => {
     const { account, element, assign } = await setup('join', {}, undefined, '#join-handoff');
     expect(account.start).toHaveBeenCalledExactlyOnceWith('join', 'join-handoff', false);
@@ -95,7 +140,7 @@ describe('Retail Account entry', () => {
   });
 
   it('retries a pending owner intent from login after the previous session was cleared', async () => {
-    const { page, owner, account } = await setup('login', {});
+    const { page, owner, account } = await setup('login', {}, undefined, '', true);
     owner.pendingKey.mockReturnValue('intent');
     await page.start();
     expect(owner.proceed).toHaveBeenCalledTimes(1);
@@ -103,7 +148,7 @@ describe('Retail Account entry', () => {
   });
 
   it('requests two-step after a promotion was discovered by token refresh', async () => {
-    const { page, account } = await setup('login', {});
+    const { page, account } = await setup('login', {}, undefined, '', true);
     TestBed.inject(AccountAccess).requireMfa.set(true);
     await page.start();
     expect(account.start).toHaveBeenCalledWith('web', null, true);

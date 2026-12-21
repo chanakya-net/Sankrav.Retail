@@ -294,7 +294,7 @@ test.describe('Merchant palette', () => {
     try {
       await mockExternalRequests(page);
       await installShellRoutes(page, scenario);
-      await page.goto('/login');
+      await page.goto('/auth/logout-callback');
       await waitForStablePage(page);
 
       await selectPublicPalette(page, 'Cobalt');

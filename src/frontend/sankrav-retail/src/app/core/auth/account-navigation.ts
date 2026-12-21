@@ -6,6 +6,7 @@ import type { AuthResult } from './auth.models';
 import { type AccountAttempt, discardAttempt, protectAttempt, takeAttempt } from './account-attempt';
 import { digest, encode } from './account-digest';
 import { API_BASE_URL } from './auth.constants';
+import { AuthService } from './auth.service';
 import { SignOutQueue } from './sign-out-queue';
 
 const BASE = API_BASE_URL + '/identity/';
@@ -47,7 +48,9 @@ function validEntry(mode: Mode, value: string | null): boolean {
 
 @Injectable({ providedIn: 'root' })
 export class AccountNavigation {
+  private readonly auth = inject(AuthService);
   private readonly signOuts = inject(SignOutQueue);
+  readonly signedOut = this.signOuts.notice;
   private readonly http = inject(HttpClient);
 
   async bootstrap(): Promise<Bootstrap> {
@@ -57,6 +60,7 @@ export class AccountNavigation {
   }
 
   async start(mode: Mode, entry: string | null, requireMfa = false, ownerKey?: string): Promise<string> {
+    const owner = mode === 'web' && requireMfa ? this.auth.sessionIdentity() ?? undefined : undefined;
     await this.discard();
     if (!validEntry(mode, entry)) {
       throw new Error('Invalid entry');
@@ -68,7 +72,7 @@ export class AccountNavigation {
       : null;
     const tabSecret = encode(crypto.getRandomValues(new Uint8Array(32)));
     const tabDigest = await digest(tabSecret);
-    await protectAttempt({ tabSecret, mode, ownerKey });
+    await protectAttempt({ tabSecret, mode, ownerKey, requireMfa, owner });
     try {
       const body = mode === 'join' ? { tabDigest, handoff: entry } : {
         tabDigest,
@@ -94,8 +98,24 @@ export class AccountNavigation {
     const result = await this.post<Result>('complete', { tabSecret }, csrf);
     if (mode === 'app' && result.outcome === 'signed-in') throw new Error('Unexpected session');
     if (mode !== 'app' && result.outcome === 'app-return') throw new Error('Unexpected link');
-    if (result.outcome === 'signed-in') this.signOuts.signedIn();
+    if (result.outcome === 'signed-in') {
+      if (mode === 'web' && value.requireMfa) {
+        const refusal = await this.verifyOwner(value.owner, result.session);
+        if (refusal) return { result: { outcome: refusal } };
+      }
+      this.signOuts.signedIn();
+    }
     return { result, ownerKey };
+  }
+
+  private async verifyOwner(owner: AccountAttempt['owner'], session: AuthResult): Promise<Refusal | null> {
+    const current = this.auth.sessionIdentity();
+    const changed = owner && (current?.sessionId !== owner.sessionId ||
+      current.userId !== owner.userId || session.user.id !== owner.userId);
+    if (!changed && session.ownerVerified === true) return null;
+    this.signOuts.enqueue(await digest(session.refreshToken), current?.sessionId ?? undefined);
+    void this.signOuts.flush();
+    return changed ? 'access-denied' : 'second-factor-needed';
   }
 
   discard(): Promise<void> {

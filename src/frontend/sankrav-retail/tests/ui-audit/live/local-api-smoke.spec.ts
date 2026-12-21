@@ -39,7 +39,7 @@ test.describe('live local API smoke', () => {
   test('preflight and login', async ({ page, request }) => {
     await pingApi(request, liveConfig);
     await installLiveApiGuard(page, liveConfig);
-    await page.goto('/login');
+    await page.goto('/auth/logout-callback');
     await waitForStablePage(page);
     await expect(page.getByRole('button', { name: 'Continue with Sankrav Account' })).toBeVisible();
     await expect(page.locator('input')).toHaveCount(0);
@@ -52,7 +52,7 @@ test.describe('live local API smoke', () => {
   test('shell renders and navigates', async ({ page }) => {
     const session = readLiveSession(liveConfig.sessionFile);
     await installLiveApiGuard(page, liveConfig);
-    await page.goto('/login');
+    await page.goto('/auth/logout-callback');
     await seedSession(page, session);
 
     for (const [route, selector] of [
@@ -71,7 +71,7 @@ test.describe('live local API smoke', () => {
     const session = readLiveSession(liveConfig.sessionFile);
     mutationAccessToken = session.accessToken;
     await installLiveApiGuard(page, liveConfig);
-    await page.goto('/login');
+    await page.goto('/auth/logout-callback');
     await seedSession(page, session);
     await page.goto('/inventory');
     await waitForStablePage(page);
@@ -126,7 +126,7 @@ test.describe('live local API smoke', () => {
   test('sales history, detail and print', async ({ page }) => {
     const session = readLiveSession(liveConfig.sessionFile);
     await installLiveApiGuard(page, liveConfig);
-    await page.goto('/login');
+    await page.goto('/auth/logout-callback');
     await seedSession(page, session);
     const listResponse = page.waitForResponse(
       (response) =>

@@ -9,6 +9,8 @@ export interface AccountAttempt {
   tabSecret: string;
   mode: 'web' | 'join' | 'app';
   ownerKey?: string;
+  requireMfa?: boolean;
+  owner?: { userId: string; sessionId: string | null };
 }
 
 interface Envelope {

@@ -258,7 +258,8 @@ export class ShellComponent {
       if (this.isShopIndependentRoute()) {
         this.showCreateShopOverlayAuto.set(false);
       } else if (this.authService.needsShopSetup()) {
-        this.showCreateShopOverlayAuto.set(true);
+        if (this.session()?.ownerVerified === false) untracked(() => void this.router.navigateByUrl('/login', { replaceUrl: true }));
+        else this.showCreateShopOverlayAuto.set(true);
       }
     });
 

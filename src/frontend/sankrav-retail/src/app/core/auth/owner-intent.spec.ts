@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AccountNavigation } from './account-navigation';
@@ -9,21 +8,14 @@ import { OwnerIntent } from './owner-intent';
 function setup() {
   const assign = vi.fn();
   vi.stubGlobal('location', { assign });
-  let signedIn = true;
-  const signOut = vi.fn(() => {
-    signedIn = false;
-    return of(undefined);
-  });
+  const signOut = vi.fn();
   const start = vi.fn().mockRejectedValueOnce(new Error('busy')).mockResolvedValue('https://accounts.example/sign-in');
-  const session = () => signedIn ? { user: { id: 'user' }, sessionId: 'session', activeShopId: null } : null;
+  const session = () => ({ user: { id: 'user' }, sessionId: 'session', activeShopId: null });
   TestBed.configureTestingModule({ providers: [
     { provide: AuthService, useValue: { session, signOut } },
     { provide: AccountNavigation, useValue: { start } },
   ] });
-  const returnToRetail = () => {
-    signedIn = true;
-  };
-  return { owner: TestBed.inject(OwnerIntent), signOut, start, assign, returnToRetail };
+  return { owner: TestBed.inject(OwnerIntent), signOut, start, assign };
 }
 
 afterEach(() => {
@@ -57,8 +49,8 @@ describe('Owner continuation', () => {
     expect(owner.take('user')).toBeNull();
   });
 
-  it('retries after failed navigation without signing out twice or replacing the shop draft', async () => {
-    const { owner, signOut, start, assign, returnToRetail } = setup();
+  it('retries after failed navigation without signing out or replacing the shop draft', async () => {
+    const { owner, signOut, start, assign } = setup();
     const payload = { name: 'Shop', address: 'A', city: 'B', state: 'C', pincode: '123456' };
     await owner.proceed({ kind: 'create', payload });
     expect(owner.prompt()).toBeNull();
@@ -66,10 +58,9 @@ describe('Owner continuation', () => {
     const key = owner.pendingKey();
     expect(key).toBeTruthy();
     await owner.proceed();
-    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(signOut).not.toHaveBeenCalled();
     expect(start.mock.calls).toEqual([['web', null, true, key], ['web', null, true, key]]);
     expect(assign).toHaveBeenCalledExactlyOnceWith('https://accounts.example/sign-in');
-    returnToRetail();
     owner.authorize(key, 'user');
     expect(owner.take('user')).toMatchObject({ kind: 'create', payload });
     expect(owner.take('user')).toBeNull();

@@ -88,7 +88,7 @@ async function loadAndAssertLoginSurface(
     localStorage.removeItem('intelibill.merchant.palette.v1');
   }, mode);
   await mockExternalRequests(page);
-  await page.goto('/login');
+  await page.goto('/auth/logout-callback');
   await waitForStablePage(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'ib-default');

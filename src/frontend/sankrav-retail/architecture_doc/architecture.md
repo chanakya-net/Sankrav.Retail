@@ -25,6 +25,8 @@ preserves that host at the API, blocks private routes and suppresses callback UR
 Account pages bypass offline navigation. A stale-evidence outage pauses online access without discarding
 drafts, renewing offline authority or replaying mutations. Sign-out immediately detaches the shop and
 queues only a one-way revocation digest. Two-step continuation is bound to the original user and attempt.
+First-shop onboarding reuses fresh Account proof for setup before showing the form. Identity ends the enrolling
+session and requires fresh sign-in with two-step. Retail retires the replaced session when adopting the return.
 
 ## Offline selling and client authority guards
 

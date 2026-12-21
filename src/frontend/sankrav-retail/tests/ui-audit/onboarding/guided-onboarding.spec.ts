@@ -94,7 +94,6 @@ test('verified owner previews a nonfiscal receipt and issues the first real cash
   await test.step('Sign in through the synthetic account and real Retail admission', async () => {
     await mockAccount(page, async () => ({ outcome: 'signed-in', session: await onboarding.signIn(email) }));
     await page.goto(onboarding.origin + '/login');
-    await page.getByRole('button', { name: 'Continue with Sankrav Account' }).click();
     await expect(page.getByRole('heading', { name: 'Does your shop have a GST number?' })).toBeVisible();
   });
 

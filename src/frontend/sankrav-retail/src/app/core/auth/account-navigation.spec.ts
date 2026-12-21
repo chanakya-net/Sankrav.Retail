@@ -16,24 +16,26 @@ const csrf = 'csrf';
 const navigationUrl = portal + '/authorize';
 const handoff = 'private-handoff';
 
-function setup(outcome = 'signed-in') {
+function setup(outcome = 'signed-in', session?: object) {
   vi.stubGlobal('indexedDB', new IDBFactory());
   vi.stubGlobal('IDBKeyRange', IDBKeyRange);
   const post = vi.fn((url: string, body: object, options: unknown) => {
     expect(body).toBeDefined();
     expect(options).toMatchObject({ headers: { 'X-CSRF': csrf } });
-    if (url.endsWith('/complete')) return of({ outcome });
+    if (url.endsWith('/complete')) return of({ outcome, session });
     if (url.endsWith('/bind')) return of({ requireMfa: true, forceFresh: true });
     return of({ navigationUrl });
   });
   const get = vi.fn(() => of({ csrf, accountPortal: portal }));
   const signedIn = vi.fn();
+  const sessionIdentity = vi.fn(() => ({ userId: 'user', sessionId: 'old' }));
+  const enqueue = vi.fn();
   TestBed.configureTestingModule({ providers: [
     { provide: HttpClient, useValue: { post, get } },
-    { provide: AuthService, useValue: { session: () => null } },
-    { provide: SignOutQueue, useValue: { beforeLogin: async () => false, signedIn } },
+    { provide: AuthService, useValue: { session: () => null, sessionIdentity } },
+    { provide: SignOutQueue, useValue: { beforeLogin: async () => false, signedIn, enqueue, flush: vi.fn() } },
   ] });
-  return { post, get, signedIn, account: TestBed.inject(AccountNavigation) };
+  return { post, get, signedIn, sessionIdentity, enqueue, account: TestBed.inject(AccountNavigation) };
 }
 
 afterEach(() => {
@@ -64,7 +66,27 @@ describe('Sankrav Account browser flow', () => {
     expect(envelope).not.toContain('tabSecret');
     expect(JSON.stringify(sessionStorage)).not.toContain(tabSecret);
   });
+});
 
+describe('Owner verification', () => {
+  it.each([
+    ['user', true, 'old', 'signed-in'],
+    ['other', true, 'old', 'access-denied'],
+    ['user', true, 'changed', 'access-denied'],
+    ['user', false, 'old', 'second-factor-needed'],
+  ] as const)('checks guided proof for %s, strong=%s, session=%s', async (id, ownerVerified, sessionId, expected) => {
+    const session = { user: { id }, ownerVerified, refreshToken: 'refresh' };
+    const { account, post, sessionIdentity, enqueue } = setup('signed-in', session);
+    await account.start('web', null, true);
+    expect(post.mock.calls[0][1]).toMatchObject({ requireMfa: true, forceFresh: false });
+    sessionIdentity.mockReturnValue({ userId: 'user', sessionId });
+    expect((await account.complete()).result.outcome).toBe(expected);
+    if (expected === 'signed-in') expect(enqueue).not.toHaveBeenCalled();
+    else expect(enqueue).toHaveBeenCalledWith(await digest('refresh'), sessionId);
+  });
+});
+
+describe('Account attempt isolation', () => {
   it.each(['web', 'app', 'join'] as const)('a new %s start retires the previous tab key', async (mode) => {
     const { account, post } = setup();
     await account.start('web', null);

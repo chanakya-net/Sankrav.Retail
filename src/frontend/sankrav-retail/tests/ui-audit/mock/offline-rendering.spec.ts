@@ -13,7 +13,7 @@ test.describe('offline-rendering', () => {
 
     try {
       await mockExternalRequests(page);
-      await page.goto('/login');
+      await page.goto('/auth/logout-callback');
       await waitForStablePage(page);
 
       await expect(page.locator('.ib-auth-card')).toBeVisible();
@@ -39,7 +39,7 @@ test.describe('offline-rendering', () => {
       });
 
       await mockExternalRequests(page);
-      await page.goto('/login');
+      await page.goto('/auth/logout-callback');
       await waitForStablePage(page);
 
       expect(fontRequests.length).toBeGreaterThan(0);

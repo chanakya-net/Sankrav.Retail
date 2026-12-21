@@ -1,5 +1,4 @@
 import { Injectable, Injector, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
 
 import type { CreateShopRequest } from '../../features/shops/services/shop.service';
 import type { UpdateShopInvoiceFormatRequest } from '../../features/shops/services/shop-invoice-format.models';
@@ -58,14 +57,14 @@ export class OwnerIntent {
     this.busy.set(true);
     this.failed.set(false);
     try {
-      const current = this.auth.session();
+      const sessionId = this.auth.session()?.sessionId;
       const action = create ?? this.prompt();
-      if (create && !current) return false;
-      if (current && (!action || (!create && this.sessionId !== current.sessionId))) return false;
-      const key = current && action ? await this.saveAndSignOut(action) : this.pendingKey();
-      if (!key || this.auth.session()) return false;
+      if (action && !create && this.sessionId !== sessionId) return false;
+      const key = action ? await this.save(action) : this.pendingKey();
+      if (!key || this.auth.session()?.sessionId !== sessionId) return false;
       const url = await this.injector.get(AccountNavigation).start('web', null, true, key);
-      if (this.auth.session()) return false;
+      if (this.auth.session()?.sessionId !== sessionId) return false;
+      this.prompt.set(null);
       location.assign(url);
       return true;
     } catch {
@@ -76,7 +75,7 @@ export class OwnerIntent {
     }
   }
 
-  private async saveAndSignOut(action: OwnerAction): Promise<string | undefined> {
+  private async save(action: OwnerAction): Promise<string | undefined> {
     const session = this.auth.session();
     if (!session) return;
     const key = crypto.randomUUID();
@@ -89,9 +88,7 @@ export class OwnerIntent {
     if (!active || active.sessionId !== session.sessionId || active.user.id !== session.user.id ||
         active.activeShopId !== session.activeShopId) return;
     sessionStorage.setItem(STORAGE, JSON.stringify(intent));
-    // End the old central session before requesting guided enrolment.
-    await firstValueFrom(this.auth.signOut());
-    this.prompt.set(null);
+    // Keep the primary proof for guided setup. applyAuthResult retires the replaced session on return.
     return key;
   }
 

@@ -33,7 +33,6 @@ async function signInForFirstShop(page: Page): Promise<Locator> {
   await mockAuthenticatedShellRequests(page);
   await mockAccount(page);
   await page.goto('/login');
-  await page.getByRole('button', { name: 'Continue with Sankrav Account' }).click();
   const dialog = page.getByRole('dialog');
   const heading = dialog.getByRole('heading', { name: 'Does your shop have a GST number?' });
   await expect(heading).toBeVisible({ timeout: 20_000 });

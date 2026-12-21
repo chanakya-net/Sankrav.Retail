@@ -133,6 +133,7 @@ async function enroll(target) {
   await target.locator("#mfa-first-code").fill(authenticatorCode(key));
   await target.locator("form:has(#mfa-first-code) button[type=submit]").click();
   await target.locator("[data-recovery-codes]").waitFor();
+  return key;
 }
 
 async function appSession(channel) {
@@ -209,25 +210,58 @@ async function call(path, token, body) {
   );
 }
 
-async function simulateLegacySession() {
-  // A tab opened before this release has no verification hint. Keep both the
-  // provider and the merchant API real, and change only this disposable client.
-  await page.getByTestId("create-gst-unregistered").waitFor();
-  await page.evaluate(() => {
-    const key = "inventory.auth.session.local";
-    const prior = JSON.parse(localStorage.getItem(key));
-    delete prior.ownerVerified;
-    localStorage.setItem(key, JSON.stringify(prior));
-  });
-  await page.reload();
-  assert.equal((await admitted(page)).ownerVerified, undefined);
+async function checkReturningUser() {
+  phase = "returning user without a shop";
+  const returning = await context.browser().newContext();
+  try {
+    const other = await returning.newPage();
+    other.setDefaultTimeout(22_000);
+    let logins = 0;
+    other.on("response", response => {
+      if (response.status() === 200 && new URL(response.url()).pathname === "/Account/SignIn") logins++;
+    });
+    await other.goto(origin + "/");
+    await other.locator("#signin-identifier").fill(email);
+    await other.locator("#signin-password").fill(password);
+    await other.locator("form.auth-form:has(#signin-password) button[type=submit]").click();
+    await other.locator("#mfa-first-code").waitFor();
+    phase = "cancel setup and retry";
+    await other.locator("[data-cancel-link]").click();
+    await other.locator('[role="alert"]').waitFor();
+    assert.equal(new URL(other.url()).origin, origin);
+    await other.getByRole("button", { name: "Continue with Sankrav Account" }).click();
+    await other.locator("#mfa-first-code").waitFor();
+    assert.equal(logins, 1);
+  } finally {
+    await returning.close();
+  }
 }
 
-async function createFirstShop(first) {
-  phase = "first shop form";
+async function verifyOwner() {
+  phase = "direct owner setup after email confirmation";
+  await page.locator("#mfa-first-code").waitFor();
+  assert.equal(responses.filter(([path]) => path === "/Account/SignIn").length, 1);
+  if (process.env.RETAIL_TEST_LEGACY_SESSION !== "1") await checkReturningUser();
+  phase = "owner enrollment";
+  const key = await enroll(page);
+  await page.locator("#sign-in-after-setup").waitFor();
+  phase = "fresh owner sign-in after saving recovery codes";
+  await page.locator("#continue-product").click();
+  await page.locator("#signin-identifier").fill(email);
+  await page.locator("#signin-password").fill(password);
+  await page.locator("form.auth-form:has(#signin-password) button[type=submit]").click();
+  await page.locator("#mfa-totp-code").waitFor();
+  // The authenticator code used during setup cannot also be used for sign-in.
+  await page.waitForTimeout(31_000 - (Date.now() % 30_000));
+  await page.locator("#mfa-totp-code").fill(authenticatorCode(key));
+  await page.locator("form:has(#mfa-totp-code) button[type=submit]").click();
+}
+
+async function createFirstShop() {
   const legacy = process.env.RETAIL_TEST_LEGACY_SESSION === "1";
-  if (legacy) await simulateLegacySession();
   const beforeVerification = legacy ? 1 : 0;
+  const firstSession = page.waitForResponse(r => r.url() === origin + "/api/identity/complete")
+    .then(r => r.json()).then(body => body.session);
   const posts = [];
   const results = [];
   page.on("response", response => {
@@ -239,8 +273,25 @@ async function createFirstShop(first) {
   page.on("request", request => {
     if (request.method() !== "POST") return;
     if (request.url() === origin + "/api/shops") posts.push(request.postDataJSON());
-    if (request.url() === origin + "/api/identity/start") starts.push(request.postDataJSON().requireMfa);
+    if (request.url() === origin + "/api/identity/start") {
+      const { requireMfa, forceFresh } = request.postDataJSON();
+      starts.push({ requireMfa, forceFresh });
+    }
   });
+  await page.locator("#confirmation button[type=submit]").click();
+  const first = await firstSession;
+  assert.equal(first.activeShopId, null);
+  assert.equal(first.ownerVerified, false);
+  if (!legacy) {
+    await verifyOwner();
+    await page.getByTestId("create-gst-unregistered").waitFor();
+    const verified = await admitted(page);
+    assert.equal(verified.user.id, first.user.id);
+    assert.equal(verified.ownerVerified, true);
+    assert.equal(verified.activeShopId, null);
+    assert.equal(posts.length, 0);
+  }
+  phase = "first shop form";
   await page.getByTestId("create-gst-unregistered").check();
   await page.getByTestId("create-gst-continue").click();
   await page.locator("#shop-name").fill("Account smoke");
@@ -253,25 +304,20 @@ async function createFirstShop(first) {
   await page.locator('[data-regime="Unregistered"]').click();
   await page.getByTestId("create-continue-invoice").click();
   await page.locator("#invoice-footer-note").fill("Thank you from Account smoke");
-  phase = "guided owner verification";
   const submit = page.locator('button[form="create-shop-form"]');
-  assert.equal((await submit.innerText()).trim(), legacy ? "Create Shop" : "Continue with Sankrav Account");
-  await submit.click();
-  await page.waitForURL(url => url.hostname === account);
-  assert.equal(posts.length, beforeVerification);
-  assert.deepEqual(starts, [true]);
-  await page.locator("#signin-identifier").or(page.locator("#mfa-first-code")).first().waitFor();
-  if (await page.locator("#signin-identifier").isVisible()) {
-    await page.locator("#signin-identifier").fill(email);
-    await page.locator("#signin-password").fill(password);
-    await page.locator("form.auth-form:has(#signin-password) button[type=submit]").click();
+  assert.equal((await submit.innerText()).trim(), "Create Shop");
+  if (legacy) {
+    await submit.click();
+    await page.locator("#mfa-first-code").waitFor();
+    assert.equal(posts.length, 1);
   }
-  phase = "owner enrolment";
-  await enroll(page);
-  assert.equal(posts.length, beforeVerification);
-  phase = "resumed shop submission";
-  const created = page.waitForResponse(r => r.request().method() === "POST" && r.url() === origin + "/api/shops");
-  await page.locator("#continue-product").click();
+  const created = page.waitForResponse(
+    r => r.request().method() === "POST" && r.url() === origin + "/api/shops",
+    { timeout: 60_000 },
+  );
+  if (legacy) await verifyOwner();
+  else await submit.click();
+  phase = "shop submission";
   assert.equal((await created).status(), 200);
   await page.waitForURL(url => url.origin === origin && url.pathname === "/shops/setup");
   const owner = await admitted(page);
@@ -292,7 +338,7 @@ async function createFirstShop(first) {
   assert.equal(posts[0].taxProfile.taxRegime, "Unregistered");
   assert.equal(posts[0].state, "KA");
   assert.equal(posts[0].firstShop, true);
-  assert.deepEqual(starts, [true]);
+  assert.deepEqual(starts, [{ requireMfa: true, forceFresh: false }]);
   assert.equal(await page.evaluate(() => sessionStorage.getItem("retail.account.owner")), null);
   return { owner, draft: posts[0] };
 }
@@ -349,10 +395,21 @@ async function invite(owner) {
 
 try {
   watch(page);
+  if (process.env.RETAIL_TEST_LEGACY_SESSION === "1") {
+    // Simulate a pre-upgrade completion without a hint. All server calls still use real credentials.
+    await page.addInitScript(() => {
+      const send = window.fetch;
+      window.fetch = async (...args) => {
+        const response = await send(...args);
+        if (new URL(response.url).pathname !== "/api/identity/complete") return response;
+        const body = await response.clone().json();
+        if (body.session?.ownerVerified !== false) return response;
+        delete body.session.ownerVerified;
+        return Response.json(body);
+      };
+    });
+  }
   await page.goto(origin + "/login");
-  await page
-    .getByRole("button", { name: "Continue with Sankrav Account" })
-    .click();
   phase = "registration";
   await page.locator('a[href*="/Account/Create"]').click();
   assert.equal(new URL(page.url()).hostname, account);
@@ -366,33 +423,14 @@ try {
   await page
     .locator("#verify-code")
     .fill((await messageText(email)).match(/\b\d{6}\b/)[0]);
-  await page.locator("#confirmation button[type=submit]").click();
-
-  phase = "central sign-in after registration";
-  await page.locator('a.btn-link[href*="/Account/SignIn"]').click();
-  await page.locator("#signin-identifier").fill(email);
-  await page.locator("#signin-password").fill(password);
-  await page
-    .locator("form.auth-form:has(#signin-password) button[type=submit]")
-    .click();
-  phase = "web callback";
-  await page.waitForURL(
-    (url) =>
-      url.pathname === "/Account/ContinueAs" || url.pathname === "/login",
-  );
-  if (new URL(page.url()).pathname === "/Account/ContinueAs")
-    await resume(page);
-  const first = await admitted(page);
-  assert.equal(first.activeShopId, null);
-  assert.equal(first.ownerVerified, false);
-  const {owner, draft} = await createFirstShop(first);
+  const { owner, draft } = await createFirstShop();
   phase = "retry first shop";
   const retry = await call("shops", owner.accessToken, draft);
   assert.equal(retry.data.activeShopId, owner.activeShopId);
   const strong = await appSession("android");
   const other = await appSession("ios");
   for (const session of [strong, other]) {
-    assert.equal(session.user.id, first.user.id);
+    assert.equal(session.user.id, owner.user.id);
     assert.equal(session.activeShopId, owner.activeShopId);
   }
   assert.notEqual(other.sessionId, strong.sessionId);
@@ -407,7 +445,7 @@ try {
     204,
   );
   console.log(
-    "PASS: web registration, verified email, owner challenge, Android and iOS browser hand-offs, replay refusal, first shop and invoice settings, staff join and logout",
+    "PASS: automatic sign-in, direct owner setup, fresh sign-in with 2FA, Android and iOS browser hand-offs, replay refusal, first shop and invoice settings, staff join and logout",
   );
 } catch (error) {
   console.error(

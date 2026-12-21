@@ -273,7 +273,7 @@ export async function assertFreshContextStartsDefault(
   try {
     await mockExternalRequests(freshPage);
     await installShellRoutes(freshPage, scenario);
-    await freshPage.goto('/login');
+    await freshPage.goto('/auth/logout-callback');
     await waitForStablePage(freshPage);
     await assertPublicPaletteState(freshPage, 'ib-default', 'IB-Default', 'rgb(247, 247, 245)');
     assertNoUnexpectedBrowserFailures(filterDeclaredShellFailures(collector.failures, scenario));
