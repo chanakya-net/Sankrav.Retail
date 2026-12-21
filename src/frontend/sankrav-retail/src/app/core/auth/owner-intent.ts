@@ -97,6 +97,10 @@ export class OwnerIntent {
     }
   }
 
+  hasShopDraft(): boolean {
+    return this.resume?.action.kind === 'create';
+  }
+
   take(userId?: string): OwnerAction | null {
     const intent = this.resume;
     this.resume = undefined;

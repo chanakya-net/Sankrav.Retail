@@ -1,4 +1,4 @@
-import { OwnerIntent, type OwnerAction } from '../auth/owner-intent';
+import { OwnerIntent } from '../auth/owner-intent';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, PRIMARY_OUTLET, Router, RouterLink, RouterOutlet } from '@angular/router';
@@ -181,7 +181,6 @@ export class ShellComponent {
   readonly isOfflineSalesEnablePending = signal(false);
   readonly offlineSalesToggleErrorKey = signal('');
   private readonly shopOverlayTriggers = inject(ShopOverlayTriggersService);
-  resumedShop?: Extract<OwnerAction, { kind: 'create' }>;
   readonly showCreateShopOverlayManual = signal(false);
   readonly showCreateShopOverlayAuto = signal(false);
   readonly currentLanguage = this.localizationService.currentLanguage;
@@ -280,12 +279,14 @@ export class ShellComponent {
     });
 
     this.store.dispatch(ShopsActions.loadShopsRequested());
-    const intent = this.owner.take(this.session()?.user?.id);
-    if (intent?.kind === 'switch') {
-      this.store.dispatch(ShopsActions.switchActiveShopRequested({ shopId: intent.shopId, resumed: true }));
-    } else if (intent?.kind === 'create') {
-      this.resumedShop = intent;
+    if (this.owner.hasShopDraft()) {
+      // The overlay consumes the verified draft only after its form and error state are initialized.
       if (this.activeShopId()) this.showCreateShopOverlayManual.set(true);
+    } else {
+      const intent = this.owner.take(this.session()?.user?.id);
+      if (intent?.kind === 'switch') {
+        this.store.dispatch(ShopsActions.switchActiveShopRequested({ shopId: intent.shopId, resumed: true }));
+      }
     }
     effect(() => {
       if (this.shopOverlayTriggers.openCreateShopTick() > 0) {
@@ -438,7 +439,6 @@ export class ShellComponent {
     if (this.isShopsSubmitting()) {
       return;
     }
-    this.resumedShop = undefined;
     this.showCreateShopOverlayManual.set(false);
     void this.router.navigateByUrl('/account/security');
   }
@@ -447,14 +447,12 @@ export class ShellComponent {
     if (this.isShopsSubmitting()) {
       return;
     }
-    this.resumedShop = undefined;
     this.showCreateShopOverlayManual.set(false);
     void this.router.navigateByUrl('/billing');
   }
 
   onCreateShopOverlayClose(): void {
     this.showCreateShopOverlayAuto.set(false);
-    this.resumedShop = undefined;
     this.showCreateShopOverlayManual.set(false);
     if (!this.authService.needsShopSetup()) {
       return;

@@ -7,6 +7,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Subject, of } from 'rxjs';
 import { vi } from 'vitest';
 
+import { OwnerIntent } from '../../../core/auth/owner-intent';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ShopContextService } from '../../../core/context/shop-context.service';
 import { CreateShopOverlayComponent } from './create-shop-overlay.component';
@@ -65,7 +66,7 @@ describe('CreateShopOverlayComponent', () => {
   } {
     const firstShop = options?.firstShop ?? true;
     const scopeSignal = signal({ userId: 'user-1', shopId: 'shop-1', epoch: 1 });
-    const sessionSignal = signal({ activeShopId: 'shop-1' });
+    const sessionSignal = signal({ user: { id: 'user-1' }, activeShopId: firstShop ? null : 'shop-1' });
     if (!firstShop) {
       getShopDetails.mockReturnValue(of({
         shopId: 'shop-1',
@@ -118,6 +119,33 @@ describe('CreateShopOverlayComponent', () => {
 
   afterEach(() => {
     TestBed.resetTestingModule();
+  });
+
+  it('restores the verified draft once and keeps the form populated after a refused submission', () => {
+    const { fixture } = setup(true);
+    fixture.destroy();
+    const owner = TestBed.inject(OwnerIntent);
+    const payload = {
+      name: 'Draft', address: '1 Main', city: 'Bengaluru', state: 'KA', pincode: '560067',
+      taxProfile: { stateCode: '29', taxRegime: 'Unregistered', invoiceSeriesCode: 'M' },
+    };
+    const action = { kind: 'create', payload, invoiceFormat: { footerNote: 'Retained' } };
+    sessionStorage.setItem('retail.account.owner', JSON.stringify({
+      action, key: 'test', userId: 'user-1', sourceShopId: null, expires: Date.now() + 60_000,
+    }));
+    owner.authorize('test', 'user-1');
+    const resumed = TestBed.createComponent(CreateShopOverlayComponent);
+    resumed.detectChanges();
+    expect(resumed.componentInstance.activeStep()).toBe(3);
+    expect(resumed.componentInstance.shopForm.controls.invoiceSeriesCode.value).toBe('M');
+    expect(resumed.componentInstance.invoiceFormatDraft().footerNote).toBe('Retained');
+    errorSignal.set('account.second-factor-needed');
+    resumed.detectChanges();
+    expect(resumed.componentInstance.shopForm.controls.name.value).toBe('Draft');
+    expect(owner.hasShopDraft()).toBe(false);
+    resumed.destroy();
+    TestBed.createComponent(CreateShopOverlayComponent).detectChanges();
+    expect(dispatch.mock.calls.filter(([request]) => request.type === ShopsActions.createShopRequested.type)).toHaveLength(1);
   });
 
   function click(fixture: ReturnType<typeof TestBed.createComponent<CreateShopOverlayComponent>>, testId: string): void {

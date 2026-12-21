@@ -229,6 +229,7 @@ async function createFirstShop(first) {
   await page.locator("#create-shop-state-code").selectOption("29");
   await page.locator('[data-regime="Unregistered"]').click();
   await page.getByTestId("create-continue-invoice").click();
+  await page.locator("#invoice-footer-note").fill("Thank you from Account smoke");
   phase = "guided owner verification";
   const submit = page.locator('button[form="create-shop-form"]');
   assert.equal((await submit.innerText()).trim(), "Continue with Sankrav Account");
@@ -254,6 +255,13 @@ async function createFirstShop(first) {
   assert.equal(owner.user.id, first.user.id);
   assert.equal(owner.ownerVerified, true);
   assert(owner.activeShopId);
+  const footer = await page.evaluate(async ({ shopId, token }) => {
+    const reply = await fetch("/api/shops/" + shopId + "/invoice-format", {
+      headers: { Authorization: "Bearer " + token },
+    });
+    return (await reply.json()).footerNote;
+  }, { shopId: owner.activeShopId, token: owner.accessToken });
+  assert.equal(footer, "Thank you from Account smoke");
   assert.equal(posts.length, 1);
   assert.equal(posts[0].name, "Account smoke");
   assert.equal(posts[0].taxProfile.taxRegime, "Unregistered");
@@ -374,7 +382,7 @@ try {
     204,
   );
   console.log(
-    "PASS: web registration, verified email, owner challenge, Android and iOS browser hand-offs, replay refusal, first shop, staff join and logout",
+    "PASS: web registration, verified email, owner challenge, Android and iOS browser hand-offs, replay refusal, first shop and invoice settings, staff join and logout",
   );
 } catch (error) {
   console.error(

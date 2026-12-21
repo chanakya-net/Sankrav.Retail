@@ -31,7 +31,7 @@ import {
 import { Store } from '@ngrx/store';
 import { distinctUntilChanged, map, skip, startWith } from 'rxjs';
 
-import type { OwnerAction } from '../../../core/auth/owner-intent';
+import { OwnerIntent, type OwnerAction } from '../../../core/auth/owner-intent';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ShopContextService } from '../../../core/context/shop-context.service';
 import type { RootState } from '../../../core/state/app.state';
@@ -112,8 +112,6 @@ export class CreateShopOverlayComponent implements OnInit {
   readonly serverError = this.store.selectSignal(selectShopsErrorMessage);
 
   @Input() firstShop = true;
-  @Input() resumedShop?: Extract<OwnerAction, { kind: 'create' }>;
-  @Output() readonly resumeConsumed = new EventEmitter<void>();
   @Output() readonly closeRequested = new EventEmitter<void>();
   @Output() readonly billingRequested = new EventEmitter<void>();
   @Output() readonly accountSecurityRequested = new EventEmitter<void>();
@@ -282,8 +280,10 @@ export class CreateShopOverlayComponent implements OnInit {
     if (!this.firstShop) {
       this.refreshAccess();
     }
-    if (this.resumedShop) {
-      this.restoreVerifiedShop(this.resumedShop);
+    const owner = this.injector.get(OwnerIntent);
+    if (owner.hasShopDraft()) {
+      const intent = owner.take(this.injector.get(AuthService).session()?.user.id);
+      if (intent?.kind === 'create') this.restoreVerifiedShop(intent);
     }
   }
 
@@ -304,7 +304,6 @@ export class CreateShopOverlayComponent implements OnInit {
     if (invoiceFormat) this.onInvoiceFormatDraftChange({ ...this.invoiceFormatDraft(), ...invoiceFormat });
     this.logoFile.set(logoFile ?? null);
     this.activeStep.set(3);
-    this.resumeConsumed.emit();
     this.store.dispatch(ShopsActions.createShopRequested({ payload, invoiceFormat, logoFile, resumed: true }));
   }
 
