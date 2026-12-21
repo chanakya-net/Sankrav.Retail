@@ -70,7 +70,7 @@ describe('AuthStorage', () => {
     });
   }
 
-  it('keeps the device session id across a reload', () => {
+  it.each([true, false])('keeps the device session and owner verification hint %s across a reload', (ownerVerified) => {
     const session = {
       accessToken: 'access',
       refreshToken: 'refresh',
@@ -81,9 +81,11 @@ describe('AuthStorage', () => {
       activeShopId: null,
       shops: [],
       sessionId: 'session-1',
+      ownerVerified,
     };
 
     storage.saveSession(session);
+    expect(storage.loadSession()?.ownerVerified).toBe(ownerVerified);
 
     expect(storage.loadSession()?.sessionId).toBe('session-1');
   });

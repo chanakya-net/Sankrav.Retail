@@ -25,6 +25,7 @@ describe('ShopsEffects', () => {
   const shopService = {
     getMyShops: vi.fn<ShopService['getMyShops']>(),
     getShopDetails: vi.fn<ShopService['getShopDetails']>(),
+    lookupGstRegistration: vi.fn<ShopService['lookupGstRegistration']>(),
     createShop: vi.fn<ShopService['createShop']>(),
     updateShop: vi.fn<ShopService['updateShop']>(),
     setDefaultShop: vi.fn<ShopService['setDefaultShop']>(),
@@ -111,6 +112,46 @@ describe('ShopsEffects', () => {
     expect(await output).toEqual(ShopsActions.createShopFailed({ errorMessage: 'account.second-factor-needed' }));
     expect(shopService.createShop).toHaveBeenCalledTimes(1);
     expect(owner.offer).not.toHaveBeenCalled();
+  });
+
+  it('refreshes session-bound GST evidence and preserves the draft after verification', async () => {
+    sessionSignal.set({ ...weak, ownerVerified: true });
+    const payload = { ...draft, gstNumber: '29ABCDE1234F1ZW', gstLookupId: 'previous' };
+    shopService.lookupGstRegistration.mockReturnValue(of({
+      gstin: payload.gstNumber, lookupId: 'renewed', legalName: null, tradeName: null,
+      taxpayerType: null, status: 'Active', address: null, eInvoiceEnabled: null,
+    }));
+    shopService.createShop.mockReturnValue(of(undefined));
+    const output = firstValueFrom(effects.createShop$);
+    actions$.next(ShopsActions.createShopRequested({ payload, resumed: true }));
+    expect(await output).toEqual(ShopsActions.createShopSucceeded());
+    expect(shopService.lookupGstRegistration).toHaveBeenCalledWith(payload.gstNumber);
+    expect(shopService.createShop).toHaveBeenCalledExactlyOnceWith({ ...payload, gstLookupId: 'renewed' }, undefined, undefined);
+    expect(owner.proceed).not.toHaveBeenCalled();
+  });
+
+  it('does not submit stale GST evidence or silently switch to manual entry while verification is pending', async () => {
+    sessionSignal.set({ ...weak, ownerVerified: true });
+    const payload = { ...draft, gstNumber: '29ABCDE1234F1ZW', gstLookupId: 'previous' };
+    shopService.lookupGstRegistration.mockReturnValue(of({ retryAfterSeconds: 5 }));
+    const output = firstValueFrom(effects.createShop$);
+    actions$.next(ShopsActions.createShopRequested({ payload, resumed: true }));
+    expect(await output).toEqual(ShopsActions.createShopFailed({ errorMessage: 'shops.createGst.expired' }));
+    expect(shopService.createShop).not.toHaveBeenCalled();
+  });
+
+  it('guides a switch into an owned shop before sending it and leaves staff switches alone', async () => {
+    sessionSignal.set({ ...weak, activeShopId: 'sh2', shops: [shopA, { ...shopA, role: 'Staff', shopId: 'sh3' }] });
+    const output = firstValueFrom(effects.switchActiveShop$);
+    actions$.next(ShopsActions.switchActiveShopRequested({ shopId: 'sh1' }));
+    expect(await output).toEqual(ShopsActions.ownerVerificationStarted());
+    expect(shopService.switchActiveShop).not.toHaveBeenCalled();
+    expect(owner.offer).toHaveBeenCalledExactlyOnceWith({ kind: 'switch', shopId: 'sh1' });
+    shopService.switchActiveShop.mockReturnValue(of(undefined));
+    const staff = firstValueFrom(effects.switchActiveShop$);
+    actions$.next(ShopsActions.switchActiveShopRequested({ shopId: 'sh3' }));
+    expect(await staff).toEqual(ShopsActions.switchActiveShopSucceeded({ shopId: 'sh3' }));
+    expect(shopService.switchActiveShop).toHaveBeenCalledExactlyOnceWith('sh3');
   });
 
   it('recognizes a title-only owner refusal when switching shops', async () => {
