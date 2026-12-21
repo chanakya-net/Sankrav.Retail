@@ -75,6 +75,27 @@ internal class Sessions(
 
     suspend fun requiresMfa(): Boolean = store.read(SIGNED_OUT) == MFA
 
+    // Never install the weak session. Keep only what is needed to retire it after the browser
+    // proves the same user. Ending it before the return would terminate the central login.
+    suspend fun holdForSetup(result: Authentication) =
+        rotation.withLock {
+            result.user.id.requireId()
+            result.sessionId?.requireId() ?: throw ProtocolFailure()
+            if (result.refreshToken.isBlank() || result.refreshTokenExpiresAt.instant() <= clock.instant()) throw ProtocolFailure()
+            store.save(HELD, Revocation(hash(result.refreshToken), result.refreshTokenExpiresAt))
+        }
+
+    suspend fun releaseSetup(replacement: String? = null) {
+        val held =
+            rotation.withLock {
+                val pending = store.load<Revocation>(HELD) ?: return@withLock false
+                enqueue(pending.copy(replacedBySessionId = replacement))
+                store.write(HELD, "")
+                true
+            }
+        if (held) retrySignOut()
+    }
+
     suspend fun discard(result: Authentication) {
         val digest = hash(result.refreshToken)
         try {
@@ -380,6 +401,7 @@ internal class Sessions(
     private fun String.headerSafe() = isNotEmpty() && all { it.code in 33..126 }
 
     private companion object {
+        const val HELD = "account-first-shop"
         const val QUEUE = "session-revoke-v1"
         const val MFA = "mfa"
         const val KEY = "session-v1"

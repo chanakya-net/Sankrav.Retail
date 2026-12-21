@@ -20,6 +20,7 @@ final class RetailModel {
     private(set) var busy = false
     @ObservationIgnored private let browser = AccountBrowser()
     @ObservationIgnored private var returnLink: URL?
+    @ObservationIgnored private var guidedURL: URL?
     private(set) var logoutIncomplete = false
     var notice: String?
     private(set) var retryAt: Date?
@@ -73,6 +74,10 @@ final class RetailModel {
     func changeActivity(active: Bool) {
         inForeground = active
         if active {
+            if let url = guidedURL {
+                guidedURL = nil
+                do { try presentBrowser(url) } catch { show(error) }
+            }
             Task { await session.flushSignOuts() }
             guard destination == .trial else { return }
             if dashboardShop != nil, !subscription.loading { refreshSubscription() }
@@ -106,7 +111,10 @@ final class RetailModel {
     }
 
     private func launch(_ owner: OwnerIntent?) async throws {
-        let url = try await session.beginLogin(owner)
+        try await presentBrowser(session.beginLogin(owner))
+    }
+
+    private func presentBrowser(_ url: URL) throws {
         try browser.present(url) { [weak self] url in
             guard let self else { return }
             if let url {
@@ -131,6 +139,12 @@ final class RetailModel {
             switch try await self.session.finishLogin(url) {
             case nil: self.notice = prior
             case .guidance(let message): self.notice = message
+            case .guideFirstShop(let url):
+                if self.inForeground {
+                    try self.presentBrowser(url)
+                } else {
+                    self.guidedURL = url
+                }
             case .signedIn(let account, let intent): try await self.resume(account, intent)
             }
         }

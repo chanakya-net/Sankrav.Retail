@@ -10,8 +10,10 @@ import com.sankrav.retail.core.session.SessionExpired
 import com.sankrav.retail.core.storage.StorageFailure
 import com.sankrav.retail.core.ui.Problem
 import com.sankrav.retail.core.ui.safeProblem
+import com.sankrav.retail.features.auth.Arrival
 import com.sankrav.retail.features.auth.AuthAction
 import com.sankrav.retail.features.auth.AuthenticationFlow
+import com.sankrav.retail.features.auth.GuideFirstShop
 import com.sankrav.retail.features.auth.OwnerAction
 import com.sankrav.retail.features.dashboard.DashboardState
 import com.sankrav.retail.features.shops.Destination
@@ -210,9 +212,20 @@ internal class RetailModel(
         if (ui.logoutIncomplete) return
         val prior = ui.problem
         perform {
-            val arrival = services.auth.finish(link) ?: return@perform run { ui = ui.copy(problem = prior) }
-            ui = ui.copy(account = arrival.account, stage = Stage.Setup(ShopState(ShopStep.Reconcile)))
-            follow(services.resume(arrival) { show(Stage.Setup(it)) })
+            when (val arrival = services.auth.finish(link)) {
+                null -> {
+                    ui = ui.copy(problem = prior)
+                }
+
+                is GuideFirstShop -> {
+                    ui = ui.copy(browser = arrival.url)
+                }
+
+                is Arrival -> {
+                    ui = ui.copy(account = arrival.account, stage = Stage.Setup(ShopState(ShopStep.Reconcile)))
+                    follow(services.resume(arrival) { show(Stage.Setup(it)) })
+                }
+            }
         }
     }
 
@@ -428,13 +441,7 @@ internal class RetailModel(
         workspace.cancelAll()
         products.cancel()
         previous = null
-        ui =
-            RetailState(
-                stage = Stage.Auth(),
-                appearance = ui.appearance,
-                problem = problem,
-                busy = ui.busy,
-            )
+        ui = RetailState(stage = Stage.Auth(), appearance = ui.appearance, problem = problem, busy = ui.busy)
     }
 
     private fun fail(problem: Problem) {
@@ -455,11 +462,7 @@ internal class RetailModel(
     }
 
     private fun handleRequestError(error: ApiFailure) {
-        if (error.status == 401 && ui.account != null) {
-            signOut(Problem(R.string.session_expired))
-        } else {
-            fail(error.safeProblem())
-        }
+        if (error.status == 401 && ui.account != null) signOut(Problem(R.string.session_expired)) else fail(error.safeProblem())
     }
 
     private fun perform(action: suspend () -> Unit) {

@@ -9,7 +9,7 @@ final class AccountReturnTests: XCTestCase {
     private var attempt: String { String(repeating: "A", count: 43) }
     private var code: String { String(repeating: "B", count: 43) }
 
-    private func setup(_ owner: OwnerIntent = .signIn) async throws -> (TestDevice, URL) {
+    private func setup(_ owner: OwnerIntent? = .signIn) async throws -> (TestDevice, URL) {
         let device = TestDevice()
         let origin = try XCTUnwrap(RetailLinks.origin)
         let start = origin + "/app-sign-in?attempt=" + attempt
@@ -22,6 +22,84 @@ final class AccountReturnTests: XCTestCase {
         let url = try await device.session.beginLogin(owner)
         XCTAssertEqual(url.absoluteString, start)
         return (device, try XCTUnwrap(URL(string: origin + "/app-return/ios#" + code)))
+    }
+
+    private func finishWeakFirstSignIn() async throws -> (TestDevice, URL) {
+        let (device, first) = try await setup(nil)
+        let origin = try XCTUnwrap(RetailLinks.origin)
+        let handle = String(repeating: "D", count: 43)
+        let start = origin + "/app-sign-in?attempt=" + handle
+        let weak = String(decoding: device.login(ownsShop: false).data, as: UTF8.self)
+            .replacingOccurrences(of: "{\"user\"", with: "{\"ownerVerified\":false,\"user\"")
+        await device.api.add(
+            .reply(device.reply(#"{"outcome":"signed-in","session":\#(weak)}"#)),
+            .reply(
+                device.reply(
+                    """
+                    {"attempt":"\(handle)","expiresAt":"2099-02-10T00:00:00Z","signInUrl":"\(start)"}
+                    """
+                )
+            )
+        )
+        guard case .guideFirstShop(let url) = try await device.session.finishLogin(first) else {
+            throw MerchantFailure.invalidResponse
+        }
+        XCTAssertEqual(url.absoluteString, start)
+        let duplicate = try await device.session.finishLogin(first)
+        XCTAssertNil(duplicate)
+        XCTAssertNil(try device.vault.read(.session))
+        let calls = await device.api.requests
+        XCTAssertEqual(calls.map(\.route), ["identity/app/start", "identity/app/complete", "identity/app/start"])
+        let guided = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(calls.last?.body)) as? [String: Any])
+        XCTAssertEqual(guided["forceFresh"] as? Bool, false)
+        XCTAssertEqual(guided["requireMfa"] as? Bool, true)
+        let code = String(repeating: "C", count: 43)
+        return (device, try XCTUnwrap(URL(string: origin + "/app-return/ios#" + code)))
+    }
+
+    func testStrongSameUserCanOpenFirstShopAfterRestartWithoutAutomaticSubmission() async throws {
+        let (device, url) = try await finishWeakFirstSignIn()
+        let cold = device.restarted
+        let restored = try await cold.restore()
+        XCTAssertNil(restored)
+        let sessionID = UUID()
+        let strong = String(decoding: device.login(ownsShop: false, secret: "strong").data, as: UTF8.self)
+            .replacingOccurrences(of: "{\"user\"", with: "{\"ownerVerified\":true,\"user\"")
+            .replacingOccurrences(of: device.sessionID.uuidString, with: sessionID.uuidString)
+        await device.api.add(
+            .reply(device.reply(#"{"outcome":"signed-in","session":\#(strong)}"#)),
+            .reply(device.reply("", status: 204))
+        )
+        let model = RetailModel(session: cold)
+        model.returned(url)
+        model.start()
+        try await model.awaitReady()
+        XCTAssertEqual(model.destination, .shop)
+        XCTAssertEqual(model.account?.userID, device.user)
+        let calls = await device.api.requests
+        XCTAssertEqual(calls.suffix(2).map(\.route), ["identity/app/complete", "auth/token/revoke"])
+        let revoke = try JSONDecoder().decode([String: String].self, from: XCTUnwrap(calls.last?.body))
+        XCTAssertEqual(revoke["replacedBySessionId"], sessionID.uuidString)
+    }
+
+    func testWeakOrMismatchedFirstShopReturnNeverLoopsOrPublishesASession() async throws {
+        for wrongUser in [true, false] {
+            let (device, url) = try await finishWeakFirstSignIn()
+            let account = wrongUser ? TestDevice() : device
+            let result = String(decoding: account.login(ownsShop: false, secret: "second").data, as: UTF8.self)
+                .replacingOccurrences(of: "{\"user\"", with: "{\"ownerVerified\":\(wrongUser),\"user\"")
+            await device.api.add(
+                .reply(device.reply(#"{"outcome":"signed-in","session":\#(result)}"#)),
+                .reply(device.reply("", status: 204)),
+                .reply(device.reply("", status: 204))
+            )
+            guard case .guidance("access_denied") = try await device.session.finishLogin(url) else {
+                return XCTFail("The first-shop attempt did not stop")
+            }
+            XCTAssertNil(try device.vault.read(.session))
+            let count = await device.api.writes(to: "identity/app/start")
+            XCTAssertEqual(count, 2)
+        }
     }
 
     func testReturnAfterRestartUsesBoundProofAndCannotBeDeliveredTwice() async throws {

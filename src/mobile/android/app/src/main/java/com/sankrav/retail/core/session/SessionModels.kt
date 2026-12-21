@@ -51,6 +51,7 @@ internal data class Authentication(
     val activeShopId: String? = null,
     val shops: List<Shop>?,
     val sessionId: String? = null,
+    val ownerVerified: Boolean = false,
 ) {
     override fun toString() = "Authentication"
 }

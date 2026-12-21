@@ -41,6 +41,11 @@ a fold, and vendor suspension behavior require hardware verification in addition
 
 ## First shop and trial
 
+A fresh sign-in without shops or strong proof goes directly to guided two-step setup in the system browser.
+The continuation reuses the central login and is bound to the same user. Keep only the weak session's revocation
+digest and expiry until completion. Never install it or open the wizard on a weak or mismatched return. A new
+strong session displaces the previous one without submitting any existing draft. Existing memberships skip this step.
+
 Offer first-shop creation only when the account has no current membership. A shop can commit before its session
 switch. Save the pending attempt before submission. On a lost response, expired GST lookup or existing-shop
 conflict, inspect memberships before considering further action. Select a recovered shop or ask the owner to

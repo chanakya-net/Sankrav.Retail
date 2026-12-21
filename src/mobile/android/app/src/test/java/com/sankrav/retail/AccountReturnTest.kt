@@ -5,6 +5,7 @@ import com.sankrav.retail.core.api.ProtocolFailure
 import com.sankrav.retail.core.session.SessionExpired
 import com.sankrav.retail.core.session.Sessions
 import com.sankrav.retail.core.ui.Problem
+import com.sankrav.retail.features.auth.Arrival
 import com.sankrav.retail.features.auth.AuthenticationFlow
 import com.sankrav.retail.features.auth.OwnerAction
 import kotlinx.coroutines.runBlocking
@@ -41,7 +42,7 @@ internal class AccountReturnTest {
                 assertNull(cold.finish(link.replace("android", "ios")))
                 assertNull(cold.finish(link.replace(origin, "$origin.evil")))
                 test.enqueue("""{"outcome":"signed-in","session":${test.fixture.getValue("login")}}""")
-                assertEquals(SHOP_ID, cold.finish(link)?.account?.activeShopId)
+                assertEquals(SHOP_ID, (cold.finish(link) as Arrival).account.activeShopId)
                 val body = test.expect("POST", "identity/app/complete").json()
                 assertEquals(code, body.field("returnCode"))
                 assertEquals(request.field("installationId"), body.field("installationId"))

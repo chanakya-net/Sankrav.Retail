@@ -4,13 +4,21 @@ import Security
 
 enum OwnerIntent: Codable {
     case signIn
+    case firstShop(UUID)
     case select(UUID, UUID)
     case create(UUID, FirstShop)
 
     func accepts(_ user: UUID) -> Bool {
         switch self {
         case .signIn: true
-        case .select(let expected, _), .create(let expected, _): user == expected
+        case .firstShop(let expected), .select(let expected, _), .create(let expected, _): user == expected
+        }
+    }
+
+    var isFirstShop: Bool {
+        switch self {
+        case .firstShop: true
+        default: false
         }
     }
 }
@@ -50,6 +58,7 @@ private struct Completion: Decodable {
 }
 
 enum AccountArrival {
+    case guideFirstShop(URL)
     case signedIn(Account, OwnerIntent?)
     case guidance(String)
 }
@@ -90,14 +99,18 @@ extension MerchantSession {
         return portal
     }
 
-    func cancelLogin() throws {
+    func cancelLogin() async throws {
         try vault.replace(nil, for: .accountLogin)
+        try await releaseSetup()
     }
 
     func beginLogin(_ owner: OwnerIntent?) async throws -> URL {
         let expected = generation
-        try cancelLogin()
-        await flushSignOuts()
+        let continuing = owner?.isFirstShop == true
+        if !continuing {
+            try await cancelLogin()
+            await flushSignOuts()
+        }
         guard let origin = RetailLinks.origin else { throw MerchantFailure.unconfigured }
         let id = try vault.load(UUID.self, from: .accountDevice) ?? UUID()
         try vault.save(id, for: .accountDevice)
@@ -111,7 +124,7 @@ extension MerchantSession {
             installationId: id,
             challenge: encode(Data(SHA256.hash(data: Data(verifier.utf8)))),
             requireMfa: try owner != nil || vault.read(.accountMFA) != nil,
-            forceFresh: fresh || owner != nil
+            forceFresh: !continuing && (fresh || owner != nil)
         )
         let request = try Request.post("identity/app/start", start)
         let deadline = Date().addingTimeInterval(300)
@@ -138,7 +151,18 @@ extension MerchantSession {
         let digest = Data(SHA256.hash(data: Data(code.utf8)))
         guard try vault.read(.accountReturn) != digest else { return nil }
         try vault.replace(digest, for: .accountReturn)
-        try cancelLogin()
+        try vault.replace(nil, for: .accountLogin)
+        do {
+            let arrival = try await complete(pending, code: code)
+            if pending.owner?.isFirstShop == true { try await releaseSetup() }
+            return arrival
+        } catch {
+            try await releaseSetup()
+            throw error
+        }
+    }
+
+    private func complete(_ pending: PendingLogin, code: String) async throws -> AccountArrival {
         guard pending.expires > .now, try vault.load(UUID.self, from: .accountDevice) == pending.installationId else {
             return .guidance("account_restart")
         }
@@ -158,11 +182,7 @@ extension MerchantSession {
         switch result.outcome {
         case "signed-in":
             guard let session = result.session else { throw MerchantFailure.invalidResponse }
-            guard pending.owner?.accepts(session.user.id) != false else {
-                try await discard(session)
-                return .guidance("access_denied")
-            }
-            return try await .signedIn(admit(session), pending.owner)
+            return try await accept(session, owner: pending.owner)
         case "restart": return .guidance("account_restart")
         case "email-needed": return .guidance("account_email")
         case "second-factor-needed": return .guidance("account_mfa")
@@ -170,6 +190,31 @@ extension MerchantSession {
         case "access-denied": return .guidance("access_denied")
         default: throw MerchantFailure.invalidResponse
         }
+    }
+
+    private func accept(_ result: SignedInResponse, owner: OwnerIntent?) async throws -> AccountArrival {
+        guard owner?.accepts(result.user.id) != false else {
+            try await discard(result)
+            return .guidance("access_denied")
+        }
+        if owner?.isFirstShop == true {
+            guard result.ownerVerified == true else {
+                try await discard(result)
+                return .guidance("access_denied")
+            }
+            let account = try await admit(result)
+            try await releaseSetup(replacement: account.sessionID)
+            return .signedIn(account, nil)
+        }
+        if result.shops.isEmpty && result.activeShopId == nil && result.ownerVerified != true {
+            guard owner == nil else {
+                try await discard(result)
+                return .guidance("access_denied")
+            }
+            try holdForSetup(result)
+            return try await .guideFirstShop(beginLogin(.firstShop(result.user.id)))
+        }
+        return try await .signedIn(admit(result), owner)
     }
 
     private func encode(_ data: Data) -> String {

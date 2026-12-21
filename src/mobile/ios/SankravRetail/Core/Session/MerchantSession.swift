@@ -85,6 +85,22 @@ actor MerchantSession {
         await flushSignOuts()
     }
 
+    // Never install a weak first-shop session. Keep only its revocation digest and expiry.
+    // Terminating it before the guided browser return would also end the central session.
+    func holdForSetup(_ response: SignedInResponse) throws {
+        _ = try response.validated(at: .now)
+        let item = Revocation(digest: Revocation.hash(response.refreshToken), expires: response.refreshTokenExpiresAt)
+        try vault.save(item, for: .firstShopProof)
+    }
+
+    func releaseSetup(replacement: UUID? = nil) async throws {
+        guard var item = try vault.load(Revocation.self, from: .firstShopProof) else { return }
+        item.replacedBySessionId = replacement
+        try queue(item)
+        try vault.replace(nil, for: .firstShopProof)
+        await flushSignOuts()
+    }
+
     func discard(_ response: SignedInResponse) async throws {
         let digest = Revocation.hash(response.refreshToken)
         do {

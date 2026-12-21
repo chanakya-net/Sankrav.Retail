@@ -51,6 +51,7 @@ struct SignedInResponse: Decodable {
     let sessionId: UUID
     let activeShopId: UUID?
     let shops: [Membership]
+    let ownerVerified: Bool?
 
     func validated(at now: Date) throws -> Account {
         guard refreshToken.headerSafe, accessToken.headerSafe, shops.validMemberships,
