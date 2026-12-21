@@ -85,6 +85,9 @@ Run the local browser smoke with an isolated Chromium profile and synthetic mail
 IDENTITY_CERT_FILE=/path/to/Sankrav.Identity/.local-certs/accounts.sankrav.test.pem bun scripts/dev/test-retail-account.mjs
 ```
 
+Run the same smoke with `RETAIL_TEST_LEGACY_SESSION=1` to exercise a pre-upgrade session. This covers
+the real verification refusal and resubmission through the web form. Both modes create synthetic shops.
+
 ### Recovery and monitoring
 
 Alert on increases in the Account quarantine and failed invitation counters, sustained event lag, stale

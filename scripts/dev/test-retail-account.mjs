@@ -209,9 +209,32 @@ async function call(path, token, body) {
   );
 }
 
+async function simulateLegacySession() {
+  // A tab opened before this release has no verification hint. Keep both the
+  // provider and the merchant API real, and change only this disposable client.
+  await page.getByTestId("create-gst-unregistered").waitFor();
+  await page.evaluate(() => {
+    const key = "inventory.auth.session.local";
+    const prior = JSON.parse(localStorage.getItem(key));
+    delete prior.ownerVerified;
+    localStorage.setItem(key, JSON.stringify(prior));
+  });
+  await page.reload();
+  assert.equal((await admitted(page)).ownerVerified, undefined);
+}
+
 async function createFirstShop(first) {
   phase = "first shop form";
+  const legacy = process.env.RETAIL_TEST_LEGACY_SESSION === "1";
+  if (legacy) await simulateLegacySession();
+  const beforeVerification = legacy ? 1 : 0;
   const posts = [];
+  const results = [];
+  page.on("response", response => {
+    if (response.url() === origin + "/api/shops" && response.request().method() === "POST") {
+      results.push(response.status());
+    }
+  });
   const starts = [];
   page.on("request", request => {
     if (request.method() !== "POST") return;
@@ -232,10 +255,10 @@ async function createFirstShop(first) {
   await page.locator("#invoice-footer-note").fill("Thank you from Account smoke");
   phase = "guided owner verification";
   const submit = page.locator('button[form="create-shop-form"]');
-  assert.equal((await submit.innerText()).trim(), "Continue with Sankrav Account");
+  assert.equal((await submit.innerText()).trim(), legacy ? "Create Shop" : "Continue with Sankrav Account");
   await submit.click();
   await page.waitForURL(url => url.hostname === account);
-  assert.equal(posts.length, 0);
+  assert.equal(posts.length, beforeVerification);
   assert.deepEqual(starts, [true]);
   await page.locator("#signin-identifier").or(page.locator("#mfa-first-code")).first().waitFor();
   if (await page.locator("#signin-identifier").isVisible()) {
@@ -245,7 +268,7 @@ async function createFirstShop(first) {
   }
   phase = "owner enrolment";
   await enroll(page);
-  assert.equal(posts.length, 0);
+  assert.equal(posts.length, beforeVerification);
   phase = "resumed shop submission";
   const created = page.waitForResponse(r => r.request().method() === "POST" && r.url() === origin + "/api/shops");
   await page.locator("#continue-product").click();
@@ -262,7 +285,9 @@ async function createFirstShop(first) {
     return (await reply.json()).footerNote;
   }, { shopId: owner.activeShopId, token: owner.accessToken });
   assert.equal(footer, "Thank you from Account smoke");
-  assert.equal(posts.length, 1);
+  assert.deepEqual(results, legacy ? [403, 200] : [200]);
+  assert.equal(posts.length, beforeVerification + 1);
+  if (legacy) assert.deepEqual(posts[0], posts[1]);
   assert.equal(posts[0].name, "Account smoke");
   assert.equal(posts[0].taxProfile.taxRegime, "Unregistered");
   assert.equal(posts[0].state, "KA");
