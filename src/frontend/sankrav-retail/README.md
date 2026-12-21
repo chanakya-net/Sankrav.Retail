@@ -40,7 +40,7 @@ The built server reads:
 | `PORT` | `4000` | Listening port. |
 | `WEB_BIND_HOST` | all interfaces | Listening address. |
 | `PUBLIC_ORIGIN` | unset | The registered HTTPS origin served by the TLS edge. |
-| `TRUSTED_EDGE` | unset | IP address of the TLS edge. Required when the public origin is configured. |
+| `TRUSTED_EDGE` | unset | Single IP address or dedicated private CIDR of the TLS edge. Required when the public origin is configured. |
 | `ANDROID_PACKAGE`, `ANDROID_CERT_SHA256` | unset | Signed Android package and comma-separated colon-delimited SHA-256 certificate fingerprints for verified links. |
 | `APPLE_APP_ID` | unset | Team ID followed by a period and the signed iOS bundle ID for Universal Links. |
 
