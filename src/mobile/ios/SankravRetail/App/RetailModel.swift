@@ -18,7 +18,8 @@ final class RetailModel {
     private(set) var destination = Destination.startup
     private(set) var account: Account?
     private(set) var busy = false
-    @ObservationIgnored private let browser = AccountBrowser()
+    @ObservationIgnored private let browser: any AccountPresenting
+    @ObservationIgnored private var browserID: UUID?
     @ObservationIgnored private var returnLink: URL?
     @ObservationIgnored private var guidedURL: URL?
     private(set) var logoutIncomplete = false
@@ -46,12 +47,13 @@ final class RetailModel {
     @ObservationIgnored var dashboardTask: Task<Void, Never>?
     @ObservationIgnored var workspaceTasks = WorkspaceTasks()
     @ObservationIgnored private var attempts = 0
-    @ObservationIgnored private var inForeground = true
+    @ObservationIgnored private var inForeground = false
 
     var sessionService: MerchantSession { session }
 
-    init(session: MerchantSession) {
+    init(session: MerchantSession, browser: any AccountPresenting = AccountBrowser()) {
         self.session = session
+        self.browser = browser
     }
 
     var dashboardShop: Membership? {
@@ -74,10 +76,7 @@ final class RetailModel {
     func changeActivity(active: Bool) {
         inForeground = active
         if active {
-            if let url = guidedURL {
-                guidedURL = nil
-                do { try presentBrowser(url) } catch { show(error) }
-            }
+            resumeBrowser()
             Task { await session.flushSignOuts() }
             guard destination == .trial else { return }
             if dashboardShop != nil, !subscription.loading { refreshSubscription() }
@@ -92,6 +91,8 @@ final class RetailModel {
     }
 
     func login() {
+        guard !busy else { return }
+        resetBrowser()
         let intent: OwnerIntent? = notice == "account_mfa" ? .signIn : nil
         let retry = notice == "account_unavailable"
         execute {
@@ -114,15 +115,49 @@ final class RetailModel {
         try await presentBrowser(session.beginLogin(owner))
     }
 
-    private func presentBrowser(_ url: URL) throws {
-        try browser.present(url) { [weak self] url in
-            guard let self else { return }
-            if let url {
-                self.returned(url)
+    private func resetBrowser() {
+        guidedURL = nil
+        browserID = nil
+        browser.cancel()
+    }
+
+    func resumeBrowser() {
+        guard !busy, inForeground, let url = guidedURL, let id = browserID else { return }
+        execute(ignoreBackoff: true) {
+            guard self.browserID == id else { return }
+            try await self.presentBrowser(url)
+        }
+    }
+
+    private func presentBrowser(_ url: URL) async throws {
+        resetBrowser()
+        guidedURL = url
+        let id = UUID()
+        browserID = id
+        let completion: @MainActor (URL?) -> Void = { [weak self] result in
+            guard let self, self.browserID == id else { return }
+            self.browserID = nil
+            if let result {
+                self.returned(result)
             } else {
-                Task { try? await self.session.cancelLogin() }
+                Task { try? await self.session.cancelLogin(matching: url) }
             }
         }
+        // The prior authentication sheet can still be dismissing when its callback arrives.
+        for attempt in 0...1 {
+            guard inForeground, browserID == id else { return }
+            switch browser.present(url, completion: completion) {
+            case .deferred: return
+            case .started:
+                guidedURL = nil
+                return
+            case .refused:
+                if attempt == 0 { try await Task.sleep(for: .milliseconds(350)) }
+            }
+        }
+        resetBrowser()
+        try await session.cancelLogin(matching: url)
+        throw MerchantFailure.rejected(status: 503, code: "Account.AccessUnavailable", retryAfter: nil)
     }
 
     func returned(_ url: URL) {
@@ -138,14 +173,13 @@ final class RetailModel {
         execute(ignoreBackoff: true) {
             switch try await self.session.finishLogin(url) {
             case nil: self.notice = prior
-            case .guidance(let message): self.notice = message
-            case .guideFirstShop(let url):
-                if self.inForeground {
-                    try self.presentBrowser(url)
-                } else {
-                    self.guidedURL = url
-                }
-            case .signedIn(let account, let intent): try await self.resume(account, intent)
+            case .guidance(let message):
+                self.resetBrowser()
+                self.notice = message
+            case .guideFirstShop(let url): try await self.presentBrowser(url)
+            case .signedIn(let account, let intent):
+                self.resetBrowser()
+                try await self.resume(account, intent)
             }
         }
     }
@@ -408,6 +442,7 @@ final class RetailModel {
     }
 
     private func resetIdentity() {
+        resetBrowser()
         destination = .identity
         resetTrial()
         shop = ShopDraft()

@@ -99,7 +99,12 @@ extension MerchantSession {
         return portal
     }
 
-    func cancelLogin() async throws {
+    func cancelLogin(matching presentation: URL? = nil) async throws {
+        if let presentation {
+            guard let pending = try vault.load(PendingLogin.self, from: .accountLogin),
+                presentation.query == "attempt=" + pending.attempt
+            else { return }
+        }
         try vault.replace(nil, for: .accountLogin)
         try await releaseSetup()
     }

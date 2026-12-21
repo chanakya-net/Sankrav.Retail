@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 @main
@@ -34,7 +35,10 @@ struct SankravRetailApp: App {
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                     if let url = activity.webpageURL { model.returned(url) }
                 }
-                .onChange(of: phase) { _, next in model.changeActivity(active: next == .active) }
+                .onChange(of: phase, initial: true) { _, next in model.changeActivity(active: next == .active) }
+                .onReceive(NotificationCenter.default.publisher(for: UIWindow.didBecomeKeyNotification)) { _ in
+                    model.resumeBrowser()
+                }
                 .task {
                     await Task.yield()
                     model.start()

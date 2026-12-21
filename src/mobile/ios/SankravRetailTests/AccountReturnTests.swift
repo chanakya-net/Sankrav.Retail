@@ -24,7 +24,7 @@ final class AccountReturnTests: XCTestCase {
         return (device, try XCTUnwrap(URL(string: origin + "/app-return/ios#" + code)))
     }
 
-    private func finishWeakFirstSignIn() async throws -> (TestDevice, URL) {
+    private func stagedFirstSignIn() async throws -> (TestDevice, URL, String) {
         let (device, first) = try await setup(nil)
         let origin = try XCTUnwrap(RetailLinks.origin)
         let handle = String(repeating: "D", count: 43)
@@ -41,6 +41,12 @@ final class AccountReturnTests: XCTestCase {
                 )
             )
         )
+        return (device, first, start)
+    }
+
+    private func finishWeakFirstSignIn() async throws -> (TestDevice, URL) {
+        let origin = try XCTUnwrap(RetailLinks.origin)
+        let (device, first, start) = try await stagedFirstSignIn()
         guard case .guideFirstShop(let url) = try await device.session.finishLogin(first) else {
             throw MerchantFailure.invalidResponse
         }
@@ -243,4 +249,112 @@ final class AccountReturnTests: XCTestCase {
         let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(calls.last?.body)) as? [String: Any])
         XCTAssertEqual(body["requireMfa"] as? Bool, true)
     }
+
+    func testColdReturnDefersUntilForegroundAndWindowThenStartsExactlyOnce() async throws {
+        let (device, first, start) = try await stagedFirstSignIn()
+        let browser = StubAccountBrowser([.deferred, .started])
+        let model = RetailModel(session: device.restarted, browser: browser)
+        model.returned(first)
+        model.start()
+        try await model.awaitReady()
+        XCTAssertTrue(browser.presentations.isEmpty)
+        model.changeActivity(active: true)
+        try await model.awaitReady()
+        XCTAssertNil(model.notice)
+        XCTAssertNotNil(try device.vault.read(.accountLogin))
+        model.resumeBrowser()
+        try await model.awaitReady()
+        model.changeActivity(active: false)
+        model.changeActivity(active: true)
+        try await model.awaitReady()
+        XCTAssertEqual(browser.presentations, [start, start])
+        XCTAssertNotNil(try device.vault.read(.firstShopProof))
+        XCTAssertNil(try device.vault.read(.session))
+    }
+
+    func testFailedPresentationCancelsHeldProofAndDoesNotReopen() async throws {
+        let (device, first, _) = try await stagedFirstSignIn()
+        await device.api.add(.reply(device.reply("", status: 204)))
+        let browser = StubAccountBrowser([.refused, .refused])
+        let model = RetailModel(session: device.session, browser: browser)
+        model.changeActivity(active: true)
+        model.returned(first)
+        model.start()
+        try await model.awaitReady()
+        model.resumeBrowser()
+        try await model.awaitReady()
+        XCTAssertEqual(model.notice, "account_unavailable")
+        XCTAssertEqual(browser.presentations.count, 2)
+        XCTAssertNil(try device.vault.read(.accountLogin))
+        XCTAssertNil(try device.vault.read(.firstShopProof))
+        let count = await device.api.writes(to: "auth/token/revoke")
+        XCTAssertEqual(count, 1)
+    }
+
+    func testDismissalRetryIgnoresOldCallbackAndNewLoginInvalidatesDeferredURL() async throws {
+        let (device, first, start) = try await stagedFirstSignIn()
+        let browser = StubAccountBrowser([.refused, .started, .started])
+        let model = RetailModel(session: device.session, browser: browser)
+        model.changeActivity(active: true)
+        model.returned(first)
+        model.start()
+        try await model.awaitReady()
+        XCTAssertEqual(browser.presentations, [start, start])
+        XCTAssertNotNil(try device.vault.read(.accountLogin))
+        let replacement = String(repeating: "F", count: 43)
+        let url = try XCTUnwrap(RetailLinks.origin) + "/app-sign-in?attempt=" + replacement
+        await device.api.add(
+            .reply(device.reply("", status: 204)),
+            .reply(
+                device.reply(
+                    """
+                    {"attempt":"\(replacement)","expiresAt":"2099-02-10T00:00:00Z","signInUrl":"\(url)"}
+                    """
+                )
+            )
+        )
+        model.login()
+        try await model.awaitReady()
+        browser.callbacks.first?(nil)
+        model.changeActivity(active: true)
+        try await model.awaitReady()
+        XCTAssertEqual(browser.presentations, [start, start, url])
+        XCTAssertNotNil(try device.vault.read(.accountLogin))
+        XCTAssertNil(try device.vault.read(.firstShopProof))
+    }
+
+    func testResetClearsDeferredPresentation() async throws {
+        let (device, first, _) = try await stagedFirstSignIn()
+        let browser = StubAccountBrowser([.started])
+        let model = RetailModel(session: device.session, browser: browser)
+        model.returned(first)
+        model.start()
+        try await model.awaitReady()
+        // Reset after activation schedules a task, before the task can present the old URL.
+        model.changeActivity(active: true)
+        model.expireSessionFromWorkspace()
+        try await model.awaitReady()
+        model.resumeBrowser()
+        try await model.awaitReady()
+        XCTAssertTrue(browser.presentations.isEmpty)
+    }
+}
+
+@MainActor
+private final class StubAccountBrowser: AccountPresenting {
+    private var outcomes: [BrowserPresentation]
+    var presentations: [String] = []
+    var callbacks: [@MainActor (URL?) -> Void] = []
+
+    init(_ outcomes: [BrowserPresentation]) {
+        self.outcomes = outcomes
+    }
+
+    func present(_ url: URL, completion: @escaping @MainActor (URL?) -> Void) -> BrowserPresentation {
+        presentations.append(url.absoluteString)
+        callbacks.append(completion)
+        return outcomes.isEmpty ? .refused : outcomes.removeFirst()
+    }
+
+    func cancel() {}
 }
