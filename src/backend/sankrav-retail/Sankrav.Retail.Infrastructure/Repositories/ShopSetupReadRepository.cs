@@ -17,7 +17,7 @@ internal sealed class ShopSetupReadRepository(ApplicationDbContext db) : IShopSe
     public async Task<ShopSetupFacts> GetFactsAsync(Guid shopId, CancellationToken ct) =>
         new(
             await db.ShopMemberships.AnyAsync(m => m.ShopId == shopId && m.Status == MembershipStatus.Active && m.Role == ShopRole.Owner
-                && m.User.IsLoginEnabled && (m.User.IsEmailVerified || m.User.IsPhoneVerified), ct),
+                && m.User.IsLoginEnabled && (m.User.IsEmailVerified && !m.User.CentrallyBlocked), ct),
             await db.Items.AnyAsync(item => item.ShopId == shopId && item.IsActive, ct),
             await db.Services.AnyAsync(service => service.ShopId == shopId && service.IsActive, ct),
             await db.BankAccounts.AnyAsync(

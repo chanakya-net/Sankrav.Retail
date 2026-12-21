@@ -84,7 +84,7 @@ internal sealed partial class ShopAffiliationConsentStore(ApplicationDbContext d
                       join u in db.Users.AsNoTracking() on m.UserId equals u.Id
                       where m.ShopId == shop && m.UserId == claim.UserId && m.Role == ShopRole.Owner
                           && m.Status == MembershipStatus.Active
-                          && ((u.Email != null && u.IsEmailVerified) || (u.PhoneNumber != null && u.IsPhoneVerified))
+                          && u.Email != null && u.IsEmailVerified && !u.CentrallyBlocked
                       select new LiveOwner(
                           u.Id,
                           m.Id,

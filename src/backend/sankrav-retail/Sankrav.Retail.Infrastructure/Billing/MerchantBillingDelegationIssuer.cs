@@ -53,8 +53,7 @@ internal sealed class MerchantBillingDelegationIssuer(
                                        && current.RevokedAt == null && current.ActiveShopId == session.ActiveShopId
                                        && current.SecurityVersion == session.SecurityVersion
                                            && actor.SecurityVersion == session.SecurityVersion
-                                       && actor.IsLoginEnabled && ((actor.Email != null && actor.IsEmailVerified) ||
-                                           (actor.PhoneNumber != null && actor.IsPhoneVerified))
+                                       && actor.IsLoginEnabled && !actor.CentrallyBlocked && actor.Email != null && actor.IsEmailVerified
                                    select (DateTimeOffset?)current.ExpiresAt).SingleOrDefaultAsync(cancellationToken);
 
         if (sessionExpiry is null)

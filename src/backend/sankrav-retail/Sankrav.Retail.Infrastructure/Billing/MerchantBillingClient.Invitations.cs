@@ -67,9 +67,8 @@ internal sealed partial class MerchantBillingClient
         try
         {
             var candidates = db.Users.AsNoTracking().Where(user => user.IsLoginEnabled);
-            var verified = kind == "email"
-                ? candidates.Where(user => user.IsEmailVerified && user.Email == recipient)
-                : candidates.Where(user => user.IsPhoneVerified && user.PhoneNumber == recipient);
+            var verified = candidates.Where(user => kind == "email" && user.IsEmailVerified && !user.CentrallyBlocked
+                && user.Email == recipient);
             var ids = await verified.Select(user => user.Id).Take(2).ToListAsync(ct);
             return ids is [var id] ? id : (Guid?)null;
         }
@@ -79,7 +78,7 @@ internal sealed partial class MerchantBillingClient
         }
     }
 
-    private string? NormalizeRecipient(string? kind, string? recipient)
+    private static string? NormalizeRecipient(string? kind, string? recipient)
     {
         if (recipient?.Trim() is not { Length: > 0 and <= 254 } value || value.Any(char.IsControl))
         {
@@ -89,7 +88,6 @@ internal sealed partial class MerchantBillingClient
         return kind switch
         {
             "email" when MailAddress.TryCreate(value, out var parsed) && parsed.Address == value => value.ToLowerInvariant(),
-            "phone" when PhoneNumberFormat.TryNormalize(value, phones.DefaultCountryCode, out var e164) => e164,
             _ => null,
         };
     }

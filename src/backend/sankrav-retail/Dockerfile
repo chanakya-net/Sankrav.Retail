@@ -40,7 +40,7 @@ COPY ["src/backend/shared/", "src/backend/shared/"]
 # CI analyzes the whole solution in its own job, so image builds skip the slow analyzers.
 ENV RunAnalyzers=false
 WORKDIR "/app/src/backend/sankrav-retail/Sankrav.Retail.Api"
-RUN dotnet run --no-launch-profile --no-restore -c Release -- codegen write \
+RUN DOTNET_ENVIRONMENT=Development dotnet run --no-launch-profile --no-restore -c Release -- codegen write \
     && dotnet publish "Sankrav.Retail.Api.csproj" --no-restore -c Release -r "$(cat /tmp/rid)" \
         -o /app/publish -p:UseAppHost=false -p:SatelliteResourceLanguages=en
 
@@ -64,11 +64,12 @@ COPY --from=build /app/publish .
 ENV ASPNETCORE_ENVIRONMENT=Production \
     ASPNETCORE_HTTP_PORTS=8080
 
-EXPOSE 8080
+EXPOSE 8080 8081
+
+RUN mkdir -p /var/retail-keys && chown "$APP_UID:$APP_UID" /var/retail-keys && chmod 700 /var/retail-keys
 
 # APP_UID is the non-root account the .NET base image already ships (1654).
-# Nothing here writes to the filesystem and the schema belongs to the migration
-# job, so the runtime never needs a privilege it cannot get back.
+# Only the shared data-protection key ring needs a writable volume.
 USER $APP_UID
 
 # Run the app

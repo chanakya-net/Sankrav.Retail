@@ -19,6 +19,7 @@ POST	/billing-contact/verify	billing-contact-proof
 POST	/internal/licensing/v1/customer/affiliation-decisions	merchant-signed
 POST	/internal/licensing/v1/customer/shop-trial-consents	merchant-signed
 POST	/internal/licensing/v1/merchant-events/acknowledgement	merchant-signed
+POST	/internal/licensing/v1/merchant-events/billing-ownership	merchant-signed
 POST	/internal/licensing/v1/merchant-events/capacity-reduction	merchant-signed
 POST	/internal/licensing/v1/merchant-events/capacity-reservation	merchant-signed
 POST	/internal/licensing/v1/merchant-events/coverage-replacement-consent	merchant-signed

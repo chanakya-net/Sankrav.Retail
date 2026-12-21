@@ -15,5 +15,5 @@ public sealed record UserAuthority(
     /// An account may hold a session when login is enabled and, where the account signs in with an
     /// email address, that address has been proved.
     /// </summary>
-    public bool CanHoldSession => IsLoginEnabled && (!HasEmail || IsEmailVerified);
+    public bool CanHoldSession => IsLoginEnabled && HasEmail && IsEmailVerified;
 }

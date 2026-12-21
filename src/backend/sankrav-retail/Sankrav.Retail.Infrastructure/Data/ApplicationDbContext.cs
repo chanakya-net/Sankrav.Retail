@@ -60,7 +60,6 @@ public partial class ApplicationDbContext(
     public DbSet<InvoiceLease> InvoiceLeases => Set<InvoiceLease>();
     public DbSet<AuthSession> AuthSessions => Set<AuthSession>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
-    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<RealtimeConnectionLease> RealtimeConnectionLeases => Set<RealtimeConnectionLease>();
     public DbSet<ItemBarcodeSequence> ItemBarcodeSequences => Set<ItemBarcodeSequence>();
     public DbSet<Service> Services => Set<Service>();

@@ -255,7 +255,7 @@ jobs:
         if: ${{ matrix.suite.name != 'hsn-finder' }}
         run: |
           set -euo pipefail
-          dotnet run --project src/backend/sankrav-retail/Sankrav.Retail.Api \
+          DOTNET_ENVIRONMENT=Development dotnet run --project src/backend/sankrav-retail/Sankrav.Retail.Api \
             --no-launch-profile --no-restore --configuration Release -- codegen write
           dotnet run --project src/backend/licensing/Sankrav.Retail.Admin.Api \
             --no-launch-profile --no-restore --configuration Release -- codegen write

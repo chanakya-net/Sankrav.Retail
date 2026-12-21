@@ -19,12 +19,6 @@ public sealed class IdentityAuditActionMapProvider : IAuditDomainEventMapProvide
             new AuditEntityRef("User", e.UserId.ToString("D")),
             ActorOverride: new AuditActor(AuditActorKind.User, e.UserId, null, null)));
 
-        builder.MapIdentity<PasswordResetRequestedEvent>(e => new StagedIdentityAuditEvent(
-            e.UserId,
-            AuditActions.UserPasswordResetRequested,
-            AuditCategory.Access,
-            new AuditEntityRef("User", e.UserId.ToString("D")),
-            ActorOverride: new AuditActor(AuditActorKind.User, e.UserId, null, null)));
     }
 #pragma warning restore CA1062
 }

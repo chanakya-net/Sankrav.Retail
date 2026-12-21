@@ -1,0 +1,151 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Identity.Client;
+using Sankrav.Identity.Contracts;
+
+namespace Sankrav.Retail.Infrastructure.Account;
+
+[Application.Common.Licensing.LicenceAction(Application.Common.Licensing.LicenceAction.InternalService)]
+internal sealed partial class AccountWorker(IServiceScopeFactory scopes, ILogger<AccountWorker> logger) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        while (await timer.WaitForNextTickAsync(stoppingToken))
+        {
+            try
+            {
+                await TickAsync(stoppingToken);
+            }
+            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+            {
+                Failed(logger, ex.GetType().Name);
+            }
+        }
+    }
+
+    private async Task TickAsync(CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(50));
+        await scope.ServiceProvider.GetRequiredService<AccountMaintenance>().RunAsync(timeout.Token);
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Retail account maintenance failed with {FailureType}.")]
+    private static partial void Failed(ILogger logger, string failureType);
+}
+
+internal sealed class AccountMaintenance(
+    ApplicationDbContext db, IProductIdentityClient client, AccountSettings settings, TimeProvider clock,
+    AccountInbox inbox, IServiceProvider services)
+{
+    // Raw SQL reason: Acquire the worker lease by conditional upsert using the database clock across replicas.
+    internal async Task RunAsync(CancellationToken ct)
+    {
+        var holder = Guid.NewGuid();
+        var acquired = await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO account_lease VALUES(1,{holder},now()+interval '60 seconds')
+            ON CONFLICT(id) DO UPDATE SET holder=excluded.holder,expires=excluded.expires
+              WHERE account_lease.expires<now()
+            """, ct);
+        if (acquired == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            await CleanupAsync(ct);
+            await TerminateAsync(ct);
+            await services.GetRequiredService<ProtectionGate>().RunAsync(ct);
+            await services.GetRequiredService<InvitationDelivery>().RunAsync(ct);
+            await inbox.RepairAsync(client, ct);
+            await services.GetRequiredService<DeletionReviews>().RunAsync(ct);
+        }
+        finally
+        {
+            await db.Database.ExecuteSqlAsync(
+                $"UPDATE account_lease SET expires=now() WHERE holder={holder}", CancellationToken.None);
+        }
+    }
+
+    // Raw SQL reason: Fetch a bounded ordered batch of due central sign-outs without loading credential rows.
+    private async Task TerminateAsync(CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        var batch = await db.Database.SqlQuery<Termination>($"""
+            SELECT issuer AS issuer,subject AS subject,sid AS sid,attempts AS attempts
+            FROM account_terminations WHERE due<={now} ORDER BY due LIMIT 16
+            """).ToListAsync(ct);
+        foreach (var row in batch)
+        {
+            await row.SendAsync(db, client, clock, ct);
+        }
+    }
+
+    private sealed record Backlog(long Events, long Terminations, long Signals, long Failed);
+
+    // Raw SQL reason: Bound each PostgreSQL retention delete by ctid and read backlog counts in one statement.
+    private async Task CleanupAsync(CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        var cutoff = now.AddDays(-settings.RetentionDays);
+        await db.Database.ExecuteSqlAsync($"""
+            DELETE FROM account_attempts WHERE ctid IN (SELECT ctid FROM account_attempts WHERE expires<={now} LIMIT 500);
+            DELETE FROM account_app_attempts WHERE ctid IN (SELECT ctid FROM account_app_attempts WHERE expires<={now} LIMIT 500);
+            DELETE FROM account_tombstones WHERE ctid IN (SELECT ctid FROM account_tombstones WHERE retain_until<={now} LIMIT 500);
+            DELETE FROM account_event_inbox WHERE ctid IN (SELECT ctid FROM account_event_inbox WHERE applied<{cutoff} LIMIT 500);
+            DELETE FROM account_logout_inbox WHERE ctid IN (SELECT ctid FROM account_logout_inbox WHERE received<{cutoff} LIMIT 500);
+            """, ct);
+        var counts = await db.Database.SqlQuery<Backlog>($"""
+            SELECT (SELECT count(*) FROM account_event_inbox WHERE applied IS NULL) AS events,
+                   (SELECT count(*) FROM account_terminations WHERE due IS NOT NULL) AS terminations,
+                   (SELECT count(*) FROM account_signals WHERE due IS NOT NULL) AS signals,
+                   (SELECT count(*) FROM account_signals WHERE failed)
+                   + (SELECT count(*) FROM account_terminations WHERE failed) AS failed
+            """).SingleAsync(ct);
+        Record("failed", counts.Failed);
+        Record("events", counts.Events);
+        Record("terminations", counts.Terminations);
+        Record("signals", counts.Signals);
+    }
+
+    private static void Record(string kind, long count) =>
+        AccountMetrics.Pending.Record(count, new KeyValuePair<string, object?>("kind", kind));
+}
+
+internal sealed record Termination(string Issuer, string Subject, string Sid, int Attempts)
+{
+    // Raw SQL reason: Apply retry scheduling and acknowledgement to the same termination in a conditional update.
+    internal async Task SendAsync(ApplicationDbContext db, IProductIdentityClient client, TimeProvider clock, CancellationToken ct)
+    {
+        DateTimeOffset? next = null;
+        var failed = false;
+        try
+        {
+            var receipt = await client.TerminateAsync(new Binding(Subject, Sid), ct);
+            if (!receipt.Committed || receipt.Id != Sid)
+            {
+                throw new IdentityClientException("missing_receipt");
+            }
+        }
+        catch (IdentityClientException ex) when (ProviderCall.Permanent(ex))
+        {
+            failed = true;
+        }
+        catch (Exception ex) when (ProviderCall.Transient(ex) && !ct.IsCancellationRequested)
+        {
+            next = Retry.Next(clock.GetUtcNow(), Attempts, ex);
+        }
+
+        await db.Database.ExecuteSqlAsync($"""
+            UPDATE account_terminations SET attempts=attempts+1,due={next},failed={failed},
+                finished_at=CASE WHEN {next}::timestamptz IS NULL AND NOT {failed} THEN now() ELSE NULL END
+            WHERE issuer={Issuer} AND subject={Subject} AND sid={Sid} AND due IS NOT NULL
+            """, ct);
+    }
+}

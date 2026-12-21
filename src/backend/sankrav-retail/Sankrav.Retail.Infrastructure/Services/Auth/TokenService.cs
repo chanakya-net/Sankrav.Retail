@@ -34,7 +34,8 @@ internal sealed class TokenService(
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(session);
-        if (!user.IsLoginEnabled || (user.Email is not null && !user.IsEmailVerified))
+        if (!user.IsLoginEnabled || user.CentrallyBlocked || user.Email is null || !user.IsEmailVerified
+            || session.AccountLinkId is null || (activeShopRole == "Owner" && !session.StrongProof))
         {
             throw new UnauthorizedAccessException("This account requires verified sign-in ownership.");
         }
@@ -43,21 +44,10 @@ internal sealed class TokenService(
         {
             var entry = db.Entry(user);
             var snapshot = entry.Property(x => x.SecurityVersion).OriginalValue;
-            var activatingPendingInvitation = entry.Property(x => x.PendingInvitationEmail).OriginalValue is not null
-                && user.PendingInvitationEmail is null
-                && !entry.Property(x => x.IsLoginEnabled).OriginalValue
-                && user.IsLoginEnabled;
-
-            var matchesDatabase = activatingPendingInvitation
-                ? await db.Users.AsNoTracking().AnyAsync(
-                    x => x.Id == user.Id
-                        && x.SecurityVersion == snapshot
-                        && x.PendingInvitationEmail != null
-                        && !x.IsLoginEnabled,
-                    cancellationToken)
-                : await db.Users.AsNoTracking().AnyAsync(
-                    x => x.Id == user.Id && x.SecurityVersion == snapshot && x.IsLoginEnabled,
-                    cancellationToken);
+            var matchesDatabase = await db.Users.AsNoTracking().AnyAsync(
+                x => x.Id == user.Id && x.SecurityVersion == snapshot && x.IsLoginEnabled && !x.CentrallyBlocked
+                    && x.MinimumRevision <= session.ProviderRevision,
+                cancellationToken);
 
             if (!matchesDatabase)
             {

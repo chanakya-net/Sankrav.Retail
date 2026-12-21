@@ -23,7 +23,8 @@ public sealed class CreateShopCommandHandler(
     TimeProvider timeProvider,
     NewShopDefaults defaults,
     ShopSetupAccess access,
-    IShopGstLookupDrafts gstLookups)
+    IShopGstLookupDrafts gstLookups,
+    IAccountAccess account)
 {
 #pragma warning disable CA1062 // An early guard on command would change handler failure order.
     [LicenceAction(LicenceAction.OperationalCapacity)]
@@ -32,6 +33,12 @@ public sealed class CreateShopCommandHandler(
         if (command.Session?.SessionId != command.SessionId || !await access.IsLiveAsync(command.Session, command.UserId, ct))
         {
             return Errors.Auth.SessionInvalidated;
+        }
+
+        var protection = await account.ProtectAsync(command.SessionId, ct);
+        if (protection.IsError)
+        {
+            return protection.Errors;
         }
 
         var created = await CreateAsync(command, ct);
@@ -56,6 +63,11 @@ public sealed class CreateShopCommandHandler(
         var committed = false;
         try
         {
+            if (!await account.LockGrantAsync(command.SessionId, ct))
+            {
+                return Errors.Account.AccessUnavailable;
+            }
+
             var authorized = await AuthorizeCreationAsync(command, ct);
             if (authorized.IsError)
             {

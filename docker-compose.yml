@@ -162,9 +162,6 @@ services:
     ports:
       - "127.0.0.1:${INTELIBILL_MERCHANT_API_PORT:-5277}:8080"
     environment:
-      # Development, because local mail capture is only permitted there and in
-      # Testing — Email:LocalCapture is refused outright in any other
-      # environment, and relaying through Mailpit is the local default.
       # No Development settings file reaches the
       # image; .dockerignore keeps appsettings.Development.json out of the build
       # context, so everything below is the whole configuration.
@@ -203,19 +200,6 @@ services:
       # bytes; deployed environments take it from a secret store and every
       # replica must share it.
       - RateLimiting__BucketKey=bG9jYWwtcmF0ZS1saW1pdC1idWNrZXQta2V5LTMyYnk=
-      # Identity mail. Without these the enrolment endpoint answers 503
-      # Auth.EmailUnavailable: the outbox reports itself unavailable unless
-      # delivery is enabled AND it holds a 32-byte key to encrypt stored bodies
-      # with. `mailpit` is the one container hostname LocalCapture accepts.
-      - Email__Enabled=true
-      - Email__LocalCapture=true
-      - Email__Host=mailpit
-      - Email__Port=1025
-      - Email__FromEmail=no-reply@intelibill.local
-      - Email__FromName=Sankrav Retail (local)
-      # Local placeholder, base64 of 32 ASCII bytes. Deployed environments take
-      # this from a secret store; it is no more secret than Jwt__Secret above.
-      - Identity__OutboxKey=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
       # Stated rather than inherited: the cache table belongs to the migration,
       # and the runtime role could not create it anyway.
       - DistributedCache__CreateIfNotExists=false
@@ -242,8 +226,6 @@ services:
         condition: service_healthy
       db-runtime-role:
         condition: service_completed_successfully
-      mailpit:
-        condition: service_started
     healthcheck:
       # The API's own liveness endpoint: -f turns a non-2xx answer into a failure,
       # so a process that is listening but broken is reported as unhealthy rather

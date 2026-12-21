@@ -36,7 +36,8 @@ public sealed class GetShopInvitationsQueryHandler(
             .Select(x => new ShopInvitationDto(
                 x.Id,
                 x.ShopId,
-                x.Email,
+                x.MaskedEmail,
+                x.DeliveryState,
                 MembershipAuthority.ToRoleLabel(x.Role),
                 x.DescribeStatus(now),
                 x.ExpiresAt,

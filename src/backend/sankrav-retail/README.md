@@ -19,7 +19,7 @@ scripts/dev/test-integration.sh                                           # Dock
 scripts/dev/test-integration.sh -- --filter-class '*SalesPostingTests'
 ```
 
-- **Wolverine pre-generated handlers**: in `Production`, the host loads only pre-generated handlers (`TypeLoadMode.Static`) and refuses to start if any handler is missing. `Dockerfile` generates them at image build time; `scripts/dev/test-integration.sh` caches them under `.cache/wolverine-codegen/` and removes them afterwards. To publish outside Docker, run `dotnet run --project src/backend/sankrav-retail/Sankrav.Retail.Api --no-launch-profile -c Release -- codegen write` first (output in `Sankrav.Retail.Api/Internal/Generated/` is gitignored and never committed).
+- **Wolverine pre-generated handlers**: in `Production`, the host loads only pre-generated handlers (`TypeLoadMode.Static`) and refuses to start if any handler is missing. `Dockerfile` generates them at image build time; `scripts/dev/test-integration.sh` caches them under `.cache/wolverine-codegen/` and removes them afterwards. To publish outside Docker, run `DOTNET_ENVIRONMENT=Development dotnet run --project src/backend/sankrav-retail/Sankrav.Retail.Api --no-launch-profile -c Release -- codegen write` first (output in `Sankrav.Retail.Api/Internal/Generated/` is gitignored and never committed).
 - **Licence action classification gate**: when adding, removing, or reclassifying any endpoint or handler, update `tests/backend/sankrav-retail/integration/Sankrav.Retail.Integration.Tests/licence-action-classification-inventory.tsv` (`LicenceActionClassificationTests`).
 - **Audit table rebuild CLI**: replay immutable WORM Blob archives back into daily Azure Tables with `dotnet run --project src/backend/sankrav-retail/Sankrav.Retail.Api -- audit-rebuild-table --from-day yyyy-MM-dd` (optional `--to-day`, `--shop <uuid>`).
 
@@ -28,8 +28,7 @@ scripts/dev/test-integration.sh -- --filter-class '*SalesPostingTests'
 Defaults live in `Sankrav.Retail.Api/appsettings.json` and the bound `*Options` classes (`ValidateOnStart`). Put local secrets in gitignored `Sankrav.Retail.Api/appsettings.Development.json`; the `backend` service in root `docker-compose.yml` is the complete working local reference, and full-stack signed licensing channels are wired by `scripts/dev/start-registration-stack.sh` ([docs/licensing-rollout.md](../../../docs/licensing-rollout.md)).
 
 - **Database role & poolers**: `Database:RequireRestrictedRuntimeRole` refuses a schema-owner login outside `Development`; it defaults to `false` in `Development`, so connect as `intelibill_app` locally whenever testing row-level security. Set `Database:MaxAutoPrepare=0` behind a transaction-mode connection pooler without prepared-statement support.
-- **Identity mail & SMS keys**: `Identity:OutboxKey` (base64 32-byte key, shared across email and SMS outboxes) is required whenever `Email:Enabled` or `PhoneAuth:Enabled` is `true` and has no old-key fallback on rotation (drain queued outbox rows before rotating and restarting replicas). `Identity:PhoneCodeKey` (base64 32-byte HMAC key) is not checked at startup and causes `503 Auth.PhoneDeliveryUnavailable` on challenge requests if missing when `PhoneAuth:Enabled` is `true`. Never set `users.is_email_verified` or clear `users.requires_operator_recovery` directly in SQL.
-- **Startup refusals outside `Development`/`Testing`**: `Email:LocalCapture=true`, `RateLimiting:RelaxEndpointPolicies=true`, Azurite `FileStorage:ConnectionString` / `FileStorage:CreateContainerIfNotExists=true`, and `Audit:Provider=Disabled` / `Audit:ConnectionString` / `Audit:CreateIfNotExists=true` all abort startup in deployed environments.
+- **Startup refusals outside `Development`/`Testing`**: `RateLimiting:RelaxEndpointPolicies=true`, Azurite `FileStorage:ConnectionString` / `FileStorage:CreateContainerIfNotExists=true`, and `Audit:Provider=Disabled` / `Audit:ConnectionString` / `Audit:CreateIfNotExists=true` all abort startup in deployed environments.
 - **One-way licence enforcement**: `Licensing:EnforcementEnabled` (default `false`, omitted from `appsettings*.json`) enables enforcement and records `shop_license_states.enforcement_activated_at` once per shop on projection or sweep; turning it off pauses activation of new shops without unlocking already-enforced shops.
 
 ## Migrations
@@ -47,3 +46,30 @@ dotnet ef database update \
 ```
 
 Deployed environments run migrations from `Dockerfile.migrate` ([Dev release procedure](../../../.tofu/README.md#publish-and-deploy-the-applications)).
+
+## Local Sankrav Account stack
+
+Use a new Compose project for the first run. The credential cutover migration stops if the merchant database contains users.
+Never point this stack at an existing customer database. Run the Identity migrations, seed, HTTPS overlay and
+`scripts/dev/prepare-retail.py` as described in Identity's `docs/retail-integration.md` first. Keep the handoff
+in the script's private directory and trust the local CA only in the development browser.
+
+From the Retail root run
+
+```sh
+bash eng/verify-identity.sh
+export COMPOSE_PROJECT_NAME=retailsso INTELIBILL_CONTAINER_PREFIX=retailsso RETAIL_ACCOUNT_STACK=1
+scripts/dev/start-registration-stack.sh up -d --build
+```
+
+Resolve `retail.sankrav.test` and `accounts.sankrav.test` to loopback in the development browser. Open
+https://retail.sankrav.test:9443/login. The web proxy preserves the public host and trusts only the configured
+HTTPS edge. The receiver has no published port. Supply the signed apps' association values via
+`ANDROID_PACKAGE`, `ANDROID_CERT_SHA256` and `APPLE_APP_ID` for verified returns. A command-line API alone cannot
+complete browser sign-in.
+
+For deployed environments supply the Account configuration, separate private receiver listener, exact public
+and receiver hostnames, a read-only secret directory and a protected, writable key ring shared across replicas.
+Use `Account:AdmissionPaused` to pause new admissions during recovery. Restore the recovery epoch separately
+from the database. Operators must not bypass verified email or second-factor checks. Recover factors in Sankrav
+Account. A rollback after onboarding must preserve business history and repair forward.

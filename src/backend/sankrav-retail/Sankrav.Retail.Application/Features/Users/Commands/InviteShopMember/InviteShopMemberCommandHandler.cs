@@ -12,13 +12,10 @@ namespace Sankrav.Retail.Application.Features.Users.Commands.InviteShopMember;
 public sealed class InviteShopMemberCommandHandler(
     IMembershipAuthorityRepository authority,
     IShopRepository shopRepository,
-    IIdentityMailOutbox mail,
-    IInvitationOnboardingPolicy onboardingPolicy,
+    InvitationLifetime lifetime,
     ITenantWriteScope tenantScope,
     TimeProvider clock)
 {
-    private const int InvitationLifetimeDays = 7;
-
     /// <summary>
     /// A coarse per-shop ceiling, so a compromised owner session cannot use the shop as a mail
     /// relay. Per-destination budgets belong to plan 08's abuse controls.
@@ -36,26 +33,15 @@ public sealed class InviteShopMemberCommandHandler(
             return Errors.Users.RoleNotSupported;
         }
 
-        if (!mail.Enabled)
-        {
-            return Errors.Users.InvitationDeliveryUnavailable;
-        }
-
         var email = command.Email.Trim().ToLowerInvariant();
         var now = clock.GetUtcNow();
 
         await using var transaction = await authority.BeginAsync(cancellationToken);
 
-        // Shared identity serialization lock first (before account and shop row locks) so
-        // concurrent signup, email change, cleanup, resend, and activation never race.
-        await authority.AcquireIdentityLockAsync(cancellationToken);
-
         var existingUser = await authority.FindUserByEmailAsync(email, cancellationToken);
-        var pendingUser = existingUser is null
-            ? await authority.FindPendingUserByEmailAsync(email, cancellationToken)
-            : null;
-
-        await authority.LockUsersAsync(CollectUsersToLock(command.ActorUserId, existingUser, pendingUser), cancellationToken);
+        await authority.LockUsersAsync(
+            existingUser is null ? [command.ActorUserId] : [command.ActorUserId, existingUser.Id],
+            cancellationToken);
         if (!await authority.LockShopAsync(command.ShopId, cancellationToken))
         {
             return Errors.Shop.ShopNotFound;
@@ -86,8 +72,16 @@ public sealed class InviteShopMemberCommandHandler(
             actorMembership!.Role,
             "Superseded");
 
-        var pendingUserId = ResolveOrProvisionPendingUserId(existingUser, pendingUser, email);
-        var invitation = CreateAndQueueInvitation(command, shop!, (email, role), actorMembership, pendingUserId, now);
+        var invitation = ShopInvitation.Create(
+            command.ShopId,
+            email,
+            role,
+            command.ActorUserId,
+            actorMembership.AuthorityVersion,
+            now.AddDays(lifetime.Days),
+            now,
+            actorMembership.Role);
+        authority.AddInvitation(invitation);
 
         if (!await authority.CommitAsync(cancellationToken))
         {
@@ -97,22 +91,6 @@ public sealed class InviteShopMemberCommandHandler(
         return ToDto(invitation, now);
     }
 #pragma warning restore CA1062
-
-    private static List<Guid> CollectUsersToLock(Guid actorUserId, User? existingUser, User? pendingUser)
-    {
-        var usersToLock = new List<Guid> { actorUserId };
-        if (existingUser is not null)
-        {
-            usersToLock.Add(existingUser.Id);
-        }
-
-        if (pendingUser is not null)
-        {
-            usersToLock.Add(pendingUser.Id);
-        }
-
-        return usersToLock;
-    }
 
     private static Error? ValidateActorOwnership(ShopMembership? actorMembership)
     {
@@ -154,63 +132,16 @@ public sealed class InviteShopMemberCommandHandler(
         return null;
     }
 
-    private Guid? ResolveOrProvisionPendingUserId(User? existingUser, User? pendingUser, string email)
-    {
-        if (existingUser is not null || !onboardingPolicy.ProvisionPendingUsersEnabled)
-        {
-            return null;
-        }
-
-        if (pendingUser is null)
-        {
-            pendingUser = User.CreatePendingForInvitation(email);
-            authority.AddUser(pendingUser);
-        }
-
-        return pendingUser.Id;
-    }
-
-    private ShopInvitation CreateAndQueueInvitation(
-        InviteShopMemberCommand command,
-        Shop shop,
-        (string Email, ShopRole Role) offer,
-        ShopMembership actorMembership,
-        Guid? pendingUserId,
-        DateTimeOffset now)
-    {
-        var (email, role) = offer;
-
-        var token = InvitationTokens.New();
-        var invitation = ShopInvitation.Create(
-            command.ShopId,
-            email,
-            role,
-            InvitationTokens.Hash(token),
-            command.ActorUserId,
-            actorMembership.AuthorityVersion,
-            now.AddDays(InvitationLifetimeDays),
-            pendingUserId,
-            actorMembership.Role);
-
-        authority.AddInvitation(invitation);
-        mail.QueueShopInvitation(
-            invitation.Id,
-            email,
-            shop.Name,
-            MembershipAuthority.ToRoleLabel(role),
-            token,
-            invitation.ExpiresAt);
-
-        return invitation;
-    }
-
     private static ShopInvitationDto ToDto(ShopInvitation invitation, DateTimeOffset now) =>
         new(
             invitation.Id,
             invitation.ShopId,
-            invitation.Email,
+            invitation.MaskedEmail,
+            invitation.DeliveryState,
             MembershipAuthority.ToRoleLabel(invitation.Role),
             invitation.DescribeStatus(now),
             invitation.ExpiresAt,
             invitation.CreatedAt);
 }
+
+public sealed record InvitationLifetime(int Days);

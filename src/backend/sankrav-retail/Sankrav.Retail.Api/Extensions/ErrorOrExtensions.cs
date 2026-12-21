@@ -46,6 +46,7 @@ public static class ErrorOrExtensions
         var first = errors[0];
 
         var statusCode = first.Code == LicenceErrors.VerificationUnavailableCode
+            || first.Code == Application.Common.Errors.Errors.Account.AccessUnavailable.Code
             ? StatusCodes.Status503ServiceUnavailable
             : first.Type switch
             {

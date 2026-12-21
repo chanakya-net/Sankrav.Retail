@@ -25,6 +25,7 @@ internal static class BillingDelegationRegistration
         services.AddSingleton<IMerchantBillingDelegationVerifier, MerchantBillingDelegationVerifier>();
         services.AddScoped<IBillingDelegationAccess, PostgresBillingDelegationAccess>();
         services.AddScoped<IBillingAccountStore, BillingAccountStore>();
+        services.AddScoped<IBillingOwnershipReader, BillingOwnershipReader>();
         services.AddScoped<IShopAffiliationStore, ShopAffiliationStore>();
         services.AddScoped<ICoverageSlotAssignmentStore, CoverageSlotAssignmentStore>();
         services.AddScoped<ICoverageReplacementStore, CoverageReplacementStore>();

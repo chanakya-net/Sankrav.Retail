@@ -5,10 +5,18 @@ Scope: `src/backend/sankrav-retail/`. Commands and local traps: [README](../READ
 ## Boundaries and request gates
 
 - **Service ownership**: Merchant owns shop trading, statutory GST records, and signed offline permits. Licensing owns plans, subscriptions, proration credit, and entitlement state; Merchant only relays checkout quotes and enforces delivered entitlements.
-- **Identity deletion requests** belong to the authenticated person even when they have no shop. The handler locks that user, rechecks the live session and records the first request time. Concurrent profile writes cannot clear it. The request has no effect on sessions, shop memberships, billing or historical records. See the [mobile release checks](../../../mobile/architecture_doc/architecture.md#identity-review).
+- **Merchant authentication** belongs to Sankrav Account. The merchant API owns the confidential client, protected
+  single-use attempts and per-device Retail credentials. A link is keyed by issuer and subject. Verified email
+  is a projection, never a linking key. The session carries central evidence and strong proof, while the shop,
+  role, offline permit and licence authority remain local. Refresh and re-scope cannot promote a weak session.
+- **Central delivery** uses a private listener and a shared stream lock before admission. Event application takes
+  an exclusive stream lock. Never make remote calls with a transaction open. Granting first business authority
+  waits for protection acknowledgement and an unbroken stream. A stale status outage pauses online access.
+  Terminations and signals survive a process restart. Deletion review checks local ownership and a signed
+  Licensing ownership read, and sends versioned responses without deleting business data.
 - **Pipeline traps**:
-  - The PostgreSQL rate-limit filter runs immediately after authentication and *before* model validation so malformed bodies still spend budget; credential verification and message sends fail closed when the rate-limit store is unavailable.
-  - Every endpoint and handler must declare a `LicenceAction` (`LicenceActionClassificationTests`), and no Wolverine HTTP or non-MVC business routes may be mapped (`MerchantBusinessRouteDeclarationTests`). Once `shop_license_states.enforcement_activated_at` is latched on a shop, an immutability trigger keeps enforcement active even if `Licensing:EnforcementEnabled` is turned off.
+  - The PostgreSQL rate-limit filter runs immediately after authentication and *before* model validation so malformed bodies still spend budget; Account sign-in and invitation starts fail closed when the rate-limit store is unavailable.
+  - Every endpoint and handler must declare a `LicenceAction` (`LicenceActionClassificationTests`), and only the published Account adapter maps sign-in and private delivery outside MVC (`MerchantBusinessRouteDeclarationTests`). Once `shop_license_states.enforcement_activated_at` is latched on a shop, an immutability trigger keeps enforcement active even if `Licensing:EnforcementEnabled` is turned off.
 - **Signed receivers (`Sankrav.Retail.Api/Internal/`)**: bypass Wolverine and MVC model binding. Actions carry `[AllowAnonymous]`, `[DisableRateLimit]`, and `[LicenceAction(LicenceAction.InternalService)]`, never `[ApiController]` or `[AuditedRead]`, never return `FileResult`, inject only the receivers they call (split controllers otherwise), and bind **zero MVC action parameters** — any bound parameter causes MVC to read a form body before `PrivateIntegrationRequest.ReadAsync` and `MerchantEntitlementTransport.Verify` verify the raw body signature.
 
 ## Lock orders and concurrency

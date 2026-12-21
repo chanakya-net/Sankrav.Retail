@@ -13,6 +13,17 @@ internal sealed partial class InfrastructureAuditManifestProvider : IAuditManife
         ConfigureCapacityAndDelivery(builder);
         ConfigureDecisionAndReplay(builder);
         ConfigureConsentAndRegistration(builder);
+        builder.NotAudited<AccountAttemptsRecord>("Account protocol or delivery state outside shop scope.");
+        builder.NotAudited<AccountAppAttemptsRecord>("Account protocol or delivery state outside shop scope.");
+        builder.NotAudited<AccountBindingsRecord>("Account protocol or delivery state outside shop scope.");
+        builder.NotAudited<AccountEventInboxRecord>("Account protocol or delivery state outside shop scope.");
+        builder.NotAudited<AccountLogoutInboxRecord>("Account protocol or delivery state outside shop scope.");
+        builder.NotAudited<AccountSignalsRecord>("Account protocol or delivery state outside shop scope.");
+        builder.NotAudited<AccountTerminationsRecord>("Account protocol or delivery state outside shop scope.");
+        builder.NotAudited<AccountReviewsRecord>("Account protocol or delivery state outside shop scope.");
+        builder.NotAudited<AccountJoinAuditRecord>("Account protocol or delivery state outside shop scope.");
+        builder.NotAudited<AccountLeaseRecord>("Account protocol or delivery state outside shop scope.");
+        builder.NotAudited<AccountCollisionsRecord>("Account protocol or delivery state outside shop scope.");
         builder.NotAudited<AuditOutboxEntry>("Audit outbox queue; never audits itself.");
     }
 

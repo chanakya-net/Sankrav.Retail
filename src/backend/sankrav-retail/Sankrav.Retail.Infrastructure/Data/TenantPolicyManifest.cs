@@ -256,25 +256,61 @@ public static class TenantPolicyManifest
             TenantSecurityClassification.GlobalIdentityData,
             "Rotation and sign-out present a refresh credential and no access token, so there is no shop claim to scope by."),
         Exempt(
-            "password_reset_tokens",
+            "account_links",
             TenantSecurityClassification.GlobalIdentityData,
-            "Recovery runs for an account that cannot authenticate; there is no session and therefore no shop."),
+            "Account protocol state is processed before shop selection or by the private delivery worker."),
         Exempt(
-            "phone_challenges",
+            "account_streams",
             TenantSecurityClassification.GlobalIdentityData,
-            "Phone enrolment and phone login run before any session exists."),
+            "Account protocol state is processed before shop selection or by the private delivery worker."),
         Exempt(
-            "email_ownership_challenges",
+            "account_attempts",
             TenantSecurityClassification.GlobalIdentityData,
-            "Address ownership is proved before a session exists, or across a change of the address a session is keyed to."),
+            "Account protocol state is processed before shop selection or by the private delivery worker."),
         Exempt(
-            "identity_mail",
+            "account_app_attempts",
             TenantSecurityClassification.GlobalIdentityData,
-            "Delivery outbox drained by a background worker: no request, no token, no shop context."),
+            "Account protocol state is processed before shop selection or by the private delivery worker."),
         Exempt(
-            "identity_sms",
+            "account_bindings",
             TenantSecurityClassification.GlobalIdentityData,
-            "Delivery outbox drained by a background worker: no request, no token, no shop context."),
+            "Account protocol state is processed before shop selection or by the private delivery worker."),
+        Exempt(
+            "account_event_inbox",
+            TenantSecurityClassification.GlobalIdentityData,
+            "Account protocol state is processed before shop selection or by the private delivery worker."),
+        Exempt(
+            "account_logout_inbox",
+            TenantSecurityClassification.GlobalIdentityData,
+            "Account protocol state is processed before shop selection or by the private delivery worker."),
+        Exempt(
+            "account_tombstones",
+            TenantSecurityClassification.GlobalIdentityData,
+            "Account protocol state is processed before shop selection or by the private delivery worker."),
+        Exempt(
+            "account_signals",
+            TenantSecurityClassification.GlobalIdentityData,
+            "Account protocol state is processed before shop selection or by the private delivery worker."),
+        Exempt(
+            "account_terminations",
+            TenantSecurityClassification.GlobalIdentityData,
+            "Account protocol state is processed before shop selection or by the private delivery worker."),
+        Exempt(
+            "account_reviews",
+            TenantSecurityClassification.GlobalIdentityData,
+            "Account protocol state is processed before shop selection or by the private delivery worker."),
+        Exempt(
+            "account_join_audit",
+            TenantSecurityClassification.GlobalIdentityData,
+            "Account protocol state is processed before shop selection or by the private delivery worker."),
+        Exempt(
+            "account_lease",
+            TenantSecurityClassification.GlobalIdentityData,
+            "Account protocol state is processed before shop selection or by the private delivery worker."),
+        Exempt(
+            "account_collisions",
+            TenantSecurityClassification.GlobalIdentityData,
+            "Account protocol state is processed before shop selection or by the private delivery worker."),
         Exempt(
             "identity_audit_outbox",
             TenantSecurityClassification.GlobalIdentityData,

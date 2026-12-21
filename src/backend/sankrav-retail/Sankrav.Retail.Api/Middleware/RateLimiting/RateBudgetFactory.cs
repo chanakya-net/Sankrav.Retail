@@ -36,8 +36,7 @@ public sealed record RateBudgetSet(IReadOnlyList<RateBudget> Request, IReadOnlyL
 /// </summary>
 public sealed class RateBudgetFactory(
     IOptions<RateLimitingOptions> options,
-    RateLimitKeyHasher hasher,
-    IPhoneAuthPolicy phonePolicy)
+    RateLimitKeyHasher hasher)
 {
     internal const string AccountPolicyId = "subj:account";
     internal const string DestinationPolicyId = "subj:destination";
@@ -144,7 +143,7 @@ public sealed class RateBudgetFactory(
         return string.Create(CultureInfo.InvariantCulture, $"{new IPAddress(bytes)}/64");
     }
 
-    private string? SubjectMaterial(ActionExecutingContext context, RateLimitSubject kind)
+    private static string? SubjectMaterial(ActionExecutingContext context, RateLimitSubject kind)
     {
         // Only a bound model can name a subject: anything the caller left out of the body simply
         // has no subject budget, and the request budget above still applies to it.
@@ -158,7 +157,7 @@ public sealed class RateBudgetFactory(
         return kind == RateLimitSubject.Account ? UserMaterial(context.HttpContext.User) : null;
     }
 
-    private string? NormalizeSubject(string? value)
+    private static string? NormalizeSubject(string? value)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
@@ -169,11 +168,6 @@ public sealed class RateBudgetFactory(
         if (trimmed.Contains('@', StringComparison.Ordinal))
         {
             return $"email:{trimmed.ToLowerInvariant()}";
-        }
-
-        if (PhoneNumberFormat.TryNormalize(trimmed, phonePolicy.DefaultCountryCode, out var e164))
-        {
-            return $"phone:{e164}";
         }
 
         return $"raw:{trimmed.ToLowerInvariant()}";

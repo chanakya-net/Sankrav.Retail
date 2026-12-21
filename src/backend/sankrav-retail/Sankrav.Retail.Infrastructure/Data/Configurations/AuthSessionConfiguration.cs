@@ -12,6 +12,8 @@ internal sealed class AuthSessionConfiguration : IEntityTypeConfiguration<AuthSe
         builder.ToTable("auth_sessions");
 
         builder.HasKey(s => s.Id);
+        builder.HasOne<AccountLink>().WithMany().HasForeignKey(s => s.AccountLinkId);
+        builder.HasIndex(s => s.ProviderSid).HasFilter("revoked_at IS NULL");
 
         builder.Property(s => s.SecurityVersion).IsRequired();
         builder.Property(s => s.ScopeVersion).IsRequired();
