@@ -79,7 +79,7 @@ public sealed partial class CoverageTransferConsentTests
         Task<CoverageTransferReviewCheck> Check() => CheckAsync(s, proposal.TransferId, proposal.ProposalRevision, proposal.TermsDigest);
         Assert.Equal(Outcome.Current, (await Check()).Outcome);
         await LicensingPostgreSqlFixture.ExecuteAsync(s.F.Checkout.Delivery.MerchantDb, $"""
-            UPDATE users SET is_email_verified = false, is_phone_verified = false WHERE id = '{s.North.UserId}'
+            UPDATE users SET is_email_verified = false WHERE id = '{s.North.UserId}'
             """);
         Assert.Equal((Outcome.Stale, "ShopOwnerChanged"), Result(await Check()));
     }

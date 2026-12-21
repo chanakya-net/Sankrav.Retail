@@ -3,11 +3,8 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Shared.Contracts.V1;
 using Sankrav.Retail.Shared.Security;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Sankrav.Retail.Application.Features.Auth.DTOs;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,28 +14,24 @@ namespace Sankrav.Retail.SharedSecurityConsumerRegressionTests;
 public sealed partial class ConsumerTests(SharedPostgreSqlFixture database)
 {
     [Fact]
-    public async Task ExistingMerchantPasswordAndBothConsumersRemainCompatible()
+    public async Task AccountSessionAndLicensingPasswordRemainCompatible()
     {
         var merchant = await database.SeedMerchantAsync();
         using var merchantHost = new MerchantHost(database.MerchantRuntime);
         using var licensingHost = new LicensingHost(database.LicensingRuntime);
         using var client = SecurityFixtures.HttpsClient(merchantHost);
 
-        var auth = await LoginAsync(client, merchant.Email!);
-        using var invalidLogin = await LoginRequestAsync(client, merchant.Email!, "wrong-fixture-password");
-        Assert.Equal(HttpStatusCode.Unauthorized, invalidLogin.StatusCode);
+        var auth = await LoginAsync(merchantHost, merchant.Email!);
         Assert.NotNull(auth.SessionId);
         Assert.Equal(HttpStatusCode.OK, await ProtectedStatusAsync(client, auth.AccessToken));
 
-        foreach (var services in new[] { merchantHost.Services, licensingHost.Services })
-        {
-            var hasher = Assert.IsType<BcryptPasswordHashing>(services.GetRequiredService<IPasswordHashing>());
-            Assert.True(hasher.Verify(SecurityFixtures.Password, SecurityFixtures.PasswordHash));
-            var hash = hasher.Hash(SecurityFixtures.Password);
-            Assert.True(hash.StartsWith("$2a$12$", StringComparison.Ordinal), "New hashes use the existing cost-12 format.");
-            Assert.False(string.Equals(hash, hasher.Hash(SecurityFixtures.Password), StringComparison.Ordinal), "Hashes use unique salts.");
-            Assert.True(hasher.Verify(SecurityFixtures.Password, hash));
-        }
+        var services = licensingHost.Services;
+        var hasher = Assert.IsType<BcryptPasswordHashing>(services.GetRequiredService<IPasswordHashing>());
+        Assert.True(hasher.Verify(SecurityFixtures.Password, SecurityFixtures.PasswordHash));
+        var hash = hasher.Hash(SecurityFixtures.Password);
+        Assert.True(hash.StartsWith("$2a$12$", StringComparison.Ordinal), "New hashes use the existing cost-12 format.");
+        Assert.False(string.Equals(hash, hasher.Hash(SecurityFixtures.Password), StringComparison.Ordinal), "Hashes use unique salts.");
+        Assert.True(hasher.Verify(SecurityFixtures.Password, hash));
     }
 
     [Fact]
@@ -85,35 +78,9 @@ public sealed partial class ConsumerTests(SharedPostgreSqlFixture database)
         Assert.Equal(nameof(OpaqueTokenV1), value.ToString());
     }
 
-    [Fact]
-    public void MerchantPasswordAdapterDelegatesToTheSharedHasherRegistration()
+    private static async Task<AuthResult> LoginAsync(MerchantHost host, string email)
     {
-        using var merchantHost = new MerchantHost(database.MerchantRuntime);
-        using var decorated = merchantHost.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
-        {
-            services.RemoveAll<IPasswordHashing>();
-            services.AddSingleton<IPasswordHashing, PasswordProbe>();
-        }));
-        using var scope = decorated.Services.CreateScope();
-        var adapter = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
-        Assert.Equal("shared-probe-hash", adapter.Hash("probe-password"));
-        Assert.True(adapter.Verify("probe-password", "shared-probe-hash"));
-    }
-
-    private sealed class PasswordProbe : IPasswordHashing
-    {
-        public string Hash(string password) =>
-            password == "probe-password" ? "shared-probe-hash" : throw new InvalidOperationException();
-
-        public bool Verify(string password, string hash) => password == "probe-password" && hash == "shared-probe-hash";
-    }
-
-    private static Task<HttpResponseMessage> LoginRequestAsync(HttpClient client, string identifier, string password) =>
-        client.PostAsJsonAsync("/api/auth/login", new { identifier, password });
-
-    private static async Task<AuthResult> LoginAsync(HttpClient client, string email)
-    {
-        using var response = await LoginRequestAsync(client, email, SecurityFixtures.Password);
+        using var response = await host.SignInAsync(email, "Fixture Merchant");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<AuthResult>())!;
     }

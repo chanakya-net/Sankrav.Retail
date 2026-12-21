@@ -85,7 +85,7 @@ public sealed partial class LicenceNoticePlanningTests
         Assert.DoesNotContain("+919876543210", commercialRaw);
         Assert.Equal(packageA.Payer.Email, Assert.Single(commercialReply.Actors, a => a.UserId == packageA.Payer.UserId).VerifiedEmail);
         var wirePhoneActor = Assert.Single(commercialReply.Actors, a => a.UserId == phoneManager.UserId);
-        Assert.True(wirePhoneActor.IsPhoneVerified);
+        Assert.False(wirePhoneActor.IsPhoneVerified);
         Assert.Null(wirePhoneActor.VerifiedEmail);
     }
 
@@ -202,7 +202,7 @@ public sealed partial class LicenceNoticePlanningTests
     private static Task SetPhoneOnlyUserAsync(NpgsqlConnectionStringBuilder merchantDb, Guid userId, string phone) =>
         LicensingPostgreSqlFixture.ExecuteAsync(
             merchantDb,
-            $"UPDATE users SET is_email_verified = false, is_phone_verified = true, phone_number = '{phone}' WHERE id = '{userId:D}'");
+            $"UPDATE users SET is_email_verified = false, phone_number = '{phone}' WHERE id = '{userId:D}'");
 
     private static async Task<List<(string ScopeKind, Guid ScopeId, string RecipientKey, string? Hint, string? Protected)>>
         ReadDestinationHintsAndProtectedAsync(NpgsqlConnectionStringBuilder settings, Guid accountId)

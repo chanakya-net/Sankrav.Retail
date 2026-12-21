@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Routing;
-using NSubstitute;
 
 namespace Sankrav.Retail.Api.Unit.Tests.Middleware;
 
@@ -166,8 +165,8 @@ public sealed class RateBudgetFactoryTests
 
     private static ActionExecutingContext Context(
         object? argument = null,
-        string path = "/api/auth/login",
-        string template = "api/auth/login",
+        string path = "/api/identity/app/start",
+        string template = "api/identity/app/start",
         string address = "198.51.100.7",
         string? user = null)
     {

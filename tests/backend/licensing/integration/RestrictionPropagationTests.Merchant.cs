@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Text;
+using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.Enums;
@@ -37,8 +36,7 @@ public sealed partial class RestrictionPropagationTests
         var blockedOffer = await SeedInvitationAsync(fixture, restricted, actor);
         var allowedOffer = await SeedInvitationAsync(fixture, permitted, actor);
         using var blocked = await AcceptInvitationAsync(actor, blockedOffer);
-        Assert.Equal(HttpStatusCode.Forbidden, blocked.StatusCode);
-        Assert.Equal("Licence.SecuritySuspended", await CatalogueAdminFixture.CodeAsync(blocked));
+        await SyntheticAccounts.AssertDeniedAsync(blocked);
 
         if (withOppositeShop)
         {
@@ -50,14 +48,20 @@ public sealed partial class RestrictionPropagationTests
             Assert.True(switched.StatusCode == HttpStatusCode.OK, await switched.Content.ReadAsStringAsync());
             var token = (await switched.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString();
             actor.Client.DefaultRequestHeaders.Authorization = new("Bearer", token);
+            // A fresh invitation cannot be accepted by an active member. Remove the previous
+            // membership after switching so only the restricted shop is active at admission.
+            var prior = await db.ShopMemberships.SingleAsync(m => m.UserId == actor.UserId && m.ShopId == permitted.ShopId);
+            prior.ChangeAuthority(ShopRole.Staff, MembershipStatus.Removed);
+            await db.SaveChangesAsync();
         }
 
         using var accepted = await AcceptInvitationAsync(actor, allowedOffer);
-        Assert.True(accepted.StatusCode == HttpStatusCode.OK, await accepted.Content.ReadAsStringAsync());
-        Assert.Equal(permitted.ShopId, (await accepted.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("shopId").GetGuid());
+        var result = await accepted.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("signed-in", result.GetProperty("outcome").GetString());
+        Assert.Equal(permitted.ShopId, result.GetProperty("session").GetProperty("activeShopId").GetGuid());
         await using var verify = MerchantDb(fixture.Hosts);
-        Assert.Null((await verify.Set<ShopInvitation>().SingleAsync(row => row.Id == blockedOffer.Id)).AcceptedAt);
-        Assert.NotNull((await verify.Set<ShopInvitation>().SingleAsync(row => row.Id == allowedOffer.Id)).AcceptedAt);
+        Assert.Null((await verify.Set<ShopInvitation>().SingleAsync(row => row.Id == blockedOffer)).AcceptedAt);
+        Assert.NotNull((await verify.Set<ShopInvitation>().SingleAsync(row => row.Id == allowedOffer)).AcceptedAt);
     }
 
     [Fact]
@@ -136,22 +140,26 @@ public sealed partial class RestrictionPropagationTests
         }
     }
 
-    private static async Task<(Guid Id, string Token)> SeedInvitationAsync(
+    private static async Task<Guid> SeedInvitationAsync(
         EntitlementDeliveryFixture fixture,
         Merchant shop,
         Merchant actor)
     {
         await using var db = MerchantDb(fixture.Hosts);
         var membership = await db.ShopMemberships.SingleAsync(row => row.ShopId == shop.ShopId && row.UserId == shop.UserId);
-        var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
-        var offer = ShopInvitation.Create(shop.ShopId, actor.Email, ShopRole.Staff, hash, shop.UserId,
-            membership.AuthorityVersion, fixture.Hosts.Fixture.Clock.Now.AddDays(1));
+        var now = fixture.Hosts.Fixture.Clock.Now;
+        var offer = ShopInvitation.Create(shop.ShopId, actor.Email, ShopRole.Staff, shop.UserId,
+            membership.AuthorityVersion, now.AddDays(1), now);
         db.Add(offer);
         await db.SaveChangesAsync();
-        return (offer.Id, token);
+        return offer.Id;
     }
 
-    private static Task<HttpResponseMessage> AcceptInvitationAsync(Merchant actor, (Guid Id, string Token) offer) =>
-        actor.Client.PostAsJsonAsync($"/api/invitations/{offer.Id:D}/accept", new { token = offer.Token });
+    private static async Task<HttpResponseMessage> AcceptInvitationAsync(Merchant actor, Guid invitationId)
+    {
+        var factory = AccountTestSession.Factory(actor.Client);
+        var synthetic = factory.Services.GetRequiredService<SyntheticAccounts>();
+        var handoff = await synthetic.HandoffAsync(factory, actor.Email, invitationId);
+        return await synthetic.CompleteAsync(factory, "Billing Fixture", actor.Email, handoff);
+    }
 }

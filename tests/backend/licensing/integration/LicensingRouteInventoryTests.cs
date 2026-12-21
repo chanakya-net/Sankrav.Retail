@@ -23,6 +23,7 @@ public sealed class LicensingRouteInventoryTests(LicensingPostgreSqlFixture data
         "POST /internal/licensing/v1/customer/affiliation-decisions",
         "POST /internal/licensing/v1/customer/shop-trial-consents",
         "POST /internal/licensing/v1/merchant-events/acknowledgement",
+        "POST /internal/licensing/v1/merchant-events/billing-ownership",
         "POST /internal/licensing/v1/merchant-events/capacity-reduction",
         "POST /internal/licensing/v1/merchant-events/capacity-reservation",
         "POST /internal/licensing/v1/merchant-events/coverage-replacement-consent",

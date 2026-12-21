@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -67,7 +66,6 @@ public sealed partial class BillingDelegationTests(LicensingPostgreSqlFixture da
     }
 
     internal const string Email = "billing-fixture@example.test";
-    internal const string Password = "BillingFixture!789";
     private static Uri MerchantPath(Guid account) => new($"/api/billing/accounts/{account:D}/access", UriKind.Relative);
 
     internal static async Task<Guid> SeedMerchantAsync(IServiceProvider services, string email = Email)
@@ -80,9 +78,16 @@ public sealed partial class BillingDelegationTests(LicensingPostgreSqlFixture da
             return existing.Id;
         }
 
-        var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
-        var actor = User.CreateWithEmail(email, hasher.Hash(Password), "Billing", "Fixture");
-        actor.VerifyEmail(email);
+        var actor = User.FromAccount(email, "Billing Fixture");
+        db.Add(new AccountLink
+        {
+            Id = Guid.NewGuid(),
+            UserId = actor.Id,
+            Issuer = "https://accounts.sankrav.test:8443",
+            Subject = SyntheticAccounts.SubjectFor(email),
+            LinkedAt = DateTimeOffset.UtcNow,
+            LinkAcknowledgedAt = DateTimeOffset.UtcNow,
+        });
         db.Users.Add(actor);
         await db.SaveChangesAsync();
         return actor.Id;
@@ -90,8 +95,7 @@ public sealed partial class BillingDelegationTests(LicensingPostgreSqlFixture da
 
     internal static async Task<string> LoginAsync(HttpClient client, string email = Email)
     {
-        using var response = await client.PostAsJsonAsync(new Uri("/api/auth/login", UriKind.Relative),
-            new { identifier = email, password = Password });
+        using var response = await client.SignInAsync(email, "Billing Fixture");
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<JsonElement>();
         return result.GetProperty("accessToken").GetString()!;

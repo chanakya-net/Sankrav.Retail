@@ -18,7 +18,7 @@ public sealed partial class ConsumerTests
         var merchant = await database.SeedMerchantAsync();
         using var host = new MerchantHost(database.MerchantRuntime);
         using var client = SecurityFixtures.HttpsClient(host);
-        var auth = await LoginAsync(client, merchant.Email!);
+        var auth = await LoginAsync(host, merchant.Email!);
         var parent = await StoreLegacyRefreshAsync(
             merchant,
             auth.SessionId!.Value,
@@ -44,7 +44,7 @@ public sealed partial class ConsumerTests
         var merchant = await database.SeedMerchantAsync();
         using var host = new MerchantHost(database.MerchantRuntime);
         using var client = SecurityFixtures.HttpsClient(host);
-        var auth = await LoginAsync(client, merchant.Email!);
+        var auth = await LoginAsync(host, merchant.Email!);
         // Shorter than the session lifetime so the result isolates credential expiry.
         var expires = DateTimeOffset.FromUnixTimeSeconds(auth.RefreshTokenExpiresAt.AddDays(-1).ToUnixTimeSeconds());
         host.Clock.Set(expires.AddSeconds(seconds));
@@ -65,7 +65,7 @@ public sealed partial class ConsumerTests
         var merchant = await database.SeedMerchantAsync();
         using var host = new MerchantHost(database.MerchantRuntime);
         using var client = SecurityFixtures.HttpsClient(host);
-        var auth = await LoginAsync(client, merchant.Email!);
+        var auth = await LoginAsync(host, merchant.Email!);
         var (legacyToken, hash) = SecurityFixtures.LegacyConcurrent;
         var parent = await StoreLegacyRefreshAsync(merchant, auth.SessionId!.Value, auth.RefreshTokenExpiresAt, hash);
 
