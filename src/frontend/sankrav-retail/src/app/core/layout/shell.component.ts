@@ -279,7 +279,7 @@ export class ShellComponent {
     });
 
     this.store.dispatch(ShopsActions.loadShopsRequested());
-    if (this.owner.hasShopDraft()) {
+    if (this.owner.hasShopDraft(this.session()?.user?.id)) {
       // The overlay consumes the verified draft only after its form and error state are initialized.
       if (this.activeShopId()) this.showCreateShopOverlayManual.set(true);
     } else {

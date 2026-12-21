@@ -211,6 +211,22 @@ describe('ShellComponent', () => {
     expect(hosts.slice(0, 2)).toEqual(['app-ui-kit-styles', 'app-shell-global-styles']);
   });
 
+  it('does not open an additional shop form for a stale first-shop return', () => {
+    configureTestBed();
+    const owner = TestBed.inject(OwnerIntent);
+    sessionStorage.setItem('retail.account.owner', JSON.stringify({
+      key: 'moved', userId: sessionSignal().user.id, sourceShopId: null,
+      expires: Date.now() + 60_000, action: { kind: 'create', payload: { name: 'Old' } },
+    }));
+    owner.authorize('moved', sessionSignal().user.id);
+    const fixture = TestBed.createComponent(ShellComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.showCreateShopOverlayManual()).toBe(false);
+    expect(fixture.nativeElement.querySelector('app-create-shop-overlay')).toBeNull();
+    expect(store.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: ShopsActions.createShopRequested.type }));
+    expect(owner.take(sessionSignal().user.id)).toBeNull();
+  });
+
   it('resumes a verified first shop once through the overlay without changing parent bindings during initialization', () => {
     sessionSignal.set({ ...sessionSignal(), activeShopId: null, shops: [], ownerVerified: true });
     authService.needsShopSetup.set(true);
@@ -231,7 +247,7 @@ describe('ShellComponent', () => {
       type: ShopsActions.createShopRequested.type, payload, resumed: true,
     }));
     expect(store.dispatch.mock.calls.filter(([a]) => a.type === ShopsActions.createShopRequested.type)).toHaveLength(1);
-    expect(owner.hasShopDraft()).toBe(false);
+    expect(owner.hasShopDraft(sessionSignal().user.id)).toBe(false);
   });
 
   it('opens add shop overlay and closes it after dismissal', () => {

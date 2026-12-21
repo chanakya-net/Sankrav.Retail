@@ -281,8 +281,9 @@ export class CreateShopOverlayComponent implements OnInit {
       this.refreshAccess();
     }
     const owner = this.injector.get(OwnerIntent);
-    if (owner.hasShopDraft()) {
-      const intent = owner.take(this.injector.get(AuthService).session()?.user.id);
+    const userId = this.injector.get(AuthService).session()?.user?.id;
+    if (owner.hasShopDraft(userId)) {
+      const intent = owner.take(userId);
       if (intent?.kind === 'create') this.restoreVerifiedShop(intent);
     }
   }

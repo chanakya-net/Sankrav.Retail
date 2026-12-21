@@ -106,16 +106,27 @@ export class OwnerIntent {
     }
   }
 
-  hasShopDraft(): boolean {
-    return this.resume?.action.kind === 'create';
+  private currentIntent(userId: string | undefined): Intent | undefined {
+    const intent = this.resume;
+    if (!intent) return undefined;
+    const active = this.auth.session();
+    if (!userId || intent.userId !== userId || intent.expires <= Date.now() ||
+        (intent.action.kind === 'create' && (active?.user.id !== userId || intent.sourceShopId !== active.activeShopId))) {
+      this.resume = undefined;
+      return undefined;
+    }
+    return intent;
+  }
+
+  hasShopDraft(userId: string | undefined): boolean {
+    return this.currentIntent(userId)?.action.kind === 'create';
   }
 
   take(userId?: string): OwnerAction | null {
-    const intent = this.resume;
+    const intent = this.currentIntent(userId);
     this.resume = undefined;
-    if (!intent || intent.userId !== userId || intent.expires <= Date.now()) return null;
+    if (!intent) return null;
     const { action, logo } = intent;
-    if (action.kind === 'create' && intent.sourceShopId !== this.auth.session()?.activeShopId) return null;
     if (action.kind === 'switch' || !logo) return action;
     const bytes = Uint8Array.from(atob(logo.content), (byte) => byte.charCodeAt(0));
     return { ...action, logoFile: new File([bytes], logo.name, { type: logo.type }) };

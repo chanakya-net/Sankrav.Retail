@@ -145,7 +145,7 @@ describe('CreateShopOverlayComponent', () => {
     errorSignal.set('account.second-factor-needed');
     resumed.detectChanges();
     expect(resumed.componentInstance.shopForm.controls.name.value).toBe('Draft');
-    expect(owner.hasShopDraft()).toBe(false);
+    expect(owner.hasShopDraft('user-1')).toBe(false);
     resumed.destroy();
     TestBed.createComponent(CreateShopOverlayComponent).detectChanges();
     expect(dispatch.mock.calls.filter(([request]) => request.type === ShopsActions.createShopRequested.type)).toHaveLength(1);
