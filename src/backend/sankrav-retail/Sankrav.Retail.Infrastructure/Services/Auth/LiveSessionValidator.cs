@@ -57,6 +57,14 @@ internal sealed class LiveSessionValidator(
             return current.Session.StatusVerifiedAt > now.AddMinutes(-5);
         }
 
-        return await evidence.CheckAsync(current, cancellationToken);
+        if (!await evidence.CheckAsync(current, cancellationToken))
+        {
+            return false;
+        }
+
+        // A coalesced provider check is shared by several local sessions. Re-evaluate this
+        // caller's own session and role after the network wait, including concurrent revocations.
+        return (!current.Uncertain && current.Session.StatusVerifiedAt > now.AddMinutes(-5))
+            || await sessions.AnyAsync(cancellationToken);
     }
 }

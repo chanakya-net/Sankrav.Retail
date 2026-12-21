@@ -68,7 +68,6 @@ internal sealed class AccountState(
     // Raw SQL reason: Enqueue each central session exactly once using its unique termination key.
     internal async Task<bool> SignOutAsync(AccountLink link, string sid, DateTimeOffset now, CancellationToken ct)
     {
-        await RevokeAsync(link, sid, null, now, ct);
         await RememberAsync(link.Subject, sid, now, ct);
         // Reserve the first delivery for this request. A crash leaves durable work for the worker.
         return await db.Database.ExecuteSqlAsync($"""

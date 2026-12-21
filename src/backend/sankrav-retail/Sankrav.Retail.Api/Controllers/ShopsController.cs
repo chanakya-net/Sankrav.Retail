@@ -204,6 +204,7 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
                 request.TaxProfile?.ToInput())
             {
                 Session = SessionClaims.TryRead(User),
+                FirstShop = request.FirstShop,
                 GstLookupId = request.GstLookupId
             },
             cancellationToken);

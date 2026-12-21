@@ -135,7 +135,11 @@ internal sealed class EvidenceWriter(ApplicationDbContext db, AccountState state
 
         var status = await ProviderCall.CheckAsync(client, new Binding(link.Subject, sid), session.ProviderRevision, clock, ct);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
-        await state.LockAsync(link.Subject, ct);
+        var stream = await state.LockAsync(link.Subject, ct);
+        if (stream.Quarantined || await state.BlockedAsync(link.Subject, sid, ct))
+        {
+            return false;
+        }
         if (status is null)
         {
             var now = clock.GetUtcNow();

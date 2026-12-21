@@ -74,6 +74,11 @@ Use `Account:AdmissionPaused` to pause new admissions during recovery. Restore t
 from the database. Operators must not bypass verified email or second-factor checks. Recover factors in Sankrav
 Account. A rollback after onboarding must preserve business history and repair forward.
 
+On macOS, `scripts/dev/open-retail-local.command` opens Retail and the local Mailpit inbox in an isolated
+Brave profile. Set `IDENTITY_CERT_FILE` to the local public Account leaf if the Identity checkout is elsewhere.
+The launcher maps the two development names to loopback in this profile and trusts only the two additional
+leaf public keys. Use synthetic addresses ending in `@sankrav.test`.
+
 Run the local browser smoke with an isolated Chromium profile and synthetic mail after startup.
 
 ```sh

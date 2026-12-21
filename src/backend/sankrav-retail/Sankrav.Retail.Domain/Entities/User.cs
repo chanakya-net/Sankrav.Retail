@@ -28,6 +28,7 @@ public sealed class User : BaseEntity
     /// </summary>
     public bool RequiresOperatorRecovery { get; private set; }
     public bool CentrallyBlocked { get; private set; }
+    public long BlockPosition { get; private set; }
     public long MinimumRevision { get; private set; }
     public long SecurityVersion { get; private set; }
     public bool IsEmailVerified { get; private set; }

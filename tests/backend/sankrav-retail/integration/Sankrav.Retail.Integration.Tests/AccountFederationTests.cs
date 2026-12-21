@@ -42,6 +42,33 @@ public sealed class AccountFederationTests(PostgreSqlTestFixture fixture) : IAsy
     }
 
     [Fact]
+    public async Task LostFirstShopResponseCanBeRetriedInTheNewScopeWithoutASecondShop()
+    {
+        using var client = await SignedInAsync();
+        var profile = new
+        {
+            name = "First",
+            address = "42 MG Road",
+            city = "Bengaluru",
+            state = "Karnataka",
+            pincode = "560001",
+            firstShop = true,
+        };
+        using var created = await client.PostAsJsonAsync("/api/shops", profile);
+        created.EnsureSuccessStatusCode();
+        var result = await created.Content.ReadFromJsonAsync<JsonElement>();
+        client.DefaultRequestHeaders.Authorization = new("Bearer", result.GetProperty("accessToken").GetString());
+        using var retry = await client.PostAsJsonAsync("/api/shops", profile);
+        retry.EnsureSuccessStatusCode();
+        var resumed = await retry.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(result.GetProperty("activeShopId").GetGuid(), resumed.GetProperty("activeShopId").GetGuid());
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Assert.Single(await db.Shops.ToListAsync());
+        Assert.Single(await db.ShopMemberships.ToListAsync());
+    }
+
+    [Fact]
     public async Task OrdinarySignInDoesNotGrantAuthorityAndOwnerRequiresTwoSteps()
     {
         using var client = await SignedInAsync(mfa: false);
@@ -119,6 +146,24 @@ public sealed class AccountFederationTests(PostgreSqlTestFixture fixture) : IAsy
         using var scope = _factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         Assert.True((await context.Set<AccountLink>().SingleAsync()).Retired);
+    }
+
+    [Fact]
+    public async Task ANewerSecurityFloorDoesNotSuppressAnEarlierEnableWhenAGapCloses()
+    {
+        using var session = await SignedInAsync();
+        Assert.True(await DeliverAsync(Batch(1, "AccountDisabled", new { revision = 2 })));
+        Assert.True(await DeliverAsync(Batch(3, "SecurityRevisionChanged", new { revision = 4 })));
+        Assert.True(await DeliverAsync(Batch(2, "AccountEnabled", new { revision = 3 })));
+        Accounts.Revision = 4;
+        using var fresh = await SignedInAsync();
+        Assert.Equal(HttpStatusCode.OK, (await fresh.GetAsync(Me)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await session.GetAsync(Me)).StatusCode);
+        Assert.True(await DeliverAsync(Batch(5, "AccountDisabled", new { revision = 5 })));
+        Assert.True(await DeliverAsync(Batch(4, "AccountEnabled", new { revision = 4 })));
+        Accounts.Revision = 5;
+        using var denied = await Accounts.CompleteAsync(_factory, "Asha", Email);
+        await SyntheticAccounts.AssertDeniedAsync(denied);
     }
 
     [Fact]

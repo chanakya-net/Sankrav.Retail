@@ -41,7 +41,19 @@ public sealed class CreateShopCommandHandler(
             return protection.Errors;
         }
 
+        // A lost response can cause the client to refresh into the shop it just created.
+        // Retain the original bootstrap intent so this retry never creates an additional shop.
+        if (command.FirstShop && command.Session.ActiveShopId.HasValue)
+        {
+            return await ResumeFirstShopAsync(command, ct);
+        }
+
         var created = await CreateAsync(command, ct);
+        if (created.IsError && created.FirstError.Code == Errors.Shop.SelectExistingShop.Code && command.FirstShop)
+        {
+            return await ResumeFirstShopAsync(command, ct);
+        }
+
         if (created.IsError)
         {
             return created.Errors;
@@ -56,6 +68,20 @@ public sealed class CreateShopCommandHandler(
         return await sessions.RescopeAsync(command.UserId, command.SessionId, created.Value, ct);
     }
 #pragma warning restore CA1062
+
+    private async Task<ErrorOr<AccessScopeResult>> ResumeFirstShopAsync(CreateShopCommand command, CancellationToken ct)
+    {
+        var user = await userRepository.GetByIdWithDetailsAsync(command.UserId, ct);
+        if (user?.ShopMemberships is not [{ IsActive: true, Role: ShopRole.Owner, IsDefault: true, Shop: { } shop }]
+            || shop.Name != command.Name.Trim() || shop.Address != command.Address.Trim()
+            || shop.City != command.City.Trim() || shop.State != command.State.Trim() || shop.Pincode != command.Pincode.Trim()
+            || (shop.GstNumber ?? string.Empty) != (command.GstNumber?.Trim() ?? string.Empty))
+        {
+            return Errors.Shop.SelectExistingShop;
+        }
+
+        return await sessions.RescopeAsync(command.UserId, command.SessionId, shop.Id, ct);
+    }
 
     private async Task<ErrorOr<Guid>> CreateAsync(CreateShopCommand command, CancellationToken ct)
     {

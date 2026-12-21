@@ -71,7 +71,7 @@ public sealed class Admission(
         }
 
         var link = await store.FindAsync(id.Sub, ct);
-        if (link?.Retired == true || link?.ContactVersion > proof.Status.ContactVersion || link?.ProjectedAt > id.Iat)
+        if (link?.Retired == true || link?.ContactVersion > proof.Status.ContactVersion)
         {
             return Outcome.Denied;
         }
@@ -141,11 +141,18 @@ public sealed class Admission(
                 return Outcome.Denied;
             }
 
-            user.ProjectAccount(email, proof.Name);
+            if (id.Iat >= link.ProjectedAt)
+            {
+                user.ProjectAccount(email, proof.Name);
+            }
+            else if (!user.IsEmailVerified || user.Email != email)
+            {
+                return Outcome.Restart;
+            }
         }
 
         link.ContactVersion = proof.Status.ContactVersion;
-        link.ProjectedAt = id.Iat;
+        link.ProjectedAt = Math.Max(link.ProjectedAt, id.Iat);
         if (target.Invite is { } invite && lease is { } grant)
         {
             if (!await LockAndJoinAsync(user, invite, proof, grant, ct))
@@ -188,7 +195,7 @@ public sealed class Admission(
         CancellationToken ct)
     {
         var shop = lease.ShopId;
-        if (!await authority.LockShopAsync(shop, ct))
+        if (!await authority.LockShopAsync(shop, ct) || await authority.FindShopAsync(shop, ct) is null)
         {
             return false;
         }

@@ -47,7 +47,7 @@ internal sealed class AccountEffects(ApplicationDbContext db, AccountState state
         switch (payload)
         {
             case RevisionPayload revision:
-                await RevisionAsync(link, item.Type, revision.Revision, ct);
+                await RevisionAsync(link, item.Type, revision.Revision, item.Position, ct);
                 break;
             case ContactVersionPayload contact:
                 await ContactAsync(link, contact.ContactVersion, ct);
@@ -70,7 +70,7 @@ internal sealed class AccountEffects(ApplicationDbContext db, AccountState state
 
         if (await FindAsync(change.Sub, ct) is { } link)
         {
-            await RevisionAsync(link, change.Active ? "AccountEnabled" : "AccountDisabled", change.Revision, ct);
+            await RevisionAsync(link, change.Active ? "AccountEnabled" : "AccountDisabled", change.Revision, change.Position, ct);
             await ContactAsync(link, change.ContactVersion, ct);
         }
     }
@@ -87,7 +87,7 @@ internal sealed class AccountEffects(ApplicationDbContext db, AccountState state
     }
 
     // Raw SQL reason: Raise the revision floor and apply account restrictions atomically across event replays.
-    private async Task RevisionAsync(AccountLink link, string kind, long revision, CancellationToken ct)
+    private async Task RevisionAsync(AccountLink link, string kind, long revision, long position, CancellationToken ct)
     {
         var disabled = kind is "AccountDisabled" or "AccountClosed";
         if (kind == "AccountClosed")
@@ -95,10 +95,14 @@ internal sealed class AccountEffects(ApplicationDbContext db, AccountState state
             await db.Database.ExecuteSqlAsync($"UPDATE account_links SET retired=true WHERE id={link.Id}", ct);
         }
 
+        // Restrictive events may have been applied ahead of an earlier enable. Only account
+        // state events compete for the block cursor. A security revision is a separate floor.
+        var changesBlock = disabled || kind == "AccountEnabled";
         await db.Database.ExecuteSqlAsync($"""
             UPDATE users SET minimum_revision=greatest(minimum_revision,{revision}),
-                centrally_blocked=CASE WHEN {disabled} THEN true
-                  WHEN {kind}='AccountEnabled' AND minimum_revision<={revision} THEN false ELSE centrally_blocked END
+                centrally_blocked=CASE WHEN {changesBlock} AND block_position<={position}
+                    THEN {disabled} ELSE centrally_blocked END,
+                block_position=CASE WHEN {changesBlock} THEN greatest(block_position,{position}) ELSE block_position END
             WHERE id={link.UserId}
             """, ct);
         await state.RevokeAsync(link, null, disabled ? null : revision, clock.GetUtcNow(), ct);

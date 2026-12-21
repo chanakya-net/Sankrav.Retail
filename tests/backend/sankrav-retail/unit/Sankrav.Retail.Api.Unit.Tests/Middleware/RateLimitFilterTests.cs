@@ -161,7 +161,9 @@ public sealed class RateLimitFilterTests
             new RateLimitPolicy(10, 1, 3) { Subject = RateLimitSubject.Account },
             new RateLimitingOptions { BucketKey = Key, SubjectMode = SubjectBudgetMode.Shadow });
 
-        var nextCalled = await ExecuteAsync(filter, CreateContext("/api/identity/app/start", string.Empty, "POST", new Subject("a@example.com")));
+        var nextCalled = await ExecuteAsync(
+            filter,
+            CreateContext("/api/identity/app/start", string.Empty, "POST", new Subject("a@example.com")));
 
         Assert.True(nextCalled);
         Assert.Equal(["req:POST api/identity/app/start"], store.Calls[0].Select(b => b.PolicyId));

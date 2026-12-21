@@ -1,9 +1,5 @@
 using Sankrav.Retail.Application.Features.Auth.Account;
-using Sankrav.Retail.Application.Features.Auth.DTOs;
 using Microsoft.Extensions.Options;
-using Sankrav.Retail.Domain.Entities;
-using Sankrav.Retail.Domain.Enums;
-using Sankrav.Retail.Infrastructure.Data;
 using Sankrav.Identity.Client;
 using Sankrav.Identity.Contracts;
 

@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221113020_AccountProtocolMetadata";
+    public override string LastMigrationId => "20261221114920_TrackAccountBlockPosition";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -11177,6 +11177,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid")
                     .HasColumnName("id");
+
+                b.Property<long>("BlockPosition")
+                    .HasColumnType("bigint")
+                    .HasColumnName("block_position");
 
                 b.Property<bool>("CentrallyBlocked")
                     .HasColumnType("boolean")

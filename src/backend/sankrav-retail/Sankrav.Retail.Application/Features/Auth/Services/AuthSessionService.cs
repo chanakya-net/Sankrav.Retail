@@ -143,8 +143,14 @@ internal sealed partial class AuthSessionService(
 
     public async Task<ErrorOr<AccessScopeResult>> RescopeAsync(Guid userId, Guid sessionId, Guid shopId, CancellationToken ct)
     {
-        // Read before the lock, for the same reason as StartAsync: the account row is held only
-        // for the decision and the writes that follow it.
+        await using var transaction = await sessions.BeginAsync(ct);
+
+        var authority = await sessions.LockUserAuthorityAsync(userId, ct);
+        if (authority is null || !authority.CanHoldSession)
+        {
+            return Errors.Auth.SessionInvalidated;
+        }
+
         var user = await users.GetByIdWithDetailsAsync(userId, ct);
         if (user is null)
         {
@@ -157,14 +163,6 @@ internal sealed partial class AuthSessionService(
         if (membership is null)
         {
             return Errors.Shop.MembershipNotFound;
-        }
-
-        await using var transaction = await sessions.BeginAsync(ct);
-
-        var authority = await sessions.LockUserAuthorityAsync(userId, ct);
-        if (authority is null || !authority.CanHoldSession)
-        {
-            return Errors.Auth.SessionInvalidated;
         }
 
         var session = await sessions.FindAsync(userId, sessionId, ct);

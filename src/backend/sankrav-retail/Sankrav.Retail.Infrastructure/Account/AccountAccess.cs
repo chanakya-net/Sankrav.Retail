@@ -4,7 +4,6 @@ using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Infrastructure.Data;
-using Sankrav.Retail.Shared.Web.Persistence;
 
 namespace Sankrav.Retail.Infrastructure.Account;
 
@@ -54,9 +53,11 @@ internal sealed class AccountAccess(
 
     public async Task<bool> LockGrantAsync(Guid sessionId, CancellationToken ct)
     {
-        var cursor = await db.Set<AccountCursor>().AsNoTracking().Where(c => c.Issuer == state.Issuer)
-            .ForShare().SingleOrDefaultAsync(ct);
-        if (cursor is not { Uncertain: false, Quarantined: false })
+        var subject = await (from session in db.AuthSessions
+                             join link in db.Set<AccountLink>() on session.AccountLinkId equals link.Id
+                             where session.Id == sessionId && link.Issuer == state.Issuer
+                             select link.Subject).SingleOrDefaultAsync(ct);
+        if (subject == null || await state.LockAsync(subject, ct) is not { Uncertain: false, Quarantined: false })
         {
             return false;
         }

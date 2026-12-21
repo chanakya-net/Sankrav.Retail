@@ -18,5 +18,6 @@ public sealed record CreateShopCommand(
     ShopTaxProfileInput? TaxProfile = null)
 {
     public SessionClaims? Session { get; init; }
+    public bool FirstShop { get; init; }
     public Guid? GstLookupId { get; init; }
 }

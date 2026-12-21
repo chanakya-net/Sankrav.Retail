@@ -19,6 +19,7 @@ import { ShopInvoiceFormatService } from './shop-invoice-format.service';
 describe('ShopService', () => {
   const identity = { userId: 'user-1', sessionId: 'session-1' };
   const authService = {
+    session: vi.fn<() => { activeShopId: string | null }>(() => ({ activeShopId: 'shop-1' })),
     applyAuthResult: vi.fn<AuthService['applyAuthResult']>(),
     applyAccessScope: vi.fn<AuthService['applyAccessScope']>(),
     sessionIdentity: vi.fn<AuthService['sessionIdentity']>(),
@@ -265,7 +266,8 @@ describe('ShopService', () => {
     http.verify();
   });
 
-  it('sends the tax profile with a new shop', () => {
+  it('sends the tax profile and preserves first-shop intent across retries', () => {
+    authService.session.mockReturnValueOnce({ activeShopId: null });
     const { service, http } = setup();
 
     service
@@ -288,6 +290,7 @@ describe('ShopService', () => {
 
     const request = http.expectOne(SHOP_ENDPOINTS.create);
     expect(request.request.method).toBe('POST');
+    expect(request.request.body.firstShop).toBe(true);
     expect(request.request.body.taxProfile).toEqual({
       legalName: null,
       stateCode: '27',

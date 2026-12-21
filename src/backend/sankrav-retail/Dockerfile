@@ -62,7 +62,7 @@ RUN rm -f /usr/bin/pebble \
 COPY --from=build /app/publish .
 
 ENV ASPNETCORE_ENVIRONMENT=Production \
-    ASPNETCORE_HTTP_PORTS=8080
+    ASPNETCORE_HTTP_PORTS="8080;8081"
 
 EXPOSE 8080 8081
 
