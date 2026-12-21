@@ -1,7 +1,8 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Sankrav.Retail.Admin.Infrastructure.Billing;
+using Sankrav.Retail.Admin.Application.BillingAccounts;
+using Wolverine;
 using Sankrav.Retail.Admin.Infrastructure.Entitlements;
 using Sankrav.Retail.Shared.Contracts.V1;
 using Sankrav.Retail.Shared.Web.Http;
@@ -12,7 +13,7 @@ namespace Sankrav.Retail.Admin.Api.Entitlements;
 [Route(AccountOwnershipV1.Path)]
 public sealed class AccountOwnershipController(
     LicensingEntitlementTransport transport,
-    IBillingOwnershipReader ownership) : ControllerBase
+    IMessageBus bus) : ControllerBase
 {
     [HttpPost]
     public async Task<IResult> InspectAsync()
@@ -32,8 +33,10 @@ public sealed class AccountOwnershipController(
                 return Results.BadRequest();
             }
 
-            var owns = await ownership.OwnsAsync(query.MerchantUserId, HttpContext.RequestAborted);
-            return Results.Json(new AccountOwnershipResultV1(query.MerchantUserId, owns), EntitlementSnapshotsV1.Json);
+            var result = await bus.InvokeAsync<AccountOwnershipResultV1>(
+                new ReadBillingOwnershipQuery(query.MerchantUserId),
+                HttpContext.RequestAborted);
+            return Results.Json(result, EntitlementSnapshotsV1.Json);
         }
         catch (JsonException)
         {

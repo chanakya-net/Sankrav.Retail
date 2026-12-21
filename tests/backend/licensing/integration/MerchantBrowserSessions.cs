@@ -9,30 +9,28 @@ internal sealed class MerchantBrowserSessions(MerchantStartupProbeFactory factor
 {
     public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
     {
-        app.Use(async (context, pipeline) =>
-        {
-            var request = context.Request;
-            if (request.Path != "/api/test-fixture/merchant-session")
-            {
-                await pipeline(context);
-                return;
-            }
-
-            if (!MerchantAccountBrowser.Authorized(context) || !HttpMethods.IsPost(request.Method))
-            {
-                context.Response.StatusCode = StatusCodes.Status404NotFound;
-                return;
-            }
-
-            var actor = await request.ReadFromJsonAsync<FixtureActor>(context.RequestAborted);
-            ArgumentNullException.ThrowIfNull(actor);
-            using var session = await factory.SignInAsync(actor.Email, "Billing Fixture");
-            context.Response.Headers.CacheControl = "no-store";
-            context.Response.ContentType = "application/json";
-            await session.Content.CopyToAsync(context.Response.Body, context.RequestAborted);
-        });
+        // A terminal branch keeps the fixture authorization independent of all normal
+        // request processing. No request can fall through from this branch to Retail.
+        app.Map("/api/test-fixture/merchant-session", branch => branch.Run(IssueAsync));
         next(app);
     };
+
+    private async Task IssueAsync(HttpContext context)
+    {
+        var request = context.Request;
+        if (!MerchantAccountBrowser.Authorized(context) || !HttpMethods.IsPost(request.Method) || request.Path.HasValue)
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        var actor = await request.ReadFromJsonAsync<FixtureActor>(context.RequestAborted);
+        ArgumentNullException.ThrowIfNull(actor);
+        using var session = await factory.SignInAsync(actor.Email, "Billing Fixture");
+        context.Response.Headers.CacheControl = "no-store";
+        context.Response.ContentType = "application/json";
+        await session.Content.CopyToAsync(context.Response.Body, context.RequestAborted);
+    }
 
     private sealed record FixtureActor(string Email);
 }

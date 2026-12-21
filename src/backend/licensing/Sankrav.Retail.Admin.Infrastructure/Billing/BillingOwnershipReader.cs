@@ -1,14 +1,10 @@
+using Sankrav.Retail.Admin.Application.BillingAccounts;
 using Microsoft.EntityFrameworkCore;
 using Sankrav.Retail.Admin.Domain.Entities;
 using Sankrav.Retail.Admin.Infrastructure.Data;
 using Sankrav.Retail.Shared.Web.Persistence;
 
 namespace Sankrav.Retail.Admin.Infrastructure.Billing;
-
-public interface IBillingOwnershipReader
-{
-    Task<bool> OwnsAsync(Guid actor, CancellationToken ct);
-}
 
 internal sealed class BillingOwnershipReader(LicensingDbContext db) : IBillingOwnershipReader
 {
