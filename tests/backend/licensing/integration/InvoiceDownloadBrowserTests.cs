@@ -90,7 +90,6 @@ public sealed class InvoiceDownloadBrowserTests(LicensingPostgreSqlFixture datab
         await JsonSerializer.SerializeAsync(file, new
         {
             merchant = purchase.Payer.Email,
-            merchantPassword = BillingDelegationTests.Password,
         }, cancellationToken: ct);
     }
 

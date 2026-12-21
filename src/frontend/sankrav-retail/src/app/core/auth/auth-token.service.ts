@@ -1,3 +1,4 @@
+import { accessUnavailable, needsSecondFactor } from './account-access';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 
@@ -32,6 +33,7 @@ export interface AuthSessionState {
   getSession(): AuthSession | null;
   setSession(session: AuthSession): void;
   clearSession(): void;
+  beginStepUp(): Observable<void>;
   toSession(result: AuthResult, rememberMe: boolean): AuthSession;
 }
 
@@ -186,10 +188,15 @@ export class AuthTokenService {
           return of(now);
         }
 
+        // A role promotion affects every way of refreshing, including bootstrap and proactive renewal.
+        if (now && needsSecondFactor(error)) {
+          return state.beginStepUp().pipe(switchMap(() => throwError(() => error)));
+        }
+
         // The server's refusal is final. Nothing stored is adopted after it: a refused credential
         // for this device means the session has ended, and any successor stored for it ended
         // with it. Only the caller decides whether a network failure keeps the session offline.
-        if (!options?.preserveSessionOnError) {
+        if (!options?.preserveSessionOnError && !accessUnavailable(error)) {
           state.clearSession();
         }
         return throwError(() => error);
@@ -278,6 +285,8 @@ export class AuthTokenService {
   }
 
   private async resolveBootstrapRefreshFailure(state: AuthSessionState, error: unknown): Promise<BootstrapSessionStatus> {
+    if (needsSecondFactor(error)) return 'UNAUTHENTICATED';
+    if (accessUnavailable(error)) return 'ACCESS_PAUSED';
     if (await this.shouldPreserveSessionAfterRefreshFailure(error)) {
       return 'API_UNREACHABLE';
     }
@@ -287,6 +296,7 @@ export class AuthTokenService {
   }
 
   private async shouldPreserveSessionAfterRefreshFailure(error?: unknown): Promise<boolean> {
+    if (accessUnavailable(error) || needsSecondFactor(error)) return true;
     if (error !== undefined && !this.isNetworkRefreshFailure(error)) {
       return false;
     }

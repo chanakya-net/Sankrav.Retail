@@ -150,7 +150,8 @@ public sealed partial class ShopSetupGateLicensingTests
     [Fact]
     public async Task ReadsCrossingTheTradingEndReportRecoveryAccess()
     {
-        var (host, client, shop, _, end) = await OpenStockedShopAsync();
+        // Isolate licence expiry during the read, while the provider evidence is still fresh.
+        var (host, client, shop, _, end) = await OpenStockedShopAsync(tradingWindow: TimeSpan.FromMinutes(1));
         using (host)
         using (client)
         {

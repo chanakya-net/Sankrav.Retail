@@ -75,7 +75,6 @@ public sealed class CheckoutQuoteBrowserTests(LicensingPostgreSqlFixture databas
         start.Environment["NODE_PATH"] = Path.Combine(run.Frontend, "node_modules");
         start.Environment["CHECKOUT_QUOTE_MERCHANT_WEB"] = origin;
         start.Environment["CHECKOUT_QUOTE_OWNER"] = run.Owner;
-        start.Environment["CHECKOUT_QUOTE_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["CHECKOUT_QUOTE_EVIDENCE_DIR"] = run.Evidence;
         start.Environment["CHECKOUT_QUOTE_ACCOUNT"] = run.Account.ToString("D");
         start.Environment["CHECKOUT_QUOTE_OTHER_ACCOUNT"] = run.OtherAccount.ToString("D");

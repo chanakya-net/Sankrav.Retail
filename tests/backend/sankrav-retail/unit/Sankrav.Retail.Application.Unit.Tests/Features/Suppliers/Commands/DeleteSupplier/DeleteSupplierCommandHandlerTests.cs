@@ -20,7 +20,7 @@ public class DeleteSupplierCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenSystemSupplier_ReturnsCannotModifySystemSupplier()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         var systemSupplier = Supplier.CreateUnknownSystemSupplier(shop.Id);
@@ -46,7 +46,7 @@ public class DeleteSupplierCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenSupplierBelongsToDifferentShop_ReturnsNotFound()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 

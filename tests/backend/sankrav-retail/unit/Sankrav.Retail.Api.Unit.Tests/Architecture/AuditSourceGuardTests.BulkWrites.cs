@@ -43,15 +43,69 @@ public sealed partial class AuditSourceGuardTests
         ["Sankrav.Retail.Infrastructure/Services/Audit/IdentityAuditOutboxWriter.cs::WriteAsync"] =
             "Audited: Single-statement autocommit INSERT for account-scoped billing downloads in identity_audit_outbox.",
 
+        // Central account state, delivery and admission
+        ["Sankrav.Retail.Infrastructure/Account/AccountEffects.cs::ApplyAsync"] =
+            "NotAudited: Reserve review cases without duplicates and advance profile versions monotonically.",
+        ["Sankrav.Retail.Infrastructure/Account/AccountEffects.cs::ContactAsync"] =
+            "NotAudited: Couple a newer contact version to invalidation of the verified email in one writable CTE.",
+        ["Sankrav.Retail.Infrastructure/Account/AccountEffects.cs::RevisionAsync"] =
+            "NotAudited: Raise the revision floor and apply account restrictions atomically across event replays.",
+        ["Sankrav.Retail.Infrastructure/Account/AccountInbox.cs::LogoutAsync"] =
+            "NotAudited: Deduplicate logout notices by issuer and ID and resolve their original session binding.",
+        ["Sankrav.Retail.Infrastructure/Account/AccountInbox.cs::MarkAsync"] =
+            "NotAudited: Mark one event applied under the stream lock in the effects transaction.",
+        ["Sankrav.Retail.Infrastructure/Account/AccountInbox.cs::QuarantineAsync"] =
+            "NotAudited: Upsert quarantine even if a conflicting first delivery rolled back stream creation.",
+        ["Sankrav.Retail.Infrastructure/Account/AccountInbox.cs::RevokeQuarantineAsync"] =
+            "NotAudited: Page affected links from the persisted sweep cursor and advance it in the same transaction.",
+        ["Sankrav.Retail.Infrastructure/Account/AccountMaintenance.cs::CleanupAsync"] =
+            "NotAudited: Bound each PostgreSQL retention delete by ctid and read backlog counts in one statement.",
+        ["Sankrav.Retail.Infrastructure/Account/AccountMaintenance.cs::RunAsync"] =
+            "NotAudited: Acquire the worker lease by conditional upsert using the database clock across replicas.",
+        ["Sankrav.Retail.Infrastructure/Account/AccountMaintenance.cs::SendAsync"] =
+            "NotAudited: Apply retry scheduling and acknowledgement to the same termination in a conditional update.",
+        ["Sankrav.Retail.Infrastructure/Account/AccountState.cs::LockAsync"] =
+            "NotAudited: Initialize the issuer cursor idempotently and serialize first admission with a transaction advisory lock.",
+        ["Sankrav.Retail.Infrastructure/Account/AccountState.cs::RememberAsync"] =
+            "NotAudited: Preserve revocation across replay through an idempotent tombstone upsert.",
+        ["Sankrav.Retail.Infrastructure/Account/AccountState.cs::RevokeAsync"] =
+            "NotAudited: Invalidate matching live sessions in one statement under the account transaction.",
+        ["Sankrav.Retail.Infrastructure/Account/AccountState.cs::SignOutAsync"] =
+            "NotAudited: Enqueue each central session exactly once using its unique termination key.",
+        ["Sankrav.Retail.Infrastructure/Account/AdmissionStore.cs::BindAsync"] =
+            "NotAudited: Reserve the central session binding only if it does not conflict with an existing subject.",
+        ["Sankrav.Retail.Infrastructure/Account/AdmissionStore.cs::RecordCollisionAsync"] =
+            "NotAudited: Coalesce repeated email conflicts into one operator review record per subject.",
+        ["Sankrav.Retail.Infrastructure/Account/AdmissionStore.cs::RecordJoinAsync"] =
+            "Audited: Keep the accepted invitation audit unique across retried handoffs.",
+        ["Sankrav.Retail.Infrastructure/Account/AppAttempts.cs::StartAsync"] =
+            "NotAudited: Store only the hashed handle with installation proof and a bounded deadline.",
+        ["Sankrav.Retail.Infrastructure/Account/BrowserAttempts.cs::CancelAsync"] =
+            "NotAudited: Discard the short-lived browser attempt directly by hashed handle.",
+        ["Sankrav.Retail.Infrastructure/Account/BrowserAttempts.cs::CreateAsync"] =
+            "NotAudited: Insert a new protected correlation record with its original deadline and hashed handle.",
+        ["Sankrav.Retail.Infrastructure/Account/BrowserAttempts.cs::StageAsync"] =
+            "NotAudited: Require the claimed phase and preserve the app binding when replacing protected evidence.",
+        ["Sankrav.Retail.Infrastructure/Account/DeletionReviews.cs::RespondAsync"] =
+            "NotAudited: Store each review revision before delivery and conditionally acknowledge only that revision.",
+        ["Sankrav.Retail.Infrastructure/Account/DeletionReviews.cs::RunAsync"] =
+            "NotAudited: Page due reviews joined to account links and defer the next ownership check.",
+        ["Sankrav.Retail.Infrastructure/Account/InvitationDelivery.cs::ClaimAsync"] =
+            "NotAudited: Reserve a due invitation for delivery using a conditional update under the tenant scope.",
+        ["Sankrav.Retail.Infrastructure/Account/InvitationDelivery.cs::FinishAsync"] =
+            "NotAudited: Reject stale delivery replies when the offer has been withdrawn or superseded.",
+        ["Sankrav.Retail.Infrastructure/Account/ProtectionGate.cs::MarkAsync"] =
+            "NotAudited: Record protection only if its durable signal is acknowledged and the stream remains current.",
+        ["Sankrav.Retail.Infrastructure/Account/ProtectionGate.cs::QueueAsync"] =
+            "NotAudited: Reserve one stable signal per link and kind despite concurrent protection attempts.",
+        ["Sankrav.Retail.Infrastructure/Account/ProtectionGate.cs::SendAsync"] =
+            "NotAudited: Couple signal acknowledgement to its link update and preserve later retry deadlines.",
+        ["Sankrav.Retail.Infrastructure/Account/SessionEvidence.cs::CheckAsync"] =
+            "NotAudited: Advance verified time monotonically without reviving revoked or expired provider sessions.",
+
         // Identity, sessions, tokens, realtime leases
         ["Sankrav.Retail.Infrastructure/Repositories/AuthSessionRepository.cs::RevokeAllAsync"] =
-            "Audited at caller: AuthSessionService and password-change/reset handlers stage identity audit events.",
-        ["Sankrav.Retail.Infrastructure/Repositories/EmailOwnershipChallengeRepository.cs::InvalidateCredentialsAsync"] =
-            "NotAudited: Ephemeral email ownership challenge revocation and pending mail purge.",
-        ["Sankrav.Retail.Infrastructure/Repositories/PhoneChallengeRepository.cs::DetachUnverifiedPhoneAsync"] =
-            "NotAudited: Ephemeral unverified phone challenge cleanup.",
-        ["Sankrav.Retail.Infrastructure/Repositories/PhoneChallengeRepository.cs::InvalidateCredentialsAsync"] =
-            "NotAudited: Ephemeral phone challenge revocation and pending SMS purge.",
+            "Audited at caller: AuthSessionService stages identity audit events.",
         ["Sankrav.Retail.Infrastructure/Repositories/RowLocks.cs::RevokeAsync"] =
             "NotAudited: Credential refresh token revocation.",
         ["Sankrav.Retail.Infrastructure/Services/Realtime/PostgresRealtimeConnectionRegistry.cs::RemoveAsync"] =

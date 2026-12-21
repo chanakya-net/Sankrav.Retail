@@ -2,6 +2,9 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
+using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Infrastructure.Data;
 using Microsoft.IdentityModel.Tokens;
 using Serilog.Core;
 
@@ -82,7 +85,7 @@ public sealed partial class BillingDelegationTests
         await using var merchant = fixture.MerchantApi(handler: () => transport,
             configure: services => services.AddSingleton<ILogEventSink>(logs));
         using var client = merchant.CreateClient();
-        await SeedMerchantAsync(merchant.Services);
+        var actor = await SeedMerchantAsync(merchant.Services);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await LoginAsync(client));
 
         await AssertUnavailableAsync(client);
@@ -95,11 +98,7 @@ public sealed partial class BillingDelegationTests
         await AssertUnavailableAsync(client);
         Assert.Equal(4, transport.Calls);
 
-        // Reuse an actual live merchant JWT with a different host environment.
-        await using var production = fixture.MerchantApi(handler: () => transport, environment: "Production");
-        using var productionClient = production.CreateClient();
-        productionClient.DefaultRequestHeaders.Authorization = client.DefaultRequestHeaders.Authorization;
-        await AssertUnavailableAsync(productionClient);
+        await AssertProductionRefusalAsync(fixture, actor, transport, client.DefaultRequestHeaders.Authorization!);
         Assert.Equal(4, transport.Calls);
 
         await using var unconfigured = new MerchantStartupProbeFactory(fixture.MerchantRuntime, "Development");
@@ -115,6 +114,48 @@ public sealed partial class BillingDelegationTests
             Assert.Single(logs.Events, entry => entry.Contains(reason, StringComparison.Ordinal));
         }
         Assert.DoesNotContain(logs.Events, entry => entry.Contains(privatePayload, StringComparison.Ordinal));
+    }
+
+    private static async Task AssertProductionRefusalAsync(
+        BillingDelegationFixture fixture, Guid actor, LocalTransport transport, AuthenticationHeaderValue authorization)
+    {
+        // Keep the JWT and live merchant session while exercising the production delegation policy.
+        // The production host requires a distinct issuer with a deployment DNS name and a durable key ring.
+        var keys = Directory.CreateTempSubdirectory("retail-account-test-");
+        var settings = new Dictionary<string, string?>
+        {
+            ["Account:Issuer"] = "https://accounts.example.com",
+            ["Account:PublicOrigin"] = "https://retail.example.com",
+            ["Account:ReceiverOrigin"] = "https://receiver.example.com",
+            ["Account:Channels:android:ReturnLink"] = "https://retail.example.com/app-return/android",
+            ["Account:Channels:ios:ReturnLink"] = "https://retail.example.com/app-return/ios",
+            ["Account:KeyDirectory"] = keys.FullName,
+        };
+        try
+        {
+            await using var production = fixture.MerchantApi(handler: () => transport, environment: "Production", settings: settings);
+            using var client = production.CreateClient();
+            client.DefaultRequestHeaders.Authorization = authorization;
+            await using var scope = production.Services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var link = await db.Set<AccountLink>().SingleAsync(x => x.UserId == actor);
+            var original = link.Issuer;
+            try
+            {
+                link.Issuer = settings["Account:Issuer"]!;
+                await db.SaveChangesAsync();
+                await AssertUnavailableAsync(client);
+            }
+            finally
+            {
+                link.Issuer = original;
+                await db.SaveChangesAsync();
+            }
+        }
+        finally
+        {
+            keys.Delete(recursive: true);
+        }
     }
 
     private static async Task<JsonDocument> ReadDelegationContractAsync() =>

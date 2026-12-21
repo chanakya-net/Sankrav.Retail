@@ -61,7 +61,7 @@ codegen_fingerprint() {
 
 generate_handlers() {
   local project="$1"
-  dotnet run --project "${repository_root}/${project}" --no-launch-profile -- codegen write
+  DOTNET_ENVIRONMENT=Development dotnet run --project "${repository_root}/${project}" --no-launch-profile -- codegen write
 }
 
 # Writes one API's handlers into its Internal/Generated folder, from the cache when it holds them.

@@ -18,10 +18,10 @@ test('merchant login retains its appearance and loads only the auth style kit', 
 }) => {
   const server = await startReleaseServer(merchant);
   try {
-    await page.route('**/api/auth/phone/availability', (route) =>
-      route.fulfill({ json: { enabled: false } }),
+    await page.route('**/api/identity/bootstrap', (route) =>
+      route.fulfill({ json: { accountPortal: 'https://account.example.test', csrf: 'csrf' } }),
     );
-    await page.goto(server.origin + '/login');
+    await page.goto(server.origin + '/auth/logout-callback');
     await expect(page.locator('.ib-auth-card')).toBeVisible();
     await expect(page.locator('app-auth-kit-styles')).toHaveCount(1);
     await expect(page.locator('app-ui-kit-styles')).toHaveCount(0);
@@ -71,11 +71,11 @@ test('merchant ships the protected wrapper with both offline packs and the share
 
 const merchantEntry: ThemeEntry = {
   app: 'merchant',
-  path: '/login',
+  path: '/auth/logout-callback',
   root: 'app-root',
   shell: '.ib-auth-shell',
-  setup: (page) => page.route('**/api/auth/phone/availability', (route) =>
-    route.fulfill({ json: { enabled: false } }),
+  setup: (page) => page.route('**/api/identity/bootstrap', (route) =>
+    route.fulfill({ json: { accountPortal: 'https://account.example.test', csrf: 'csrf' } }),
   ),
 };
 

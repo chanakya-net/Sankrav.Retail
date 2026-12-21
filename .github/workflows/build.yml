@@ -21,6 +21,10 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
       - tests/release/**
       - tests/contracts/**
       - Directory.Build.props
+      - eng/**
+      - NuGet.Config
+      - docker-compose.identity.yml
+      - scripts/identity/**
       - Directory.Packages.props
       - global.json
       - .editorconfig
@@ -56,6 +60,10 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
       - tests/release/**
       - tests/contracts/**
       - Directory.Build.props
+      - eng/**
+      - NuGet.Config
+      - docker-compose.identity.yml
+      - scripts/identity/**
       - Directory.Packages.props
       - global.json
       - .editorconfig
@@ -233,6 +241,9 @@ jobs:
 
       # Build the root solution so the merchant, licensing, HSN Finder and
       # shared regression suites all compile against the same code.
+      - name: Verify Account packages
+        run: bash eng/verify-identity.sh
+
       - name: Restore backends
         run: dotnet restore Sankrav.Retail.slnx
 
@@ -244,7 +255,7 @@ jobs:
         if: ${{ matrix.suite.name != 'hsn-finder' }}
         run: |
           set -euo pipefail
-          dotnet run --project src/backend/sankrav-retail/Sankrav.Retail.Api \
+          DOTNET_ENVIRONMENT=Development dotnet run --project src/backend/sankrav-retail/Sankrav.Retail.Api \
             --no-launch-profile --no-restore --configuration Release -- codegen write
           dotnet run --project src/backend/licensing/Sankrav.Retail.Admin.Api \
             --no-launch-profile --no-restore --configuration Release -- codegen write

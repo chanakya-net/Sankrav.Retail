@@ -145,7 +145,6 @@ public sealed class CataloguePublicationBrowserTests(LicensingPostgreSqlFixture 
         start.Environment["ADMIN_RECOVERY_PROOF_FILE"] = proof;
         start.Environment["CATALOGUE_PUBLICATION_MERCHANT_WEB"] = merchant;
         start.Environment["CATALOGUE_PUBLICATION_MERCHANT_EMAIL"] = email;
-        start.Environment["CATALOGUE_PUBLICATION_MERCHANT_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["CATALOGUE_PUBLICATION_EVIDENCE"] = evidence;
 
         await using var browser = new OwnedProcess(start);

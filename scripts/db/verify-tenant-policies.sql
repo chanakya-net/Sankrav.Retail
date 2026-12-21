@@ -68,8 +68,10 @@ FROM pg_class c
 JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE n.nspname = 'public'
   AND c.relname IN ('users', 'shops', 'shop_memberships', 'shop_invitations', 'auth_sessions',
-                    'refresh_tokens', 'password_reset_tokens', 'phone_challenges',
-                    'email_ownership_challenges', 'identity_mail', 'identity_sms',
+                    'refresh_tokens', 'account_links', 'account_streams', 'account_attempts',
+                    'account_app_attempts', 'account_bindings', 'account_event_inbox', 'account_logout_inbox',
+                    'account_tombstones', 'account_signals', 'account_terminations', 'account_reviews',
+                    'account_join_audit', 'account_lease', 'account_collisions',
                     'identity_audit_outbox', 'rate_limit_buckets')
   AND (c.relrowsecurity OR EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid))
 ORDER BY c.relname;

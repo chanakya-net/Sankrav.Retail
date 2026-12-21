@@ -156,7 +156,6 @@ public sealed class CoverageTransferConsentBrowserTests(LicensingPostgreSqlFixtu
             destination = s.Destination.Payer.Email,
             north = s.North.Email,
             outsider = s.Source.Shops[1].Email,
-            merchantPassword = BillingDelegationTests.Password,
         }, cancellationToken: ct);
     }
 

@@ -50,31 +50,16 @@ struct RetailRootView: View {
             }
         }
         .alert("delete_account", isPresented: $confirmingDeletion) {
-            Button("send_request", role: .destructive) { model.requestDeletion() }
+            Button("account_open", action: model.openAccount)
             Button("cancel", role: .cancel) {}
         } message: {
-            Text("deletion_warning")
-        }
-        .alert(
-            Text(model.deletionNotice == "deletion_requested" ? "request_received" : "delete_account"),
-            isPresented: deletionResult
-        ) {
-            Button("done", action: model.dismissDeletionNotice)
-        } message: {
-            Text(LocalizedStringKey(model.deletionNotice ?? "loading"))
+            Text("account_delete")
         }
         .overlay {
             if phase != .active {
                 brand.bg.ignoresSafeArea().overlay { BrandMark(size: Measure.markSize) }
             }
         }
-    }
-
-    private var deletionResult: Binding<Bool> {
-        Binding(
-            get: { model.deletionNotice != nil && model.deletionNotice != "loading" },
-            set: { if !$0 { model.dismissDeletionNotice() } }
-        )
     }
 
     @ViewBuilder private func taskPane(compact: Bool) -> some View {
@@ -84,7 +69,6 @@ struct RetailRootView: View {
                     .padding(.horizontal, Measure.regular)
                     .padding(.top, Measure.compact)
                 IdentityView()
-                    .id(model.identity.step.title)
                     .environment(\.isExpandedLayout, !compact)
                     .disabled(model.busy)
                     .frame(maxWidth: .infinity)
@@ -108,7 +92,6 @@ struct RetailRootView: View {
                                     .accessibilityFocused($errorFocused)
                                     .id("notice")
                             }
-                            if model.deletionRequested { Notice(key: "deletion_requested", tone: .success) }
                             task.disabled(model.busy)
                         }
                         .frame(maxWidth: canvasWidth, alignment: .leading)
@@ -148,7 +131,7 @@ struct RetailRootView: View {
 
     private var activeTask: String {
         switch model.destination {
-        case .identity: model.identity.step.title
+        case .identity: "login_title"
         case .shop: model.shop.step.title
         case .selection: "select_shop"
         case .trial: model.trial.taskTitle
@@ -159,20 +142,7 @@ struct RetailRootView: View {
 
     private func headerControls(compact: Bool) -> some View {
         HStack(spacing: Measure.small) {
-            if model.destination == .identity, model.identity.step != .login {
-                Button {
-                    model.navigate(.login)
-                } label: {
-                    Image(systemName: "chevron.backward")
-                        .font(TypeScale.headline)
-                        .foregroundStyle(brand.primaryInk)
-                        .frame(minWidth: Measure.touch, minHeight: Measure.touch)
-                        .contentShape(Rectangle())
-                }
-                .disabled(model.busy)
-                .accessibilityLabel(Text("back_to_login"))
-                .accessibilityIdentifier("back_to_login")
-            } else if compact {
+            if compact {
                 BrandMark(size: Measure.brandSize)
                 if !textSize.isAccessibilitySize {
                     Text("app_name")
@@ -190,7 +160,6 @@ struct RetailRootView: View {
                     }
                     Button("logout") { model.logout() }
                     Button("delete_account", role: .destructive) { confirmingDeletion = true }
-                        .disabled(model.deletionRequested)
                 } label: {
                     Image(systemName: "person.crop.circle")
                         .font(TypeScale.title3)

@@ -11,7 +11,6 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging.Abstractions;
-using NSubstitute;
 
 namespace Sankrav.Retail.Api.Unit.Tests.Middleware;
 
@@ -114,10 +113,10 @@ public sealed class RateLimitFilterTests
         var store = new RecordingStore(Allow(10));
         var filter = CreateFilter(store, new RateLimitPolicy(10, 1, 3) { Subject = RateLimitSubject.Account });
 
-        await ExecuteAsync(filter, CreateContext("/api/auth/login", string.Empty, "POST", new Subject("a@example.com")));
+        await ExecuteAsync(filter, CreateContext("/api/identity/app/start", string.Empty, "POST", new Subject("a@example.com")));
 
         var call = Assert.Single(store.Calls);
-        Assert.Equal(["req:POST api/auth/login", "subj:account"], call.Select(b => b.PolicyId));
+        Assert.Equal(["req:POST api/identity/app/start", "subj:account"], call.Select(b => b.PolicyId));
     }
 
     [Fact]
@@ -125,7 +124,7 @@ public sealed class RateLimitFilterTests
     {
         var store = new RecordingStore(new RateLimitStoreUnavailableException(new TimeoutException()));
         var filter = CreateFilter(store, new RateLimitPolicy(10, 1, 3) { FailClosed = true });
-        var context = CreateContext("/api/auth/login", string.Empty, "POST");
+        var context = CreateContext("/api/identity/app/start", string.Empty, "POST");
 
         var nextCalled = await ExecuteAsync(filter, context);
 
@@ -162,10 +161,12 @@ public sealed class RateLimitFilterTests
             new RateLimitPolicy(10, 1, 3) { Subject = RateLimitSubject.Account },
             new RateLimitingOptions { BucketKey = Key, SubjectMode = SubjectBudgetMode.Shadow });
 
-        var nextCalled = await ExecuteAsync(filter, CreateContext("/api/auth/login", string.Empty, "POST", new Subject("a@example.com")));
+        var nextCalled = await ExecuteAsync(
+            filter,
+            CreateContext("/api/identity/app/start", string.Empty, "POST", new Subject("a@example.com")));
 
         Assert.True(nextCalled);
-        Assert.Equal(["req:POST api/auth/login"], store.Calls[0].Select(b => b.PolicyId));
+        Assert.Equal(["req:POST api/identity/app/start"], store.Calls[0].Select(b => b.PolicyId));
         Assert.Equal(["subj:account"], store.Calls[1].Select(b => b.PolicyId));
     }
 
@@ -182,8 +183,7 @@ public sealed class RateLimitFilterTests
     private static RateLimitFilter CreateFilter(RecordingStore store, RateLimitPolicy policy, RateLimitingOptions? options = null)
     {
         var wrapped = Microsoft.Extensions.Options.Options.Create(options ?? new RateLimitingOptions { BucketKey = Key });
-        var phones = Substitute.For<IPhoneAuthPolicy>();
-        var budgets = new RateBudgetFactory(wrapped, new RateLimitKeyHasher(wrapped), phones);
+        var budgets = new RateBudgetFactory(wrapped, new RateLimitKeyHasher(wrapped));
 #pragma warning disable CA2000 // Keep the resource available for the full test fixture lifetime.
         return new RateLimitFilter(
             store,

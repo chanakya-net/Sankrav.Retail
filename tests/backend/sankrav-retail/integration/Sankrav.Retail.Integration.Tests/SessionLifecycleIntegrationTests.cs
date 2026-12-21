@@ -25,19 +25,7 @@ namespace Sankrav.Retail.Integration.Tests;
 [Collection("Integration Tests")]
 public sealed partial class SessionLifecycleIntegrationTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
 {
-    private const string Password = "OwnersPassword!1";
-
-    private readonly ApiWebApplicationFactory _factory = new(fixture, services =>
-    {
-        // Lets one test stop a sign-in in the gap between verifying the password and creating the
-        // session — the gap a concurrent reset has to lose.
-        var hasher = services.Single(x => x.ServiceType == typeof(IPasswordHasher));
-        services.Remove(hasher);
-        services.AddSingleton<VerifyBarrier>();
-        services.AddScoped<IPasswordHasher>(sp => new BarrierPasswordHasher(
-            (IPasswordHasher)ActivatorUtilities.CreateInstance(sp, hasher.ImplementationType!),
-            sp.GetRequiredService<VerifyBarrier>()));
-    });
+    private readonly ApiWebApplicationFactory _factory = new(fixture);
 
     public ValueTask InitializeAsync() => _factory.InitializeAsync();
 
@@ -57,22 +45,16 @@ public sealed partial class SessionLifecycleIntegrationTests(PostgreSqlTestFixtu
 
     private static string Email() => $"owner-{Guid.NewGuid():N}@test.com";
 
-    private async Task<JsonElement> EnrollAsync(HttpClient client, string email)
+    private static async Task<JsonElement> EnrollAsync(HttpClient client, string email)
     {
-        var response = await _factory.EnrollAsync(client, new
-        {
-            email,
-            password = Password,
-            firstName = "Mailbox",
-            lastName = "Owner",
-        });
+        var response = await client.SignInAsync(email, "Mailbox Owner");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return await response.Content.ReadFromJsonAsync<JsonElement>();
     }
 
     private static async Task<JsonElement> LoginAsync(HttpClient client, string email)
     {
-        var response = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = Password });
+        var response = await client.SignInAsync(email);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return await response.Content.ReadFromJsonAsync<JsonElement>();
     }
@@ -331,19 +313,13 @@ public sealed partial class SessionLifecycleIntegrationTests(PostgreSqlTestFixtu
         Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(client, HttpMethod.Get, "/api/shops/me", sessionless)).StatusCode);
     }
 
-    // ── Recovery ends every path, including the hidden issuers ───────────────────
-
-    /// <summary>
-    /// Regression guard for the market-readiness finding: after password recovery an access token
-    /// minted beforehand must not reach any route that issues credentials or mutates state.
-    /// </summary>
     [Theory]
     [InlineData("PUT", "/api/users/me")]
     [InlineData("POST", "/api/shops")]
     [InlineData("POST", "/api/shops/switch")]
     [InlineData("POST", "/api/shops/default")]
     [InlineData("GET", "/api/shops/me")]
-    public async Task ResetPassword_OldAccessCannotMintOrMutate(string method, string path)
+    public async Task SecurityChange_OldAccessCannotMintOrMutate(string method, string path)
     {
         using var client = Client();
         var email = Email();
@@ -352,17 +328,7 @@ public sealed partial class SessionLifecycleIntegrationTests(PostgreSqlTestFixtu
         var staleRefresh = auth.GetProperty("refreshToken").GetString()!;
         var (shopId, staleAccess) = await CreateShopAsync(client, auth.GetProperty("accessToken").GetString()!);
 
-        Assert.Equal(
-            HttpStatusCode.OK,
-            (await client.PostAsJsonAsync("/api/auth/password-reset/request", new { email })).StatusCode);
-        var link = await IdentityTestMailbox.ReadPasswordResetLinkAsync(_factory, email);
-        Assert.NotNull(link);
-        var token = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(link).Query)["token"].ToString();
-        Assert.Equal(
-            HttpStatusCode.OK,
-            (await client.PostAsJsonAsync(
-                "/api/auth/password-reset/confirm",
-                new { email, token, newPassword = "RecoveredPassword!1" })).StatusCode);
+        await WithUserAsync(userId, user => user.InvalidateSessions());
 
         var before = await ActiveRefreshCountAsync(userId);
 

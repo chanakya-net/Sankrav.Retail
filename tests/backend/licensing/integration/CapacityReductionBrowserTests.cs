@@ -88,7 +88,6 @@ public sealed class CapacityReductionBrowserTests(LicensingPostgreSqlFixture dat
         start.Environment["NODE_PATH"] = Path.Combine(run.Frontend, "node_modules");
         start.Environment["CAPACITY_REDUCTION_MERCHANT_WEB"] = origin;
         start.Environment["CAPACITY_REDUCTION_OWNER"] = run.Owner;
-        start.Environment["CAPACITY_REDUCTION_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["CAPACITY_REDUCTION_EVIDENCE_DIR"] = run.Evidence;
         start.Environment["CAPACITY_REDUCTION_ACCOUNT"] = run.Account.ToString("D");
         start.Environment["CAPACITY_REDUCTION_TERM"] = run.Term.ToString("D");

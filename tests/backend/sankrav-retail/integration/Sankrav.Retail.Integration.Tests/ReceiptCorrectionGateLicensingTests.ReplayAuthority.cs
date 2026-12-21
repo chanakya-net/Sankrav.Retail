@@ -24,7 +24,7 @@ public sealed partial class ReceiptCorrectionGateLicensingTests
         using var configured = host.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
             services.AddSingleton<IInterceptor>(step)));
         using var client = configured.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
-        IdentityTestMailbox.Factories.Add(client, configured);
+        AccountTestSession.Factories.Add(client, configured);
         var source = await SeedAsync(client);
         var end = _clock.Now.AddMinutes(1);
         var effective = end.AddMinutes(1);
@@ -93,8 +93,8 @@ public sealed partial class ReceiptCorrectionGateLicensingTests
         await AssertRecoverySessionRejectedAsync(owner, source, version, key);
 
         var email = await db.Users.Where(x => x.Id == membership.UserId).Select(x => x.Email).SingleAsync(Ct);
-        var login = await PostAsync(owner, "/api/auth/login", new { identifier = email, password = "Pass123!Aa" });
-        owner.DefaultRequestHeaders.Authorization = new("Bearer", login.GetProperty("accessToken").GetString());
+        var login = await owner.SignInAsync(email!);
+        owner.DefaultRequestHeaders.Authorization = new("Bearer", (await ReadSuccessAsync(login)).GetProperty("accessToken").GetString());
         using var manager = await CorrectAsync(owner, source.Receipt, version, 1100, key);
         Assert.Equal(HttpStatusCode.Forbidden, manager.StatusCode);
 

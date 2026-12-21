@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -7,24 +8,13 @@ const origin = requiredValue(process.env['SHOP_TRIAL_MERCHANT_WEB']);
 const evidence = requiredValue(process.env['SHOP_TRIAL_EVIDENCE_DIR']);
 const owner = requiredValue(process.env['SHOP_TRIAL_OWNER']);
 const branch = requiredValue(process.env['SHOP_TRIAL_BRANCH']);
-const password = requiredValue(process.env['SHOP_TRIAL_PASSWORD']);
 const timezoneId = 'America/Los_Angeles';
 const desktop = { width: 1440, height: 900 };
 const mobile = { width: 390, height: 844 };
 const deadline = '24 Feb 2027, 05:30:00.123456 IST';
 
 async function login(page: Page, email: string) {
-  await page.goto(origin + '/login');
-  await page.locator('#identifier').fill(email);
-  await page.locator('#password').evaluate((input: HTMLInputElement, value) => {
-    input.value = value;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, password);
-  const response = page.waitForResponse(result => new URL(result.url()).pathname === '/api/auth/login' &&
-    result.request().method() === 'POST');
-  await page.locator('button[type=submit]').click();
-  expect((await response).status()).toBe(200);
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, origin + '/login', email);
 }
 
 async function open(browser: Browser, email: string, viewport = desktop) {

@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -33,16 +34,7 @@ async function enterAdminCredentials(page: Page, epoch: number) {
 }
 
 async function signInMerchant(page: Page) {
-  await page.goto(merchant + '/login');
-  await page.locator('#identifier').fill(secrets.merchant);
-  await page.locator('#password').evaluate((input: HTMLInputElement, password: string) => {
-    input.value = password;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, secrets.merchantPassword);
-  const login = page.waitForResponse(r => new URL(r.url()).pathname === '/api/auth/login' && r.request().method() === 'POST');
-  await page.locator('button[type=submit]').click();
-  expect((await login).status()).toBe(200);
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, merchant + '/login', secrets.merchant);
 }
 
 // eslint-disable-next-line max-lines-per-function -- Keep the ordered journey in one browser session and trace.

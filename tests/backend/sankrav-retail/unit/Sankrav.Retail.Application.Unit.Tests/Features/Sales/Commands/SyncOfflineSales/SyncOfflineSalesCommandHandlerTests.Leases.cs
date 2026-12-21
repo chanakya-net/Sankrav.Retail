@@ -243,7 +243,7 @@ public partial class SyncOfflineSalesCommandHandlerTests
         var actorId = ActorId;
         var deviceId = "device-1";
 
-        var user = User.CreateWithEmail("user@test.com", "hash", "Test", "User");
+        var user = User.FromAccount("user@test.com", "Test User");
         user.AddShopMembership(ShopMembership.Create(shopId, user.Id, ShopRole.Owner, true));
 
         var line = CreateDuplicateOfflineLine();

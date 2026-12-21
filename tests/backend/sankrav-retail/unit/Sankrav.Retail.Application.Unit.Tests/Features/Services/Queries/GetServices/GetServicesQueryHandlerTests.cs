@@ -72,7 +72,7 @@ public class GetServicesQueryHandlerTests
 
     private (User Owner, Shop Shop) ArrangeShop(TaxRegime regime)
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var owner = User.FromAccount("owner@test.com", "Owner One");
         var gstin = regime == TaxRegime.Unregistered ? null : "29AAPFU0939F1ZR";
         var shop = Shop.Create("Main", "Address", "City", "Karnataka", "560001", null, null, gstin);
         Assert.False(shop.DeclareTaxProfile(

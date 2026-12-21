@@ -389,9 +389,8 @@ final class WorkspaceFeaturesTests: XCTestCase {
             """
         await device.api.add(.reply(device.login()), .reply(device.reply(previewJSON)))
         try await device.stubWorkspace(paid: true)
-        model.identity.identifier = "owner@example.test"
-        model.identity.password = "sample"
-        model.login()
+        _ = try await device.session.fixtureAccount()
+        model.start()
         try await model.awaitReady()
         XCTAssertNotNil(model.dashboardShop)
         await model.workspaceTasks.subscription?.value

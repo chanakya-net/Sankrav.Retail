@@ -89,7 +89,7 @@ public static class OpenTelemetryServiceCollectionExtensions
                 builder
                     .AddAspNetCoreInstrumentation()
                     .AddHttpClientInstrumentation()
-                    .AddMeter(ApplicationMeterName);
+                    .AddMeter(ApplicationMeterName, Account.AccountMetrics.Name);
 
                 if (metricsOpts.EnableRuntimeMetrics)
                 {

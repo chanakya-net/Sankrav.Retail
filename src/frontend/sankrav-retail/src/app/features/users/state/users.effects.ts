@@ -19,28 +19,10 @@ export class UsersEffects {
       switchMap(({ payload }) =>
         this.userAccountService.updateMyProfile(payload).pipe(
           map(() => UsersActions.updateProfileSucceeded()),
-          catchError((error: { error?: ApiErrorPayload }) =>
+          catchError(() =>
             of(
               UsersActions.updateProfileFailed({
-                errorMessage: getProfileUpdateErrorMessage(error.error),
-              })
-            )
-          )
-        )
-      )
-    )
-  );
-
-  readonly changePassword$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(UsersActions.changePasswordRequested),
-      switchMap(({ payload }) =>
-        this.userAccountService.changeMyPassword(payload).pipe(
-          map(() => UsersActions.changePasswordSucceeded()),
-          catchError((error: { error?: ApiErrorPayload }) =>
-            of(
-              UsersActions.changePasswordFailed({
-                errorMessage: getChangePasswordErrorMessage(error.error),
+                errorMessage: 'errors.users.unableToUpdateProfile',
               })
             )
           )
@@ -103,6 +85,13 @@ export class UsersEffects {
     )
   );
 
+  readonly refreshAfterInvite$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UsersActions.inviteMemberSucceeded),
+      map(({ invitation }) => UsersActions.loadInvitationsRequested({ shopId: invitation.shopId })),
+    ),
+  );
+
   readonly revokeInvitation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(UsersActions.revokeInvitationRequested),
@@ -149,36 +138,6 @@ export class UsersEffects {
       map(({ membership }) => UsersActions.loadInvitationsRequested({ shopId: membership.shopId }))
     )
   );
-}
-
-function getProfileUpdateErrorMessage(error: ApiErrorPayload | undefined): string {
-  const title = error?.code ?? error?.title ?? '';
-  if (title === 'Auth.EmailChangeRequired') return 'identity.emailChangeRequired';
-
-  if (title === 'Auth.EmailAlreadyInUse') {
-    return 'errors.auth.emailAlreadyInUseByAnother';
-  }
-
-  if (title === 'Auth.PhoneAlreadyInUse') {
-    return 'errors.auth.phoneAlreadyInUseByAnother';
-  }
-
-  return 'errors.users.unableToUpdateProfile';
-}
-
-function getChangePasswordErrorMessage(error: ApiErrorPayload | undefined): string {
-  const title = error?.code ?? error?.title ?? '';
-  if (title === 'Auth.EmailChangeRequired') return 'identity.emailChangeRequired';
-
-  if (title === 'Auth.InvalidCurrentPassword') {
-    return 'errors.auth.invalidCurrentPassword';
-  }
-
-  if (title === 'Auth.PasswordNotSet') {
-    return 'errors.auth.passwordNotSet';
-  }
-
-  return 'errors.users.unableToChangePassword';
 }
 
 function getInviteMemberErrorMessage(error: ApiErrorPayload | undefined): string {

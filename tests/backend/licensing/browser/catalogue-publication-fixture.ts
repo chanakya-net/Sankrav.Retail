@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import { expect, type Page } from '@playwright/test';
 import { origin, otp, signIn, type Enrolled } from './admin-recovery-fixture';
@@ -26,18 +27,7 @@ export async function enableCatalogue(page: Page, owner: Enrolled) {
 }
 
 export async function signInMerchant(page: Page) {
-  await page.goto(merchant + '/login');
-  await page.locator('#identifier').fill(requiredValue(process.env['CATALOGUE_PUBLICATION_MERCHANT_EMAIL']));
-  await page.locator('#password').evaluate((input: HTMLInputElement, password) => {
-    if (password == null) throw new Error('Missing sign-in credential.');
-    input.value = password;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, process.env['CATALOGUE_PUBLICATION_MERCHANT_PASSWORD']);
-  const signedIn = page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/login'
-    && response.request().method() === 'POST');
-  await page.locator('button[type=submit]').click();
-  expect((await signedIn).status()).toBe(200);
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, merchant + '/login', requiredValue(process.env['CATALOGUE_PUBLICATION_MERCHANT_EMAIL']));
 }
 
 export async function openPlans(page: Page) {

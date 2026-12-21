@@ -119,7 +119,7 @@ public partial class SyncOfflineSalesCommandHandlerTests
 
     private static User CreateMemberUser(Guid shopId)
     {
-        var user = User.CreateWithEmail("user@test.com", "hash", "Test", "User");
+        var user = User.FromAccount("user@test.com", "Test User");
         user.AddShopMembership(ShopMembership.Create(shopId, user.Id, ShopRole.Owner, true));
         return user;
     }

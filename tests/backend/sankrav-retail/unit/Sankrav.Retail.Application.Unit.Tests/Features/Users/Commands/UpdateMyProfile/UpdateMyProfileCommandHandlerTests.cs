@@ -21,7 +21,7 @@ public class UpdateMyProfileCommandHandlerTests
     [Fact]
     public async Task HandleAsync_UserNotFound_ReturnsNotFoundError()
     {
-        var command = new UpdateMyProfileCommand(Guid.NewGuid(), "user@test.com", "+15551234567", "First", "Last", SecurityVersion: 0);
+        var command = new UpdateMyProfileCommand(Guid.NewGuid(), SecurityVersion: 0);
         _userRepository.GetByIdWithDetailsAsync(command.UserId, Arg.Any<CancellationToken>()).Returns((User?)null);
 
         var result = await _handler.HandleAsync(command, CancellationToken.None);
@@ -30,106 +30,36 @@ public class UpdateMyProfileCommandHandlerTests
         Assert.Contains(result.Errors, e => e.Code == Errors.Auth.UserNotFound.Code);
     }
 
-    [Fact]
-    public async Task HandleAsync_EmailConflict_ReturnsConflictError()
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, -1)]
+    public async Task StaleOrDisabledCannotUpdateLanguage(bool enabled, long version)
     {
-        var user = User.CreateWithEmail("current@test.com", "hash", "First", "Last");
-        var command = new UpdateMyProfileCommand(user.Id, "taken@test.com", null, "First", "Last", SecurityVersion: user.SecurityVersion);
-
-        _userRepository.GetByIdWithDetailsAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
-        _userRepository.ExistsByEmailAsync("taken@test.com", Arg.Any<CancellationToken>()).Returns(true);
-
-        var result = await _handler.HandleAsync(command, CancellationToken.None);
-
-        Assert.True(result.IsError);
-        Assert.Contains(result.Errors, e => e.Code == "Auth.EmailChangeRequired");
-    }
-
-    [Fact]
-    public async Task HandleAsync_PhoneConflict_ReturnsConflictError()
-    {
-        var user = User.CreateWithEmail("current@test.com", "hash", "First", "Last");
-        var command = new UpdateMyProfileCommand(
-            user.Id,
-            "current@test.com",
-            "+15551234567",
-            "First",
-            "Last",
-            SecurityVersion: user.SecurityVersion);
-
-        _userRepository.GetByIdWithDetailsAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
-        _userRepository.ExistsByPhoneAsync(command.PhoneNumber!, Arg.Any<CancellationToken>()).Returns(true);
-
-        var result = await _handler.HandleAsync(command, CancellationToken.None);
-
-        Assert.True(result.IsError);
-        Assert.Contains(result.Errors, e => e.Code == Errors.Auth.PhoneAlreadyInUse.Code);
-    }
-
-    [Fact]
-    public async Task HandleAsync_ValidRequest_UpdatesProfileAndReturnsTheSavedProfile()
-    {
-        var user = User.CreateWithEmail("current@test.com", "hash", "First", "Last");
-        var command = new UpdateMyProfileCommand(
-            user.Id,
-            "current@test.com",
-            "+15551234567",
-            "Updated",
-            "User",
-            SecurityVersion: user.SecurityVersion);
-
-        _userRepository.GetByIdWithDetailsAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
-        _userRepository.ExistsByEmailAsync("current@test.com", Arg.Any<CancellationToken>()).Returns(false);
-        _userRepository.ExistsByPhoneAsync(command.PhoneNumber!, Arg.Any<CancellationToken>()).Returns(false);
-
-        var result = await _handler.HandleAsync(command, CancellationToken.None);
-
-        // The saved profile and nothing else: editing a name is not a credential event, so it
-        // produces no token and no session.
-        Assert.False(result.IsError);
-        Assert.Equal("current@test.com", result.Value.Email);
-        Assert.Equal("+15551234567", result.Value.PhoneNumber);
-        Assert.Equal("Updated", result.Value.FirstName);
-        Assert.Equal("User", result.Value.LastName);
-
-        _userRepository.Received(1).Update(user);
-        await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
-    }
-
-    /// <summary>
-    /// A proved number is a sign-in factor, and this request carries no proof of the new one. It is
-    /// refused out loud rather than silently ignored, so nobody is left believing it moved.
-    /// </summary>
-    [Fact]
-    public async Task HandleAsync_VerifiedPhone_RefusesToMoveItWithoutProof()
-    {
-        var user = User.CreateWithPhone("+919876543210", "Phone", "Owner");
-        user.VerifyPhone("+919876543210", DateTimeOffset.UtcNow);
-        var command = new UpdateMyProfileCommand(user.Id, null, "+919000000000", "Phone", "Owner", SecurityVersion: user.SecurityVersion);
-
+        var user = User.FromAccount("member@test.com", "Test Member");
+        user.SetLoginEnabled(enabled);
         _userRepository.GetByIdWithDetailsAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
 
-        var result = await _handler.HandleAsync(command, CancellationToken.None);
+        var result = await _handler.HandleAsync(new(user.Id, "hi-IN", version), CancellationToken.None);
 
-        Assert.True(result.IsError);
-        Assert.Contains(result.Errors, e => e.Code == Errors.Phone.ChangeRequiresProof.Code);
-        Assert.Equal("+919876543210", user.PhoneNumber);
+        Assert.Equal(Errors.Auth.SessionInvalidated.Code, result.FirstError.Code);
+        Assert.Equal("en-IN", user.Language);
         await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task HandleAsync_VerifiedPhoneUnchanged_StillSavesOtherFields()
+    public async Task UpdatesOnlyLanguageAndReturnsAccountProfile()
     {
-        var user = User.CreateWithPhone("+919876543210", "Phone", "Owner");
-        user.VerifyPhone("+919876543210", DateTimeOffset.UtcNow);
-        var command = new UpdateMyProfileCommand(user.Id, null, "+919876543210", "Updated", "Owner", SecurityVersion: user.SecurityVersion);
-
+        var user = User.FromAccount("current@test.com", "First Last");
+        var command = new UpdateMyProfileCommand(user.Id, "hi-IN", user.SecurityVersion);
         _userRepository.GetByIdWithDetailsAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
 
         var result = await _handler.HandleAsync(command, CancellationToken.None);
 
         Assert.False(result.IsError);
-        Assert.Equal("Updated", result.Value.FirstName);
-        Assert.Equal("+919876543210", result.Value.PhoneNumber);
+        Assert.Equal("current@test.com", result.Value.Email);
+        Assert.Equal("First", result.Value.FirstName);
+        Assert.Equal("Last", result.Value.LastName);
+        Assert.Equal("hi-IN", result.Value.Language);
+        await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 }

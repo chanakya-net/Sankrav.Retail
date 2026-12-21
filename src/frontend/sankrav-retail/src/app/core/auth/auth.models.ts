@@ -1,64 +1,3 @@
-export interface LoginRequest {
-  readonly identifier: string;
-  readonly password: string;
-}
-
-export interface RegisterWithEmailRequest {
-  readonly email: string;
-}
-export interface AcceptedMessage {
-  readonly message: string;
-}
-export interface ConfirmEmailEnrollmentRequest {
-  readonly challengeId: string;
-  readonly token: string;
-  readonly password: string;
-  readonly firstName: string;
-  readonly lastName: string;
-}
-export type PhonePurpose = 'enrollment' | 'login' | 'change';
-
-/**
- * What the server tells a caller after queueing a code. It carries a masked destination and the
- * deadlines, never the code, and its shape is the same whether or not a code was actually sent —
- * an ineligible request comes back with an empty challengeId.
- */
-export interface PhoneChallengeReceipt {
-  readonly challengeId: string;
-  readonly maskedDestination: string;
-  readonly resendAllowedAt: string;
-  readonly expiresAt: string;
-}
-
-export interface PhoneAuthAvailability {
-  readonly enabled: boolean;
-}
-
-export interface ConfirmPhoneEnrollmentRequest {
-  readonly challengeId: string;
-  readonly code: string;
-  readonly firstName: string;
-  readonly lastName: string;
-}
-
-export interface ReauthenticationProof {
-  readonly proof: string;
-  readonly expiresAt: string;
-}
-export interface SignInMethods {
-  readonly hasPassword: boolean;
-}
-
-export interface RequestPasswordResetRequest {
-  readonly email: string;
-}
-
-export interface ResetPasswordRequest {
-  readonly email: string;
-  readonly token: string;
-  readonly newPassword: string;
-}
-
 export interface RefreshTokenRequest {
   readonly refreshToken: string;
   /** The shop the expiring token was scoped to, so renewal stays in that shop when it still can. */
@@ -95,6 +34,8 @@ export interface AuthResult {
   readonly shops: readonly UserShop[];
   /** This device's session, so it can recognise itself in its own session list. */
   readonly sessionId?: string | null;
+  /** A hint for the next action. Older sessions fall back to the API's decision. */
+  readonly ownerVerified?: boolean;
 }
 
 /**
@@ -141,6 +82,8 @@ export interface AuthSession {
   readonly activeShopId: string | null;
   readonly shops: readonly UserShop[];
   readonly sessionId?: string | null;
+  /** A hint for the next action. Older sessions fall back to the API's decision. */
+  readonly ownerVerified?: boolean;
 }
 
 export type { ProblemDetails as ApiErrorPayload } from '@sankrav.retail/api';
@@ -148,5 +91,6 @@ export type { ProblemDetails as ApiErrorPayload } from '@sankrav.retail/api';
 export type BootstrapSessionStatus =
   | 'READY'
   | 'UNAUTHENTICATED'
+  | 'ACCESS_PAUSED'
   | 'API_UNREACHABLE'
   | 'REFRESH_FAILED';

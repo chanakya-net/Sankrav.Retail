@@ -163,7 +163,6 @@ public sealed class SlotAssignmentBrowserTests(LicensingPostgreSqlFixture databa
         run.Environment["SLOT_ASSIGNMENT_WEB"] = origin;
         run.Environment["SLOT_ASSIGNMENT_PAYER"] = p.Payer.Email;
         run.Environment["SLOT_ASSIGNMENT_OWNER"] = p.Shops[2].Email;
-        run.Environment["SLOT_ASSIGNMENT_PASSWORD"] = BillingDelegationTests.Password;
         run.Environment["SLOT_ASSIGNMENT_ACCOUNT"] = p.Account.ToString("D");
         run.Environment["SLOT_ASSIGNMENT_TERM"] = term.ToString("D");
         run.Environment["SLOT_ASSIGNMENT_SHOP"] = p.Shops[2].ShopId.ToString("D");

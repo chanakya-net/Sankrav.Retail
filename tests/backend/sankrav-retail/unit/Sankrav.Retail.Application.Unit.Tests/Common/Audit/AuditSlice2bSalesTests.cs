@@ -42,7 +42,7 @@ public sealed class AuditSlice2bSalesTests
     public async Task SyncOfflineSales_SetsDeviceAuditActorScopeDuringSyncAndRestoresAfterwards()
     {
         var actorScope = new AuditActorScope();
-        var user = User.CreateWithEmail("cashier@test.com", "hash", "Cashier", "One");
+        var user = User.FromAccount("cashier@test.com", "Cashier One");
         user.AddShopMembership(ShopMembership.Create(ShopId, user.Id, ShopRole.Staff, true));
 
         var userRepo = Substitute.For<IUserRepository>();
@@ -141,7 +141,7 @@ public sealed class AuditSlice2bSalesTests
 #pragma warning restore CA1506
     {
         var actorScope = new AuditActorScope();
-        var manager = User.CreateWithEmail("manager@test.com", "hash", "Shop", "Manager");
+        var manager = User.FromAccount("manager@test.com", "Shop Manager");
         manager.AddShopMembership(ShopMembership.Create(ShopId, manager.Id, ShopRole.Manager, true));
 
         var userRepo = Substitute.For<IUserRepository>();
@@ -212,7 +212,7 @@ public sealed class AuditSlice2bSalesTests
     public async Task ReversePayment_EmitsReceiptReversedAndAllocationReleasedDomainEvents()
 #pragma warning restore CA1506
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Shop", "Owner");
+        var owner = User.FromAccount("owner@test.com", "Shop Owner");
         owner.AddShopMembership(ShopMembership.Create(ShopId, owner.Id, ShopRole.Owner, true));
 
         var userRepo = Substitute.For<IUserRepository>();

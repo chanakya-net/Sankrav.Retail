@@ -248,14 +248,7 @@ public sealed partial class DiscountPricingIntegrationTests
     private static async Task<(string Email, string Token)> RegisterWithEmailAsync(HttpClient client)
     {
         var email = UniqueEmail();
-        var response = await client.EnrollAsync(new
-        {
-            email,
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "User",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}"
-        });
+        var response = await client.SignInAsync(email, "Test User");
         response.EnsureSuccessStatusCode();
         var created = await response.Content.ReadFromJsonAsync<JsonElement>();
         return (email, created.GetProperty("accessToken").GetString()!);
@@ -263,21 +256,14 @@ public sealed partial class DiscountPricingIntegrationTests
 
     private static async Task<string> SignInAsync(HttpClient client, string email)
     {
-        var response = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = "Pass123!Aa" });
+        var response = await client.SignInAsync(email);
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
     }
 
     private static async Task<string> RegisterAsync(HttpClient client)
     {
-        var response = await client.EnrollAsync(new
-        {
-            email = UniqueEmail(),
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "User",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}"
-        });
+        var response = await client.SignInAsync(UniqueEmail(), "Test User");
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("accessToken").GetString()!;

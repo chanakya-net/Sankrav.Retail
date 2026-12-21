@@ -21,7 +21,7 @@ public class ClosePurchaseOrderCommandHandlerTests
 
     private static (User actor, Shop shop) MakeActor(ShopRole role = ShopRole.Owner)
     {
-        var actor = User.CreateWithEmail($"{role.ToString().ToLowerInvariant()}@test.com", "hash", "Test", "User");
+        var actor = User.FromAccount($"{role.ToString().ToLowerInvariant()}@test.com", "Test User");
         var shop = Shop.Create("Main", "Addr", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, role, true));
         return (actor, shop);

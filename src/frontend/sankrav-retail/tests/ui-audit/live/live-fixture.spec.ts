@@ -15,13 +15,13 @@ describe('live API fixture safety', () => {
 
     try {
       requireLiveConfig({
-        INTELIBILL_LIVE_PASSWORD: secret,
+        INTELIBILL_LIVE_SESSION_FILE: secret, INTELIBILL_LIVE_APP_URL: 'https://example.org',
       });
     } catch (error) {
       message = error instanceof Error ? error.message : String(error);
     }
 
-    expect(message).toBe('Missing live UI audit configuration: INTELIBILL_LIVE_USERNAME');
+    expect(message).toBe('Live UI audit app URL must use HTTP(S) on a local hostname.');
     expect(message).not.toContain(secret);
     expect(redactLiveValues(`password=${secret}`, [secret])).toBe('password=[REDACTED]');
     expect(redactHeaders({ authorization: `Bearer ${secret}` }, [secret])).toEqual({

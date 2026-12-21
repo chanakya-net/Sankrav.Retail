@@ -4,8 +4,6 @@ import type { AuthSession } from './auth.models';
 
 const LOCAL_SESSION_KEY = 'inventory.auth.session.local';
 const SESSION_SESSION_KEY = 'inventory.auth.session.temporary';
-const LAST_IDENTIFIER_KEY = 'inventory.auth.last-identifier';
-const LEGACY_LAST_EMAIL_KEY = 'inventory.auth.last-email';
 const LANGUAGE_KEY = 'inventory.preferences.language';
 
 @Injectable({ providedIn: 'root' })
@@ -29,21 +27,6 @@ export class AuthStorage {
   clearSession(): void {
     localStorage.removeItem(LOCAL_SESSION_KEY);
     sessionStorage.removeItem(SESSION_SESSION_KEY);
-  }
-
-  saveLastIdentifier(identifier: string): void {
-    localStorage.setItem(LAST_IDENTIFIER_KEY, identifier);
-  }
-
-  getLastIdentifier(): string {
-    return this.tryRead(() => localStorage.getItem(LAST_IDENTIFIER_KEY))
-      ?? this.tryRead(() => localStorage.getItem(LEGACY_LAST_EMAIL_KEY))
-      ?? '';
-  }
-
-  clearLastIdentifier(): void {
-    localStorage.removeItem(LAST_IDENTIFIER_KEY);
-    localStorage.removeItem(LEGACY_LAST_EMAIL_KEY);
   }
 
   saveLanguage(language: string): void {
@@ -92,6 +75,7 @@ export class AuthStorage {
         // Which device session this is. Dropping it would leave a reloaded tab unable to recognise
         // a renewal another tab made for the same session.
         sessionId: parsed.sessionId ?? null,
+        ownerVerified: typeof parsed.ownerVerified === 'boolean' ? parsed.ownerVerified : undefined,
       };
     } catch {
       storage.removeItem(key);

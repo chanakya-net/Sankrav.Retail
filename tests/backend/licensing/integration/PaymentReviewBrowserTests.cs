@@ -88,7 +88,6 @@ public sealed class PaymentReviewBrowserTests(LicensingPostgreSqlFixture databas
             seed,
             adminTime = fixture.Hosts.Fixture.Clock.Now.ToUnixTimeSeconds(),
             merchant = held.Package.Payer.Email,
-            merchantPassword = BillingDelegationTests.Password,
         }, cancellationToken: ct);
     }
 

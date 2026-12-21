@@ -50,11 +50,10 @@ public sealed class AuditSlice2dMembersTests
             shopId,
             inviteeEmail,
             ShopRole.Manager,
-            tokenHash,
             actorId,
             inviterAuthorityVersion: 3,
             expiresAt: Now.AddDays(7),
-            pendingUserId: Guid.NewGuid(),
+            now: Now,
             actorRole: ShopRole.Owner);
 
         var domainEvent = Assert.Single(invitation.DomainEvents);
@@ -78,7 +77,7 @@ public sealed class AuditSlice2dMembersTests
         Assert.Equal(actorId.ToString("D"), doc.RootElement.GetProperty("actor").GetProperty("userId").GetString());
         Assert.Equal("Owner", doc.RootElement.GetProperty("actor").GetProperty("role").GetString());
         Assert.Equal("Manager", doc.RootElement.GetProperty("summary").GetProperty("invitedRole").GetString());
-        Assert.Equal("true", doc.RootElement.GetProperty("summary").GetProperty("provisionsPendingAccount").GetString());
+        Assert.Equal("false", doc.RootElement.GetProperty("summary").GetProperty("provisionsPendingAccount").GetString());
     }
 
     [Fact]
@@ -91,10 +90,9 @@ public sealed class AuditSlice2dMembersTests
             shopId,
             "revoke-me@example.com",
             ShopRole.Staff,
-            "hash",
             actorId,
             1,
-            Now.AddDays(7));
+            Now.AddDays(7), Now);
         invitation.ClearDomainEvents();
 
         invitation.Revoke(Now, actorId, ShopRole.Owner, "Superseded");
@@ -127,11 +125,10 @@ public sealed class AuditSlice2dMembersTests
             shopId,
             "onboard-me@example.com",
             ShopRole.Manager,
-            "hash",
             inviterId,
             1,
             Now.AddDays(7),
-            pendingUserId);
+            Now);
         invitation.ClearDomainEvents();
 
         invitation.Accept(
@@ -225,14 +222,10 @@ public sealed class AuditSlice2dMembersTests
         var actorId = Guid.NewGuid();
         var authority = Substitute.For<IMembershipAuthorityRepository>();
         var shops = Substitute.For<IShopRepository>();
-        var mail = Substitute.For<IIdentityMailOutbox>();
-        var onboardingPolicy = Substitute.For<IInvitationOnboardingPolicy>();
         var tenantScope = Substitute.For<ITenantWriteScope>();
         var clock = Substitute.For<TimeProvider>();
 
         clock.GetUtcNow().Returns(Now);
-        mail.Enabled.Returns(true);
-        onboardingPolicy.ProvisionPendingUsersEnabled.Returns(false);
         authority.BeginAsync(Arg.Any<CancellationToken>()).Returns(Substitute.For<IAsyncDisposable>());
         authority.LockShopAsync(shopId, Arg.Any<CancellationToken>()).Returns(true);
         authority.LockMembershipAsync(shopId, actorId, Arg.Any<CancellationToken>())
@@ -246,7 +239,7 @@ public sealed class AuditSlice2dMembersTests
         authority.When(a => a.AddInvitation(Arg.Any<ShopInvitation>()))
             .Do(call => added = call.Arg<ShopInvitation>());
 
-        var sut = new InviteShopMemberCommandHandler(authority, shops, mail, onboardingPolicy, tenantScope, clock);
+        var sut = new InviteShopMemberCommandHandler(authority, shops, new InvitationLifetime(7), tenantScope, clock);
         var result = await sut.HandleAsync(
             new InviteShopMemberCommand(actorId, shopId, "newmember@example.com", "Manager"),
             CancellationToken.None);
@@ -276,10 +269,9 @@ public sealed class AuditSlice2dMembersTests
             shopId,
             "pending@example.com",
             ShopRole.Staff,
-            "hash",
             actorId,
             1,
-            Now.AddDays(5));
+            Now.AddDays(5), Now);
         invitation.ClearDomainEvents();
 
         var authority = Substitute.For<IMembershipAuthorityRepository>();

@@ -287,11 +287,6 @@
     ></app-create-shop-overlay>
   }
 
-  @if (showChangePasswordOverlay()) {
-    <app-change-password-overlay
-      (closeRequested)="onProfileOverlayClose()"
-    ></app-change-password-overlay>
-  }
 
   <ib-command-palette
     [ariaLabel]="'shell.commandPaletteTitle' | transloco"
@@ -310,3 +305,16 @@
   <ib-confirm-host />
   <ib-toast-host [closeLabel]="'shell.close' | transloco" />
 </div>
+
+@if (owner.prompt()) {
+  <ib-dialog [open]="true" [title]="'profile.security' | transloco" [closeLabel]="'common.close' | transloco"
+    [showFooter]="false" [busy]="owner.busy()" (closed)="owner.prompt.set(null)">
+    <p id="owner-proof" role="alert">{{ (owner.failed() ? 'account.unavailable' : 'account.second-factor-needed') | transloco }}</p>
+    <button ibButton type="button" variant="primary" [disabled]="owner.busy()" (click)="owner.proceed()">
+      {{ 'account.continue' | transloco }}
+    </button>
+    <button ibButton type="button" variant="secondary" [disabled]="owner.busy()" (click)="owner.prompt.set(null)">
+      {{ 'common.cancel' | transloco }}
+    </button>
+  </ib-dialog>
+}

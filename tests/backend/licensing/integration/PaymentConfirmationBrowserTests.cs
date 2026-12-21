@@ -100,7 +100,6 @@ public sealed class PaymentConfirmationBrowserTests(LicensingPostgreSqlFixture d
             adminPassword = AuditHistoryTests.InviteePassword,
             seed,
             merchant = purchase.Payer.Email,
-            merchantPassword = BillingDelegationTests.Password,
             adminTime = fixture.Hosts.Fixture.Clock.GetUtcNow().ToUnixTimeSeconds(),
         }, cancellationToken: ct);
     }

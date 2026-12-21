@@ -79,7 +79,7 @@ public partial class ReassignBatchSupplierCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenFreeReceiptHasNoPayable_ReassignsBatchOnly()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         owner.AddShopMembership(ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true));
 
@@ -134,7 +134,7 @@ public partial class ReassignBatchSupplierCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenPricedBatchHasNoPayable_ReturnsLedgerEntryInvalid()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         owner.AddShopMembership(ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true));
 
@@ -175,7 +175,7 @@ public partial class ReassignBatchSupplierCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenCurrentSupplierReal_ReturnsCannotReassignFromRealSupplier()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         owner.AddShopMembership(ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true));
 
@@ -229,7 +229,7 @@ public partial class ReassignBatchSupplierCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenActorNotOwner_ReturnsUserIsNotOwner()
     {
-        var manager = User.CreateWithEmail("manager@test.com", "hash", "Manager", "User");
+        var manager = User.FromAccount("manager@test.com", "Manager User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         manager.AddShopMembership(ShopMembership.Create(shop.Id, manager.Id, ShopRole.Manager, true));
 
@@ -250,7 +250,7 @@ public partial class ReassignBatchSupplierCommandHandlerTests
     public async Task HandleAsync_WhenAPostedEntryMonthIsClosed_ChangesNothing()
 #pragma warning restore CA1506
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         owner.AddShopMembership(ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true));
         var systemSupplier = Supplier.CreateUnknownSystemSupplier(shop.Id);

@@ -3,6 +3,7 @@ import Foundation
 enum MerchantFailure: Error, Equatable {
     case rejected(status: Int, code: String?, retryAfter: Date?, enforced: Bool? = nil)
     case expired
+    case secondFactor
     case offline
     case invalidResponse
     case storage
@@ -21,6 +22,7 @@ enum MerchantFailure: Error, Equatable {
     var message: String {
         switch self {
         case .expired: "session_expired"
+        case .secondFactor: "account_mfa"
         case .offline: "offline"
         case .storage: "storage_unavailable"
         case .partyUncertain: "party_save_unknown"
@@ -35,15 +37,8 @@ enum MerchantFailure: Error, Equatable {
     private static func rejection(_ status: Int, _ code: String?) -> String {
         if status == 429 { return "throttled" }
         switch code {
-        case "Auth.InvalidChallenge": return "invalid_code"
-        case "Auth.InvalidCredentials": return "invalid_credentials"
-        case "Auth.UserLoginDisabled": return "login_disabled"
-        case "Auth.PhoneDeliveryUnavailable", "Auth.PhoneEnrollmentUnavailable", "Auth.PhoneUnavailable":
-            return "phone_unavailable"
-        case "Auth.RecoverySupportRequired": return "recovery_required"
-        case "Auth.InvalidEmail": return "invalid_email"
-        case "Auth.EmailDeliveryUnavailable": return "email_unavailable"
-        case "Auth.InvalidPhoneNumber": return "invalid_phone"
+        case "Account.AccessUnavailable": return "account_unavailable"
+        case "Account.SecondFactorNeeded": return "account_mfa"
         case "Auth.SessionInvalidated", "Billing.SessionInvalid": return "session_expired"
         case "Shop.GstLookupPending": return "loading"
         case "Shop.GstLookupExpired": return "gst_expired"

@@ -66,9 +66,9 @@ public class RecordCustomerPaymentCommandHandlerTests
 
     private static (User owner, User manager, User staff, Shop shop, Customer customer) BuildFixture()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
-        var manager = User.CreateWithEmail("manager@test.com", "hash", "Manager", "User");
-        var staff = User.CreateWithEmail("staff@test.com", "hash", "Staff", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
+        var manager = User.FromAccount("manager@test.com", "Manager User");
+        var staff = User.FromAccount("staff@test.com", "Staff User");
 
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         var ownerMembership = ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true);
@@ -153,7 +153,7 @@ public class RecordCustomerPaymentCommandHandlerTests
     public async Task HandleAsync_MembershipMissing_ReturnsMembershipNotFound()
     {
         var fixture = BuildFixture();
-        var outsider = User.CreateWithEmail("outsider@test.com", "hash", "Out", "Sider");
+        var outsider = User.FromAccount("outsider@test.com", "Out Sider");
         var command = new RecordCustomerPaymentCommand(
             outsider.Id, fixture.shop.Id, fixture.customer.Id,
             100m, DateOnly.FromDateTime(DateTime.UtcNow), null, "pay-1");

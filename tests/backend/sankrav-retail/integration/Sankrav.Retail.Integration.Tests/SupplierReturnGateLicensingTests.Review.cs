@@ -257,7 +257,7 @@ public sealed partial class SupplierReturnGateLicensingTests
         var configured = host.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
             services.AddSingleton<IInterceptor>(step)));
         var client = configured.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
-        IdentityTestMailbox.Factories.Add(client, configured);
+        AccountTestSession.Factories.Add(client, configured);
         return client;
     }
 

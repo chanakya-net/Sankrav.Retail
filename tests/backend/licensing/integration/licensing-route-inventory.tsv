@@ -226,6 +226,7 @@ business	POST	/internal/licensing/v1/customer/shops/{shop:guid}/reopening-reques
 business	GET	/internal/licensing/v1/customer/shops/{shop:guid}/status	schemes=MerchantBillingDelegation;requirements=authenticated	-	-	-	-
 business	GET	/internal/licensing/v1/customer/shops/{shop:guid}/trial	schemes=MerchantBillingDelegation;requirements=authenticated	-	-	-	-
 business	POST	/internal/licensing/v1/merchant-events/acknowledgement	-	anonymous	-	-	-
+business	POST	/internal/licensing/v1/merchant-events/billing-ownership	-	anonymous	-	-	-
 business	POST	/internal/licensing/v1/merchant-events/capacity-reduction	-	anonymous	-	-	-
 business	POST	/internal/licensing/v1/merchant-events/capacity-reservation	-	anonymous	-	-	-
 business	POST	/internal/licensing/v1/merchant-events/coverage-replacement-consent	-	anonymous	-	-	-

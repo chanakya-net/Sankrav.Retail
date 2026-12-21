@@ -306,7 +306,6 @@ struct DashboardView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Measure.regular) {
                 if let notice = model.notice { Notice(key: notice, tone: .error) }
-                if model.deletionRequested { Notice(key: "deletion_requested", tone: .success) }
                 if model.busy { ProgressView("loading") }
                 Heading(navigation.selection)
                 GroupedSection {
@@ -373,7 +372,6 @@ struct DashboardView: View {
                 Button("logout") { model.logout() }
                 Divider()
                 Button("delete_account", role: .destructive) { confirmingDeletion = true }
-                    .disabled(model.deletionRequested)
             } label: {
                 VStack(alignment: .leading, spacing: Measure.micro) {
                     Text(verbatim: shop.shopName).font(TypeScale.headline).lineLimit(2)

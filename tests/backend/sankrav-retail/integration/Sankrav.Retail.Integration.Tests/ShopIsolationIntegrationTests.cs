@@ -53,8 +53,8 @@ public sealed class ShopIsolationIntegrationTests(PostgreSqlTestFixture fixture)
     [Fact]
     public async Task GetMyShops_WhenValid_ReturnsDefaultShopFirst()
     {
-        var user = User.CreateWithEmail("user@test.com", "hash", "First", "Last");
-        user.VerifyEmail("user@test.com");
+        var user = User.FromAccount("user@test.com", "First Last");
+
 
         var firstShop = CreateTestShop("First");
         var firstMembership = ShopMembership.Create(firstShop.Id, user.Id, ShopRole.Owner, false);
@@ -103,7 +103,7 @@ public sealed class ShopIsolationIntegrationTests(PostgreSqlTestFixture fixture)
         var membership = await db.ShopMemberships.SingleAsync(x => x.ShopId == shopId);
         membership.ChangeAuthority(ShopRole.Manager, MembershipStatus.Active);
         await db.SaveChangesAsync();
-        using var login = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = "Pass123!Aa" });
+        using var login = await client.SignInAsync(email);
         Authenticate(client, await ReadAsync(login));
 
         using var response = await client.PutAsJsonAsync($"/api/shops/{shopId}", UpdateProfile);
@@ -121,13 +121,7 @@ public sealed class ShopIsolationIntegrationTests(PostgreSqlTestFixture fixture)
 
     private static async Task<Guid> EnrollAndCreateShopAsync(HttpClient client, string email)
     {
-        using var enrolled = await client.EnrollAsync(new
-        {
-            email,
-            password = "Pass123!Aa",
-            firstName = "Fixture",
-            lastName = "Owner",
-        });
+        using var enrolled = await client.SignInAsync(email, "Fixture Owner");
         Authenticate(client, await ReadAsync(enrolled));
         using var created = await client.PostAsJsonAsync("/api/shops", new
         { name = "Old Shop", address = "Old Road", city = "City", state = "State", pincode = "560002" });

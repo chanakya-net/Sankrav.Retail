@@ -31,7 +31,6 @@ public sealed partial class SubscriptionPlanSwitchTests
             ["ACCOUNT"] = upgrade.Account.ToString("D"),
             ["TARGET"] = upgrade.Plan.ToString("D"),
             ["OWNER"] = upgrade.Payer.Email,
-            ["PASSWORD"] = BillingDelegationTests.Password,
             ["EVIDENCE"] = evidence,
         };
         await RefundApprovalBrowserTests.RunBrowserAsync(frontend, targets, "purchase", evidence, config, "PLAN_SWITCH_", output, ct);

@@ -21,7 +21,6 @@ namespace Sankrav.Retail.Integration.Tests;
 [Collection("Integration Tests")]
 public sealed class ShopSwitchingUnderRlsTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
 {
-    private const string SharedPassword = "Pass123!Aa";
 
     private readonly ApiWebApplicationFactory _factory = new(fixture);
 
@@ -43,19 +42,11 @@ public sealed class ShopSwitchingUnderRlsTests(PostgreSqlTestFixture fixture) : 
 
     private static string UniqueEmail(string prefix) => $"rls-{prefix}-{Guid.NewGuid():N}@test.com";
 
-    private static string UniquePhone() => $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}";
 
     private static async Task<(Guid UserId, string Email, string AccessToken)> EnrollAsync(HttpClient client, string prefix)
     {
         var email = UniqueEmail(prefix);
-        var response = await client.EnrollAsync(new
-        {
-            email,
-            password = SharedPassword,
-            firstName = "Verified",
-            lastName = "Account",
-            phoneNumber = UniquePhone(),
-        });
+        var response = await client.SignInAsync(email, "Verified Account");
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return (
@@ -170,7 +161,7 @@ public sealed class ShopSwitchingUnderRlsTests(PostgreSqlTestFixture fixture) : 
 
         // No token, so both app.current_user_id and app.active_shop_id are empty
         // while the memberships are read and the selection is written.
-        var response = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = SharedPassword });
+        var response = await client.SignInAsync(email);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -187,7 +178,7 @@ public sealed class ShopSwitchingUnderRlsTests(PostgreSqlTestFixture fixture) : 
 
         var (_, shoplessEmail, _) = await EnrollAsync(client, "shopless");
 
-        var response = await client.PostAsJsonAsync("/api/auth/login", new { identifier = shoplessEmail, password = SharedPassword });
+        var response = await client.SignInAsync(shoplessEmail);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -212,19 +203,11 @@ public sealed class ShopSwitchingUnderRlsTests(PostgreSqlTestFixture fixture) : 
         invite.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerShopToken);
         invite.Content = JsonContent.Create(new { email = invitedEmail, role = "Manager" });
         (await client.SendAsync(invite)).EnsureSuccessStatusCode();
-        var (invitationId, invitationToken) = await IdentityTestMailbox.ReadInvitationAsync(_factory, invitedEmail);
+        var (invitationId, invitationToken) = await AccountTestSession.ReadInvitationAsync(_factory, invitedEmail);
 
-        // Accepting locks the *inviter's* membership row in a shop the actor is not
-        // a member of yet, while the request's context still names the actor's own shop.
-        using var accept = new HttpRequestMessage(HttpMethod.Post, $"/api/invitations/{invitationId}/accept");
-        accept.Headers.Authorization = new AuthenticationHeaderValue("Bearer", invitedScopedToken);
-        accept.Content = JsonContent.Create(new { token = invitationToken });
-        var response = await client.SendAsync(accept);
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var response = await client.SignInAsync(invitedEmail, handoff: invitationToken);
         var membership = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal(invitedShop, membership.GetProperty("shopId").GetGuid());
-        Assert.Equal("Manager", membership.GetProperty("role").GetString());
+        Assert.Equal(invitedShop, membership.GetProperty("activeShopId").GetGuid());
 
         var persisted = await ReadMembershipAsync(invitedShop, invitedUserId);
         Assert.Equal(Domain.Enums.ShopRole.Manager, persisted.Role);
@@ -265,12 +248,9 @@ public sealed class ShopSwitchingUnderRlsTests(PostgreSqlTestFixture fixture) : 
         invite.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerShopToken);
         invite.Content = JsonContent.Create(new { email = memberEmail, role = "Staff" });
         (await client.SendAsync(invite)).EnsureSuccessStatusCode();
-        var (invitationId, invitationToken) = await IdentityTestMailbox.ReadInvitationAsync(_factory, memberEmail);
+        var (invitationId, invitationToken) = await AccountTestSession.ReadInvitationAsync(_factory, memberEmail);
 
-        using var accept = new HttpRequestMessage(HttpMethod.Post, $"/api/invitations/{invitationId}/accept");
-        accept.Headers.Authorization = new AuthenticationHeaderValue("Bearer", memberToken);
-        accept.Content = JsonContent.Create(new { token = invitationToken });
-        (await client.SendAsync(accept)).EnsureSuccessStatusCode();
+        using var joined = await client.SignInAsync(memberEmail, handoff: invitationToken);
 
         var response = await GetAsync(client, ownerShopToken, "/api/users");
 

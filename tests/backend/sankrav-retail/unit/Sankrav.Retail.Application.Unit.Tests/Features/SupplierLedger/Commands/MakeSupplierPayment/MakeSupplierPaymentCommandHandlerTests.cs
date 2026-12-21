@@ -70,7 +70,7 @@ public class MakeSupplierPaymentCommandHandlerTests
 
     private static (User owner, Shop shop, Supplier supplier) BuildOwnerShopSupplier()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         var membership = ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true);
         owner.AddShopMembership(membership);
@@ -144,7 +144,7 @@ public class MakeSupplierPaymentCommandHandlerTests
     public async Task HandleAsync_ManagerRole_ReturnsSuccess()
     {
         var (_, shop, supplier) = BuildOwnerShopSupplier();
-        var manager = User.CreateWithEmail("manager@test.com", "hash", "Manager", "User");
+        var manager = User.FromAccount("manager@test.com", "Manager User");
         manager.AddShopMembership(ShopMembership.Create(shop.Id, manager.Id, ShopRole.Manager, false));
 
         _userRepository.GetByIdWithDetailsAsync(manager.Id, Arg.Any<CancellationToken>()).Returns(manager);
@@ -159,7 +159,7 @@ public class MakeSupplierPaymentCommandHandlerTests
     public async Task HandleAsync_StaffRole_ReturnsForbidden()
     {
         var (_, shop, supplier) = BuildOwnerShopSupplier();
-        var staff = User.CreateWithEmail("staff@test.com", "hash", "Staff", "User");
+        var staff = User.FromAccount("staff@test.com", "Staff User");
         staff.AddShopMembership(ShopMembership.Create(shop.Id, staff.Id, ShopRole.Staff, false));
 
         _userRepository.GetByIdWithDetailsAsync(staff.Id, Arg.Any<CancellationToken>()).Returns(staff);
@@ -185,7 +185,7 @@ public class MakeSupplierPaymentCommandHandlerTests
     [Fact]
     public async Task HandleAsync_MembershipNotFound_ReturnsMembershipError()
     {
-        var actor = User.CreateWithEmail("actor@test.com", "hash", "Actor", "User");
+        var actor = User.FromAccount("actor@test.com", "Actor User");
         _userRepository.GetByIdWithDetailsAsync(actor.Id, Arg.Any<CancellationToken>()).Returns(actor);
 
         var result = await CreateHandler().HandleAsync(BuildCommand(actor.Id, Guid.NewGuid(), Guid.NewGuid()), CancellationToken.None);

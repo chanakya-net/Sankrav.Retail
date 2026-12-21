@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 using Sankrav.Retail.Integration.Tests;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -14,6 +15,7 @@ try
     factory.UseKestrel(options => options.Listen(IPAddress.Loopback, 0));
     await factory.InitializeAsync();
     factory.StartServer();
+    MerchantAccountBrowser.ConfigureBrowser(factory);
     var origin = factory.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single();
     Reply(new { origin, keyId = offline.KeyId, publicKey = offline.PublicKey });
 
@@ -23,8 +25,11 @@ try
         var request = message.RootElement;
         switch (request.GetProperty("command").GetString())
         {
-            case "mailbox":
-                Reply(await OnboardingBrowserProbe.ReadEnrollmentAsync(factory, request.GetProperty("email").GetString()!));
+            case "sign-in":
+                using (var signIn = await factory.SignInAsync(request.GetProperty("email").GetString()!, "Merchant Owner"))
+                {
+                    Reply(await signIn.Content.ReadFromJsonAsync<JsonElement>());
+                }
                 break;
             case "snapshot":
                 Reply(

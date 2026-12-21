@@ -157,8 +157,8 @@ public sealed class PurchaseOrderSplitQueryAndPreparedStatementTests(PostgreSqlT
             .Options;
 
         await using var db = new ApplicationDbContext(options);
-        var userA = User.CreateWithEmail($"po-a-{Guid.NewGuid():N}@split.test", "hash", "Owner", "A");
-        var userB = User.CreateWithEmail($"po-b-{Guid.NewGuid():N}@split.test", "hash", "Owner", "B");
+        var userA = User.FromAccount($"po-a-{Guid.NewGuid():N}@split.test", "Owner A");
+        var userB = User.FromAccount($"po-b-{Guid.NewGuid():N}@split.test", "Owner B");
         var shopA = Shop.Create("Split Shop A", "Addr", "City", "Karnataka", "560001", null, null, null);
         var shopB = Shop.Create("Split Shop B", "Addr", "City", "Karnataka", "560001", null, null, null);
         var supplier = Supplier.CreateUnknownSystemSupplier(shopA.Id);
@@ -275,8 +275,8 @@ public sealed class PurchaseOrderSplitQueryAndPreparedStatementTests(PostgreSqlT
             .Options;
 
         await using var db = new ApplicationDbContext(options);
-        var userA = User.CreateWithEmail($"prep-a-{Guid.NewGuid():N}@split.test", "hash", "Prep", "A");
-        var userB = User.CreateWithEmail($"prep-b-{Guid.NewGuid():N}@split.test", "hash", "Prep", "B");
+        var userA = User.FromAccount($"prep-a-{Guid.NewGuid():N}@split.test", "Prep A");
+        var userB = User.FromAccount($"prep-b-{Guid.NewGuid():N}@split.test", "Prep B");
         var shopA = Shop.Create("Prep Shop A", "Addr", "City", "Karnataka", "560001", null, null, null);
         var shopB = Shop.Create("Prep Shop B", "Addr", "City", "Karnataka", "560001", null, null, null);
         var itemA = Item.Create(shopA.Id, "Prep Item A", null, "pcs", $"PA-{Guid.NewGuid():N}"[..16], true, userA.Id);

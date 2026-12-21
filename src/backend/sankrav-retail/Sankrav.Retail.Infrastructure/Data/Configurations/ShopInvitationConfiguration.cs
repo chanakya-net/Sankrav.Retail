@@ -11,6 +11,7 @@ internal sealed class ShopInvitationConfiguration : IEntityTypeConfiguration<Sho
         builder.ToTable("shop_invitations");
 
         builder.HasKey(x => x.Id);
+        builder.HasIndex(x => x.NextAttempt).HasFilter("next_attempt IS NOT NULL");
 
         builder.Property(x => x.Email).HasMaxLength(256).IsRequired();
 
@@ -19,23 +20,12 @@ internal sealed class ShopInvitationConfiguration : IEntityTypeConfiguration<Sho
             .HasMaxLength(32)
             .IsRequired();
 
-        builder.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
 
         // At most one live offer per shop and address, so a resend supersedes rather than stacks
         // and two concurrent invitations cannot both be accepted.
         builder.HasIndex(x => new { x.ShopId, x.Email })
             .HasFilter("accepted_at IS NULL AND revoked_at IS NULL")
             .IsUnique();
-
-        builder.Property(x => x.PendingUserId);
-
-        builder.HasOne<User>()
-            .WithMany()
-            .HasForeignKey(x => x.PendingUserId)
-            .OnDelete(DeleteBehavior.SetNull);
-
-        builder.HasIndex(x => x.PendingUserId)
-            .HasFilter("pending_user_id IS NOT NULL");
 
         builder.HasIndex(x => new { x.ShopId, x.CreatedAt });
     }

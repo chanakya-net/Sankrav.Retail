@@ -100,7 +100,7 @@ extension MerchantSession {
             return try await settleTrial(scope, saved: saved, receipt: receipt)
         } catch let failure as MerchantFailure {
             switch failure {
-            case .expired, .storage, .superseded, .rejected(429, _, _, _): throw failure
+            case .expired, .secondFactor, .storage, .superseded, .rejected(429, _, _, _): throw failure
             case .rejected(403, _, _, _): return .denied
             case .rejected(409, "Trial.OperationPending", _, _) where mode == .submit:
                 try check(scope.account)

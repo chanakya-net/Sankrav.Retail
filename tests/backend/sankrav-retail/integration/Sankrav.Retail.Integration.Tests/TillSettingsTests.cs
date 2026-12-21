@@ -38,14 +38,7 @@ public sealed class TillSettingsTests(PostgreSqlTestFixture fixture)
         using var factory = new ApiWebApplicationFactory(fixture);
         await factory.InitializeAsync();
         using var client = factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
-        using var registered = await client.EnrollAsync(
-            new
-            {
-                email = $"till-settings-{Guid.NewGuid():N}@example.test",
-                password = "Pass123!Aa",
-                firstName = "Setup",
-                lastName = "Owner"
-            });
+        using var registered = await client.SignInAsync($"till-settings-{Guid.NewGuid():N}@example.test", "Setup Owner");
         registered.EnsureSuccessStatusCode();
         var auth = await registered.Content.ReadFromJsonAsync<JsonElement>();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.GetProperty("accessToken").GetString());

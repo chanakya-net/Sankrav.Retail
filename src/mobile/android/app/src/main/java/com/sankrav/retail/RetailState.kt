@@ -3,8 +3,6 @@ package com.sankrav.retail
 import com.sankrav.retail.core.session.Account
 import com.sankrav.retail.core.ui.Problem
 import com.sankrav.retail.features.auth.AuthAction
-import com.sankrav.retail.features.auth.AuthState
-import com.sankrav.retail.features.auth.AuthStep
 import com.sankrav.retail.features.dashboard.DashboardAction
 import com.sankrav.retail.features.dashboard.DashboardState
 import com.sankrav.retail.features.parties.PartiesState
@@ -28,9 +26,7 @@ internal sealed interface Stage {
 
     data object Dashboard : Stage
 
-    data class Auth(
-        val form: AuthState = AuthState(),
-    ) : Stage
+    class Auth : Stage
 
     data class Setup(
         val form: ShopState,
@@ -49,7 +45,6 @@ internal enum class Panel {
     Form,
     Settings,
     Deletion,
-    Confirmation,
 }
 
 internal data class RetailState(
@@ -57,8 +52,7 @@ internal data class RetailState(
     val account: Account? = null,
     val appearance: Appearance? = null,
     val panel: Panel = Panel.Form,
-    val phoneAvailable: Boolean = false,
-    val phoneUnavailable: Boolean = false,
+    val browser: String? = null,
     val logoutIncomplete: Boolean = false,
     val busy: Boolean = false,
     val problem: Problem? = null,
@@ -76,10 +70,6 @@ internal data class RetailState(
         get() =
             panel != Panel.Form ||
                 when (stage) {
-                    is Stage.Auth -> {
-                        stage.form.step != AuthStep.Login
-                    }
-
                     is Stage.Setup -> {
                         when (stage.form.step) {
                             ShopStep.Picker -> account?.activeShop != null

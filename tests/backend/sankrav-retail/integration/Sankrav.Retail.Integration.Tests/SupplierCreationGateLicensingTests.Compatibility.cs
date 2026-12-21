@@ -159,23 +159,23 @@ public sealed partial class SupplierCreationGateLicensingTests
     private static async Task SignInStaffAsync(HttpClient owner, HttpClient staff, Guid shop)
     {
         var email = $"supplier-creation-gate-staff-{Guid.NewGuid():N}@fixture.test";
-        const string password = "Pass123!Aa";
+
         using var seed = new HttpRequestMessage(HttpMethod.Post, "/api/users");
         seed.Headers.Authorization = owner.DefaultRequestHeaders.Authorization;
         seed.Content = JsonContent.Create(new
         {
             shopIds = new[] { shop },
             email,
-            password,
+
             firstName = "Test",
             lastName = "Staff",
-            confirmPassword = password,
+
             phoneNumber = "+919876543211",
             role = "Staff",
         });
         using var seeded = await owner.SeedVerifiedStaffAsync(seed);
         seeded.EnsureSuccessStatusCode();
-        using var login = await staff.PostAsJsonAsync("/api/auth/login", new { identifier = email, password }, Ct);
+        using var login = await staff.SignInAsync(email);
         staff.DefaultRequestHeaders.Authorization = new("Bearer", (await ReadSuccessAsync(login)).GetProperty("accessToken").GetString());
     }
 }

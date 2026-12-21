@@ -32,15 +32,22 @@ public class TokenServiceTests
         return new TokenService(options, signer ?? new HmacJwtSigner(options), timeProvider);
     }
 
-    private static User CreateUser()
+    private static User CreateUser() => User.FromAccount("ada@example.com", "Ada Lovelace");
+
+    private static AuthSession CreateSession(User user, Guid? activeShopId = null, bool strong = true)
     {
-        var user = User.CreateWithEmail("ada@example.com", "hashed-password", "Ada", "Lovelace", "9876500001");
-        user.VerifyEmail("ada@example.com");
-        return user;
+        var session = AuthSession.Start(user.Id, user.SecurityVersion, "1", activeShopId, DeviceMetadata.Unknown, Now, Now.AddDays(7));
+        session.Bind(new AccountSessionProof(Guid.NewGuid(), "central", 1, Now.AddDays(7), Now, strong, "web", null));
+        return session;
     }
 
-    private static AuthSession CreateSession(User user, Guid? activeShopId = null) =>
-        AuthSession.Start(user.Id, user.SecurityVersion, "1", activeShopId, DeviceMetadata.Unknown, Now, Now.AddDays(7));
+    [Fact]
+    public async Task OwnerCannotMintWithoutStrongProof()
+    {
+        var user = CreateUser();
+        var session = CreateSession(user, Guid.NewGuid(), strong: false);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => CreateService().GenerateAccessTokenAsync(user, session, "Owner"));
+    }
 
     [Fact]
     public async Task GenerateAccessTokenAsync_ProducesATokenTheStandardHandlerAccepts()

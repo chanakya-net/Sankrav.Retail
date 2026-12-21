@@ -1,154 +1,143 @@
-import { type OnInit, ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IbButtonDirective } from '@sankrav.retail/ui';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideEye, LucideEyeOff } from '@lucide/angular';
-import { Store } from '@ngrx/store';
+import { IbButtonDirective } from '@sankrav.retail/ui';
 
-import type { ApiErrorPayload } from '../../../core/auth/auth.models';
+import { AccountAccess } from '../../../core/auth/account-access';
+import { takeEntry } from '../../../core/auth/account-entry';
+import { AccountNavigation, type Refusal, appLink } from '../../../core/auth/account-navigation';
 import { AuthService } from '../../../core/auth/auth.service';
-import { identityFailureMessage } from '../../../core/auth/identity-errors';
-import { IdentityFlowService } from '../../../core/auth/identity-flow.service';
-import { LocalizationService } from '../../../core/i18n/localization.service';
-import type { RootState } from '../../../core/state/app.state';
-import { InputValidators } from '../../../shared/forms/input-validation';
+import { OwnerIntent } from '../../../core/auth/owner-intent';
+import { takeCoverageShare } from '../../../core/auth/pending-coverage-share';
 import { AuthPageShellComponent } from '../components/auth-page-shell.component';
 
 @Component({
   selector: 'app-login-page',
-  standalone: true,
-  imports: [
-    AuthPageShellComponent,
-    ReactiveFormsModule,
-    RouterLink,
-    TranslocoPipe,
-    IbButtonDirective,
-    LucideEye,
-    LucideEyeOff,
-  ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AuthPageShellComponent, IbButtonDirective, TranslocoPipe],
   templateUrl: './login-page.component.html',
-  styleUrl: './login-page.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LoginPageComponent implements OnInit {
-  private readonly authService = inject(AuthService);
-  private readonly formBuilder = inject(FormBuilder);
+export class LoginPageComponent {
+  private readonly route = inject(ActivatedRoute).snapshot;
   private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
-  private readonly store = inject(Store<RootState>);
-  private readonly localizationService = inject(LocalizationService);
-  private readonly identityFlow = inject(IdentityFlowService);
-  private readonly destroyRef = inject(DestroyRef);
-
-  /** Hidden until the server says phone sign-in exists here, so nobody is led into a refusal. */
-  readonly phoneAuthEnabled = signal(false);
-  readonly showPassword = signal(false);
-  readonly serverError = signal<string | null>(null);
-  readonly successMessage = signal<string | null>(null);
-  readonly isHttpLoading = this.store.selectSignal((state) => state.httpUi.pendingRequests > 0);
-
-  readonly form = this.formBuilder.nonNullable.group({
-    identifier: ['', InputValidators.requiredText()],
-    password: ['', InputValidators.requiredText()],
-    rememberMe: [true],
+  private readonly account = inject(AccountNavigation);
+  private readonly auth = inject(AuthService);
+  readonly owner = inject(OwnerIntent);
+  private readonly access = inject(AccountAccess);
+  private readonly destroy = inject(DestroyRef);
+  private readonly path = this.route.routeConfig?.path;
+  readonly deletion = this.path === 'account-deletion';
+  readonly fallback = this.path === 'app-return/:channel';
+  readonly busy = signal(false);
+  readonly outcome = signal<Refusal | null>(null);
+  readonly details = signal('');
+  readonly returnUrl = signal('');
+  readonly heading = computed(() => {
+    if (this.deletion) return 'identity.requestDeletion';
+    if (this.fallback || this.returnUrl()) return 'account.openApp';
+    if (this.path === 'join') return 'account.join';
+    return 'shell.appName';
   });
 
-  ngOnInit(): void {
-    if (this.authService.isAuthenticated()) {
-      void this.router.navigateByUrl(this.identityFlow.afterSignIn());
+  constructor() {
+    const params = this.route.queryParamMap;
+    if (this.deletion) {
+      void this.portal('/Account');
+    } else if (this.path === 'join' || this.path === 'app-sign-in') {
+      const entry = takeEntry();
+      if (entry) void this.start(this.path === 'join' ? 'join' : 'app', entry);
+      else this.outcome.set('restart');
+    } else if (this.path === 'login' && params.has('error')) {
+      void this.account.discard();
+      this.handleFailure(params.get('error'));
+    } else if (this.path === 'login' && params.get('complete') === '1') {
+      void this.complete();
+    } else if (this.path === 'login') {
+      this.enterLogin();
+    }
+  }
+
+  private enterLogin(): void {
+    if (this.owner.pendingKey() || this.access.requireMfa()) {
+      this.outcome.set('second-factor-needed');
+    } else if (this.auth.isAuthenticated() && this.needsOwnerSetup()) {
+      void this.start();
+    } else if (this.auth.isAuthenticated()) {
+      void this.router.navigateByUrl(takeCoverageShare() ?? '/');
+    } else if (!this.account.signedOut()) {
+      void this.start();
+    }
+  }
+
+  private needsOwnerSetup(): boolean {
+    return this.auth.session()?.ownerVerified === false && this.auth.needsShopSetup();
+  }
+
+  private handleFailure(error: string | null): void {
+    if (error === 'mfa_enrollment') void this.refused('second-factor-needed');
+    else if (error === 'contact_required') void this.refused('email-needed');
+    else this.outcome.set(error === 'unavailable' ? 'unavailable' : 'restart');
+  }
+
+  async start(mode: 'web' | 'join' | 'app' = 'web', entry: string | null = null): Promise<void> {
+    if (this.busy() || this.owner.busy()) return;
+    if (mode === 'web' && this.owner.pendingKey()) {
+      await this.owner.proceed();
       return;
     }
-
-    const rememberedIdentifier = this.authService.getLastRememberedIdentifier();
-    if (rememberedIdentifier) {
-      this.form.controls.identifier.setValue(rememberedIdentifier);
-      this.form.controls.rememberMe.setValue(true);
-    }
-
-    this.authService
-      .getPhoneAuthAvailability()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (availability) => this.phoneAuthEnabled.set(availability.enabled),
-        error: () => this.phoneAuthEnabled.set(false),
-      });
-
-    const identityStatus = this.route.snapshot.queryParamMap.get('identity');
-    if (identityStatus === 'updated') {
-      this.successMessage.set('identity.signInAgain');
-    }
-    const failureMessage = identityFailureMessage(identityStatus);
-    if (failureMessage) {
-      this.serverError.set(failureMessage);
-    }
-    if (this.identityFlow.pendingVerification()) {
-      this.successMessage.set('identity.originalAccountRequired');
-    }
-    const passwordResetSuccess =
-      this.route.snapshot.queryParamMap.get('passwordReset') === 'success' ||
-      !!this.router.getCurrentNavigation()?.extras.state?.['passwordResetSuccess'];
-    if (passwordResetSuccess) {
-      this.successMessage.set('auth.resetPassword.successMessage');
+    this.busy.set(true);
+    try {
+      const requireMfa = this.outcome() === 'second-factor-needed' || (mode === 'web' &&
+        (this.access.requireMfa() || this.needsOwnerSetup()));
+      const url = await this.account.start(mode, entry, requireMfa);
+      if (!this.destroy.destroyed) location.assign(url);
+    } catch {
+      this.outcome.set('unavailable');
+      this.busy.set(false);
     }
   }
 
-  togglePasswordVisibility(): void {
-    this.showPassword.update((visible) => !visible);
-  }
-
-  onSubmit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
+  private async complete(): Promise<void> {
+    this.busy.set(true);
+    history.replaceState(null, '', '/login');
+    try {
+      const { result, ownerKey, firstShopUserId } = await this.account.complete();
+      if (this.destroy.destroyed) return;
+      if (firstShopUserId) {
+        const url = await this.account.start('web', null, true, undefined, firstShopUserId);
+        if (!this.destroy.destroyed) location.assign(url);
+      } else if (result.outcome === 'signed-in') {
+        await this.auth.applyAuthResult(result.session);
+        this.owner.authorize(ownerKey, result.session.user.id);
+        await this.router.navigateByUrl(takeCoverageShare() ?? '/', { replaceUrl: true });
+      } else if (result.outcome === 'app-return') {
+        const link = appLink(result.returnUrl);
+        this.returnUrl.set(link.href);
+        document.cookie = '__Secure-retail-auto=1; Max-Age=5; Path=' + link.pathname + '; Secure; SameSite=Strict';
+        if (navigator.cookieEnabled) location.assign(link);
+      } else {
+        await this.refused(result.outcome);
+      }
+    } catch (error) {
+      const status = error instanceof HttpErrorResponse ? error.status : 0;
+      this.outcome.set(status && status < 500 ? 'restart' : 'unavailable');
+    } finally {
+      this.busy.set(false);
     }
-
-    this.serverError.set(null);
-    this.successMessage.set(null);
-
-    const { identifier, password, rememberMe } = this.form.getRawValue();
-
-    this.authService
-      .login(identifier.trim(), password, rememberMe)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          void this.router.navigateByUrl(this.identityFlow.afterSignIn());
-        },
-        error: (error: { error?: ApiErrorPayload }) => {
-          this.serverError.set(getAuthErrorMessage(error.error));
-        },
-      });
   }
 
-  getServerErrorMessage(): string {
-    const error = this.serverError();
-    if (!error) {
-      return '';
+  private async refused(reason: Refusal): Promise<void> {
+    this.outcome.set(reason);
+    if (reason === 'email-needed') await this.portal('/Account/PersonalDetails');
+    if (reason === 'second-factor-needed') await this.portal('/Account/Security');
+  }
+
+  async portal(path: string): Promise<void> {
+    try {
+      this.details.set(new URL(path, (await this.account.bootstrap()).accountPortal).href);
+    } catch {
+      this.outcome.set('unavailable');
     }
-
-    if (error.startsWith('errors.') || error.startsWith('identity.')) {
-      return this.localizationService.translate(error);
-    }
-
-    return error;
   }
-}
-
-function getAuthErrorMessage(error: ApiErrorPayload | undefined): string {
-  const title = error?.code ?? error?.title ?? '';
-  if (title === 'Auth.RecoverySupportRequired') {
-    return 'identity.supportRequired';
-  }
-
-  if (title === 'Auth.InvalidCredentials') {
-    return 'errors.auth.invalidCredentials';
-  }
-
-  if (title === 'Auth.UserLoginDisabled') {
-    return 'errors.auth.userLoginDisabled';
-  }
-
-  return 'errors.auth.unableToSignIn';
 }

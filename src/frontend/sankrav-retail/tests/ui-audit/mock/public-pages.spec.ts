@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { AUTH_ENDPOINTS } from '../../../src/app/core/auth/auth.constants';
 import { SUPPORTED_LANGUAGES } from '../../../src/app/core/i18n/language.constants';
 import {
   APPROVED_PALETTES,
@@ -13,245 +12,34 @@ import {
   switchPaletteViaSiblingTab,
   type ApprovedPaletteSpec,
 } from '../fixtures/palette-audit.helper';
-import {
-  mockAuthenticatedShellRequests,
-  mockForgotPasswordDelayed,
-  mockForgotPasswordError,
-  mockForgotPasswordRateLimited,
-  mockForgotPasswordSuccess,
-  mockLoginDelayed,
-  mockLoginError,
-  mockLoginSuccess,
-  mockLongTranslation,
-  mockRegisterDelayed,
-  mockRegisterError,
-  mockRegisterSuccess,
-  mockResetPasswordDelayed,
-  mockResetPasswordInvalidToken,
-  mockResetPasswordRateLimited,
-  mockResetPasswordSuccess,
-} from '../fixtures/auth.fixture';
+import { mockAccount, mockLongTranslation } from '../fixtures/auth.fixture';
 import { AUDIT_VIEWPORTS } from '../support/layout-assertions';
 import {
   assertActiveLocale,
-  assertAuthenticatedDestination,
   assertAuthLayout,
   auditPublicPage,
-  expectedError,
-  fillRegisterForm,
-  fillResetForm,
   isolatedLocalePage,
 } from './public-pages.helpers';
 
-const RESET_QUERY = '?email=audit%40example.com&token=valid-token';
-const AUTH_ROUTES = ['/login', '/register', '/forgot-password', `/reset-password${RESET_QUERY}`] as const;
+const AUTH_ROUTES = ['/login', '/join', '/app-sign-in', '/app-return/ios', '/auth/logout-callback'] as const;
 function viewportFor(projectName: string) {
   return projectName.includes('mobile') ? AUDIT_VIEWPORTS[0] : AUDIT_VIEWPORTS[1];
 }
 
-async function fillLoginForm(page: Page, password = 'correct-horse-battery'): Promise<void> {
-  await page.locator('#identifier').fill('audit@example.com');
-  await page.locator('#password').fill(password);
-}
-
-async function fillEmail(page: Page): Promise<void> {
-  await page.locator('#email').fill('audit@example.com');
-}
-
-test.describe('public-pages: login', () => {
-  test('renders default layout', async ({ page }, info) => {
-    await auditPublicPage(page, '/login', undefined, async (current) => {
-      await assertAuthLayout(current, viewportFor(info.project.name));
-      await expect(current.locator('#identifier')).toBeVisible();
-    });
-  });
-
-  test('shows validation errors', async ({ page }) => {
-    await auditPublicPage(page, '/login', undefined, async (current) => {
-      await current.locator('button[type="submit"]').click();
-      await expect(current.locator('.ib-auth-field-error').first()).toBeVisible();
-    });
-  });
-
-  test('shows submitting state', async ({ page }) => {
-    await auditPublicPage(page, '/login', mockLoginDelayed, async (current) => {
-      await fillLoginForm(current);
-      await current.locator('button[type="submit"]').click();
-      await expect(current.locator('.ib-auth-form-overlay')).toBeVisible();
-    });
-  });
-
-  test('shows server error', async ({ page }) => {
-    await auditPublicPage(page, '/login', mockLoginError, async (current) => {
-      await fillLoginForm(current, 'wrong-password');
-      await current.locator('button[type="submit"]').click();
-      await expect(current.getByText('The email or password is incorrect.')).toBeVisible();
-    }, expectedError(AUTH_ENDPOINTS.login, 401));
-  });
-
-  test('shows reset success feedback', async ({ page }) => {
-    await auditPublicPage(page, '/login?passwordReset=success', undefined, async (current) => {
-      await expect(current.getByText('Your password has been reset. Please sign in with your new password.')).toBeVisible();
-    });
-  });
-
-  test('reaches the expected protected destination', async ({ page }) => {
-    await auditPublicPage(page, '/login', async (current) => {
-      await mockAuthenticatedShellRequests(current);
-      await mockLoginSuccess(current);
-    }, async (current) => {
-      await fillLoginForm(current);
-      await current.locator('button[type="submit"]').click();
-      await assertAuthenticatedDestination(current);
-    });
-  });
-});
-
-test.describe('public-pages: register', () => {
-  test('renders default layout', async ({ page }, info) => {
-    await auditPublicPage(page, '/register', undefined, (current) => assertAuthLayout(current, viewportFor(info.project.name)));
-  });
-
-  test('shows validation errors', async ({ page }) => {
-    await auditPublicPage(page, '/register', undefined, async (current) => {
-      await current.locator('#email').fill('not-an-email');
-      await current.locator('button[type="submit"]').click();
-      await expect(current.getByText('Enter a valid email address.')).toBeVisible();
-    });
-  });
-
-  test('shows submitting state', async ({ page }) => {
-    await auditPublicPage(page, '/register', mockRegisterDelayed, async (current) => {
-      await fillRegisterForm(current);
-      await current.locator('button[type="submit"]').click();
-      await expect(current.locator('button[type="submit"]')).toBeDisabled();
-    });
-  });
-
-  test('shows server error', async ({ page }) => {
-    await auditPublicPage(page, '/register', mockRegisterError, async (current) => {
-      await fillRegisterForm(current);
-      await current.locator('button[type="submit"]').click();
-      await expect(
-        current.getByText(
-          'Verification email is unavailable or this address cannot be used. Try again later or contact support.',
-        ),
-      ).toBeVisible();
-    }, expectedError(AUTH_ENDPOINTS.requestEmailEnrollment, 503));
-  });
-
-  test('shows inbox confirmation after requesting verification', async ({ page }) => {
-    await auditPublicPage(page, '/register', mockRegisterSuccess, async (current) => {
-      await fillRegisterForm(current);
-      await current.locator('button[type="submit"]').click();
-      await expect(current.locator('#register-title')).toHaveText('Check your inbox');
-      await expect(current.locator('.register-inbox')).toContainText('audit@example.com');
-    });
-  });
-});
-
-test.describe('public-pages: forgot password', () => {
-  test('renders default layout', async ({ page }, info) => {
-    await auditPublicPage(page, '/forgot-password', undefined, (current) => assertAuthLayout(current, viewportFor(info.project.name)));
-  });
-
-  test('shows validation errors', async ({ page }) => {
-    await auditPublicPage(page, '/forgot-password', undefined, async (current) => {
-      await current.locator('#email').fill('not-an-email');
-      await current.locator('button[type="submit"]').click();
-      await expect(current.getByText('Enter a valid email address.')).toBeVisible();
-    });
-  });
-
-  test('shows submitting state', async ({ page }) => {
-    await auditPublicPage(page, '/forgot-password', mockForgotPasswordDelayed, async (current) => {
-      await fillEmail(current);
-      await current.locator('button[type="submit"]').click();
-      await expect(current.locator('form.ib-form-busy')).toBeVisible();
-      await expect(current.locator('button[type="submit"]')).toBeDisabled();
-    });
-  });
-
-  test('shows success feedback', async ({ page }) => {
-    await auditPublicPage(page, '/forgot-password', mockForgotPasswordSuccess, async (current) => {
-      await fillEmail(current);
-      await current.locator('button[type="submit"]').click();
-      await expect(current.getByText('We will send you a password reset link if your email is found in our records.')).toBeVisible();
-    });
-  });
-
-  for (const [name, mock, message, status] of [
-    ['rate-limited', mockForgotPasswordRateLimited, 'Too many attempts. Please try again later.', 429],
-    ['server', mockForgotPasswordError, 'Unable to process your request. Please try again.', 500],
-  ] as const) {
-    test(`shows ${name} error feedback`, async ({ page }) => {
-      await auditPublicPage(page, '/forgot-password', mock, async (current) => {
-        await fillEmail(current);
-        await current.locator('button[type="submit"]').click();
-        await expect(current.getByText(message)).toBeVisible();
-      }, expectedError(AUTH_ENDPOINTS.requestPasswordReset, status));
-    });
-  }
-});
-
-test.describe('public-pages: reset password', () => {
-  test('renders form and invalid-link state', async ({ page }, info) => {
-    await auditPublicPage(
-      page,
-      `/reset-password${RESET_QUERY}`,
-      undefined,
-      (current) => assertAuthLayout(current, viewportFor(info.project.name))
-    );
-    await auditPublicPage(page, '/reset-password', undefined, async (current) => {
-      await expect(current.getByText('This password reset link is invalid or has expired.')).toBeVisible();
-    });
-  });
-
-  test('shows validation errors', async ({ page }) => {
-    await auditPublicPage(page, `/reset-password${RESET_QUERY}`, undefined, async (current) => {
-      await current.locator('#password').fill('longenough1');
-      await current.locator('#confirmPassword').fill('different1');
-      await current.locator('button[type="submit"]').click();
-      await expect(current.getByText('Passwords do not match.')).toBeVisible();
-    });
-  });
-
-  test('shows submitting state', async ({ page }) => {
-    await auditPublicPage(page, `/reset-password${RESET_QUERY}`, mockResetPasswordDelayed, async (current) => {
-      await fillResetForm(current);
-      await current.locator('button[type="submit"]').click();
-      await expect(current.locator('.ib-auth-form-overlay')).toBeVisible();
-    });
-  });
-
-  test('returns to login with success feedback', async ({ page }) => {
-    await auditPublicPage(page, `/reset-password${RESET_QUERY}`, mockResetPasswordSuccess, async (current) => {
-      await fillResetForm(current);
-      await current.locator('button[type="submit"]').click();
-      await current.waitForURL('/login?passwordReset=success');
-      await expect(current.getByText('Your password has been reset. Please sign in with your new password.')).toBeVisible();
-    });
-  });
-
-  for (const [name, mock, message, status] of [
-    ['invalid-token', mockResetPasswordInvalidToken, 'This password reset link is invalid or has expired.', 401],
-    ['rate-limited', mockResetPasswordRateLimited, 'Too many attempts. Please try again later.', 429],
-  ] as const) {
-    test(`shows ${name} error feedback`, async ({ page }) => {
-      await auditPublicPage(page, `/reset-password${RESET_QUERY}`, mock, async (current) => {
-        await fillResetForm(current);
-        await current.locator('button[type="submit"]').click();
-        await expect(current.getByText(message)).toBeVisible();
-      }, expectedError(AUTH_ENDPOINTS.confirmPasswordReset, status));
-    });
-  }
+test('a denied invitation is scrubbed and cannot create a Retail session', async ({ page }) => {
+  await mockAccount(page, async () => ({ outcome: 'access-denied' }));
+  await page.goto('/join#private-handoff');
+  await page.waitForURL(/\/login(?:\?|$)/);
+  await expect(page.getByRole('alert')).toContainText('Access denied', { timeout: 15_000 });
+  expect(page.url()).not.toContain('private-handoff');
+  expect(await page.evaluate(() => localStorage.getItem('inventory.auth.session.local'))).toBeNull();
 });
 
 // eslint-disable-next-line max-lines-per-function -- Keep the suite title, hooks and project filters scoped to these tests.
 test.describe('public-pages: locales and wildcard', () => {
   test('uses isolated locale setup, selected language, and long translations', async ({ page }, info) => {
     // Each locale opens four separate authentication pages and a fallback page.
-    test.setTimeout(180_000);
+    test.setTimeout(300_000);
     const viewport = viewportFor(info.project.name);
     for (const language of SUPPORTED_LANGUAGES) {
       for (const route of AUTH_ROUTES) {
@@ -283,7 +71,7 @@ test.describe('public-pages: locales and wildcard', () => {
       await auditPublicPage(longLabelPage, '/login', async (current) => {
         await mockLongTranslation(current, 'hi-IN');
       }, async (current) => {
-        await expect(current.locator('.ib-auth-card h1')).toHaveText(/Sign in to continue managing every detail/);
+        await expect(current.locator('.ib-auth-body button')).toHaveText(/Sign in to continue managing every detail/);
         await assertAuthLayout(current, viewport);
       });
     } finally {
@@ -311,15 +99,7 @@ test.describe('public-pages: locales and wildcard', () => {
       await assertLoginDefaultAndSwitchedPalette(current, targetSpec, targetMode, isMobile);
     });
 
-    const otherPublicRoutes = [
-      '/register',
-      '/forgot-password',
-      `/reset-password${RESET_QUERY}`,
-      '/auth/verify-email',
-      '/auth/phone',
-      '/invitations/accept',
-    ] as const;
-
+    const otherPublicRoutes = AUTH_ROUTES.slice(1);
     for (const route of otherPublicRoutes) {
       await auditPublicPage(
         page,
@@ -334,7 +114,7 @@ test.describe('public-pages: locales and wildcard', () => {
     }
   });
 
-  test('themes login auth footer and shell with WCAG AA contrast in lagoon light @palette-public', async ({
+  test('themes login action and shell with WCAG AA contrast in lagoon light @palette-public', async ({
     page,
   }, info) => {
     const isMobile = info.project.name.includes('mobile');
@@ -347,9 +127,9 @@ test.describe('public-pages: locales and wildcard', () => {
       },
       async (current) => {
         await assertPublicRoutePalette(current, lagoon, 'light', isMobile);
-        const footer = current.locator('.ib-auth-footer');
+        const footer = current.locator('.ib-auth-body button');
         await expect(footer).toBeVisible();
-        await expectContrastAtLeast(footer, 4.5, 'lagoon light login auth footer');
+        await expectContrastAtLeast(footer, 4.5, 'lagoon light login action');
         await expectAxeColorContrastClean(current, '.ib-auth-shell');
       },
     );
@@ -443,14 +223,12 @@ async function assertLoginDefaultAndSwitchedPalette(
     'language select focus border',
   );
 
-  const submitButton = page.locator('button[type="submit"]');
+  const submitButton = page.locator('.ib-auth-body button');
   await expect(submitButton).toHaveCSS('background-color', hexToCssRgb(spec[mode].primary));
   await expect(submitButton).toHaveCSS('color', hexToCssRgb(spec[mode].primaryFg));
   await expectContrastAtLeast(submitButton, 4.5, 'login primary submit');
-  await submitButton.click();
-  const validationError = page.locator('.ib-auth-field-error').first();
-  await expect(validationError).toBeVisible();
-  await expectContrastAtLeast(validationError, 4.5, 'login validation ink');
+  await submitButton.focus();
+  await expect(submitButton).toBeFocused();
   const footer = page.locator('.ib-auth-footer');
   if (await footer.count()) {
     await expectContrastAtLeast(footer, 4.5, `${spec.id} ${mode} auth footer`);

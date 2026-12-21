@@ -36,7 +36,9 @@ export const ShopsActions = createActionGroup({
       securitySuspended?: boolean;
     }>(),
 
+    'Owner Verification Started': emptyProps(),
     'Create Shop Requested': props<{
+      resumed?: boolean;
       payload: CreateShopRequest;
       invoiceFormat?: UpdateShopInvoiceFormatRequest;
       logoFile?: File | null;
@@ -55,7 +57,7 @@ export const ShopsActions = createActionGroup({
 
     // Moves this device into another shop. 'Set Default Shop' below stores a preference and moves
     // no device, which is why the two are separate events.
-    'Switch Active Shop Requested': props<{ shopId: string }>(),
+    'Switch Active Shop Requested': props<{ shopId: string; resumed?: boolean }>(),
     'Switch Active Shop Succeeded': props<{ shopId: string }>(),
     'Switch Active Shop Failed': props<{ errorMessage: string }>(),
 

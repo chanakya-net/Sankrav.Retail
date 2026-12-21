@@ -15,7 +15,7 @@ public sealed partial class ShopSetupTests
         using var owner = CreateClient();
         using var member = CreateClient();
         var shop = await CreateShopAsync(owner);
-        const string password = "Pass123!Aa";
+
         var email = $"setup-member-{Guid.NewGuid():N}@test.com";
         using var seed = new HttpRequestMessage
         {
@@ -23,7 +23,7 @@ public sealed partial class ShopSetupTests
                 new
                 {
                     email,
-                    password,
+
                     firstName = "Setup",
                     lastName = "Member",
                     phoneNumber = (string?)null,
@@ -34,7 +34,7 @@ public sealed partial class ShopSetupTests
         };
         var account = await ReadAsync(await member.SeedVerifiedStaffAsync(seed));
         var user = account.GetProperty("userId").GetGuid();
-        SetToken(member, await ReadAsync(await member.PostAsJsonAsync("/api/auth/login", new { identifier = email, password })));
+        SetToken(member, await ReadAsync(await member.SignInAsync(email)));
         SetToken(member, await ReadAsync(await member.PostAsJsonAsync("/api/shops/switch", new { shopId = shop })));
 
         var status = await GetStatusAsync(member, shop);
@@ -62,10 +62,10 @@ public sealed partial class ShopSetupTests
     }
 
     [Fact]
-    public async Task Setup_ReadsVerifiedPhoneOwnersAndKeepsUndeclaredTaxIncomplete()
+    public async Task Setup_ReadsVerifiedAccountOwnersAndKeepsUndeclaredTaxIncomplete()
     {
         using var client = CreateClient();
-        SetToken(client, await ReadAsync(await _factory.EnrollPhoneAsync(client, "+919900117755")));
+        SetToken(client, await ReadAsync(await client.SignInAsync($"owner-{Guid.NewGuid():N}@fixture.test")));
         var shop = await CreateShopAsync(client, declareTax: false);
         _ = await AddServiceAsync(client);
         var status = await GetStatusAsync(client, shop);

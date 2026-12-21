@@ -1,7 +1,8 @@
 BEGIN;
-INSERT INTO users(id, email, password_hash, first_name, last_name, language, is_email_verified, created_at, updated_at)
-SELECT id::uuid, address, :'hash', 'Notice', 'Fixture', locale, true, now(), now() FROM (VALUES
-    (:'payer','owner@notice-email-delivery.test','hi-IN'), (:'shop_owner','shop@notice-email-delivery.test','ta-IN'),
+UPDATE users SET language = 'hi-IN' WHERE id = :'payer' AND email = 'owner@notice-email-delivery.test';
+INSERT INTO users(id, email, first_name, last_name, language, is_email_verified, created_at, updated_at)
+SELECT id::uuid, address, 'Notice', 'Fixture', locale, true, now(), now() FROM (VALUES
+    (:'shop_owner','shop@notice-email-delivery.test','ta-IN'),
     (:'manager','manager@notice-email-delivery.test','en-IN'), (:'staff','staff@notice-email-delivery.test','en-IN'), (:'foreign_user','other@notice-email-delivery.test','en-IN')) u(id,address,locale);
 INSERT INTO shops(id,name,address,city,state,pincode,created_at,updated_at)
 VALUES (:'shop','Local notice shop','Fixture address','Bengaluru','Karnataka','560001',now(),now());

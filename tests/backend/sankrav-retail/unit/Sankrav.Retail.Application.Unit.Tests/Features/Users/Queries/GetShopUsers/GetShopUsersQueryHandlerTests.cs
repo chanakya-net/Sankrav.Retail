@@ -15,7 +15,7 @@ public class GetShopUsersQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenCallerNotInShop_ReturnsForbidden()
     {
-        var caller = User.CreateWithEmail("caller@test.com", "hash", "Caller", "One");
+        var caller = User.FromAccount("caller@test.com", "Caller One");
         var query = new GetShopUsersQuery(caller.Id, Guid.NewGuid());
 
         _userRepository.GetByIdWithDetailsAsync(caller.Id, Arg.Any<CancellationToken>()).Returns(caller);
@@ -30,9 +30,9 @@ public class GetShopUsersQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenValid_ReturnsOrderedUsers()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
-        var manager = User.CreateWithEmail("manager@test.com", "hash", "Manager", "User");
-        var staff = User.CreateWithEmail("staff@test.com", "hash", "Staff", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
+        var manager = User.FromAccount("manager@test.com", "Manager User");
+        var staff = User.FromAccount("staff@test.com", "Staff User");
 
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         var ownerMembership = ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true);

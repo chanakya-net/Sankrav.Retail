@@ -2,11 +2,11 @@ package com.sankrav.retail
 
 import com.sankrav.retail.core.api.ApiFailure
 import com.sankrav.retail.core.api.MerchantApi
+import com.sankrav.retail.core.api.merchantJson
 import com.sankrav.retail.core.session.Account
+import com.sankrav.retail.core.session.Authentication
 import com.sankrav.retail.core.session.SessionExpired
 import com.sankrav.retail.core.session.Sessions
-import com.sankrav.retail.features.auth.AuthState
-import com.sankrav.retail.features.auth.AuthenticationFlow
 import com.sankrav.retail.features.parties.CustomerDraft
 import com.sankrav.retail.features.parties.DirectoryQuery
 import com.sankrav.retail.features.parties.PartyCallResult
@@ -33,6 +33,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.time.Clock
 
 // Only compiled when explicitly requested. All writes are scoped to an isolated local QA account.
@@ -50,17 +51,13 @@ internal class MerchantIntegrationTest {
                 val api = setup()
                 val storage = MemorySecrets()
                 val sessions = Sessions(api, storage, Clock.systemUTC())
-                val flow = AuthenticationFlow(api, sessions, Clock.systemUTC())
                 val shops = FirstShop(api, sessions, storage)
                 val affiliations = Affiliations(api, sessions, storage)
                 val trials = Trials(api, sessions, storage)
-                val credentials =
-                    AuthState(
-                        identifier = checkNotNull(System.getenv("SANKRAV_ANDROID_QA_EMAIL")),
-                        password = checkNotNull(System.getenv("SANKRAV_ANDROID_QA_PASSWORD")),
-                    )
-                val signedIn = flow.password(credentials)
-                val owner = recoverFirstShop(shops, signedIn) { flow.password(credentials) }
+                val fixture = File(checkNotNull(System.getenv("SANKRAV_ANDROID_QA_SESSION")))
+                val data = merchantJson.decodeFromString<Map<String, Authentication>>(fixture.readText())
+                val signedIn = sessions.signIn(data.getValue("session"))
+                val owner = recoverFirstShop(shops, signedIn) { sessions.signIn(data.getValue("recoverySession")) }
                 assertEquals(1, owner.shops.size)
                 assertEquals("Owner", owner.activeShop?.role)
                 val preview = awaitPreview(trials, owner)

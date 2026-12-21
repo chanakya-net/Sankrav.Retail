@@ -71,18 +71,10 @@ public sealed partial class SupplierReturnWorkflowTests : IAsyncLifetime, IDispo
     });
 
     private static string UniqueEmail() => $"po-{Guid.NewGuid():N}@test.com";
-    private static string UniquePhone() => $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}";
 
     private static async Task<string> RegisterAsync(HttpClient client)
     {
-        var response = await client.EnrollAsync(new
-        {
-            email = UniqueEmail(),
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "User",
-            phoneNumber = UniquePhone(),
-        });
+        var response = await client.SignInAsync(UniqueEmail(), "Test User");
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("accessToken").GetString()!;

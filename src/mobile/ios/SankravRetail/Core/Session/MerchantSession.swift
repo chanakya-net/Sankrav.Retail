@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 struct RefreshCredential: Codable, Equatable {
@@ -20,11 +21,24 @@ struct CurrentSession: Sendable {
     var expires: Date
 }
 
+private struct Revocation: Codable, Equatable {
+    let digest: String
+    let expires: Date
+    var replacedBySessionId: UUID?
+
+    static func hash(_ secret: String) -> String {
+        Data(SHA256.hash(data: Data(secret.utf8))).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
+}
+
 actor MerchantSession {
     let transport: any MerchantTransport
     let vault: any SecureVault
     private var active: CurrentSession?
-    private var generation = UUID()
+    private(set) var generation = UUID()
+    private var flushing = false
     private var rotation: Task<Account, Error>?
 
     init(transport: any MerchantTransport, vault: any SecureVault) {
@@ -35,6 +49,7 @@ actor MerchantSession {
     func restore() async throws -> Account? {
         if let rotation { return try await rotation.value }
         if let current = active { return current.account }
+        if try vault.read(.accountMFA) != nil { throw MerchantFailure.secondFactor }
         guard try vault.read(.signedOut) == nil else { return nil }
         guard let stored = try vault.load(StoredSession.self, from: .session) else { return nil }
         guard case .ready(let credential) = stored, credential.expires > .now else {
@@ -44,37 +59,90 @@ actor MerchantSession {
         return try await rotate(credential)
     }
 
-    func signIn(_ request: Request) async throws -> Account {
-        try clear()
-        let expected = generation
-        let response = try await transport.send(request).validated().decode(SignedInResponse.self)
-        guard generation == expected else { throw MerchantFailure.superseded }
-        return try install(response, replacing: nil)
-    }
-
     func signOut() async throws {
         let credential = active?.credential
         var cleanupFailed = false
         do {
+            if let credential {
+                try queue(Revocation(digest: Revocation.hash(credential.secret), expires: credential.expires))
+            }
+            try vault.save(true, for: .signedOut)
+            try vault.replace(nil, for: .accountLogin)
+            try vault.replace(nil, for: .accountMFA)
             try clear()
         } catch {
             cleanupFailed = true
-            // If deletion alone failed, make a surviving credential unusable before leaving this actor.
+            generation = UUID()
+            rotation = nil
+            active = nil
             try? vault.save(StoredSession.pending, for: .session)
             try? vault.save(true, for: .signedOut)
         }
-        if let credential { await revoke(credential.secret) }
-        if cleanupFailed { throw MerchantFailure.storage }
+        if cleanupFailed {
+            if let credential { _ = await revoke(Revocation.hash(credential.secret)) }
+            throw MerchantFailure.storage
+        }
+        await flushSignOuts()
     }
 
-    private func revoke(_ secret: String) async {
-        guard let request = try? Request.post("auth/token/revoke", ["refreshToken": secret]) else { return }
-        _ = try? await transport.send(request)
+    // Never install a weak first-shop session. Keep only its revocation digest and expiry.
+    // Terminating it before the guided browser return would also end the central session.
+    func holdForSetup(_ response: SignedInResponse) throws {
+        _ = try response.validated(at: .now)
+        let item = Revocation(digest: Revocation.hash(response.refreshToken), expires: response.refreshTokenExpiresAt)
+        try vault.save(item, for: .firstShopProof)
     }
 
-    func requestDeletion(for account: Account) async throws {
-        let response = try await post("auth/account-deletion-requests", ["confirmed": true], for: account)
-        guard response.status == 202 else { throw MerchantFailure.invalidResponse }
+    func releaseSetup(replacement: UUID? = nil) async throws {
+        guard var item = try vault.load(Revocation.self, from: .firstShopProof) else { return }
+        item.replacedBySessionId = replacement
+        try queue(item)
+        try vault.replace(nil, for: .firstShopProof)
+        await flushSignOuts()
+    }
+
+    func discard(_ response: SignedInResponse) async throws {
+        let digest = Revocation.hash(response.refreshToken)
+        do {
+            try queue(Revocation(digest: digest, expires: response.refreshTokenExpiresAt))
+        } catch {
+            if !(await revoke(digest)) { throw error }
+            return
+        }
+        await flushSignOuts()
+    }
+
+    private func queue(_ item: Revocation) throws {
+        var queue = try vault.load([Revocation].self, from: .revocations) ?? []
+        queue.append(item)
+        try vault.save(queue, for: .revocations)
+    }
+
+    func flushSignOuts() async {
+        guard !flushing, let pending = try? vault.load([Revocation].self, from: .revocations) else { return }
+        flushing = true
+        defer { flushing = false }
+        for item in pending {
+            if item.expires > .now {
+                guard await revoke(item.digest, replacement: item.replacedBySessionId) else { continue }
+            }
+            guard var queue = try? vault.load([Revocation].self, from: .revocations) else { return }
+            queue.removeAll { $0 == item }
+            if queue.isEmpty {
+                try? vault.replace(nil, for: .revocations)
+            } else {
+                try? vault.save(queue, for: .revocations)
+            }
+        }
+    }
+
+    private func revoke(_ digest: String, replacement: UUID? = nil) async -> Bool {
+        var body = ["refreshTokenHash": digest]
+        body["replacedBySessionId"] = replacement?.uuidString
+        guard let request = try? Request.post("auth/token/revoke", body),
+            let response = try? await transport.send(request)
+        else { return false }
+        return (200...299).contains(response.status) || [400, 401, 404].contains(response.status)
     }
 
     func read(
@@ -179,8 +247,9 @@ actor MerchantSession {
         }
         let expected = generation
         try vault.save(StoredSession.pending, for: .session)
+        let prior = active
         active = nil
-        let task = Task { try await exchange(credential, expected: expected) }
+        let task = Task { try await exchange(credential, expected: expected, prior: prior) }
         rotation = task
         defer {
             if generation == expected { rotation = nil }
@@ -188,7 +257,9 @@ actor MerchantSession {
         return try await task.value
     }
 
-    private func exchange(_ credential: RefreshCredential, expected: UUID) async throws -> Account {
+    private func exchange(_ credential: RefreshCredential, expected: UUID, prior: CurrentSession?) async throws
+        -> Account
+    {
         struct Renewal: Encodable {
             let refreshToken: String
             let activeShopId: UUID?
@@ -203,16 +274,50 @@ actor MerchantSession {
                 if response.sessionId == credential.sessionID, response.user.id == credential.userID,
                     response.refreshToken != credential.secret, response.refreshToken.headerSafe
                 {
-                    await revoke(response.refreshToken)
+                    _ = await revoke(Revocation.hash(response.refreshToken))
                 }
                 throw MerchantFailure.superseded
             }
             return try install(response, replacing: credential)
+        } catch MerchantFailure.rejected(403, "Account.SecondFactorNeeded", _, _) {
+            guard generation == expected else { throw MerchantFailure.superseded }
+            try queue(Revocation(digest: Revocation.hash(credential.secret), expires: credential.expires))
+            try vault.save(true, for: .accountMFA)
+            try vault.save(true, for: .signedOut)
+            try clear()
+            await flushSignOuts()
+            throw MerchantFailure.secondFactor
+        } catch MerchantFailure.rejected(503, "Account.AccessUnavailable", let retry, _) {
+            guard generation == expected else { throw MerchantFailure.superseded }
+            try vault.save(StoredSession.ready(credential), for: .session)
+            active = prior
+            throw MerchantFailure.rejected(status: 503, code: "Account.AccessUnavailable", retryAfter: retry)
         } catch {
             // Pending is retained. An absent successor can never be recovered by replaying the old secret.
             guard generation == expected else { throw MerchantFailure.superseded }
             throw MerchantFailure.expired
         }
+    }
+
+    func admit(_ response: SignedInResponse) async throws -> Account {
+        let account = try response.validated(at: .now)
+        let displaced = active?.credential
+        if let old = displaced, old.sessionID != account.sessionID, old.secret != response.refreshToken {
+            try queue(
+                Revocation(
+                    digest: Revocation.hash(old.secret),
+                    expires: old.expires,
+                    replacedBySessionId: account.sessionID
+                )
+            )
+        }
+        generation = UUID()
+        rotation = nil
+        let expected = generation
+        let installed = try install(response, replacing: nil)
+        if displaced != nil { await flushSignOuts() }
+        guard generation == expected else { throw MerchantFailure.superseded }
+        return installed
     }
 
     private func install(_ response: SignedInResponse, replacing prior: RefreshCredential?) throws -> Account {
@@ -230,7 +335,10 @@ actor MerchantSession {
             shopID: account.activeShopID
         )
         try vault.save(StoredSession.ready(credential), for: .session)
-        if prior == nil { try vault.replace(nil, for: .signedOut) }
+        if prior == nil {
+            try vault.replace(nil, for: .accountMFA)
+            try vault.replace(nil, for: .signedOut)
+        }
         active = CurrentSession(
             account: account,
             credential: credential,

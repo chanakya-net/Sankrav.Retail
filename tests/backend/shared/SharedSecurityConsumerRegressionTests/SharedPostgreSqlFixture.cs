@@ -74,9 +74,17 @@ public sealed class SharedPostgreSqlFixture : IAsyncLifetime
     internal async Task<User> SeedMerchantAsync(bool withShop = false)
     {
         var email = $"shared-security-{Guid.NewGuid():N}@merchant.test";
-        var merchant = User.CreateWithEmail(email, SecurityFixtures.PasswordHash, "Fixture", "Merchant");
-        merchant.VerifyEmail(email);
         await using var context = MerchantOwnerContext();
+        var merchant = User.FromAccount(email, "Fixture Merchant");
+        context.Add(new AccountLink
+        {
+            Id = Guid.NewGuid(),
+            UserId = merchant.Id,
+            Issuer = "https://accounts.sankrav.test:8443",
+            Subject = SyntheticAccounts.SubjectFor(email),
+            LinkedAt = DateTimeOffset.UtcNow,
+            LinkAcknowledgedAt = DateTimeOffset.UtcNow,
+        });
         context.Users.Add(merchant);
         if (withShop)
         {

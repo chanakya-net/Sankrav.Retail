@@ -168,7 +168,7 @@ public class GenerateItemBarcodeCommandHandlerTests
         new(actorId, activeShopId, Session: null);
 
     private static User CreateActor(string email) =>
-        User.CreateWithEmail(email, "hash", "First", "Last");
+        User.FromAccount(email, "First Last");
 
     private static Item CreateItem(Guid shopId, string barcode) =>
         Item.Create(

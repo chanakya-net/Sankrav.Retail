@@ -58,13 +58,7 @@ public sealed partial class EnforcementAcceptanceLicensingTests(PostgreSqlTestFi
 
     private static async Task<Guid> CreateShopAsync(HttpClient client)
     {
-        using var enroll = await client.EnrollAsync(new
-        {
-            email = $"enforcement-acceptance-{Guid.NewGuid():N}@fixture.test",
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "Owner"
-        });
+        using var enroll = await client.SignInAsync($"enforcement-acceptance-{Guid.NewGuid():N}@fixture.test", "Test Owner");
         client.DefaultRequestHeaders.Authorization = new("Bearer", (await ReadSuccessAsync(enroll)).GetProperty("accessToken").GetString());
         using var created = await client.PostAsJsonAsync("/api/shops", new
         {

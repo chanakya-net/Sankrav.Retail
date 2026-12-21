@@ -1,6 +1,8 @@
 package com.sankrav.retail.core.session
 
+import com.sankrav.retail.R
 import com.sankrav.retail.core.api.ProtocolFailure
+import com.sankrav.retail.core.ui.Problem
 import kotlinx.serialization.Serializable
 import java.time.DateTimeException
 import java.time.Instant
@@ -49,6 +51,7 @@ internal data class Authentication(
     val activeShopId: String? = null,
     val shops: List<Shop>?,
     val sessionId: String? = null,
+    val ownerVerified: Boolean = false,
 ) {
     override fun toString() = "Authentication"
 }
@@ -72,7 +75,11 @@ internal data class Credential(
     override fun toString() = "Credential"
 }
 
-internal class SessionExpired : Exception("Online sign-in required")
+internal class SessionExpired(
+    requireMfa: Boolean = false,
+) : Exception("Online sign-in required") {
+    val problem = Problem(if (requireMfa) R.string.account_mfa else R.string.session_expired)
+}
 
 internal class ScopeChanged : Exception("Account scope changed")
 

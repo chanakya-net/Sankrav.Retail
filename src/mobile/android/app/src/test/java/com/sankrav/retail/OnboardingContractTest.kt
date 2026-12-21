@@ -36,17 +36,15 @@ internal class OnboardingContractTest {
                 assertEquals("mobile-onboarding", test.fixture.field("contract"))
                 assertEquals("1", test.fixture.field("version"))
                 test.enqueue(test.fixture.getValue("error").toString(), 401)
-                val failure = expectFailure<ApiFailure> { test.auth.password(test.credentials) }
-                assertEquals(R.string.invalid_credentials, failure.safeProblem().messageId)
-                val first = test.expect("POST", "auth/login")
-                assertEquals("owner@example.test", first.json().field("identifier"))
+                val failure = expectFailure<ApiFailure> { test.auth.begin() }
+                assertEquals(R.string.error_generic, failure.safeProblem().messageId)
+                val first = test.expect("POST", "identity/app/start")
+                assertEquals("android", first.json().field("channel"))
                 assertTrue(first.headers["User-Agent"].orEmpty().contains("SankravRetail"))
-                test.enqueue(test.fixture.getValue("login").toString())
-                val owner = test.auth.password(test.credentials)
+                val owner = test.sessions.signIn(test.login)
                 assertEquals(SHOP_ID, owner.activeShopId)
                 assertEquals("Sample Store", owner.activeShop?.shopName)
                 assertFalse(test.secrets.contains("owner@example.test"))
-                assertFalse(test.secrets.contains(test.credentials.password))
                 assertFalse(test.secrets.contains(test.login.accessToken))
                 assertTrue(test.secrets.contains(test.login.refreshToken))
             }

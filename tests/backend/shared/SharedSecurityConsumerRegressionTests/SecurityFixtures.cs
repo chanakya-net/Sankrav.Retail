@@ -82,8 +82,7 @@ internal sealed class MerchantHost(NpgsqlConnectionStringBuilder database) : Web
             ["App:BaseUrl"] = SecurityFixtures.MerchantIssuer,
             ["Database:RequireRestrictedRuntimeRole"] = "true",
             ["Database:UseEntraAuth"] = "false",
-            ["Email:Enabled"] = "false",
-            ["PhoneAuth:Enabled"] = "false",
+            ["Account:DisableWorker"] = "true",
             ["Jwt:SigningMode"] = "Hmac",
             ["Jwt:Secret"] = SecurityFixtures.MerchantKey,
             ["Jwt:Issuer"] = SecurityFixtures.MerchantIssuer,
@@ -96,12 +95,7 @@ internal sealed class MerchantHost(NpgsqlConnectionStringBuilder database) : Web
         {
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
-            var workers = services.Where(service => service.ServiceType == typeof(IHostedService)
-                && service.ImplementationType?.Name is "IdentityMailWorker" or "IdentitySmsWorker").ToArray();
-            foreach (var worker in workers)
-            {
-                services.Remove(worker);
-            }
+            AccountTestSession.ConfigureServices(services);
         });
     }
 }

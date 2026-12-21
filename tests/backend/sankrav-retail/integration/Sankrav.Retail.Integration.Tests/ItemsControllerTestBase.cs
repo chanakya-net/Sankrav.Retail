@@ -41,7 +41,7 @@ public abstract class ItemsControllerTestBase(PostgreSqlTestFixture fixture) : I
     private protected static HttpClient CreateClient(WebApplicationFactory<Program> factory)
     {
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
-        IdentityTestMailbox.Factories.Add(client, factory);
+        AccountTestSession.Factories.Add(client, factory);
         return client;
     }
 
@@ -55,14 +55,7 @@ public abstract class ItemsControllerTestBase(PostgreSqlTestFixture fixture) : I
     private protected static async Task<(string Email, string Token)> RegisterWithEmailAsync(HttpClient client)
     {
         var email = UniqueEmail();
-        var response = await client.EnrollAsync(new
-        {
-            email,
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "User",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}"
-        });
+        var response = await client.SignInAsync(email, "Test User");
         response.EnsureSuccessStatusCode();
         var created = await response.Content.ReadFromJsonAsync<JsonElement>();
         return (email, created.GetProperty("accessToken").GetString()!);
@@ -70,21 +63,14 @@ public abstract class ItemsControllerTestBase(PostgreSqlTestFixture fixture) : I
 
     private protected static async Task<string> SignInAsync(HttpClient client, string email)
     {
-        var response = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = "Pass123!Aa" });
+        var response = await client.SignInAsync(email);
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
     }
 
     private protected static async Task<string> RegisterAsync(HttpClient client)
     {
-        var response = await client.EnrollAsync(new
-        {
-            email = UniqueEmail(),
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "User",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}"
-        });
+        var response = await client.SignInAsync(UniqueEmail(), "Test User");
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("accessToken").GetString()!;
@@ -137,7 +123,7 @@ public abstract class ItemsControllerTestBase(PostgreSqlTestFixture fixture) : I
         return (body.GetProperty("activeShopId").GetGuid(), body.GetProperty("accessToken").GetString()!);
     }
 
-    private protected static async Task<(Guid UserId, string Email, string Password)> AddUserAsync(
+    private protected static async Task<(Guid UserId, string Email)> AddUserAsync(
         HttpClient client,
         string ownerToken,
         Guid shopId,
@@ -152,8 +138,8 @@ public abstract class ItemsControllerTestBase(PostgreSqlTestFixture fixture) : I
             firstName = "Shop",
             lastName = role,
             phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-            password = "Pass123!Aa",
-            confirmPassword = "Pass123!Aa",
+
+
             role,
         });
 
@@ -167,17 +153,12 @@ public abstract class ItemsControllerTestBase(PostgreSqlTestFixture fixture) : I
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return (
             body.GetProperty("userId").GetGuid(),
-            body.GetProperty("email").GetString()!,
-            "Pass123!Aa");
+            body.GetProperty("email").GetString()!);
     }
 
-    private protected static async Task<string> LoginAsync(HttpClient client, string email, string password)
+    private protected static async Task<string> LoginAsync(HttpClient client, string email)
     {
-        var response = await client.PostAsJsonAsync("/api/auth/login", new
-        {
-            identifier = email,
-            password,
-        });
+        var response = await client.SignInAsync(email);
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("accessToken").GetString()!;

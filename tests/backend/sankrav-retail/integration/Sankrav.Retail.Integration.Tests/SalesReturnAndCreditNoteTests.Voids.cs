@@ -21,7 +21,7 @@ public sealed partial class SalesReturnAndCreditNoteTests
         var ownerScopedToken = await CreateShopAsync(client, ownerToken);
 
         var staffEmail = UniqueEmail();
-        var staffPassword = "Pass123!Aa";
+
         using var addUserRequest = new HttpRequestMessage(HttpMethod.Post, "/api/users");
         addUserRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerScopedToken);
         addUserRequest.Content = JsonContent.Create(new
@@ -31,14 +31,14 @@ public sealed partial class SalesReturnAndCreditNoteTests
             firstName = "Staff",
             lastName = "Returns",
             phoneNumber = "+919876543211",
-            password = staffPassword,
-            confirmPassword = staffPassword,
+
+
             role = "Staff",
         });
         using var addUserResponse = await client.SeedVerifiedStaffAsync(addUserRequest);
         addUserResponse.EnsureSuccessStatusCode();
 
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var staffToken = await LoginAsync(client, staffEmail);
 
         using var request = new HttpRequestMessage(
             HttpMethod.Post, $"/api/sales/{Guid.NewGuid()}/returns");
@@ -64,7 +64,7 @@ public sealed partial class SalesReturnAndCreditNoteTests
         var ownerScopedToken = await CreateShopAsync(client, ownerToken);
 
         var staffEmail = UniqueEmail();
-        var staffPassword = "Pass123!Aa";
+
         using var addUserRequest = new HttpRequestMessage(HttpMethod.Post, "/api/users");
         addUserRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerScopedToken);
         addUserRequest.Content = JsonContent.Create(new
@@ -74,14 +74,14 @@ public sealed partial class SalesReturnAndCreditNoteTests
             firstName = "Staff",
             lastName = "Void",
             phoneNumber = "+919876543211",
-            password = staffPassword,
-            confirmPassword = staffPassword,
+
+
             role = "Staff",
         });
         using var addUserResponse = await client.SeedVerifiedStaffAsync(addUserRequest);
         addUserResponse.EnsureSuccessStatusCode();
 
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var staffToken = await LoginAsync(client, staffEmail);
 
         using var request = new HttpRequestMessage(
             HttpMethod.Post, $"/api/sales/returns/{Guid.NewGuid()}/void");

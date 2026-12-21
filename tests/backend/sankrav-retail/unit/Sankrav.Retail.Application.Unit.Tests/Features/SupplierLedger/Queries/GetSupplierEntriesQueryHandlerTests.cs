@@ -37,7 +37,7 @@ public class GetSupplierEntriesQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenCallerHasNoMembership_ReturnsError()
     {
-        var user = User.CreateWithEmail("user@test.com", "pass", "T", "U");
+        var user = User.FromAccount("user@test.com", "T U");
         _userRepository.GetByIdWithDetailsAsync(user.Id, Arg.Any<CancellationToken>())
             .Returns(user);
 
@@ -54,7 +54,7 @@ public class GetSupplierEntriesQueryHandlerTests
     {
         var userId = Guid.NewGuid();
         var shopId = Guid.NewGuid();
-        var user = User.CreateWithEmail("user@test.com", "pass", "T", "U");
+        var user = User.FromAccount("user@test.com", "T U");
         user.AddShopMembership(ShopMembership.Create(shopId, userId, ShopRole.Owner, false));
 
         _userRepository.GetByIdWithDetailsAsync(userId, Arg.Any<CancellationToken>())
@@ -75,7 +75,7 @@ public class GetSupplierEntriesQueryHandlerTests
     {
         var userId = Guid.NewGuid();
         var shopId = Guid.NewGuid();
-        var user = User.CreateWithEmail("user@test.com", "pass", "T", "U");
+        var user = User.FromAccount("user@test.com", "T U");
         user.AddShopMembership(ShopMembership.Create(shopId, userId, ShopRole.Owner, false));
         var supplier = Supplier.Create(
             Guid.NewGuid(),
@@ -105,7 +105,7 @@ public class GetSupplierEntriesQueryHandlerTests
     {
         var userId = Guid.NewGuid();
         var shopId = Guid.NewGuid();
-        var user = User.CreateWithEmail("user@test.com", "pass", "T", "U");
+        var user = User.FromAccount("user@test.com", "T U");
         user.AddShopMembership(ShopMembership.Create(shopId, userId, ShopRole.Manager, false));
         var supplier = Supplier.Create(
             shopId,

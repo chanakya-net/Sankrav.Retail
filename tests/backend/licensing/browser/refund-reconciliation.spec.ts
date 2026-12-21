@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -44,14 +45,7 @@ async function approve(page: Page) {
 }
 
 async function merchant(page: Page) {
-  await page.goto(env('MERCHANT_WEB') + '/login');
-  await page.locator('#identifier').fill(secrets.merchant);
-  await page.locator('#password').evaluate((input: HTMLInputElement, value: string) => {
-    input.value = value;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, secrets.merchantPassword);
-  await page.locator('button[type=submit]').click();
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, env('MERCHANT_WEB') + '/login', secrets.merchant);
   await page.goto(env('MERCHANT_WEB') + '/billing/accounts/' + account + '/refunds');
   const row = page.locator('[data-refund-id="' + request + '"]');
   await expect(row).toHaveAttribute('data-status', 'Confirmed');

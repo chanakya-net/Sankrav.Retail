@@ -43,7 +43,7 @@ public class PrepareShopGstLookupHandlerTests
     [Fact]
     public async Task HandleAsync_AdditionalShopForAuthorizedOwner_StoresSourceShopScopeOnDraft()
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var user = User.FromAccount("owner@test.com", "Owner One");
         var sourceShopId = Guid.NewGuid();
         var session = _setup.Member(sourceShopId, user, ShopRole.Owner);
         _users.GetByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
@@ -60,7 +60,7 @@ public class PrepareShopGstLookupHandlerTests
     [Fact]
     public async Task HandleAsync_AdditionalShopWhenSourceLicenceIsDenied_RefusesBeforeCallingProvider()
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var user = User.FromAccount("owner@test.com", "Owner One");
         var sourceShopId = Guid.NewGuid();
         var session = _setup.Member(sourceShopId, user, ShopRole.Owner);
         var fence = Substitute.For<IShopLicenceFence>();
@@ -78,7 +78,7 @@ public class PrepareShopGstLookupHandlerTests
     [Fact]
     public async Task HandleAsync_AdditionalShopWhenEnforcedNonOwner_RefusesBeforeCallingProvider()
     {
-        var user = User.CreateWithEmail("manager@test.com", "hash", "Manager", "One");
+        var user = User.FromAccount("manager@test.com", "Manager One");
         var sourceShopId = Guid.NewGuid();
         var session = _setup.Member(sourceShopId, user, ShopRole.Manager);
         var fence = Substitute.For<IShopLicenceFence>();

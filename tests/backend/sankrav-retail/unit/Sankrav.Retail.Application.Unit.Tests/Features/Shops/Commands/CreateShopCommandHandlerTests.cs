@@ -19,6 +19,14 @@ public class CreateShopCommandHandlerTests
     private readonly IShopGstLookupDrafts _gstLookups = Substitute.For<IShopGstLookupDrafts>();
     private IUnitOfWork _unitOfWork => _setup.UnitOfWork;
 
+    private readonly IAccountAccess _account = Substitute.For<IAccountAccess>();
+
+    public CreateShopCommandHandlerTests()
+    {
+        _account.LockGrantAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(true);
+        _account.ProtectAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(ErrorOr.Result.Success);
+    }
+
     private CreateShopCommandHandler Handler() => new(
         _userRepository,
         _shopRepository,
@@ -31,12 +39,12 @@ public class CreateShopCommandHandlerTests
             Substitute.For<IExpiryPolicyRepository>(),
             Substitute.For<IShopSetupPreferencesRepository>()),
         _setup.Access,
-        _gstLookups);
+        _gstLookups, _account);
 
     [Fact]
     public async Task HandleAsync_FirstShop_AssignsDefaultAndMovesTheRequestingSessionIntoIt()
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var user = User.FromAccount("owner@test.com", "Owner One");
         var sessionId = Guid.NewGuid();
         var command = new CreateShopCommand(
             user.Id,
@@ -96,7 +104,7 @@ public class CreateShopCommandHandlerTests
     [Fact]
     public async Task HandleAsync_ReturnsAnAccessScopeWithNoRefreshCredential()
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var user = User.FromAccount("owner@test.com", "Owner One");
         _userRepository.GetByIdWithDetailsAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
         _sessions.RescopeAsync(user.Id, Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns(call => AuthResults.Scope(call.ArgAt<Guid>(2)));
@@ -108,7 +116,8 @@ public class CreateShopCommandHandlerTests
 
         Assert.False(result.IsError);
         Assert.IsType<Application.Features.Auth.DTOs.AccessScopeResult>(result.Value);
-        await _sessions.DidNotReceive().StartAsync(
+        await _sessions.DidNotReceive().IssueForProvedAccountAsync(
+            Arg.Any<User>(),
             Arg.Any<Application.Features.Auth.DTOs.AuthenticationProof>(), Arg.Any<Guid?>(), Arg.Any<CancellationToken>());
     }
 
@@ -119,7 +128,7 @@ public class CreateShopCommandHandlerTests
     [Fact]
     public async Task HandleAsync_SeatsExactlyOneActiveOwner()
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var user = User.FromAccount("owner@test.com", "Owner One");
         _userRepository.GetByIdWithDetailsAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
         _sessions.RescopeAsync(user.Id, Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns(call => AuthResults.Scope(call.ArgAt<Guid>(2)));
@@ -139,7 +148,7 @@ public class CreateShopCommandHandlerTests
     [Fact]
     public async Task HandleAsync_AdditionalShopWithMatchingLookup_ConsumesDraftAndCreatesShop()
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var user = User.FromAccount("owner@test.com", "Owner One");
         var sourceShopId = Guid.NewGuid();
         var session = _setup.Member(sourceShopId, user, Domain.Enums.ShopRole.Owner);
         var lookupId = Guid.NewGuid();
@@ -178,7 +187,7 @@ public class CreateShopCommandHandlerTests
     [Fact]
     public async Task HandleAsync_AdditionalShopWithLookupFromAnotherScope_ReturnsGstLookupExpired()
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var user = User.FromAccount("owner@test.com", "Owner One");
         var sourceShopId = Guid.NewGuid();
         var session = _setup.Member(sourceShopId, user, Domain.Enums.ShopRole.Owner);
         var lookupId = Guid.NewGuid();

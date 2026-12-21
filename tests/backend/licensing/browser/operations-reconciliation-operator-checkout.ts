@@ -1,3 +1,4 @@
+import { localSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import { randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -231,12 +232,7 @@ async function executeSimulatorCheckout(
 }
 
 async function purchaseTwoShopPackage(planVersionId: string, controlAccount: string): Promise<PurchaseResult> {
-  const merchantPassword = readFileSync(join(scratch, 'password'), 'utf8').trim();
-  const login = await merchantRequest<{ accessToken: string }>('/api/auth/login', 'POST', undefined, {
-    identifier: 'owner@notice-email-delivery.test', password: merchantPassword,
-  });
-  expect(login.status).toBe(200);
-  const token = login.body.accessToken;
+  const token = localSession('owner@notice-email-delivery.test').accessToken;
   const created = await merchantRequest<{ accountId: string }>('/api/billing/accounts', 'POST', token, {
     operationKey: randomUUID(), name: 'OperationsReconciliation Compose Multi-Shop',
   });

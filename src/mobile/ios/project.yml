@@ -53,6 +53,7 @@ targets:
         PRODUCT_MODULE_NAME: SankravRetail
         PRODUCT_NAME: SankravRetail
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: Configuration/SankravRetail.entitlements
         INFOPLIST_FILE: Configuration/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_STYLE: Automatic
@@ -60,14 +61,17 @@ targets:
       configs:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: com.sankrav.retail.dev
-          MERCHANT_API_URL: "http://127.0.0.1:5277/api"
+          RETAIL_LINK_HOST: retail.sankrav.test
+          MERCHANT_API_URL: "https://retail.sankrav.test:9443/api"
           DEVELOPMENT_TEAM: "$(DEV_SIGNING_TEAM)"
         Staging:
           PRODUCT_BUNDLE_IDENTIFIER: com.sankrav.retail.staging
+          RETAIL_LINK_HOST: "$(STAGING_APPROVED_MERCHANT_HOST)"
           MERCHANT_API_URL: "$(STAGING_MERCHANT_API_URL)"
           DEVELOPMENT_TEAM: "$(STAGING_SIGNING_TEAM)"
         Release:
           PRODUCT_BUNDLE_IDENTIFIER: com.sankrav.retail
+          RETAIL_LINK_HOST: "$(PRODUCTION_APPROVED_MERCHANT_HOST)"
           MERCHANT_API_URL: "$(PRODUCTION_MERCHANT_API_URL)"
           DEVELOPMENT_TEAM: "$(PRODUCTION_SIGNING_TEAM)"
   SankravRetailTests:

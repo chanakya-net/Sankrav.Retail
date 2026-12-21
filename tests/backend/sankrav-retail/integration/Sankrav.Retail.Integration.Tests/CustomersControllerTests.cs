@@ -30,14 +30,7 @@ public sealed class CustomersControllerTests(PostgreSqlTestFixture fixture) : IA
     private static string UniqueEmail() => $"customers-{Guid.NewGuid():N}@test.com";
     private static async Task<string> RegisterAsync(HttpClient client)
     {
-        var response = await client.EnrollAsync(new
-        {
-            email = UniqueEmail(),
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "User",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}"
-        });
+        var response = await client.SignInAsync(UniqueEmail(), "Test User");
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("accessToken").GetString()!;
@@ -71,13 +64,9 @@ public sealed class CustomersControllerTests(PostgreSqlTestFixture fixture) : IA
         return body.EnumerateArray().First().GetProperty("shopId").GetGuid();
     }
 
-    private static async Task<string> LoginAsync(HttpClient client, string email, string password)
+    private static async Task<string> LoginAsync(HttpClient client, string email)
     {
-        var response = await client.PostAsJsonAsync("/api/auth/login", new
-        {
-            identifier = email,
-            password,
-        });
+        var response = await client.SignInAsync(email);
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("accessToken").GetString()!;
@@ -265,7 +254,7 @@ public sealed class CustomersControllerTests(PostgreSqlTestFixture fixture) : IA
         var (_, ownerScopedToken) = await CreateShopAsync(client, ownerToken);
 
         var staffEmail = UniqueEmail();
-        var staffPassword = "Pass123!Aa";
+
         using var addUserRequest = new HttpRequestMessage(HttpMethod.Post, "/api/users");
         addUserRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerScopedToken);
         addUserRequest.Content = JsonContent.Create(new
@@ -275,14 +264,14 @@ public sealed class CustomersControllerTests(PostgreSqlTestFixture fixture) : IA
             firstName = "Staff",
             lastName = "Account",
             phoneNumber = "+919876543211",
-            password = staffPassword,
-            confirmPassword = staffPassword,
+
+
             role = "Staff",
         });
         using var addUserResponse = await client.SeedVerifiedStaffAsync(addUserRequest);
         addUserResponse.EnsureSuccessStatusCode();
 
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var staffToken = await LoginAsync(client, staffEmail);
 
         using var request = new HttpRequestMessage(
             HttpMethod.Get, $"/api/customers/{Guid.NewGuid()}/account");
@@ -433,7 +422,7 @@ public sealed class CustomersControllerTests(PostgreSqlTestFixture fixture) : IA
         var (_, ownerScopedToken) = await CreateShopAsync(client, ownerToken);
 
         var staffEmail = UniqueEmail();
-        var staffPassword = "Pass123!Aa";
+
         using var addUserRequest = new HttpRequestMessage(HttpMethod.Post, "/api/users");
         addUserRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerScopedToken);
         addUserRequest.Content = JsonContent.Create(new
@@ -443,14 +432,14 @@ public sealed class CustomersControllerTests(PostgreSqlTestFixture fixture) : IA
             firstName = "Staff",
             lastName = "Payment",
             phoneNumber = "+919876543211",
-            password = staffPassword,
-            confirmPassword = staffPassword,
+
+
             role = "Staff",
         });
         using var addUserResponse = await client.SeedVerifiedStaffAsync(addUserRequest);
         addUserResponse.EnsureSuccessStatusCode();
 
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var staffToken = await LoginAsync(client, staffEmail);
 
         using var request = new HttpRequestMessage(
             HttpMethod.Post, $"/api/customers/{Guid.NewGuid()}/payments");

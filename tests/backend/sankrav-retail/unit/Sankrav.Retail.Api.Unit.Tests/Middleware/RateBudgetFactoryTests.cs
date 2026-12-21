@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Routing;
-using NSubstitute;
 
 namespace Sankrav.Retail.Api.Unit.Tests.Middleware;
 
@@ -29,17 +28,6 @@ public sealed class RateBudgetFactoryTests
         var b = factory.Create(Context(new Subject("user@example.com")), AccountPolicy).Subject;
 
         Assert.Equal(a.Select(x => (x.PolicyId, x.Key)), b.Select(x => (x.PolicyId, x.Key)));
-    }
-
-    [Fact]
-    public void PhoneFormats_ShareKey()
-    {
-        var factory = CreateFactory();
-
-        var a = factory.Create(Context(new Subject("+91 98765 43210")), DestinationPolicy).Subject;
-        var b = factory.Create(Context(new Subject("+919876543210")), DestinationPolicy).Subject;
-
-        Assert.Equal(a.Select(x => x.Key), b.Select(x => x.Key));
     }
 
     [Fact]
@@ -171,16 +159,14 @@ public sealed class RateBudgetFactoryTests
     private static RateBudgetFactory CreateFactory(RateLimitingOptions? options = null)
     {
         options ??= new RateLimitingOptions { BucketKey = CurrentKey };
-        var phones = Substitute.For<IPhoneAuthPolicy>();
-        phones.DefaultCountryCode.Returns("+91");
         var wrapped = Microsoft.Extensions.Options.Options.Create(options);
-        return new RateBudgetFactory(wrapped, new RateLimitKeyHasher(wrapped), phones);
+        return new RateBudgetFactory(wrapped, new RateLimitKeyHasher(wrapped));
     }
 
     private static ActionExecutingContext Context(
         object? argument = null,
-        string path = "/api/auth/login",
-        string template = "api/auth/login",
+        string path = "/api/identity/app/start",
+        string template = "api/identity/app/start",
         string address = "198.51.100.7",
         string? user = null)
     {

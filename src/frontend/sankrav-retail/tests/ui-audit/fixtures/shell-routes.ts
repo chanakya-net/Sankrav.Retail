@@ -65,8 +65,7 @@ function readResource(path: string): ShellApiResource | null {
   if (
     path === '/api/tills/capabilities' ||
     path === '/api/dashboard' ||
-    path === '/api/auth/phone/availability' ||
-    path === '/api/auth/sign-in-methods' ||
+    path === '/api/identity/bootstrap' ||
     /^\/api\/shops\/[^/]+\/setup\/preferences$/.test(path) ||
     /^\/api\/licensing\/shops\/[^/]+\/(?:trading-authority|status|notices)$/.test(path) ||
     ['/api/suppliers', '/api/suppliers/directory', '/api/bank-accounts', '/api/items'].includes(
@@ -90,11 +89,9 @@ function knownMutation(request: Request): boolean {
         '/api/shops',
         '/api/shops/default',
         '/api/shops/switch',
-        '/api/auth/login',
         '/api/auth/token/revoke',
       ].includes(path)) ||
     (method === 'PUT' && path === '/api/users/me') ||
-    (method === 'POST' && path === '/api/users/me/change-password') ||
     (method === 'POST' && path === '/api/sales/invoice-leases/reserve') ||
     (method === 'PUT' && /^\/api\/shops\/[^/]+(?:\/bank-details)?$/.test(path))
   );
@@ -108,7 +105,7 @@ async function fulfillKnownRequest(
   const method = request.method();
   const path = new URL(request.url()).pathname;
 
-  if (await fulfillAuthRequest(route, method, path, scenario)) return;
+  if (await fulfillAuthRequest(route, method, path)) return;
   if (await fulfillLicensingRequest(route, method, path, scenario)) return;
   if (await fulfillShopRequest(route, request, method, path, scenario)) return;
   if (await fulfillShellDataRequest(route, method, path, scenario)) return;
@@ -116,22 +113,9 @@ async function fulfillKnownRequest(
   await fulfillJson(route, scenario.session);
 }
 
-async function fulfillAuthRequest(
-  route: Route,
-  method: string,
-  path: string,
-  scenario: ShellScenario,
-): Promise<boolean> {
-  if (method === 'GET' && path === '/api/auth/phone/availability') {
-    await fulfillJson(route, { enabled: false });
-    return true;
-  }
-  if (method === 'GET' && path === '/api/auth/sign-in-methods') {
-    await fulfillJson(route, { hasPassword: true });
-    return true;
-  }
-  if (method === 'POST' && path === '/api/auth/login') {
-    await fulfillJson(route, scenario.session);
+async function fulfillAuthRequest(route: Route, method: string, path: string): Promise<boolean> {
+  if (method === 'GET' && path === '/api/identity/bootstrap') {
+    await fulfillJson(route, { accountPortal: 'https://account.example.test', csrf: 'csrf' });
     return true;
   }
   if (method === 'POST' && path === '/api/auth/token/revoke') {
@@ -373,10 +357,6 @@ async function fulfillCatalogAndOfflineRequest(
   }
   if (method === 'POST' && path === '/api/sales/invoice-leases/reserve') {
     await fulfillJson(route, reservedInvoiceLease(scenario.session.activeShopId));
-    return true;
-  }
-  if (method === 'POST' && path === '/api/users/me/change-password') {
-    await route.fulfill({ status: 204 });
     return true;
   }
   return false;

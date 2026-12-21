@@ -57,13 +57,7 @@ public sealed partial class ExistingDuesSettlementLicensingTests(PostgreSqlTestF
 
     private static async Task RegisterAsync(HttpClient client, string? email = null)
     {
-        using var enroll = await client.EnrollAsync(new
-        {
-            email = email ?? $"existing-dues-settlement-{Guid.NewGuid():N}@fixture.test",
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "Owner"
-        });
+        using var enroll = await client.SignInAsync(email ?? $"existing-dues-settlement-{Guid.NewGuid():N}@fixture.test", "Test Owner");
         client.DefaultRequestHeaders.Authorization = new("Bearer", (await ReadSuccessAsync(enroll)).GetProperty("accessToken").GetString());
     }
 
@@ -74,9 +68,8 @@ public sealed partial class ExistingDuesSettlementLicensingTests(PostgreSqlTestF
         await RegisterAsync(member, email);
         using var created = await owner.PostAsJsonAsync($"/api/shops/{shop}/invitations", new { email, role }, Ct);
         await ReadSuccessAsync(created);
-        var invitation = await IdentityTestMailbox.ReadInvitationAsync(host, email);
-        using var accepted = await member.PostAsJsonAsync($"/api/invitations/{invitation.Id}/accept",
-            new { token = invitation.Token }, Ct);
+        var handoff = await host.Services.GetRequiredService<SyntheticAccounts>().HandoffAsync(host, email);
+        using var accepted = await member.SignInAsync(email, handoff: handoff);
         await ReadSuccessAsync(accepted);
         using var scoped = await member.PostAsJsonAsync("/api/shops/switch", new { shopId = shop }, Ct);
         member.DefaultRequestHeaders.Authorization = new("Bearer",

@@ -261,15 +261,9 @@ public sealed class AuditSlice5Tests : IDisposable
 
         await using var context = new ApplicationDbContext(options, auditStagingBuffer: buffer);
 
-        // Domain event mapping: UserRegisteredEvent & PasswordResetRequestedEvent carry sensitive values on the event,
-        // but IdentityAuditActionMapProvider must strip email and resetLink completely.
-        var user = User.CreateWithEmail("secret@example.com", "hashed-pw", "Asha", "Rao");
+        // A projected email must never appear in the audit row.
+        var user = User.FromAccount("secret@example.com", "Asha Rao");
         context.Users.Add(user);
-
-        // Also directly verify PasswordResetRequestedEvent mapping strips email and ResetLink.
-        var resetMapped = Assert.Single(actionMap.MapIdentity(
-            new PasswordResetRequestedEvent(user.Id, "secret@example.com", "https://reset.example/secret-token-123")));
-        buffer.Stage(resetMapped);
 
         buffer.Stage(new StagedIdentityAuditEvent(
             user.Id,
@@ -282,16 +276,13 @@ public sealed class AuditSlice5Tests : IDisposable
         await context.SaveChangesAsync();
 
         var rows = await context.IdentityAuditOutboxEntries.AsNoTracking().OrderBy(e => e.Id).ToListAsync();
-        Assert.Equal(3, rows.Count);
+        Assert.Equal(2, rows.Count);
         Assert.Contains(rows, r => r.Payload.Contains(AuditActions.UserRegistered, StringComparison.Ordinal));
-        Assert.Contains(rows, r => r.Payload.Contains(AuditActions.UserPasswordResetRequested, StringComparison.Ordinal));
         Assert.Contains(rows, r => r.Payload.Contains(AuditActions.ShopSwitched, StringComparison.Ordinal));
         Assert.All(rows, r =>
         {
             Assert.Equal(user.Id, r.UserId);
             Assert.DoesNotContain("secret@example.com", r.Payload, StringComparison.Ordinal);
-            Assert.DoesNotContain("secret-token-123", r.Payload, StringComparison.Ordinal);
-            Assert.DoesNotContain("hashed-pw", r.Payload, StringComparison.Ordinal);
         });
     }
 

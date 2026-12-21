@@ -74,13 +74,7 @@ public sealed partial class TillSessionGateLicensingTests(PostgreSqlTestFixture 
 
     private static async Task RegisterAsync(HttpClient client)
     {
-        using var enroll = await client.EnrollAsync(new
-        {
-            email = $"till-session-gate-{Guid.NewGuid():N}@fixture.test",
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "Owner"
-        });
+        using var enroll = await client.SignInAsync($"till-session-gate-{Guid.NewGuid():N}@fixture.test", "Test Owner");
         client.DefaultRequestHeaders.Authorization = new("Bearer", (await ReadSuccessAsync(enroll)).GetProperty("accessToken").GetString());
     }
 

@@ -26,15 +26,14 @@ internal fun ControlGallery() {
         ) {
             SectionCard {
                 Heading(R.string.login_title)
-                Input(R.string.identifier, "") {}
-                PasswordInput(R.string.password, "", masked = true, onToggle = {}) {}
+                Input(R.string.email, "") {}
                 SegmentedChoice(
                     options = listOf(stringResource(R.string.system), stringResource(R.string.dark), stringResource(R.string.light)),
                     selectedIndex = 0,
                 ) {}
                 Confirm(R.string.trial_accept, false) {}
                 Action(R.string.login) {}
-                Action(R.string.signup, Style.Secondary) {}
+                Action(R.string.account_continue, Style.Secondary) {}
                 Action(R.string.cancel, Style.Outlined) {}
             }
             SectionCard {

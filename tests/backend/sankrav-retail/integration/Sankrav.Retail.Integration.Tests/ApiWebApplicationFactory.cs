@@ -24,8 +24,6 @@ namespace Sankrav.Retail.Integration.Tests;
 public sealed partial class ApiWebApplicationFactory(
     PostgreSqlTestFixture? fixture = null,
     Action<IServiceCollection>? configureTestServices = null,
-    bool enableIdentityMail = true,
-    bool enablePhoneAuth = true,
     int? maxPoolSize = null,
     bool runtimeIdentityOutsideRequests = false,
     bool productionLockBudgets = false,
@@ -37,9 +35,6 @@ public sealed partial class ApiWebApplicationFactory(
     private static readonly HashSet<string> DisabledBackgroundWorkers =
     [
         with(StringComparer.Ordinal),
-        "IdentityMailWorker",
-        "IdentitySmsWorker",
-        "PendingInvitationUserCleanupWorker",
         "LeasedHttpDeliveryWorker",
         "ShopRegistrationWorker",
         "TrialActivationDeliveryWorker",
@@ -73,8 +68,6 @@ public sealed partial class ApiWebApplicationFactory(
         fixture is not null
         && !_usesExternalDatabase
         && _configureTestServices is null
-        && enableIdentityMail
-        && enablePhoneAuth
         && maxPoolSize is null
         && !productionLockBudgets
         && !enableRealtimeRevocationWorker
@@ -156,7 +149,7 @@ public sealed partial class ApiWebApplicationFactory(
             }
         }
 
-        IdentityTestMailbox.Factories.Add(client, this);
+        AccountTestSession.Factories.Add(client, this);
         return client;
     }
 
@@ -223,8 +216,6 @@ public sealed partial class ApiWebApplicationFactory(
             getDatabaseName: () => DatabaseName,
             getMigratorConnectionString: () => MigratorConnectionString,
             getRuntimeConnectionString: () => RuntimeConnectionString,
-            enableIdentityMail: enableIdentityMail,
-            enablePhoneAuth: enablePhoneAuth,
             maxPoolSize: maxPoolSize,
             runtimeIdentityOutsideRequests: () => runtimeIdentityOutsideRequests,
             productionLockBudgets: productionLockBudgets,
@@ -240,8 +231,6 @@ public sealed partial class ApiWebApplicationFactory(
         Func<string> getDatabaseName,
         Func<string> getMigratorConnectionString,
         Func<string> getRuntimeConnectionString,
-        bool enableIdentityMail,
-        bool enablePhoneAuth,
         int? maxPoolSize,
         Func<bool> runtimeIdentityOutsideRequests,
         bool productionLockBudgets,
@@ -257,8 +246,6 @@ public sealed partial class ApiWebApplicationFactory(
                 container,
                 getDatabaseName(),
                 getRuntimeConnectionString(),
-                enableIdentityMail,
-                enablePhoneAuth,
                 maxPoolSize,
                 productionLockBudgets);
         });
@@ -277,6 +264,7 @@ public sealed partial class ApiWebApplicationFactory(
 
     private async ValueTask InitializeSharedAsync()
     {
+        AccountTestSession.BrowserFactories.GetValue(this, _ => CreateClient);
         await SharedPostgres.StartAsync();
 
         if (_usesExternalDatabase)
@@ -420,10 +408,4 @@ internal static class RateLimitTestPeers
             next(app);
         };
     }
-}
-
-internal sealed class TestEmailService : IEmailService
-{
-    public Task SendIdentityAsync(string toEmail, string subject, string body, CancellationToken cancellationToken = default) =>
-        Task.CompletedTask;
 }

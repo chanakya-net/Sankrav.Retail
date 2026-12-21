@@ -225,8 +225,8 @@ public sealed class FinancialOperationTests(PostgreSqlTestFixture fixture) : IAs
         var entryId = (await original.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("entryId").GetGuid().ToString();
 
         // A manager of the same shop may reconcile the owner's operation.
-        var (_, managerEmail, managerPassword) = await AddShopUserAsync(client, ownerToken, shopId, "Manager");
-        var managerToken = await LoginAsync(client, managerEmail, managerPassword);
+        var (_, managerEmail) = await AddShopUserAsync(client, ownerToken, shopId, "Manager");
+        var managerToken = await LoginAsync(client, managerEmail);
         var managerLookup = await GetOperationAsync(client, managerToken, "customer-payment", key);
         Assert.Equal(HttpStatusCode.OK, managerLookup.StatusCode);
         var managerReplay = await PostCustomerPaymentAsync(client, managerToken, customerId, 500m, key);
@@ -234,8 +234,8 @@ public sealed class FinancialOperationTests(PostgreSqlTestFixture fixture) : IAs
         Assert.Contains(entryId, await managerReplay.Content.ReadAsStringAsync(), StringComparison.Ordinal);
 
         // Staff may neither replay nor read it.
-        var (_, staffEmail, staffPassword) = await AddShopUserAsync(client, ownerToken, shopId, "Staff");
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var (_, staffEmail) = await AddShopUserAsync(client, ownerToken, shopId, "Staff");
+        var staffToken = await LoginAsync(client, staffEmail);
         var staffReplay = await PostCustomerPaymentAsync(client, staffToken, customerId, 500m, key);
         Assert.Equal(HttpStatusCode.Forbidden, staffReplay.StatusCode);
         Assert.DoesNotContain(entryId, await staffReplay.Content.ReadAsStringAsync(), StringComparison.Ordinal);
@@ -244,8 +244,8 @@ public sealed class FinancialOperationTests(PostgreSqlTestFixture fixture) : IAs
         Assert.DoesNotContain(entryId, await staffLookup.Content.ReadAsStringAsync(), StringComparison.Ordinal);
 
         // A manager whose membership is withdrawn is refused before any receipt is read.
-        var (removedUserId, removedEmail, removedPassword) = await AddShopUserAsync(client, ownerToken, shopId, "Manager");
-        var removedToken = await LoginAsync(client, removedEmail, removedPassword);
+        var (removedUserId, removedEmail) = await AddShopUserAsync(client, ownerToken, shopId, "Manager");
+        var removedToken = await LoginAsync(client, removedEmail);
         await using (var scope = _factory.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -337,14 +337,7 @@ public sealed class FinancialOperationTests(PostgreSqlTestFixture fixture) : IAs
 
     private static async Task<string> RegisterAsync(HttpClient client)
     {
-        var response = await client.EnrollAsync(new
-        {
-            email = $"financial-ops-{Guid.NewGuid():N}@test.com",
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "User",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-        });
+        var response = await client.SignInAsync($"financial-ops-{Guid.NewGuid():N}@test.com", "Test User");
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("accessToken").GetString()!;
@@ -368,11 +361,11 @@ public sealed class FinancialOperationTests(PostgreSqlTestFixture fixture) : IAs
         return (body.GetProperty("activeShopId").GetGuid(), body.GetProperty("accessToken").GetString()!);
     }
 
-    private static async Task<(Guid UserId, string Email, string Password)> AddShopUserAsync(
+    private static async Task<(Guid UserId, string Email)> AddShopUserAsync(
         HttpClient client, string ownerToken, Guid shopId, string role)
     {
         var email = $"member-{Guid.NewGuid():N}@test.com";
-        const string password = "Pass123!Aa";
+
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/users");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerToken);
@@ -383,20 +376,20 @@ public sealed class FinancialOperationTests(PostgreSqlTestFixture fixture) : IAs
             firstName = "Shop",
             lastName = "Member",
             phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-            password,
-            confirmPassword = password,
+
+
             role,
         });
 
         using var response = await client.SeedVerifiedStaffAsync(request);
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        return (body.GetProperty("userId").GetGuid(), email, password);
+        return (body.GetProperty("userId").GetGuid(), email);
     }
 
-    private static async Task<string> LoginAsync(HttpClient client, string email, string password)
+    private static async Task<string> LoginAsync(HttpClient client, string email)
     {
-        var response = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password });
+        var response = await client.SignInAsync(email);
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("accessToken").GetString()!;

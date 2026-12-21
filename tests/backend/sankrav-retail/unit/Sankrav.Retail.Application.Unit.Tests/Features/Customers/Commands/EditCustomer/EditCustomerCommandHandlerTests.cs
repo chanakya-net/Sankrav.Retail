@@ -155,7 +155,7 @@ public class EditCustomerCommandHandlerTests
 
     private static User MemberWithRole(Guid shopId, ShopRole role)
     {
-        var user = User.CreateWithEmail($"{role}@test.com".ToLowerInvariant(), "hash", role.ToString(), "User");
+        var user = User.FromAccount($"{role}@test.com".ToLowerInvariant(), $"{role} User");
         user.AddShopMembership(ShopMembership.Create(shopId, user.Id, role, role == ShopRole.Owner));
         return user;
     }

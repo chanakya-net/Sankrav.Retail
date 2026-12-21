@@ -12,6 +12,8 @@ internal sealed class AuthSessionConfiguration : IEntityTypeConfiguration<AuthSe
         builder.ToTable("auth_sessions");
 
         builder.HasKey(s => s.Id);
+        builder.HasOne<AccountLink>().WithMany().HasForeignKey(s => s.AccountLinkId);
+        builder.HasIndex(s => s.ProviderSid).HasFilter("revoked_at IS NULL");
 
         builder.Property(s => s.SecurityVersion).IsRequired();
         builder.Property(s => s.ScopeVersion).IsRequired();
@@ -32,9 +34,7 @@ internal sealed class AuthSessionConfiguration : IEntityTypeConfiguration<AuthSe
         // revoking all of them are the other two access paths.
         builder.HasIndex(s => new { s.UserId, s.RevokedAt });
 
-        // No row-level security policy here, matching users, refresh_tokens and
-        // password_reset_tokens: a session is account-scoped rather than shop-scoped, and it has to
-        // be readable from OnTokenValidated, which runs before the request's RLS session context
-        // exists. Per-user scoping is enforced by the repository.
+        // Sessions, users and refresh tokens are account-scoped. OnTokenValidated runs before
+        // the request's RLS context exists. The repository enforces per-user scope.
     }
 }

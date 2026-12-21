@@ -84,7 +84,6 @@ public sealed class RefundRequestBrowserTests(LicensingPostgreSqlFixture databas
             seed,
             adminTime = fixture.Hosts.Fixture.Clock.GetUtcNow().ToUnixTimeSeconds(),
             merchant = package.Payer.Email,
-            merchantPassword = BillingDelegationTests.Password,
         }, cancellationToken: ct);
     }
 

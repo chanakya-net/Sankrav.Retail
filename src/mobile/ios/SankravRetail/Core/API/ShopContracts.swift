@@ -126,7 +126,7 @@ extension MerchantSession {
             return .current(newAccount)
         } catch let failure as MerchantFailure {
             switch failure {
-            case .expired, .superseded, .storage:
+            case .expired, .secondFactor, .superseded, .storage:
                 throw failure
             case .rejected(409, "Licence.Busy", _, _):
                 try vault.save(ShopAttempt(draft: payload, outcome: .busy), for: key)
@@ -137,6 +137,9 @@ extension MerchantSession {
             case .rejected(_, "Shop.GstLookupExpired", _, _):
                 try vault.save(ShopAttempt(draft: payload, outcome: .expired), for: key)
                 return try await recoverFirstShop(for: account)
+            case .rejected(503, "Account.AccessUnavailable", _, _):
+                try vault.replace(nil, for: key)
+                throw failure
             case .rejected(let status, _, _, _) where [400, 403, 422, 429].contains(status):
                 try vault.replace(nil, for: key)
                 throw failure

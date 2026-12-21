@@ -36,13 +36,7 @@ public sealed partial class CustomerCreditPolicyTests
     private async Task<Shop> OpenShopAsync()
     {
         var client = _factory.CreateClient(ClientOptions);
-        var enrolled = await client.EnrollAsync(new
-        {
-            email = $"credit-{Guid.NewGuid():N}@test.com",
-            password = "Pass123!Aa",
-            firstName = "Credit",
-            lastName = "Owner",
-        });
+        var enrolled = await client.SignInAsync($"credit-{Guid.NewGuid():N}@test.com", "Credit Owner");
         enrolled.EnsureSuccessStatusCode();
         var token = (await enrolled.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
 

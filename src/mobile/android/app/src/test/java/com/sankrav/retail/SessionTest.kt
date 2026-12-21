@@ -8,8 +8,6 @@ import com.sankrav.retail.core.session.SessionExpired
 import com.sankrav.retail.core.session.Sessions
 import com.sankrav.retail.core.storage.StorageFailure
 import com.sankrav.retail.core.ui.Problem
-import com.sankrav.retail.features.auth.AuthStep
-import com.sankrav.retail.features.auth.Challenge
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -135,53 +133,12 @@ internal class SessionTest {
             setup().use { test ->
                 val owner = test.owner()
                 test.fail("Auth.SessionInvalidated", 401)
-                expectFailure<ApiFailure> { test.auth.requestDeletion(owner) }
-                val deletion = test.expect("POST", "auth/account-deletion-requests")
-                assertEquals("true", deletion.json().field("confirmed"))
+                expectFailure<ApiFailure> { test.sessions.select(owner, SHOP_ID) }
+                val request = test.expect("POST", "shops/switch")
+                assertEquals(SHOP_ID, request.json().field("shopId"))
                 assertFalse(test.sessions.hasSession())
                 assertNull(Sessions(test.api, test.secrets, test.clock).restore())
                 assertEquals(1, test.server.requestCount)
-            }
-        }
-
-    @Test
-    fun blockedPhoneOrExpiredCodeNeverSendsAPasswordOrChallenge() =
-        runBlocking {
-            setup().use { test ->
-                val state = test.credentials.open(AuthStep.PhoneLogin).copy(phone = "9876543210")
-                test.enqueue("""{"enabled":false}""")
-                expectFailure<Problem> { test.auth.requestCode(state, test.auth.phoneAvailable()) }
-                test.expect("GET", "auth/phone/availability")
-                test.enqueue(
-                    """{"challengeId":"$OTHER_ID","maskedDestination":"***10","resendAllowedAt":"$ENDS","expiresAt":"$ACTIVATED"}""",
-                    202,
-                )
-                val receipt = test.auth.requestCode(state, true)
-                val request = test.expect("POST", "auth/phone/login/request")
-                assertEquals(setOf("phoneNumber"), request.json().keys)
-                assertEquals("+919876543210", request.json().field("phoneNumber"))
-                expectFailure<Problem> { test.auth.requestCode(receipt, true) }
-                expectFailure<Problem> { test.auth.verifyPhone(receipt.copy(code = "123456"), true) }
-                assertEquals(2, test.server.requestCount)
-            }
-        }
-
-    @Test
-    fun browserHandoffAndResetResendOnlyEmailAndNeverStartASession() =
-        runBlocking {
-            setup().use { test ->
-                test.enqueue("{}", 202)
-                test.enqueue("{}", 202)
-                test.enqueue("{}")
-                val inbox = test.auth.email(test.credentials.open(AuthStep.Register))
-                assertEquals(AuthStep.VerifyEmail, inbox.step)
-                test.auth.email(inbox)
-                assertEquals(AuthStep.ResetSent, test.auth.email(inbox.open(AuthStep.Forgot)).step)
-                repeat(2) {
-                    assertEquals(setOf("email"), test.expect("POST", "auth/enrollment/email/request").json().keys)
-                }
-                assertEquals(setOf("email"), test.expect("POST", "auth/password-reset/request").json().keys)
-                assertNull(test.sessions.restore())
             }
         }
 
@@ -197,7 +154,7 @@ internal class SessionTest {
                         .build(),
                 )
                 val earliest = Instant.now().plusSeconds(60)
-                val failure = expectFailure<ApiFailure> { test.auth.password(test.credentials) }
+                val failure = expectFailure<ApiFailure> { test.auth.begin() }
                 val latest = Instant.now().plusSeconds(60)
                 assertEquals(429, failure.status)
                 assertTrue(checkNotNull(failure.retryAt) in earliest..latest)
@@ -208,28 +165,8 @@ internal class SessionTest {
                         .addHeader("Location", "/escaped")
                         .build(),
                 )
-                assertEquals(307, expectFailure<ApiFailure> { test.auth.password(test.credentials) }.status)
+                assertEquals(307, expectFailure<ApiFailure> { test.auth.begin() }.status)
                 assertEquals(2, test.server.requestCount)
-            }
-        }
-
-    @Test
-    fun phoneCodesAcceptSixToTenAsciiDigitsWithoutTrimmingOrLosingZeros() =
-        runBlocking {
-            setup().use { test ->
-                val challenge = Challenge(OTHER_ID, "***10", Instant.parse(ACTIVATED), Instant.parse(ENDS))
-                val verification = test.credentials.open(AuthStep.VerifyLogin).copy(challenge = challenge)
-                for (code in listOf("12345", "01234567890", "۱۲۳۴۵۶", "012345 ", " 012345", "abc123")) {
-                    expectFailure<Problem> { test.auth.verifyPhone(verification.copy(code = code), true) }
-                }
-                assertEquals(0, test.server.requestCount)
-                for (length in 6..10) {
-                    val code = "0123456789".take(length)
-                    test.enqueue(test.fixture.getValue("login").toString())
-                    val result = test.auth.verifyPhone(verification.copy(code = code), true)
-                    assertEquals(SHOP_ID, result.activeShopId)
-                    assertEquals(code, test.expect("POST", "auth/phone/login/confirm").json().field("code"))
-                }
             }
         }
 }

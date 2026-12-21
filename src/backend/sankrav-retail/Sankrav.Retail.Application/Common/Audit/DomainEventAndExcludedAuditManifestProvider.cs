@@ -116,13 +116,11 @@ public sealed class DomainEventAndExcludedAuditManifestProvider : IAuditManifest
         builder.NotAudited<RealtimeConnectionLease>("Ephemeral SignalR connection lease.");
 
         builder.NotAudited<User>("Account-scoped identity table with no shop; audited via identity outbox in slice 5.");
+        builder.NotAudited<AccountLink>("Account protocol state contains no shop data.");
+        builder.NotAudited<AccountCursor>("Account protocol state contains no shop data.");
+        builder.NotAudited<AccountTombstone>("Account protocol state contains no shop data.");
         builder.NotAudited<AuthSession>("Account-scoped session table with no shop; audited via identity outbox in slice 5.");
         builder.NotAudited<RefreshToken>("Credential token table; never audited in shop outbox.");
-        builder.NotAudited<PasswordResetToken>("Credential reset token table; never audited in shop outbox.");
-        builder.NotAudited<EmailOwnershipChallenge>("Ephemeral email verification challenge; never audited in shop outbox.");
-        builder.NotAudited<PhoneChallenge>("Ephemeral phone OTP challenge; never audited in shop outbox.");
-        builder.NotAudited<IdentityMail>("Outbound transactional email queue; no shop.");
-        builder.NotAudited<IdentitySms>("Outbound transactional SMS queue; no shop.");
         builder.NotAudited<AccountLicenseRestriction>("Account-scoped licensing state; no shop.");
         builder.NotAudited<LicenseGrantEvidence>("Licensing cryptographic grant evidence; operational proof.");
         builder.NotAudited<OfflineLicenseGrant>("Offline licensing grant cache.");

@@ -29,9 +29,8 @@ final class SnapshotTests: XCTestCase {
                 defer { screen.close() }
                 for size in [compact, expanded] {
                     try await screen.resize(size)
-                    let input = try screen.input("identifier")
-                    XCTAssertEqual(input.textColor, UIColor(colors.ink))
-                    XCTAssertGreaterThanOrEqual(input.bounds.height, Measure.touch)
+                    XCTAssertNotEqual(UIColor(colors.ink), UIColor(colors.bg))
+                    XCTAssertEqual(model.destination, .identity)
                     try save(screen.image(), name: "login-\(label)-\(Int(size.width))", size: size)
                 }
                 let gallery = HostedScreen(model, palette: palette.id, dark: dark, gallery: true)
@@ -53,13 +52,12 @@ final class SnapshotTests: XCTestCase {
         for language in languages {
             let screen = HostedScreen(model, locale: language, text: .accessibility5)
             defer { screen.close() }
-            let expected = Locale(identifier: language).catalogValue("identifier")
-            XCTAssertNotEqual(expected, "identifier")
+            let expected = Locale(identifier: language).catalogValue("account_continue")
+            XCTAssertNotEqual(expected, "account_continue")
             for size in [compact, expanded] {
                 try await screen.resize(size)
-                let input = try screen.input("identifier")
-                XCTAssertEqual(input.accessibilityLabel, expected)
-                XCTAssertGreaterThanOrEqual(input.bounds.height, Measure.touch)
+                XCTAssertTrue(expected.contains("Sankrav Account"))
+                XCTAssertEqual(model.destination, .identity)
                 try save(screen.image(), name: "login-max-\(language)-\(Int(size.width))", size: size)
             }
         }

@@ -129,7 +129,7 @@ classify() {
 
   case "${path}" in
     .github/workflows/build.yml | .github/scripts/* | \
-      Directory.Build.props | Directory.Packages.props | global.json | \
+      eng/* | NuGet.Config | docker-compose.identity.yml | scripts/identity/* | Directory.Build.props | Directory.Packages.props | global.json | \
       Sankrav.Retail.slnx | .dockerignore)
       select_all
       ;;

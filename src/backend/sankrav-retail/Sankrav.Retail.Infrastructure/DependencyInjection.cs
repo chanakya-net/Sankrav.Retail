@@ -55,7 +55,6 @@ public static class DependencyInjection
         AddDatabase(services, configuration);
         AddAuthOptions(services, configuration);
         AddRepositories(services, configuration);
-        services.AddHttpClient(TwilioSmsSender.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
         AddAuthServices(services, configuration);
         AddExportServices(services);
         services.AddStorageAndExportJobs(configuration);
@@ -129,21 +128,6 @@ public static class DependencyInjection
         services.AddOptions<AuthSessionOptions>()
             .Bind(configuration.GetSection(AuthSessionOptions.SectionName));
 
-        services.AddOptions<EmailOptions>()
-            .Bind(configuration.GetSection(EmailOptions.SectionName))
-            .ValidateOnStart();
-        services.AddSingleton<IValidateOptions<EmailOptions>, EmailOptionsValidator>();
-
-        services.AddOptions<PhoneAuthOptions>()
-            .Bind(configuration.GetSection(PhoneAuthOptions.SectionName))
-            .ValidateOnStart();
-        services.AddSingleton<IValidateOptions<PhoneAuthOptions>, PhoneAuthOptionsValidator>();
-
-        services.AddOptions<InvitationOnboardingOptions>()
-            .Bind(configuration.GetSection(InvitationOnboardingOptions.SectionName))
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
-
         services.AddOptions<ProductLookupOptions>().Bind(configuration.GetSection(ProductLookupOptions.SectionName));
         services.AddOptions<HsnServiceOptions>().Bind(configuration.GetSection(HsnServiceOptions.SectionName));
     }
@@ -205,7 +189,6 @@ public static class DependencyInjection
         services.AddScoped<IServiceRepository, ServiceRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IAuthSessionRepository, AuthSessionRepository>();
-        services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
         services.AddScoped<IExpenseRepository, ExpenseRepository>();
         services.AddScoped<IExpenseGstRepository, ExpenseGstRepository>();
         services.AddScoped<Application.Common.Gst.ISupplierGstDocumentGuard, SupplierGstDocumentGuard>();
@@ -295,44 +278,7 @@ public static class DependencyInjection
         services.AddScoped<ILiveSessionAuthority>(sp => sp.GetRequiredService<LiveSessionValidator>());
         services.AddScoped<IRealtimeConnectionRegistry, Services.Realtime.PostgresRealtimeConnectionRegistry>();
         services.AddScoped<IRecoveryEpochProvider, ConfiguredRecoveryEpochProvider>();
-        services.AddScoped<IEmailOwnershipRepository, EmailOwnershipChallengeRepository>();
-        services.AddScoped<IPhoneChallengeRepository, PhoneChallengeRepository>();
-        services.AddScoped<Sankrav.Retail.Application.Features.Auth.Services.ReauthenticationProofs>();
-        services.AddScoped<IEmailOwnershipService, Sankrav.Retail.Application.Features.Auth.Services.EmailOwnershipService>();
-        services.AddScoped<IdentityMailOutbox>();
-        services.AddScoped<IIdentityMailOutbox>(sp => sp.GetRequiredService<IdentityMailOutbox>());
-        services.AddScoped<IInvitationOnboardingPolicy, InvitationOnboardingPolicy>();
-        services.AddHostedService<IdentityMailWorker>();
-        services.AddHostedService<PendingInvitationUserCleanupWorker>();
-        services.AddSingleton<IPhoneAuthPolicy, PhoneAuthPolicy>();
-        services.AddSingleton<IPhoneCodeHasher, PhoneCodeHasher>();
-        services.AddScoped<IPhoneOwnershipService, Sankrav.Retail.Application.Features.Auth.Services.PhoneOwnershipService>();
-        services.AddScoped<IdentitySmsOutbox>();
-        services.AddScoped<IIdentitySmsOutbox>(sp => sp.GetRequiredService<IdentitySmsOutbox>());
-        services.AddHostedService<IdentitySmsWorker>();
-        services.AddScoped<ISmsSender>(sp =>
-        {
-            var phoneOptions = sp.GetRequiredService<IOptions<PhoneAuthOptions>>().Value;
-            if (phoneOptions.LocalCapture)
-            {
-                return new LocalCaptureSmsSender(sp.GetRequiredService<ILogger<LocalCaptureSmsSender>>());
-            }
-
-            return phoneOptions.Enabled && !string.IsNullOrWhiteSpace(phoneOptions.AccountSid)
-                ? new TwilioSmsSender(sp.GetRequiredService<IHttpClientFactory>(), sp.GetRequiredService<IOptions<PhoneAuthOptions>>())
-                : new UnconfiguredSmsSender();
-        });
-        services.AddSingleton<IPasswordHashing, BcryptPasswordHashing>();
         services.AddSingleton<OpaqueTokenPrimitives>();
-        services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
-        services.AddSingleton<ISmtpClientFactory, MailKitSmtpClientFactory>();
-        services.AddSingleton<IEmailService>(sp =>
-        {
-            var emailOptions = sp.GetRequiredService<IOptions<EmailOptions>>();
-            return emailOptions.Value.Enabled
-                ? new SmtpEmailService(emailOptions, sp.GetRequiredService<ISmtpClientFactory>())
-                : new NoOpEmailService();
-        });
     }
 
     private static void AddExportServices(IServiceCollection services)

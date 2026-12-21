@@ -5,7 +5,7 @@ import type { Observable } from 'rxjs';
 import { firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { IdentityFlowService } from '../auth/identity-flow.service';
+import { takeCoverageShare } from '../auth/pending-coverage-share';
 import { AuthService } from '../auth/auth.service';
 import { authGuard } from './auth.guard';
 
@@ -63,9 +63,8 @@ describe('authGuard', () => {
     const path = '/billing/share/shop/11111111-1111-4111-8111-111111111111';
 
     await expect(runGuard({}, path)).resolves.toBe(urlTree);
-    const flow = TestBed.inject(IdentityFlowService);
-    expect(flow.afterSignIn()).toBe(path);
-    expect(flow.afterSignIn()).toBe('/');
+    expect(takeCoverageShare() ?? '/').toBe(path);
+    expect(takeCoverageShare() ?? '/').toBe('/');
   });
 
   it.each([
@@ -80,7 +79,7 @@ describe('authGuard', () => {
     authService.bootstrapSessionWithStatus.mockReturnValue(of('SIGNED_OUT'));
 
     await expect(runGuard({}, path)).resolves.toBe(urlTree);
-    expect(TestBed.inject(IdentityFlowService).afterSignIn()).toBe('/');
+    expect(takeCoverageShare() ?? '/').toBe('/');
   });
 
   it('allows when user is already authenticated', async () => {

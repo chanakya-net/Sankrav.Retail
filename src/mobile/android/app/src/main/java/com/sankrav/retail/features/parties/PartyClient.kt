@@ -159,8 +159,8 @@ internal class PartyClient(
             } else {
                 PartyCallResult.Failed(error.safeProblem(), expiredLookup = error.code == "Shop.GstLookupExpired")
             }
-        } catch (_: SessionExpired) {
-            PartyCallResult.Expired()
+        } catch (failure: SessionExpired) {
+            PartyCallResult.Expired(failure.problem)
         } catch (_: ScopeChanged) {
             PartyCallResult.ScopeDropped
         } catch (_: StorageFailure) {

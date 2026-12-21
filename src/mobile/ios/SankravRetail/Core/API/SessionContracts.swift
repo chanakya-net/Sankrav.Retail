@@ -51,6 +51,7 @@ struct SignedInResponse: Decodable {
     let sessionId: UUID
     let activeShopId: UUID?
     let shops: [Membership]
+    let ownerVerified: Bool?
 
     func validated(at now: Date) throws -> Account {
         guard refreshToken.headerSafe, accessToken.headerSafe, shops.validMemberships,
@@ -77,29 +78,4 @@ struct ScopeResponse: Decodable {
 
 extension UUID {
     static let zeroValue = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
-}
-
-struct PhoneChallenge: Decodable, Equatable {
-    let challengeId: UUID
-    let maskedDestination: String
-    let resendAllowedAt: Date
-    let expiresAt: Date
-}
-
-enum PhonePurpose: String, Sendable {
-    case login
-    case enrollment
-}
-
-enum EmailPurpose: Sendable {
-    case registration
-    case reset
-}
-
-struct PhoneConfirmation: Sendable {
-    let challenge: PhoneChallenge
-    let code: String
-    let purpose: PhonePurpose
-    let firstName: String
-    let lastName: String
 }

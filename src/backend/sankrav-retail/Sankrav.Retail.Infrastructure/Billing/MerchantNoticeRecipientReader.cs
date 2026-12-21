@@ -180,11 +180,9 @@ internal sealed class MerchantNoticeRecipientReader(
                     select new
                     {
                         user.Id,
-                        user.IsLoginEnabled,
+                        IsLoginEnabled = user.IsLoginEnabled && !user.CentrallyBlocked,
                         user.IsEmailVerified,
                         user.Email,
-                        user.IsPhoneVerified,
-                        user.PhoneNumber,
                         user.Language,
                         membership.Role,
                         membership.AuthorityVersion,
@@ -205,7 +203,6 @@ internal sealed class MerchantNoticeRecipientReader(
             .Select(row => ToActor(
                 (row.Id, row.IsLoginEnabled),
                 (row.IsEmailVerified, row.Email),
-                (row.IsPhoneVerified, row.PhoneNumber),
                 row.Language,
                 (row.Role.ToString(), row.AuthorityVersion),
                 includeEmail: row.Role == ShopRole.Owner))
@@ -224,11 +221,9 @@ internal sealed class MerchantNoticeRecipientReader(
             .Select(user => new
             {
                 user.Id,
-                user.IsLoginEnabled,
+                IsLoginEnabled = user.IsLoginEnabled && !user.CentrallyBlocked,
                 user.IsEmailVerified,
                 user.Email,
-                user.IsPhoneVerified,
-                user.PhoneNumber,
                 user.Language,
             })
             .ToListAsync(ct);
@@ -236,7 +231,6 @@ internal sealed class MerchantNoticeRecipientReader(
         return users.Select(user => ToActor(
             (user.Id, user.IsLoginEnabled),
             (user.IsEmailVerified, user.Email),
-            (user.IsPhoneVerified, user.PhoneNumber),
             user.Language,
             (null, null),
             includeEmail: true)).ToArray();
@@ -245,24 +239,21 @@ internal sealed class MerchantNoticeRecipientReader(
     private static NoticeRecipientActorV1 ToActor(
         (Guid UserId, bool IsLoginEnabled) actor,
         (bool Verified, string? Address) mailbox,
-        (bool Verified, string? Number) mobile,
         string? language,
         (string? Role, long? AuthorityVersion) membership,
         bool includeEmail)
     {
         var (userId, isLoginEnabled) = actor;
         var (isEmailVerified, email) = mailbox;
-        var (isPhoneVerified, phone) = mobile;
         var (shopRole, authorityVersion) = membership;
         var hasVerifiedEmail = isLoginEnabled && isEmailVerified && !string.IsNullOrWhiteSpace(email);
-        var hasVerifiedPhone = isLoginEnabled && isPhoneVerified && !string.IsNullOrWhiteSpace(phone);
         var verifiedEmail = includeEmail && hasVerifiedEmail ? email!.Trim().ToLowerInvariant() : null;
         return new NoticeRecipientActorV1(
             userId,
             isLoginEnabled,
             hasVerifiedEmail,
             verifiedEmail,
-            hasVerifiedPhone,
+            false,
             LicenseNoticesV1.NormalizeLocale(language),
             shopRole,
             authorityVersion);

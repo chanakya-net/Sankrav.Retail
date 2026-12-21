@@ -119,15 +119,6 @@ export const InputValidators = {
     ];
   },
 
-  password(options: CommonInputOptions = {}): ValidatorFn[] {
-    const { required = true, maxLength = 100 } = options;
-    return [
-      ...(required ? [Validators.required] : []),
-      Validators.minLength(8),
-      Validators.maxLength(maxLength),
-    ];
-  },
-
   positiveNumber(): ValidatorFn[] {
     return [Validators.required, positive];
   },

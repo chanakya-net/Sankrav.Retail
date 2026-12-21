@@ -96,32 +96,34 @@ test.describe('users', () => {
     await expect(page.locator('ib-empty-state .ib-empty:visible')).toBeVisible();
     assertClean();
   });
-  test('validates and submits the add user overlay', async ({ page }) => {
-    const declaredError = { method: 'POST', url: `${API_BASE}/users`, status: 422 } as const;
-    const scenario = usersScenario({ declaredErrors: [declaredError] });
+  test('invites by email without asking for credentials and displays masked delivery status', async ({ page }) => {
+    const scenario = usersScenario();
     await installShellFixture(page, scenario);
-    const counts = await installMutationRoutes(page, scenario, { addFailures: 1 });
-    const assertClean = auditFailures(page, scenario);
+    const address = 'audit.created@example.test';
+    const invitation = {
+      invitationId: 'i1', shopId: scenario.session.activeShopId, maskedEmail: 'a***@example.test',
+      status: 'Pending', deliveryState: 'Failed', role: 'Staff', expiresAt: '2027-01-01',
+    };
+    let sent = false;
+    await page.route('**/api/shops/*/invitations', (route) => {
+      if (route.request().method() === 'POST') {
+        expect(route.request().postDataJSON()).toEqual({ email: address, role: 'Staff' });
+        sent = true;
+        return route.fulfill({ json: invitation });
+      }
+      return route.fulfill({ json: sent ? [invitation] : [] });
+    });
     await page.goto('/users');
-    await page.getByRole('button', { name: 'Add User' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Add user to shop' });
-    await dialog.getByRole('button', { name: 'Add User' }).click();
-    await expect(dialog.locator('input[formcontrolname="email"]')).toHaveClass(/ng-invalid/);
-    await expect(dialog).toContainText('Select at least one shop.');
-    expect(counts.add).toBe(0);
-    await fillUserForm(dialog, { password: 'password-one', confirm: 'password-two' });
-    await dialog.locator('input[type="checkbox"]').first().check();
-    await dialog.getByRole('button', { name: 'Add User' }).click();
-    await expect(dialog).toContainText('Password and confirm password must match.');
-    expect(counts.add).toBe(0);
-    await dialog.locator('input[formcontrolname="confirmPassword"]').fill('password-one');
-    await dialog.getByRole('button', { name: 'Add User' }).click();
-    await expect(dialog.locator('.ib-overlay__error')).toContainText('This email is already used by another account.');
-    await dialog.getByRole('button', { name: 'Add User' }).click();
+    await page.getByRole('button', { name: 'Invite Member' }).first().click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.locator('input[type=password]')).toHaveCount(0);
+    await dialog.locator('#invite-email').fill(address);
+    await dialog.locator('#invite-role').selectOption('Staff');
+    await dialog.getByRole('button', { name: 'Send Invitation' }).click();
     await expect(dialog).toBeHidden();
-    await expect(visibleUser(page, 'Audit Created')).toBeVisible();
-    expect(counts.add).toBe(2);
-    assertClean();
+    await expect(page.locator('.invitation-row')).toContainText('a***@example.test');
+    await expect(page.locator('.invitation-row')).toContainText('Delivery failed');
+    await expect(page.locator('.invitation-row')).not.toContainText(address);
   });
   test('validates and submits the edit user overlay', async ({ page }, testInfo) => {
     const declaredError = {
@@ -365,17 +367,6 @@ async function isolatedPage(browser: Browser, testInfo: TestInfo): Promise<Page>
     viewport: testInfo.project.use.viewport,
   });
   return context.newPage();
-}
-async function fillUserForm(
-  dialog: Locator,
-  passwords: { readonly password: string; readonly confirm: string },
-): Promise<void> {
-  await dialog.locator('input[formcontrolname="firstName"]').fill('Audit');
-  await dialog.locator('input[formcontrolname="lastName"]').fill('Created');
-  await dialog.locator('input[formcontrolname="email"]').fill('audit.created@example.test');
-  await dialog.locator('input[formcontrolname="phoneNumber"]').fill('+919876543299');
-  await dialog.locator('input[formcontrolname="password"]').fill(passwords.password);
-  await dialog.locator('input[formcontrolname="confirmPassword"]').fill(passwords.confirm);
 }
 function denseUsers(scenario: ShellScenario): readonly ShellDirectoryUser[] {
   return [

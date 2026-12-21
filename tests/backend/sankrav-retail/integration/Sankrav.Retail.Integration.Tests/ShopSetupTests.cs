@@ -103,13 +103,7 @@ public sealed partial class ShopSetupTests(PostgreSqlTestFixture fixture) : IAsy
     {
         if (client.DefaultRequestHeaders.Authorization is null)
         {
-            var owner = await ReadAsync(await client.EnrollAsync(new
-            {
-                email = $"setup-{Guid.NewGuid():N}@test.com",
-                password = "Pass123!Aa",
-                firstName = "Setup",
-                lastName = "Owner"
-            }));
+            var owner = await ReadAsync(await client.SignInAsync($"setup-{Guid.NewGuid():N}@test.com", "Setup Owner"));
             SetToken(client, owner);
         }
 

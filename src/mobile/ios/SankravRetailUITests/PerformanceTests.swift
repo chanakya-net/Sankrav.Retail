@@ -14,23 +14,23 @@ final class PerformanceTests: XCTestCase {
         options.iterationCount = 3
         measure(metrics: [XCTApplicationLaunchMetric(waitUntilResponsive: true)], options: options) {
             app.launch()
-            XCTAssertTrue(app.textFields["identifier"].waitForExistence(timeout: 8))
+            XCTAssertTrue(app.buttons["account_continue"].waitForExistence(timeout: 8))
         }
     }
 
-    func testTypingToVisibleFeedback() {
+    func testAppearanceMenuRespondsFromAccountEntry() {
         let app = setup()
         app.launch()
-        let input = app.textFields["identifier"]
-        XCTAssertTrue(input.waitForExistence(timeout: 8))
-        input.tap()
+        let menu = app.buttons["preferencesMenu"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 8))
         let options = XCTMeasureOptions()
         options.iterationCount = 3
-        var expected = ""
         measure(metrics: [XCTClockMetric()], options: options) {
-            input.typeText("a")
-            expected += "a"
-            XCTAssertEqual(input.value as? String, expected)
+            menu.tap()
+            let done = app.buttons["Done"]
+            XCTAssertTrue(done.waitForExistence(timeout: 5))
+            done.tap()
+            XCTAssertTrue(menu.wait(for: \.isHittable, toEqual: true, timeout: 5))
         }
     }
 }

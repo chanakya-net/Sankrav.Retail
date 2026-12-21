@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { writeEvidence } from './evidence';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -83,14 +84,7 @@ class BoundaryWatch {
 }
 
 async function signIn(page: Page, merchant: string, email: string): Promise<string> {
-  await page.goto(merchant + '/login');
-  await page.locator('#identifier').fill(email);
-  await page.locator('#password').fill(setting('PASSWORD'));
-  const login = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/auth/login');
-  await page.locator('button[type=submit]').click();
-  const answer = await login;
-  expect(answer.status()).toBe(200);
-  return (await answer.json()).accessToken as string;
+  return (await installMerchantSession(page, merchant + '/login', email)).accessToken;
 }
 
 function isList(response: Response): boolean {

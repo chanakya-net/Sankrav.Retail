@@ -83,11 +83,10 @@ internal sealed class SuspensionAccessFilter(ISuspensionAccessReader reader) : I
         }
     }
 
-    // These source-authorized operations target a new or invitation-owned shop, independent of the old scope.
+    // Creation targets a new shop, independent of the old scope.
     private static bool UsesAnotherScope(ResourceExecutingContext context) =>
         context.ActionDescriptor is ControllerActionDescriptor action &&
-        (action.ControllerTypeInfo.AsType() == typeof(InvitationsController) ||
-            action.ControllerTypeInfo.AsType() == typeof(ShopsController) && action.MethodInfo.Name == nameof(ShopsController.CreateShop));
+        (action.ControllerTypeInfo.AsType() == typeof(ShopsController) && action.MethodInfo.Name == nameof(ShopsController.CreateShop));
 
     private static Guid? ReadShop(ResourceExecutingContext context) =>
         context.RouteData.Values.TryGetValue("shopId", out var value) && Guid.TryParse(value?.ToString(), out var shop)

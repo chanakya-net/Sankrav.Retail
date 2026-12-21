@@ -43,14 +43,7 @@ public sealed partial class DirectoryQueryBudgetTests(PostgreSqlTestFixture fixt
         });
         await _factory.InitializeAsync();
         _client = _factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
-        var enrolled = await _client.EnrollAsync(
-            new
-            {
-                email = $"directory-{Guid.NewGuid():N}@test.com",
-                password = "Pass123!Aa",
-                firstName = "Directory",
-                lastName = "Reader"
-            });
+        var enrolled = await _client.SignInAsync($"directory-{Guid.NewGuid():N}@test.com", "Directory Reader");
         enrolled.EnsureSuccessStatusCode();
         var token = (await enrolled.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString();
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);

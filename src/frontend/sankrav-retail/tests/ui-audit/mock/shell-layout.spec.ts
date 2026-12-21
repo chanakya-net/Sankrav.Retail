@@ -54,7 +54,7 @@ test.describe('shell', () => {
 
       await expect(page.locator('.app-shell')).toBeVisible();
       await expect(page.locator('.active-shop-caption').first()).toContainText(scenario.shops[0].shopName);
-      const declared = { method: 'POST', url: `${API_BASE}/users/me/change-password`, status: 422 } as const;
+      const declared = { method: 'POST', url: `${API_BASE}/shops/switch`, status: 422 } as const;
       const failures = filterDeclaredShellFailures(
         [
           { kind: 'response', message: 'HTTP 422', url: declared.url, method: declared.method },
@@ -179,14 +179,7 @@ test.describe('shell', () => {
     }
 
     for (const errorCase of [
-      overlayError(3, '.cdk-overlay-pane.create-shop-dialog .ib-modal', 'shops', 'Shop.NameRequired', 'create'),
-      overlayError(
-        2,
-        '.cdk-overlay-pane.change-password-dialog .ib-modal',
-        'users/me/change-password',
-        'User.CurrentPasswordInvalid',
-        'password'
-      ),
+      overlayError(2, '.cdk-overlay-pane.create-shop-dialog .ib-modal', 'shops', 'Shop.NameRequired', 'create'),
     ]) {
       await withShellPage(
         chromium,
@@ -301,7 +294,7 @@ test.describe('Merchant palette', () => {
     try {
       await mockExternalRequests(page);
       await installShellRoutes(page, scenario);
-      await page.goto('/login');
+      await page.goto('/auth/logout-callback');
       await waitForStablePage(page);
 
       await selectPublicPalette(page, 'Cobalt');

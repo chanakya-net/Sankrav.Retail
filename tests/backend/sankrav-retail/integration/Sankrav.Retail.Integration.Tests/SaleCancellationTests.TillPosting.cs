@@ -31,7 +31,7 @@ public sealed partial class SaleCancellationTests
     {
         var (s, app, session) = await TillReturnSetupAsync();
         await using var owned = app;
-        var staff = User.CreateWithEmail($"till-reader-{Guid.NewGuid():N}@example.test", "hash", "Reader", "Staff");
+        var staff = User.FromAccount($"till-reader-{Guid.NewGuid():N}@example.test", "Reader Staff");
         app.Db.AddRange(staff, ShopMembership.Create(s.ShopId, staff.Id, ShopRole.Staff, false));
         await app.Db.SaveChangesAsync();
         var staffSession = await app.OpenAsync(s.ShopId, staff.Id, "Staff Counter");
@@ -97,7 +97,7 @@ public sealed partial class SaleCancellationTests
         membership.ChangeAuthority(ShopRole.Staff, MembershipStatus.Active);
         await app.Db.SaveChangesAsync();
         var email = await app.Db.Users.Where(x => x.Id == s.ActorId).Select(x => x.Email!).SingleAsync();
-        using var login = await s.Client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = "Pass123!Aa" });
+        using var login = await s.Client.SignInAsync(email);
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
         var staffToken = (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
         s.Client.DefaultRequestHeaders.Authorization = new("Bearer", staffToken);

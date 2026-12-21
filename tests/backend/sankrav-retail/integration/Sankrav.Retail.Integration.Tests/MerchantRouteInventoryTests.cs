@@ -17,9 +17,11 @@ public sealed class MerchantRouteInventoryTests(PostgreSqlTestFixture fixture)
     private const string InventoryFile =
         "tests/backend/sankrav-retail/integration/Sankrav.Retail.Integration.Tests/merchant-route-inventory.tsv";
 
-    // Literal paths, not the contract constants: licensing signs these paths, so they must never move silently.
+    // Literal paths, not the contract constants: the sending services sign these paths, so they must never move silently.
     private static readonly string[] SignedReceiverPaths =
     [
+        "POST /internal/identity/backchannel-logout",
+        "POST /internal/identity/events",
         "POST /internal/licensing/v1/capacity-reductions/consume",
         "POST /internal/licensing/v1/capacity-reductions/manifest",
         "POST /internal/licensing/v1/capacity-reductions/reserve",

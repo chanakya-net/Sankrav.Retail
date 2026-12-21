@@ -9,7 +9,7 @@ import { redactArtifact } from './artifact-redaction';
 
 const DEFAULT_API_BASE_URL = 'http://localhost:5277/api';
 const DEFAULT_APP_BASE_URL = 'http://localhost:4200';
-const REQUIRED_KEYS = ['INTELIBILL_LIVE_USERNAME', 'INTELIBILL_LIVE_PASSWORD'] as const;
+const REQUIRED_KEYS = ['INTELIBILL_LIVE_SESSION_FILE'] as const;
 
 type RequiredKey = (typeof REQUIRED_KEYS)[number];
 type LiveEnvironment = Readonly<Record<string, string | undefined>>;
@@ -18,8 +18,7 @@ type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<
 export interface LiveConfig {
   readonly apiBaseUrl: string;
   readonly appBaseUrl: string;
-  readonly username: string;
-  readonly password: string;
+  readonly sessionFile: string;
 }
 
 export interface LiveConfigBuildResult {
@@ -89,8 +88,7 @@ export function buildLiveConfig(environment: LiveEnvironment = process.env): Liv
     config: {
       apiBaseUrl: trimTrailingSlash(environment['INTELIBILL_LIVE_API_URL'] ?? DEFAULT_API_BASE_URL),
       appBaseUrl: trimTrailingSlash(environment['INTELIBILL_LIVE_APP_URL'] ?? DEFAULT_APP_BASE_URL),
-      username: requiredValue(environment['INTELIBILL_LIVE_USERNAME']).trim(),
-      password: requiredValue(environment['INTELIBILL_LIVE_PASSWORD']),
+      sessionFile: requiredValue(environment['INTELIBILL_LIVE_SESSION_FILE']),
     },
   };
 }
@@ -123,34 +121,21 @@ export async function pingApi(request: APIRequestContext, config: LiveConfig): P
   }
 }
 
-export async function loginViaApi(
-  request: APIRequestContext,
-  config: LiveConfig,
-): Promise<AuthSession> {
-  const url = `${config.apiBaseUrl}/auth/login`;
-  let response;
+export function readLiveSession(file: string): AuthSession {
+  let result: AuthResult;
   try {
-    response = await request.post(url, {
-      data: { identifier: config.username, password: config.password },
-      failOnStatusCode: false,
-      timeout: 5_000,
-    });
+    result = JSON.parse(readFileSync(file, 'utf8')) as AuthResult;
   } catch {
-    throw new Error('Live authentication request failed before receiving a response.');
+    throw new Error('Unable to read local test session');
   }
-  if (!response.ok()) {
-    throw new Error(`Live authentication failed with HTTP ${response.status()}.`);
-  }
-
-  const result = (await response.json()) as AuthResult;
-  if (!result.accessToken || !result.refreshToken || !result.user) {
-    throw new Error('Live authentication returned an invalid session payload.');
+  if (!result?.accessToken || !result.refreshToken || !result.user || !(Date.parse(result.accessTokenExpiresAt) > Date.now())) {
+    throw new Error('A current local Retail test session is required');
   }
   return { ...result, rememberMe: true };
 }
 
 export async function seedSession(page: Page, session: AuthSession): Promise<void> {
-  await page.addInitScript((authSession) => {
+  await page.evaluate((authSession) => {
     sessionStorage.removeItem('inventory.auth.session.temporary');
     localStorage.setItem('inventory.auth.session.local', JSON.stringify(authSession));
   }, session);

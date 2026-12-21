@@ -159,7 +159,6 @@ public sealed class ShopTrialBrowserTests(LicensingPostgreSqlFixture database, I
         start.Environment["SHOP_TRIAL_MERCHANT_WEB"] = run.Origin;
         start.Environment["SHOP_TRIAL_OWNER"] = run.Owner;
         start.Environment["SHOP_TRIAL_BRANCH"] = run.Branch;
-        start.Environment["SHOP_TRIAL_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["SHOP_TRIAL_EVIDENCE_DIR"] = run.Evidence;
         await using var browser = new OwnedProcess(start);
         var stdout = browser.Process.StandardOutput.ReadToEndAsync(ct);

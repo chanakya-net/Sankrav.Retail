@@ -31,6 +31,9 @@
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
       <_Parameter1>Sankrav.Retail.Admin.Integration.Tests</_Parameter1>
     </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Sankrav.Retail.Shared.SharedSecurityConsumerRegressionTests</_Parameter1>
+    </AssemblyAttribute>
   </ItemGroup>
 
   <ItemGroup>
@@ -40,7 +43,6 @@
     <PackageReference Include="Azure.Storage.Blobs" />
     <PackageReference Include="ClosedXML" />
     <PackageReference Include="EFCore.NamingConventions" />
-    <PackageReference Include="MailKit" />
     <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
@@ -67,4 +69,8 @@
     <PackageReference Include="ZXing.Net.Bindings.SkiaSharp" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Sankrav.Identity.Client" />
+    <PackageReference Include="Sankrav.Identity.AspNetCore" />
+  </ItemGroup>
 </Project>

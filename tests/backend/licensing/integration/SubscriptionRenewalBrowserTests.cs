@@ -62,7 +62,6 @@ public sealed class SubscriptionRenewalBrowserTests(LicensingPostgreSqlFixture d
         start.Environment["NODE_PATH"] = Path.Combine(run.Frontend, "node_modules");
         start.Environment["SUBSCRIPTION_RENEWAL_MERCHANT_WEB"] = origin;
         start.Environment["SUBSCRIPTION_RENEWAL_OWNER"] = run.Owner;
-        start.Environment["SUBSCRIPTION_RENEWAL_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["SUBSCRIPTION_RENEWAL_EVIDENCE_DIR"] = run.Evidence;
         start.Environment["SUBSCRIPTION_RENEWAL_ACCOUNT"] = run.Account.ToString("D");
         start.Environment["SUBSCRIPTION_RENEWAL_TERM"] = run.Term.ToString("D");

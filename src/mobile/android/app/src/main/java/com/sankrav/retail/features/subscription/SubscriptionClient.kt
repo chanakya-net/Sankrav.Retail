@@ -41,8 +41,8 @@ internal class SubscriptionClient(
             } else {
                 SubscriptionLoadResult.Failed(Problem(R.string.sub_unavailable, error.retryAt))
             }
-        } catch (_: SessionExpired) {
-            SubscriptionLoadResult.Expired()
+        } catch (failure: SessionExpired) {
+            SubscriptionLoadResult.Expired(failure.problem)
         } catch (_: ScopeChanged) {
             SubscriptionLoadResult.ScopeDropped
         } catch (_: StorageFailure) {

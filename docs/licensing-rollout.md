@@ -2,6 +2,11 @@
 
 Cross-service rules for running and operating the merchant API and the licensing service together. Deployed Azure setup: [.tofu/README.md](../.tofu/README.md).
 
+For merchant sign-in use the [local Account stack](../src/backend/sankrav-retail/README.md#local-sankrav-account-stack).
+Licensing administrators retain their own credentials. Sign in with a verified email at Sankrav Account, then
+complete two-step verification before creating a shop. The signed merchant-events transport also carries the
+billing ownership check used by central deletion review. A failed check leaves the review pending.
+
 ## Local two-service stack traps (`scripts/dev/start-registration-stack.sh`)
 
 - **`.env.registration/` MFA key & database volume coupling**: first startup records a SHA-256 fingerprint of `.env.registration/mfa-key` in `mfa-key.fingerprint` (`INTELIBILL_ADMIN_MFA_LOCAL_KEY` and `INTELIBILL_ADMIN_SESSION_SIGNING_KEY` override the local files when exported). Later `up` runs refuse a mismatched fingerprint and refuse to generate a fresh `mfa-key` while the `postgres_data` volume already exists, preventing silent `503 Mfa.KeyUnavailable` lockouts. Pass `INTELIBILL_ACCEPT_NEW_MFA_KEY=1` only when no administrator has enrolled MFA in that database; otherwise restore the key or wipe both with `scripts/dev/start-registration-stack.sh down -v` and `rm -rf .env.registration/`.

@@ -26,7 +26,7 @@ public sealed partial class HostIsolationTests
             await using var api = CreateMerchantApi();
             using var client = api.CreateClient();
             await AssertMerchantProbeAsync(client, "live", HttpStatusCode.OK, "Healthy");
-            await AssertMerchantProbeAsync(client, "ready", HttpStatusCode.OK, "Degraded");
+            await AssertMerchantProbeAsync(client, "ready", HttpStatusCode.OK, "Healthy");
         }
         finally
         {
@@ -51,12 +51,12 @@ public sealed partial class HostIsolationTests
 
     private async Task VerifyRunningHostsAreIsolatedAsync(HttpClient merchant, HttpClient licensing)
     {
-        await AssertMerchantProbeAsync(merchant, "ready", HttpStatusCode.OK, "Degraded");
+        await AssertMerchantProbeAsync(merchant, "ready", HttpStatusCode.OK, "Healthy");
         await database.SetConnectionsAsync(LicensingPostgreSqlFixture.LicensingDatabase, allowed: false);
         try
         {
             await AssertProbeAsync(licensing, "ready", HttpStatusCode.ServiceUnavailable, "unavailable");
-            await AssertMerchantProbeAsync(merchant, "ready", HttpStatusCode.OK, "Degraded");
+            await AssertMerchantProbeAsync(merchant, "ready", HttpStatusCode.OK, "Healthy");
         }
         finally
         {

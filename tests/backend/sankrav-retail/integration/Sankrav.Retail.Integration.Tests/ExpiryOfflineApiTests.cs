@@ -145,14 +145,7 @@ public sealed partial class ExpiryOfflineApiTests : IAsyncLifetime, IDisposable
 
     private static async Task<HttpResponseMessage> EnrollOfflineOwnerAsync(HttpClient client)
     {
-        var enrolled = await client.EnrollAsync(
-            new
-            {
-                email = $"expiry-offline-api-{Guid.NewGuid():N}@example.test",
-                password = "Pass123!Aa",
-                firstName = "Expiry",
-                lastName = "Owner"
-            });
+        var enrolled = await client.SignInAsync($"expiry-offline-api-{Guid.NewGuid():N}@example.test", "Expiry Owner");
         return enrolled;
     }
 

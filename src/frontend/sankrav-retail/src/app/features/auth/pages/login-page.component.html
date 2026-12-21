@@ -1,119 +1,33 @@
-<app-auth-page-shell
-  headingId="login-heading"
-  visualEyebrowKey="shell.enterpriseSuite"
-  visualTitleKey="auth.loginNow"
-  visualMetaKey="shell.appName"
-  [loading]="isHttpLoading()"
->
-        <header class="ib-auth-header">
-          <p class="ib-auth-kicker">{{ 'shell.enterpriseSuite' | transloco }}</p>
-          <h1 id="login-heading">{{ 'auth.loginNow' | transloco }}</h1>
-        </header>
-
-        <form
-          [formGroup]="form"
-          (ngSubmit)="onSubmit()"
-          class="ib-auth-body"
-          [class.ib-form-busy]="isHttpLoading()"
-        >
-          @if (successMessage()) {
-            <p class="ib-auth-alert ib-auth-alert--success" role="status">
-              {{ successMessage() | transloco }}
-            </p>
-          }
-
-          @if (serverError()) {
-            <p class="ib-auth-alert ib-auth-alert--danger" role="alert">
-              {{ getServerErrorMessage() }}
-            </p>
-          }
-
-          <div class="ib-auth-field">
-            <label for="identifier">{{ 'auth.loginIdentifierLabel' | transloco }}</label>
-            <input
-              id="identifier"
-              type="text"
-              class="ib-input"
-              formControlName="identifier"
-              autocomplete="username"
-              [placeholder]="'auth.loginIdentifierPlaceholder' | transloco"
-              [attr.aria-invalid]="form.controls.identifier.invalid && form.controls.identifier.touched"
-            />
-            @if (form.controls.identifier.invalid && form.controls.identifier.touched) {
-              <p class="ib-auth-field-error" role="alert">
-                {{ 'auth.validation.loginIdentifierRequired' | transloco }}
-              </p>
-            }
-          </div>
-
-          <div class="ib-auth-field">
-            <label for="password">{{ 'auth.password' | transloco }}</label>
-            <div class="ib-auth-password-wrap">
-              <input
-                id="password"
-                [type]="showPassword() ? 'text' : 'password'"
-                class="ib-input"
-                formControlName="password"
-                autocomplete="current-password"
-                [placeholder]="'auth.password' | transloco"
-                [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched"
-              />
-              <button
-                type="button"
-                class="ib-auth-password-toggle"
-                [attr.aria-pressed]="showPassword()"
-                [attr.aria-label]="'auth.password' | transloco"
-                (click)="togglePasswordVisibility()"
-              >
-                @if (showPassword()) {
-                  <svg lucideEyeOff [size]="18" />
-                } @else {
-                  <svg lucideEye [size]="18" />
-                }
-              </button>
-            </div>
-            @if (form.controls.password.invalid && form.controls.password.touched) {
-              <p class="ib-auth-field-error" role="alert">
-                {{ 'auth.validation.passwordRequired' | transloco }}
-              </p>
-            }
-          </div>
-
-          <div class="ib-auth-row">
-            <label class="login-remember" for="rememberMe">
-              <input id="rememberMe" type="checkbox" formControlName="rememberMe" />
-              <span>{{ 'auth.rememberMe' | transloco }}</span>
-            </label>
-            <a routerLink="/forgot-password" class="ib-auth-link">
-              {{ 'auth.forgotPassword.link' | transloco }}?
-            </a>
-          </div>
-
-          <button
-            ibButton
-            variant="primary"
-            size="lg"
-            type="submit"
-            class="w-full"
-            [disabled]="isHttpLoading()"
-            [loading]="isHttpLoading()"
-          >
-            {{ (isHttpLoading() ? 'auth.signingIn' : 'auth.loginCta') | transloco }}
-          </button>
-
-          @if (phoneAuthEnabled()) {
-            <a routerLink="/auth/phone" ibButton variant="secondary" class="w-full">
-              {{ 'identity.phoneSignIn' | transloco }}
-            </a>
-          }
-        </form>
-
-        <footer class="ib-auth-footer">
-          <span>{{ 'auth.notMember' | transloco }}</span>
-          <a routerLink="/register" class="ib-auth-link">{{ 'auth.signupNow' | transloco }}</a>
-        </footer>
-        <div class="ib-auth-footer">
-          <a routerLink="/account-deletion" class="ib-auth-link">{{ 'identity.requestDeletion' | transloco }}</a>
-        </div>
-
+<app-auth-page-shell headingId="login-heading" visualEyebrowKey="shell.enterpriseSuite" visualTitleKey="shell.appName"
+  visualMetaKey="account.continue" [loading]="busy()">
+  <header class="ib-auth-header">
+    <p class="ib-auth-kicker">{{ 'shell.enterpriseSuite' | transloco }}</p>
+    <h1 id="login-heading">{{ heading() | transloco }}</h1>
+  </header>
+  <div class="ib-auth-body">
+    @if (owner.failed()) {
+      <p class="ib-auth-alert ib-auth-alert--danger" role="alert">{{ 'account.unavailable' | transloco }}</p>
+    } @else if (outcome(); as outcome) {
+      <p class="ib-auth-alert ib-auth-alert--danger" role="alert">{{ ('account.' + outcome) | transloco }}</p>
+    }
+    @if (details()) {
+      <a ibButton variant="secondary" [href]="details()" rel="noreferrer">{{ 'account.manage' | transloco }}</a>
+    }
+    @if (deletion) {
+      <p>{{ 'account.deletion' | transloco }}</p>
+      @if (outcome() && !details()) {
+        <button ibButton type="button" (click)="portal('/Account')">{{ 'identity.tryAgain' | transloco }}</button>
+      }
+    } @else if (fallback || returnUrl()) {
+      <p>{{ 'account.fallback' | transloco }}</p>
+      @if (returnUrl()) {
+        <a ibButton variant="primary" [href]="returnUrl()" rel="noreferrer">{{ 'account.openApp' | transloco }}</a>
+      }
+    } @else {
+      <button ibButton variant="primary" type="button" class="w-full"
+        [disabled]="busy() || owner.busy()" [loading]="busy() || owner.busy()" (click)="start()">
+        {{ 'account.continue' | transloco }}
+      </button>
+    }
+  </div>
 </app-auth-page-shell>

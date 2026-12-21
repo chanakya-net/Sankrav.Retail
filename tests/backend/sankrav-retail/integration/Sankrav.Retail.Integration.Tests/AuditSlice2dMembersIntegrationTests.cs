@@ -18,8 +18,6 @@ namespace Sankrav.Retail.Integration.Tests;
 [Collection("Integration Tests")]
 public sealed class AuditSlice2dMembersIntegrationTests(PostgreSqlTestFixture fixture)
 {
-    private const string SharedPassword = "Pass123!Aa";
-    private const string OnboardingPassword = "OnboardMember123!Aa";
 
     [Fact]
     public async Task CrossShopMemberAndInvitationWrites_CommitUnderForcedRlsWithTargetShopActorRoleAndNoPersonalData()
@@ -58,10 +56,11 @@ public sealed class AuditSlice2dMembersIntegrationTests(PostgreSqlTestFixture fi
             shopB,
             inviteeEmail,
             "Staff");
-        var acceptedVersion = await AcceptInvitationAsync(client, inviteeOwnerOfShopCToken, acceptedInviteId, acceptedToken);
+        using var session = await client.SignInAsync(inviteeEmail, handoff: acceptedToken);
+        var signed = await session.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(shopB, signed.GetProperty("activeShopId").GetGuid());
+        const long acceptedVersion = 0;
 
-        // 5. UpdateShopMembership on Shop B while actor is active in Shop A (Staff):
-        //    RoleChanged (Staff -> Manager), Suspended, Reactivated, Removed.
         var v2 = await UpdateMembershipAsync(client, actorStaffInShopAToken, shopB, inviteeId, "Manager", "Active", acceptedVersion);
         var v3 = await UpdateMembershipAsync(client, actorStaffInShopAToken, shopB, inviteeId, "Manager", "Suspended", v2);
         var v4 = await UpdateMembershipAsync(client, actorStaffInShopAToken, shopB, inviteeId, "Manager", "Active", v3);
@@ -139,7 +138,7 @@ public sealed class AuditSlice2dMembersIntegrationTests(PostgreSqlTestFixture fi
     }
 
     [Fact]
-    public async Task AnonymousInvitationOnboarding_CommitsWithPendingUserIdAndInvitedRoleAndNoPersonalData()
+    public async Task AccountInvitation_CommitsWithNewUserIdAndInvitedRoleAndNoPersonalData()
     {
         await using var factory = new ApiWebApplicationFactory(fixture);
         await factory.InitializeAsync();
@@ -156,36 +155,29 @@ public sealed class AuditSlice2dMembersIntegrationTests(PostgreSqlTestFixture fi
             inviteeEmail,
             "Manager");
 
-        // Anonymous onboarding request: no Authorization header.
-        using var completeRequest = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"/api/invitations/{invitationId:D}/onboarding/complete");
-        completeRequest.Content = JsonContent.Create(new
-        {
-            token = invitationToken,
-            password = OnboardingPassword,
-        });
-        using var completeResponse = await client.SendAsync(completeRequest);
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Assert.False(await db.Users.AnyAsync(u => u.Email == inviteeEmail));
+        using var completeResponse = await client.SignInAsync(inviteeEmail, handoff: invitationToken);
         Assert.Equal(HttpStatusCode.OK, completeResponse.StatusCode);
         var authBody = await completeResponse.Content.ReadFromJsonAsync<JsonElement>();
-        var pendingUserId = authBody.GetProperty("user").GetProperty("id").GetGuid();
+        var joinedUserId = authBody.GetProperty("user").GetProperty("id").GetGuid();
 
         var rows = await ReadOutboxRowsAsync(factory, shopId);
 
         var invitedRow = Assert.Single(FilterByAction(rows, AuditActions.MemberInvited));
         AssertActorAndShop(invitedRow, shopId, ownerId, "Owner");
-        Assert.True(HasSummaryValue(invitedRow.Payload, "provisionsPendingAccount", "true"));
+        Assert.True(HasSummaryValue(invitedRow.Payload, "provisionsPendingAccount", "false"));
 
         var acceptedRow = Assert.Single(FilterByAction(rows, AuditActions.InvitationAccepted));
-        AssertActorAndShop(acceptedRow, shopId, pendingUserId, "Manager");
-        Assert.True(HasSummaryValue(acceptedRow.Payload, "viaOnboarding", "true"));
-        Assert.True(HasSummaryValue(acceptedRow.Payload, "memberUserId", pendingUserId.ToString("D")));
+        AssertActorAndShop(acceptedRow, shopId, joinedUserId, "Manager");
+        Assert.True(HasSummaryValue(acceptedRow.Payload, "viaOnboarding", "false"));
+        Assert.True(HasSummaryValue(acceptedRow.Payload, "memberUserId", joinedUserId.ToString("D")));
 
         Assert.All(rows, row =>
         {
             Assert.DoesNotContain(inviteeEmail, row.Payload, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain(invitationToken, row.Payload, StringComparison.Ordinal);
-            Assert.DoesNotContain(OnboardingPassword, row.Payload, StringComparison.Ordinal);
         });
     }
 
@@ -209,13 +201,7 @@ public sealed class AuditSlice2dMembersIntegrationTests(PostgreSqlTestFixture fi
         string prefix)
     {
         var email = $"{prefix}-{Guid.NewGuid():N}@test.com";
-        var enrolled = await client.EnrollAsync(new
-        {
-            email,
-            password = SharedPassword,
-            firstName = "Verified",
-            lastName = prefix,
-        });
+        var enrolled = await client.SignInAsync(email);
         enrolled.EnsureSuccessStatusCode();
         var enrollBody = await enrolled.Content.ReadFromJsonAsync<JsonElement>();
         var userId = enrollBody.GetProperty("user").GetProperty("id").GetGuid();
@@ -294,7 +280,7 @@ public sealed class AuditSlice2dMembersIntegrationTests(PostgreSqlTestFixture fi
         request.Content = JsonContent.Create(new { email, role });
         using var response = await client.SendAsync(request);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return await IdentityTestMailbox.ReadInvitationAsync(factory, email);
+        return await AccountTestSession.ReadInvitationAsync(factory, email);
     }
 
     private static async Task RevokeInvitationAsync(
@@ -309,21 +295,6 @@ public sealed class AuditSlice2dMembersIntegrationTests(PostgreSqlTestFixture fi
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearerToken);
         using var response = await client.SendAsync(request);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-    }
-
-    private static async Task<long> AcceptInvitationAsync(
-        HttpClient client,
-        string bearerToken,
-        Guid invitationId,
-        string invitationToken)
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/invitations/{invitationId:D}/accept");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearerToken);
-        request.Content = JsonContent.Create(new { token = invitationToken });
-        using var response = await client.SendAsync(request);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        return body.GetProperty("version").GetInt64();
     }
 
 #pragma warning disable IB1004 // Keep existing fixture arguments and test data bindings.

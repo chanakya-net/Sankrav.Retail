@@ -57,7 +57,7 @@ extension MerchantSession {
             }
         } catch let failure as MerchantFailure {
             switch failure {
-            case .expired, .superseded, .storage: throw failure
+            case .expired, .secondFactor, .superseded, .storage: throw failure
             case .invalidInput, .rejected(400, _, _, _), .rejected(403, _, _, _), .rejected(409, _, _, _):
                 // A failed consent read after a successful request must keep that request.
                 guard try vault.load(BillingRecord.self, from: scope.affiliationKey) == .sending(intent) else {
@@ -124,7 +124,8 @@ extension MerchantSession {
             return try await readConsent(scope, request)
         } catch let failure as MerchantFailure {
             switch failure {
-            case .expired, .superseded, .storage, .rejected(429, _, _, _), .rejected(403, _, _, _): throw failure
+            case .expired, .secondFactor, .superseded, .storage, .rejected(429, _, _, _), .rejected(403, _, _, _):
+                throw failure
             default: return .awaitingConsentRead
             }
         }

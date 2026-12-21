@@ -12,7 +12,6 @@ namespace Sankrav.Retail.Integration.Tests;
 [Collection("Integration Tests")]
 public sealed class ShopTallySettingsIntegrationTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
 {
-    private const string Password = "Pass123!Aa";
     private readonly ApiWebApplicationFactory _factory = new(fixture);
 
     public ValueTask InitializeAsync() => _factory.InitializeAsync();
@@ -39,14 +38,7 @@ public sealed class ShopTallySettingsIntegrationTests(PostgreSqlTestFixture fixt
     private static async Task<(Guid ShopId, string Token, string Email)> CreateShopAsync(HttpClient client, string prefix)
     {
         var email = $"tally-{prefix}-{Guid.NewGuid():N}@fixture.test";
-        using var enrolled = await client.EnrollAsync(new
-        {
-            email,
-            password = Password,
-            firstName = "Asha",
-            lastName = "Rao",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-        });
+        using var enrolled = await client.SignInAsync(email, "Asha Rao");
         enrolled.EnsureSuccessStatusCode();
         var auth = await enrolled.Content.ReadFromJsonAsync<JsonElement>();
 
@@ -137,7 +129,7 @@ public sealed class ShopTallySettingsIntegrationTests(PostgreSqlTestFixture fixt
         membership.ChangeAuthority(ShopRole.Manager, MembershipStatus.Active);
         await db.SaveChangesAsync();
 
-        using var login = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = Password });
+        using var login = await client.SignInAsync(email);
         login.EnsureSuccessStatusCode();
         var managerToken = (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
 

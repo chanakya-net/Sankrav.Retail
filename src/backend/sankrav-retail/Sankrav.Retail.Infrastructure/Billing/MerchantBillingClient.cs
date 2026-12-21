@@ -22,7 +22,6 @@ internal sealed partial class MerchantBillingClient(
     IOptionsMonitor<MerchantBillingDelegationOptions> options, IHostEnvironment environment,
     ILogger<MerchantBillingClient> logger,
     ApplicationDbContext db,
-    IPhoneAuthPolicy phones,
     ShopAffiliationConsentStore consents,
     TrialActivationConsentStore trials,
     TimeProvider clock, MerchantClosureConsentStore closures, CoverageSlotConsentStore slotConsents,

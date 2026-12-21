@@ -263,7 +263,6 @@ public sealed class AccessStatusBrowserTests(LicensingPostgreSqlFixture database
         start.Environment["ACCESS_STATUS_MERCHANT_WEB"] = run.Merchant;
         start.Environment["ACCESS_STATUS_STAFF_EMAIL"] = run.Seeded.StaffEmail;
         start.Environment["ACCESS_STATUS_PAYER_EMAIL"] = run.Seeded.PayerEmail;
-        start.Environment["ACCESS_STATUS_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["ACCESS_STATUS_ACCOUNT"] = run.Seeded.Account.ToString("D");
         start.Environment["ACCESS_STATUS_EVIDENCE"] = run.Evidence;
         await using var browser = new OwnedProcess(start);

@@ -19,7 +19,7 @@ public partial class PreviewDiscountRuleQueryHandlerTests
         new(_userRepository, _shopRepository, new DiscountRuleValidationService(_batchRepository, _discountRuleRepository));
 
     private static User MakeUser() =>
-        User.CreateWithEmail("discount@test.com", "hash", "Test", "User");
+        User.FromAccount("discount@test.com", "Test User");
 
     private static Shop MakeShop() =>
         Shop.Create("Test Shop", "123 St", "City", "State", "560001", null, null, null);

@@ -300,7 +300,7 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
     public async Task HandleAsync_ForServiceRefundWithCustomerDue_IncludesServiceRefundInDueReductionMath()
 #pragma warning restore CA1506
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var user = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Shop", "Address", "City", "State", "560001", null, null, null);
         var customerId = Guid.NewGuid();
         var serviceItem = SaleItem.CreateService(

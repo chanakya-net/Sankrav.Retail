@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -16,12 +17,7 @@ function loopback(name: string): string {
 }
 
 async function signIn(page: Page, actor: string) {
-  await page.goto(loopback('WEB') + '/login');
-  await page.locator('#identifier').fill(setting(actor));
-  await page.locator('#password').fill(setting('PASSWORD'));
-  const response = await respond(page, '/api/auth/login', () => page.locator('button[type=submit]').click());
-  expect(response.status()).toBe(200);
-  return (await response.json()).accessToken as string;
+  return (await installMerchantSession(page, loopback('WEB') + '/login', setting(actor))).accessToken;
 }
 
 async function respond(page: Page, path: string, action: () => Promise<unknown>, method = 'POST'): Promise<Response> {

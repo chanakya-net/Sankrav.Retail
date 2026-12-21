@@ -20,7 +20,8 @@ public sealed partial class PurchaseOrderGateLicensingTests
         await host.InitializeAsync();
         using var client = CreateClient(host);
         var shop = await CreateShopAsync(client);
-        var deadline = _clock.Now.AddMinutes(5);
+        // Expire the licence before provider evidence expires, so only the licence barrier trips.
+        var deadline = _clock.Now.AddMinutes(4);
         await ApplyAsync(await BindAsync(shop), deadline);
         await EnforceAsync(shop);
         var (order, line) = await PlaceOrderAsync(client);
@@ -188,7 +189,7 @@ public sealed partial class PurchaseOrderGateLicensingTests
     {
         var jwt = new JwtSecurityToken(original.DefaultRequestHeaders.Authorization!.Parameter);
         var email = jwt.Claims.Single(x => x.Type == "email").Value;
-        using var response = await second.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = "Pass123!Aa" }, Ct);
+        using var response = await second.SignInAsync(email);
         var token = (await ReadSuccessAsync(response)).GetProperty("accessToken").GetString();
         second.DefaultRequestHeaders.Authorization = new("Bearer", token);
     }

@@ -1,3 +1,4 @@
+import { mockAccount } from '../fixtures/auth.fixture';
 import type { Browser, Locator } from '@playwright/test';
 import { expect, type Page } from '@playwright/test';
 import {
@@ -159,9 +160,8 @@ export async function createDesktopPublicContext(browser: Browser) {
 }
 
 export async function signInAndSwitchToSecondary(page: Page, scenario: ShellScenario): Promise<void> {
-  await page.locator('#identifier').fill(scenario.session.user.email);
-  await page.locator('#password').fill('ValidPassword1!');
-  await page.locator('button[type="submit"]').click();
+  await mockAccount(page, async () => ({ outcome: 'signed-in', session: scenario.session }));
+  await page.getByRole('button', { name: 'Continue with Sankrav Account' }).click();
   await expect(page.locator('.app-shell')).toBeVisible();
   await expect(page.locator('.active-shop-caption').first()).toContainText('Primary');
   await assertShellPaletteState(page, 'cobalt', 'Cobalt', 'rgb(237, 242, 252)');
@@ -184,7 +184,7 @@ export async function signOutAndVerifyPublicPalette(page: Page): Promise<void> {
   await waitForStablePage(page);
   await assertPublicPaletteState(page, 'cobalt', 'Cobalt', 'rgb(237, 242, 252)');
 
-  await page.goto('/invitations/accept');
+  await page.goto('/join');
   await waitForStablePage(page);
   await assertPublicPaletteState(page, 'cobalt', 'Cobalt', 'rgb(237, 242, 252)');
 }
@@ -273,7 +273,7 @@ export async function assertFreshContextStartsDefault(
   try {
     await mockExternalRequests(freshPage);
     await installShellRoutes(freshPage, scenario);
-    await freshPage.goto('/login');
+    await freshPage.goto('/auth/logout-callback');
     await waitForStablePage(freshPage);
     await assertPublicPaletteState(freshPage, 'ib-default', 'IB-Default', 'rgb(247, 247, 245)');
     assertNoUnexpectedBrowserFailures(filterDeclaredShellFailures(collector.failures, scenario));

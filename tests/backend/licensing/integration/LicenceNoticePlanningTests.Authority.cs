@@ -109,7 +109,7 @@ public sealed partial class LicenceNoticePlanningTests
         await InviteBillingManagerAsync(paid.Hosts.LicensingOwner, packageA.Payer.Client, packageA.Account, unverified);
         await LicensingPostgreSqlFixture.ExecuteAsync(
             paid.Checkout.Delivery.MerchantDb,
-            $"UPDATE users SET is_email_verified = false, is_phone_verified = false WHERE id = '{unverified.UserId:D}'");
+            $"UPDATE users SET is_email_verified = false WHERE id = '{unverified.UserId:D}'");
 
         var removed = await SignInAsync(paid.Hosts);
         var removedId = await InviteBillingManagerAsync(paid.Hosts.LicensingOwner, packageA.Payer.Client, packageA.Account, removed);
@@ -147,8 +147,8 @@ public sealed partial class LicenceNoticePlanningTests
             packageA.Account,
             LicenseNoticesV1.ScopeAccount,
             $"user:{roles.PhoneManager.UserId:D}");
-        Assert.Equal(5, phoneJobs.Count);
-        Assert.All(phoneJobs, j => { Assert.Equal([LicenseNoticesV1.ChannelInApp], j.Channels); Assert.Null(j.ProtectedDestination); });
+        // A phone contact carries no authentication evidence after central sign-in.
+        Assert.Empty(phoneJobs);
 
         foreach (var excluded in new[] { roles.Disabled.UserId, roles.Unverified.UserId, roles.Removed.UserId, packageB.Payer.UserId })
         {

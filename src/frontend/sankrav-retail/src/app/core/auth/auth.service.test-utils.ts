@@ -169,9 +169,6 @@ interface AuthServiceHarness {
     loadSession: ReturnType<typeof vi.fn<AuthStorage['loadSession']>>;
     saveSession: ReturnType<typeof vi.fn<AuthStorage['saveSession']>>;
     clearSession: ReturnType<typeof vi.fn<AuthStorage['clearSession']>>;
-    saveLastIdentifier: ReturnType<typeof vi.fn<AuthStorage['saveLastIdentifier']>>;
-    getLastIdentifier: ReturnType<typeof vi.fn<AuthStorage['getLastIdentifier']>>;
-    clearLastIdentifier: ReturnType<typeof vi.fn<AuthStorage['clearLastIdentifier']>>;
   };
   router: { navigateByUrl: ReturnType<typeof vi.fn<Router['navigateByUrl']>> };
   localizationService: { setLanguage: ReturnType<typeof vi.fn<LocalizationService['setLanguage']>> };
@@ -195,9 +192,6 @@ function createAuthDoubles() {
     loadSession: vi.fn<AuthStorage['loadSession']>(),
     saveSession: vi.fn<AuthStorage['saveSession']>(),
     clearSession: vi.fn<AuthStorage['clearSession']>(),
-    saveLastIdentifier: vi.fn<AuthStorage['saveLastIdentifier']>(),
-    getLastIdentifier: vi.fn<AuthStorage['getLastIdentifier']>(),
-    clearLastIdentifier: vi.fn<AuthStorage['clearLastIdentifier']>(),
   };
 
   const router = {
@@ -276,9 +270,6 @@ export function createAuthServiceTestHarness(): AuthServiceHarness {
     storage.loadSession.mockReturnValue(null);
     storage.saveSession.mockReset();
     storage.clearSession.mockReset();
-    storage.saveLastIdentifier.mockReset();
-    storage.getLastIdentifier.mockReturnValue('');
-    storage.clearLastIdentifier.mockReset();
     router.navigateByUrl.mockResolvedValue(true);
     localizationService.setLanguage.mockClear();
     networkStatus.canReachApi.mockReturnValue(true);

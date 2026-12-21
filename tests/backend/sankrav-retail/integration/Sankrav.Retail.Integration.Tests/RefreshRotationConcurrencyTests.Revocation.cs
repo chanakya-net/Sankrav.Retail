@@ -75,55 +75,6 @@ public sealed partial class RefreshRotationConcurrencyTests
         }
     }
 
-    /// <summary>
-    /// Password recovery and a renewal, in both orders. Recovery ends every device; a renewal that
-    /// committed just before it must not leave its successor behind, and one that arrives after it
-    /// must find the account moved on.
-    /// </summary>
-    [Theory]
-    [InlineData(Winner.Refresh)]
-    [InlineData(Winner.SecurityAction)]
-    public async Task ResetRacingRefresh_NoSurvivingSuccessor(Winner winner)
-    {
-        using var client = Client();
-        var email = Email();
-        var signedIn = await EnrollAsync(client, email);
-        var resetToken = await RequestResetTokenAsync(client, email);
-
-        if (winner == Winner.Refresh)
-        {
-            var held = Barrier.HoldBeforeCommit();
-            var refresh = RefreshAsync(client, signedIn.RefreshToken);
-            await held.Reached.Task.WaitAsync(TimeSpan.FromSeconds(20));
-
-            var reset = ConfirmResetAsync(client, email, resetToken);
-            await WaitForLockWaiterAsync();
-            held.Release();
-
-            var renewed = await refresh;
-            Assert.Equal(HttpStatusCode.OK, renewed.StatusCode);
-            Assert.Equal(HttpStatusCode.OK, (await reset).StatusCode);
-            await AssertNothingSurvivesAsync(
-                signedIn.UserId,
-                client,
-                signedIn,
-                SignedIn.From(await renewed.Content.ReadFromJsonAsync<JsonElement>()));
-        }
-        else
-        {
-            var held = Barrier.HoldBeforeLock();
-            var refresh = RefreshAsync(client, signedIn.RefreshToken);
-            await held.Reached.Task.WaitAsync(TimeSpan.FromSeconds(20));
-
-            Assert.Equal(HttpStatusCode.OK, (await ConfirmResetAsync(client, email, resetToken)).StatusCode);
-            held.Release();
-
-            Assert.Equal(HttpStatusCode.Unauthorized, (await refresh).StatusCode);
-            Assert.Equal(0, await SuccessorCountAsync(signedIn.RefreshToken));
-            await AssertNothingSurvivesAsync(signedIn.UserId, client, signedIn);
-        }
-    }
-
     private sealed record SignedIn(
         Guid UserId,
         Guid SessionId,

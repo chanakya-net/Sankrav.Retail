@@ -88,7 +88,7 @@ public class ShopTests
     [Fact]
     public void AddMembership_AttachesShopToMembership()
     {
-        var user = User.CreateWithEmail("user@test.com", "hash", "First", "Last");
+        var user = User.FromAccount("user@test.com", "First Last");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         var membership = ShopMembership.Create(shop.Id, user.Id, ShopRole.Manager, false);
 

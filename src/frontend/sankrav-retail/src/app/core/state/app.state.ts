@@ -1,5 +1,3 @@
-import type { RegisterState } from '../../features/auth/state/register.reducer';
-export type { RegisterState } from '../../features/auth/state/register.reducer';
 export interface AppShellState {
   readonly sidebarCollapsed: boolean;
   readonly sidebarPinned: boolean;
@@ -13,5 +11,4 @@ export interface HttpUiState {
 export interface RootState {
   readonly appShell: AppShellState;
   readonly httpUi: HttpUiState;
-  readonly authRegistration: RegisterState;
 }

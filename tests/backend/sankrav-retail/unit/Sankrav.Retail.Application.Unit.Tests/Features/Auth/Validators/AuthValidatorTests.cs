@@ -1,33 +1,9 @@
 using FluentValidation.TestHelper;
-using Sankrav.Retail.Application.Features.Auth.Commands.Login;
 using Sankrav.Retail.Application.Features.Auth.Commands.RefreshToken;
-using Sankrav.Retail.Application.Features.Auth.Commands.RequestPasswordReset;
-using Sankrav.Retail.Application.Features.Auth.Commands.ResetPassword;
 using Sankrav.Retail.Application.Features.Auth.Commands.RevokeToken;
 using Sankrav.Retail.Domain.Enums;
 
 namespace Sankrav.Retail.Application.Unit.Tests.Features.Auth.Validators;
-
-public class LoginCommandValidatorTests
-{
-    private readonly LoginCommandValidator _v = new();
-
-    [Fact]
-    public void Validate_WhenIdentifierEmpty_ReturnsError() =>
-        _v.TestValidate(new LoginCommand("", "password")).ShouldHaveValidationErrorFor(x => x.Identifier);
-
-    [Fact]
-    public void Validate_WhenIdentifierWhitespace_ReturnsError() =>
-        _v.TestValidate(new LoginCommand("   ", "password")).ShouldHaveValidationErrorFor(x => x.Identifier);
-
-    [Fact]
-    public void Validate_WhenPasswordEmpty_ReturnsError() =>
-        _v.TestValidate(new LoginCommand("a@b.com", "")).ShouldHaveValidationErrorFor(x => x.Password);
-
-    [Fact]
-    public void Validate_WhenValid_NoErrors() =>
-        _v.TestValidate(new LoginCommand("a@b.com", "secret123")).ShouldNotHaveAnyValidationErrors();
-}
 
 public class RefreshTokenCommandValidatorTests
 {
@@ -53,42 +29,4 @@ public class RevokeTokenCommandValidatorTests
     [Fact]
     public void Validate_WhenValid_NoErrors() =>
         _v.TestValidate(new RevokeTokenCommand("token-value")).ShouldNotHaveAnyValidationErrors();
-}
-
-public class RequestPasswordResetCommandValidatorTests
-{
-    private readonly RequestPasswordResetCommandValidator _v = new();
-
-    [Fact]
-    public void Validate_WhenEmailEmpty_ReturnsError() =>
-        _v.TestValidate(new RequestPasswordResetCommand("")).ShouldHaveValidationErrorFor(x => x.Email);
-
-    [Fact]
-    public void Validate_WhenEmailInvalid_ReturnsError() =>
-        _v.TestValidate(new RequestPasswordResetCommand("notanemail")).ShouldHaveValidationErrorFor(x => x.Email);
-
-    [Fact]
-    public void Validate_WhenValid_NoErrors() =>
-        _v.TestValidate(new RequestPasswordResetCommand("a@b.com")).ShouldNotHaveAnyValidationErrors();
-}
-
-public class ResetPasswordCommandValidatorTests
-{
-    private readonly ResetPasswordCommandValidator _v = new();
-
-    [Fact]
-    public void Validate_WhenEmailEmpty_ReturnsError() =>
-        _v.TestValidate(new ResetPasswordCommand("", "tok", "NewPass1!")).ShouldHaveValidationErrorFor(x => x.Email);
-
-    [Fact]
-    public void Validate_WhenTokenEmpty_ReturnsError() =>
-        _v.TestValidate(new ResetPasswordCommand("a@b.com", "", "NewPass1!")).ShouldHaveValidationErrorFor(x => x.Token);
-
-    [Fact]
-    public void Validate_WhenNewPasswordTooShort_ReturnsError() =>
-        _v.TestValidate(new ResetPasswordCommand("a@b.com", "tok", "short")).ShouldHaveValidationErrorFor(x => x.NewPassword);
-
-    [Fact]
-    public void Validate_WhenValid_NoErrors() =>
-        _v.TestValidate(new ResetPasswordCommand("a@b.com", "tok", "NewPass1234!")).ShouldNotHaveAnyValidationErrors();
 }

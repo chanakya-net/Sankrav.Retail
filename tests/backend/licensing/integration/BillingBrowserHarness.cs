@@ -97,7 +97,17 @@ internal static class BillingBrowserHarness
 
     internal sealed class OwnedProcess(ProcessStartInfo start) : IAsyncDisposable
     {
-        internal Process Process { get; } = Process.Start(start) ?? throw new InvalidOperationException("Process failed to start.");
+        internal Process Process { get; } = Launch(start);
+
+        private static Process Launch(ProcessStartInfo info)
+        {
+            if (info.ArgumentList.Contains("playwright"))
+            {
+                info.Environment["RETAIL_BROWSER_FIXTURE_KEY"] = MerchantAccountBrowser.FixtureKey;
+            }
+
+            return Process.Start(info) ?? throw new InvalidOperationException("Process failed to start.");
+        }
         internal string Origin { get; set; } = string.Empty;
 
         public async ValueTask DisposeAsync()

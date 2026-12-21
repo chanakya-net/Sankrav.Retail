@@ -129,7 +129,7 @@ public partial class AuthSessionServiceTests
         var session = LiveSession(user, shop.Id);
         var held = GivenRefreshCredential(user, session.Id);
 
-        var result = await Service().SignOutAsync("held", CancellationToken.None);
+        var result = await Service().SignOutAsync(RefreshTokenSecrets.Hash("held"), null, CancellationToken.None);
 
         Assert.False(result.IsError);
         Received.InOrder(() =>
@@ -155,7 +155,7 @@ public partial class AuthSessionServiceTests
         var held = GivenRefreshCredential(user, session.Id);
         held.Rotate(RefreshTokenSecrets.Hash("successor"), Now.AddDays(7), Now.AddMinutes(-1));
 
-        var result = await Service().SignOutAsync("held", CancellationToken.None);
+        var result = await Service().SignOutAsync(RefreshTokenSecrets.Hash("held"), null, CancellationToken.None);
 
         Assert.True(result.IsError);
         await _sessions.Received(1).RevokeAsync(session, "refresh-reuse", Now, Arg.Any<CancellationToken>());
@@ -168,7 +168,7 @@ public partial class AuthSessionServiceTests
         _refreshTokens.FindOwnerByHashAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns((RefreshTokenOwner?)null);
 
-        var result = await Service().SignOutAsync("never-issued", CancellationToken.None);
+        var result = await Service().SignOutAsync("never-issued", null, CancellationToken.None);
 
         Assert.True(result.IsError);
         await _sessions.DidNotReceive().RevokeAsync(

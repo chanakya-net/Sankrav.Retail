@@ -9,7 +9,7 @@ namespace Sankrav.Retail.Admin.Integration.Tests;
 public sealed partial class LicenceNoticePlanningTests
 {
     [Fact]
-    public async Task VerifiedEmailAddsExactlyOneChannelToAnExistingPhoneOnlyNotice()
+    public async Task FreshAccountProofRestoresNoticesToTheChangedVerifiedAddress()
     {
         await using var paid = await SubscriptionRenewalFixture.StartAsync(database, Utc("2028-01-31T04:30:00Z"));
         var package = await paid.PackageAsync(1, ["Phone contact"]);
@@ -21,14 +21,15 @@ public sealed partial class LicenceNoticePlanningTests
         await RunPlannerPassAsync(paid.Hosts.Licensing.Services);
 
         var initial = await ReadJobsForRecipientAsync(paid.Hosts.LicensingOwner, package.Account, "Account", $"user:{member.UserId:D}");
-        Assert.Equal(5, initial.Count);
-        Assert.All(initial, row => Assert.Equal(["InApp"], row.Channels));
-        await LicensingPostgreSqlFixture.ExecuteAsync(paid.Checkout.Delivery.MerchantDb,
-            $"UPDATE users SET is_email_verified = true WHERE id = '{member.UserId:D}'");
+        Assert.Empty(initial);
+        member = await ChangeVerifiedEmailAsync(member);
+        await RunPlannerPassAsync(paid.Hosts.Licensing.Services);
+        var planned = await ReadJobsForRecipientAsync(paid.Hosts.LicensingOwner, package.Account, "Account", $"user:{member.UserId:D}");
+        Assert.Equal(5, planned.Count);
         await Task.WhenAll(RunPlannerPassAsync(paid.Hosts.Licensing.Services), RunPlannerPassAsync(paid.Hosts.Licensing.Services));
         await AssertLogicalNoticesAsync(paid, package.Account, term, member);
         var retained = await ReadJobsForRecipientAsync(paid.Hosts.LicensingOwner, package.Account, "Account", $"user:{member.UserId:D}");
-        Assert.Equal(initial.Select(row => row.Id), retained.Select(row => row.Id));
+        Assert.Equal(planned.Select(row => row.Id), retained.Select(row => row.Id));
     }
 
     private static async Task AssertLogicalNoticesAsync(SubscriptionRenewalFixture paid, Guid account, Guid term, Merchant recipient)

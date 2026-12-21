@@ -65,7 +65,7 @@ public sealed class TillPersistenceTests(PostgreSqlTestFixture fixture) : IAsync
         var now = DateTimeOffset.UtcNow;
         var today = new DateOnly(2026, 11, 8);
         var shop = Shop.Create("Till test", "address", "city", "state", "560001", null, null, null);
-        var user = User.CreateWithEmail($"till-{Guid.NewGuid():N}@example.test", "hash", "Till", "Cashier");
+        var user = User.FromAccount($"till-{Guid.NewGuid():N}@example.test", "Till Cashier");
         var membership = ShopMembership.Create(shop.Id, user.Id, ShopRole.Owner, false);
         var setting = ShopTillSetting.Create(shop.Id);
         var settingEvent = setting.Change(true, user.Id, "Start daily tracking", now);
@@ -218,7 +218,7 @@ public sealed class TillPersistenceTests(PostgreSqlTestFixture fixture) : IAsync
         var duplicateOpen = await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
         Assert.Equal(PostgresErrorCodes.UniqueViolation, ((PostgresException)duplicateOpen.InnerException!).SqlState);
         context.Entry(second).State = EntityState.Detached;
-        var otherUser = User.CreateWithEmail($"till-cross-{Guid.NewGuid():N}@example.test", "hash", "Cross", "Cashier");
+        var otherUser = User.FromAccount($"till-cross-{Guid.NewGuid():N}@example.test", "Cross Cashier");
         var foreignShop = Shop.Create("Foreign", "address", "city", "state", "560001", null, null, null);
         var foreignTill = Till.CreatePersonal(foreignShop.Id, user.Id, "Other", session.OpenedAt).Value;
         context.AddRange(
@@ -268,7 +268,7 @@ public sealed class TillPersistenceTests(PostgreSqlTestFixture fixture) : IAsync
     {
         var now = DateTimeOffset.UtcNow;
         var shop = Shop.Create("Till constraints", "address", "city", "state", "560001", null, null, null);
-        var user = User.CreateWithEmail($"till-{Guid.NewGuid():N}@example.test", "hash", "Till", "Cashier");
+        var user = User.FromAccount($"till-{Guid.NewGuid():N}@example.test", "Till Cashier");
         var till = Till.CreatePersonal(shop.Id, user.Id, "Front", now).Value;
         var session = TillSession.Open(shop.Id, till.Id, user.Id, till.Name, "Till Cashier", user.Id, now,
             new DateOnly(2026, 11, 8), "Asia/Kolkata", 1000m, null).Value;

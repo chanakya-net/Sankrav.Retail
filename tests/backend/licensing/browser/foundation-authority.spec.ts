@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
@@ -222,15 +223,7 @@ async function assertMerchantIsolation(browser: Browser, owner: Page) {
   const state = JSON.parse(readFileSync(required('FOUNDATION_AUTHORITY_MERCHANT_STATE'), 'utf8'));
   const page = await browser.newPage();
   try {
-    await page.goto(merchant + '/login');
-    await page.locator('#identifier').fill(credentials.email);
-    await page.locator('#password').fill(remember(credentials.password));
-    const login = page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/login');
-    await page.locator('button[type=submit]').click();
-    const response = await login;
-    expect(response.status()).toBe(200);
-    const { accessToken } = await response.json();
-    await expect(page).not.toHaveURL(/\/(login|register|auth\/)/);
+    const { accessToken } = await installMerchantSession(page, merchant + '/login', credentials.email);
     await page.goto(origin + '/');
     await expect(page).toHaveURL(origin + '/auth/sign-in');
     await expect(page.getByRole('heading', { name: 'Granted capabilities' })).toHaveCount(0);

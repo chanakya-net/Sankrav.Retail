@@ -59,7 +59,7 @@ public partial class PreviewSaleQueryHandlerTests
         Service.Create(shopId, code, name, "Service description", 250m, "9988", 18m, false, isActive, Guid.NewGuid());
 
     private static User MakeUser() =>
-        User.CreateWithEmail("test@example.com", "hash", "Test", "User");
+        User.FromAccount("test@example.com", "Test User");
 
     private static Shop MakeShop() =>
         Shop.Create("Main Shop", "Addr", "City", "State", "123456", null, null, null);

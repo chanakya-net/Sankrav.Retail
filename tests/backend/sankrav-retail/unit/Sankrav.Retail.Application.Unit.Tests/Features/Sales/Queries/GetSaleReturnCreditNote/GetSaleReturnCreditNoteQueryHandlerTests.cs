@@ -68,7 +68,7 @@ public sealed class GetSaleReturnCreditNoteQueryHandlerTests
     [Fact]
     public async Task Handle_WhenReturnMissing_ReturnsSaleReturnNotFound()
     {
-        var user = User.CreateWithEmail("owner@example.com", "hash", "Owner", "User");
+        var user = User.FromAccount("owner@example.com", "Owner User");
         var shop = Shop.Create("Main Shop", "42 MG Road", "Bengaluru", "Karnataka", "560001", null, null, null);
         _users.GetByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
         _shops.GetByIdAsync(shop.Id, Arg.Any<CancellationToken>()).Returns(shop);
@@ -86,7 +86,7 @@ public sealed class GetSaleReturnCreditNoteQueryHandlerTests
 
     private (User User, Shop Shop, SaleReturn SaleReturn) ArrangeWithoutCreditNote()
     {
-        var user = User.CreateWithEmail("owner@example.com", "hash", "Owner", "User");
+        var user = User.FromAccount("owner@example.com", "Owner User");
         var shop = Shop.Create("Main Shop", "42 MG Road", "Bengaluru", "Karnataka", "560001", null, null, null);
         var saleItemId = Guid.NewGuid();
         var date = new DateOnly(2026, 11, 10);

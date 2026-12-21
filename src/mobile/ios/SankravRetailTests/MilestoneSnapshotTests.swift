@@ -10,7 +10,7 @@ final class MilestoneSnapshotTests: XCTestCase {
         case billingLink
         case trialConsent
         case active
-        case passwordRecovery
+        case accountEntry
         case shopRecovery
 
         var keys: [String] {
@@ -29,7 +29,7 @@ final class MilestoneSnapshotTests: XCTestCase {
                     "dashboard_title", "dashboard_subtitle", "dashboard_sales_revenue", "dashboard_invoices",
                     "dashboard_low_stock", "dashboard_latest_sales", "dashboard_attention", "mobile_unavailable",
                 ]
-            case .passwordRecovery: ["check_inbox", "reset_sent", "browser_handoff", "send_reset", "back_to_login"]
+            case .accountEntry: ["login_title", "account_continue"]
             case .shopRecovery: ["shop_unknown", "refresh"]
             }
         }
@@ -57,7 +57,7 @@ final class MilestoneSnapshotTests: XCTestCase {
     private func setup(_ stage: Stage) async throws -> RetailModel {
         let device = TestDevice()
         let model = RetailModel(session: device.session)
-        if stage != .passwordRecovery {
+        if stage != .accountEntry {
             _ = try await device.authenticated(ownsShop: stage != .shopReview && stage != .shopRecovery)
         }
         switch stage {
@@ -75,7 +75,7 @@ final class MilestoneSnapshotTests: XCTestCase {
         case .active:
             await device.api.add(.reply(preview(device, reason: "AlreadyUsed")))
             try await device.stubWorkspace()
-        case .passwordRecovery: break
+        case .accountEntry: break
         }
         model.start()
         try await model.awaitReady()
@@ -94,9 +94,8 @@ final class MilestoneSnapshotTests: XCTestCase {
             await model.dashboardTask?.value
             XCTAssertEqual(model.dashboard.overview?.salesCount, 148)
             guard case .active = model.trial else { throw MerchantFailure.invalidResponse }
-        case .passwordRecovery:
-            model.navigate(.inbox(.reset))
-            XCTAssertEqual(model.identity.step, .inbox(.reset))
+        case .accountEntry:
+            XCTAssertEqual(model.destination, .identity)
         }
         return model
     }

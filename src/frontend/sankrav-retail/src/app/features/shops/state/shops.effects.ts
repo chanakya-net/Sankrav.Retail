@@ -1,6 +1,8 @@
+import { needsSecondFactor } from '../../../core/auth/account-access';
+import { OwnerIntent } from '../../../core/auth/owner-intent';
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { EMPTY, catchError, exhaustMap, from, map, of, switchMap, tap } from 'rxjs';
+import { type Observable, EMPTY, catchError, exhaustMap, from, map, of, switchMap, tap } from 'rxjs';
 
 import { ShopSetupSecurityEvents } from '../services/shop-setup-security-events';
 import { setupLicenceError, shopLicenceRefusal } from '../services/shop-setup-access';
@@ -13,6 +15,7 @@ import { ShopsActions } from './shops.actions';
 @Injectable()
 export class ShopsEffects {
   private readonly actions$ = inject(Actions);
+  private readonly owner = inject(OwnerIntent);
   private readonly shopService = inject(ShopService);
   private readonly authService = inject(AuthService);
   private readonly shopContext = inject(ShopContextService);
@@ -88,26 +91,61 @@ export class ShopsEffects {
   readonly createShop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ShopsActions.createShopRequested),
-      switchMap(({ payload, invoiceFormat, logoFile }) =>
-        from(this.shopContext.prepareToLeave()).pipe(
-          switchMap((readiness) =>
-            readiness.ok
-              ? this.shopService.createShop(payload, invoiceFormat, logoFile).pipe(
-                  map(() => ShopsActions.createShopSucceeded()),
-                  catchError((error: { error?: ApiErrorPayload }) =>
-                    of(
-                      ShopsActions.createShopFailed({
-                        errorMessage: getShopMutationErrorMessage(error.error),
-                      })
-                    )
-                  )
-                )
-              : of(ShopsActions.createShopFailed({ errorMessage: getLeaveRefusalMessage(readiness) }))
-          )
-        )
-      )
-    )
+      exhaustMap((request) => {
+        const session = this.authService.session();
+        return from(this.shopContext.prepareToLeave()).pipe(
+          switchMap((readiness) => {
+            if (!readiness.ok) {
+              return of(ShopsActions.createShopFailed({ errorMessage: getLeaveRefusalMessage(readiness) }));
+            }
+            if (session?.sessionId !== this.authService.session()?.sessionId) {
+              return of(ShopsActions.createShopFailed({ errorMessage: 'errors.auth.sessionVerificationFailed' }));
+            }
+            return this.submitShop(request);
+          }),
+        );
+      }),
+    ),
   );
+
+  private submitShop(request: ReturnType<typeof ShopsActions.createShopRequested>) {
+    const { payload, invoiceFormat, logoFile, resumed } = request;
+    const session = this.authService.session();
+    const verify = () => {
+      if (resumed || this.authService.session()?.sessionId !== session?.sessionId) {
+        return of(ShopsActions.createShopFailed({ errorMessage: 'account.second-factor-needed' }));
+      }
+      return from(this.owner.proceed({ kind: 'create', payload, invoiceFormat, logoFile })).pipe(
+        map((started) => started
+          ? ShopsActions.ownerVerificationStarted()
+          : ShopsActions.createShopFailed({ errorMessage: 'account.unavailable' })),
+      );
+    };
+
+    if (session?.ownerVerified === false) return verify();
+    // GST evidence is tied to the session which requested it. Never reuse the old lookup ID after verification.
+    const prepared: Observable<typeof payload | null> = resumed && payload.gstLookupId && payload.gstNumber
+      ? this.shopService.lookupGstRegistration(payload.gstNumber).pipe(
+          map((reply) => 'lookupId' in reply && reply.gstin === payload.gstNumber
+            ? { ...payload, gstLookupId: reply.lookupId } : null),
+          catchError(() => of(null)),
+        )
+      : of(payload);
+    return prepared.pipe(
+      switchMap((body) => {
+        if (!body) return of(ShopsActions.createShopFailed({ errorMessage: 'shops.createGst.expired' }));
+        if (this.authService.session()?.sessionId !== session?.sessionId) {
+          return of(ShopsActions.createShopFailed({ errorMessage: 'errors.auth.sessionVerificationFailed' }));
+        }
+        return this.shopService.createShop(body, invoiceFormat, logoFile).pipe(
+          map(() => ShopsActions.createShopSucceeded()),
+          catchError((error: { error?: ApiErrorPayload }) => needsSecondFactor(error)
+            ? verify()
+            : of(ShopsActions.createShopFailed({ errorMessage: getShopMutationErrorMessage(error.error) }))),
+        );
+      }),
+    );
+  }
 
   readonly updateShop$ = createEffect(() =>
     this.actions$.pipe(
@@ -137,25 +175,36 @@ export class ShopsEffects {
   readonly switchActiveShop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ShopsActions.switchActiveShopRequested),
-      exhaustMap(({ shopId }) =>
-        from(this.shopContext.prepareToLeave()).pipe(
-          switchMap((readiness) =>
-            readiness.ok
-              ? this.shopService.switchActiveShop(shopId).pipe(
-                  map(() => ShopsActions.switchActiveShopSucceeded({ shopId })),
-                  catchError((error: { error?: ApiErrorPayload }) =>
-                    of(
-                      ShopsActions.switchActiveShopFailed({
-                        errorMessage: getShopSwitchErrorMessage(error.error),
-                      })
-                    )
-                  )
-                )
-              : of(ShopsActions.switchActiveShopFailed({ errorMessage: getLeaveRefusalMessage(readiness) }))
-          )
-        )
-      )
-    )
+      exhaustMap(({ shopId, resumed }) => {
+        const session = this.authService.session();
+        const verify = () => {
+          if (resumed || session?.sessionId !== this.authService.session()?.sessionId) {
+            return of(ShopsActions.switchActiveShopFailed({ errorMessage: 'account.second-factor-needed' }));
+          }
+          this.owner.offer({ kind: 'switch', shopId });
+          return of(ShopsActions.ownerVerificationStarted());
+        };
+        return from(this.shopContext.prepareToLeave()).pipe(
+          switchMap((readiness) => {
+            if (!readiness.ok) {
+              return of(ShopsActions.switchActiveShopFailed({ errorMessage: getLeaveRefusalMessage(readiness) }));
+            }
+            if (session?.sessionId !== this.authService.session()?.sessionId) {
+              return of(ShopsActions.switchActiveShopFailed({ errorMessage: 'errors.auth.sessionVerificationFailed' }));
+            }
+            if (session?.ownerVerified === false && session.shops.some(s => s.shopId === shopId && s.role === 'Owner')) {
+              return verify();
+            }
+            return this.shopService.switchActiveShop(shopId).pipe(
+              map(() => ShopsActions.switchActiveShopSucceeded({ shopId })),
+              catchError((error: { error?: ApiErrorPayload }) => needsSecondFactor(error)
+                ? verify()
+                : of(ShopsActions.switchActiveShopFailed({ errorMessage: getShopSwitchErrorMessage(error.error) }))),
+            );
+          }),
+        );
+      }),
+    ),
   );
 
   readonly setDefaultShop$ = createEffect(() =>

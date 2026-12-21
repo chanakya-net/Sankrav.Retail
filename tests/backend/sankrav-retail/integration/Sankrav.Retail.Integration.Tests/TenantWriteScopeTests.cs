@@ -23,7 +23,6 @@ namespace Sankrav.Retail.Integration.Tests;
 [Collection("Integration Tests")]
 public sealed class TenantWriteScopeTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
 {
-    private const string SharedPassword = "Pass123!Aa";
 
     private readonly ApiWebApplicationFactory _factory = new(fixture, maxPoolSize: 1, runtimeIdentityOutsideRequests: true);
 
@@ -43,19 +42,11 @@ public sealed class TenantWriteScopeTests(PostgreSqlTestFixture fixture) : IAsyn
         AllowAutoRedirect = false,
     });
 
-    private static string UniquePhone() => $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}";
 
     private static async Task<(Guid UserId, string Email, string AccessToken)> EnrollAsync(HttpClient client, string prefix)
     {
         var email = $"scope-{prefix}-{Guid.NewGuid():N}@test.com";
-        var response = await client.EnrollAsync(new
-        {
-            email,
-            password = SharedPassword,
-            firstName = "Verified",
-            lastName = "Account",
-            phoneNumber = UniquePhone(),
-        });
+        var response = await client.SignInAsync(email, "Verified Account");
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return (

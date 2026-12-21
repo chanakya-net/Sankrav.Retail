@@ -27,7 +27,6 @@ namespace Sankrav.Retail.Integration.Tests;
 [Collection(SerialIntegrationTestGroup.Name)]
 public sealed class RealtimeAuthorizationIntegrationTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
 {
-    private const string Password = "OwnersPassword!1";
 
     /// <summary>
     /// Long enough that nothing here depends on a timer firing, short enough that a stuck wait fails
@@ -326,13 +325,7 @@ public sealed class RealtimeAuthorizationIntegrationTests(PostgreSqlTestFixture 
     private async Task<Device> SignInAsync(HttpClient client)
     {
         var email = $"owner-{Guid.NewGuid():N}@test.com";
-        var enrolled = await _factory.EnrollAsync(client, new
-        {
-            email,
-            password = Password,
-            firstName = "Shop",
-            lastName = "Owner",
-        });
+        var enrolled = await _factory.SignInAsync(email, "Shop Owner");
         enrolled.EnsureSuccessStatusCode();
         var body = await enrolled.Content.ReadFromJsonAsync<JsonElement>();
         var userId = body.GetProperty("user").GetProperty("id").GetGuid();
@@ -361,9 +354,7 @@ public sealed class RealtimeAuthorizationIntegrationTests(PostgreSqlTestFixture 
     /// <summary>A second sign-in by the same account: another session, same shop.</summary>
     private static async Task<Device> SecondDeviceAsync(HttpClient client, Device first)
     {
-        var login = await client.PostAsJsonAsync(
-            "/api/auth/login",
-            new { identifier = first.Email, password = Password });
+        var login = await client.SignInAsync(first.Email);
         login.EnsureSuccessStatusCode();
         var token = (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
 

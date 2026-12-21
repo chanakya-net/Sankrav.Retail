@@ -193,7 +193,6 @@ public sealed class CoverageExceptionBrowserTests(LicensingPostgreSqlFixture dat
             payer = p.Payer.Email,
             north = p.Shops[2].Email,
             south = p.Shops[3].Email,
-            merchantPassword = BillingDelegationTests.Password,
         }, cancellationToken: ct);
     }
 

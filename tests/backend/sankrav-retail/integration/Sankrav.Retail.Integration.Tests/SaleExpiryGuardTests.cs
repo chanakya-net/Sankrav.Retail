@@ -40,8 +40,8 @@ public sealed class SaleExpiryGuardTests(PostgreSqlTestFixture fixture) : IAsync
     {
         await using var db = Db();
         var shop = Shop.Create("Expiry sale", "address", "city", "state", "560001", null, null, null);
-        var owner = User.CreateWithEmail($"expiry-sale-{Guid.NewGuid():N}@example.test", "hash", "Owner", "Name");
-        var staff = User.CreateWithEmail($"expiry-sale-{Guid.NewGuid():N}@example.test", "hash", "Staff", "Name");
+        var owner = User.FromAccount($"expiry-sale-{Guid.NewGuid():N}@example.test", "Owner Name");
+        var staff = User.FromAccount($"expiry-sale-{Guid.NewGuid():N}@example.test", "Staff Name");
         var item = Item.Create(shop.Id, "Expiry product", null, "pcs", Guid.NewGuid().ToString(), true, owner.Id);
         var batch = InventoryBatch.Create(shop.Id, item.Id, "lot", 10, 1, 2, 2, 0, false, expiry, null, null, owner.Id).Value;
         db.AddRange(

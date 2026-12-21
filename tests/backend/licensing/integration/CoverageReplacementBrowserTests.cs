@@ -174,7 +174,6 @@ public sealed class CoverageReplacementBrowserTests(LicensingPostgreSqlFixture d
         run.Environment["COVERAGE_REPLACEMENT_WEB"] = origin;
         run.Environment["COVERAGE_REPLACEMENT_PAYER"] = p.Payer.Email;
         run.Environment["COVERAGE_REPLACEMENT_OWNER"] = p.Shops[3].Email;
-        run.Environment["COVERAGE_REPLACEMENT_PASSWORD"] = BillingDelegationTests.Password;
         run.Environment["COVERAGE_REPLACEMENT_ACCOUNT"] = p.Account.ToString("D");
         run.Environment["COVERAGE_REPLACEMENT_TERM"] = term.ToString("D");
         run.Environment["COVERAGE_REPLACEMENT_PLAN"] = p.Plan.ToString("D");

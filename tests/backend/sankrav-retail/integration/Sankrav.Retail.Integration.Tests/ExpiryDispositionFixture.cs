@@ -128,13 +128,7 @@ public abstract class ExpiryDispositionFixture(PostgreSqlTestFixture fixture) : 
             AllowAutoRedirect = false,
         });
 
-        var enrolled = await client.EnrollAsync(new
-        {
-            email = $"return-accounting-{Guid.NewGuid():N}@test.com",
-            password = "Pass123!Aa",
-            firstName = "Return",
-            lastName = "Owner",
-        });
+        var enrolled = await client.SignInAsync($"return-accounting-{Guid.NewGuid():N}@test.com", "Return Owner");
         enrolled.EnsureSuccessStatusCode();
         var token = (await enrolled.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
 

@@ -156,7 +156,7 @@ public sealed partial class SalesPostingTests
         var ownerScopedToken = await CreateShopAsync(client, ownerToken);
 
         var staffEmail = UniqueEmail();
-        var staffPassword = "Pass123!Aa";
+
         using var addUserRequest = new HttpRequestMessage(HttpMethod.Post, "/api/users");
         addUserRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerScopedToken);
         addUserRequest.Content = JsonContent.Create(new
@@ -166,14 +166,14 @@ public sealed partial class SalesPostingTests
             firstName = "Staff",
             lastName = "Sales",
             phoneNumber = "+919876543211",
-            password = staffPassword,
-            confirmPassword = staffPassword,
+
+
             role = "Staff",
         });
         using var addUserResponse = await client.SeedVerifiedStaffAsync(addUserRequest);
         addUserResponse.EnsureSuccessStatusCode();
 
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var staffToken = await LoginAsync(client, staffEmail);
         var barcode = UniqueBarcode();
         var inboundBody = await AddInventoryAsync(client, ownerScopedToken, barcode, "B-STAFF", 10m);
         var batchId = inboundBody.GetProperty("inventoryBatchId").GetGuid();

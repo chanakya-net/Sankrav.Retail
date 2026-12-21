@@ -47,15 +47,7 @@ public sealed class ProfitEconomicsTests(PostgreSqlTestFixture fixture) : IAsync
     }
     private static async Task<(Guid ShopId, string Token)> ShopAsync(HttpClient client)
     {
-        using var enrolled = await client.EnrollAsync(
-            new
-            {
-                email = $"economics-{Guid.NewGuid():N}@test.com",
-                password = "Pass123!Aa",
-                firstName = "Profit",
-                lastName = "Tester",
-                phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}"
-            });
+        using var enrolled = await client.SignInAsync($"economics-{Guid.NewGuid():N}@test.com", "Profit Tester");
         var identity = await ReadAsync(enrolled);
         var shop = await ReadAsync(
             await SendAsync(client, identity.GetProperty("accessToken").GetString()!, HttpMethod.Post, "/api/shops", new

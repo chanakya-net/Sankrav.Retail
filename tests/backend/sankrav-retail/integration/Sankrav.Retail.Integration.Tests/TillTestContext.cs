@@ -85,9 +85,9 @@ internal sealed class TillTestContext : IAsyncDisposable
         await using var db = new ApplicationDbContext(
             new DbContextOptionsBuilder<ApplicationDbContext>().UseNpgsql(connection).UseSnakeCaseNamingConvention().Options);
         var shop = Shop.Create("Till lifecycle", "address", "city", "state", "560001", null, null, null);
-        var owner = User.CreateWithEmail($"till-owner-{Guid.NewGuid():N}@example.test", "hash", "Owner", "Name");
-        var cashier = User.CreateWithEmail($"till-staff-{Guid.NewGuid():N}@example.test", "hash", "Cashier", "Name");
-        var other = User.CreateWithEmail($"till-other-{Guid.NewGuid():N}@example.test", "hash", "Other", "Name");
+        var owner = User.FromAccount($"till-owner-{Guid.NewGuid():N}@example.test", "Owner Name");
+        var cashier = User.FromAccount($"till-staff-{Guid.NewGuid():N}@example.test", "Cashier Name");
+        var other = User.FromAccount($"till-other-{Guid.NewGuid():N}@example.test", "Other Name");
         db.AddRange(shop, owner, cashier, other, ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, false),
             ShopMembership.Create(
                 shop.Id,

@@ -26,7 +26,7 @@ public partial class PreviewSaleReturnQueryHandlerTests
         decimal soldQuantity = 5m,
         string? itemUom = null)
     {
-        var user = User.CreateWithEmail("user@test.com", "hash", "Test", "User");
+        var user = User.FromAccount("user@test.com", "Test User");
         var shop = Shop.Create("Shop", "Address", "City", "State", "560001", null, null, null);
         var itemId = Guid.NewGuid();
         if (itemUom is not null)

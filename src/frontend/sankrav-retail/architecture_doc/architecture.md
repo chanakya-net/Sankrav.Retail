@@ -9,6 +9,26 @@ Scope: `src/frontend/sankrav-retail/`. Commands and required checks: [README](..
 - **Pre-send IndexedDB persistence (`FinancialActionDraftStore`)**: money, stock, and commercial mutations persist their `operationKey` and exact payload before sending (aborting if storage fails). Lost responses stay uncertain until checked or retried with the *same* operation key (never mint a new key for the same intent), and unconfirmed records are never evicted by cache cleanup.
 - **Frozen printouts & exact arithmetic**: standalone print views render strictly from frozen issuance snapshots (never live shop/party records). Amounts and quantities use exact scaled integer arithmetic, never binary floating point.
 
+## Sankrav Account
+
+The browser redirects to Sankrav Account only after checking the returned address against the HTTPS origin from
+Retail bootstrap. Retail handles the code exchange. A per-tab secret binds the final result to one sign-in.
+Only the AES-GCM envelope, random handle and IV cross navigation in session storage. A non-exportable
+key in IndexedDB is spent atomically on completion. Expired attempts cannot be decrypted by the client
+flow, and the next sign-in removes orphaned keys. If either store is unavailable the attempt fails closed.
+Join and app entries are scrubbed before Angular starts. An installed app must exchange its own code and
+verifier, and the browser never installs an app session. If installed web app storage is lost across a redirect,
+restart in the same browser tab. Never move completion secrets to shared storage to recover that attempt.
+
+The web server accepts the public host only from the configured TLS peer. It replaces forwarded headers,
+preserves that host at the API, blocks private routes and suppresses callback URLs on upstream errors.
+Account pages bypass offline navigation. A stale-evidence outage pauses online access without discarding
+drafts, renewing offline authority or replaying mutations. Sign-out immediately detaches the shop and
+queues only a one-way revocation digest. Two-step continuation is bound to the original user and attempt.
+For first-shop entry the API links a new account without issuing an intermediate password-only session.
+The browser seals the expected merchant ID into the guided attempt and reuses recent Account proof for setup.
+Identity ends the enrolling session and requires fresh sign-in with two-step before the shop form opens.
+
 ## Offline selling and client authority guards
 
 Offline sales require an online-enabled shop, a pin-verified signed permit (`IB_OFFLINE_PERMIT_PUBLIC_KEYS`), an active invoice lease, and a promoted catalogue snapshot (`tests/contracts/offline-invoice-document-v3.json`), submitted only by the issuing user:

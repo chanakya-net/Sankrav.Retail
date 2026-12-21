@@ -67,28 +67,6 @@ export const usersReducer = createReducer(
     lastMutationSucceeded: false,
   })),
 
-  on(UsersActions.changePasswordRequested, (state) => ({
-    ...state,
-    submitting: true,
-    errorMessage: '',
-    lastMutationType: 'change-password',
-    lastMutationSucceeded: false,
-  })),
-  on(UsersActions.changePasswordSucceeded, (state) => ({
-    ...state,
-    submitting: false,
-    errorMessage: '',
-    lastMutationType: 'change-password',
-    lastMutationSucceeded: true,
-  })),
-  on(UsersActions.changePasswordFailed, (state, { errorMessage }) => ({
-    ...state,
-    submitting: false,
-    errorMessage,
-    lastMutationType: 'change-password',
-    lastMutationSucceeded: false,
-  })),
-
   on(UsersActions.loadShopUsersRequested, (state) => ({
     ...state,
     loadingShopUsers: true,
@@ -125,15 +103,7 @@ export const usersReducer = createReducer(
   })),
   on(UsersActions.inviteMemberSucceeded, (state, { invitation }) => ({
     ...state,
-    // A resend supersedes the earlier offer, so the list holds one entry per address.
-    invitations: [
-      invitation,
-      ...state.invitations.filter(
-        (existing) =>
-          existing.invitationId !== invitation.invitationId &&
-          existing.email.toLowerCase() !== invitation.email.toLowerCase()
-      ),
-    ],
+    invitations: [invitation, ...state.invitations.filter((existing) => existing.invitationId !== invitation.invitationId)],
     submitting: false,
     errorMessage: '',
     lastMutationType: 'invite-member',

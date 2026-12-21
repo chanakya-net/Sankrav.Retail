@@ -5,7 +5,6 @@ import com.sankrav.retail.core.api.merchantJson
 import com.sankrav.retail.core.session.Account
 import com.sankrav.retail.core.session.Authentication
 import com.sankrav.retail.core.session.Sessions
-import com.sankrav.retail.features.auth.AuthState
 import com.sankrav.retail.features.auth.AuthenticationFlow
 import com.sankrav.retail.features.shops.FirstShop
 import com.sankrav.retail.features.shops.Regime
@@ -57,10 +56,9 @@ internal class MerchantHarness : AutoCloseable {
     val secrets = MemorySecrets()
     val sessions = Sessions(api, secrets, clock)
     val shops = FirstShop(api, sessions, secrets)
-    val auth = AuthenticationFlow(api, sessions, clock)
+    val auth = AuthenticationFlow(api, sessions, clock, secrets)
     val trials = Trials(api, sessions, secrets)
     val billing = Affiliations(api, sessions, secrets)
-    val credentials = AuthState(identifier = "  owner@example.test ", password = "demo-only")
     val draft =
         ShopState(
             ShopStep.Review,

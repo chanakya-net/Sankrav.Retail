@@ -161,7 +161,7 @@ struct TestDevice: Sendable {
 
     func authenticated(ownsShop: Bool = true) async throws -> Account {
         await api.add(.reply(login(ownsShop: ownsShop)))
-        return try await session.passwordLogin(identifier: "sample@example.test", password: "fixture")
+        return try await session.fixtureAccount()
     }
 
     var switched: Response {
@@ -223,5 +223,12 @@ struct TestDevice: Sendable {
         shop.pincode = "560001"
         shop.stateCode = "29"
         return shop
+    }
+}
+
+extension MerchantSession {
+    func fixtureAccount() async throws -> Account {
+        let request = try Request.post("identity/app/complete", [String: String]())
+        return try await admit(transport.send(request).validated().decode(SignedInResponse.self))
     }
 }

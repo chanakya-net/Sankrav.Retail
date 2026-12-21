@@ -32,12 +32,12 @@ public sealed partial class MemberSeatCapacityLicensingTests
         using var response = await admission;
         if (deliveryFirst)
         {
-            await AssertProblemAsync(response, HttpStatusCode.Conflict, CapacityCode);
+            await AssertJoinDeniedAsync(response);
             Assert.Null(await AcceptedAtAsync(offer.Id));
         }
         else
         {
-            Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync(Ct));
+            await AssertJoinedAsync(response);
             Assert.NotNull(await AcceptedAtAsync(offer.Id));
         }
 

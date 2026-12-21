@@ -23,7 +23,7 @@ public sealed partial class ConsumerTests
         using var readiness = await licensingClient.GetAsync("/health/ready");
         Assert.Equal(HttpStatusCode.OK, readiness.StatusCode);
         using var client = SecurityFixtures.HttpsClient(host);
-        var auth = await LoginAsync(client, merchant.Email!);
+        var auth = await LoginAsync(host, merchant.Email!);
         Assert.Equal(HttpStatusCode.OK, await ProtectedStatusAsync(client, auth.AccessToken));
 
         var claims = new JwtSecurityTokenHandler().ReadJwtToken(auth.AccessToken).Claims

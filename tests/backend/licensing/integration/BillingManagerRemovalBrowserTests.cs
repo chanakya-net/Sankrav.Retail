@@ -42,7 +42,6 @@ public sealed partial class BillingManagerRemovalBrowserTests(LicensingPostgreSq
             ["LICENSING"] = licensingClient.BaseAddress.AbsoluteUri,
             ["OWNER"] = scenario.OwnerEmail,
             ["MANAGER"] = scenario.ManagerEmail,
-            ["PASSWORD"] = BillingDelegationTests.Password,
             ["ACCOUNT"] = scenario.Account.ToString("D"),
             ["MEMBER"] = scenario.Member.ToString("D"),
             ["SHOP"] = scenario.Shop.ToString("D"),

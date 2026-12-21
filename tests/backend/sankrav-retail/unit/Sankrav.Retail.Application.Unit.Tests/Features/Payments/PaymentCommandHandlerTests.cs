@@ -27,7 +27,7 @@ public class PaymentCommandHandlerTests
 
     private User Member(ShopRole role)
     {
-        var user = User.CreateWithEmail($"{role}@test.com", "hash", role.ToString(), "User");
+        var user = User.FromAccount($"{role}@test.com", $"{role} User");
         user.AddShopMembership(ShopMembership.Create(_shop.Id, user.Id, role, role == ShopRole.Owner));
         _users.GetByIdWithDetailsAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
         return user;

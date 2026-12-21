@@ -60,19 +60,18 @@ android {
         create("development") {
             dimension = "environment"
             applicationIdSuffix = ".dev"
-            val host = providers.gradleProperty("development.merchantHost").orElse("10.0.2.2").get()
-            require(host in setOf("10.0.2.2", "127.0.0.1")) { "Invalid development.merchantHost. Use 10.0.2.2 or 127.0.0.1." }
-            val port = providers.gradleProperty("development.merchantPort").orElse("5277").get().toInt()
-            require(port in 1..65535) { "Invalid development.merchantPort" }
-            buildConfigField("String", "MERCHANT_API", "\"http://$host:$port/api/\"")
+            manifestPlaceholders["accountHost"] = "retail.sankrav.test"
+            buildConfigField("String", "MERCHANT_API", "\"https://retail.sankrav.test:9443/api/\"")
         }
         create("staging") {
             dimension = "environment"
             applicationIdSuffix = ".staging"
+            manifestPlaceholders["accountHost"] = URI(endpoint(name).trim('"')).host
             buildConfigField("String", "MERCHANT_API", endpoint(name))
         }
         create("production") {
             dimension = "environment"
+            manifestPlaceholders["accountHost"] = URI(endpoint(name).trim('"')).host
             buildConfigField("String", "MERCHANT_API", endpoint(name))
         }
     }
@@ -139,6 +138,7 @@ val detektTool = configurations.create("detektTool")
 
 dependencies {
     implementation(libs.activity)
+    implementation(libs.browser)
     constraints {
         implementation(libs.guava.android) {
             because("CameraX pulls in Guava affected by CVE-2026-102554")

@@ -23,7 +23,8 @@ public sealed class CreateShopCommandHandler(
     TimeProvider timeProvider,
     NewShopDefaults defaults,
     ShopSetupAccess access,
-    IShopGstLookupDrafts gstLookups)
+    IShopGstLookupDrafts gstLookups,
+    IAccountAccess account)
 {
 #pragma warning disable CA1062 // An early guard on command would change handler failure order.
     [LicenceAction(LicenceAction.OperationalCapacity)]
@@ -34,7 +35,25 @@ public sealed class CreateShopCommandHandler(
             return Errors.Auth.SessionInvalidated;
         }
 
+        var protection = await account.ProtectAsync(command.SessionId, ct);
+        if (protection.IsError)
+        {
+            return protection.Errors;
+        }
+
+        // A lost response can cause the client to refresh into the shop it just created.
+        // Retain the original bootstrap intent so this retry never creates an additional shop.
+        if (command.FirstShop && command.Session.ActiveShopId.HasValue)
+        {
+            return await ResumeFirstShopAsync(command, ct);
+        }
+
         var created = await CreateAsync(command, ct);
+        if (created.IsError && created.FirstError.Code == Errors.Shop.SelectExistingShop.Code && command.FirstShop)
+        {
+            return await ResumeFirstShopAsync(command, ct);
+        }
+
         if (created.IsError)
         {
             return created.Errors;
@@ -50,12 +69,31 @@ public sealed class CreateShopCommandHandler(
     }
 #pragma warning restore CA1062
 
+    private async Task<ErrorOr<AccessScopeResult>> ResumeFirstShopAsync(CreateShopCommand command, CancellationToken ct)
+    {
+        var user = await userRepository.GetByIdWithDetailsAsync(command.UserId, ct);
+        if (user?.ShopMemberships is not [{ IsActive: true, Role: ShopRole.Owner, IsDefault: true, Shop: { } shop }]
+            || shop.Name != command.Name.Trim() || shop.Address != command.Address.Trim()
+            || shop.City != command.City.Trim() || shop.State != command.State.Trim() || shop.Pincode != command.Pincode.Trim()
+            || Gstin.Normalize(shop.GstNumber) != Gstin.Normalize(command.GstNumber))
+        {
+            return Errors.Shop.SelectExistingShop;
+        }
+
+        return await sessions.RescopeAsync(command.UserId, command.SessionId, shop.Id, ct);
+    }
+
     private async Task<ErrorOr<Guid>> CreateAsync(CreateShopCommand command, CancellationToken ct)
     {
         await unitOfWork.BeginTransactionAsync(ct);
         var committed = false;
         try
         {
+            if (!await account.LockGrantAsync(command.SessionId, ct))
+            {
+                return Errors.Account.AccessUnavailable;
+            }
+
             var authorized = await AuthorizeCreationAsync(command, ct);
             if (authorized.IsError)
             {

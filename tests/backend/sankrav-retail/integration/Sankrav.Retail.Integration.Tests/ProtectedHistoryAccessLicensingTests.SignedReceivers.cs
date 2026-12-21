@@ -175,12 +175,17 @@ public sealed partial class ProtectedHistoryAccessLicensingTests
             .OfType<RouteEndpoint>()
             .Where(endpoint => RouteOf(endpoint).StartsWith("/internal/", StringComparison.Ordinal))
             .ToArray();
-        Assert.Equal(SignedReceiverPaths.Order(), endpoints.Select(RouteOf).Order());
+        string[] accountReceivers = ["/internal/identity/backchannel-logout", "/internal/identity/events"];
+        Assert.Equal(SignedReceiverPaths.Concat(accountReceivers).Order(), endpoints.Select(RouteOf).Order());
         foreach (var endpoint in endpoints)
         {
             var actions = endpoint.Metadata.OfType<LicenceActionAttribute>().ToArray();
             Assert.Equal(LicenceAction.InternalService, Assert.Single(actions).Action);
-            Assert.NotNull(endpoint.Metadata.GetMetadata<IAllowAnonymous>());
+            if (!accountReceivers.Contains(RouteOf(endpoint), StringComparer.Ordinal))
+            {
+                // The package validates its own bearer credential and signed deliveries on the private port.
+                Assert.NotNull(endpoint.Metadata.GetMetadata<IAllowAnonymous>());
+            }
             Assert.Null(endpoint.Metadata.GetMetadata<AuditedReadAttribute>());
         }
     }

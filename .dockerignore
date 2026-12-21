@@ -21,3 +21,6 @@
 **/secrets.json
 **/*.pfx
 **/*.p12
+
+# Generate Wolverine handlers in the image even when host integration tests are running.
+**/Internal/Generated

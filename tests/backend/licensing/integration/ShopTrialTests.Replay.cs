@@ -41,7 +41,7 @@ public sealed partial class ShopTrialTests
         await RevokeOwnerAsync(fixture.Hosts, owner);
         using var revoked = await owner.Client.PostAsJsonAsync(Path(owner.ShopId), operation);
         Assert.Equal(HttpStatusCode.Unauthorized, revoked.StatusCode);
-        var freshIdentity = await ChangeVerifiedEmailAsync(fixture.Hosts, successor);
+        var freshIdentity = await ChangeVerifiedEmailAsync(successor);
         var newAccount = await CreateAccountAsync(freshIdentity.Client, "New Evaluation Account");
         Assert.NotEqual(account, newAccount);
         fixture.Hosts.StatusClock.Now = applied.EndsAt;
@@ -97,18 +97,6 @@ public sealed partial class ShopTrialTests
     {
         await using var scope = owner.Services!.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<TrialActivationDelivery>().DrainAsync(CancellationToken.None);
-    }
-
-    private static async Task<Merchant> ChangeVerifiedEmailAsync(Hosts hosts, Merchant merchant)
-    {
-        var email = BillingAccountsFixture.UniqueEmail();
-        await using var db = MerchantDb(hosts);
-        var user = await db.Users.SingleAsync(row => row.Id == merchant.UserId);
-        user.VerifyEmail(email);
-        await db.SaveChangesAsync();
-        merchant.Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer",
-            await BillingDelegationTests.LoginAsync(merchant.Client, email));
-        return merchant with { Email = email };
     }
 
     private static Task RevokeOwnerAsync(Hosts hosts, Merchant owner) => LicensingPostgreSqlFixture.ExecuteAsync(

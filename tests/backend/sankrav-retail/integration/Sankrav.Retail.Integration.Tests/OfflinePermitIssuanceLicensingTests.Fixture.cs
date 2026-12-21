@@ -96,13 +96,7 @@ public sealed partial class OfflinePermitIssuanceLicensingTests(PostgreSqlTestFi
         Guid? account = null, bool licensed = true)
     {
         _clock.Now = EntitlementSnapshotsV1.Instant(TimeProvider.System);
-        using var enroll = await client.EnrollAsync(new
-        {
-            email = $"offline-permit-issuance-{Guid.NewGuid():N}@fixture.test",
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "Owner"
-        });
+        using var enroll = await client.SignInAsync($"offline-permit-issuance-{Guid.NewGuid():N}@fixture.test", "Test Owner");
         client.DefaultRequestHeaders.Authorization = new("Bearer", (await ReadSuccessAsync(enroll)).GetProperty("accessToken").GetString());
         using var created = await client.PostAsJsonAsync("/api/shops", new
         {
@@ -165,7 +159,11 @@ public sealed partial class OfflinePermitIssuanceLicensingTests(PostgreSqlTestFi
     private async Task PinAuthEndAsync(Guid session, DateTimeOffset sessionEnd, DateTimeOffset? refreshEnd = null)
     {
         await using var db = Open(Migrator);
-        await db.Database.ExecuteSqlAsync($"UPDATE auth_sessions SET expires_at = {sessionEnd} WHERE id = {session}", Ct);
+        // Long-running simulations pin both the Retail and provider deadlines.
+        await db.Database.ExecuteSqlAsync($"""
+            UPDATE auth_sessions SET expires_at = {sessionEnd}, provider_expires_at = {sessionEnd}
+            WHERE id = {session}
+            """, Ct);
         await db.Database.ExecuteSqlAsync(
             $"UPDATE refresh_tokens SET expires_at = {refreshEnd ?? sessionEnd} WHERE auth_session_id = {session}", Ct);
     }
@@ -233,6 +231,9 @@ public sealed partial class OfflinePermitIssuanceLicensingTests(PostgreSqlTestFi
         using var ambient = AmbientSessionContext.Enter(actor.User, actor.Shop);
         await using var scope = host.Services.CreateAsyncScope();
         var services = scope.ServiceProvider;
+        // The HTTP entry point would refresh stale Account evidence before the reservation transaction.
+        // Negative fixtures still exercise the issuer's own independent checks under the locks.
+        await services.GetRequiredService<ILiveSessionAuthority>().IsValidAsync(actor.Claims, Ct);
         var shop = (await services.GetRequiredService<IShopRepository>().GetByIdAsync(actor.Shop, Ct))!;
         var profile = InvoiceSellerProfileCapture.Capture(shop).Value;
         var reservedAt = _clock.Now;
@@ -286,6 +287,8 @@ public sealed partial class OfflinePermitIssuanceLicensingTests(PostgreSqlTestFi
     {
         using var ambient = AmbientSessionContext.Enter(actor.User, actor.Shop);
         await using var scope = host.Services.CreateAsyncScope();
+        // As at entry to the HTTP action, refresh remote evidence before the issuer takes local locks.
+        await scope.ServiceProvider.GetRequiredService<ILiveSessionAuthority>().IsValidAsync(actor.Claims, Ct);
         return await scope.ServiceProvider.GetRequiredService<IOfflineLicencePermitIssuer>().IssueAsync(
             new(useClaims ? claims ?? actor.Claims : null, grant, completion, till), Ct);
     }

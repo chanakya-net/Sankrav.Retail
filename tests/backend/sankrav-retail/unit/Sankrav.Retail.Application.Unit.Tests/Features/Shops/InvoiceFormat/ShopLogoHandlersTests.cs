@@ -54,7 +54,7 @@ public sealed class ShopLogoHandlersTests
     [Fact]
     public async Task Upload_ValidatesAndStoresUploadedBytesUnchanged()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main Shop", "1 Road", "Bengaluru", "Karnataka", "560001", null, null, null);
         var session = _setup.Member(shop.Id, owner, ShopRole.Owner, shop);
         byte[]? writtenBytes = null;
@@ -82,7 +82,7 @@ public sealed class ShopLogoHandlersTests
     [Fact]
     public async Task Upload_WhenDimensionsExceedLimit_RejectsWithoutWritingBlob()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main Shop", "1 Road", "Bengaluru", "Karnataka", "560001", null, null, null);
         var session = _setup.Member(shop.Id, owner, ShopRole.Owner, shop);
         _dimensionValidator.ValidateDimensions(ValidPng)
@@ -101,7 +101,7 @@ public sealed class ShopLogoHandlersTests
     [Fact]
     public async Task Upload_WhenPreviousBlobCleanupThrowsProviderException_StillReturnsSuccess()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main Shop", "1 Road", "Bengaluru", "Karnataka", "560001", null, null, null);
         var session = _setup.Member(shop.Id, owner, ShopRole.Owner, shop);
         var existingKey = TenantFileKeys.ShopLogo(shop.Id, Guid.NewGuid());
@@ -124,7 +124,7 @@ public sealed class ShopLogoHandlersTests
     [Fact]
     public async Task Upload_WhenVersionConflicts_DeletesNewlyUploadedBlobAndReturnsConflict()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main Shop", "1 Road", "Bengaluru", "Karnataka", "560001", null, null, null);
         var session = _setup.Member(shop.Id, owner, ShopRole.Owner, shop);
         var settings = ShopInvoiceFormatSettings.Create(shop.Id);
@@ -151,7 +151,7 @@ public sealed class ShopLogoHandlersTests
     [Fact]
     public async Task Upload_WhenCallerIsNotOwner_RejectsBeforeProcessingOrWritingBlob()
     {
-        var cashier = User.CreateWithEmail("cashier@test.com", "hash", "Cashier", "User");
+        var cashier = User.FromAccount("cashier@test.com", "Cashier User");
         var shop = Shop.Create("Main Shop", "1 Road", "Bengaluru", "Karnataka", "560001", null, null, null);
         var session = _setup.Member(shop.Id, cashier, ShopRole.Staff, shop);
 
@@ -169,7 +169,7 @@ public sealed class ShopLogoHandlersTests
     [Fact]
     public async Task Upload_SweepsStaleOrphanedLogosAndKeepsRecentInFlightUploads()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main Shop", "1 Road", "Bengaluru", "Karnataka", "560001", null, null, null);
         var session = _setup.Member(shop.Id, owner, ShopRole.Owner, shop);
         var staleOrphan = TenantFileKeys.ShopLogo(shop.Id, Guid.NewGuid());
@@ -192,7 +192,7 @@ public sealed class ShopLogoHandlersTests
     [Fact]
     public async Task Remove_WhenBlobCleanupThrowsProviderException_StillReturnsSuccess()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main Shop", "1 Road", "Bengaluru", "Karnataka", "560001", null, null, null);
         var session = _setup.Member(shop.Id, owner, ShopRole.Owner, shop);
         var existingKey = TenantFileKeys.ShopLogo(shop.Id, Guid.NewGuid());
@@ -215,7 +215,7 @@ public sealed class ShopLogoHandlersTests
     [Fact]
     public async Task GetLogo_WhenIfNoneMatchMatchesETag_ReturnsNotModifiedWithoutReadingBlob()
     {
-        var cashier = User.CreateWithEmail("cashier@test.com", "hash", "Cashier", "User");
+        var cashier = User.FromAccount("cashier@test.com", "Cashier User");
         var shop = Shop.Create("Main Shop", "1 Road", "Bengaluru", "Karnataka", "560001", null, null, null);
         var session = _setup.Member(shop.Id, cashier, ShopRole.Staff, shop);
         var key = TenantFileKeys.ShopLogo(shop.Id, Guid.NewGuid());
@@ -238,7 +238,7 @@ public sealed class ShopLogoHandlersTests
     [Fact]
     public async Task GetLogo_WhenETagDiffers_ReadsBlobAndReturnsETag()
     {
-        var cashier = User.CreateWithEmail("cashier@test.com", "hash", "Cashier", "User");
+        var cashier = User.FromAccount("cashier@test.com", "Cashier User");
         var shop = Shop.Create("Main Shop", "1 Road", "Bengaluru", "Karnataka", "560001", null, null, null);
         var session = _setup.Member(shop.Id, cashier, ShopRole.Staff, shop);
         var key = TenantFileKeys.ShopLogo(shop.Id, Guid.NewGuid());

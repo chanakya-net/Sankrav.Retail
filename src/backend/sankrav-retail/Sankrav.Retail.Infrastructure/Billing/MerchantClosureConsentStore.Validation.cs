@@ -111,7 +111,7 @@ internal sealed partial class MerchantClosureConsentStore
         var owner = await memberships.LockMembershipAsync(target.ShopId, actor, ct);
         if (owner is not { Role: ShopRole.Owner, Status: MembershipStatus.Active } ||
             owner.Id != expected.MembershipId || owner.AuthorityVersion != expected.Version ||
-            !owner.User.IsLoginEnabled || !(owner.User.IsEmailVerified || owner.User.IsPhoneVerified))
+            !owner.User.IsLoginEnabled || !(owner.User.IsEmailVerified && !owner.User.CentrallyBlocked))
         {
             return Stale;
         }
@@ -184,7 +184,7 @@ internal sealed partial class MerchantClosureConsentStore
             var owner = await memberships.LockMembershipAsync(target.ShopId, consent.ActorId, ct);
             if (owner is not { Role: ShopRole.Owner, Status: MembershipStatus.Active } ||
                 (!request.Recovering && (owner.Id != consent.MembershipId || owner.AuthorityVersion != consent.OwnerVersion)) ||
-                !owner.User.IsLoginEnabled || !(owner.User.IsEmailVerified || owner.User.IsPhoneVerified))
+                !owner.User.IsLoginEnabled || !(owner.User.IsEmailVerified && !owner.User.CentrallyBlocked))
             {
                 return Stale;
             }

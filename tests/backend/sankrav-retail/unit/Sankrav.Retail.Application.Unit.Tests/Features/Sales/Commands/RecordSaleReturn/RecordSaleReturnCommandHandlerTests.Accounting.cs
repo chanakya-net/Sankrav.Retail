@@ -214,7 +214,7 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
         decimal itemDiscountAmount = 0m,
         decimal saleDiscountAmount = 0m)
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var user = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Shop", "Address", "City", "State", "560001", null, null, null);
         var customerId = hasCustomer ? Guid.NewGuid() : (Guid?)null;
         var itemId = Guid.NewGuid();

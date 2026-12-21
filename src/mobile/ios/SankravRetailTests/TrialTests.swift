@@ -18,7 +18,7 @@ final class TrialTests: XCTestCase {
             let state = try await device.session.trial(for: owner)
             XCTAssertEqual(state, .ineligible(reason))
             let routes = await device.api.requests.map(\.route)
-            XCTAssertEqual(routes, ["auth/login", device.trialPath])
+            XCTAssertEqual(routes, ["identity/app/complete", device.trialPath])
         }
     }
 
@@ -135,7 +135,7 @@ final class TrialTests: XCTestCase {
         try await device.session.signOut()
         let replacement = setup()
         await device.api.add(.reply(replacement.login()), .reply(previewReply(replacement, revision: 2)))
-        let other = try await device.session.passwordLogin(identifier: "other@example.test", password: "sample")
+        let other = try await device.session.fixtureAccount()
         let result = try await device.session.trial(for: other)
         guard case .eligible = result else { return XCTFail("Unexpected recovered operation") }
         XCTAssertEqual(try device.vault.read(device.trialKey), draft)

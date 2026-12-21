@@ -34,7 +34,7 @@ public sealed class CorrectStockCountCommandHandlerTests
     private readonly IFinancialOperationExecutor _operationExecutor = Substitute.For<IFinancialOperationExecutor>();
     private readonly IItemRepository _itemRepository = Substitute.For<IItemRepository>();
 
-    private readonly User _actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+    private readonly User _actor = User.FromAccount("owner@test.com", "Owner User");
     private readonly Shop _shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
     private readonly Guid _itemId = Guid.NewGuid();
     private readonly InventoryBatch _batch;

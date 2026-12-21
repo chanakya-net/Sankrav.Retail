@@ -171,7 +171,7 @@ public sealed partial class ShopSetupGateLicensingTests
         Guid Shop,
         Binding Binding,
         DateTimeOffset End)> OpenStockedShopAsync(
-        string? email = null)
+        string? email = null, TimeSpan? tradingWindow = null)
     {
 #pragma warning disable CA2000 // The host must survive setup and remain available to the fixture.
         var host = CreateHost();
@@ -202,7 +202,7 @@ public sealed partial class ShopSetupGateLicensingTests
         }, Ct);
         await ReadSuccessAsync(received);
         var binding = await BindAsync(shop);
-        var end = _clock.Now.AddDays(1);
+        var end = _clock.Now.Add(tradingWindow ?? TimeSpan.FromDays(1));
         await ApplyAsync(binding, end);
         await EnforceAsync(shop);
         return (host, client, shop, binding, end);

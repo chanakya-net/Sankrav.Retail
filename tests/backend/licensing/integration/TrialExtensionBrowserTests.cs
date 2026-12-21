@@ -129,7 +129,6 @@ public sealed class TrialExtensionBrowserTests(LicensingPostgreSqlFixture databa
         start.Environment["TRIAL_EXTENSION_EVIDENCE_DIR"] = run.Evidence;
         start.Environment["TRIAL_EXTENSION_ACCOUNT"] = run.Account.ToString("D");
         start.Environment["TRIAL_EXTENSION_SHOP"] = run.Owner.ShopId.ToString("D");
-        start.Environment["CATALOGUE_PUBLICATION_MERCHANT_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["CATALOGUE_PUBLICATION_MERCHANT_EMAIL"] = phase is "start" or "extension" ? run.Owner.Email : run.Staff.Email;
         await using var browser = new OwnedProcess(start);
         var stdout = browser.Process.StandardOutput.ReadToEndAsync(ct);

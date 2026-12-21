@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
@@ -29,14 +30,7 @@ async function screenshots(page: Page, name: string) {
   }
 }
 async function signInMerchant(page: Page) {
-  await page.goto(merchant + '/login');
-  await page.locator('#identifier').fill(secrets.merchant);
-  await page.locator('#password').evaluate((input: HTMLInputElement, value: string) => {
-    input.value = value;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, secrets.merchantPassword);
-  await page.locator('button[type=submit]').click();
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, merchant + '/login', secrets.merchant);
 }
 async function signInAdmin(page: Page) {
   await page.goto(admin + '/auth/sign-in');

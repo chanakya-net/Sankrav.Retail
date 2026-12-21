@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -30,11 +31,7 @@ async function waitFor(name: string) {
 async function loginMerchant(browser: Browser, email: string): Promise<Page> {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-IN', timezoneId: 'Asia/Kolkata' });
   const page = await context.newPage();
-  await page.goto(merchantWeb + '/login');
-  await page.locator('#identifier').fill(email);
-  await page.locator('#password').fill(secrets['merchantPassword']);
-  await page.locator('button[type=submit]').click();
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, merchantWeb + '/login', email);
   return page;
 }
 

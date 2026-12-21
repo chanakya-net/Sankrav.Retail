@@ -1,3 +1,4 @@
+import { AccountAccess, accessUnavailable, needsSecondFactor } from '../auth/account-access';
 import {
   type HttpEvent,
   type HttpHandlerFn,
@@ -50,7 +51,16 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const workerBypass: Record<string, string> = routing.bypassServiceWorker
     ? { [SERVICE_WORKER_BYPASS_HEADER]: 'true' }
     : {};
-  const answer = sendWithRefresh(request, next, authService, router, { workerBypass, path, scopeMoved });
+  // Browser handshakes and queued revocations never carry a Retail bearer or trigger token rotation.
+  if (path.startsWith(canonicalPath(API_BASE_URL) + '/identity/') || path === canonicalPath(AUTH_ENDPOINTS.revokeToken)) {
+    return next(request.clone({ setHeaders: workerBypass }));
+  }
+  const access = inject(AccountAccess);
+  const answer = sendWithRefresh(request, next, authService, router, { workerBypass, path, scopeMoved }).pipe(
+    tap({ error: (error: unknown) => {
+      if (!scopeMoved() && accessUnavailable(error)) access.paused.set(true);
+    } }),
+  );
 
   if (!scoped) return answer;
   const currentAnswer = ignoreAnswersFromLeftScope(scopeMoved, owner !== null);
@@ -94,17 +104,16 @@ function sendWithRefresh(
     scopeMoved: () => boolean;
   },
 ): Observable<HttpEvent<unknown>> {
-  const onboardingAction = invitationOnboardingAction(request.method, path);
   const explicitToken = request.context.get(EXPLICIT_ACCESS_TOKEN);
   const sessionAtRequest = auth.session();
-  const accessToken = onboardingAction ? '' : (explicitToken ?? auth.getAccessToken());
+  const accessToken = (explicitToken ?? auth.getAccessToken());
   const authorized = request.clone({
     setHeaders: accessToken ? { ...workerBypass, Authorization: `Bearer ${accessToken}` } : workerBypass,
   });
 
   return next(authorized).pipe(catchError((error: unknown) => {
     if (!(error instanceof HttpErrorResponse) || error.status !== 401 || scopeMoved() ||
-        onboardingAction !== null || explicitToken !== null || request.context.get(REFRESH_ATTEMPTED) ||
+        explicitToken !== null || request.context.get(REFRESH_ATTEMPTED) ||
         isRefreshExcludedEndpointRequest(path) || !auth.hasRefreshToken()) {
       return throwError(() => error);
     }
@@ -129,7 +138,9 @@ function sendWithRefresh(
         }));
       }),
       catchError((failure: unknown) => {
-        if (!canClearSession || scopeMoved()) return throwError(() => failure);
+        if (!canClearSession || scopeMoved() || accessUnavailable(failure) || needsSecondFactor(failure)) {
+          return throwError(() => failure);
+        }
         auth.clearSession();
         return of(router.navigateByUrl('/login')).pipe(switchMap(() => throwError(() => failure)));
       }),
@@ -169,10 +180,6 @@ function ignoreAnswersFromLeftScope(
 
 /** Answers that are themselves a session to install (or end); judged where they are installed. */
 const SESSION_INSTALLING_ENDPOINTS: readonly string[] = [
-  AUTH_ENDPOINTS.login,
-  AUTH_ENDPOINTS.confirmEmailEnrollment,
-  AUTH_ENDPOINTS.confirmPhoneEnrollment,
-  AUTH_ENDPOINTS.confirmPhoneLogin,
   AUTH_ENDPOINTS.refreshToken,
   AUTH_ENDPOINTS.revokeToken,
   SHOP_ENDPOINTS.switch,
@@ -187,25 +194,7 @@ function isSessionInstalling(method: string, path: string): boolean {
   if (method !== 'POST') {
     return false;
   }
-  return (
-    SESSION_INSTALLING_ENDPOINTS.some((endpoint) => canonicalPath(endpoint) === path) ||
-    invitationOnboardingAction(method, path) === 'complete'
-  );
-}
-
-function invitationOnboardingAction(method: string, path: string): 'context' | 'complete' | null {
-  if (method !== 'POST') {
-    return null;
-  }
-  const prefix = `${canonicalPath(API_BASE_URL)}/invitations/`;
-  if (!path.startsWith(prefix)) {
-    return null;
-  }
-  const parts = path.slice(prefix.length).split('/');
-  if (parts.length !== 3 || !parts[0] || parts[1] !== 'onboarding') {
-    return null;
-  }
-  return parts[2] === 'context' || parts[2] === 'complete' ? parts[2] : null;
+  return SESSION_INSTALLING_ENDPOINTS.some((endpoint) => canonicalPath(endpoint) === path);
 }
 
 function isTradingAuthorityRead(method: string, path: string, shopId: string): boolean {
@@ -224,7 +213,6 @@ function canReportRefusal(path: string, activeShopId: string): boolean {
 
 function isRefreshExcludedEndpointRequest(path: string): boolean {
   return [
-    AUTH_ENDPOINTS.login, AUTH_ENDPOINTS.confirmPasswordReset,
     AUTH_ENDPOINTS.refreshToken, AUTH_ENDPOINTS.revokeToken,
   ].some((endpoint) => path.startsWith(canonicalPath(endpoint)));
 }

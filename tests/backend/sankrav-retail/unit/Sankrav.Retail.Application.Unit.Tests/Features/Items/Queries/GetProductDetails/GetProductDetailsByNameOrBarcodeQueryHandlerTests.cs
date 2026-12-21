@@ -38,7 +38,7 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenMembershipMissing_ReturnsMembershipNotFound()
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var user = User.FromAccount("owner@test.com", "Owner User");
         var query = CreateQuery(user.Id, Guid.NewGuid(), productName: "Rice", barcode: null, authorizationHeader: null);
         _userRepository.GetByIdWithDetailsAsync(query.UserId, Arg.Any<CancellationToken>()).Returns(user);
 
@@ -52,7 +52,7 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenBatchHasActiveSupplier_ReturnsSupplierDetails()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var owner = User.FromAccount("owner@test.com", "Owner One");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         owner.AddShopMembership(ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true));
 
@@ -112,7 +112,7 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenBatchHasInactiveSupplier_FallsBackToProductTaxDefaults()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var owner = User.FromAccount("owner@test.com", "Owner One");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         owner.AddShopMembership(ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true));
 
@@ -161,7 +161,7 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenBarcodeMissingInDb_UsesExternalLookup_PersistsItemAndReturnsDefaults()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var owner = User.FromAccount("owner@test.com", "Owner One");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         owner.AddShopMembership(ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true));
 
@@ -209,7 +209,7 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenBarcodeMissingInDb_AndExternalLookupFails_ReturnsNotFound()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var owner = User.FromAccount("owner@test.com", "Owner One");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         owner.AddShopMembership(ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true));
 
@@ -234,7 +234,7 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenExternalLookupReturnsError_PropagatesError()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var owner = User.FromAccount("owner@test.com", "Owner One");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         owner.AddShopMembership(ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true));
 
@@ -258,7 +258,7 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenExistingItemHasNoBatches_ReturnsProductDefaultsWithZeroPricing()
     {
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var owner = User.FromAccount("owner@test.com", "Owner One");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         owner.AddShopMembership(ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true));
 

@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -12,11 +13,7 @@ const origin = required('WEB');
 const checkout = origin + '/billing/accounts/' + required('ACCOUNT') + '/checkout';
 
 async function signIn(page: Page) {
-  await page.goto(origin + '/login');
-  await page.locator('#identifier').fill(required('OWNER'));
-  await page.locator('#password').fill(required('PASSWORD'));
-  await page.locator('button[type=submit]').click();
-  await expect(page).not.toHaveURL(/\/login/);
+  await installMerchantSession(page, origin + '/login', required('OWNER'));
 }
 
 async function openPlanQuote(page: Page, period: 'month' | 'year') {

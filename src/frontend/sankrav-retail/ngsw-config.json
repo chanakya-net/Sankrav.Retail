@@ -48,6 +48,12 @@
     "!/**/*__*",
     "!/**/*__*/**",
     "!/api/**",
-    "!/hubs/**"
+    "!/hubs/**",
+    "!/login",
+    "!/join",
+    "!/app-sign-in",
+    "!/app-return/**",
+    "!/auth/logout-callback",
+    "!/.well-known/**"
   ]
 }

@@ -1,3 +1,4 @@
+import { installMerchantSession } from '../../../../../../tests/backend/licensing/browser/merchant-session';
 import { requiredValue } from '../../helpers/required-value';
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,7 +18,6 @@ import { readAll, readRecord, type LeaseRow } from './offline-permit-finalizatio
 interface LiveConfig {
   readonly origin: string;
   readonly email: string;
-  readonly password: string;
   readonly barcode: string;
   readonly evidence: string;
 }
@@ -26,7 +26,6 @@ export function readLiveConfig(): LiveConfig {
   return {
     origin: requiredValue(process.env['BOUNDED_OFFLINE_ACCEPTANCE_ORIGIN']),
     email: requiredValue(process.env['BOUNDED_OFFLINE_ACCEPTANCE_EMAIL']),
-    password: requiredValue(process.env['BOUNDED_OFFLINE_ACCEPTANCE_PASSWORD']),
     barcode: requiredValue(process.env['BOUNDED_OFFLINE_ACCEPTANCE_BARCODE']),
     evidence: requiredValue(process.env['BOUNDED_OFFLINE_ACCEPTANCE_EVIDENCE']),
   };
@@ -45,18 +44,7 @@ async function waitForSignal(evidence: string, filename: string): Promise<string
 }
 
 async function signInMerchant(page: Page, config: LiveConfig): Promise<{ userId: string; shopId: string; sessionId: string }> {
-  await page.goto(`${config.origin}/login`);
-  await page.locator('#identifier').fill(config.email);
-  await page.locator('#password').evaluate((input: HTMLInputElement, secret) => {
-    input.value = secret;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, config.password);
-  const login = page.waitForResponse(
-    (r) => new URL(r.url()).pathname === '/api/auth/login' && r.request().method() === 'POST',
-  );
-  await page.locator('button[type=submit]').click();
-  const response = await login;
-  expect(response.status()).toBe(200);
+  await installMerchantSession(page, config.origin + '/login', config.email);
   await expect(page).not.toHaveURL(/\/login/);
 
   return page.evaluate(() => {

@@ -39,7 +39,7 @@ final class PartyRecoveryTests: XCTestCase {
         let login = String(decoding: device.login().data, as: UTF8.self)
             .replacingOccurrences(of: "2099-02-09T14:21:00.789013+00:00", with: expiry)
         await device.api.add(.reply(device.reply(login)), .reply(device.reply("{}", status: 401)))
-        let owner = try await device.session.passwordLogin(identifier: "owner@example.test", password: "fixture")
+        let owner = try await device.session.fixtureAccount()
         let draft = PartyEdit(session: owner.sessionID, supplier: supplier)
         try await device.session.saveEdit(draft, for: owner)
         do {
@@ -52,14 +52,14 @@ final class PartyRecoveryTests: XCTestCase {
         XCTAssertTrue(restored.addingSupplier)
         XCTAssertNil(restored.pending)
         let requests = await device.api.requests.map(\.route)
-        XCTAssertEqual(requests, ["auth/login", "auth/token/refresh", "auth/login"])
+        XCTAssertEqual(requests, ["identity/app/complete", "auth/token/refresh", "identity/app/complete"])
     }
 
     private func signInAsManager(_ device: TestDevice) async throws -> Account {
         let login = String(decoding: device.login().data, as: UTF8.self)
             .replacingOccurrences(of: "Owner", with: "Manager")
         await device.api.add(.reply(device.reply(login)))
-        return try await device.session.passwordLogin(identifier: "manager@example.test", password: "fixture")
+        return try await device.session.fixtureAccount()
     }
 
     func testOwnerRegainingAccessCanResolveBothLostSavesInOrder() async throws {

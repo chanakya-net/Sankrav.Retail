@@ -18,75 +18,6 @@ namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class SessionLifecycleIntegrationTests
 {
-    // ── A security change ends every device ─────────────────────────────────────
-
-    /// <summary>
-    /// Changing a password shares one code path with recovery: it ends every device, the one that
-    /// asked included. The cost is a single sign-in the person is already at the keyboard for.
-    /// </summary>
-    [Fact]
-    public async Task ChangePassword_EndsEveryDeviceIncludingTheCaller()
-    {
-        using var deviceA = Client();
-        using var deviceB = Client();
-        var email = Email();
-        var authA = await EnrollAsync(deviceA, email);
-        var accessA = authA.GetProperty("accessToken").GetString()!;
-        var userId = authA.GetProperty("user").GetProperty("id").GetGuid();
-        var authB = await LoginAsync(deviceB, email);
-        var accessB = authB.GetProperty("accessToken").GetString()!;
-        var refreshB = authB.GetProperty("refreshToken").GetString()!;
-
-        var changed = await SendAsync(deviceA, HttpMethod.Post, "/api/users/me/change-password", accessA, new
-        {
-            currentPassword = Password,
-            newPassword = "ChangedPassword!1",
-        });
-        Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
-
-        Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(deviceA, HttpMethod.Get, "/api/shops/me", accessA)).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(deviceB, HttpMethod.Get, "/api/shops/me", accessB)).StatusCode);
-        Assert.Equal(
-            HttpStatusCode.Unauthorized,
-            (await deviceB.PostAsJsonAsync("/api/auth/token/refresh", new { refreshToken = refreshB })).StatusCode);
-        Assert.Equal(0, await LiveSessionCountAsync(userId));
-
-        Assert.Equal(
-            HttpStatusCode.OK,
-            (await deviceA.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = "ChangedPassword!1" })).StatusCode);
-    }
-
-    /// <summary>
-    /// The new password and the end of every device commit together, so a refresh arriving after
-    /// recovery cannot leave a live session behind.
-    /// </summary>
-    [Fact]
-    public async Task ResetPassword_RacingRefresh_LeavesNoLiveSession()
-    {
-        using var client = Client();
-        var email = Email();
-        var auth = await EnrollAsync(client, email);
-        var userId = auth.GetProperty("user").GetProperty("id").GetGuid();
-        var staleRefresh = auth.GetProperty("refreshToken").GetString()!;
-
-        Assert.Equal(
-            HttpStatusCode.OK,
-            (await client.PostAsJsonAsync("/api/auth/password-reset/request", new { email })).StatusCode);
-        var link = await IdentityTestMailbox.ReadPasswordResetLinkAsync(_factory, email);
-        Assert.NotNull(link);
-        var token = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(link).Query)["token"].ToString();
-
-        var reset = client.PostAsJsonAsync(
-            "/api/auth/password-reset/confirm",
-            new { email, token, newPassword = "RecoveredPassword!1" });
-        var refresh = client.PostAsJsonAsync("/api/auth/token/refresh", new { refreshToken = staleRefresh });
-        await Task.WhenAll(reset, refresh);
-
-        Assert.Equal(HttpStatusCode.OK, (await reset).StatusCode);
-        Assert.Equal(0, await LiveSessionCountAsync(userId));
-        Assert.Equal(0, await ActiveRefreshCountAsync(userId));
-    }
-
     /// <summary>
     /// Re-enabling a suspended account restores the ability to sign in, not the devices that were
     /// signed in when it was suspended.
@@ -112,11 +43,11 @@ public sealed partial class SessionLifecycleIntegrationTests
             (await client.PostAsJsonAsync("/api/auth/token/refresh", new { refreshToken })).StatusCode);
         Assert.Equal(
             HttpStatusCode.OK,
-            (await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = Password })).StatusCode);
+            (await client.SignInAsync(email)).StatusCode);
     }
 
     [Fact]
-    public async Task DisabledAccount_PasswordAndRefreshDenied()
+    public async Task DisabledAccount_SignInAndRefreshDenied()
     {
         using var client = Client();
         var email = Email();
@@ -126,9 +57,9 @@ public sealed partial class SessionLifecycleIntegrationTests
 
         await WithUserAsync(userId, user => user.SetLoginEnabled(false));
 
-        Assert.Equal(
-            HttpStatusCode.Unauthorized,
-            (await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = Password })).StatusCode);
+        var accounts = _factory.Services.GetRequiredService<SyntheticAccounts>();
+        using var denied = await accounts.CompleteAsync(_factory, "Test User", email);
+        await SyntheticAccounts.AssertDeniedAsync(denied);
         Assert.Equal(
             HttpStatusCode.Unauthorized,
             (await client.PostAsJsonAsync("/api/auth/token/refresh", new { refreshToken })).StatusCode);
@@ -163,21 +94,7 @@ public sealed partial class SessionLifecycleIntegrationTests
             (await client.PostAsJsonAsync("/api/auth/token/refresh", new { refreshToken })).StatusCode);
         Assert.Equal(
             HttpStatusCode.OK,
-            (await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = Password })).StatusCode);
-    }
-
-    private async Task<int> SessionRowCountAsync(Guid userId)
-    {
-        using var scope = _factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        return await db.AuthSessions.CountAsync(x => x.UserId == userId);
-    }
-
-    private async Task<int> LiveSessionCountAsync(Guid userId)
-    {
-        using var scope = _factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        return await db.AuthSessions.CountAsync(x => x.UserId == userId && x.RevokedAt == null);
+            (await client.SignInAsync(email)).StatusCode);
     }
 
     private async Task WithUserAsync(Guid userId, Action<Sankrav.Retail.Domain.Entities.User> change)
@@ -187,87 +104,6 @@ public sealed partial class SessionLifecycleIntegrationTests
         var user = await db.Users.SingleAsync(x => x.Id == userId);
         change(user);
         await db.SaveChangesAsync();
-    }
-
-    // ── Credential verification does not survive a security change ──────────────
-
-    /// <summary>
-    /// Password verification is deliberately slow, so a reset can commit while it runs. The proof
-    /// names the version it was checked against, and session creation re-reads that version under
-    /// the account lock — so a password that was correct a moment ago cannot be relabelled as
-    /// current authority once recovery has moved the account on.
-    /// </summary>
-    [Fact]
-    public async Task PasswordLoginRacesReset_OldProofCannotStartSession()
-    {
-        using var client = Client();
-        var email = Email();
-        var auth = await EnrollAsync(client, email);
-        var userId = auth.GetProperty("user").GetProperty("id").GetGuid();
-
-        Assert.Equal(
-            HttpStatusCode.OK,
-            (await client.PostAsJsonAsync("/api/auth/password-reset/request", new { email })).StatusCode);
-        var link = await IdentityTestMailbox.ReadPasswordResetLinkAsync(_factory, email);
-        Assert.NotNull(link);
-        var token = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(link).Query)["token"].ToString();
-
-        var barrier = _factory.Services.GetRequiredService<VerifyBarrier>();
-        barrier.Arm();
-        var signIn = client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = Password });
-        await barrier.Reached.Task.WaitAsync(TimeSpan.FromSeconds(20));
-
-        // The sign-in has verified the old password and has not yet created its session: the only
-        // session on the account is the one enrollment left.
-        var before = await SessionRowCountAsync(userId);
-        Assert.Equal(1, before);
-
-        Assert.Equal(
-            HttpStatusCode.OK,
-            (await client.PostAsJsonAsync(
-                "/api/auth/password-reset/confirm",
-                new { email, token, newPassword = "RecoveredPassword!1" })).StatusCode);
-        barrier.Release.TrySetResult();
-
-        Assert.Equal(HttpStatusCode.Unauthorized, (await signIn).StatusCode);
-        // No session was written for the overtaken proof, and recovery left none behind.
-        Assert.Equal(before, await SessionRowCountAsync(userId));
-        Assert.Equal(0, await LiveSessionCountAsync(userId));
-        Assert.Equal(0, await ActiveRefreshCountAsync(userId));
-    }
-
-    /// <summary>
-    /// Two redemptions of one reset link: exactly one may commit, and the password it set is the
-    /// one that works. Otherwise whichever request finished last would silently own the account.
-    /// </summary>
-    [Fact]
-    public async Task ResetToken_ConcurrentUse_OnlyOnePasswordWins()
-    {
-        using var client = Client();
-        var email = Email();
-        await EnrollAsync(client, email);
-
-        Assert.Equal(
-            HttpStatusCode.OK,
-            (await client.PostAsJsonAsync("/api/auth/password-reset/request", new { email })).StatusCode);
-        var link = await IdentityTestMailbox.ReadPasswordResetLinkAsync(_factory, email);
-        Assert.NotNull(link);
-        var token = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(link).Query)["token"].ToString();
-
-        var first = client.PostAsJsonAsync("/api/auth/password-reset/confirm", new { email, token, newPassword = "FirstWins!1" });
-        var second = client.PostAsJsonAsync("/api/auth/password-reset/confirm", new { email, token, newPassword = "SecondWins!1" });
-        await Task.WhenAll(first, second);
-
-        var winner = (await first).IsSuccessStatusCode ? "FirstWins!1" : "SecondWins!1";
-        var loser = winner == "FirstWins!1" ? "SecondWins!1" : "FirstWins!1";
-        Assert.Single(new[] { await first, await second }, x => x.StatusCode == HttpStatusCode.OK);
-
-        Assert.Equal(
-            HttpStatusCode.OK,
-            (await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = winner })).StatusCode);
-        Assert.Equal(
-            HttpStatusCode.Unauthorized,
-            (await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = loser })).StatusCode);
     }
 
     // ── Ordinary sign-out ends the device ───────────────────────────────────────
@@ -340,46 +176,4 @@ public sealed partial class SessionLifecycleIntegrationTests
 
     private static async Task<string> SignInAsync(HttpClient client, string email) =>
         (await LoginAsync(client, email)).GetProperty("accessToken").GetString()!;
-
-    /// <summary>
-    /// Pauses the next password verification once armed, so a test can commit a competing security
-    /// change in the gap between a correct password and the session it would otherwise earn.
-    /// </summary>
-    internal sealed class VerifyBarrier
-    {
-        private bool _armed;
-
-        public TaskCompletionSource Reached { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        public void Arm() => _armed = true;
-
-        public async Task PauseIfArmedAsync()
-        {
-            if (!_armed)
-            {
-                return;
-            }
-
-            _armed = false;
-            Reached.TrySetResult();
-            await Release.Task.WaitAsync(TimeSpan.FromSeconds(30));
-        }
-    }
-
-    private sealed class BarrierPasswordHasher(IPasswordHasher inner, VerifyBarrier barrier) : IPasswordHasher
-    {
-        public string Hash(string password) => inner.Hash(password);
-
-        public bool Verify(string password, string hash)
-        {
-            var verified = inner.Verify(password, hash);
-            if (verified)
-            {
-                barrier.PauseIfArmedAsync().GetAwaiter().GetResult();
-            }
-
-            return verified;
-        }
-    }
 }

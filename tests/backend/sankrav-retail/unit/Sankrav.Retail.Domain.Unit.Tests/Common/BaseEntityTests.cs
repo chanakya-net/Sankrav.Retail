@@ -8,7 +8,7 @@ public class BaseEntityTests
     [Fact]
     public void ClearDomainEvents_RemovesAllEvents()
     {
-        var user = User.CreateWithEmail("user@test.com", "hash", "First", "Last");
+        var user = User.FromAccount("user@test.com", "First Last");
         Assert.NotEmpty(user.DomainEvents);
 
         user.ClearDomainEvents();
@@ -19,7 +19,7 @@ public class BaseEntityTests
     [Fact]
     public void CreateWithEmail_RaisesUserRegisteredEvent()
     {
-        var user = User.CreateWithEmail("user@test.com", "hash", "First", "Last");
+        var user = User.FromAccount("user@test.com", "First Last");
 
         var evt = Assert.IsType<UserRegisteredEvent>(Assert.Single(user.DomainEvents));
         Assert.Equal(user.Id, evt.UserId);

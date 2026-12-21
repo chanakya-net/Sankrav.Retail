@@ -76,7 +76,7 @@ async function documentCss(page: Page): Promise<string> {
 test.describe('ui kit cascade', () => {
   test('is absent from the login page, which gets only the auth part of the kit', async ({ page }) => {
     await mockExternalRequests(page);
-    await page.goto('/login');
+    await page.goto('/auth/logout-callback');
     await waitForStablePage(page);
 
     // The auth pages render their own host (AuthKitStylesComponent), in the same layer order.

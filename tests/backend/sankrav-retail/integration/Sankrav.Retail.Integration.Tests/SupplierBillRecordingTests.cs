@@ -254,14 +254,7 @@ public sealed partial class SupplierBillRecordingTests : IAsyncLifetime
     private async Task<(HttpClient Client, Guid Supplier)> CreateSut(object? taxProfile = null)
     {
         var client = _factory.CreateClient();
-        var registration = await JsonAsync(await client.EnrollAsync(new
-        {
-            email = $"bill-{Guid.NewGuid():N}@test.com",
-            password = "Pass123!Aa",
-            firstName = "Test",
-            lastName = "Owner",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-        }));
+        var registration = await JsonAsync(await client.SignInAsync($"bill-{Guid.NewGuid():N}@test.com", "Test Owner"));
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
             "Bearer", registration.GetProperty("accessToken").GetString());
         var shop = await JsonAsync(await client.PostAsJsonAsync("/api/shops", new

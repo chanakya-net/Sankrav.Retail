@@ -107,14 +107,7 @@ public sealed partial class ExpiryOnlineSalesTests : IAsyncLifetime, IDisposable
     private async Task<(HttpClient Client, Guid Shop, Guid Actor)> Shop()
     {
         var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new("https://localhost"), AllowAutoRedirect = false });
-        using var enrolled = await client.EnrollAsync(
-            new
-            {
-                email = $"expiry-online-{Guid.NewGuid():N}@example.test",
-                password = "Pass123!Aa",
-                firstName = "Expiry",
-                lastName = "Owner"
-            });
+        using var enrolled = await client.SignInAsync($"expiry-online-{Guid.NewGuid():N}@example.test", "Expiry Owner");
         Assert.True(enrolled.IsSuccessStatusCode, await enrolled.Content.ReadAsStringAsync());
         var auth = await enrolled.Content.ReadFromJsonAsync<JsonElement>();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.GetProperty("accessToken").GetString());
@@ -243,7 +236,7 @@ public sealed partial class ExpiryOnlineSalesTests : IAsyncLifetime, IDisposable
         using var scope = _factory.Services.CreateScope();
         var email = await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Users.Where(
             x => x.Id == actor).Select(x => x.Email).SingleAsync();
-        using var signed = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = "Pass123!Aa" });
+        using var signed = await client.SignInAsync(email!);
         Assert.True(signed.IsSuccessStatusCode, await signed.Content.ReadAsStringAsync());
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
             "Bearer",

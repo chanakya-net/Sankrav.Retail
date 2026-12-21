@@ -22,7 +22,6 @@ namespace Sankrav.Retail.Integration.Tests;
 public sealed class ShopGstFilingProfileTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
 #pragma warning restore CA1506
 {
-    private const string Password = "Pass123!Aa";
     private const string ValidKarnatakaGstin = "29AAPFU0939F1ZR";
 
     private readonly TestClock _clock = new(EntitlementSnapshotsV1.Instant(TimeProvider.System));
@@ -53,14 +52,7 @@ public sealed class ShopGstFilingProfileTests(PostgreSqlTestFixture fixture) : I
     private static async Task<(Guid ShopId, string Token, string Email)> CreateRegularShopAsync(HttpClient client, string prefix)
     {
         var email = $"gst-profile-{prefix}-{Guid.NewGuid():N}@fixture.test";
-        using var enrolled = await client.EnrollAsync(new
-        {
-            email,
-            password = Password,
-            firstName = "Asha",
-            lastName = "Rao",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-        });
+        using var enrolled = await client.SignInAsync(email, "Asha Rao");
         enrolled.EnsureSuccessStatusCode();
         var auth = await enrolled.Content.ReadFromJsonAsync<JsonElement>();
 
@@ -146,7 +138,7 @@ public sealed class ShopGstFilingProfileTests(PostgreSqlTestFixture fixture) : I
             await db.SaveChangesAsync();
         }
 
-        using var managerLogin = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = Password });
+        using var managerLogin = await client.SignInAsync(email);
         managerLogin.EnsureSuccessStatusCode();
         var managerToken = (await managerLogin.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
 
@@ -172,7 +164,7 @@ public sealed class ShopGstFilingProfileTests(PostgreSqlTestFixture fixture) : I
 
     private static async Task VerifyStaffAccessForbiddenAsync(HttpClient client, Guid shopId, string email)
     {
-        using var staffLogin = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = Password });
+        using var staffLogin = await client.SignInAsync(email);
         staffLogin.EnsureSuccessStatusCode();
         var staffToken = (await staffLogin.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
 

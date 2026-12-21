@@ -21,6 +21,7 @@ public sealed record CreateShopRequest(
     string? GstNumber,
     ShopTaxProfileRequest? TaxProfile = null)
 {
+    public bool FirstShop { get; init; }
     public Guid? GstLookupId { get; init; }
 }
 

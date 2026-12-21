@@ -44,5 +44,4 @@ export interface ShellProfileCallbacks {
   hasShops: boolean;
   onOpenAddShop: () => void;
   onOpenManageShop: () => void;
-  onOpenChangePassword: () => void;
 }

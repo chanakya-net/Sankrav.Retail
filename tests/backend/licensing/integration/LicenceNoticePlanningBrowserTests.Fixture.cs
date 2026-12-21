@@ -139,7 +139,6 @@ public sealed partial class LicenceNoticePlanningBrowserTests
             billingManagerEmail = seeded.BillingManager.Email,
             contactEmail = seeded.Contact.Email,
             contactAccessToken = seeded.Contact.Client.DefaultRequestHeaders.Authorization!.Parameter,
-            merchantPassword = BillingDelegationTests.Password,
             billingAdminEmail = BillingAdminEmail,
             billingAdminSeed = admins.BillingSeed,
             supportAdminEmail = SupportAdminEmail,

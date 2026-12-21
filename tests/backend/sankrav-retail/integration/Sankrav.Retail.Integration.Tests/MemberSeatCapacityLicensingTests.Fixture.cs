@@ -29,7 +29,6 @@ namespace Sankrav.Retail.Integration.Tests;
 [Collection("Integration Tests")]
 public sealed partial class MemberSeatCapacityLicensingTests(PostgreSqlTestFixture fixture, ITestOutputHelper output)
 {
-    private const string Password = "Pass123!Aa";
     private readonly ITestOutputHelper _output = output;
     private readonly TestClock _clock = new(EntitlementSnapshotsV1.Instant(TimeProvider.System));
     private Func<string>? _migratorConnection;
@@ -49,7 +48,7 @@ public sealed partial class MemberSeatCapacityLicensingTests(PostgreSqlTestFixtu
     private static async Task<Person> EnrollAsync(HttpClient client, string prefix)
     {
         var email = $"member-seat-capacity-{prefix}-{Guid.NewGuid():N}@fixture.test";
-        using var enroll = await client.EnrollAsync(new { email, password = Password, firstName = "Seat", lastName = prefix });
+        using var enroll = await client.SignInAsync(email);
         var body = await ReadSuccessAsync(enroll);
         return new(body.GetProperty("user").GetProperty("id").GetGuid(), email, body.GetProperty("accessToken").GetString()!);
     }
@@ -179,14 +178,36 @@ public sealed partial class MemberSeatCapacityLicensingTests(PostgreSqlTestFixtu
             new { email, role });
         using var response = await client.SendAsync(request, Ct);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return await IdentityTestMailbox.ReadInvitationAsync(host, email);
+        return await AccountTestSession.ReadInvitationAsync(host, email);
     }
 
     private static async Task<HttpResponseMessage> AcceptAsync(HttpClient client, Person person, (Guid Id, string Token) offer)
     {
-        using var request = Authorized(HttpMethod.Post, $"/api/invitations/{offer.Id}/accept", person.Token,
-            new { token = offer.Token });
-        return await client.SendAsync(request, Ct);
+        var host = AccountTestSession.Factory(client);
+        var provider = host.Services.GetRequiredService<SyntheticAccounts>();
+        return await provider.CompleteAsync(host, "Test User", person.Email, offer.Token);
+    }
+
+    private static async Task<JsonElement> AssertJoinDeniedAsync(HttpResponseMessage response)
+    {
+        using (response)
+        {
+            var body = await ReadSuccessAsync(response);
+            Assert.Equal("access-denied", body.GetProperty("outcome").GetString());
+            Assert.Equal(JsonValueKind.Null, body.GetProperty("session").ValueKind);
+            AssertNoCapacityDetail(body);
+            return body;
+        }
+    }
+
+    private static async Task<JsonElement> AssertJoinedAsync(HttpResponseMessage response)
+    {
+        using (response)
+        {
+            var body = await ReadSuccessAsync(response);
+            Assert.Equal("signed-in", body.GetProperty("outcome").GetString());
+            return body.GetProperty("session");
+        }
     }
 
 #pragma warning disable IB1004 // Keep existing fixture arguments and test data bindings.

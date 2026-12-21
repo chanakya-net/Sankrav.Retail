@@ -19,7 +19,6 @@ describe('UsersEffects', () => {
 
   const userAccountService = {
     updateMyProfile: vi.fn<UserAccountService['updateMyProfile']>(),
-    changeMyPassword: vi.fn<UserAccountService['changeMyPassword']>(),
     getShopUsers: vi.fn<UserAccountService['getShopUsers']>(),
     getInvitations: vi.fn<UserAccountService['getInvitations']>(),
     inviteMember: vi.fn<UserAccountService['inviteMember']>(),
@@ -30,7 +29,6 @@ describe('UsersEffects', () => {
   beforeEach(() => {
     actions$ = new Subject<Action>();
     userAccountService.updateMyProfile.mockReset();
-    userAccountService.changeMyPassword.mockReset();
     userAccountService.getShopUsers.mockReset();
     userAccountService.getInvitations.mockReset();
     userAccountService.inviteMember.mockReset();
@@ -64,40 +62,12 @@ describe('UsersEffects', () => {
     actions$.next(
       UsersActions.updateProfileRequested({
         payload: {
-          firstName: 'Jane',
-          lastName: 'Doe',
-          email: 'jane@example.com',
-          phoneNumber: null,
+          language: 'hi-IN',
         },
       }),
     );
 
     await expect(output).resolves.toEqual(UsersActions.updateProfileSucceeded());
-  });
-
-  it('maps email conflict into updateProfileFailed message', async () => {
-    userAccountService.updateMyProfile.mockReturnValue(
-      throwError(() => ({ error: { title: 'Auth.EmailAlreadyInUse' } })),
-    );
-
-    const output = firstValueFrom(effects.updateProfile$.pipe(take(1)));
-
-    actions$.next(
-      UsersActions.updateProfileRequested({
-        payload: {
-          firstName: 'Jane',
-          lastName: 'Doe',
-          email: 'jane@example.com',
-          phoneNumber: null,
-        },
-      }),
-    );
-
-    await expect(output).resolves.toEqual(
-      UsersActions.updateProfileFailed({
-        errorMessage: 'errors.auth.emailAlreadyInUseByAnother',
-      }),
-    );
   });
 
   it('maps API detail into updateProfileFailed message', async () => {
@@ -110,10 +80,7 @@ describe('UsersEffects', () => {
     actions$.next(
       UsersActions.updateProfileRequested({
         payload: {
-          firstName: 'Jane',
-          lastName: 'Doe',
-          email: 'jane@example.com',
-          phoneNumber: null,
+          language: 'hi-IN',
         },
       }),
     );
@@ -121,69 +88,6 @@ describe('UsersEffects', () => {
     await expect(output).resolves.toEqual(
       UsersActions.updateProfileFailed({
         errorMessage: 'errors.users.unableToUpdateProfile',
-      }),
-    );
-  });
-
-  it('dispatches changePasswordSucceeded on success', async () => {
-    userAccountService.changeMyPassword.mockReturnValue(of(void 0));
-
-    const output = firstValueFrom(effects.changePassword$.pipe(take(1)));
-
-    actions$.next(
-      UsersActions.changePasswordRequested({
-        payload: {
-          currentPassword: 'OldPass123!',
-          newPassword: 'NewPass123!',
-        },
-      }),
-    );
-
-    await expect(output).resolves.toEqual(UsersActions.changePasswordSucceeded());
-  });
-
-  it('maps invalid current password into changePasswordFailed message', async () => {
-    userAccountService.changeMyPassword.mockReturnValue(
-      throwError(() => ({ error: { title: 'Auth.InvalidCurrentPassword' } })),
-    );
-
-    const output = firstValueFrom(effects.changePassword$.pipe(take(1)));
-
-    actions$.next(
-      UsersActions.changePasswordRequested({
-        payload: {
-          currentPassword: 'OldPass123!',
-          newPassword: 'NewPass123!',
-        },
-      }),
-    );
-
-    await expect(output).resolves.toEqual(
-      UsersActions.changePasswordFailed({
-        errorMessage: 'errors.auth.invalidCurrentPassword',
-      }),
-    );
-  });
-
-  it('maps fallback message when password API error has no detail', async () => {
-    userAccountService.changeMyPassword.mockReturnValue(
-      throwError(() => ({ error: { title: 'Unknown' } })),
-    );
-
-    const output = firstValueFrom(effects.changePassword$.pipe(take(1)));
-
-    actions$.next(
-      UsersActions.changePasswordRequested({
-        payload: {
-          currentPassword: 'OldPass123!',
-          newPassword: 'NewPass123!',
-        },
-      }),
-    );
-
-    await expect(output).resolves.toEqual(
-      UsersActions.changePasswordFailed({
-        errorMessage: 'errors.users.unableToChangePassword',
       }),
     );
   });

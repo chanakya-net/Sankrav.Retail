@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -33,18 +34,20 @@ test('@registration an owner creates a shop and the onboarding operator chooses 
   await expect(rows).toHaveCount(0);
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
   const seller = await browser.newPage();
-  await seller.goto(merchant + '/login');
-  await seller.locator('#identifier').fill(requiredValue(process.env['ENTITLEMENT_DELIVERY_OWNER_EMAIL']));
-  await seller.locator('#password').fill(requiredValue(process.env['ENTITLEMENT_DELIVERY_MERCHANT_PASSWORD']));
-  await seller.locator('button[type=submit]').click();
+  await installMerchantSession(seller, merchant + '/login', requiredValue(process.env['ENTITLEMENT_DELIVERY_OWNER_EMAIL']));
+  await seller.getByTestId('create-gst-unregistered').check();
+  await seller.getByTestId('create-gst-continue').click();
   await seller.locator('#shop-name').fill('Sunrise Market');
   await seller.locator('#shop-address').fill('42 MG Road');
   await seller.locator('#shop-city').fill('Bengaluru');
   await seller.locator('#shop-state').fill('Karnataka');
   await seller.locator('#shop-pincode').fill('560001');
+  await seller.getByTestId('create-continue-tax').click();
   await seller.locator('#create-shop-state-code').selectOption('29');
-  await seller.locator('#create-shop-regime').selectOption('Unregistered');
+  await seller.locator('[data-regime="Unregistered"]').click();
+  await seller.locator('.create-advanced-summary').click();
   await seller.locator('#create-shop-series').fill('R');
+  await seller.getByTestId('create-continue-invoice').click();
   let canonicalId = '';
   let merchantAccess = '';
   // Keep the canonical ID and re-scoped access token in memory for the owner’s later profile updates.

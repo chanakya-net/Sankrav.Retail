@@ -1,7 +1,10 @@
+import { OwnerIntent } from '../auth/owner-intent';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, PRIMARY_OUTLET, Router, RouterLink, RouterOutlet } from '@angular/router';
 import {
+  IbButtonDirective,
+  IbDialogComponent,
   IbCommandPaletteComponent,
   IbConfirmHostComponent,
   IbKbdComponent,
@@ -39,7 +42,6 @@ import { ShopInvoiceFormatService } from '../../features/shops/services/shop-inv
 import { ShopOverlayTriggersService } from '../../features/shops/services/shop-overlay-triggers.service';
 import { ShopsActions } from '../../features/shops/state/shops.actions';
 import { selectShopDetailsEntities, selectShops, selectShopsSubmitting } from '../../features/shops/state/shops.selectors';
-import { ChangePasswordOverlayComponent } from '../../features/users/components/change-password-overlay.component';
 import { UsersActions } from '../../features/users/state/users.actions';
 import { GstReturnsCapabilityNoticeComponent } from '../../shared/gst/gst-returns-capability-notice.component';
 import { UiKitStylesComponent } from '../../shared/styles/ui-kit/ui-kit-styles.component';
@@ -75,7 +77,6 @@ import { SidebarProfileMenuComponent } from './sidebar-profile-menu.component';
     RouterLink,
     RouterOutlet,
     CreateShopOverlayComponent,
-    ChangePasswordOverlayComponent,
     MobileNavComponent,
     NotificationBellComponent,
     SidebarNavComponent,
@@ -86,6 +87,8 @@ import { SidebarProfileMenuComponent } from './sidebar-profile-menu.component';
     ShellGlobalStylesComponent,
     LicenseNoticeComponent,
     ShopSubscriptionRibbonComponent,
+    IbButtonDirective,
+    IbDialogComponent,
     IbCommandPaletteComponent,
     IbConfirmHostComponent,
     IbKbdComponent,
@@ -107,6 +110,7 @@ import { SidebarProfileMenuComponent } from './sidebar-profile-menu.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShellComponent {
+  readonly owner = inject(OwnerIntent);
   private readonly authService = inject(AuthService);
   private readonly store = inject(Store<RootState>);
   private readonly router = inject(Router);
@@ -179,7 +183,6 @@ export class ShellComponent {
   private readonly shopOverlayTriggers = inject(ShopOverlayTriggersService);
   readonly showCreateShopOverlayManual = signal(false);
   readonly showCreateShopOverlayAuto = signal(false);
-  readonly showChangePasswordOverlay = signal(false);
   readonly currentLanguage = this.localizationService.currentLanguage;
 
   readonly session = this.authService.session;
@@ -255,7 +258,8 @@ export class ShellComponent {
       if (this.isShopIndependentRoute()) {
         this.showCreateShopOverlayAuto.set(false);
       } else if (this.authService.needsShopSetup()) {
-        this.showCreateShopOverlayAuto.set(true);
+        if (this.session()?.ownerVerified === false) untracked(() => void this.router.navigateByUrl('/login', { replaceUrl: true }));
+        else this.showCreateShopOverlayAuto.set(true);
       }
     });
 
@@ -276,6 +280,15 @@ export class ShellComponent {
     });
 
     this.store.dispatch(ShopsActions.loadShopsRequested());
+    if (this.owner.hasShopDraft(this.session()?.user?.id)) {
+      // The overlay consumes the verified draft only after its form and error state are initialized.
+      if (this.activeShopId()) this.showCreateShopOverlayManual.set(true);
+    } else {
+      const intent = this.owner.take(this.session()?.user?.id);
+      if (intent?.kind === 'switch') {
+        this.store.dispatch(ShopsActions.switchActiveShopRequested({ shopId: intent.shopId, resumed: true }));
+      }
+    }
     effect(() => {
       if (this.shopOverlayTriggers.openCreateShopTick() > 0) {
         untracked(() => this.showCreateShopOverlayManual.set(true));
@@ -409,10 +422,6 @@ export class ShellComponent {
     this.store.dispatch(AppShellActions.setSidebarCollapsed({ collapsed: true }));
   }
 
-  onOpenChangePassword(): void {
-    this.showChangePasswordOverlay.set(true);
-  }
-
   onOpenAddShop(): void {
     this.showCreateShopOverlayManual.set(true);
   }
@@ -425,10 +434,6 @@ export class ShellComponent {
   onOpenShopSetup(): void {
     this.onCloseMenus();
     void this.router.navigateByUrl('/shops/setup');
-  }
-
-  onProfileOverlayClose(): void {
-    this.showChangePasswordOverlay.set(false);
   }
 
   onOpenAccountSecurity(): void {
@@ -469,10 +474,6 @@ export class ShellComponent {
     this.store.dispatch(
       UsersActions.updateProfileRequested({
         payload: {
-          email: user.email ?? '',
-          phoneNumber: user.phoneNumber,
-          firstName: user.firstName,
-          lastName: user.lastName,
           language: language || user.language || DEFAULT_LANGUAGE,
         },
       }),
@@ -492,7 +493,6 @@ export class ShellComponent {
       hasShops: this.shops().length > 0,
       onOpenAddShop: () => this.onOpenAddShop(),
       onOpenManageShop: () => this.onOpenManageShop(),
-      onOpenChangePassword: () => this.onOpenChangePassword(),
     };
   }
 }

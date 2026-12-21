@@ -29,7 +29,7 @@ const NON_TRANSLATION_DOTTED_LITERALS = new Set([
   'inventory.auth.session.local',
   'inventory.auth.session.temporary',
   'inventory.preferences.language',
-  'inventory.invitations.pending',
+  'account.accountId',
 ]);
 
 const INVARIANT_TRANSLATION_VALUES = new Set([

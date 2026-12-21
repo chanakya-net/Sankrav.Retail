@@ -56,7 +56,7 @@ public sealed partial class BillingDelegationTests
     }
 
     [Fact]
-    public async Task LostPhoneVerificationBeforeSigning_EmitsNoAssertion()
+    public async Task LostEmailVerificationBeforeSigning_EmitsNoAssertion()
     {
         await using var fixture = await BillingDelegationFixture.CreateAsync(database);
         await database.PrepareMerchantAsync(fixture.Slot!);
@@ -70,7 +70,7 @@ public sealed partial class BillingDelegationTests
                     if (Interlocked.Increment(ref calls) == 2)
                     {
                         await LicensingPostgreSqlFixture.ExecuteAsync(owner, $"""
-                            UPDATE users SET is_phone_verified = false, phone_verified_at = NULL
+                            UPDATE users SET is_email_verified = false
                             WHERE id = '{claims.UserId:D}'
                             """);
                     }
@@ -79,13 +79,6 @@ public sealed partial class BillingDelegationTests
         var actor = await SeedMerchantAsync(merchant.Services);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await LoginAsync(client));
 
-        // The existing merchant session rules admit a phone-only identity with no email claim
-        // requirement. Billing additionally requires a current verified credential.
-        await LicensingPostgreSqlFixture.ExecuteAsync(owner, $"""
-            UPDATE users SET email = NULL, is_email_verified = false,
-                phone_number = '+15555550101', is_phone_verified = true, phone_verified_at = now()
-            WHERE id = '{actor:D}'
-            """);
         try
         {
             using var response = await client.GetAsync(MerchantPath(Guid.NewGuid()));
@@ -96,8 +89,7 @@ public sealed partial class BillingDelegationTests
         finally
         {
             await LicensingPostgreSqlFixture.ExecuteAsync(owner, $"""
-                UPDATE users SET email = '{Email}', is_email_verified = true,
-                    phone_number = NULL, is_phone_verified = false, phone_verified_at = NULL
+                UPDATE users SET email = '{Email}', is_email_verified = true
                 WHERE id = '{actor:D}'
                 """);
         }

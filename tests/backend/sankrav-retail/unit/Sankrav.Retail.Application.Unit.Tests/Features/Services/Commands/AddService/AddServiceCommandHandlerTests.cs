@@ -21,7 +21,7 @@ public class AddServiceCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenDuplicateName_ReturnsConflict()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -51,7 +51,7 @@ public class AddServiceCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenActorIsStaff_ReturnsForbidden()
     {
-        var actor = User.CreateWithEmail("staff@test.com", "hash", "Staff", "User");
+        var actor = User.FromAccount("staff@test.com", "Staff User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Staff, true));
 
@@ -68,7 +68,7 @@ public class AddServiceCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenValid_CreatesServiceWithGeneratedCode()
     {
-        var actor = User.CreateWithEmail("manager@test.com", "hash", "Manager", "User");
+        var actor = User.FromAccount("manager@test.com", "Manager User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Manager, true));
 

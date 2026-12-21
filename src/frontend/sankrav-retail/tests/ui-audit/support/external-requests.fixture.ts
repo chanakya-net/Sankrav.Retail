@@ -128,13 +128,8 @@ export async function mockExternalRequests(
       return;
     }
 
-    if (route.request().method() === 'GET' && requestUrl.pathname === '/api/auth/phone/availability') {
-      await fulfillJson(route, { enabled: false });
-      return;
-    }
-
-    if (route.request().method() === 'GET' && requestUrl.pathname === '/api/auth/sign-in-methods') {
-      await fulfillJson(route, { hasPassword: true });
+    if (route.request().method() === 'GET' && requestUrl.pathname === '/api/identity/bootstrap') {
+      await fulfillJson(route, { accountPortal: 'https://account.example.test', csrf: 'csrf' });
       return;
     }
 

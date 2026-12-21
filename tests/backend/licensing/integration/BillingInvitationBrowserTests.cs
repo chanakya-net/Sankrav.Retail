@@ -79,7 +79,6 @@ public sealed class BillingInvitationBrowserTests(LicensingPostgreSqlFixture dat
         start.Environment["BILLING_INVITATION_OWNER"] = launch.Owner;
         start.Environment["BILLING_INVITATION_RECIPIENT"] = launch.Recipient;
         start.Environment["BILLING_INVITATION_STRANGER"] = launch.Stranger;
-        start.Environment["BILLING_INVITATION_PASSWORD"] = BillingDelegationTests.Password;
         start.Environment["BILLING_INVITATION_OWNER_SHOP"] = launch.OwnerShop.ToString("D");
         start.Environment["BILLING_INVITATION_EVIDENCE"] = launch.Evidence;
 

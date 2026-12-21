@@ -4,7 +4,7 @@ import { createEnvironmentInjector, EnvironmentInjector } from '@angular/core';
 import { provideHttpClient, HttpErrorResponse } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 
 import { AUTH_ENDPOINTS } from './auth.constants';
 import type { AuthResult, AuthSession, RefreshTokenRequest } from './auth.models';
@@ -400,6 +400,7 @@ describe('AuthTokenService across tabs', () => {
   function tabState(initial: AuthSession | null): AuthSessionState & { current: AuthSession | null } {
     const state = {
       current: initial,
+      beginStepUp: () => of(void 0),
       getSession: (): AuthSession | null => state.current,
       setSession: (session: AuthSession): void => {
         state.current = session;

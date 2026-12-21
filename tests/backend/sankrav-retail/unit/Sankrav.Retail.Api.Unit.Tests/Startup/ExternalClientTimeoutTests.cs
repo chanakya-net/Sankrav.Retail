@@ -1,5 +1,4 @@
 using Sankrav.Retail.Infrastructure;
-using Sankrav.Retail.Infrastructure.Services.Auth;
 using Sankrav.Retail.Infrastructure.Services.ProductLookup;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,7 +12,6 @@ public sealed class ExternalClientTimeoutTests
     [Theory]
     [InlineData(ExternalProductLookupService.HttpClientName, 5)]
     [InlineData("HsnService", 40)]
-    [InlineData(TwilioSmsSender.HttpClientName, 10)]
     public void NamedClient_BoundsEachOutboundAttempt(string name, int seconds)
     {
         using var provider = CreateSut();

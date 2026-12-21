@@ -36,7 +36,7 @@ public partial class AddInventoryCommandHandlerTests
     public async Task HandleAsync_WhenStaffRole_ReturnsForbidden()
     {
         SetupSystemSupplierLookup();
-        var actor = User.CreateWithEmail("staff@test.com", "hash", "Staff", "User");
+        var actor = User.FromAccount("staff@test.com", "Staff User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Staff, true));
 
@@ -54,7 +54,7 @@ public partial class AddInventoryCommandHandlerTests
     public async Task HandleAsync_WhenNameAndBarcodeMapToDifferentItems_ReturnsValidationError()
     {
         SetupSystemSupplierLookup();
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -79,7 +79,7 @@ public partial class AddInventoryCommandHandlerTests
 #pragma warning restore CA1506
     {
         SetupSystemSupplierLookup();
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -141,7 +141,7 @@ public partial class AddInventoryCommandHandlerTests
     public async Task HandleAsync_WhenTotalPurchaseCostProvided_StoresPerUnitBatchCostAndLedgerTotal()
     {
         SetupSystemSupplierLookup();
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -174,7 +174,7 @@ public partial class AddInventoryCommandHandlerTests
     public async Task HandleAsync_WhenReceiptIsFree_ReceivesStockWithoutPayable()
     {
         SetupSystemSupplierLookup();
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -201,7 +201,7 @@ public partial class AddInventoryCommandHandlerTests
     public async Task HandleAsync_WhenExistingItem_UpdatesTaxDefaults()
     {
         SetupSystemSupplierLookup();
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -230,7 +230,7 @@ public partial class AddInventoryCommandHandlerTests
     public async Task HandleAsync_WhenPerformedAtHasOffset_StoresUtcInstant()
     {
         SetupSystemSupplierLookup();
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         // 00:30 on 15 May in the shop zone is still 14 May in UTC: the ledger follows the shop day.
@@ -260,7 +260,7 @@ public partial class AddInventoryCommandHandlerTests
     public async Task HandleAsync_WhenExistingActiveBatch_ReturnsConflict()
     {
         SetupSystemSupplierLookup();
-        var actor = User.CreateWithEmail("manager@test.com", "hash", "Manager", "User");
+        var actor = User.FromAccount("manager@test.com", "Manager User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Manager, true));
 
@@ -297,7 +297,7 @@ public partial class AddInventoryCommandHandlerTests
     public async Task HandleAsync_WhenExistingVoidedBatch_CreatesNewBatch()
     {
         SetupSystemSupplierLookup();
-        var actor = User.CreateWithEmail("manager@test.com", "hash", "Manager", "User");
+        var actor = User.FromAccount("manager@test.com", "Manager User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Manager, true));
 

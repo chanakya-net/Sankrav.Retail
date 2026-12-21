@@ -531,6 +531,10 @@ merchant_paths = %w[
   Directory.Build.targets
   .editorconfig
   scripts/quality/SourceSizeAnalyzer.cs
+  eng/**
+  NuGet.Config
+  docker-compose.identity.yml
+  scripts/identity/**
   Directory.Packages.props
   global.json
 ]

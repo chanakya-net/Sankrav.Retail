@@ -9,10 +9,9 @@ export const ROLE_PROFILES = [
   { role: 'Staff', offlineEnabled: false, profileLabels: [], absentLabels: ['Add Shop', 'Manage Shop'] },
 ] as const;
 export const OVERLAYS = [
-  { actionIndex: 3, root: '.cdk-overlay-pane.create-shop-dialog .ib-modal' },
-  { actionIndex: 2, root: '.cdk-overlay-pane.change-password-dialog .ib-modal' },
+  { actionIndex: 2, root: '.cdk-overlay-pane.create-shop-dialog .ib-modal' },
 ] as const;
-type OverlayForm = 'create' | 'password';
+type OverlayForm = 'create';
 
 export async function withShellPage(browserType: BrowserType, viewport: {
   readonly width: number;
@@ -116,7 +115,7 @@ export async function assertRoleControls(page: Page, profile: (typeof ROLE_PROFI
   const profileHeader = page.locator('.shell-sidebar .ib-profile__trigger');
   await profileHeader.click();
   const profileMenu = page.locator('.ib-profile__popover');
-  for (const label of ['Profile & security', 'Manage Users', 'Change Password', 'Language', 'Logout']) {
+  for (const label of ['Profile & security', 'Manage Users', 'Language', 'Logout']) {
     await expect(profileMenu.getByText(label, { exact: true })).toBeVisible();
   }
   for (const label of profile.profileLabels) {
@@ -230,10 +229,6 @@ export async function submitOverlayForm(page: Page, form: OverlayForm): Promise<
     await page.locator('.cdk-overlay-pane.create-shop-dialog button[type="submit"]').click();
     return;
   }
-  await page.locator('#current-password').fill('CurrentPassword1!');
-  await page.locator('#new-password').fill('NewPassword1!');
-  await page.locator('#confirm-new-password').fill('NewPassword1!');
-  await page.locator('.cdk-overlay-pane.change-password-dialog button[type="submit"]').click();
 }
 
 export function overlayError(actionIndex: number, root: string, path: string, title: string, form: OverlayForm) {

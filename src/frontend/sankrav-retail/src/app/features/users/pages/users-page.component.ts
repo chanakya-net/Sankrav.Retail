@@ -410,23 +410,6 @@ export class UsersPageComponent {
     return this.isActive(status) ? 'success' : 'danger';
   }
 
-  onResendInvitation(invitation: ShopInvitation): void {
-    const shopId = this.session()?.activeShopId;
-    if (!shopId || !this.canAddUsers()) {
-      return;
-    }
-    this.store.dispatch(UsersActions.clearError());
-    this.store.dispatch(
-      UsersActions.inviteMemberRequested({
-        shopId,
-        payload: {
-          email: invitation.email,
-          role: invitation.role.trim().toLowerCase() === 'manager' ? 'Manager' : 'Staff',
-        },
-      }),
-    );
-  }
-
   onRevokeInvitation(invitation: ShopInvitation): void {
     const shopId = this.session()?.activeShopId;
     if (!shopId || !this.canAddUsers()) {

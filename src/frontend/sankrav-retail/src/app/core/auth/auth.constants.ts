@@ -4,25 +4,8 @@ export const API_BASE_URL = environment.apiBaseUrl;
 export const HUB_BASE_URL = environment.hubBaseUrl;
 
 export const AUTH_ENDPOINTS = {
-  requestAccountDeletion: `${API_BASE_URL}/auth/account-deletion-requests`,
-  requestEmailEnrollment: `${API_BASE_URL}/auth/enrollment/email/request`,
-  confirmEmailEnrollment: `${API_BASE_URL}/auth/enrollment/email/confirm`,
-  reauthenticate: `${API_BASE_URL}/auth/reauthenticate`,
-  requestEmailChange: `${API_BASE_URL}/auth/email-change/request`,
-  confirmEmailChange: `${API_BASE_URL}/auth/email-change/confirm`,
-  signInMethods: `${API_BASE_URL}/auth/sign-in-methods`,
-  phoneAvailability: `${API_BASE_URL}/auth/phone/availability`,
-  requestPhoneEnrollment: `${API_BASE_URL}/auth/phone/enrollment/request`,
-  confirmPhoneEnrollment: `${API_BASE_URL}/auth/phone/enrollment/confirm`,
-  requestPhoneLogin: `${API_BASE_URL}/auth/phone/login/request`,
-  confirmPhoneLogin: `${API_BASE_URL}/auth/phone/login/confirm`,
-  requestPhoneChange: `${API_BASE_URL}/auth/phone/change/request`,
-  confirmPhoneChange: `${API_BASE_URL}/auth/phone/change/confirm`,
-  login: `${API_BASE_URL}/auth/login`,
   refreshToken: `${API_BASE_URL}/auth/token/refresh`,
   revokeToken: `${API_BASE_URL}/auth/token/revoke`,
-  requestPasswordReset: `${API_BASE_URL}/auth/password-reset/request`,
-  confirmPasswordReset: `${API_BASE_URL}/auth/password-reset/confirm`,
 } as const;
 
 export const SHOP_ENDPOINTS = {
@@ -83,11 +66,6 @@ export const MEMBERSHIP_ENDPOINTS = {
   invitations: (shopId: string) => `${API_BASE_URL}/shops/${shopId}/invitations`,
   invitation: (shopId: string, invitationId: string) =>
     `${API_BASE_URL}/shops/${shopId}/invitations/${invitationId}`,
-  acceptInvitation: (invitationId: string) => `${API_BASE_URL}/invitations/${invitationId}/accept`,
-  invitationOnboardingContext: (invitationId: string) =>
-    `${API_BASE_URL}/invitations/${invitationId}/onboarding/context`,
-  completeInvitationOnboarding: (invitationId: string) =>
-    `${API_BASE_URL}/invitations/${invitationId}/onboarding/complete`,
 } as const;
 
 export const SESSION_ENDPOINTS = {
@@ -99,7 +77,6 @@ export const SESSION_ENDPOINTS = {
 export const USER_ENDPOINTS = {
   list: `${API_BASE_URL}/users`,
   me: `${API_BASE_URL}/users/me`,
-  changePassword: `${API_BASE_URL}/users/me/change-password`,
 } as const;
 
 export const FINANCIAL_OPERATION_ENDPOINTS = {

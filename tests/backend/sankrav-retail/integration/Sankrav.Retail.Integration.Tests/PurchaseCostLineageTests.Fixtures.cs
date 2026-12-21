@@ -101,14 +101,7 @@ public sealed partial class PurchaseCostLineageTests
 
     private static async Task<ShopContext> CreateShopAsync(HttpClient client)
     {
-        var enrollment = await client.EnrollAsync(new
-        {
-            email = $"lineage-{Guid.NewGuid():N}@test.com",
-            password = "Pass123!Aa",
-            firstName = "Lineage",
-            lastName = "Owner",
-            phoneNumber = UniquePhone(),
-        });
+        var enrollment = await client.SignInAsync($"lineage-{Guid.NewGuid():N}@test.com", "Lineage Owner");
         enrollment.EnsureSuccessStatusCode();
         var enrollmentBody = await enrollment.Content.ReadFromJsonAsync<JsonElement>();
         var ownerId = enrollmentBody.GetProperty("user").GetProperty("id").GetGuid();
@@ -262,7 +255,7 @@ public sealed partial class PurchaseCostLineageTests
     private static async Task<string> AddMemberAndLoginAsync(HttpClient client, string ownerToken, Guid shopId, string role)
     {
         var email = $"lineage-{role.ToLowerInvariant()}-{Guid.NewGuid():N}@test.com";
-        const string password = "StaffPass1!";
+
 
         using var request = Authorized(HttpMethod.Post, "/api/users", ownerToken);
         request.Content = JsonContent.Create(new
@@ -272,14 +265,14 @@ public sealed partial class PurchaseCostLineageTests
             firstName = role,
             lastName = "Member",
             phoneNumber = UniquePhone(),
-            password,
-            confirmPassword = password,
+
+
             role,
         });
         using var response = await client.SeedVerifiedStaffAsync(request);
         response.EnsureSuccessStatusCode();
 
-        var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password });
+        var loginResponse = await client.SignInAsync(email);
         loginResponse.EnsureSuccessStatusCode();
         return (await loginResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
     }

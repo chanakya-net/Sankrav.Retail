@@ -33,7 +33,7 @@ public sealed class ExpiryPolicyPersistenceTests(PostgreSqlTestFixture fixture) 
         var shop = Shop.Create("Expiry", "address", "city", "state", "560001", null, null, null);
         var users = Enumerable.Range(
             0,
-            3).Select(i => User.CreateWithEmail($"expiry-{Guid.NewGuid():N}@example.test", "hash", "Expiry", "Owner")).ToArray();
+            3).Select(i => User.FromAccount($"expiry-{Guid.NewGuid():N}@example.test", "Expiry Owner")).ToArray();
         var item = Item.Create(shop.Id, "Lot item", null, "pcs", Guid.NewGuid().ToString(), true, users[0].Id);
         db.AddRange(shop, users[0], users[1], users[2], item,
             ShopMembership.Create(shop.Id, users[0].Id, ShopRole.Owner, false),

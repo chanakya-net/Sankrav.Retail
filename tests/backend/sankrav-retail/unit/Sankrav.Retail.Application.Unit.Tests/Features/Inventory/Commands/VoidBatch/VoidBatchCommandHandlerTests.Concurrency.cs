@@ -25,7 +25,7 @@ public partial class VoidBatchCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenInventoryGoesNegative_ReturnsInsufficientStockError()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -61,7 +61,7 @@ public partial class VoidBatchCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenSaveLosesRowVersionRace_ReturnsConflictWithoutRetrying()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -101,7 +101,7 @@ public partial class VoidBatchCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenReceiptWasCorrected_ReversesEffectiveTotalToReceiptSupplierAndWritesReceipt()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -204,7 +204,7 @@ public partial class VoidBatchCommandHandlerTests
 
     private (User Actor, Shop Shop, InventoryBatch Batch, DomainInventory Inventory, Guid SupplierId) ArrangeVoidableBatch()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         var supplierId = Guid.NewGuid();
@@ -272,7 +272,7 @@ public partial class VoidBatchCommandHandlerTests
     [Fact]
     public async Task ClosedPeriod_RefusesVoid_AndPublishesNothing()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         var batch = InventoryBatch.Create(

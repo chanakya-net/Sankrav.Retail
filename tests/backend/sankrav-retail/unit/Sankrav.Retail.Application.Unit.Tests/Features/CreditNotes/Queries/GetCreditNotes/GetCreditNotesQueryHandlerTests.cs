@@ -20,8 +20,8 @@ public sealed class GetCreditNotesQueryHandlerTests
     private static Fixture BuildFixture()
     {
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
-        var owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
-        var staff = User.CreateWithEmail("staff@test.com", "hash", "Staff", "User");
+        var owner = User.FromAccount("owner@test.com", "Owner User");
+        var staff = User.FromAccount("staff@test.com", "Staff User");
         var ownerMembership = ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true);
         var staffMembership = ShopMembership.Create(shop.Id, staff.Id, ShopRole.Staff, false);
         owner.AddShopMembership(ownerMembership);

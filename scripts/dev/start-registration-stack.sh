@@ -216,6 +216,9 @@ if [[ "$starts_services" == 1 ]]; then
 fi
 
 compose=(docker compose -f docker-compose.yml -f scripts/dev/registration-compose.yml --profile full)
+if [[ "${RETAIL_ACCOUNT_STACK:-0}" == 1 ]]; then
+  compose+=(-f docker-compose.identity.yml)
+fi
 if [[ "${1:-}" == prepare-owner ]]; then
   if [[ "$#" != 3 ]]; then
     echo 'Usage: start-registration-stack.sh prepare-owner VERIFIED_EMAIL VERIFICATION_REFERENCE' >&2

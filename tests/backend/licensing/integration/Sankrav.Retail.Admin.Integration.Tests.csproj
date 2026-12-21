@@ -43,4 +43,11 @@
     <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="SchemaPolicy/*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../sankrav-retail/integration/Sankrav.Retail.Integration.Tests/AccountTestSession.cs" Link="AccountTestSession.cs" />
+    <Compile Include="../../sankrav-retail/integration/Sankrav.Retail.Integration.Tests/SyntheticAccounts.cs" Link="SyntheticAccounts.cs" />
+    <Compile Include="../../sankrav-retail/integration/Sankrav.Retail.Integration.Tests/MerchantAccountBrowser.cs"
+             Link="MerchantAccountBrowser.cs" />
+    <Using Include="Sankrav.Retail.Integration.Tests" />
+  </ItemGroup>
 </Project>

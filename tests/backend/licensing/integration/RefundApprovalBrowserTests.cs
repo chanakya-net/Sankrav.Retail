@@ -165,7 +165,6 @@ public sealed partial class RefundApprovalBrowserTests(LicensingPostgreSqlFixtur
             seed,
             adminTime = fixture.Hosts.Fixture.Clock.GetUtcNow().ToUnixTimeSeconds(),
             merchant = package.Payer.Email,
-            merchantPassword = BillingDelegationTests.Password,
         }, cancellationToken: ct);
     }
 

@@ -42,8 +42,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.sankrav.retail.core.session.Account
 import com.sankrav.retail.core.session.Shop
 import com.sankrav.retail.core.ui.ControlGallery
-import com.sankrav.retail.features.auth.AuthState
-import com.sankrav.retail.features.auth.AuthStep
 import com.sankrav.retail.features.shops.ShopState
 import com.sankrav.retail.features.shops.ShopStep
 import com.sankrav.retail.features.trial.BillingDraft
@@ -77,9 +75,6 @@ internal class SnapshotTest {
         mapOf(
             "gallery" to null,
             "login" to Stage.Auth(),
-            "register" to Stage.Auth(AuthState(AuthStep.Register)),
-            "recovery" to Stage.Auth(AuthState(AuthStep.Forgot)),
-            "verification" to Stage.Auth(AuthState(AuthStep.VerifyEmail)),
             "shop" to Stage.Setup(ShopState(ShopStep.Details)),
             "billing" to Stage.Billing(BillingState(BillingDraft.begin(LinkStep.Choose, ""))),
             "trial" to Stage.Trial(TrialState.Offer(preview)),

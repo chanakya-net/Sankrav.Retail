@@ -67,7 +67,6 @@ public sealed class EnforcementAcceptanceBrowserTests(LicensingPostgreSqlFixture
         start.Environment["ENFORCEMENT_ACCEPTANCE_SERVICE_CODE"] = serviceCode;
         start.Environment["ENTITLEMENT_DELIVERY_MERCHANT_WEB"] = origin;
         start.Environment["ENTITLEMENT_DELIVERY_OWNER_EMAIL"] = email;
-        start.Environment["ENTITLEMENT_DELIVERY_MERCHANT_PASSWORD"] = BillingDelegationTests.Password;
         return new OwnedProcess(start);
     }
 

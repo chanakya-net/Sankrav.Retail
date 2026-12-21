@@ -95,8 +95,8 @@ public sealed class PurchaseOrderLifecycleTests(PostgreSqlTestFixture fixture) :
         var poId = draft.GetProperty("purchaseOrderId").GetGuid();
 
         var ownerShopId = await GetShopIdFromTokenAsync(client, ownerToken);
-        var (staffEmail, staffPassword) = await AddStaffAsync(client, ownerToken, ownerShopId);
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var staffEmail = await AddStaffAsync(client, ownerToken, ownerShopId);
+        var staffToken = await LoginAsync(client, staffEmail);
 
         using var placeRequest = new HttpRequestMessage(
             HttpMethod.Post, $"/api/purchase-orders/{poId}/place");
@@ -113,8 +113,8 @@ public sealed class PurchaseOrderLifecycleTests(PostgreSqlTestFixture fixture) :
         var ownerToken = await CreateShopAsync(client, await RegisterAsync(client));
         var shopId = await GetShopIdFromTokenAsync(client, ownerToken);
         var supplierId = await CreateSupplierAsync(client, ownerToken, "Manager Supplier");
-        var (managerEmail, managerPassword) = await AddManagerAsync(client, ownerToken, shopId);
-        var managerToken = await LoginAsync(client, managerEmail, managerPassword);
+        var managerEmail = await AddManagerAsync(client, ownerToken, shopId);
+        var managerToken = await LoginAsync(client, managerEmail);
 
         var draft = await CreateDraftWithSupplierAsync(client, managerToken, supplierId, "ManagerLifecycle");
         var poId = draft.GetProperty("purchaseOrderId").GetGuid();
@@ -187,8 +187,8 @@ public sealed class PurchaseOrderLifecycleTests(PostgreSqlTestFixture fixture) :
         var draftLineItemId = draft.GetProperty("lines")[0].GetProperty("itemId").GetGuid();
         var placed = await CreatePlacedSingleLinePoAsync(client, ownerToken, supplierId, "StaffMatrixPlaced", expectedQuantity: 2);
 
-        var (staffEmail, staffPassword) = await AddStaffAsync(client, ownerToken, shopId);
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var staffEmail = await AddStaffAsync(client, ownerToken, shopId);
+        var staffToken = await LoginAsync(client, staffEmail);
 
         using var listRequest = new HttpRequestMessage(HttpMethod.Get, "/api/purchase-orders");
         listRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", staffToken);
@@ -299,8 +299,8 @@ public sealed class PurchaseOrderLifecycleTests(PostgreSqlTestFixture fixture) :
         var poId = draft.GetProperty("purchaseOrderId").GetGuid();
 
         var ownerShopId = await GetShopIdFromTokenAsync(client, ownerToken);
-        var (staffEmail, staffPassword) = await AddStaffAsync(client, ownerToken, ownerShopId);
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var staffEmail = await AddStaffAsync(client, ownerToken, ownerShopId);
+        var staffToken = await LoginAsync(client, staffEmail);
 
         using var cancelRequest = new HttpRequestMessage(
             HttpMethod.Post, $"/api/purchase-orders/{poId}/cancel");

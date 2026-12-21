@@ -216,35 +216,6 @@
     }
   }
 
-  .ib-auth-password-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-
-    input {
-      padding-right: 3rem;
-    }
-  }
-
-  .ib-auth-password-toggle {
-    position: absolute;
-    right: 0.125rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--ib-touch-min);
-    height: var(--ib-touch-min);
-    border: 0;
-    border-radius: var(--ib-radius-md);
-    background: transparent;
-    color: var(--ib-muted);
-    cursor: pointer;
-
-    &:hover {
-      color: var(--ib-ink);
-    }
-  }
-
   .ib-auth-field-error { color: var(--ib-danger-fg); font-size: 0.8rem; font-weight: 500; }
   .ib-auth-hint { color: var(--ib-muted); font-size: 0.8125rem; line-height: 1.45; }
   .ib-auth-alert { padding: 0.7rem 0.85rem; border-radius: var(--ib-radius-md); font-size: 0.85rem; line-height: 1.45; }

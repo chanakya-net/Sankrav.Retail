@@ -106,14 +106,7 @@ public sealed partial class OfflineReconciliationControllerTests
 
     private static async Task<OwnerContext> CreateOwnerAsync(HttpClient client)
     {
-        var enrolled = await client.EnrollAsync(new
-        {
-            email = $"recon-{Guid.NewGuid():N}@test.com",
-            password = "Pass123!Aa",
-            firstName = "Olive",
-            lastName = "Owner",
-            phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
-        });
+        var enrolled = await client.SignInAsync($"recon-{Guid.NewGuid():N}@test.com", "Olive Owner");
         enrolled.EnsureSuccessStatusCode();
         var token = (await enrolled.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
 
@@ -138,25 +131,21 @@ public sealed partial class OfflineReconciliationControllerTests
 
     private static async Task<StaffContext> AddStaffAsync(HttpClient client, OwnerContext owner)
     {
-        var email = $"recon-staff-{Guid.NewGuid():N}@test.com";
-        const string password = "StaffPass1!";
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/users");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", owner.Token);
-        request.Content = JsonContent.Create(new
+        var staff = new
         {
             shopIds = new[] { owner.ShopId },
-            email,
+            email = $"recon-staff-{Guid.NewGuid():N}@test.com",
             firstName = "Sam",
             lastName = "Staff",
-            phoneNumber = $"+91{Random.Shared.NextInt64(6_000_000_000, 9_999_999_999)}",
-            password,
-            confirmPassword = password,
             role = "Staff",
-        });
+        };
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/users");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", owner.Token);
+        request.Content = JsonContent.Create(staff);
         using var seeded = await client.SeedVerifiedStaffAsync(request);
         seeded.EnsureSuccessStatusCode();
 
-        var login = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password });
+        using var login = await client.SignInAsync(staff.email, $"{staff.firstName} {staff.lastName}");
         login.EnsureSuccessStatusCode();
         var token = (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString()!;
         return new StaffContext(token, Guid.Parse(new JwtSecurityTokenHandler().ReadJwtToken(token).Subject));

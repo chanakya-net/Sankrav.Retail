@@ -25,7 +25,7 @@ public sealed class VoidAdjustmentCommandHandlerTests
     [Fact]
     public async Task HandleAsync_OwnerVoidsDecreaseAdjustment_RestoresStockAndPersistsReversal()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -90,7 +90,7 @@ public sealed class VoidAdjustmentCommandHandlerTests
     [Fact]
     public async Task HandleAsync_OwnerVoidsIncreaseAdjustment_SubtractsStockAndPersistsNegativeReversal()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -133,7 +133,7 @@ public sealed class VoidAdjustmentCommandHandlerTests
     [InlineData(ShopRole.Staff)]
     public async Task HandleAsync_WhenActorIsNotOwner_ReturnsForbidden(ShopRole role)
     {
-        var actor = User.CreateWithEmail("member@test.com", "hash", "Member", "User");
+        var actor = User.FromAccount("member@test.com", "Member User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, role, true));
 
@@ -151,7 +151,7 @@ public sealed class VoidAdjustmentCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenAdjustmentAlreadyVoided_ReturnsAlreadyVoided()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         var batch = InventoryBatch.Create(
@@ -194,7 +194,7 @@ public sealed class VoidAdjustmentCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenAdjustmentBelongsToOtherShop_ReturnsNotFound()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var activeShop = Shop.Create("Active", "Address", "City", "State", "560001", null, null, null);
         var otherShop = Shop.Create("Other", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(activeShop.Id, actor.Id, ShopRole.Owner, true));
@@ -248,7 +248,7 @@ public sealed class VoidAdjustmentCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenIncreaseVoidWouldMakeInventoryNegative_ReturnsConflictWithoutMutatingStock()
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
 
@@ -336,7 +336,7 @@ public sealed class VoidAdjustmentCommandHandlerTests
     public async Task ClosedOriginalMonth_RefusesVoid_AndLeavesTheAdjustmentActive()
 #pragma warning restore CA1506
     {
-        var actor = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var actor = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         actor.AddShopMembership(ShopMembership.Create(shop.Id, actor.Id, ShopRole.Owner, true));
         var itemId = Guid.NewGuid();

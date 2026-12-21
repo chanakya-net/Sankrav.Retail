@@ -22,10 +22,11 @@ bun x playwright install chromium
 bun run check:mobile
 ```
 
-For a working merchant API and web verification links, follow the [signed stack instructions](../../docs/licensing-rollout.md).
-Use a development stack with a published local trial policy for activation. Apply merchant migrations before running
-the new identity request flow. Email verification and password reset use the web page delivered to the development
-mailbox. Open it in the host browser and complete the form, then return to the native app and sign in.
+Use the local merchant stack with the Sankrav Account overlay. The device and the system browser need
+DNS for the Retail and Account HTTPS origins and trust in the local development CA. Configure the association
+files with `ANDROID_PACKAGE`, `ANDROID_CERT_SHA256` and `APPLE_APP_ID` (team ID and bundle ID). Both platforms
+verify the association on the standard HTTPS port. Local debug sign-in uses the configured development port,
+so a device test also needs the association files published on the standard port and a reachable verified domain.
 
 ### Android
 
@@ -39,10 +40,8 @@ bun run check:android
 python3 scripts/quality/mobile/android/reports.py connected
 ```
 
-On an Android emulator, the development flavor connects to the host Docker merchant API at `http://10.0.2.2:5277/api/`
-with no port forwarding. For a USB-connected device, pass `-Pdevelopment.merchantHost=127.0.0.1` and forward the port
-with `adb reverse tcp:5277 tcp:5277` before launching the app. Override the port with `-Pdevelopment.merchantPort=25277`
-for a separate development stack. Set `staging.merchantHost` or `production.merchantHost` to the corresponding HTTPS
+Development points at Retail's HTTPS edge. Install the local CA only on a disposable test device.
+Set `staging.merchantHost` or `production.merchantHost` to the corresponding HTTPS
 DNS name in private Gradle settings before packaging. Unconfigured hosts deliberately cannot connect. Release builds
 are unsigned until distribution signing is supplied.
 
@@ -59,8 +58,7 @@ xcodebuild -project src/mobile/ios/SankravRetail.xcodeproj -scheme SankravRetail
 bun run check:ios
 ```
 
-Debug targets the host Docker merchant API at `http://127.0.0.1:5277/api` from the simulator. Override
-`MERCHANT_API_URL` for a disposable local API. For distribution set `STAGING_MERCHANT_API_URL` and
+Debug uses the same Retail HTTPS edge as Android. For distribution set `STAGING_MERCHANT_API_URL` and
 `PRODUCTION_MERCHANT_API_URL` to the respective HTTPS API roots including `/api`. Supply the environment's signing team
 outside Git. Simulator checks do not require a distribution certificate.
 
@@ -101,33 +99,24 @@ SHA-256 and includes the existing [OFL attribution](../frontend/shared/ui/fonts/
 
 ## Live acceptance on a disposable stack
 
-Use a separate database and ports with the development SMTP capture service, signed merchant and licensing
-channels, and an approved test trial policy. Never point these tests at production. They create real test identities,
-shops, affiliations, trials, customers and suppliers in the selected local database. The browser case submits a deletion request for a new
-shopless account. It never deletes data. The tests use a different random address for each run.
+Use a separate local database and a published fixture trial policy. The optional integration runner accepts
+a private file with a fresh Retail app session for a disposable shopless account that completed the two-step flow.
+Pass the absolute path in `RETAIL_QA_SESSIONS` and the isolated local merchant port in `INTELIBILL_MERCHANT_API_PORT`.
+The file (mode 0600, outside the checkout) contains the unwrapped Retail response under `session`.
+For interruption tests include a second independent Retail session for the same merchant under `recoverySession`.
+These checks exercise post-admission onboarding, trial, directories, restart and sign-out. They create real local records.
+Never put central credentials or tokens in this file. Destroy the test fixture after the run.
 
 ```sh
-export INTELIBILL_MERCHANT_API_PORT=25277 INTELIBILL_WEB_PORT=24000 INTELIBILL_MAILPIT_UI_PORT=28025
-node src/mobile/verification/live-onboarding.mjs browser
 node src/mobile/verification/live-onboarding.mjs android
 node src/mobile/verification/live-onboarding.mjs ios
 node src/mobile/verification/live-onboarding.mjs android --interrupt
-node src/mobile/verification/live-onboarding.mjs ios --interrupt
-node src/mobile/verification/live-onboarding.mjs android --gst --interrupt
 node src/mobile/verification/live-onboarding.mjs ios --gst --interrupt
 ```
 
-Each run reads the captured email, finishes enrollment in Chromium, closes a reset link without submitting, opens
-it on another browser session, resets the password, and checks that the consumed link and previous password fail.
-Android exercises native services in a JVM test. iOS uses XCTest on the simulator. The native tests confirm the
-server's trial status after a session restart and sign out. The ordinary platform checks use isolated fixtures.
-With `--interrupt`, a test-only loopback server closes the connection after the API accepts each first-shop, trial,
-customer and supplier request. The test fails if any command is missing or sent twice, or if the native client cannot recover.
-With `--gst` the test creates a synthetic registration for manual entry and verifies the stored GST profile.
-It does not send the generated number to a GST lookup provider. An independent sign-in verifies a single shop,
-the requested tax regime and an applied trial on each native run.
-When a live check fails, inspect the named stage, stack health and local policy setup. Never copy verification
-links, passwords or bearer credentials into diagnostics.
+The interruption proxy drops the first successful reply for shop, trial, customer and supplier creation and
+requires exactly one submission of each. The GST option exercises manual entry with a synthetic registration.
+Use the device matrix for the actual browser round trip and verified-link interception checks.
 
 ## Check failures
 

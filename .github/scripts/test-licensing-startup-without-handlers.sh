@@ -10,7 +10,7 @@ trap 'rm -rf "${clean}"' EXIT
 # A separate source-only build cannot inherit generated code or overwrite the normal suite's assemblies.
 cd "${root}"
 git ls-files -z --cached --others --exclude-standard -- \
-  AGENTS.md Sankrav.Retail.slnx Directory.Build.props Directory.Packages.props global.json NuGet.Config .editorconfig \
+  AGENTS.md Sankrav.Retail.slnx Directory.Build.props Directory.Packages.props global.json NuGet.Config eng/identity .editorconfig \
   Directory.Build.targets scripts/quality/SourceSizeAnalyzer.cs src/backend tests/backend scripts/dev \
   | while IFS= read -r -d '' source; do
       if [[ -e "${source}" || -L "${source}" ]]; then

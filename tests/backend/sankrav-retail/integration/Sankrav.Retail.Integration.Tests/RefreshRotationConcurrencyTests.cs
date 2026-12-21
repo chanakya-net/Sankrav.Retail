@@ -25,7 +25,6 @@ namespace Sankrav.Retail.Integration.Tests;
 [Collection("Integration Tests")]
 public sealed partial class RefreshRotationConcurrencyTests(PostgreSqlTestFixture fixture) : IAsyncLifetime, IDisposable
 {
-    private const string Password = "OwnersPassword!1";
 
     private readonly ApiWebApplicationFactory _factory = new(fixture, services =>
     {
@@ -74,22 +73,16 @@ public sealed partial class RefreshRotationConcurrencyTests(PostgreSqlTestFixtur
 
     private static string Email() => $"owner-{Guid.NewGuid():N}@test.com";
 
-    private async Task<SignedIn> EnrollAsync(HttpClient client, string email)
+    private static async Task<SignedIn> EnrollAsync(HttpClient client, string email)
     {
-        var response = await _factory.EnrollAsync(client, new
-        {
-            email,
-            password = Password,
-            firstName = "Rotation",
-            lastName = "Owner",
-        });
+        var response = await client.SignInAsync(email, "Rotation Owner");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return SignedIn.From(await response.Content.ReadFromJsonAsync<JsonElement>());
     }
 
     private static async Task<SignedIn> LoginAsync(HttpClient client, string email)
     {
-        var response = await client.PostAsJsonAsync("/api/auth/login", new { identifier = email, password = Password });
+        var response = await client.SignInAsync(email);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return SignedIn.From(await response.Content.ReadFromJsonAsync<JsonElement>());
     }
@@ -106,19 +99,6 @@ public sealed partial class RefreshRotationConcurrencyTests(PostgreSqlTestFixtur
 
     private static Task<HttpResponseMessage> SignOutAsync(HttpClient client, string refreshToken) =>
         client.PostAsJsonAsync("/api/auth/token/revoke", new { refreshToken });
-
-    private async Task<string> RequestResetTokenAsync(HttpClient client, string email)
-    {
-        Assert.Equal(
-            HttpStatusCode.OK,
-            (await client.PostAsJsonAsync("/api/auth/password-reset/request", new { email })).StatusCode);
-        var link = await IdentityTestMailbox.ReadPasswordResetLinkAsync(_factory, email);
-        Assert.NotNull(link);
-        return Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(link).Query)["token"].ToString();
-    }
-
-    private static Task<HttpResponseMessage> ConfirmResetAsync(HttpClient client, string email, string token) =>
-        client.PostAsJsonAsync("/api/auth/password-reset/confirm", new { email, token, newPassword = "RecoveredPassword!1" });
 
     private static async Task<HttpStatusCode> GetShopsAsync(HttpClient client, string accessToken)
     {

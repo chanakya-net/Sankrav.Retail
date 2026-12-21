@@ -1,3 +1,4 @@
+using Sankrav.Retail.Api.Account;
 using Sankrav.Retail.Api.Internal;
 using System.Text;
 using Sankrav.Retail.Api.Controllers;
@@ -45,6 +46,7 @@ MerchantStartup.AddCoreServices(builder);
 builder.Services.AddEdge(configuration, builder.Environment);
 
 builder.Services.AddApplication();
+builder.Services.AddAccounts(configuration, builder.Environment);
 builder.Services.AddInfrastructure(configuration);
 builder.Services.AddApplicationModelWarmup();
 builder.Services.AddSignalR();
@@ -148,6 +150,7 @@ file static class MerchantStartup
 
         app.UseCors(EdgeExtensions.CorsPolicyName);
         app.UseRouting();
+        app.UseAccounts();
         app.UseAuthentication();
         app.UseAuthorization();
         app.UseMiddleware<JwtContextEnrichmentMiddleware>();

@@ -26,7 +26,7 @@ public class GetAvailableBatchesQueryHandlerTests
             ExpiryTestDoubles.UnitOfWork());
 
     private static User MakeUser() =>
-        User.CreateWithEmail("inv@test.com", "hash", "Inv", "User");
+        User.FromAccount("inv@test.com", "Inv User");
 
     private static Shop MakeShop() =>
         Shop.Create("Test Shop", "123 St", "City", "State", "560001", null, null, null);

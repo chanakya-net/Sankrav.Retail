@@ -12,18 +12,16 @@ private const val READY_MS = 10_000L
 internal fun MacrobenchmarkScope.openLogin() {
     startActivityAndWait()
     val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-    check(device.wait(Until.hasObject(By.res("identifier").enabled(true)), READY_MS)) {
-        "Login input was not ready"
+    check(device.wait(Until.hasObject(By.res("account-login").enabled(true)), READY_MS)) {
+        "Account action was not ready"
     }
 }
 
-internal fun typeIdentifier() {
+internal fun openPreferences() {
     val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-    val input = checkNotNull(device.findObject(By.res("identifier")))
-    input.click()
-    input.clear()
-    device.pressKeyCode(KeyEvent.KEYCODE_T)
-    check(device.wait(Until.hasObject(By.res("identifier").text("t")), READY_MS)) {
-        "First keystroke did not reach the login field"
+    val preferences = checkNotNull(device.findObject(By.res("preferences")))
+    preferences.click()
+    check(device.wait(Until.gone(By.res("account-login")), READY_MS)) {
+        "Appearance controls did not open"
     }
 }

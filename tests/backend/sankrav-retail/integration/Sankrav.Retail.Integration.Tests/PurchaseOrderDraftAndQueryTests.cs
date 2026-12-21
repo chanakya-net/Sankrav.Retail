@@ -64,8 +64,8 @@ public sealed class PurchaseOrderDraftAndQueryTests(PostgreSqlTestFixture fixtur
         var itemId = await CreateItemAsync(client, ownerToken, "Staff Attempt Item");
 
         var ownerShopId = await GetShopIdFromTokenAsync(client, ownerToken);
-        var (staffEmail, staffPassword) = await AddStaffAsync(client, ownerToken, ownerShopId);
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var staffEmail = await AddStaffAsync(client, ownerToken, ownerShopId);
+        var staffToken = await LoginAsync(client, staffEmail);
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/purchase-orders");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", staffToken);
@@ -429,8 +429,8 @@ public sealed class PurchaseOrderDraftAndQueryTests(PostgreSqlTestFixture fixtur
         await CreateDraftAsync(client, ownerToken, "ForStaffView");
 
         var ownerShopId = await GetShopIdFromTokenAsync(client, ownerToken);
-        var (staffEmail, staffPassword) = await AddStaffAsync(client, ownerToken, ownerShopId);
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var staffEmail = await AddStaffAsync(client, ownerToken, ownerShopId);
+        var staffToken = await LoginAsync(client, staffEmail);
 
         using var listRequest = new HttpRequestMessage(HttpMethod.Get, "/api/purchase-orders");
         listRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", staffToken);

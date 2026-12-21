@@ -11,10 +11,11 @@ namespace Sankrav.Retail.Infrastructure.Services.Auth;
 /// whether it still means anything is decided here, against the live session, account and
 /// membership.
 /// </summary>
-public sealed class LiveSessionValidator(
+internal sealed class LiveSessionValidator(
     ApplicationDbContext db,
     IRecoveryEpochProvider recoveryEpochs,
-    TimeProvider clock) : ILiveSessionAuthority
+    TimeProvider clock,
+    Account.SessionEvidence evidence) : ILiveSessionAuthority
 {
     public async Task<bool> IsValidAsync(SessionClaims claims, CancellationToken cancellationToken = default)
     {
@@ -25,12 +26,9 @@ public sealed class LiveSessionValidator(
 
         // Judge the device, user and membership in one PostgreSQL statement. In addition to
         // avoiding round trips during transport handoffs, all three facts use the same snapshot.
-        var sessions = db.AuthSessions.Where(session => session.Id == claims.SessionId &&
-            session.UserId == claims.UserId && session.RevokedAt == null && session.ExpiresAt > now &&
-            session.SecurityVersion == claims.SecurityVersion && session.RecoveryEpoch == epoch &&
-            session.ActiveShopId == claims.ActiveShopId &&
-            db.Users.Any(user => user.Id == session.UserId && user.SecurityVersion == claims.SecurityVersion &&
-                user.IsLoginEnabled && (user.Email == null || user.IsEmailVerified)));
+        var sessions = evidence.Valid(now).Where(item => item.Session.Id == claims.SessionId &&
+            item.Session.UserId == claims.UserId && item.Session.SecurityVersion == claims.SecurityVersion &&
+            item.Session.RecoveryEpoch == epoch && item.Session.ActiveShopId == claims.ActiveShopId);
 
         // Scope version is deliberately omitted. Multiple valid tokens for the device's current
         // shop remain usable, while a token for a previously active shop fails the check above.
@@ -41,11 +39,32 @@ public sealed class LiveSessionValidator(
                 return false;
             }
 
-            sessions = sessions.Where(session => db.ShopMemberships.Any(membership =>
-                membership.UserId == session.UserId && membership.ShopId == shopId &&
+            sessions = sessions.Where(item => (role != ShopRole.Owner || item.Session.StrongProof)
+                && db.ShopMemberships.Any(membership =>
+                membership.UserId == item.Session.UserId && membership.ShopId == shopId &&
                 membership.Status == MembershipStatus.Active && membership.Role == role));
         }
 
-        return await sessions.AnyAsync(cancellationToken);
+        var current = await sessions.SingleOrDefaultAsync(cancellationToken);
+        if (current is null)
+        {
+            return false;
+        }
+
+        // Transactional callers revalidate local authority. The network check belongs before any locks.
+        if (db.Database.CurrentTransaction != null)
+        {
+            return current.Session.StatusVerifiedAt > now.AddMinutes(-5);
+        }
+
+        if (!await evidence.CheckAsync(current, cancellationToken))
+        {
+            return false;
+        }
+
+        // A coalesced provider check is shared by several local sessions. Re-evaluate this
+        // caller's own session and role after the network wait, including concurrent revocations.
+        return (!current.Uncertain && current.Session.StatusVerifiedAt > now.AddMinutes(-5))
+            || await sessions.AnyAsync(cancellationToken);
     }
 }

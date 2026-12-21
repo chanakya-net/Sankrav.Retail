@@ -37,7 +37,7 @@ public class GetShopDetailsQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenMembershipNotFound_ReturnsError()
     {
-        var user = User.CreateWithEmail("user@test.com", "pass", "Test", "User");
+        var user = User.FromAccount("user@test.com", "Test User");
         var session = _setup.Session(user.Id);
 
         var result = await Handler().HandleAsync(
@@ -52,7 +52,7 @@ public class GetShopDetailsQueryHandlerTests
     {
         var userId = Guid.NewGuid();
         var shopId = Guid.NewGuid();
-        var user = User.CreateWithEmail("user@test.com", "pass", "Test", "User");
+        var user = User.FromAccount("user@test.com", "Test User");
         var membership = ShopMembership.Create(shopId, userId, ShopRole.Owner, false);
         user.AddShopMembership(membership);
 
@@ -73,7 +73,7 @@ public class GetShopDetailsQueryHandlerTests
     [InlineData(TaxRegime.NotDeclared, null, false)]
     public async Task DetailsAndOverviewAgreeOnSavedRegistration(TaxRegime regime, string? gstin, bool expected)
     {
-        var owner = User.CreateWithEmail("gst@example.test", "hash", "GST", "Owner");
+        var owner = User.FromAccount("gst@example.test", "GST Owner");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, gstin);
         // Model historical rows that predate current tax-profile validation.
         typeof(Shop).GetProperty(nameof(Shop.TaxRegime))!.SetValue(shop, regime);
@@ -97,7 +97,7 @@ public class GetShopDetailsQueryHandlerTests
     [Fact]
     public async Task TaxProfileSaveReturnsEligibilityFromSavedRegistration()
     {
-        var owner = User.CreateWithEmail("save@example.test", "hash", "Shop", "Owner");
+        var owner = User.FromAccount("save@example.test", "Shop Owner");
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
         var session = _setup.Member(shop.Id, owner, ShopRole.Owner, shop);
         var updates = Substitute.For<IShopUpdatesNotifier>();
@@ -130,7 +130,7 @@ public class GetShopDetailsQueryHandlerTests
     public async Task OverviewKeepsExistingRoleRestriction(ShopRole role, bool denied)
     {
         var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
-        var user = User.CreateWithEmail("role@example.test", "hash", "Shop", "Member");
+        var user = User.FromAccount("role@example.test", "Shop Member");
         var declaration = shop.DeclareTaxProfile("Main", "29", TaxRegime.Regular, "29AAPFU0939F1ZR", "A",
             EInvoiceStatus.BelowThreshold, user.Id, DateTimeOffset.UtcNow);
         Assert.False(declaration.IsError);

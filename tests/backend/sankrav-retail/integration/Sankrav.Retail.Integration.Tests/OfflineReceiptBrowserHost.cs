@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit.v3;
 
@@ -10,7 +11,11 @@ public sealed class OfflineReceiptBrowserHost() : OfflinePermitHttpFixture(new P
 #pragma warning restore CA2000
 {
     public ApiWebApplicationFactory CreateFactory() =>
-        CreateHost(configure: services => services.AddSingleton(TimeProvider.System));
+        CreateHost(configure: services =>
+        {
+            services.AddSingleton(TimeProvider.System);
+            services.AddSingleton<IStartupFilter, MerchantAccountBrowser>();
+        });
 
     public string KeyId => _keyA.Id;
 

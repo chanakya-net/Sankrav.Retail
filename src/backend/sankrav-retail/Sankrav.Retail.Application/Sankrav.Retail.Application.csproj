@@ -28,4 +28,7 @@
     <PackageReference Include="WolverineFx" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Sankrav.Identity.Contracts" />
+  </ItemGroup>
 </Project>

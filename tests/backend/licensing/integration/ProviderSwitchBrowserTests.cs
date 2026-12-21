@@ -235,7 +235,6 @@ public sealed partial class ProviderSwitchBrowserTests(LicensingPostgreSqlFixtur
             adminPassword = AuditHistoryTests.InviteePassword,
             seed,
             merchant = purchase.Payer.Email,
-            merchantPassword = BillingDelegationTests.Password,
             ownerEmail = AdminRecoveryTests.OwnerEmail,
             ownerPassword = fixture.Trial.Catalogue.OwnerCredentials.Password,
             ownerSeed = fixture.Trial.Catalogue.OwnerCredentials.Seed,

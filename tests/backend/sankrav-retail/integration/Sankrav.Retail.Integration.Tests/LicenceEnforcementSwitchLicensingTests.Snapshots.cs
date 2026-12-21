@@ -152,7 +152,7 @@ public sealed partial class LicenceEnforcementSwitchLicensingTests
     {
         await using var owner = CreateDb(owner: true);
         var shop = Shop.Create("Switch Bound Shop", "42 MG Road", "Bengaluru", "Karnataka", "560001", null, null, null);
-        var user = User.CreateWithEmail($"switch-test-{Guid.NewGuid():N}@fixture.test", "fixture", "Fixture", "Owner");
+        var user = User.FromAccount($"switch-test-{Guid.NewGuid():N}@fixture.test", "Fixture Owner");
         var membership = ShopMembership.Create(shop.Id, user.Id, ShopRole.Owner, isDefault: true);
         owner.AddRange(shop, user, membership);
         await owner.SaveChangesAsync(Ct);

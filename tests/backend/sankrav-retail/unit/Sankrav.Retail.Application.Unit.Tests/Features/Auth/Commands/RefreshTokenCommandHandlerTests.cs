@@ -2,6 +2,7 @@ using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Application.Features.Auth.Commands.RefreshToken;
 using Sankrav.Retail.Application.Features.Auth.DTOs;
+using Sankrav.Retail.Domain.Entities;
 using NSubstitute;
 
 namespace Sankrav.Retail.Application.Unit.Tests.Features.Auth.Commands.RefreshToken;
@@ -26,7 +27,7 @@ public class RefreshTokenCommandHandlerTests
     {
         var preferredShop = Guid.NewGuid();
         var command = new RefreshTokenCommand("valid", preferredShop);
-        var user = VerifiedUsers.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var user = User.FromAccount("owner@test.com", "Owner User");
         _sessions.RotateAsync("valid", preferredShop, Arg.Any<CancellationToken>()).Returns(AuthResults.For(user));
 
         var result = await _handler.HandleAsync(command, CancellationToken.None);

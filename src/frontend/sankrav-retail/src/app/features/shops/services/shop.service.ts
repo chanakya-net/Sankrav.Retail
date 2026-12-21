@@ -174,7 +174,8 @@ export class ShopService {
     // A created shop moves this device into it and reissues only its access token: creating a shop
     // is not a sign-in, so it hands out no new refresh credential. Finish optional format and logo
     // writes with the newly issued token before adopting the scope (which triggers a full reload).
-    return this.http.post<AccessScopeResult>(SHOP_ENDPOINTS.create, payload).pipe(
+    const body = this.authService.session()?.activeShopId == null ? { ...payload, firstShop: true } : payload;
+    return this.http.post<AccessScopeResult>(SHOP_ENDPOINTS.create, body).pipe(
       switchMap((result) =>
         this.persistInitialInvoiceFormat(result, requestedFrom, invoiceFormat, logoFile).pipe(
           map(() => result),

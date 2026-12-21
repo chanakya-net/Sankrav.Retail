@@ -19,7 +19,7 @@ public class AddInventoryBatchCommandHandlerTests
     private readonly IUserRepository _userRepository = Substitute.For<IUserRepository>();
     private readonly IInboundRowExecutor _rowExecutor = Substitute.For<IInboundRowExecutor>();
     private readonly RecordingOperationExecutor _operationExecutor = new();
-    private readonly User _owner = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+    private readonly User _owner = User.FromAccount("owner@test.com", "Owner User");
     private readonly Shop _shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
 
     public AddInventoryBatchCommandHandlerTests()
@@ -62,7 +62,7 @@ public class AddInventoryBatchCommandHandlerTests
     [Fact]
     public async Task HandleAsync_WhenStaffRole_ReturnsForbidden()
     {
-        var staff = User.CreateWithEmail("staff@test.com", "hash", "Staff", "User");
+        var staff = User.FromAccount("staff@test.com", "Staff User");
         staff.AddShopMembership(ShopMembership.Create(_shop.Id, staff.Id, ShopRole.Staff, true));
         _userRepository.GetByIdWithDetailsAsync(staff.Id, Arg.Any<CancellationToken>()).Returns(staff);
 

@@ -11,26 +11,7 @@ namespace Sankrav.Retail.Application.Common.Interfaces;
 /// </summary>
 public interface IAuthSessionService
 {
-    /// <summary>
-    /// Creates a session for a credential check that just succeeded, with its refresh family. The
-    /// account is locked and re-read first, so a proof whose authority has moved is refused rather
-    /// than carried forward.
-    /// </summary>
-    Task<ErrorOr<AuthResult>> StartAsync(
-        AuthenticationProof proof,
-        Guid? preferredShopId,
-        CancellationToken ct);
-
-    /// <summary>
-    /// Creates the session inside a transaction the caller already owns and will commit, for the
-    /// flows that have just proved authority under their own lock — mailbox enrollment and claim,
-    /// and registration, where the account row is being inserted by this same transaction.
-    /// </summary>
-    /// <param name="proof">
-    /// What proved the account, named at the call site rather than assumed. This method does not
-    /// take the account lock or re-read the account's version — the caller must already hold that
-    /// lock, which is why <see cref="StartAsync"/> exists for everything else.
-    /// </param>
+    /// <summary>Issues a bound session inside the admission transaction.</summary>
     Task<AuthResult> IssueForProvedAccountAsync(
         User user,
         AuthenticationProof proof,
@@ -50,7 +31,7 @@ public interface IAuthSessionService
     /// it issued. Takes the same locks in the same order as <see cref="RotateAsync"/>, so a renewal
     /// running alongside cannot leave a successor behind.
     /// </summary>
-    Task<ErrorOr<Success>> SignOutAsync(string refreshToken, CancellationToken ct);
+    Task<ErrorOr<Success>> SignOutAsync(string hash, Guid? replacedBySessionId, CancellationToken ct);
 
     /// <summary>
     /// Moves one device into a shop it holds a live membership in and reissues only its access

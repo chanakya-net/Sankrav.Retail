@@ -303,8 +303,8 @@ public sealed partial class PurchaseOrderReceivingTests
         var shopId = await GetShopIdFromTokenAsync(client, ownerToken);
         var supplierId = await CreateSupplierAsync(client, ownerToken, "Staff Receive Supplier");
         var (poId, lineId) = await CreatePlacedSingleLinePoAsync(client, ownerToken, supplierId, "Staff");
-        var (staffEmail, staffPassword) = await AddStaffAsync(client, ownerToken, shopId);
-        var staffToken = await LoginAsync(client, staffEmail, staffPassword);
+        var staffEmail = await AddStaffAsync(client, ownerToken, shopId);
+        var staffToken = await LoginAsync(client, staffEmail);
 
         using var request = CreateReceiveRequest(staffToken, poId, lineId, $"B-{Guid.NewGuid():N}");
         var response = await client.SendAsync(request);

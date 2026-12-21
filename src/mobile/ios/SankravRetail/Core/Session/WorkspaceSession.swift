@@ -29,7 +29,7 @@ extension MerchantSession {
             else { throw MerchantFailure.invalidResponse }
             authority = result
         } catch let failure as MerchantFailure {
-            if case .expired = failure { throw failure }
+            if failure == .expired || failure == .secondFactor { throw failure }
             if case .superseded = failure { throw failure }
             if case .storage = failure { throw failure }
             if case .rejected(_, _, _, let enforced) = failure { denialEnforced = enforced }
@@ -65,7 +65,7 @@ extension MerchantSession {
                 cursor = next
             }
         } catch let failure as MerchantFailure {
-            if case .expired = failure { throw failure }
+            if failure == .expired || failure == .secondFactor { throw failure }
             if case .superseded = failure { throw failure }
             if case .storage = failure { throw failure }
             return nil

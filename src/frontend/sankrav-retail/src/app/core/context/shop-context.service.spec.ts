@@ -227,7 +227,6 @@ describe('scopeResetMetaReducer', () => {
     const inner = vi.fn((state: Record<string, unknown> | undefined) => ({
       appShell: state?.['appShell'],
       httpUi: state?.['httpUi'],
-      authRegistration: state?.['authRegistration'],
       customers: state?.['customers'] ?? { ids: [] },
       sales: state?.['sales'] ?? { ids: [] },
     }));
@@ -235,7 +234,6 @@ describe('scopeResetMetaReducer', () => {
     const state = {
       appShell: { sidebarCollapsed: true },
       httpUi: { pendingRequests: 2 },
-      authRegistration: { step: 1 },
       customers: { ids: ['customer-of-shop-a'] },
       sales: { ids: ['sale-of-shop-a'] },
     };
@@ -243,7 +241,7 @@ describe('scopeResetMetaReducer', () => {
     const next = reducer(state, ShopContextActions.scopeChanged({ epoch: 3, reason: 'sign-out' }));
 
     expect(inner).toHaveBeenCalledWith(
-      { appShell: state.appShell, httpUi: state.httpUi, authRegistration: state.authRegistration },
+      { appShell: state.appShell, httpUi: state.httpUi },
       expect.anything(),
     );
     expect(next.customers).toEqual({ ids: [] });

@@ -68,23 +68,10 @@ public interface IMembershipAuthorityRepository
 
     Task<User?> FindUserByEmailAsync(string normalizedEmail, CancellationToken ct);
 
-    Task<User?> FindPendingUserByEmailAsync(string normalizedEmail, CancellationToken ct);
 
     Task<Shop?> FindShopAsync(Guid shopId, CancellationToken ct);
 
     void AddUser(User user);
-
-    /// <summary>
-    /// Retires abandoned invitation placeholder rows that have no live invitation, no credentials,
-    /// no memberships, and no sessions once their last linked invitation stopped being pending at
-    /// or before <paramref name="abandonedCutoff"/>. Clears nullable invitation references while
-    /// preserving invitation audit history.
-    /// </summary>
-    Task<int> CleanupAbandonedPendingUsersAsync(
-        DateTimeOffset now,
-        DateTimeOffset abandonedCutoff,
-        int batchSize,
-        CancellationToken ct);
 
     /// <summary>
     /// Reads one invitation without locking, so a caller can learn which accounts and shop the

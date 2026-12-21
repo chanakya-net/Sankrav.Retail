@@ -21,9 +21,9 @@ public sealed partial class MemberSeatCapacityLicensingTests
         var lateOffer = await InviteAsync(host, client, merchant, late.Email);
 
         _clock.Now = end.AddTicks(-1);
-        await ReadSuccessAsync(await AcceptAsync(client, early, earlyOffer));
+        await AssertJoinedAsync(await AcceptAsync(client, early, earlyOffer));
         _clock.Now = end;
-        await AssertProblemAsync(await AcceptAsync(client, late, lateOffer), HttpStatusCode.Forbidden, "Licence.Expired");
+        await AssertJoinDeniedAsync(await AcceptAsync(client, late, lateOffer));
         Assert.Null(await MembershipAsync(merchant.Shop, late.UserId));
 
         // Removal stays available after trading ends.
@@ -48,7 +48,7 @@ public sealed partial class MemberSeatCapacityLicensingTests
         _clock.Now = end;
         await holder.ReleaseAsync();
 
-        await AssertProblemAsync(await pending, HttpStatusCode.Forbidden, "Licence.Expired");
+        await AssertJoinDeniedAsync(await pending);
         Assert.Null(await MembershipAsync(merchant.Shop, invitee.UserId));
     }
 
@@ -61,15 +61,14 @@ public sealed partial class MemberSeatCapacityLicensingTests
         var pending = await MerchantAsync(client, allowance: 5, active: 1, state: "PendingActivation");
         var invitee = await EnrollAsync(client, "pending");
         var offer = await InviteAsync(host, client, pending, invitee.Email);
-        await AssertProblemAsync(await AcceptAsync(client, invitee, offer), HttpStatusCode.Forbidden, "Licence.PendingActivation");
+        await AssertJoinDeniedAsync(await AcceptAsync(client, invitee, offer));
         await ReadSuccessAsync(await PatchAsync(client, pending, await FirstStaffAsync(pending.Shop), "Suspended", 0));
 
         var unknown = await MerchantAsync(client, allowance: 5, active: 1);
         await ApplyAsync(unknown.Binding, _clock.Now.AddDays(30), revision: 2, allowance: null);
         var second = await EnrollAsync(client, "unknown");
         var unknownOffer = await InviteAsync(host, client, unknown, second.Email);
-        await AssertProblemAsync(await AcceptAsync(client, second, unknownOffer), HttpStatusCode.ServiceUnavailable,
-            "Licence.VerificationUnavailable");
+        await AssertJoinDeniedAsync(await AcceptAsync(client, second, unknownOffer));
         await ReadSuccessAsync(await PatchAsync(client, unknown, await FirstStaffAsync(unknown.Shop), "Removed", 0));
         Assert.Null(await AcceptedAtAsync(unknownOffer.Id));
     }
@@ -82,14 +81,14 @@ public sealed partial class MemberSeatCapacityLicensingTests
         using var client = CreateClient(host);
         var observed = await MerchantAsync(client, allowance: 1, active: 2, enforce: false);
         var invitee = await EnrollAsync(client, "observed");
-        await ReadSuccessAsync(await AcceptAsync(client, invitee, await InviteAsync(host, client, observed, invitee.Email)));
+        await AssertJoinedAsync(await AcceptAsync(client, invitee, await InviteAsync(host, client, observed, invitee.Email)));
         Assert.Equal(4, await CountActiveAsync(observed.Shop));
 
         var owner = await EnrollAsync(client, "unprojected");
         var (shop, token) = await CreateShopAsync(client, owner.Token);
         var unprojected = new Merchant(shop, owner with { Token = token }, new(shop, Guid.Empty, Guid.Empty, Guid.Empty));
         var member = await EnrollAsync(client, "unprojected-member");
-        await ReadSuccessAsync(await AcceptAsync(client, member, await InviteAsync(host, client, unprojected, member.Email)));
+        await AssertJoinedAsync(await AcceptAsync(client, member, await InviteAsync(host, client, unprojected, member.Email)));
         Assert.Equal(2, await CountActiveAsync(shop));
     }
 
@@ -117,7 +116,7 @@ public sealed partial class MemberSeatCapacityLicensingTests
         await EnforceAsync(created);
         var invitee = await EnrollAsync(client, "second-shop");
         var offer = await InviteAsync(host, client, merchant, invitee.Email);
-        await AssertProblemAsync(await AcceptAsync(client, invitee, offer), HttpStatusCode.Conflict, CapacityCode);
+        await AssertJoinDeniedAsync(await AcceptAsync(client, invitee, offer));
         Assert.Equal(1, await CountActiveAsync(created));
     }
 }

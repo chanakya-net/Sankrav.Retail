@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216073105_UserScopedTillSessions";
+    public override string LastMigrationId => "20261221114920_TrackAccountBlockPosition";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,34 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("Sankrav.Retail.Domain.Entities.AccountCursor", b =>
+            {
+                b.Property<string>("Issuer")
+                    .HasColumnType("text")
+                    .HasColumnName("issuer");
+
+                b.Property<long>("Position")
+                    .HasColumnType("bigint")
+                    .HasColumnName("position");
+
+                b.Property<bool>("Quarantined")
+                    .HasColumnType("boolean")
+                    .HasColumnName("quarantined");
+
+                b.Property<Guid?>("RevokedThrough")
+                    .HasColumnType("uuid")
+                    .HasColumnName("revoked_through");
+
+                b.Property<bool>("Uncertain")
+                    .HasColumnType("boolean")
+                    .HasColumnName("uncertain");
+
+                b.HasKey("Issuer")
+                    .HasName("pk_account_streams");
+
+                b.ToTable("account_streams");
+            });
 
         modelBuilder.Entity("Sankrav.Retail.Domain.Entities.AccountLicenseRestriction", b =>
             {
@@ -75,6 +103,97 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("account_license_restrictions");
             });
 
+        modelBuilder.Entity("Sankrav.Retail.Domain.Entities.AccountLink", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<long>("ContactVersion")
+                    .HasColumnType("bigint")
+                    .HasColumnName("contact_version");
+
+                b.Property<string>("Issuer")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("issuer");
+
+                b.Property<DateTimeOffset?>("LinkAcknowledgedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("link_acknowledged_at");
+
+                b.Property<DateTimeOffset>("LinkedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("linked_at");
+
+                b.Property<long>("ProfileVersion")
+                    .HasColumnType("bigint")
+                    .HasColumnName("profile_version");
+
+                b.Property<long>("ProjectedAt")
+                    .HasColumnType("bigint")
+                    .HasColumnName("projected_at");
+
+                b.Property<DateTimeOffset?>("ProtectionAcknowledgedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("protection_acknowledged_at");
+
+                b.Property<bool>("Retired")
+                    .HasColumnType("boolean")
+                    .HasColumnName("retired");
+
+                b.Property<string>("Subject")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("subject");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("user_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_account_links");
+
+                b.HasIndex("UserId")
+                    .IsUnique()
+                    .HasDatabaseName("ix_account_links_user_id")
+                    .HasFilter("NOT retired");
+
+                b.HasIndex("Issuer", "Subject")
+                    .IsUnique()
+                    .HasDatabaseName("ix_account_links_issuer_subject");
+
+                b.ToTable("account_links");
+            });
+
+        modelBuilder.Entity("Sankrav.Retail.Domain.Entities.AccountTombstone", b =>
+            {
+                b.Property<string>("Issuer")
+                    .HasColumnType("text")
+                    .HasColumnName("issuer");
+
+                b.Property<string>("Subject")
+                    .HasColumnType("text")
+                    .HasColumnName("subject");
+
+                b.Property<string>("Sid")
+                    .HasColumnType("text")
+                    .HasColumnName("sid");
+
+                b.Property<DateTimeOffset>("RetainUntil")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("retain_until");
+
+                b.HasKey("Issuer", "Subject", "Sid")
+                    .HasName("pk_account_tombstones");
+
+                b.ToTable("account_tombstones", t =>
+                    {
+                        t.ExcludeFromMigrations();
+                    });
+            });
+
         modelBuilder.Entity("Sankrav.Retail.Domain.Entities.AuthSession", b =>
             {
                 b.Property<Guid>("Id")
@@ -82,9 +201,18 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("id");
 
+                b.Property<Guid?>("AccountLinkId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("account_link_id");
+
                 b.Property<Guid?>("ActiveShopId")
                     .HasColumnType("uuid")
                     .HasColumnName("active_shop_id");
+
+                b.Property<string>("Channel")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("channel");
 
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone")
@@ -104,9 +232,26 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("expires_at");
 
+                b.Property<Guid?>("InstallationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("installation_id");
+
                 b.Property<DateTimeOffset>("LastSeenAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("last_seen_at");
+
+                b.Property<DateTimeOffset>("ProviderExpiresAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("provider_expires_at");
+
+                b.Property<long>("ProviderRevision")
+                    .HasColumnType("bigint")
+                    .HasColumnName("provider_revision");
+
+                b.Property<string>("ProviderSid")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("provider_sid");
 
                 b.Property<string>("RecoveryEpoch")
                     .IsRequired()
@@ -131,6 +276,14 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bigint")
                     .HasColumnName("security_version");
 
+                b.Property<DateTimeOffset>("StatusVerifiedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("status_verified_at");
+
+                b.Property<bool>("StrongProof")
+                    .HasColumnType("boolean")
+                    .HasColumnName("strong_proof");
+
                 b.Property<DateTimeOffset?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("updated_at");
@@ -146,6 +299,13 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id")
                     .HasName("pk_auth_sessions");
+
+                b.HasIndex("AccountLinkId")
+                    .HasDatabaseName("ix_auth_sessions_account_link_id");
+
+                b.HasIndex("ProviderSid")
+                    .HasDatabaseName("ix_auth_sessions_provider_sid")
+                    .HasFilter("revoked_at IS NULL");
 
                 b.HasIndex("UserId", "RevokedAt")
                     .HasDatabaseName("ix_auth_sessions_user_id_revoked_at");
@@ -1007,67 +1167,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                         t.HasCheckConstraint("ck_discount_rules_threshold_required", "(rule_type != 'SaleThresholdPercentage') OR (threshold_amount IS NOT NULL)");
                     });
-            });
-
-        modelBuilder.Entity("Sankrav.Retail.Domain.Entities.EmailOwnershipChallenge", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<DateTimeOffset?>("ConsumedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("consumed_at");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<string>("Destination")
-                    .IsRequired()
-                    .HasMaxLength(256)
-                    .HasColumnType("character varying(256)")
-                    .HasColumnName("destination");
-
-                b.Property<DateTimeOffset>("ExpiresAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("expires_at");
-
-                b.Property<string>("Purpose")
-                    .IsRequired()
-                    .HasMaxLength(32)
-                    .HasColumnType("character varying(32)")
-                    .HasColumnName("purpose");
-
-                b.Property<long>("SecurityVersion")
-                    .HasColumnType("bigint")
-                    .HasColumnName("security_version");
-
-                b.Property<string>("TokenHash")
-                    .IsRequired()
-                    .HasMaxLength(64)
-                    .HasColumnType("character varying(64)")
-                    .HasColumnName("token_hash");
-
-                b.Property<DateTimeOffset?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("updated_at");
-
-                b.Property<Guid?>("UserId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("user_id");
-
-                b.HasKey("Id")
-                    .HasName("pk_email_ownership_challenges");
-
-                b.HasIndex("Destination", "CreatedAt")
-                    .HasDatabaseName("ix_email_ownership_challenges_destination_created_at");
-
-                b.HasIndex("UserId", "Purpose")
-                    .HasDatabaseName("ix_email_ownership_challenges_user_id_purpose");
-
-                b.ToTable("email_ownership_challenges");
             });
 
         modelBuilder.Entity("Sankrav.Retail.Domain.Entities.Expense", b =>
@@ -3584,139 +3683,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("hsn_cache");
             });
 
-        modelBuilder.Entity("Sankrav.Retail.Domain.Entities.IdentityMail", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<int>("Attempts")
-                    .HasColumnType("integer")
-                    .HasColumnName("attempts");
-
-                b.Property<Guid?>("ChallengeId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("challenge_id");
-
-                b.Property<DateTimeOffset?>("CompletedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("completed_at");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<string>("Destination")
-                    .IsRequired()
-                    .HasMaxLength(256)
-                    .HasColumnType("character varying(256)")
-                    .HasColumnName("destination");
-
-                b.Property<string>("EncryptedContent")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("encrypted_content");
-
-                b.Property<DateTimeOffset>("ExpiresAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("expires_at");
-
-                b.Property<Guid?>("InvitationId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("invitation_id");
-
-                b.Property<DateTimeOffset>("NextAttemptAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("next_attempt_at");
-
-                b.Property<Guid?>("PasswordResetTokenId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("password_reset_token_id");
-
-                b.Property<DateTimeOffset?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("updated_at");
-
-                b.HasKey("Id")
-                    .HasName("pk_identity_mail");
-
-                b.HasIndex("InvitationId")
-                    .HasDatabaseName("ix_identity_mail_invitation_id");
-
-                b.HasIndex("PasswordResetTokenId")
-                    .HasDatabaseName("ix_identity_mail_password_reset_token_id");
-
-                b.HasIndex("CompletedAt", "NextAttemptAt")
-                    .HasDatabaseName("ix_identity_mail_completed_at_next_attempt_at");
-
-                b.HasIndex("Destination", "CreatedAt")
-                    .HasDatabaseName("ix_identity_mail_destination_created_at");
-
-                b.ToTable("identity_mail");
-            });
-
-        modelBuilder.Entity("Sankrav.Retail.Domain.Entities.IdentitySms", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<int>("Attempts")
-                    .HasColumnType("integer")
-                    .HasColumnName("attempts");
-
-                b.Property<Guid?>("ChallengeId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("challenge_id");
-
-                b.Property<DateTimeOffset?>("CompletedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("completed_at");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<string>("Destination")
-                    .IsRequired()
-                    .HasMaxLength(16)
-                    .HasColumnType("character varying(16)")
-                    .HasColumnName("destination");
-
-                b.Property<string>("EncryptedContent")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("encrypted_content");
-
-                b.Property<DateTimeOffset>("ExpiresAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("expires_at");
-
-                b.Property<DateTimeOffset>("NextAttemptAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("next_attempt_at");
-
-                b.Property<DateTimeOffset?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("updated_at");
-
-                b.HasKey("Id")
-                    .HasName("pk_identity_sms");
-
-                b.HasIndex("ChallengeId")
-                    .HasDatabaseName("ix_identity_sms_challenge_id");
-
-                b.HasIndex("CompletedAt", "NextAttemptAt")
-                    .HasDatabaseName("ix_identity_sms_completed_at_next_attempt_at");
-
-                b.HasIndex("Destination", "CreatedAt")
-                    .HasDatabaseName("ix_identity_sms_destination_created_at");
-
-                b.ToTable("identity_sms");
-            });
-
         modelBuilder.Entity("Sankrav.Retail.Domain.Entities.Inventory", b =>
             {
                 b.Property<Guid>("Id")
@@ -5230,58 +5196,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
-        modelBuilder.Entity("Sankrav.Retail.Domain.Entities.PasswordResetToken", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<string>("Destination")
-                    .IsRequired()
-                    .HasMaxLength(256)
-                    .HasColumnType("character varying(256)")
-                    .HasColumnName("destination");
-
-                b.Property<DateTimeOffset>("ExpiresAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("expires_at");
-
-                b.Property<bool>("IsUsed")
-                    .HasColumnType("boolean")
-                    .HasColumnName("is_used");
-
-                b.Property<long>("SecurityVersion")
-                    .HasColumnType("bigint")
-                    .HasColumnName("security_version");
-
-                b.Property<string>("TokenHash")
-                    .IsRequired()
-                    .HasMaxLength(128)
-                    .HasColumnType("character varying(128)")
-                    .HasColumnName("token_hash");
-
-                b.Property<DateTimeOffset?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("updated_at");
-
-                b.Property<Guid>("UserId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("user_id");
-
-                b.HasKey("Id")
-                    .HasName("pk_password_reset_tokens");
-
-                b.HasIndex("UserId")
-                    .HasDatabaseName("ix_password_reset_tokens_user_id");
-
-                b.ToTable("password_reset_tokens");
-            });
-
         modelBuilder.Entity("Sankrav.Retail.Domain.Entities.PaymentAllocation", b =>
             {
                 b.Property<Guid>("Id")
@@ -5506,81 +5420,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                         t.HasCheckConstraint("ck_payment_reversals_reason_required", "length(btrim(reason)) >= 3");
                     });
-            });
-
-        modelBuilder.Entity("Sankrav.Retail.Domain.Entities.PhoneChallenge", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<int>("Attempts")
-                    .HasColumnType("integer")
-                    .HasColumnName("attempts");
-
-                b.Property<string>("CodeHash")
-                    .IsRequired()
-                    .HasMaxLength(64)
-                    .HasColumnType("character varying(64)")
-                    .HasColumnName("code_hash");
-
-                b.Property<DateTimeOffset?>("ConsumedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("consumed_at");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<string>("Destination")
-                    .IsRequired()
-                    .HasMaxLength(16)
-                    .HasColumnType("character varying(16)")
-                    .HasColumnName("destination");
-
-                b.Property<DateTimeOffset>("ExpiresAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("expires_at");
-
-                b.Property<string>("KeyId")
-                    .IsRequired()
-                    .HasMaxLength(32)
-                    .HasColumnType("character varying(32)")
-                    .HasColumnName("key_id");
-
-                b.Property<string>("Purpose")
-                    .IsRequired()
-                    .HasMaxLength(32)
-                    .HasColumnType("character varying(32)")
-                    .HasColumnName("purpose");
-
-                b.Property<DateTimeOffset>("ResendAllowedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("resend_allowed_at");
-
-                b.Property<long>("SecurityVersion")
-                    .HasColumnType("bigint")
-                    .HasColumnName("security_version");
-
-                b.Property<DateTimeOffset?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("updated_at");
-
-                b.Property<Guid?>("UserId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("user_id");
-
-                b.HasKey("Id")
-                    .HasName("pk_phone_challenges");
-
-                b.HasIndex("Destination", "CreatedAt")
-                    .HasDatabaseName("ix_phone_challenges_destination_created_at");
-
-                b.HasIndex("UserId", "Purpose")
-                    .HasDatabaseName("ix_phone_challenges_user_id_purpose");
-
-                b.ToTable("phone_challenges");
             });
 
         modelBuilder.Entity("Sankrav.Retail.Domain.Entities.PostingPeriod", b =>
@@ -8492,9 +8331,22 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("accepted_by_user_id");
 
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer")
+                    .HasColumnName("attempts");
+
+                b.Property<Guid?>("ChallengeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("challenge_id");
+
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("created_at");
+
+                b.Property<string>("DeliveryState")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("delivery_state");
 
                 b.Property<string>("Email")
                     .IsRequired()
@@ -8514,9 +8366,13 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bigint")
                     .HasColumnName("inviter_authority_version");
 
-                b.Property<Guid?>("PendingUserId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("pending_user_id");
+                b.Property<string>("MaskedEmail")
+                    .HasColumnType("text")
+                    .HasColumnName("masked_email");
+
+                b.Property<DateTimeOffset?>("NextAttempt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("next_attempt");
 
                 b.Property<DateTimeOffset?>("RevokedAt")
                     .HasColumnType("timestamp with time zone")
@@ -8532,22 +8388,20 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("shop_id");
 
-                b.Property<string>("TokenHash")
-                    .IsRequired()
-                    .HasMaxLength(64)
-                    .HasColumnType("character varying(64)")
-                    .HasColumnName("token_hash");
-
                 b.Property<DateTimeOffset?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("updated_at");
 
+                b.Property<long>("Version")
+                    .HasColumnType("bigint")
+                    .HasColumnName("version");
+
                 b.HasKey("Id")
                     .HasName("pk_shop_invitations");
 
-                b.HasIndex("PendingUserId")
-                    .HasDatabaseName("ix_shop_invitations_pending_user_id")
-                    .HasFilter("pending_user_id IS NOT NULL");
+                b.HasIndex("NextAttempt")
+                    .HasDatabaseName("ix_shop_invitations_next_attempt")
+                    .HasFilter("next_attempt IS NOT NULL");
 
                 b.HasIndex("ShopId", "CreatedAt")
                     .HasDatabaseName("ix_shop_invitations_shop_id_created_at");
@@ -11324,10 +11178,13 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("id");
 
-                b.Property<DateTimeOffset?>("AccountDeletionRequestedAt")
-                    .IsConcurrencyToken()
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("account_deletion_requested_at");
+                b.Property<long>("BlockPosition")
+                    .HasColumnType("bigint")
+                    .HasColumnName("block_position");
+
+                b.Property<bool>("CentrallyBlocked")
+                    .HasColumnType("boolean")
+                    .HasColumnName("centrally_blocked");
 
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone")
@@ -11354,12 +11211,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasDefaultValue(true)
                     .HasColumnName("is_login_enabled");
 
-                b.Property<bool>("IsPhoneVerified")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("boolean")
-                    .HasDefaultValue(false)
-                    .HasColumnName("is_phone_verified");
-
                 b.Property<string>("Language")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
@@ -11374,24 +11225,14 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(100)")
                     .HasColumnName("last_name");
 
-                b.Property<string>("PasswordHash")
-                    .HasMaxLength(256)
-                    .HasColumnType("character varying(256)")
-                    .HasColumnName("password_hash");
-
-                b.Property<string>("PendingInvitationEmail")
-                    .HasMaxLength(256)
-                    .HasColumnType("character varying(256)")
-                    .HasColumnName("pending_invitation_email");
+                b.Property<long>("MinimumRevision")
+                    .HasColumnType("bigint")
+                    .HasColumnName("minimum_revision");
 
                 b.Property<string>("PhoneNumber")
                     .HasMaxLength(32)
                     .HasColumnType("character varying(32)")
                     .HasColumnName("phone_number");
-
-                b.Property<DateTimeOffset?>("PhoneVerifiedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("phone_verified_at");
 
                 b.Property<bool>("RequiresOperatorRecovery")
                     .HasColumnType("boolean")
@@ -11409,29 +11250,17 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id")
                     .HasName("pk_users");
 
-                b.HasIndex("AccountDeletionRequestedAt")
-                    .HasDatabaseName("ix_users_account_deletion_requested_at")
-                    .HasFilter("account_deletion_requested_at IS NOT NULL");
-
                 b.HasIndex("Email")
                     .IsUnique()
                     .HasDatabaseName("ix_users_email")
                     .HasFilter("email IS NOT NULL");
-
-                b.HasIndex("PendingInvitationEmail")
-                    .IsUnique()
-                    .HasDatabaseName("ix_users_pending_invitation_email")
-                    .HasFilter("pending_invitation_email IS NOT NULL");
 
                 b.HasIndex("PhoneNumber")
                     .IsUnique()
                     .HasDatabaseName("ix_users_phone_number")
                     .HasFilter("phone_number IS NOT NULL");
 
-                b.ToTable("users", t =>
-                    {
-                        t.HasCheckConstraint("ck_users_pending_invitation_state", "pending_invitation_email IS NULL OR (email IS NULL AND is_email_verified = FALSE AND phone_number IS NULL AND is_phone_verified = FALSE AND password_hash IS NULL AND is_login_enabled = FALSE AND requires_operator_recovery = FALSE)");
-                    });
+                b.ToTable("users");
             });
 
         modelBuilder.Entity("Sankrav.Retail.Infrastructure.Data.Audit.AuditOutboxEntry", b =>
@@ -11816,6 +11645,386 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable((string)null);
 
                 b.ToFunction("reduction_observe_shops");
+            });
+
+        modelBuilder.Entity("Sankrav.Retail.Infrastructure.Data.Records.AccountAppAttemptsRecord", b =>
+            {
+                b.Property<string>("Handle")
+                    .HasColumnType("text")
+                    .HasColumnName("handle");
+
+                b.Property<DateTimeOffset?>("Bound")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("bound");
+
+                b.Property<string>("Challenge")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("challenge");
+
+                b.Property<string>("Channel")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("channel");
+
+                b.Property<string>("Code")
+                    .HasColumnType("text")
+                    .HasColumnName("code");
+
+                b.Property<DateTimeOffset?>("Consumed")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("consumed");
+
+                b.Property<DateTimeOffset>("Expires")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("expires");
+
+                b.Property<bool>("Fresh")
+                    .HasColumnType("boolean")
+                    .HasColumnName("fresh");
+
+                b.Property<Guid>("Installation")
+                    .HasColumnType("uuid")
+                    .HasColumnName("installation");
+
+                b.Property<string>("Payload")
+                    .HasColumnType("text")
+                    .HasColumnName("payload");
+
+                b.Property<bool>("RequireMfa")
+                    .HasColumnType("boolean")
+                    .HasColumnName("require_mfa");
+
+                b.Property<bool>("SharedDevice")
+                    .HasColumnType("boolean")
+                    .HasColumnName("shared_device");
+
+                b.Property<DateTimeOffset?>("StagedUntil")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("staged_until");
+
+                b.HasKey("Handle")
+                    .HasName("pk_account_app_attempts");
+
+                b.ToTable("account_app_attempts", t =>
+                    {
+                        t.ExcludeFromMigrations();
+                    });
+            });
+
+        modelBuilder.Entity("Sankrav.Retail.Infrastructure.Data.Records.AccountAttemptsRecord", b =>
+            {
+                b.Property<string>("Handle")
+                    .HasColumnType("text")
+                    .HasColumnName("handle");
+
+                b.Property<DateTimeOffset>("Expires")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("expires");
+
+                b.Property<string>("Payload")
+                    .HasColumnType("text")
+                    .HasColumnName("payload");
+
+                b.Property<short>("Phase")
+                    .HasColumnType("smallint")
+                    .HasColumnName("phase");
+
+                b.HasKey("Handle")
+                    .HasName("pk_account_attempts");
+
+                b.ToTable("account_attempts", t =>
+                    {
+                        t.ExcludeFromMigrations();
+                    });
+            });
+
+        modelBuilder.Entity("Sankrav.Retail.Infrastructure.Data.Records.AccountBindingsRecord", b =>
+            {
+                b.Property<string>("Issuer")
+                    .HasColumnType("text")
+                    .HasColumnName("issuer");
+
+                b.Property<string>("Sid")
+                    .HasColumnType("text")
+                    .HasColumnName("sid");
+
+                b.Property<string>("Subject")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("subject");
+
+                b.HasKey("Issuer", "Sid")
+                    .HasName("pk_account_bindings");
+
+                b.ToTable("account_bindings", t =>
+                    {
+                        t.ExcludeFromMigrations();
+                    });
+            });
+
+        modelBuilder.Entity("Sankrav.Retail.Infrastructure.Data.Records.AccountCollisionsRecord", b =>
+            {
+                b.Property<string>("Issuer")
+                    .HasColumnType("text")
+                    .HasColumnName("issuer");
+
+                b.Property<string>("Subject")
+                    .HasColumnType("text")
+                    .HasColumnName("subject");
+
+                b.Property<DateTimeOffset>("ObservedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("observed_at");
+
+                b.HasKey("Issuer", "Subject")
+                    .HasName("pk_account_collisions");
+
+                b.ToTable("account_collisions", t =>
+                    {
+                        t.ExcludeFromMigrations();
+                    });
+            });
+
+        modelBuilder.Entity("Sankrav.Retail.Infrastructure.Data.Records.AccountEventInboxRecord", b =>
+            {
+                b.Property<string>("Issuer")
+                    .HasColumnType("text")
+                    .HasColumnName("issuer");
+
+                b.Property<string>("EventId")
+                    .HasColumnType("text")
+                    .HasColumnName("event_id");
+
+                b.Property<DateTimeOffset?>("Applied")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("applied");
+
+                b.Property<string>("Digest")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("digest");
+
+                b.Property<string>("Payload")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("payload");
+
+                b.Property<long>("Position")
+                    .HasColumnType("bigint")
+                    .HasColumnName("position");
+
+                b.Property<DateTimeOffset>("Received")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("received");
+
+                b.HasKey("Issuer", "EventId")
+                    .HasName("pk_account_event_inbox");
+
+                b.ToTable("account_event_inbox", t =>
+                    {
+                        t.ExcludeFromMigrations();
+                    });
+            });
+
+        modelBuilder.Entity("Sankrav.Retail.Infrastructure.Data.Records.AccountJoinAuditRecord", b =>
+            {
+                b.Property<Guid>("InvitationId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("invitation_id");
+
+                b.Property<DateTimeOffset>("Accepted")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("accepted");
+
+                b.Property<Guid>("LinkId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("link_id");
+
+                b.HasKey("InvitationId")
+                    .HasName("pk_account_join_audit");
+
+                b.ToTable("account_join_audit", t =>
+                    {
+                        t.ExcludeFromMigrations();
+                    });
+            });
+
+        modelBuilder.Entity("Sankrav.Retail.Infrastructure.Data.Records.AccountLeaseRecord", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTimeOffset>("Expires")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("expires");
+
+                b.Property<Guid>("Holder")
+                    .HasColumnType("uuid")
+                    .HasColumnName("holder");
+
+                b.HasKey("Id")
+                    .HasName("pk_account_lease");
+
+                b.ToTable("account_lease", t =>
+                    {
+                        t.ExcludeFromMigrations();
+                    });
+            });
+
+        modelBuilder.Entity("Sankrav.Retail.Infrastructure.Data.Records.AccountLogoutInboxRecord", b =>
+            {
+                b.Property<string>("Issuer")
+                    .HasColumnType("text")
+                    .HasColumnName("issuer");
+
+                b.Property<string>("Notice")
+                    .HasColumnType("text")
+                    .HasColumnName("notice");
+
+                b.Property<string>("Digest")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("digest");
+
+                b.Property<DateTimeOffset>("Received")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("received");
+
+                b.HasKey("Issuer", "Notice")
+                    .HasName("pk_account_logout_inbox");
+
+                b.ToTable("account_logout_inbox", t =>
+                    {
+                        t.ExcludeFromMigrations();
+                    });
+            });
+
+        modelBuilder.Entity("Sankrav.Retail.Infrastructure.Data.Records.AccountReviewsRecord", b =>
+            {
+                b.Property<string>("Issuer")
+                    .HasColumnType("text")
+                    .HasColumnName("issuer");
+
+                b.Property<string>("CaseId")
+                    .HasColumnType("text")
+                    .HasColumnName("case_id");
+
+                b.Property<DateTimeOffset>("Created")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created");
+
+                b.Property<DateTimeOffset>("Due")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("due");
+
+                b.Property<long>("Revision")
+                    .HasColumnType("bigint")
+                    .HasColumnName("revision");
+
+                b.Property<long>("Sent")
+                    .HasColumnType("bigint")
+                    .HasColumnName("sent");
+
+                b.Property<string>("Status")
+                    .HasColumnType("text")
+                    .HasColumnName("status");
+
+                b.Property<string>("Subject")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("subject");
+
+                b.HasKey("Issuer", "CaseId")
+                    .HasName("pk_account_reviews");
+
+                b.ToTable("account_reviews", t =>
+                    {
+                        t.ExcludeFromMigrations();
+                    });
+            });
+
+        modelBuilder.Entity("Sankrav.Retail.Infrastructure.Data.Records.AccountSignalsRecord", b =>
+            {
+                b.Property<Guid>("LinkId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("link_id");
+
+                b.Property<string>("Kind")
+                    .HasColumnType("text")
+                    .HasColumnName("kind");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer")
+                    .HasColumnName("attempts");
+
+                b.Property<DateTimeOffset?>("Due")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("due");
+
+                b.Property<bool>("Failed")
+                    .HasColumnType("boolean")
+                    .HasColumnName("failed");
+
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset?>("RetryAfter")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("retry_after");
+
+                b.HasKey("LinkId", "Kind")
+                    .HasName("pk_account_signals");
+
+                b.ToTable("account_signals", t =>
+                    {
+                        t.ExcludeFromMigrations();
+                    });
+            });
+
+        modelBuilder.Entity("Sankrav.Retail.Infrastructure.Data.Records.AccountTerminationsRecord", b =>
+            {
+                b.Property<string>("Issuer")
+                    .HasColumnType("text")
+                    .HasColumnName("issuer");
+
+                b.Property<string>("Subject")
+                    .HasColumnType("text")
+                    .HasColumnName("subject");
+
+                b.Property<string>("Sid")
+                    .HasColumnType("text")
+                    .HasColumnName("sid");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer")
+                    .HasColumnName("attempts");
+
+                b.Property<DateTimeOffset?>("Due")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("due");
+
+                b.Property<bool>("Failed")
+                    .HasColumnType("boolean")
+                    .HasColumnName("failed");
+
+                b.Property<DateTimeOffset?>("FinishedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("finished_at");
+
+                b.HasKey("Issuer", "Subject", "Sid")
+                    .HasName("pk_account_terminations");
+
+                b.ToTable("account_terminations", t =>
+                    {
+                        t.ExcludeFromMigrations();
+                    });
             });
 
         modelBuilder.Entity("Sankrav.Retail.Infrastructure.Data.Records.AppliedShopCapacityRecord", b =>
@@ -13480,8 +13689,23 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasConstraintName("fk_account_license_restrictions_license_grant_evidence_evidenc");
             });
 
+        modelBuilder.Entity("Sankrav.Retail.Domain.Entities.AccountLink", b =>
+            {
+                b.HasOne("Sankrav.Retail.Domain.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_account_links_users_user_id");
+            });
+
         modelBuilder.Entity("Sankrav.Retail.Domain.Entities.AuthSession", b =>
             {
+                b.HasOne("Sankrav.Retail.Domain.Entities.AccountLink", null)
+                    .WithMany()
+                    .HasForeignKey("AccountLinkId")
+                    .HasConstraintName("fk_auth_sessions_account_links_account_link_id");
+
                 b.HasOne("Sankrav.Retail.Domain.Entities.User", "User")
                     .WithMany()
                     .HasForeignKey("UserId")
@@ -14322,18 +14546,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasConstraintName("fk_party_gst_lookup_snapshots_suppliers");
             });
 
-        modelBuilder.Entity("Sankrav.Retail.Domain.Entities.PasswordResetToken", b =>
-            {
-                b.HasOne("Sankrav.Retail.Domain.Entities.User", "User")
-                    .WithMany()
-                    .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired()
-                    .HasConstraintName("fk_password_reset_tokens_users_user_id");
-
-                b.Navigation("User");
-            });
-
         modelBuilder.Entity("Sankrav.Retail.Domain.Entities.PaymentAllocation", b =>
             {
                 b.HasOne("Sankrav.Retail.Domain.Entities.PaymentReceipt", null)
@@ -14985,15 +15197,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_shop_gst_lookup_snapshots_shops_shop_id");
-            });
-
-        modelBuilder.Entity("Sankrav.Retail.Domain.Entities.ShopInvitation", b =>
-            {
-                b.HasOne("Sankrav.Retail.Domain.Entities.User", null)
-                    .WithMany()
-                    .HasForeignKey("PendingUserId")
-                    .OnDelete(DeleteBehavior.SetNull)
-                    .HasConstraintName("fk_shop_invitations_users_pending_user_id");
             });
 
         modelBuilder.Entity("Sankrav.Retail.Domain.Entities.ShopInvoiceFormatSettings", b =>

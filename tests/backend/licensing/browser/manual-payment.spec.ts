@@ -1,3 +1,4 @@
+import { installMerchantSession } from './merchant-session';
 import { requiredValue } from './required-value';
 import { chooseRecord } from './record-picker';
 import { randomUUID } from 'node:crypto';
@@ -43,12 +44,8 @@ async function preview(page: Page) {
 }
 
 async function watchMerchantCheckout(payer: Page) {
-  const { merchantEmail, merchantPassword } = JSON.parse(readFileSync(scratch + '/admin.json', 'utf8'));
-  await payer.goto(merchantOrigin + '/login');
-  await payer.locator('#identifier').fill(merchantEmail);
-  await payer.locator('#password').fill(merchantPassword);
-  await payer.locator('button[type=submit]').click();
-  await expect(payer).not.toHaveURL(/\/login$/);
+  const { merchantEmail } = JSON.parse(readFileSync(scratch + '/admin.json', 'utf8'));
+  await installMerchantSession(payer, merchantOrigin + '/login', merchantEmail);
   const openedHub = payer.waitForEvent('websocket', {
     predicate: socket => new URL(socket.url()).pathname === '/hubs/billing-updates',
   });

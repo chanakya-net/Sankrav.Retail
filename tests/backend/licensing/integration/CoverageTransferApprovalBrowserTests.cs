@@ -133,7 +133,6 @@ public sealed class CoverageTransferApprovalBrowserTests(LicensingPostgreSqlFixt
             payer = s.Source.Payer.Email,
             destination = s.Destination.Payer.Email,
             shopOwner = s.North.Email,
-            merchantPassword = BillingDelegationTests.Password,
             admin = Manager,
             adminPassword = AuditHistoryTests.InviteePassword,
             seed,

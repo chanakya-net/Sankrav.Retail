@@ -29,7 +29,7 @@ public class SetDefaultShopCommandHandlerTests
     {
         // Verified, because an account that signs in with an unproved email cannot hold a session
         // at all and would be refused before the preference is even considered.
-        var user = VerifiedUsers.CreateWithEmail("owner@test.com", "hash", "Owner", "One");
+        var user = User.FromAccount("owner@test.com", "Owner One");
 
         var firstShop = Shop.Create("First", "Address", "City", "State", "560001", null, null, null);
         var firstMembership = ShopMembership.Create(firstShop.Id, user.Id, ShopRole.Owner, true);

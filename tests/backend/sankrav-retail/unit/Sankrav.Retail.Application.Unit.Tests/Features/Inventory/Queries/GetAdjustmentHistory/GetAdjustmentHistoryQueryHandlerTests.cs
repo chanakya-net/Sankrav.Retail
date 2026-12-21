@@ -32,7 +32,7 @@ public sealed class GetAdjustmentHistoryQueryHandlerTests
         var reversalTransactionId = Guid.NewGuid();
 
         _userRepository.GetByIdAsync(userId, Arg.Any<CancellationToken>())
-            .Returns(User.CreateWithEmail("staff@test.com", "hash", "Staff", "Member"));
+            .Returns(User.FromAccount("staff@test.com", "Staff Member"));
         _shopRepository.GetByIdAsync(shopId, Arg.Any<CancellationToken>())
             .Returns(Shop.Create("Main", "Address", "City", "State", "560001", null, null, null));
         _shopRepository.GetMembershipAsync(userId, shopId, Arg.Any<CancellationToken>())
@@ -121,7 +121,7 @@ public sealed class GetAdjustmentHistoryQueryHandlerTests
         var shopId = Guid.NewGuid();
 
         _userRepository.GetByIdAsync(userId, Arg.Any<CancellationToken>())
-            .Returns(User.CreateWithEmail("owner@test.com", "hash", "Owner", "User"));
+            .Returns(User.FromAccount("owner@test.com", "Owner User"));
         _shopRepository.GetByIdAsync(shopId, Arg.Any<CancellationToken>())
             .Returns(Shop.Create("Main", "Address", "City", "State", "560001", null, null, null));
         _shopRepository.GetMembershipAsync(userId, shopId, Arg.Any<CancellationToken>())
@@ -148,7 +148,7 @@ public sealed class GetAdjustmentHistoryQueryHandlerTests
         var shopId = Guid.NewGuid();
 
         _userRepository.GetByIdAsync(userId, Arg.Any<CancellationToken>())
-            .Returns(User.CreateWithEmail("outsider@test.com", "hash", "Out", "Sider"));
+            .Returns(User.FromAccount("outsider@test.com", "Out Sider"));
         _shopRepository.GetByIdAsync(shopId, Arg.Any<CancellationToken>())
             .Returns(Shop.Create("Main", "Address", "City", "State", "560001", null, null, null));
         _shopRepository.GetMembershipAsync(userId, shopId, Arg.Any<CancellationToken>())

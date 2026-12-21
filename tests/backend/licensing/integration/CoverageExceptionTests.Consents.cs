@@ -213,9 +213,9 @@ public sealed partial class CoverageExceptionTests
             var userId = Guid.NewGuid();
             var email = $"extra-{i}-{userId:N}@example.test";
             await LicensingPostgreSqlFixture.ExecuteAsync(merchant, $"""
-                INSERT INTO public.users (id, email, first_name, last_name, password_hash, language, is_email_verified,
+                INSERT INTO public.users (id, email, first_name, last_name, language, is_email_verified,
                     is_login_enabled, created_at)
-                VALUES ('{userId}', '{email}', 'Staff', 'Member {i}', 'hash', 'en-IN', true, true, now());
+                VALUES ('{userId}', '{email}', 'Staff', 'Member {i}', 'en-IN', true, true, now());
                 INSERT INTO public.shop_memberships (id, shop_id, user_id, role, status, authority_version, is_default, created_at)
                 VALUES (gen_random_uuid(), '{shopId}', '{userId}', 'Staff', 'Active', 1, false, now());
                 """);

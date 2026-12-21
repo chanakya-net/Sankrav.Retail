@@ -42,25 +42,21 @@ public sealed partial class BillingInvitationTests
     }
 
     [Fact]
-    public async Task PhoneOnlyRecipientStillNeedsLiveVerificationToAccept()
+    public async Task ContactPhoneCannotReplaceVerifiedEmailToAccept()
     {
         await using var host = await StartAsync();
         var owner = await host.SignInAsync();
         var named = await host.SignInAsync();
         var account = await CreateAccountAsync(owner.Client);
-        var phone = $"+1555{Random.Shared.Next(1000000, 9999999)}";
-        await SetMerchantUserAsync(host, named.Actor, $"""
-            email = NULL, is_email_verified = false, phone_number = '{phone}', is_phone_verified = true, phone_verified_at = now()
-            """);
-        using var issue = await owner.Client.PostAsJsonAsync(Path($"/api/billing/accounts/{account:D}/invitations"),
-            new { operationKey = Guid.NewGuid(), expectedOwnerRevision = 1, recipientKind = "phone", recipient = phone });
+        await SetMerchantUserAsync(host, named.Actor, "phone_number = '+15555550101'");
+        using var issue = await IssueAsync(owner.Client, account, named.Email);
         Assert.Equal(HttpStatusCode.Accepted, issue.StatusCode);
         var invitation = Assert.Single(await InboxAsync(named.Client)).GetProperty("invitationId").GetGuid();
 
-        await SetMerchantUserAsync(host, named.Actor, "is_phone_verified = false, phone_verified_at = NULL");
+        await SetMerchantUserAsync(host, named.Actor, "is_email_verified = false");
         using var denied = await AcceptAsync(named.Client, invitation);
         Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
-        await SetMerchantUserAsync(host, named.Actor, "is_phone_verified = true, phone_verified_at = now()");
+        await SetMerchantUserAsync(host, named.Actor, "is_email_verified = true");
         using var accepted = await AcceptAsync(named.Client, invitation);
         Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
         using var redelegate = await IssueAsync(named.Client, account, BillingAccountsFixture.UniqueEmail());

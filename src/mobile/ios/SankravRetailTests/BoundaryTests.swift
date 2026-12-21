@@ -113,6 +113,6 @@ final class BoundaryTests: XCTestCase {
             XCTFail("Demoted account retained previous authorization")
         } catch MerchantFailure.superseded {}
         let requests = await device.api.requests
-        XCTAssertEqual(requests.map(\.route), ["auth/login", "shops/me", "auth/token/refresh"])
+        XCTAssertEqual(requests.map(\.route), ["identity/app/complete", "shops/me", "auth/token/refresh"])
     }
 }

@@ -300,7 +300,6 @@ struct DashboardMoreListView: View {
             Button("logout") { model.logout() }
             Divider()
             Button("delete_account", role: .destructive) { confirmingDeletion = true }
-                .disabled(model.deletionRequested)
         } label: {
             Image(systemName: "person.crop.circle")
         }

@@ -162,7 +162,7 @@ public partial class PreviewSaleReturnQueryHandlerTests
     [Fact]
     public async Task Handle_SaleReturnPreview_WhenActiveShopSaleMissing_ReturnsSaleNotFound()
     {
-        var user = User.CreateWithEmail("owner@test.com", "hash", "Owner", "User");
+        var user = User.FromAccount("owner@test.com", "Owner User");
         var shop = Shop.Create("Shop", "Address", "City", "State", "560001", null, null, null);
         _userRepository.GetByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
         _shopRepository.GetByIdAsync(shop.Id, Arg.Any<CancellationToken>()).Returns(shop);
@@ -291,7 +291,7 @@ public partial class PreviewSaleReturnQueryHandlerTests
     public async Task Handle_SaleReturnPreview_ForServiceRefundOnly_AllowsPreviewWithoutBatchLookup()
 #pragma warning restore CA1506
     {
-        var user = User.CreateWithEmail("user@test.com", "hash", "Test", "User");
+        var user = User.FromAccount("user@test.com", "Test User");
         var shop = Shop.Create("Shop", "Address", "City", "State", "560001", null, null, null);
         var serviceItem = SaleItem.CreateService(
             shop.Id,
@@ -393,7 +393,7 @@ public partial class PreviewSaleReturnQueryHandlerTests
     [Fact]
     public async Task Handle_SaleReturnPreview_WhenServiceLineHasCondition_ReturnsValidationError()
     {
-        var user = User.CreateWithEmail("user@test.com", "hash", "Test", "User");
+        var user = User.FromAccount("user@test.com", "Test User");
         var shop = Shop.Create("Shop", "Address", "City", "State", "560001", null, null, null);
         var serviceItem = SaleItem.CreateService(
             shop.Id,

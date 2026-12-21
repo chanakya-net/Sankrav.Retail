@@ -16,6 +16,33 @@ namespace Sankrav.Retail.Domain.Entities;
 /// </remarks>
 public sealed class AuthSession : BaseEntity
 {
+    public Guid? AccountLinkId { get; private set; }
+    public string ProviderSid { get; private set; } = string.Empty;
+    public long ProviderRevision { get; private set; }
+    public DateTimeOffset ProviderExpiresAt { get; private set; }
+    public DateTimeOffset StatusVerifiedAt { get; private set; }
+    public bool StrongProof { get; private set; }
+    public string Channel { get; private set; } = "web";
+    public Guid? InstallationId { get; private set; }
+
+    public void Bind(AccountSessionProof proof)
+    {
+        ArgumentNullException.ThrowIfNull(proof);
+        if (AccountLinkId.HasValue || proof.LinkId == Guid.Empty)
+        {
+            throw new InvalidOperationException("Session binding must be unique.");
+        }
+
+        AccountLinkId = proof.LinkId;
+        ProviderSid = proof.Sid;
+        ProviderRevision = proof.Revision;
+        ProviderExpiresAt = proof.Expires;
+        StatusVerifiedAt = proof.Verified;
+        StrongProof = proof.Strong;
+        Channel = proof.Channel;
+        InstallationId = proof.InstallationId;
+    }
+
     public Guid UserId { get; private set; }
     public long SecurityVersion { get; private set; }
     public string RecoveryEpoch { get; private set; } = string.Empty;

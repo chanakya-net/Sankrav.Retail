@@ -19,4 +19,9 @@
     <PackageReference Include="xunit.v3" />
     <Using Include="Xunit" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../sankrav-retail/integration/Sankrav.Retail.Integration.Tests/AccountTestSession.cs" Link="AccountTestSession.cs" />
+    <Compile Include="../../sankrav-retail/integration/Sankrav.Retail.Integration.Tests/SyntheticAccounts.cs" Link="SyntheticAccounts.cs" />
+    <Using Include="Sankrav.Retail.Integration.Tests" />
+  </ItemGroup>
 </Project>
