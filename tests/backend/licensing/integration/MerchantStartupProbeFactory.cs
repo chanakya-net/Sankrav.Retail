@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.DataProtection;
+using Sankrav.Retail.Infrastructure.Account;
 using JasperFx;
 using JasperFx.CodeGeneration;
 using Microsoft.AspNetCore.Hosting;
@@ -73,8 +75,17 @@ internal sealed class MerchantStartupProbeFactory(
 
     private void ConfigureProbeServices(IWebHostBuilder builder)
     {
-        builder.ConfigureServices(services =>
+        builder.ConfigureServices((context, services) =>
         {
+            // The deferred test host runs ConfigureAppConfiguration after the key ring and channels
+            // are registered. Apply the production probe's isolated paths to that same registration.
+            if (environment == "Production")
+            {
+                var account = services.Select(service => service.ImplementationInstance).OfType<AccountSettings>().Single();
+                context.Configuration.GetRequiredSection("Account").Bind(account);
+                services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(account.KeyDirectory));
+            }
+
             foreach (var name in ExporterNames)
             {
                 services.AddHttpClient(name).ConfigurePrimaryHttpMessageHandler(() => new LocalTelemetrySink());

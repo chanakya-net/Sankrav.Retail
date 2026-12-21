@@ -123,14 +123,6 @@ internal sealed class BillingDelegationFixture(
             ["MerchantBillingDelegation:LicensingOrigin"] = origin,
             ["MerchantBillingDelegation:LocalKeyId"] = KeyId,
             ["MerchantBillingDelegation:LocalPrivateKeyPem"] = Key.ExportPkcs8PrivateKeyPem(),
-            ["Email:Enabled"] = environment == "Production" ? "true" : "false",
-            ["Email:Host"] = "127.0.0.1",
-            ["Email:Port"] = "1",
-            ["Email:Username"] = "fixture",
-            ["Email:Password"] = "fixture",
-            ["Email:FromEmail"] = "fixture@example.test",
-            ["Email:FromName"] = "Billing fixture",
-            ["Identity:OutboxKey"] = Convert.ToBase64String(new byte[32]),
         }.Concat(settings ?? new Dictionary<string, string?>()).ToDictionary(),
         services =>
         {
