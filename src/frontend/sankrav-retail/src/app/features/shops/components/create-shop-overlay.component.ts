@@ -301,7 +301,9 @@ export class CreateShopOverlayComponent implements OnInit {
         creditNoteSeriesCode: tax.creditNoteSeriesCode ?? DEFAULT_CREDIT_NOTE_SERIES_CODE,
       });
     }
-    if (invoiceFormat) this.onInvoiceFormatDraftChange({ ...this.invoiceFormatDraft(), ...invoiceFormat });
+    if (invoiceFormat || logoFile) {
+      this.onInvoiceFormatDraftChange({ ...this.invoiceFormatDraft(), ...invoiceFormat, hasLogo: Boolean(logoFile) });
+    }
     this.logoFile.set(logoFile ?? null);
     this.activeStep.set(3);
     this.store.dispatch(ShopsActions.createShopRequested({ payload, invoiceFormat, logoFile, resumed: true }));

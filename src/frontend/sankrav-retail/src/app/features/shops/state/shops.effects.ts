@@ -115,9 +115,11 @@ export class ShopsEffects {
       if (resumed || this.authService.session()?.sessionId !== session?.sessionId) {
         return of(ShopsActions.createShopFailed({ errorMessage: 'account.second-factor-needed' }));
       }
-      this.owner.offer({ kind: 'create', payload, invoiceFormat, logoFile });
-      void this.owner.proceed();
-      return of(ShopsActions.ownerVerificationStarted());
+      return from(this.owner.proceed({ kind: 'create', payload, invoiceFormat, logoFile })).pipe(
+        map((started) => started
+          ? ShopsActions.ownerVerificationStarted()
+          : ShopsActions.createShopFailed({ errorMessage: 'account.unavailable' })),
+      );
     };
 
     if (session?.ownerVerified === false) return verify();

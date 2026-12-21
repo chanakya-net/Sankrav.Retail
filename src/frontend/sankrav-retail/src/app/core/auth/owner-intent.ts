@@ -36,7 +36,7 @@ export class OwnerIntent {
   private resume?: Intent;
   private sessionId?: string | null;
 
-  offer(action: OwnerAction): void {
+  offer(action: Extract<OwnerAction, { kind: 'switch' }>): void {
     this.failed.set(false);
     this.sessionId = this.auth.session()?.sessionId;
     this.prompt.set(action);
@@ -53,32 +53,41 @@ export class OwnerIntent {
     return undefined;
   }
 
-  async proceed(): Promise<void> {
-    if (this.busy()) return;
+  async proceed(create?: Extract<OwnerAction, { kind: 'create' }>): Promise<boolean> {
+    if (this.busy()) return false;
     this.busy.set(true);
     this.failed.set(false);
     try {
-      const key = this.auth.session() ? await this.saveAndSignOut() : this.pendingKey();
-      if (!key || this.auth.session()) return;
-      location.assign(await this.injector.get(AccountNavigation).start('web', null, true, key));
+      const current = this.auth.session();
+      const action = create ?? this.prompt();
+      if (create && !current) return false;
+      if (current && (!action || (!create && this.sessionId !== current.sessionId))) return false;
+      const key = current && action ? await this.saveAndSignOut(action) : this.pendingKey();
+      if (!key || this.auth.session()) return false;
+      const url = await this.injector.get(AccountNavigation).start('web', null, true, key);
+      if (this.auth.session()) return false;
+      location.assign(url);
+      return true;
     } catch {
       this.failed.set(true);
+      return false;
     } finally {
       this.busy.set(false);
     }
   }
 
-  private async saveAndSignOut(): Promise<string | undefined> {
-    const action = this.prompt();
+  private async saveAndSignOut(action: OwnerAction): Promise<string | undefined> {
     const session = this.auth.session();
-    if (!session || !action || this.sessionId !== session.sessionId) return;
+    if (!session) return;
     const key = crypto.randomUUID();
     const logo = action.kind === 'create' && action.logoFile ? await readLogo(action.logoFile) : undefined;
     const intent: Intent = {
       key, userId: session.user.id, sourceShopId: session.activeShopId, expires: Date.now() + 300_000, logo,
       action: action.kind === 'switch' ? action : { ...action, logoFile: null },
     };
-    if (this.auth.session()?.sessionId !== this.sessionId) return;
+    const active = this.auth.session();
+    if (!active || active.sessionId !== session.sessionId || active.user.id !== session.user.id ||
+        active.activeShopId !== session.activeShopId) return;
     sessionStorage.setItem(STORAGE, JSON.stringify(intent));
     // End the old central session before requesting guided enrolment.
     await firstValueFrom(this.auth.signOut());

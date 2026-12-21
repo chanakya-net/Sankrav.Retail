@@ -132,11 +132,14 @@ describe('CreateShopOverlayComponent', () => {
     const action = { kind: 'create', payload, invoiceFormat: { footerNote: 'Retained' } };
     sessionStorage.setItem('retail.account.owner', JSON.stringify({
       action, key: 'test', userId: 'user-1', sourceShopId: null, expires: Date.now() + 60_000,
+      logo: { content: btoa('example'), name: 'test.png', type: 'image/png' },
     }));
     owner.authorize('test', 'user-1');
     const resumed = TestBed.createComponent(CreateShopOverlayComponent);
     resumed.detectChanges();
     expect(resumed.componentInstance.activeStep()).toBe(3);
+    expect(resumed.componentInstance.invoiceFormatDraft().hasLogo).toBe(true);
+    expect(resumed.componentInstance.logoFile()?.name).toBe('test.png');
     expect(resumed.componentInstance.shopForm.controls.invoiceSeriesCode.value).toBe('M');
     expect(resumed.componentInstance.invoiceFormatDraft().footerNote).toBe('Retained');
     errorSignal.set('account.second-factor-needed');

@@ -30,11 +30,30 @@ afterEach(() => {
 });
 
 describe('Owner continuation', () => {
+  it('consumes and rejects a draft from another source shop or past its deadline', () => {
+    const { owner } = setup();
+    const record = {
+      key: 'key', userId: 'user', expires: Date.now() + 60_000,
+      action: { kind: 'create', payload: { name: 'Shop' } },
+    };
+    sessionStorage.setItem('retail.account.owner', JSON.stringify({ ...record, sourceShopId: 'other' }));
+    owner.authorize('key', 'user');
+    expect(owner.take('user')).toBeNull();
+    expect(owner.hasShopDraft()).toBe(false);
+
+    sessionStorage.setItem('retail.account.owner', JSON.stringify(record));
+    owner.authorize('key', 'user');
+    const now = vi.spyOn(Date, 'now').mockReturnValue(record.expires);
+    expect(owner.take('user')).toBeNull();
+    expect(owner.hasShopDraft()).toBe(false);
+    now.mockRestore();
+  });
+
   it('retries after failed navigation without signing out twice or replacing the shop draft', async () => {
     const { owner, signOut, start, assign } = setup();
     const payload = { name: 'Shop', address: 'A', city: 'B', state: 'C', pincode: '123456' };
-    owner.offer({ kind: 'create', payload });
-    await owner.proceed();
+    await owner.proceed({ kind: 'create', payload });
+    expect(owner.prompt()).toBeNull();
     expect(owner.failed()).toBe(true);
     const key = owner.pendingKey();
     expect(key).toBeTruthy();

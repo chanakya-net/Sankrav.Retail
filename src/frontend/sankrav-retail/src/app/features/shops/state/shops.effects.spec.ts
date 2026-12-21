@@ -34,7 +34,7 @@ describe('ShopsEffects', () => {
     updateTaxProfile: vi.fn<ShopService['updateTaxProfile']>(),
   };
 
-  const owner = { offer: vi.fn(), proceed: vi.fn().mockResolvedValue(undefined) };
+  const owner = { offer: vi.fn(), proceed: vi.fn().mockResolvedValue(true) };
   const sessionSignal = signal<AuthSession | null>(null);
   const authService = { session: sessionSignal };
   const shopContext = { prepareToLeave: vi.fn<() => Promise<LeaveReadiness>>() };
@@ -90,8 +90,34 @@ describe('ShopsEffects', () => {
     actions$.next(ShopsActions.createShopRequested({ payload: draft }));
     expect(await output).toEqual(ShopsActions.ownerVerificationStarted());
     expect(shopService.createShop).not.toHaveBeenCalled();
-    expect(owner.offer).toHaveBeenCalledWith(expect.objectContaining({ kind: 'create', payload: draft }));
+    expect(owner.offer).not.toHaveBeenCalled();
+    expect(owner.proceed).toHaveBeenCalledWith(expect.objectContaining({ kind: 'create', payload: draft }));
     expect(owner.proceed).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the form busy during the hand-off and ignores duplicate requests', async () => {
+    sessionSignal.set(weak);
+    const pending = new Subject<boolean>();
+    owner.proceed.mockReturnValueOnce(firstValueFrom(pending));
+    const output = firstValueFrom(effects.createShop$);
+    actions$.next(ShopsActions.createShopRequested({ payload: draft }));
+    await vi.waitFor(() => expect(owner.proceed).toHaveBeenCalledTimes(1));
+    actions$.next(ShopsActions.createShopRequested({ payload: draft }));
+    expect(owner.offer).not.toHaveBeenCalled();
+    pending.next(false);
+    expect(await output).toEqual(ShopsActions.createShopFailed({ errorMessage: 'account.unavailable' }));
+    expect(owner.proceed).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not reopen the owner prompt after a resumed switch is refused', async () => {
+    sessionSignal.set({ ...weak, activeShopId: 'sh2', ownerVerified: true });
+    shopService.switchActiveShop.mockReturnValue(throwError(() => refusal({ title: 'Account.SecondFactorNeeded' })));
+    const output = firstValueFrom(effects.switchActiveShop$);
+    actions$.next(ShopsActions.switchActiveShopRequested({ shopId: 'sh1', resumed: true }));
+    expect(await output).toEqual(ShopsActions.switchActiveShopFailed({ errorMessage: 'account.second-factor-needed' }));
+    expect(owner.offer).not.toHaveBeenCalled();
+    expect(owner.proceed).not.toHaveBeenCalled();
+    expect(shopService.switchActiveShop).toHaveBeenCalledTimes(1);
   });
 
   it.each(['title', 'code'])('guides verification on the API 403 with %s', async (field) => {
