@@ -98,4 +98,71 @@ final class AccountReturnTests: XCTestCase {
         let count = await device.api.writes(to: "identity/app/complete")
         XCTAssertEqual(count, 0)
     }
+    func testStrongerSessionReplacesTheOldOneAndRevocationRetriesWithTheNewSessionID() async throws {
+        let device = TestDevice()
+        _ = try await device.authenticated()
+        let next = TestDevice()
+        let replacement = try next.login(secret: "strong").decode(SignedInResponse.self)
+        await device.api.add(.dropped)
+        let active = try await device.session.admit(replacement)
+        XCTAssertEqual(active.sessionID, replacement.sessionId)
+        XCTAssertNotNil(try device.vault.read(.revocations))
+        await device.api.add(.reply(device.reply("", status: 204)))
+        await device.restarted.flushSignOuts()
+        XCTAssertNil(try device.vault.read(.revocations))
+        let calls = await device.api.requests.filter { $0.route == "auth/token/revoke" }
+        XCTAssertEqual(calls.count, 2)
+        for call in calls {
+            let body = try JSONDecoder().decode([String: String].self, from: XCTUnwrap(call.body))
+            XCTAssertEqual(body["replacedBySessionId"], replacement.sessionId.uuidString)
+            XCTAssertEqual(Set(body.keys), ["replacedBySessionId", "refreshTokenHash"])
+        }
+    }
+
+    func testStartupOutageRetriesRefreshInsteadOfOpeningTheBrowser() async throws {
+        let device = TestDevice()
+        _ = try await device.authenticated(ownsShop: false)
+        let model = RetailModel(session: device.restarted)
+        await device.api.add(.reply(device.reply(#"{"code":"Account.AccessUnavailable"}"#, status: 503)))
+        model.start()
+        try await model.awaitReady()
+        XCTAssertEqual(model.notice, "account_unavailable")
+        await device.api.add(.reply(device.login(ownsShop: false, secret: "next")))
+        model.login()
+        try await model.awaitReady()
+        XCTAssertEqual(model.destination, .shop)
+        let calls = await device.api.requests.map(\.route)
+        XCTAssertEqual(calls.suffix(2), ["auth/token/refresh", "auth/token/refresh"])
+    }
+
+    func testPromotionOnRefreshRevokesWeakSessionAndRequiresGuidedSignIn() async throws {
+        let device = TestDevice()
+        _ = try await device.authenticated()
+        let model = RetailModel(session: device.restarted)
+        await device.api.add(
+            .reply(device.reply(#"{"code":"Account.SecondFactorNeeded"}"#, status: 403)),
+            .reply(device.reply("", status: 204))
+        )
+        model.start()
+        try await model.awaitReady()
+        XCTAssertEqual(model.destination, .identity)
+        XCTAssertEqual(model.notice, "account_mfa")
+        XCTAssertNil(try device.vault.read(.session))
+        let origin = try XCTUnwrap(RetailLinks.origin)
+        let start = origin + "/app-sign-in?attempt=" + attempt
+        await device.api.add(
+            .reply(
+                device.reply(
+                    """
+                    {"attempt":"\(attempt)","expiresAt":"2099-02-10T00:00:00Z","signInUrl":"\(start)"}
+                    """
+                )
+            )
+        )
+        _ = try await device.restarted.beginLogin(nil)
+        let calls = await device.api.requests
+        XCTAssertEqual(calls.suffix(2).map(\.route), ["auth/token/revoke", "identity/app/start"])
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(calls.last?.body)) as? [String: Any])
+        XCTAssertEqual(body["requireMfa"] as? Bool, true)
+    }
 }

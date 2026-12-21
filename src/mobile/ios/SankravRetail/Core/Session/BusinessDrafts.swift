@@ -209,7 +209,7 @@ extension MerchantSession {
         } catch let failure as MerchantFailure {
             guard let submitted else { throw failure }
             switch failure {
-            case .expired, .superseded: throw failure
+            case .expired, .secondFactor, .superseded: throw failure
             case .rejected(let status, _, _, _) where [400, 403, 409, 422, 429].contains(status):
                 _ = try resolveEdit(for: account, resume: true, submitted: submitted)
                 throw failure

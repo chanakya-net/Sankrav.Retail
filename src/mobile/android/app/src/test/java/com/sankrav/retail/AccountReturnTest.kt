@@ -2,6 +2,7 @@ package com.sankrav.retail
 
 import com.sankrav.retail.core.api.ApiFailure
 import com.sankrav.retail.core.api.ProtocolFailure
+import com.sankrav.retail.core.session.SessionExpired
 import com.sankrav.retail.core.session.Sessions
 import com.sankrav.retail.core.ui.Problem
 import com.sankrav.retail.features.auth.AuthenticationFlow
@@ -95,6 +96,43 @@ internal class AccountReturnTest {
                 test.enqueue("", 204)
                 test.sessions.flush()
                 assertTrue(test.expect("POST", "auth/token/revoke").json() == rejected)
+            }
+        }
+
+    @Test
+    fun strongerLoginRevokesTheOldSessionAndBindsTheSuccessorEvenOnRetry() =
+        runBlocking {
+            MerchantHarness().use { test ->
+                test.sessions.signIn(test.login)
+                test.drop()
+                val replacement = test.sessions.signIn(test.login.copy(sessionId = OTHER_ID, refreshToken = "successor"))
+                assertEquals(replacement, test.sessions.restore())
+                val body = test.expect("POST", "auth/token/revoke").json()
+                assertEquals(OTHER_ID, body.field("replacedBySessionId"))
+                assertEquals(setOf("refreshTokenHash", "replacedBySessionId"), body.keys)
+                assertFalse(test.secrets.contains(test.login.refreshToken))
+                test.enqueue("", 204)
+                Sessions(test.api, test.secrets, test.clock).flush()
+                assertTrue(test.expect("POST", "auth/token/revoke").json() == body)
+            }
+        }
+
+    @Test
+    fun promotionOnRefreshRevokesTheWeakSessionAndGuidesTheNextLogin() =
+        runBlocking {
+            MerchantHarness().use { test ->
+                test.sessions.signIn(test.login)
+                val cold = Sessions(test.api, test.secrets, test.clock)
+                test.fail("Account.SecondFactorNeeded", 403)
+                test.enqueue("", 204)
+                assertEquals(R.string.account_mfa, expectFailure<SessionExpired> { cold.restore() }.problem.messageId)
+                test.expect("POST", "auth/token/refresh")
+                assertEquals(setOf("refreshTokenHash"), test.expect("POST", "auth/token/revoke").json().keys)
+                assertFalse(cold.hasSession())
+                assertFalse(test.secrets.contains(test.login.refreshToken))
+                test.enqueue("""{"attempt":"$attempt","signInUrl":"$start","expiresAt":"2030-02-10T00:05:00Z"}""")
+                AuthenticationFlow(test.api, cold, test.clock, test.secrets).begin()
+                assertEquals("true", test.expect("POST", "identity/app/start").json().field("requireMfa"))
             }
         }
 

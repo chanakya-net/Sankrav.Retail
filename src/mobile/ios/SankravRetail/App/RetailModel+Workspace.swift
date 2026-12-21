@@ -168,8 +168,8 @@ extension RetailModel {
                     self.parties.submitting = false
                     self.throttleParty(.customerLookup, error: error)
                     self.handlePartyError(error, forCustomer: true)
-                } else if case MerchantFailure.expired = error {
-                    self.expireSessionFromWorkspace()
+                } else if let failure = error as? MerchantFailure, failure == .expired || failure == .secondFactor {
+                    self.expireSessionFromWorkspace(failure)
                 }
             }
         }
@@ -210,8 +210,8 @@ extension RetailModel {
                     self.parties.submitting = false
                     self.throttleParty(.supplierLookup, error: error)
                     self.handlePartyError(error, forCustomer: false)
-                } else if case MerchantFailure.expired = error {
-                    self.expireSessionFromWorkspace()
+                } else if let failure = error as? MerchantFailure, failure == .expired || failure == .secondFactor {
+                    self.expireSessionFromWorkspace(failure)
                 }
             }
         }
@@ -348,7 +348,7 @@ extension RetailModel {
             return
         }
         switch failure {
-        case .expired, .superseded: expireSessionFromWorkspace()
+        case .expired, .secondFactor, .superseded: expireSessionFromWorkspace(failure)
         default: subscription.errorKey = failure.message
         }
     }
@@ -359,7 +359,7 @@ extension RetailModel {
             return
         }
         switch failure {
-        case .expired, .superseded: expireSessionFromWorkspace()
+        case .expired, .secondFactor, .superseded: expireSessionFromWorkspace(failure)
         case .rejected(_, "Shop.GstLookupExpired", _, _):
             if forCustomer {
                 parties.customerDraft.lookupExpired = true

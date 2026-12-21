@@ -97,8 +97,8 @@ extension RetailModel {
             return
         }
         switch failure {
-        case .expired, .superseded:
-            expireSessionFromWorkspace()
+        case .expired, .secondFactor, .superseded:
+            expireSessionFromWorkspace(failure)
         case .rejected(403, _, _, _):
             dashboard.overview = nil
             dashboard.errorKey = failure.message

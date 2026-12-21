@@ -126,7 +126,7 @@ extension MerchantSession {
             return .current(newAccount)
         } catch let failure as MerchantFailure {
             switch failure {
-            case .expired, .superseded, .storage:
+            case .expired, .secondFactor, .superseded, .storage:
                 throw failure
             case .rejected(409, "Licence.Busy", _, _):
                 try vault.save(ShopAttempt(draft: payload, outcome: .busy), for: key)

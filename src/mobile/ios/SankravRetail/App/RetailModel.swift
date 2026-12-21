@@ -88,7 +88,14 @@ final class RetailModel {
 
     func login() {
         let intent: OwnerIntent? = notice == "account_mfa" ? .signIn : nil
-        execute { try await self.launch(intent) }
+        let retry = notice == "account_unavailable"
+        execute {
+            if retry, let session = try await self.session.restore() {
+                try await self.open(session)
+            } else {
+                try await self.launch(intent)
+            }
+        }
     }
 
     func openAccount() {
@@ -306,9 +313,9 @@ final class RetailModel {
             && account?.activeShopID == expected.activeShopID
     }
 
-    func expireSessionFromWorkspace() {
+    func expireSessionFromWorkspace(_ failure: MerchantFailure = .expired) {
         resetIdentity()
-        notice = "session_expired"
+        notice = failure == .secondFactor ? "account_mfa" : "session_expired"
     }
 
     private func open(_ account: Account) async throws {
@@ -421,9 +428,8 @@ final class RetailModel {
             return
         }
         switch failure {
-        case .expired, .superseded:
-            if destination != .identity { resetIdentity() }
-            notice = "session_expired"
+        case .expired, .superseded, .secondFactor:
+            expireSessionFromWorkspace(failure)
             return
         case .rejected(_, "Shop.GstLookupExpired", _, _):
             shop.step = .registration

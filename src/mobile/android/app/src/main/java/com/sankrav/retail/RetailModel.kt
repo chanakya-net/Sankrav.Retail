@@ -473,8 +473,8 @@ internal class RetailModel(
                 fail(problem)
             } catch (error: ApiFailure) {
                 handleRequestError(error)
-            } catch (_: SessionExpired) {
-                signOut(Problem(R.string.session_expired))
+            } catch (failure: SessionExpired) {
+                signOut(failure.problem)
             } catch (_: ScopeChanged) {
                 signOut(Problem(R.string.session_expired))
             } catch (_: StorageFailure) {

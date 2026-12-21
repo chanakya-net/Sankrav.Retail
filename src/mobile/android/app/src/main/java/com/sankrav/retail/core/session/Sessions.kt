@@ -26,6 +26,7 @@ import java.util.Base64
 private data class Revocation(
     val digest: String,
     val expiresAt: String,
+    val replacedBySessionId: String? = null,
 ) {
     override fun toString() = "Revocation"
 }
@@ -52,16 +53,27 @@ internal class Sessions(
 
     suspend fun restore(): Account? =
         rotation.withLock {
+            if (requiresMfa()) throw SessionExpired(requireMfa = true)
             if (detached || !store.read(SIGNED_OUT).isNullOrEmpty()) return null
             current?.let { return it.account }
             val saved = store.load<Credential>(KEY) ?: return null
             rotate(saved, null).account
         }
 
-    suspend fun signIn(result: Authentication): Account =
-        rotation.withLock {
-            publish(result, null).account
+    suspend fun signIn(result: Authentication): Account {
+        val (installed, replacing) =
+            rotation.withLock {
+                val replacing = current != null
+                publish(result, null).account to replacing
+            }
+        if (replacing) {
+            retrySignOut()
+            rotation.withLock { verify(installed) }
         }
+        return installed
+    }
+
+    suspend fun requiresMfa(): Boolean = store.read(SIGNED_OUT) == MFA
 
     suspend fun discard(result: Authentication) {
         val digest = hash(result.refreshToken)
@@ -131,21 +143,30 @@ internal class Sessions(
             val queue = rotation.withLock { store.load<List<Revocation>>(QUEUE) } ?: return@withLock
             val delivered =
                 queue.filter {
-                    !it.expiresAt.instant().isAfter(clock.instant()) || revoke(it.digest)
+                    !it.expiresAt.instant().isAfter(clock.instant()) || revoke(it.digest, it.replacedBySessionId)
                 }
             if (delivered.isNotEmpty()) {
-                rotation.withLock {
-                    val remaining = store.load<List<Revocation>>(QUEUE).orEmpty() - delivered.toSet()
-                    if (remaining.isEmpty()) store.write(QUEUE, "") else store.save(QUEUE, remaining)
-                }
+                rotation.withLock { removeDelivered(delivered.toSet()) }
             }
         }
+
+    private suspend fun removeDelivered(delivered: Set<Revocation>) {
+        val remaining = store.load<List<Revocation>>(QUEUE).orEmpty() - delivered
+        if (remaining.isEmpty()) store.write(QUEUE, "") else store.save(QUEUE, remaining)
+    }
 
     private fun hash(token: String): String =
         Base64.getUrlEncoder().withoutPadding().encodeToString(MessageDigest.getInstance("SHA-256").digest(token.encodeToByteArray()))
 
-    private suspend fun revoke(digest: String): Boolean {
-        val body = buildJsonObject { put("refreshTokenHash", digest) }
+    private suspend fun revoke(
+        digest: String,
+        replacement: String? = null,
+    ): Boolean {
+        val body =
+            buildJsonObject {
+                put("refreshTokenHash", digest)
+                replacement?.let { put("replacedBySessionId", it) }
+            }
         return try {
             api.exchange("auth/token/revoke", null, body.toString())
             true
@@ -285,13 +306,7 @@ internal class Sessions(
             } catch (_: ProtocolFailure) {
                 throw SessionExpired()
             } catch (failure: ApiFailure) {
-                // Explicitly refused before rotation. An uncertain response still consumes the credential.
-                if (failure.paused()) {
-                    store.save(KEY, old)
-                    current = prior
-                    throw failure
-                }
-                throw SessionExpired()
+                refused(failure, old, prior, token)
             }
         if (!old.accepts(result)) {
             throw SessionExpired()
@@ -301,6 +316,29 @@ internal class Sessions(
             if (result.activeShopId != scope.activeShopId || next?.role != scope.activeShop?.role) throw SessionExpired()
         }
         return publish(result, scope)
+    }
+
+    private suspend fun refused(
+        failure: ApiFailure,
+        old: Credential,
+        prior: Live?,
+        token: String,
+    ): Nothing {
+        if (failure.paused()) {
+            store.save(KEY, old)
+            current = prior
+            throw failure
+        }
+        if (failure.status == 403 && failure.code == "Account.SecondFactorNeeded") {
+            detached = true
+            val item = Revocation(hash(token), old.expiresAt)
+            enqueue(item)
+            store.write(SIGNED_OUT, MFA)
+            store.write(KEY, "")
+            if (revoke(item.digest)) removeDelivered(setOf(item))
+            throw SessionExpired(requireMfa = true)
+        }
+        throw SessionExpired()
     }
 
     private suspend fun publish(
@@ -319,10 +357,19 @@ internal class Sessions(
         }
         val credential = Credential(userId, sessionId, response.activeShopId, response.refreshTokenExpiresAt, response.refreshToken)
         val account = Account(userId, sessionId, response.activeShopId, shops, previous?.epoch ?: ++epoch)
+        retirePrevious(credential)
         store.save(KEY, credential)
         if (previous == null && !store.read(SIGNED_OUT).isNullOrEmpty()) store.write(SIGNED_OUT, "")
         detached = false
         return Live(account, response.accessToken, accessEnd, credential).also { current = it }
+    }
+
+    private suspend fun retirePrevious(replacement: Credential) {
+        val prior = current?.credential ?: return
+        val token = prior.refreshToken ?: return
+        if (prior.sessionId != replacement.sessionId && token != replacement.refreshToken) {
+            enqueue(Revocation(hash(token), prior.expiresAt, replacement.sessionId))
+        }
     }
 
     private fun Credential.accepts(result: Authentication) =
@@ -334,6 +381,7 @@ internal class Sessions(
 
     private companion object {
         const val QUEUE = "session-revoke-v1"
+        const val MFA = "mfa"
         const val KEY = "session-v1"
         const val SIGNED_OUT = "session-logout-v1"
     }

@@ -59,8 +59,8 @@ internal class DashboardClient(
             } else {
                 DashboardLoadResult.Failed(error.safeProblem(), accessDenied = error.status == 403)
             }
-        } catch (_: SessionExpired) {
-            DashboardLoadResult.Expired()
+        } catch (failure: SessionExpired) {
+            DashboardLoadResult.Expired(failure.problem)
         } catch (_: ScopeChanged) {
             DashboardLoadResult.ScopeDropped
         } catch (_: StorageFailure) {

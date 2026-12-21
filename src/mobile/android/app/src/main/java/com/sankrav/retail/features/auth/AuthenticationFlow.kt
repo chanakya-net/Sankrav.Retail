@@ -96,7 +96,7 @@ internal class AuthenticationFlow(
                     put("channel", "android")
                     put("challenge", digest(verifier))
                     put("installationId", id)
-                    put("requireMfa", owner != null)
+                    put("requireMfa", owner != null || sessions.requiresMfa())
                     put("forceFresh", fresh || owner != null)
                 }
             val now = clock.instant()

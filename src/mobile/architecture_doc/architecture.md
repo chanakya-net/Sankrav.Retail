@@ -35,7 +35,9 @@ a fold, and vendor suspension behavior require hardware verification in addition
   and ignore unsolicited or duplicate delivery. Never log the URL, proof or callback. For Owner actions restore
   only the same merchant's intent after two-step verification. A session-bound GST lookup must be repeated.
 - A definitive access-unavailable response before rotation retains the credential. A lost response stays
-  uncertain. Local sign-out queues only a revocation digest and expiry and retries on resume or next sign-in.
+  uncertain. Local sign-out queues a revocation digest and expiry and retries on resume or next sign-in.
+  After step-up include the replacement Retail session ID so the API can preserve a shared central session.
+  A refresh refused for insufficient proof clears the weak session and requires two-step verification on the next launch.
 
 ## First shop and trial
 

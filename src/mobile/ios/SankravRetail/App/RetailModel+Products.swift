@@ -187,8 +187,8 @@ extension RetailModel {
     }
 
     private func handleProductError(_ failure: MerchantFailure) {
-        if failure == .expired || failure == .superseded {
-            expireSessionFromWorkspace()
+        if failure == .expired || failure == .superseded || failure == .secondFactor {
+            expireSessionFromWorkspace(failure)
             return
         }
         products.loading = false

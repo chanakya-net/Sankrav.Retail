@@ -281,8 +281,8 @@ internal class ProductController(
                     } else {
                         fail(account, failure.safeProblem(), submitting)
                     }
-                } catch (_: SessionExpired) {
-                    if (active(account)) expire(Problem(R.string.session_expired))
+                } catch (failure: SessionExpired) {
+                    if (active(account)) expire(failure.problem)
                 } catch (_: ScopeChanged) {
                     return@launch
                 } catch (_: StorageFailure) {

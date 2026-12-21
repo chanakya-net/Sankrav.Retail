@@ -5,6 +5,7 @@ import Synchronization
 enum VaultKey: Hashable, Sendable {
     case session
     case accountLogin
+    case accountMFA
     case accountDevice
     case accountReturn
     case revocations
@@ -20,6 +21,7 @@ enum VaultKey: Hashable, Sendable {
         switch self {
         case .session: "session-v1"
         case .accountLogin: "account-login"
+        case .accountMFA: "account-mfa"
         case .accountDevice: "account-device"
         case .accountReturn: "account-return"
         case .revocations: "account-revocations"
@@ -105,7 +107,8 @@ struct KeychainVault: SecureVault {
         // Unsettled operations remain recoverable after fresh sign-in by the original user and shop.
         let account: String
         switch key {
-        case .session, .draft, .party, .product, .accountLogin, .accountDevice, .accountReturn, .revocations:
+        case .session, .draft, .party, .product, .accountLogin, .accountMFA, .accountDevice, .accountReturn,
+            .revocations:
             account = try Installation.identifier() + "." + key.name
         default: account = key.name
         }

@@ -110,7 +110,7 @@ extension MerchantSession {
         let start = AppStart(
             installationId: id,
             challenge: encode(Data(SHA256.hash(data: Data(verifier.utf8)))),
-            requireMfa: owner != nil,
+            requireMfa: try owner != nil || vault.read(.accountMFA) != nil,
             forceFresh: fresh || owner != nil
         )
         let request = try Request.post("identity/app/start", start)
@@ -162,7 +162,7 @@ extension MerchantSession {
                 try await discard(session)
                 return .guidance("access_denied")
             }
-            return try .signedIn(admit(session), pending.owner)
+            return try await .signedIn(admit(session), pending.owner)
         case "restart": return .guidance("account_restart")
         case "email-needed": return .guidance("account_email")
         case "second-factor-needed": return .guidance("account_mfa")
