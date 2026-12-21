@@ -221,6 +221,23 @@ public sealed partial class CoverageTransferConsentTests
         await SetRoleAsync("Owner");
         Assert.Equal((Outcome.Stale, "ShopOwnerChanged"), Result(await check()));
 
+        // The disconnected till authenticated at RequestedAt. The next Account proof for
+        // this owner must be at least that recent, even when we restore the billing fixture clock.
+        var clock = s.F.Hosts.Fixture.Clock;
+        var original = clock.Now;
+        try
+        {
+            clock.Now = RequestedAt;
+            await RenewShopConsentAsync(s, id, check);
+        }
+        finally
+        {
+            clock.Now = original;
+        }
+    }
+
+    private static async Task RenewShopConsentAsync(Scenario s, Guid id, Func<Task<CoverageTransferReviewCheck>> check)
+    {
         // The regained owner signs in again and gives a fresh consent for the same displayed terms.
         await CoverageExceptionTests.SignInAtAsync(s.North);
         var shop = await ShopAcceptAsync(s, id);
