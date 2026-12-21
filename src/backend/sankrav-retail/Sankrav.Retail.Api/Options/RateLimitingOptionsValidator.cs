@@ -6,7 +6,7 @@ namespace Sankrav.Retail.Api.Options;
 
 /// <summary>
 /// Guards the settings here that weaken a protection rather than tune it. Mirrors
-/// <c>EmailOptionsValidator</c>: a development affordance is refused outright in any other
+/// other deployment validators: a development affordance is refused outright in any other
 /// environment, so it cannot reach a deployed revision unnoticed.
 /// </summary>
 internal sealed class RateLimitingOptionsValidator(IHostEnvironment? environment = null) : IValidateOptions<RateLimitingOptions>

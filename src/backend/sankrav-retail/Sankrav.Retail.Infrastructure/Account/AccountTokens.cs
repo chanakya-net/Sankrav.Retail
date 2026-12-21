@@ -1,12 +1,12 @@
 using System.Buffers.Text;
 using System.Security.Cryptography;
-using Sankrav.Retail.Application.Common.Security;
+using System.Text;
 
 namespace Sankrav.Retail.Infrastructure.Account;
 
 internal static class AccountTokens
 {
-    internal static string HashToken(string token) => RefreshTokenSecrets.Hash(token);
+    internal static string HashToken(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
     internal static (string Plaintext, string Hash) CreateToken(int length)
     {

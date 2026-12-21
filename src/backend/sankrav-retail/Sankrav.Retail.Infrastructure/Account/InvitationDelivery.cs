@@ -108,7 +108,7 @@ internal sealed class InvitationDelivery(
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         await tenant.EnterAsync(item.ShopId, ct);
         // Withdrawal resets attempts and makes cancellation due immediately. A stale reply must never undo it.
-        await db.ShopInvitations.Where(i => i.Id == item.Id && i.ShopId == item.ShopId && i.Version == item.Version
+        var updated = await db.ShopInvitations.Where(i => i.Id == item.Id && i.ShopId == item.ShopId && i.Version == item.Version
                 && i.AcceptedAt == null && i.RevokedAt == item.RevokedAt && i.NextAttempt == item.NextAttempt
                 && i.Attempts == item.Attempts)
             .ExecuteUpdateAsync(set => set.SetProperty(i => i.NextAttempt, due)
@@ -117,5 +117,9 @@ internal sealed class InvitationDelivery(
                 .SetProperty(i => i.DeliveryState, state)
                 .SetProperty(i => i.Attempts, attempts), ct);
         await tx.CommitAsync(ct);
+        if (updated == 1 && state == "Failed")
+        {
+            AccountMetrics.FailedInvitations.Add(1);
+        }
     }
 }

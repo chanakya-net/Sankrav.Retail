@@ -37,6 +37,7 @@ internal sealed class AccountInbox(
         {
             if (inserted.Remove(ids[i]))
             {
+                AccountMetrics.Lag.Record(Math.Max(0, now.ToUnixTimeSeconds() - events[i].OccurredAt));
                 await ApplyEarlyAsync(stream, events[i], ct);
             }
             else if (!await MatchesStoredAsync(events[i], hashes[i], ct))
@@ -136,6 +137,7 @@ internal sealed class AccountInbox(
             INSERT INTO account_streams(issuer,position,uncertain,quarantined) VALUES({state.Issuer},0,true,true)
             ON CONFLICT(issuer) DO UPDATE SET uncertain=true,quarantined=true
             """, ct);
+        AccountMetrics.Quarantine.Add(1);
         return false;
     }
 
@@ -152,7 +154,7 @@ internal sealed class AccountInbox(
         try
         {
             var page = await client.ReadSnapshotAsync(new SnapshotRequest(prior.Position, 32), ct);
-            await ReconcilePageAsync(prior, page, ct);
+            await ReconcilePageAsync(prior, page, quarantineOnMissingHistory: false, ct);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested && (ProviderCall.Transient(ex) || ProviderCall.Permanent(ex)))
         {
@@ -190,11 +192,15 @@ internal sealed class AccountInbox(
         }
 
         var page = await client.ReadSnapshotAsync(new SnapshotRequest(prior.Position, 500), ct);
-        return await ReconcilePageAsync(prior, page, ct);
+        return await ReconcilePageAsync(prior, page, quarantineOnMissingHistory: true, ct);
     }
 
     // Raw SQL reason: Fetch the original signed inbox payload for this exact snapshot position.
-    private async Task<bool> ReconcilePageAsync(AccountCursor prior, Snapshot page, CancellationToken ct)
+    private async Task<bool> ReconcilePageAsync(
+        AccountCursor prior,
+        Snapshot page,
+        bool quarantineOnMissingHistory,
+        CancellationToken ct)
     {
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var stream = await state.LockAsync(null, ct);
@@ -234,11 +240,12 @@ internal sealed class AccountInbox(
         }
 
         await DrainAsync(stream, ct);
-        if (stream.Uncertain && stream.Position == prior.Position)
+        if (quarantineOnMissingHistory && stream.Uncertain && stream.Position == prior.Position)
         {
             // The provider returned no usable history. The missing subjects are unknown. Block all
             // sessions for the issuer immediately and sweep their rows in bounded groups.
             stream.Quarantined = true;
+            AccountMetrics.Quarantine.Add(1);
             await db.SaveChangesAsync(ct);
         }
 

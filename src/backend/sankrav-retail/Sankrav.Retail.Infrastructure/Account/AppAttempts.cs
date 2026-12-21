@@ -31,7 +31,6 @@ internal sealed record AppBinding(DateTimeOffset Expires, bool ForceFresh, bool 
 
 internal sealed class AppCorrelation
 {
-    internal const string SharedJoin = "shared-join";
     internal string Start { get; set; } = "";
     internal string Completed { get; set; } = "";
 }

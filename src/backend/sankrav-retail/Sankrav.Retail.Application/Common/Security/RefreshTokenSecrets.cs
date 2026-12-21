@@ -8,9 +8,17 @@ public static class RefreshTokenSecrets
 {
     private static readonly OpaqueTokenPrimitives Primitives = new();
 
-    public static OpaqueTokenV1 Create() => Primitives.Create();
+    public static OpaqueTokenV1 Create()
+    {
+        var token = NewToken();
+        return new OpaqueTokenV1(token, Hash(token));
+    }
 
     public static string NewToken() => Primitives.NewToken();
 
-    public static string Hash(string token) => Primitives.Hash(token);
+    // Devices may retain SHA256(token) solely to retry offline sign-out. Never accept the
+    // database lookup value as that capability, even if a backup is exposed.
+    public static string Hash(string token) => LookupHash(Primitives.Hash(token));
+
+    public static string LookupHash(string revocationDigest) => Primitives.Hash("retail:refresh:" + revocationDigest);
 }

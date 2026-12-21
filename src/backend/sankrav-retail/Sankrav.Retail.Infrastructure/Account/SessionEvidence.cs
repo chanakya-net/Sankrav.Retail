@@ -13,7 +13,12 @@ namespace Sankrav.Retail.Infrastructure.Account;
 
 internal static class AccountMetrics
 {
-    internal static readonly Meter Meter = new("Sankrav.Retail.Identity");
+    internal const string Name = "Sankrav.Retail.Account";
+    internal static readonly Meter Meter = new(Name);
+    internal static readonly Counter<long> Quarantine = Meter.CreateCounter<long>("retail.account.quarantines");
+    internal static readonly Counter<long> FailedInvitations = Meter.CreateCounter<long>("retail.account.invitations.failed");
+    internal static readonly Counter<long> Stale = Meter.CreateCounter<long>("retail.account.stale");
+    internal static readonly Histogram<double> Lag = Meter.CreateHistogram<double>("retail.account.event.lag", "s");
     internal static readonly Counter<long> Outcomes = Meter.CreateCounter<long>("retail.identity.outcomes");
     internal static readonly Histogram<double> Status = Meter.CreateHistogram<double>("retail.identity.status.duration", "ms");
     internal static readonly Histogram<long> Pending = Meter.CreateHistogram<long>("retail.identity.pending");
@@ -44,8 +49,10 @@ internal static class ProviderCall
         {
             var response = await client.CheckAsync(new StatusRequest([binding]), ct);
             var now = clock.GetUtcNow();
-            var item = response.Items.Single();
-            if (response.EvaluatedAtUtc <= now.AddSeconds(-300))
+            if (response?.Items is not [{ } item] || response.EvaluatedAtUtc <= now.AddSeconds(-300)
+                || response.EvaluatedAtUtc > now.AddMinutes(1)
+                || (item.Active && (item.ContactVersion == null || item.Revision == null
+                    || item.ExpiresAt == null || item.ExpiresAt > DateTimeOffset.MaxValue.ToUnixTimeSeconds())))
             {
                 throw new AccountUnavailableException();
             }
@@ -88,6 +95,7 @@ internal sealed class StatusGate(IServiceScopeFactory scopes, TimeProvider clock
             return true;
         }
 
+        AccountMetrics.Stale.Add(1);
         var key = (evidence.Link.Id, session.ProviderSid, session.ProviderRevision);
         var pending = _checks.GetOrAdd(key, _ => new Lazy<Task<bool>>(async () =>
         {

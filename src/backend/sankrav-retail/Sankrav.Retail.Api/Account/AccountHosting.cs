@@ -133,13 +133,6 @@ internal static class AccountHosting
     private static async Task<bool> BindBrowserAsync(HttpContext http)
     {
         var request = http.Request;
-        if (string.Equals(request.Path.Value?.TrimEnd('/'), "/api/identity/invitation", StringComparison.OrdinalIgnoreCase)
-            && request.Headers["X-Retail-Shared-Device"] == "true")
-        {
-            http.RequestServices.GetRequiredService<AppCorrelation>().Start = AppCorrelation.SharedJoin;
-            return true;
-        }
-
         var cookie = request.Cookies[AppAttempts.Cookie];
         if (!AppAttempts.Valid(cookie) || !request.HasJsonContentType()
             || !string.Equals(request.Path.Value?.TrimEnd('/'), "/api/identity/start", StringComparison.OrdinalIgnoreCase))

@@ -33,31 +33,10 @@ public static partial class Errors
         public static Error InvitationNotAcceptable =>
             Error.Validation("Users.InvitationNotAcceptable", "This invitation is expired, already used, or has been withdrawn.");
 
-        public static Error InvitationWrongAccount =>
-            Error.Forbidden("Users.InvitationWrongAccount", "This invitation was sent to a different verified email address.");
-
-        public static Error InvitationRequiresVerifiedEmail =>
-            Error.Forbidden("Users.InvitationRequiresVerifiedEmail", "Verify your email address before accepting a shop invitation.");
-
         public static Error InvitationBudgetExhausted =>
             Error.Conflict("Users.InvitationBudgetExhausted", "Too many invitations were sent for this shop recently. Try again later.");
 
         public static Error InvitationAlreadyMember =>
             Error.Conflict("Users.InvitationAlreadyMember", "That email address already has an active membership in this shop.");
-
-        public static Error InvitationDeliveryUnavailable =>
-            Error.Failure(
-                "Users.InvitationDeliveryUnavailable",
-                "Email delivery is temporarily unavailable, so invitations cannot be sent.");
-
-        public static Error InvitationOnboardingUnavailable =>
-            Error.Validation(
-                "Users.InvitationOnboardingUnavailable",
-                "This invitation is no longer available.");
-
-        public static Error InvitationRequiresSignIn =>
-            Error.Conflict(
-                "Users.InvitationRequiresSignIn",
-                "An account already exists for this email address. Sign in to accept this invitation.");
     }
 }

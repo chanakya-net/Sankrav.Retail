@@ -44,7 +44,8 @@ public sealed class AuthController(IMessageBus bus) : ControllerBase
         if (hash == null && request.RefreshTokenHash is { Length: 43 } digest
             && System.Buffers.Text.Base64Url.IsValid(digest))
         {
-            hash = Convert.ToHexString(System.Buffers.Text.Base64Url.DecodeFromChars(digest));
+            var hex = Convert.ToHexString(System.Buffers.Text.Base64Url.DecodeFromChars(digest));
+            hash = Application.Common.Security.RefreshTokenSecrets.LookupHash(hex);
         }
 
         if (hash == null)

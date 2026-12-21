@@ -73,3 +73,33 @@ and receiver hostnames, a read-only secret directory and a protected, writable k
 Use `Account:AdmissionPaused` to pause new admissions during recovery. Restore the recovery epoch separately
 from the database. Operators must not bypass verified email or second-factor checks. Recover factors in Sankrav
 Account. A rollback after onboarding must preserve business history and repair forward.
+
+Run the local browser smoke with an isolated Chromium profile and synthetic mail after startup.
+
+```sh
+IDENTITY_CERT_FILE=/path/to/Sankrav.Identity/.local-certs/accounts.sankrav.test.pem bun scripts/dev/test-retail-account.mjs
+```
+
+### Recovery and monitoring
+
+Alert on increases in the Account quarantine and failed invitation counters, sustained event lag, stale
+status calls or persistent worker backlogs. A conflicting event or an unrecoverable gap blocks access
+and triggers a bounded session sweep. Pause admissions, compare the cursor and stored event IDs with the
+provider and resolve the conflict at the source. Confirm the provider can replay the missing range.
+After all bound sessions are revoked, use a privileged connection to the merchant database.
+
+```sh
+psql -v issuer="$VERIFIED_ISSUER" -v last_good_position="$VERIFIED_CURSOR" -f scripts/dev/recover-account-stream.sql
+```
+
+Require one returned row. Check the worker catches up and both flags clear before resuming admissions.
+If the stream returns to quarantine, keep admissions paused and restore the missing history. Never
+advance the cursor by hand or reactivate old sessions.
+
+### Hosted cutover
+
+Hold the Retail merge until the target has a fresh merchant database, the Account registration,
+separate secret mounts and shared key ring, private receiver and public edge. The checked-in hosted
+development infrastructure still provisions the previous authentication environment. Do not run a
+hosted deployment against it. Validate verified links with the release signing identities before
+distributing apps. The local overlay is only for development.
