@@ -209,6 +209,16 @@ internal static class AccessStatusFixture
         };
     }
 
+    internal static async Task<Merchant> ChangeVerifiedEmailAsync(Merchant merchant)
+    {
+        var email = BillingAccountsFixture.UniqueEmail();
+        var host = AccountTestSession.Factory(merchant.Client);
+        host.Services.GetRequiredService<SyntheticAccounts>().ChangeEmail(merchant.Email, email);
+        merchant.Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer",
+            await BillingDelegationTests.LoginAsync(merchant.Client, email));
+        return merchant with { Email = email };
+    }
+
     /// <summary>An owner whose shop is created through the real shop route, so every trading prerequisite exists.</summary>
     internal static async Task<Merchant> CreateTradingShopAsync(Hosts host)
     {

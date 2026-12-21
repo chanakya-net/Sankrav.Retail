@@ -13,13 +13,13 @@ namespace Sankrav.Retail.SharedSecurityConsumerRegressionTests;
 public sealed partial class ConsumerTests
 {
     [Fact]
-    public async Task PreExtractionRefreshCredentialStillRotates()
+    public async Task AccountBoundRefreshCredentialRotatesAndReplayEndsTheSession()
     {
         var merchant = await database.SeedMerchantAsync();
         using var host = new MerchantHost(database.MerchantRuntime);
         using var client = SecurityFixtures.HttpsClient(host);
         var auth = await LoginAsync(host, merchant.Email!);
-        var parent = await StoreLegacyRefreshAsync(
+        var parent = await StoreBoundRefreshAsync(
             merchant,
             auth.SessionId!.Value,
             auth.RefreshTokenExpiresAt,
@@ -51,7 +51,7 @@ public sealed partial class ConsumerTests
         var (legacyToken, hash) = seconds < 0
             ? SecurityFixtures.LegacyBeforeExpiry
             : SecurityFixtures.LegacyAtExpiry;
-        var parent = await StoreLegacyRefreshAsync(merchant, auth.SessionId!.Value, expires, hash);
+        var parent = await StoreBoundRefreshAsync(merchant, auth.SessionId!.Value, expires, hash);
 
         using var result = await RefreshAsync(client, legacyToken);
         Assert.Equal(expected, result.StatusCode);
@@ -67,7 +67,7 @@ public sealed partial class ConsumerTests
         using var client = SecurityFixtures.HttpsClient(host);
         var auth = await LoginAsync(host, merchant.Email!);
         var (legacyToken, hash) = SecurityFixtures.LegacyConcurrent;
-        var parent = await StoreLegacyRefreshAsync(merchant, auth.SessionId!.Value, auth.RefreshTokenExpiresAt, hash);
+        var parent = await StoreBoundRefreshAsync(merchant, auth.SessionId!.Value, auth.RefreshTokenExpiresAt, hash);
 
         await using var connection = new NpgsqlConnection(database.Bootstrap("merchant").ConnectionString);
         await connection.OpenAsync();
@@ -119,10 +119,10 @@ public sealed partial class ConsumerTests
         }
     }
 
-    private async Task<RefreshToken> StoreLegacyRefreshAsync(User user, Guid sessionId, DateTimeOffset expiry, string hash)
+    private async Task<RefreshToken> StoreBoundRefreshAsync(User user, Guid sessionId, DateTimeOffset expiry, string hash)
     {
         await using var context = database.MerchantOwnerContext();
-        var parent = RefreshToken.Issue(user.Id, sessionId, user.SecurityVersion, hash, expiry);
+        var parent = RefreshToken.Issue(user.Id, sessionId, user.SecurityVersion, LookupHash(hash), expiry);
         context.RefreshTokens.Add(parent);
         await context.SaveChangesAsync();
         return parent;
@@ -137,11 +137,15 @@ public sealed partial class ConsumerTests
         Assert.NotNull(savedParent.ConsumedAt);
         Assert.Equal(parent.AuthSessionId, savedChild.AuthSessionId);
         Assert.Equal(savedChild.AuthSessionId, successor.SessionId);
-        var expectedHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(successor.RefreshToken)));
-        Assert.True(string.Equals(expectedHash, savedChild.TokenHash, StringComparison.Ordinal), "Only a SHA-256 hash is stored.");
+        var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(successor.RefreshToken)));
+        Assert.NotEqual(digest, savedChild.TokenHash);
+        Assert.Equal(LookupHash(digest), savedChild.TokenHash);
         Assert.Equal(revoked, savedChild.IsRevoked);
         Assert.Equal(revoked, session.RevokedAt.HasValue);
     }
+
+    private static string LookupHash(string digest) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("retail:refresh:" + digest)));
 
     private static Task<HttpResponseMessage> RefreshAsync(HttpClient client, string refreshToken) =>
         client.PostAsJsonAsync("/api/auth/token/refresh", new { refreshToken });

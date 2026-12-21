@@ -99,16 +99,6 @@ public sealed partial class ShopTrialTests
         await scope.ServiceProvider.GetRequiredService<TrialActivationDelivery>().DrainAsync(CancellationToken.None);
     }
 
-    private static async Task<Merchant> ChangeVerifiedEmailAsync(Merchant merchant)
-    {
-        var email = BillingAccountsFixture.UniqueEmail();
-        var host = AccountTestSession.Factory(merchant.Client);
-        host.Services.GetRequiredService<SyntheticAccounts>().ChangeEmail(merchant.Email, email);
-        merchant.Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer",
-            await BillingDelegationTests.LoginAsync(merchant.Client, email));
-        return merchant with { Email = email };
-    }
-
     private static Task RevokeOwnerAsync(Hosts hosts, Merchant owner) => LicensingPostgreSqlFixture.ExecuteAsync(
         hosts.MerchantDb, $"""
         UPDATE public.shop_memberships SET role = 'Manager', authority_version = authority_version + 1

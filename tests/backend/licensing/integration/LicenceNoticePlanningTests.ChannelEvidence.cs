@@ -1,7 +1,6 @@
 using System.Net.Http.Json;
 using Sankrav.Retail.Shared.Contracts.V1;
 using Npgsql;
-using Microsoft.Extensions.DependencyInjection;
 using static Sankrav.Retail.Admin.Integration.Tests.AccessStatusFixture;
 using static Sankrav.Retail.Admin.Integration.Tests.SubscriptionRenewalFixture;
 
@@ -23,11 +22,7 @@ public sealed partial class LicenceNoticePlanningTests
 
         var initial = await ReadJobsForRecipientAsync(paid.Hosts.LicensingOwner, package.Account, "Account", $"user:{member.UserId:D}");
         Assert.Empty(initial);
-        var email = BillingAccountsFixture.UniqueEmail();
-        var factory = AccountTestSession.Factory(member.Client);
-        factory.Services.GetRequiredService<SyntheticAccounts>().ChangeEmail(member.Email, email);
-        using var refreshed = await factory.SignInAsync(email, "Billing Fixture");
-        member = member with { Email = email };
+        member = await ChangeVerifiedEmailAsync(member);
         await RunPlannerPassAsync(paid.Hosts.Licensing.Services);
         var planned = await ReadJobsForRecipientAsync(paid.Hosts.LicensingOwner, package.Account, "Account", $"user:{member.UserId:D}");
         Assert.Equal(5, planned.Count);
