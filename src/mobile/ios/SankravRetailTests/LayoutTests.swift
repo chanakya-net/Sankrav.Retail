@@ -17,118 +17,16 @@ final class LayoutTests: XCTestCase {
         return screen
     }
 
-    func testLiveIdentifierAndCursorSurviveBothDirectionsAndKeyboardResize() async throws {
+    func testAccountEntryNeverNavigatesAutomatically() async throws {
         let device = TestDevice()
         let screen = try await setup(device)
         defer { screen.close() }
-        try await screen.resize(outer)
-        let initial = try screen.input("identifier")
-        XCTAssertTrue(initial.becomeFirstResponder())
-        defer { initial.resignFirstResponder() }
-        initial.text = "sample"
-        initial.sendActions(for: .editingChanged)
-        let position = try XCTUnwrap(initial.position(from: initial.beginningOfDocument, offset: 3))
-        initial.selectedTextRange = initial.textRange(from: position, to: position)
-        var prefix = "sam"
-        let sizes = [inner, outer, inner, short, inner, outer]
-        for (size, character) in zip(sizes, "abcdef") {
+        for size in [outer, inner, short, outer] {
             try await screen.resize(size)
-            let current = try screen.input("identifier")
-            XCTAssertTrue(current === initial)
-            XCTAssertTrue(current.isFirstResponder)
-            XCTAssertEqual(current.text, prefix + "ple")
-            XCTAssertEqual(screen.model.identity.identifier, prefix + "ple")
-            let selection = try XCTUnwrap(current.selectedTextRange)
-            XCTAssertTrue(selection.isEmpty)
-            XCTAssertEqual(current.offset(from: current.beginningOfDocument, to: selection.start), prefix.count)
-            current.insertText(String(character))
-            prefix.append(character)
-            XCTAssertEqual(current.text, prefix + "ple")
-            XCTAssertEqual(screen.model.identity.identifier, prefix + "ple")
-            XCTAssertGreaterThanOrEqual(current.bounds.height, Measure.touch)
+            XCTAssertEqual(screen.model.destination, .identity)
         }
-        let count = await device.api.writes(to: "auth/login")
+        let count = await device.api.writes(to: "identity/app/start")
         XCTAssertEqual(count, 0)
-    }
-
-    func testEmailPhoneAndPasswordRecoveryKeepCurrentTaskAndNeverResendOnResize() async throws {
-        let device = TestDevice()
-        await device.api.add(.reply(device.reply(#"{"enabled":true}"#)))
-        let screen = try await setup(device)
-        defer { screen.close() }
-        let model = screen.model
-        for purpose in [EmailPurpose.registration, .reset] {
-            model.navigate(.mail(purpose))
-            try await screen.resize(inner)
-            let field = try screen.input("email")
-            field.text = "example@example.test"
-            field.sendActions(for: .editingChanged)
-            await device.api.add(.reply(device.reply("{}", status: 202)))
-            model.sendEmail(purpose)
-            try await model.awaitReady()
-            for size in [outer, inner, outer] {
-                try await screen.resize(size)
-                XCTAssertEqual(model.identity.step, .inbox(purpose))
-                XCTAssertEqual(model.identity.email, "example@example.test")
-            }
-            model.navigate(.login)
-        }
-        model.navigate(.phone(.enrollment))
-        model.identity.phone = "9876543210"
-        let challenge = device.reply(
-            """
-            {"challengeId":"\(UUID())","maskedDestination":"***","resendAllowedAt":"2099-02-20T10:10:00Z",
-            "expiresAt":"2099-02-20T10:12:00Z"}
-            """
-        )
-        await device.api.add(.reply(challenge))
-        model.sendCode(.enrollment)
-        try await model.awaitReady()
-        model.identity.firstName = "Example"
-        model.identity.code = "1234"
-        for size in [inner, outer, inner] {
-            try await screen.resize(size)
-            XCTAssertEqual(try screen.input("first_name").text, "Example")
-            XCTAssertEqual(try screen.input("code_label").text, "1234")
-        }
-        let calls = await device.api.requests.filter { $0.body != nil }
-        XCTAssertEqual(calls.count, 3)
-        XCTAssertNil(try device.vault.read(.session))
-    }
-
-    func testVerificationCodeSurvivesResizeButIsClearedForANewChallenge() async throws {
-        let device = TestDevice()
-        await device.api.add(.reply(device.reply(#"{"enabled":true}"#)))
-        let screen = try await setup(device)
-        defer { screen.close() }
-        let model = screen.model
-        let challenge = PhoneChallenge(
-            challengeId: UUID(),
-            maskedDestination: "••••1234",
-            resendAllowedAt: .distantPast,
-            expiresAt: .now.addingTimeInterval(300)
-        )
-        model.identity.move(to: .code(.enrollment, challenge))
-        try await screen.resize(outer)
-        let code = try screen.input("code_label")
-        XCTAssertEqual(code.textContentType, .oneTimeCode)
-        code.text = "001234"
-        code.sendActions(for: .editingChanged)
-        model.identity.firstName = "Ananya"
-        try await screen.resize(inner)
-        XCTAssertEqual(try screen.input("code_label").text, "001234")
-        let next = PhoneChallenge(
-            challengeId: UUID(),
-            maskedDestination: challenge.maskedDestination,
-            resendAllowedAt: .distantPast,
-            expiresAt: challenge.expiresAt
-        )
-        model.identity.move(to: .code(.enrollment, next))
-        try await screen.resize(outer)
-        XCTAssertEqual(try screen.input("code_label").text, "")
-        XCTAssertEqual(try screen.input("first_name").text, "Ananya")
-        let writes = await device.api.writes(to: "auth/phone/enrollment/request")
-        XCTAssertEqual(writes, 0)
     }
 
     func testManualGSTEntryPreservesShopAndFocusThroughResizing() async throws {
@@ -311,7 +209,7 @@ final class LayoutTests: XCTestCase {
         let login = String(decoding: device.login().data, as: UTF8.self)
             .replacingOccurrences(of: device.memberships, with: shops)
         await device.api.add(.reply(device.reply(login)))
-        _ = try await device.session.passwordLogin(identifier: "owner@example.test", password: "fixture")
+        _ = try await device.session.fixtureAccount()
         return (other, shops)
     }
 

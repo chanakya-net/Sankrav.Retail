@@ -8,8 +8,8 @@ import XCTest
 @MainActor
 final class MerchantIntegrationTests: XCTestCase {
     private struct Input: Decodable {
-        let identifier: String
-        let password: String
+        let session: SignedInResponse
+        let recoverySession: SignedInResponse?
         let origin: String
         let recoverLostResponses: Bool?
         let gstin: String?
@@ -21,7 +21,7 @@ final class MerchantIntegrationTests: XCTestCase {
         }
         let input = try JSONDecoder().decode(Input.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
         let session = try setup(input)
-        let original = try await session.passwordLogin(identifier: input.identifier, password: input.password)
+        let original = try await session.admit(input.session)
         let active = try await onboard(session, original, input)
         let confirmed = try await activateTrial(session, active)
         XCTAssertGreaterThan(confirmed, Date())
@@ -38,41 +38,6 @@ final class MerchantIntegrationTests: XCTestCase {
         try await restarted.signOut()
         let signedOut = try await restarted.restore()
         XCTAssertNil(signedOut)
-        if ProcessInfo.processInfo.environment["MERCHANT_FORM"] == "1" {
-            try await nativeForm(input, expected: active)
-        }
-    }
-
-    // Use an offscreen hosting controller. Neither the identifier nor secure text is sent to the UI test logger.
-    private func nativeForm(_ input: Input, expected: Account) async throws {
-        let session = try setup(input)
-        let model = RetailModel(session: session)
-        let screen = HostedScreen(model)
-        defer { screen.close() }
-        model.start()
-        try await model.awaitReady()
-        try await screen.resize(CGSize(width: 390, height: 844))
-        let name = try screen.input("identifier")
-        name.text = input.identifier
-        name.sendActions(for: .editingChanged)
-        try await screen.resize(CGSize(width: 1024, height: 768))
-        let security = try screen.input("password")
-        XCTAssertTrue(security.isSecureTextEntry)
-        security.text = input.password
-        security.sendActions(for: .editingChanged)
-        try await screen.resize(CGSize(width: 390, height: 844))
-        let current = try screen.input("password")
-        XCTAssertTrue(current.delegate?.textFieldShouldReturn?(current) == true)
-        try await model.awaitReady()
-        guard model.destination == .trial, case .active = model.trial else {
-            return XCTFail("The native login screen did not resolve the trial")
-        }
-        XCTAssertTrue(model.account?.userID == expected.userID)
-        XCTAssertTrue(model.account?.activeShopID == expected.activeShopID)
-        XCTAssertTrue(model.identity.password.isEmpty)
-        model.logout()
-        try await model.awaitReady()
-        XCTAssertNil(model.account)
     }
 
     private func setup(_ input: Input) throws -> MerchantSession {
@@ -95,7 +60,7 @@ final class MerchantIntegrationTests: XCTestCase {
             case .expired, .superseded, .shopUncertain: break
             default: throw failure
             }
-            let recovered = try await session.passwordLogin(identifier: input.identifier, password: input.password)
+            let recovered = try await session.admit(XCTUnwrap(input.recoverySession))
             guard recovered.userID == original.userID, recovered.memberships.count == 1,
                 let saved = recovered.memberships.first, saved.role == "Owner"
             else { throw MerchantFailure.shopUncertain }

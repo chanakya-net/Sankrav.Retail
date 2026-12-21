@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import UIKit
 
 enum Destination: Equatable {
     case startup
@@ -17,11 +18,9 @@ final class RetailModel {
     private(set) var destination = Destination.startup
     private(set) var account: Account?
     private(set) var busy = false
-    private(set) var phoneEnabled = false
-    private(set) var phoneUnavailable = false
+    @ObservationIgnored private let browser = AccountBrowser()
+    @ObservationIgnored private var returnLink: URL?
     private(set) var logoutIncomplete = false
-    private(set) var deletionNotice: String?
-    @ObservationIgnored private var availabilityTask: Task<Void, Never>?
     var notice: String?
     private(set) var retryAt: Date?
     private(set) var trial = TrialState.loading
@@ -34,8 +33,6 @@ final class RetailModel {
     var parties = PartiesState() {
         didSet { recordEditChange(from: oldValue) }
     }
-    private(set) var deletionRequested = false
-    var identity = IdentityForm()
     var shop = ShopDraft() {
         didSet { if destination == .shop { saveShopEdit() } }
     }
@@ -68,7 +65,7 @@ final class RetailModel {
                 try await self.open(account)
             } else {
                 self.destination = .identity
-                self.loadAvailability()
+                await self.session.flushSignOuts()
             }
         }
     }
@@ -76,7 +73,7 @@ final class RetailModel {
     func changeActivity(active: Bool) {
         inForeground = active
         if active {
-            if destination == .identity { loadAvailability() }
+            Task { await session.flushSignOuts() }
             guard destination == .trial else { return }
             if dashboardShop != nil, !subscription.loading { refreshSubscription() }
             switch trial {
@@ -89,62 +86,61 @@ final class RetailModel {
         }
     }
 
-    func navigate(_ step: IdentityStep) {
-        guard !busy else { return }
-        notice = nil
-        identity.move(to: step)
-    }
-
     func login() {
-        guard !busy else { return }
-        guard let name = identity.identifier.nonempty, !identity.password.isEmpty else {
-            notice = "validation_failed"
-            return
-        }
-        let secret = identity.password
+        let intent: OwnerIntent? = notice == "account_mfa" ? .signIn : nil
+        execute { try await self.launch(intent) }
+    }
+
+    func openAccount() {
         execute {
-            let account = try await self.session.passwordLogin(identifier: name, password: secret)
-            try await self.open(account)
+            let url = try await self.session.accountPortal()
+            if !(await UIApplication.shared.open(url)) { throw MerchantFailure.unconfigured }
         }
     }
 
-    func sendEmail(_ purpose: EmailPurpose) {
-        guard identity.validEmail else {
-            notice = "invalid_email"
-            return
-        }
-        execute {
-            try await self.session.sendEmail(purpose, to: self.identity.email.trimmed)
-            self.identity.move(to: .inbox(purpose))
-        }
-    }
-
-    func sendCode(_ purpose: PhonePurpose) {
-        guard phoneEnabled else {
-            notice = "phone_unavailable"
-            return
-        }
-        guard let number = identity.phone.nonempty else {
-            notice = "invalid_phone"
-            return
-        }
-        if case .code(_, let challenge) = identity.step, challenge.resendAllowedAt > .now { return }
-        execute {
-            let challenge = try await self.session.requestCode(purpose, number: number)
-            self.identity.move(to: .code(purpose, challenge))
+    private func launch(_ owner: OwnerIntent?) async throws {
+        let url = try await session.beginLogin(owner)
+        try browser.present(url) { [weak self] url in
+            guard let self else { return }
+            if let url {
+                self.returned(url)
+            } else {
+                Task { try? await self.session.cancelLogin() }
+            }
         }
     }
 
-    func verifyCode(_ purpose: PhonePurpose, challenge: PhoneChallenge) {
-        guard phoneEnabled else {
-            notice = "phone_unavailable"
-            return
+    func returned(_ url: URL) {
+        guard RetailLinks.code(url) != nil else { return }
+        returnLink = url
+        consumeReturn()
+    }
+
+    private func consumeReturn() {
+        guard let url = returnLink, !busy, destination != .startup, !logoutIncomplete else { return }
+        returnLink = nil
+        let prior = notice
+        execute(ignoreBackoff: true) {
+            switch try await self.session.finishLogin(url) {
+            case nil: self.notice = prior
+            case .guidance(let message): self.notice = message
+            case .signedIn(let account, let intent): try await self.resume(account, intent)
+            }
         }
-        guard identity.step == .code(purpose, challenge) else { return }
-        execute {
-            let input = try self.identity.confirmation(purpose, challenge: challenge)
-            let account = try await self.session.confirmCode(input)
-            try await self.open(account)
+    }
+
+    private func resume(_ account: Account, _ intent: OwnerIntent?) async throws {
+        self.account = account
+        switch intent {
+        case .select(_, let shop) where account.memberships.contains(where: { $0.shopId == shop }):
+            destination = .selection(account.memberships)
+            try await open(session.switchShop(shop, for: account))
+        case .create(_, let body) where account.memberships.isEmpty && body.gstLookupId == nil:
+            shop.restore(body)
+            shop.step = .review
+            destination = .shop
+            try await route(session.createFirstShop(body, for: account))
+        default: try await open(account)
         }
     }
 
@@ -160,29 +156,6 @@ final class RetailModel {
                 throw MerchantFailure.storage
             }
         }
-    }
-
-    func requestDeletion() {
-        guard let account, !deletionRequested else { return }
-        if let retryAt, retryAt > .now {
-            deletionNotice = "throttled"
-            return
-        }
-        deletionNotice = "loading"
-        execute {
-            do {
-                try await self.session.requestDeletion(for: account)
-                self.deletionRequested = true
-                self.deletionNotice = "deletion_requested"
-            } catch {
-                self.deletionNotice = (error as? MerchantFailure)?.message ?? "error_generic"
-                throw error
-            }
-        }
-    }
-
-    func dismissDeletionNotice() {
-        deletionNotice = nil
     }
 
     var canSwitchShop: Bool {
@@ -213,8 +186,13 @@ final class RetailModel {
                 self.destination = .selection(account.memberships)
                 self.resetTrial()
             }
-            let next = try await self.session.switchShop(membership.shopId, for: account)
-            try await self.open(next)
+            do {
+                let next = try await self.session.switchShop(membership.shopId, for: account)
+                try await self.open(next)
+            } catch MerchantFailure.rejected(403, "Account.SecondFactorNeeded", _, _) {
+                self.notice = "account_mfa"
+                try await self.launch(.select(account.userID, membership.shopId))
+            }
         }
     }
 
@@ -256,8 +234,13 @@ final class RetailModel {
         guard let account, destination == .shop, shop.step == .review else { return }
         execute {
             let body = try self.shop.payload()
-            let result = try await self.session.createFirstShop(body, for: account)
-            try await self.route(result)
+            do {
+                let result = try await self.session.createFirstShop(body, for: account)
+                try await self.route(result)
+            } catch MerchantFailure.rejected(403, "Account.SecondFactorNeeded", _, _) {
+                self.notice = "account_mfa"
+                try await self.launch(.create(account.userID, body))
+            }
         }
     }
 
@@ -330,7 +313,6 @@ final class RetailModel {
 
     private func open(_ account: Account) async throws {
         self.account = account
-        identity = IdentityForm()
         destination = .uncertain
         try await route(session.openShops(for: account))
     }
@@ -392,24 +374,6 @@ final class RetailModel {
         }
     }
 
-    func loadAvailability() {
-        availabilityTask?.cancel()
-        availabilityTask = Task { [weak self, session] in
-            let enabled = await session.phoneAvailability()
-            guard let self, !Task.isCancelled, self.destination == .identity else { return }
-            self.phoneUnavailable = enabled == nil
-            self.phoneEnabled = enabled == true
-            if enabled != true {
-                switch self.identity.step {
-                case .phone, .code: self.notice = "phone_unavailable"
-                default: break
-                }
-            } else if self.notice == "phone_unavailable" {
-                self.notice = nil
-            }
-        }
-    }
-
     private func resetTrial() {
         showingShopPicker = false
         poll?.cancel()
@@ -425,12 +389,8 @@ final class RetailModel {
     private func resetIdentity() {
         destination = .identity
         resetTrial()
-        identity = IdentityForm()
         shop = ShopDraft()
         account = nil
-        deletionRequested = false
-        deletionNotice = nil
-        loadAvailability()
     }
 
     private func execute(ignoreBackoff: Bool = false, _ action: @escaping @MainActor () async throws -> Void) {
@@ -442,7 +402,10 @@ final class RetailModel {
         busy = true
         notice = nil
         Task {
-            defer { busy = false }
+            defer {
+                busy = false
+                consumeReturn()
+            }
             do {
                 try await action()
             } catch {
@@ -466,9 +429,6 @@ final class RetailModel {
             shop.step = .registration
         case .rejected(_, "Shop.SelectExistingShop", _, _):
             destination = .recovery
-        case .rejected(_, "Auth.PhoneEnrollmentUnavailable", _, _):
-            phoneEnabled = false
-            identity.move(to: .login)
         case .rejected(403, "Billing.AccountAccessDenied", _, _) where destination == .trial:
             trial = .affiliation(.review)
         case .rejected(403, _, _, _) where destination == .trial:

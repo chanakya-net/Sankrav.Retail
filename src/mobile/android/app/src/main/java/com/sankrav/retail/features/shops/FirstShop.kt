@@ -130,7 +130,7 @@ internal class FirstShop(
                 store.save(intentKey(account), outcome)
             }
 
-            failure.status in setOf(400, 403, 422, 429) -> {
+            failure.status in setOf(400, 403, 422, 429) || failure.code == "Account.AccessUnavailable" -> {
                 store.write(intentKey(account), "")
                 throw failure
             }

@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 struct RefreshCredential: Codable, Equatable {
@@ -20,11 +21,28 @@ struct CurrentSession: Sendable {
     var expires: Date
 }
 
+private struct Revocation: Codable, Equatable {
+    let digest: String
+    let expires: Date
+
+    init(_ credential: RefreshCredential) {
+        digest = Self.hash(credential.secret)
+        expires = credential.expires
+    }
+
+    static func hash(_ secret: String) -> String {
+        Data(SHA256.hash(data: Data(secret.utf8))).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
+}
+
 actor MerchantSession {
     let transport: any MerchantTransport
     let vault: any SecureVault
     private var active: CurrentSession?
-    private var generation = UUID()
+    private(set) var generation = UUID()
+    private var flushing = false
     private var rotation: Task<Account, Error>?
 
     init(transport: any MerchantTransport, vault: any SecureVault) {
@@ -44,37 +62,58 @@ actor MerchantSession {
         return try await rotate(credential)
     }
 
-    func signIn(_ request: Request) async throws -> Account {
-        try clear()
-        let expected = generation
-        let response = try await transport.send(request).validated().decode(SignedInResponse.self)
-        guard generation == expected else { throw MerchantFailure.superseded }
-        return try install(response, replacing: nil)
-    }
-
     func signOut() async throws {
         let credential = active?.credential
         var cleanupFailed = false
         do {
+            if let credential { try queue(credential) }
+            try vault.save(true, for: .signedOut)
+            try vault.replace(nil, for: .accountLogin)
             try clear()
         } catch {
             cleanupFailed = true
-            // If deletion alone failed, make a surviving credential unusable before leaving this actor.
+            generation = UUID()
+            rotation = nil
+            active = nil
             try? vault.save(StoredSession.pending, for: .session)
             try? vault.save(true, for: .signedOut)
         }
-        if let credential { await revoke(credential.secret) }
-        if cleanupFailed { throw MerchantFailure.storage }
+        if cleanupFailed {
+            if let credential { _ = await revoke(Revocation.hash(credential.secret)) }
+            throw MerchantFailure.storage
+        }
+        await flushSignOuts()
     }
 
-    private func revoke(_ secret: String) async {
-        guard let request = try? Request.post("auth/token/revoke", ["refreshToken": secret]) else { return }
-        _ = try? await transport.send(request)
+    private func queue(_ credential: RefreshCredential) throws {
+        var queue = try vault.load([Revocation].self, from: .revocations) ?? []
+        queue.append(Revocation(credential))
+        try vault.save(queue, for: .revocations)
     }
 
-    func requestDeletion(for account: Account) async throws {
-        let response = try await post("auth/account-deletion-requests", ["confirmed": true], for: account)
-        guard response.status == 202 else { throw MerchantFailure.invalidResponse }
+    func flushSignOuts() async {
+        guard !flushing, let pending = try? vault.load([Revocation].self, from: .revocations) else { return }
+        flushing = true
+        defer { flushing = false }
+        for item in pending {
+            if item.expires > .now {
+                guard await revoke(item.digest) else { continue }
+            }
+            guard var queue = try? vault.load([Revocation].self, from: .revocations) else { return }
+            queue.removeAll { $0 == item }
+            if queue.isEmpty {
+                try? vault.replace(nil, for: .revocations)
+            } else {
+                try? vault.save(queue, for: .revocations)
+            }
+        }
+    }
+
+    private func revoke(_ digest: String) async -> Bool {
+        guard let request = try? Request.post("auth/token/revoke", ["refreshTokenHash": digest]),
+            let response = try? await transport.send(request)
+        else { return false }
+        return (200...299).contains(response.status) || [400, 401, 404].contains(response.status)
     }
 
     func read(
@@ -179,8 +218,9 @@ actor MerchantSession {
         }
         let expected = generation
         try vault.save(StoredSession.pending, for: .session)
+        let prior = active
         active = nil
-        let task = Task { try await exchange(credential, expected: expected) }
+        let task = Task { try await exchange(credential, expected: expected, prior: prior) }
         rotation = task
         defer {
             if generation == expected { rotation = nil }
@@ -188,7 +228,9 @@ actor MerchantSession {
         return try await task.value
     }
 
-    private func exchange(_ credential: RefreshCredential, expected: UUID) async throws -> Account {
+    private func exchange(_ credential: RefreshCredential, expected: UUID, prior: CurrentSession?) async throws
+        -> Account
+    {
         struct Renewal: Encodable {
             let refreshToken: String
             let activeShopId: UUID?
@@ -203,16 +245,27 @@ actor MerchantSession {
                 if response.sessionId == credential.sessionID, response.user.id == credential.userID,
                     response.refreshToken != credential.secret, response.refreshToken.headerSafe
                 {
-                    await revoke(response.refreshToken)
+                    _ = await revoke(Revocation.hash(response.refreshToken))
                 }
                 throw MerchantFailure.superseded
             }
             return try install(response, replacing: credential)
+        } catch MerchantFailure.rejected(503, "Account.AccessUnavailable", let retry, _) {
+            guard generation == expected else { throw MerchantFailure.superseded }
+            try vault.save(StoredSession.ready(credential), for: .session)
+            active = prior
+            throw MerchantFailure.rejected(status: 503, code: "Account.AccessUnavailable", retryAfter: retry)
         } catch {
             // Pending is retained. An absent successor can never be recovered by replaying the old secret.
             guard generation == expected else { throw MerchantFailure.superseded }
             throw MerchantFailure.expired
         }
+    }
+
+    func admit(_ response: SignedInResponse) throws -> Account {
+        generation = UUID()
+        rotation = nil
+        return try install(response, replacing: nil)
     }
 
     private func install(_ response: SignedInResponse, replacing prior: RefreshCredential?) throws -> Account {

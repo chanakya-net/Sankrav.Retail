@@ -35,7 +35,6 @@ import com.sankrav.retail.core.session.Shop
 import com.sankrav.retail.core.session.instant
 import com.sankrav.retail.core.ui.Problem
 import com.sankrav.retail.features.auth.AuthAction
-import com.sankrav.retail.features.auth.AuthStep
 import com.sankrav.retail.features.shops.ShopAction
 import com.sankrav.retail.features.shops.ShopDraft
 import com.sankrav.retail.features.shops.ShopState
@@ -89,12 +88,7 @@ internal class MobileTransitionTest {
     }
 
     private fun auth(action: AuthAction) {
-        val form = (state.stage as Stage.Auth).form
-        when (action) {
-            is AuthAction.Edit -> state = state.copy(stage = Stage.Auth(action.value))
-            is AuthAction.Navigate -> state = state.copy(stage = Stage.Auth(form.open(action.step)))
-            else -> submit()
-        }
+        if (action == AuthAction.Submit) submissions++
     }
 
     private fun shops(action: ShopAction) {
@@ -158,59 +152,17 @@ internal class MobileTransitionTest {
     }
 
     @Test
-    fun editSurvivesCompactExpandedAndBackWithSelectionAndHistory() {
+    fun accountActionSurvivesResizeAndDoesNotSubmitUntilTapped() {
         setup(Stage.Auth())
-        field("identifier").performTextInput("one@sample.test")
-        field("identifier").performTextInputSelection(TextRange(3))
+        field("account-login").assertIsEnabled()
         resize(large)
-        compose.onNodeWithTag("companion").assertIsDisplayed()
-        field("identifier").performTextInput("2")
-        resize(small)
-        compose.onNodeWithTag("companion").assertDoesNotExist()
-        field("identifier").assertTextEquals("one2@sample.test")
-        field("register").performClick()
-        resize(large)
-        field("email").assertTextEquals("one2@sample.test")
-        resize(small)
-        assertEquals(AuthStep.Register, (state.stage as Stage.Auth).form.step)
-    }
-
-    @Test
-    fun passwordVisibilityPreservesFocusAndInsertionPoint() {
-        setup(Stage.Auth())
-        val password = field("password")
-        password.performTextInput("ac")
-        password.performTextInputSelection(TextRange(1))
-        compose
-            .onNodeWithContentDescription("Show password")
-            .assert(hasParent(hasTestTag("password")))
-            .performTouchInput { click() }
-        password.assertIsFocused().performTextInput("b")
-        compose.onNodeWithContentDescription("Hide password").performTouchInput { click() }
-        password.assertIsFocused().performTextInput("d")
-        compose.runOnIdle {
-            val form = (state.stage as Stage.Auth).form
-            assertEquals("abdc", form.password)
-            assertEquals(false, form.visiblePassword)
-            assertEquals(0, submissions)
-        }
-    }
-
-    @Test
-    fun languageSplitViewAndShortKeyboardWindowKeepEditingTheSameField() {
-        setup(Stage.Auth(), large)
-        field("identifier").performTextInput("draft")
-        resize(small)
         compose.runOnIdle { locale = "ta-IN" }
-        field("identifier").performTextInput("2")
         resize(short)
-        field("sign-in").assertIsEnabled()
-        resize(large)
-        field("identifier").assertTextEquals("draft2")
-        compose.runOnIdle { state = state.copy(problem = Problem(R.string.invalid_credentials)) }
+        field("account-login").assertIsEnabled()
         resize(small)
-        resize(large)
-        assertEquals(R.string.invalid_credentials, state.problem?.messageId)
+        assertEquals(0, submissions)
+        field("account-login").performClick()
+        compose.runOnIdle { assertEquals(1, submissions) }
     }
 
     @Test

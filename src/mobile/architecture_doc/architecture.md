@@ -29,9 +29,13 @@ a fold, and vendor suspension behavior require hardware verification in addition
 - Hide the workspace as soon as sign-out begins. If credential removal fails, record the local sign-out
   separately and require another cleanup attempt. A replacement token arriving after sign-out must never
   reopen the workspace.
-- Email setup and password reset remain web handoffs. A browser session cannot sign in the native client.
-  Expose SMS only when enabled by the deployment. Use localized messages keyed by safe problem codes and
-  respect server retry timing. Never display raw error bodies or log links, account details or tokens.
+- Sign-in opens Retail's HTTPS page in an Android Custom Tab or an iOS web authentication session. Only the
+  Retail API exchanges proof with Sankrav Account. Persist the pending verifier, installation, handle and expiry
+  in the encrypted store before launch. Validate the exact HTTPS return, consume locally before the one-use POST
+  and ignore unsolicited or duplicate delivery. Never log the URL, proof or callback. For Owner actions restore
+  only the same merchant's intent after two-step verification. A session-bound GST lookup must be repeated.
+- A definitive access-unavailable response before rotation retains the credential. A lost response stays
+  uncertain. Local sign-out queues only a revocation digest and expiry and retries on resume or next sign-in.
 
 ## First shop and trial
 
@@ -80,11 +84,5 @@ synchronization remain deferred. Keep the original signed type identifiers and c
 
 ## Identity review
 
-A user with a live session can request deletion from either app or the merchant web account-deletion page.
-No shop or billing role is needed. Explicit confirmation records the first request time on the authenticated
-identity. The API accepts no target user identifier. Repeated requests leave the original time intact.
-This request does not close a shop, cancel a subscription, remove an identity or erase sales.
-
-Before release, the operator must establish the review and confirmation process, decide how pending invoices
-and statutory records will be handled, verify identity removal and retention, and publish the external page.
-No automated erasure job or outbound confirmation is enabled by this implementation.
+The account menu sends people to Sankrav Account for deletion review. Retail keeps its shop, billing
+and legal history. Only the merchant backend can respond to a central ownership review.

@@ -13,7 +13,7 @@ internal class LoginBenchmark {
     val benchmark = MacrobenchmarkRule()
 
     @Test
-    fun coldLaunchToInputReady() {
+    fun coldLaunchToAccountReady() {
         benchmark.measureRepeated(
             packageName = TARGET,
             metrics = listOf(StartupTimingMetric(), FrameTimingMetric()),
@@ -27,7 +27,7 @@ internal class LoginBenchmark {
     }
 
     @Test
-    fun firstIdentifierKeyFrames() {
+    fun openingPreferencesFrames() {
         benchmark.measureRepeated(
             packageName = TARGET,
             metrics = listOf(FrameTimingMetric()),
@@ -35,7 +35,7 @@ internal class LoginBenchmark {
             iterations = 20,
             setupBlock = { openLogin() },
         ) {
-            typeIdentifier()
+            openPreferences()
         }
     }
 

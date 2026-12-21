@@ -39,7 +39,6 @@ import com.sankrav.retail.theme.Scale
 
 @Composable
 internal fun EntryScreen(
-    step: AuthStep,
     compact: Boolean,
     state: RetailState,
     events: RetailEvents,
@@ -50,22 +49,6 @@ internal fun EntryScreen(
             title = {},
             windowInsets = WindowInsets(0),
             colors = TopAppBarDefaults.topAppBarColors(containerColor = LocalBrand.current.bg),
-            navigationIcon = {
-                if (state.canGoBack) {
-                    IconButton(
-                        onClick = { events.shell(ShellAction.Back) },
-                        enabled = !state.busy,
-                        modifier = Modifier.size(Scale.target),
-                    ) {
-                        val label =
-                            when (step) {
-                                AuthStep.Register, AuthStep.Forgot, AuthStep.PhoneLogin -> R.string.back_to_login
-                                else -> R.string.back
-                            }
-                        Icon(painterResource(R.drawable.ic_arrow_back), stringResource(label))
-                    }
-                }
-            },
             actions = {
                 IconButton(
                     onClick = { events.shell(ShellAction.Settings) },
@@ -86,21 +69,11 @@ internal fun EntryScreen(
                     .padding(Scale.section),
             verticalArrangement = Arrangement.spacedBy(Scale.gap),
         ) {
-            if (compact && (!step.isVerification || LocalDensity.current.fontScale <= 1.5f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Scale.sm),
-                ) {
-                    val login = step == AuthStep.Login
-                    val size = if (login) Scale.control else Scale.symbol
-                    Image(painterResource(R.drawable.brand_symbol), null, Modifier.size(size))
-                    if (!login) {
-                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium)
-                    }
-                }
+            if (compact) {
+                Image(painterResource(R.drawable.brand_symbol), null, Modifier.size(Scale.control))
             }
             Text(
-                stringResource(if (!compact && step == AuthStep.Login) R.string.login else step.title),
+                stringResource(if (compact) R.string.login_title else R.string.login),
                 modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineMedium,
                 color = LocalBrand.current.ink,

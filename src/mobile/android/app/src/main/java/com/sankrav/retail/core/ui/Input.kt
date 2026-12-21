@@ -102,35 +102,21 @@ internal fun Input(
     text: String,
     kind: KeyboardType = KeyboardType.Text,
     tag: String? = null,
-    masked: Boolean = false,
     change: (String) -> Unit,
 ) {
     val caption = stringResource(label)
     val binding = rememberInputBinding(caption, text, tag, change)
     val colors = fieldColors()
-    if (kind == KeyboardType.Password || kind == KeyboardType.NumberPassword) {
-        OutlinedSecureTextField(
-            state = binding.state,
-            modifier = binding.modifier.fillMaxWidth(),
-            enabled = !LocalBusy.current,
-            label = { Text(caption, modifier = Modifier.clearAndSetSemantics {}) },
-            textObfuscationMode = if (masked) TextObfuscationMode.Hidden else TextObfuscationMode.Visible,
-            shape = Scale.corner,
-            colors = colors,
-            keyboardOptions = KeyboardOptions(keyboardType = kind, autoCorrectEnabled = false, imeAction = ImeAction.Done),
-        )
-    } else {
-        OutlinedTextField(
-            state = binding.state,
-            modifier = binding.modifier.fillMaxWidth(),
-            enabled = !LocalBusy.current,
-            label = { Text(caption, modifier = Modifier.clearAndSetSemantics {}) },
-            shape = Scale.corner,
-            colors = colors,
-            lineLimits = TextFieldLineLimits.SingleLine,
-            keyboardOptions = KeyboardOptions(keyboardType = kind, imeAction = ImeAction.Next),
-        )
-    }
+    OutlinedTextField(
+        state = binding.state,
+        modifier = binding.modifier.fillMaxWidth(),
+        enabled = !LocalBusy.current,
+        label = { Text(caption, modifier = Modifier.clearAndSetSemantics {}) },
+        shape = Scale.corner,
+        colors = colors,
+        lineLimits = TextFieldLineLimits.SingleLine,
+        keyboardOptions = KeyboardOptions(keyboardType = kind, imeAction = ImeAction.Next),
+    )
 }
 
 @Composable
@@ -155,46 +141,5 @@ internal fun PrefixedInput(
         colors = fieldColors(),
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(keyboardType = kind, imeAction = ImeAction.Next),
-    )
-}
-
-@Composable
-internal fun PasswordInput(
-    @StringRes label: Int,
-    text: String,
-    masked: Boolean,
-    tag: String? = null,
-    onToggle: () -> Unit,
-    change: (String) -> Unit,
-) {
-    val caption = stringResource(label)
-    val binding = rememberInputBinding(caption, text, tag, change)
-    val toggleLabel = stringResource(if (masked) R.string.show_password else R.string.hide_password)
-    OutlinedSecureTextField(
-        state = binding.state,
-        modifier = binding.modifier.fillMaxWidth(),
-        enabled = !LocalBusy.current,
-        label = { Text(caption, modifier = Modifier.clearAndSetSemantics {}) },
-        textObfuscationMode = if (masked) TextObfuscationMode.Hidden else TextObfuscationMode.Visible,
-        shape = Scale.corner,
-        colors = fieldColors(),
-        keyboardOptions =
-            KeyboardOptions(
-                keyboardType = KeyboardType.Password,
-                autoCorrectEnabled = false,
-                imeAction = ImeAction.Done,
-            ),
-        trailingIcon = {
-            IconButton(
-                onClick = onToggle,
-                enabled = !LocalBusy.current,
-                modifier = Modifier.size(Scale.target),
-            ) {
-                Icon(
-                    painter = painterResource(if (masked) R.drawable.ic_visibility else R.drawable.ic_visibility_off),
-                    contentDescription = toggleLabel,
-                )
-            }
-        },
     )
 }

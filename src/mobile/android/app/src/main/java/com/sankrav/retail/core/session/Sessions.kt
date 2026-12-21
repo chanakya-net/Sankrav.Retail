@@ -13,11 +13,22 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.io.IOException
+import java.security.MessageDigest
 import java.time.Clock
 import java.time.Instant
+import java.util.Base64
+
+@Serializable
+private data class Revocation(
+    val digest: String,
+    val expiresAt: String,
+) {
+    override fun toString() = "Revocation"
+}
 
 internal class Sessions(
     private val api: MerchantApi,
@@ -32,6 +43,7 @@ internal class Sessions(
     )
 
     private val rotation = Mutex()
+    private val revocations = Mutex()
     private var current: Live? = null
     private var epoch = 0L
     private var detached = false
@@ -60,6 +72,13 @@ internal class Sessions(
                 detached = true
                 epoch++
                 try {
+                    if (departing != null) {
+                        val queue = store.load<List<Revocation>>(QUEUE).orEmpty()
+                        departing.credential.refreshToken?.let { token ->
+                            store.save(QUEUE, queue + Revocation(hash(token), departing.credential.expiresAt))
+                        }
+                    }
+                    store.write(SIGNED_OUT, "1")
                     store.write(KEY, "")
                 } catch (failure: StorageFailure) {
                     localFailure = failure
@@ -74,20 +93,51 @@ internal class Sessions(
                 departing
             }
         // A local storage failure must not prevent revocation of a known, unconsumed credential.
-        old?.credential?.refreshToken?.let { revoke(it) }
+        if (localFailure == null) flush() else old?.credential?.refreshToken?.let { revoke(hash(it)) }
         localFailure?.let { throw it }
     }
 
-    private suspend fun revoke(token: String) {
-        val body = buildJsonObject { put("refreshToken", token) }
+    suspend fun retrySignOut() {
         try {
+            flush()
+        } catch (_: StorageFailure) {
+            // Retry the encrypted queue on the next resume.
+            return
+        }
+    }
+
+    suspend fun beforeLogin(): Boolean {
+        flush()
+        return !store.read(SIGNED_OUT).isNullOrEmpty() || store.load<List<Revocation>>(QUEUE).orEmpty().isNotEmpty()
+    }
+
+    suspend fun flush() =
+        revocations.withLock {
+            val queue = rotation.withLock { store.load<List<Revocation>>(QUEUE) } ?: return@withLock
+            val delivered =
+                queue.filter {
+                    !it.expiresAt.instant().isAfter(clock.instant()) || revoke(it.digest)
+                }
+            if (delivered.isNotEmpty()) {
+                rotation.withLock {
+                    val remaining = store.load<List<Revocation>>(QUEUE).orEmpty() - delivered.toSet()
+                    if (remaining.isEmpty()) store.write(QUEUE, "") else store.save(QUEUE, remaining)
+                }
+            }
+        }
+
+    private fun hash(token: String): String =
+        Base64.getUrlEncoder().withoutPadding().encodeToString(MessageDigest.getInstance("SHA-256").digest(token.encodeToByteArray()))
+
+    private suspend fun revoke(digest: String): Boolean {
+        val body = buildJsonObject { put("refreshTokenHash", digest) }
+        return try {
             api.exchange("auth/token/revoke", null, body.toString())
-        } catch (_: ApiFailure) {
-            // Local sign-out is final even if the server already invalidated the session.
-            return
+            true
+        } catch (failure: ApiFailure) {
+            failure.status in setOf(400, 401, 404)
         } catch (_: IOException) {
-            // Do not retry uncertain commands.
-            return
+            false
         }
     }
 
@@ -204,6 +254,7 @@ internal class Sessions(
             throw SessionExpired()
         }
         // The marker replaces the one-use token before the request. Death at any later point requires online login.
+        val prior = current
         store.save(KEY, old.copy(refreshToken = null))
         current = null
         val body =
@@ -218,10 +269,16 @@ internal class Sessions(
                 throw SessionExpired()
             } catch (_: ProtocolFailure) {
                 throw SessionExpired()
-            } catch (_: ApiFailure) {
+            } catch (failure: ApiFailure) {
+                // Explicitly refused before rotation. An uncertain response still consumes the credential.
+                if (failure.paused()) {
+                    store.save(KEY, old)
+                    current = prior
+                    throw failure
+                }
                 throw SessionExpired()
             }
-        if (result.user.id != old.userId || old.sessionId == null || old.sessionId != result.sessionId || result.refreshToken == token) {
+        if (!old.accepts(result)) {
             throw SessionExpired()
         }
         if (scope != null) {
@@ -253,9 +310,15 @@ internal class Sessions(
         return Live(account, response.accessToken, accessEnd, credential).also { current = it }
     }
 
+    private fun Credential.accepts(result: Authentication) =
+        result.user.id == userId && sessionId != null && sessionId == result.sessionId && result.refreshToken != refreshToken
+
+    private fun ApiFailure.paused() = status == 503 && code == "Account.AccessUnavailable"
+
     private fun String.headerSafe() = isNotEmpty() && all { it.code in 33..126 }
 
     private companion object {
+        const val QUEUE = "session-revoke-v1"
         const val KEY = "session-v1"
         const val SIGNED_OUT = "session-logout-v1"
     }

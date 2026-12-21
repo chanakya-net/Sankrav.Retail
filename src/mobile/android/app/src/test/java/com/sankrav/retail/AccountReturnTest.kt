@@ -1,0 +1,110 @@
+package com.sankrav.retail
+
+import com.sankrav.retail.core.api.ApiFailure
+import com.sankrav.retail.core.api.ProtocolFailure
+import com.sankrav.retail.core.session.Sessions
+import com.sankrav.retail.core.ui.Problem
+import com.sankrav.retail.features.auth.AuthenticationFlow
+import com.sankrav.retail.features.auth.OwnerAction
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.security.MessageDigest
+import java.util.Base64
+
+internal class AccountReturnTest {
+    private val attempt = "A".repeat(43)
+    private val origin = BuildConfig.MERCHANT_API.removeSuffix("/api/")
+    private val code = "B".repeat(43)
+    private val link = "$origin/app-return/android#$code"
+    private val start = "$origin/app-sign-in?attempt=$attempt"
+
+    private fun setup(url: String = start) =
+        MerchantHarness().apply {
+            enqueue("""{"attempt":"$attempt","signInUrl":"$url","expiresAt":"2030-02-10T00:05:00Z"}""")
+        }
+
+    @Test
+    fun restoredVerifierAndInstallationAreBoundAndReturnIsSpentExactlyOnce() =
+        runBlocking {
+            setup().use { test ->
+                assertNull(test.auth.finish(link))
+                assertEquals(start, test.auth.begin(OwnerAction()))
+                val request = test.expect("POST", "identity/app/start").json()
+                assertEquals("true", request.field("requireMfa"))
+                val sessions = Sessions(test.api, test.secrets, test.clock)
+                val cold = AuthenticationFlow(test.api, sessions, test.clock, test.secrets)
+                assertNull(cold.finish(link.replace("android", "ios")))
+                assertNull(cold.finish(link.replace(origin, "$origin.evil")))
+                test.enqueue("""{"outcome":"signed-in","session":${test.fixture.getValue("login")}}""")
+                assertEquals(SHOP_ID, cold.finish(link)?.account?.activeShopId)
+                val body = test.expect("POST", "identity/app/complete").json()
+                assertEquals(code, body.field("returnCode"))
+                assertEquals(request.field("installationId"), body.field("installationId"))
+                val digest = MessageDigest.getInstance("SHA-256").digest(body.field("verifier").encodeToByteArray())
+                assertEquals(request.field("challenge"), Base64.getUrlEncoder().withoutPadding().encodeToString(digest))
+                assertFalse(test.secrets.contains(body.field("verifier")))
+                assertNull(cold.finish(link))
+                assertEquals(2, test.server.requestCount)
+            }
+        }
+
+    @Test
+    fun rejectUntrustedNavigationAndCanceledReturns() =
+        runBlocking {
+            setup("https://unexpected.test").use { test ->
+                expectFailure<ProtocolFailure> { test.auth.begin() }
+                assertNull(test.auth.finish(link))
+            }
+            setup().use { test ->
+                test.auth.begin()
+                test.auth.cancel()
+                assertNull(test.auth.finish(link))
+                assertEquals(1, test.server.requestCount)
+            }
+        }
+
+    @Test
+    fun outcomesNeverPublishCredentials() =
+        runBlocking {
+            val outcomes =
+                mapOf(
+                    "restart" to R.string.account_restart,
+                    "second-factor-needed" to R.string.account_mfa,
+                    "access-denied" to R.string.access_denied,
+                    "email-needed" to R.string.account_email,
+                    "unavailable" to R.string.account_unavailable,
+                )
+            for ((outcome, message) in outcomes) {
+                setup().use { test ->
+                    test.auth.begin()
+                    test.enqueue("""{"outcome":"$outcome"}""")
+                    assertEquals(message, expectFailure<Problem> { test.auth.finish(link) }.messageId)
+                    assertNull(test.sessions.restore())
+                }
+            }
+        }
+
+    @Test
+    fun pausedRotationKeepsCredentialAndOfflineSignOutIsRetried() =
+        runBlocking {
+            setup().use { test ->
+                test.auth.begin()
+                test.owner()
+                test.fail("Account.AccessUnavailable", 503)
+                val cold = Sessions(test.api, test.secrets, test.clock)
+                expectFailure<ApiFailure> { cold.restore() }
+                assertTrue(test.secrets.contains(test.login.refreshToken))
+                test.drop()
+                test.sessions.logout()
+                assertFalse(test.secrets.contains(test.login.refreshToken))
+                assertNull(cold.restore())
+                test.enqueue("", 204)
+                assertTrue(cold.beforeLogin())
+                assertFalse(test.secrets.contains(test.login.refreshToken))
+            }
+        }
+}

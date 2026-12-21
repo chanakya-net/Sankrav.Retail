@@ -29,44 +29,6 @@ struct FormField: View {
     }
 }
 
-struct PasswordField: View {
-    @Environment(\.brand) private var brand
-    @Binding var password: String
-    var submit: (() -> Void)?
-    @State private var visible = false
-    @State private var focused = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Measure.compact) {
-            Text("password")
-                .font(TypeScale.subheadline)
-                .foregroundStyle(brand.ink2)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityHidden(true)
-            HStack(spacing: Measure.compact) {
-                TouchTextField(
-                    key: "password",
-                    value: $password,
-                    focused: $focused,
-                    contentType: .password,
-                    secure: !visible,
-                    submit: submit
-                )
-                Button {
-                    visible.toggle()
-                } label: {
-                    Image(systemName: visible ? "eye.slash" : "eye")
-                        .frame(minWidth: Measure.touch, minHeight: Measure.touch)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel(Text(LocalizedStringKey(visible ? "hide_password" : "show_password")))
-                .foregroundStyle(brand.ink2)
-            }
-            .modifier(FormFieldStyle(focused: focused))
-        }
-    }
-}
-
 struct MainAction: View {
     let key: String
     let perform: () -> Void

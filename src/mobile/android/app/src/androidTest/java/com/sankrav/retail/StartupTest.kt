@@ -21,8 +21,8 @@ internal class StartupTest {
     @Test
     fun firstFrameAndPreferencesRunUnderTheApplicationThreadPolicy() {
         compose.waitUntilAtLeastOneExists(hasTestTag("preferences"), 10_000)
-        compose.waitUntilAtLeastOneExists(hasTestTag("sign-in"), 10_000)
-        compose.onNodeWithTag("sign-in").performScrollTo().performClick()
+        compose.waitUntilAtLeastOneExists(hasTestTag("account-login"), 10_000)
+        compose.onNodeWithTag("account-login").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("preferences").assertIsDisplayed().performClick()
         compose.onNodeWithTag("task").assertIsDisplayed()
         compose.onNodeWithText(compose.activity.getString(R.string.dark)).performScrollTo().performClick()

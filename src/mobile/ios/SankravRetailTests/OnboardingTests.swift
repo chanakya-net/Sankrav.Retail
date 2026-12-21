@@ -84,7 +84,7 @@ final class OnboardingTests: XCTestCase {
         let login = String(decoding: device.login(ownsShop: false).data, as: UTF8.self)
             .replacingOccurrences(of: device.sessionID.uuidString, with: UUID().uuidString)
         await device.api.add(.reply(device.reply(login)))
-        let current = try await device.session.passwordLogin(identifier: "sample@example.test", password: "fixture")
+        let current = try await device.session.fixtureAccount()
         var resumed = try await device.session.restoreShopEdit(for: current)
         XCTAssertNil(resumed.lookup)
         XCTAssertEqual(resumed.step, .registration)
@@ -151,7 +151,7 @@ final class OnboardingTests: XCTestCase {
         let writes = await device.api.writes(to: "shops")
         XCTAssertEqual(writes, 1)
         let requests = await device.api.requests
-        XCTAssertEqual(requests.map(\.route), ["auth/login", "shops", "shops/me", "shops/switch"])
+        XCTAssertEqual(requests.map(\.route), ["identity/app/complete", "shops", "shops/me", "shops/switch"])
     }
 
     func testUncertainShopDoesNotRepostAfterRestartOrExposeToAnotherUser() async throws {
@@ -165,12 +165,12 @@ final class OnboardingTests: XCTestCase {
         let other = setup()
         let restart = device.restarted
         await device.api.add(.reply(other.login(ownsShop: false)))
-        let stranger = try await restart.passwordLogin(identifier: "other@example.test", password: "fixture")
+        let stranger = try await restart.fixtureAccount()
         let next = try await restart.openShops(for: stranger)
         XCTAssertEqual(next, .create)
         XCTAssertNil(try device.vault.read(.shop(other.user)))
         await device.api.add(.reply(device.login(ownsShop: false)), .reply(device.reply("[]")))
-        let returned = try await restart.passwordLogin(identifier: "owner@example.test", password: "fixture")
+        let returned = try await restart.fixtureAccount()
         let recovered = try await restart.openShops(for: returned)
         XCTAssertEqual(recovered, .uncertain)
         let duplicate = try await restart.createFirstShop(draft, for: returned)

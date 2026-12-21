@@ -2,7 +2,6 @@ import SwiftUI
 
 struct ControlGalleryView: View {
     @State private var identifier = ""
-    @State private var password = ""
 
     var body: some View {
         ScrollView {
@@ -12,20 +11,18 @@ struct ControlGalleryView: View {
                     Text("welcome").font(TypeScale.subheadline)
                 }
                 GroupedSection {
-                    FormField(key: "identifier", value: $identifier)
-                    PasswordField(password: $password)
+                    FormField(key: "email", value: $identifier)
                     MainAction("login") {}
-                    SecondaryAction("signup") {}
-                    LinkAction("forgot_password") {}
+                    SecondaryAction("account_continue") {}
                 }
                 GroupedSection {
                     ChoiceRow(key: "gst_registered", selected: true) {}
                     ChoiceRow(key: "gst_unregistered", selected: false) {}
                 }
-                Notice(key: "verification_sent", tone: .success)
+                Notice(key: "trial_applied", tone: .success)
                 Notice(key: "trial_pending", tone: .attention)
                 Notice(key: "invalid_credentials", tone: .error)
-                Notice(key: "browser_handoff", tone: .information)
+                Notice(key: "account_mfa", tone: .information)
             }
             .padding(Measure.section)
             .frame(maxWidth: Measure.formWidth, alignment: .leading)

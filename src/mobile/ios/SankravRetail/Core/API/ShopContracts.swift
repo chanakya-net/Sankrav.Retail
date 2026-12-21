@@ -137,6 +137,9 @@ extension MerchantSession {
             case .rejected(_, "Shop.GstLookupExpired", _, _):
                 try vault.save(ShopAttempt(draft: payload, outcome: .expired), for: key)
                 return try await recoverFirstShop(for: account)
+            case .rejected(503, "Account.AccessUnavailable", _, _):
+                try vault.replace(nil, for: key)
+                throw failure
             case .rejected(let status, _, _, _) where [400, 403, 422, 429].contains(status):
                 try vault.replace(nil, for: key)
                 throw failure

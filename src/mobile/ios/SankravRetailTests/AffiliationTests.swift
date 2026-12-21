@@ -107,11 +107,11 @@ final class AffiliationTests: XCTestCase {
         let other = setup()
         let restart = device.restarted
         await device.api.add(.reply(other.login()), .reply(device.reply(#"{"accounts":[]}"#)))
-        let stranger = try await restart.passwordLogin(identifier: "other@example.test", password: "fixture")
+        let stranger = try await restart.fixtureAccount()
         let unrelated = try await restart.loadAffiliation(TrialScope(stranger))
         XCTAssertEqual(unrelated, .accounts([]))
         await device.api.add(.reply(device.login()), .reply(device.reply(billing(device), status: 201)))
-        let returned = try await restart.passwordLogin(identifier: "owner@example.test", password: "fixture")
+        let returned = try await restart.fixtureAccount()
         let current = try await restart.loadAffiliation(TrialScope(returned))
         XCTAssertEqual(current, intent)
         let replayed = try await restart.link(frozen.action, for: returned)

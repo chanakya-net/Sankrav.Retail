@@ -30,6 +30,10 @@ struct SankravRetailApp: App {
                 .modifier(MerchantStyle(palette: palette))
                 .preferredColorScheme(appearance.scheme)
                 .privacySensitive()
+                .onOpenURL { model.returned($0) }
+                .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                    if let url = activity.webpageURL { model.returned(url) }
+                }
                 .onChange(of: phase) { _, next in model.changeActivity(active: next == .active) }
                 .task {
                     await Task.yield()

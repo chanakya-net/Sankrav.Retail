@@ -59,7 +59,6 @@ import com.sankrav.retail.core.ui.Notice
 import com.sankrav.retail.core.ui.Style
 import com.sankrav.retail.core.ui.Tone
 import com.sankrav.retail.features.auth.AuthAction
-import com.sankrav.retail.features.auth.AuthScreen
 import com.sankrav.retail.features.auth.EntryScreen
 import com.sankrav.retail.features.dashboard.AttentionLevel
 import com.sankrav.retail.features.dashboard.DashboardScreen
@@ -256,7 +255,7 @@ private fun Companion(
     val colors = LocalBrand.current
     val summary =
         when (val stage = state.stage) {
-            is Stage.Auth -> if (stage.form.step.isVerification) null else R.string.welcome
+            is Stage.Auth -> R.string.welcome
             is Stage.Trial -> null
             is Stage.Setup -> R.string.shop_setup
             is Stage.Billing -> R.string.billing_intro
@@ -302,7 +301,7 @@ private fun Form(
 ) {
     val key =
         when (val stage = state.stage) {
-            is Stage.Auth -> stage.form.step to stage.form.challenge?.id
+            is Stage.Auth -> stage
             is Stage.Setup -> stage.form.step
             is Stage.Billing -> stage.state.draft.step
             is Stage.Trial -> stage.state.javaClass.simpleName
@@ -312,7 +311,7 @@ private fun Form(
     key(state.panel, key) {
         val auth = state.stage as? Stage.Auth
         if (auth != null && state.panel == Panel.Form && !state.logoutIncomplete) {
-            EntryScreen(auth.form.step, compact, state, events) { Workflow(state, events) }
+            EntryScreen(compact, state, events) { Workflow(state, events) }
         } else {
             val scrolling = rememberScrollState()
             val limit = if (wideCanvas && !state.isShopRecovery) Scale.expandedForm else Scale.form
@@ -417,7 +416,7 @@ private fun FormBody(
         dismiss = dismiss,
         deleteAccount = if (state.account != null) ({ events.shell(ShellAction.Delete) }) else null,
     )
-    if (state.panel == Panel.Deletion || state.panel == Panel.Confirmation) {
+    if (state.panel == Panel.Deletion) {
         DeletionDialog(state, dismiss) { events.shell(ShellAction.RequestDeletion) }
     }
 }
@@ -428,32 +427,20 @@ private fun DeletionDialog(
     dismiss: () -> Unit,
     request: () -> Unit,
 ) {
-    val received = state.panel == Panel.Confirmation
-    val colors = LocalBrand.current
     AlertDialog(
-        onDismissRequest = { if (!state.busy) dismiss() },
-        title = { Text(stringResource(if (received) R.string.request_received else R.string.delete_account)) },
+        onDismissRequest = dismiss,
+        title = { Text(stringResource(R.string.delete_account)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Scale.field)) {
-                Text(stringResource(if (received) R.string.deletion_requested else R.string.deletion_warning))
-                if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                if (!received) state.problem?.let { Notice(it.messageId, Tone.Error) }
+            Column {
+                Text(stringResource(R.string.account_delete))
+                state.problem?.let { Notice(it.messageId, Tone.Error) }
             }
         },
         confirmButton = {
-            if (received) {
-                TextButton(onClick = dismiss) { Text(stringResource(R.string.done)) }
-            } else {
-                val enabled = !state.busy && !state.coolingDown
-                TextButton(onClick = request, enabled = enabled, modifier = Modifier.testTag("confirm-deletion")) {
-                    Text(stringResource(R.string.send_request), color = if (enabled) colors.dangerFg else colors.muted)
-                }
-            }
+            TextButton(onClick = request, enabled = !state.busy) { Text(stringResource(R.string.account_open)) }
         },
         dismissButton = {
-            if (!received) {
-                TextButton(onClick = dismiss, enabled = !state.busy) { Text(stringResource(R.string.cancel)) }
-            }
+            TextButton(onClick = dismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }
@@ -475,9 +462,9 @@ private fun Workflow(
                 Notice(R.string.logout_incomplete, Tone.Error)
                 Action(R.string.retry) { events.shell(ShellAction.Logout) }
             } else {
-                AuthScreen(stage.form, state.phoneAvailable, events.authentication)
-                if (state.phoneUnavailable) {
-                    Action(R.string.retry_phone, Style.Link) { events.authentication(AuthAction.CheckPhone) }
+                Action(R.string.account_continue, tag = "account-login", submit = true) { events.authentication(AuthAction.Submit) }
+                if (state.problem?.messageId == R.string.account_email) {
+                    Action(R.string.account_open, Style.Link) { events.authentication(AuthAction.OpenPortal) }
                 }
             }
         }

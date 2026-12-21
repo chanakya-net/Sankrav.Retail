@@ -125,7 +125,6 @@ struct DashboardLedgerBodyView: View {
 
     @ViewBuilder private var statusBanners: some View {
         if let notice = model.notice { Notice(key: notice, tone: .error) }
-        if model.deletionRequested { Notice(key: "deletion_requested", tone: .success) }
         if model.dashboard.loading { ProgressView().frame(maxWidth: .infinity) }
         if let errorKey = model.dashboard.errorKey {
             Notice(key: errorKey, tone: .error)

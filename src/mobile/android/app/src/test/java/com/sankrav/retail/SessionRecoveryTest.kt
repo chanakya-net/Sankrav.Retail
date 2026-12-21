@@ -6,7 +6,6 @@ import com.sankrav.retail.core.session.SessionExpired
 import com.sankrav.retail.core.session.Sessions
 import com.sankrav.retail.core.storage.StorageFailure
 import com.sankrav.retail.core.ui.Problem
-import com.sankrav.retail.features.auth.AuthStep
 import com.sankrav.retail.features.shops.Destination
 import com.sankrav.retail.features.shops.ShopStep
 import com.sankrav.retail.features.trial.BillingDraft
@@ -47,25 +46,21 @@ internal class SessionRecoveryTest {
     fun committedFirstShopRequiresExplicitLoginWhenRefreshChangesScope() =
         runBlocking {
             setup().use { test ->
-                test.enqueue(merchantJson.encodeToString(test.login.copy(activeShopId = null, shops = emptyList())))
-                val first = test.auth.password(test.credentials)
+                val first = test.newAccount()
                 test.drop()
                 test.fail("Auth.Expired", 401)
                 test.enqueue(merchantJson.encodeToString(test.login.copy(refreshToken = "rotated")))
                 expectFailure<SessionExpired> { test.shops.create(first, test.draft) }
-                test.expect("POST", "auth/login")
                 test.expect("POST", "shops")
                 test.expect("GET", "shops/me")
                 test.expect("POST", "auth/token/refresh")
                 assertFalse(test.sessions.hasSession())
-                assertEquals(4, test.server.requestCount)
+                assertEquals(3, test.server.requestCount)
 
-                test.enqueue(merchantJson.encodeToString(test.login))
-                val next = test.auth.password(test.credentials)
+                val next = test.sessions.signIn(test.login)
                 val selected = test.shops.open(next) as Destination.Selected
                 assertEquals(SHOP_ID, selected.account.activeShopId)
-                test.expect("POST", "auth/login")
-                assertEquals(5, test.server.requestCount)
+                assertEquals(3, test.server.requestCount)
             }
         }
 
@@ -97,21 +92,6 @@ internal class SessionRecoveryTest {
                 assertEquals("updated", second.await())
                 assertEquals(1, test.server.requestCount)
                 assertTrue(test.secrets.contains("next"))
-            }
-        }
-
-    @Test
-    fun nationalPhoneRequiresSupportedPrefixAndPreservesSeparators() =
-        runBlocking {
-            setup().use { test ->
-                val state = test.credentials.open(AuthStep.PhoneLogin)
-                for (bad in listOf("0987654321", "1234567890", "+1234567")) {
-                    expectFailure<Problem> { test.auth.requestCode(state.copy(phone = bad), true) }
-                }
-                assertEquals(0, test.server.requestCount)
-                test.enqueue("""{"challengeId":"$OTHER_ID","maskedDestination":"***10","resendAllowedAt":"$ENDS","expiresAt":"$ENDS"}""")
-                test.auth.requestCode(state.copy(phone = "98765.43210"), true)
-                assertEquals("+919876543210", test.expect("POST", "auth/phone/login/request").json().field("phoneNumber"))
             }
         }
 

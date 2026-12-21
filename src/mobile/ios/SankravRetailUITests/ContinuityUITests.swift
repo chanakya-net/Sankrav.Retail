@@ -12,50 +12,17 @@ final class ContinuityUITests: XCTestCase {
         addTeardownBlock { @MainActor in device.orientation = original }
         device.orientation = .portrait
         application.launch()
-        XCTAssertTrue(application.textFields["identifier"].waitForExistence(timeout: 12))
+        XCTAssertTrue(application.buttons["account_continue"].waitForExistence(timeout: 12))
         return application
     }
 
-    func testEditingSurvivesPortraitLandscapePortraitAndTheReverse() async throws {
-        let app = setup()
-        let field = app.textFields["identifier"]
-        // Exercise actual device rotation without switching between simulated hardware
-        // and software keyboards. LayoutTests checks each edit, focus and cursor in UIKit.
-        let draft = "abcdef"
-        field.tap()
-        field.typeText(draft)
-        try await assertInput(field, matching: draft)
-        let turns: [UIDeviceOrientation] = [
-            .landscapeLeft, .portrait, .landscapeLeft, .portrait, .landscapeLeft, .portrait,
-        ]
-        for direction in turns {
-            rotate(app, to: direction)
-            XCTAssertTrue(field.waitForExistence(timeout: 12))
-            try await assertInput(field, matching: draft)
-            XCTAssertTrue(app.buttons["login"].exists)
-        }
-    }
-
-    func testPasswordRecoveryAndRegistrationRetainEntryDuringRotation() async throws {
+    func testOnlyAccountActionSurvivesRotation() {
         let app = setup(language: "kn-IN")
-        for flow in ["forgot_password", "signup"] {
-            rotate(app, to: .portrait)
-            app.buttons[flow].tap()
-            let field = app.textFields["email"]
-            XCTAssertTrue(field.waitForExistence(timeout: 12))
-            field.tap()
-            let prior = field.value as? String ?? ""
-            field.typeText("xxxx")
-            let value = prior + "xxxx"
-            try await assertInput(field, matching: value)
-            rotate(app, to: .landscapeRight)
-            try await assertInput(field, matching: value)
-            rotate(app, to: .portrait)
-            try await assertInput(field, matching: value)
-            let back = app.buttons["back_to_login"]
-            XCTAssertTrue(back.wait(for: \.isHittable, toEqual: true, timeout: 5))
-            back.tap()
-            XCTAssertTrue(app.buttons["login"].waitForExistence(timeout: 5))
+        for direction in [UIDeviceOrientation.landscapeLeft, .portrait, .landscapeRight, .portrait] {
+            rotate(app, to: direction)
+            XCTAssertTrue(app.buttons["account_continue"].waitForExistence(timeout: 12))
+            XCTAssertEqual(app.secureTextFields.count, 0)
+            XCTAssertEqual(app.textFields.count, 0)
         }
     }
 
@@ -71,30 +38,11 @@ final class ContinuityUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed)
     }
 
-    private func assertInput(
-        _ field: XCUIElement,
-        matching expected: String,
-        file: StaticString = #filePath,
-        line: UInt = #line
-    ) async throws {
-        // A cold simulator can spend several seconds on a single accessibility snapshot.
-        // Read immediately and retry only the observation, never the keystroke.
-        let deadline = ContinuousClock.now.advanced(by: .seconds(15))
-        var actual = field.value as? String
-        while actual != expected && ContinuousClock.now < deadline {
-            try await Task.sleep(for: .milliseconds(100))
-            actual = field.value as? String
-        }
-        XCTAssertEqual(actual, expected, file: file, line: line)
-    }
-
     func testLocalizedControlsHaveIndependentHitAreasAndReadableText() throws {
         let app = setup(language: "ml-IN")
-        let fields = [app.textFields["identifier"], app.secureTextFields["password"]]
-        XCTAssertTrue(app.staticTexts["login_title"].label.contains("ലോഗിൻ"))
-        XCTAssertTrue(fields[0].label.contains("ഇമെയിൽ"))
-        let buttons = ["login", "forgot_password", "signup", "preferencesMenu"].map { app.buttons[$0] }
-        for element in fields + buttons {
+        let buttons = ["account_continue", "preferencesMenu"].map { app.buttons[$0] }
+        XCTAssertTrue(buttons[0].label.contains("Sankrav Account"))
+        for element in buttons {
             XCTAssertTrue(element.exists)
             XCTAssertGreaterThanOrEqual(element.frame.width, 44)
             XCTAssertGreaterThanOrEqual(element.frame.height, 44)

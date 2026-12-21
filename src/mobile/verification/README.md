@@ -7,23 +7,19 @@ Record separate results even when one platform fails. The local stack is only fo
 
 | Exercise | Required observation |
 |---|---|
-| Sign up with an email address | Open the captured link in a separate browser, choose credentials and return to native login. A browser session must never authenticate a native app. |
-| Request a password reset | Cancel the handoff, reopen the link on another device, complete it and confirm the previous credential and consumed link are refused. |
+| System-browser sign-in | Complete sign-in in a Custom Tab and a web authentication session. Confirm exact verified return on two Android phones and two iPhones, including process death and duplicate delivery. |
+| Return link security | Reject a competing app, wrong host, unsolicited return, canceled browser and expired attempt. Verify that only the initiating installation can spend the return. |
+| Owner authority | Resume the same shop draft or switch once after strong proof. Confirm email-needed guidance and retryable paused access. |
 | First shop without GST | Create one shop from a new account. Verify the saved tax profile and active membership after a new login. |
 | First shop with GST | Use the synthetic manual entry mode. Verify the returned registration, regime and shop. Exercise lookup expiry and permission errors through contract tests. |
 | Trial and affiliation | Grant explicit shop affiliation where required, accept the current policy and wait for confirmed active coverage. Recheck after a secure session rotation. |
 | Lost responses | Run both native targets with `--interrupt`. Require a successful upstream response before each disconnect, one POST each for shop, trial, customer and supplier, one owner membership and applied trial coverage. Verify both parties by directory search. Record whether recovery required a second explicit sign-in. |
-| Identity deletion | On the public web page, cancel once and verify no request. Confirm and verify a single accepted request. Run integration tests for owners, staff, unaffiliated accounts and revoked sessions. |
+| Identity deletion | Open the central portal from the account menu. Check that no local deletion request is submitted.|
 
 The live runner assumes that the isolated local stack already has a published development trial policy. It accepts
-explicit non-default ports only and generates a fresh identity on each run. A live test that fails after a write
+a non-default port and a fresh app session supplied by the fixture on each run. A live test that fails after a write
 can leave fixture data, so inspect the isolated database before tearing it down. App tests also cover refusal to
 replay a refresh credential, non-owner access and recovery on later launches without a live upstream.
-
-For the shared-address check, run the merchant rate-limit integration suite with the real PostgreSQL limiter.
-The confirmation test distinguishes an eligible user behind a busy address from an invalid proof. An HTTP 429
-must carry a positive retry delay, and the blocked request must leave the proof unconsumed. The relaxed local
-Docker policy cannot measure carrier false rejection rates.
 
 ## Native measurement commands
 
@@ -38,14 +34,14 @@ cd src/mobile/android
 ```
 
 The profile task runs `connectedProfileAndroidTest` and replaces the generated app-specific profiles from
-one device. Inspect the diff and repeat the release checks. It records login and typing with names intact. The benchmark variant uses R8.
+one device. Inspect the diff and repeat the release checks. It records account entry and preferences with names intact. The benchmark variant uses R8.
 Keep the generated Baseline and startup rules under version control and verify the compiled profile in the
 optimized production artifact. Emulator runs can check the journey and collect rules. Never use them to adjust
 performance budgets.
 
 On Apple devices, choose a provisioned device and a signed optimized test build, then run `PerformanceTests`
 in the shared scheme. The simulator run in `bun run check:ios` is a smoke test. Launch is measured to first
-responsive presentation and the test also requires the identifier field. The typing sample includes XCTest
+responsive presentation and the test also requires the account button. The preferences sample includes XCTest
 automation overhead. Measure keystroke-to-render latency separately on the device.
 
 ## Hardware and release checks

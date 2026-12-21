@@ -11,8 +11,8 @@ import com.sankrav.retail.core.storage.StorageFailure
 import com.sankrav.retail.core.ui.Problem
 import com.sankrav.retail.core.ui.safeProblem
 import com.sankrav.retail.features.auth.AuthAction
-import com.sankrav.retail.features.auth.AuthState
-import com.sankrav.retail.features.auth.AuthStep
+import com.sankrav.retail.features.auth.AuthenticationFlow
+import com.sankrav.retail.features.auth.OwnerAction
 import com.sankrav.retail.features.dashboard.DashboardState
 import com.sankrav.retail.features.shops.Destination
 import com.sankrav.retail.features.shops.ShopAction
@@ -62,7 +62,9 @@ internal class RetailModel(
     private var poll: Job? = null
     private var autosave: Job? = null
     private var retry: Job? = null
-    private var availability: Job? = null
+    private var returnLink: String? = null
+    private var pendingBrowser = false
+    private var retryLogout: Job? = null
     private var previous: Stage? = null
     private var pollsRemaining = 10
     private var ui: RetailState
@@ -76,7 +78,7 @@ internal class RetailModel(
         perform {
             ui = ui.copy(appearance = settings.load())
             services = withContext(Dispatchers.IO) { createServices() }
-            checkPhone()
+            retrySignOut()
             val session = services.sessions.restore()
             if (session == null) show(Stage.Auth()) else enter(session)
         }
@@ -91,19 +93,14 @@ internal class RetailModel(
     }
 
     fun resume() {
-        if (ui.stage is Stage.Auth) checkPhone()
+        if (::services.isInitialized) retrySignOut()
         if (ui.stage == Stage.Dashboard && !ui.subscription.loading) workspace.loadSubscription()
         scheduleRefresh()
     }
 
-    private fun checkPhone() {
-        availability?.cancel()
-        availability = viewModelScope.launch { loadAvailability() }
-    }
-
-    private suspend fun loadAvailability() {
-        val available = services.phoneAvailability()
-        ui = ui.copy(phoneAvailable = available == true, phoneUnavailable = available == null)
+    private fun retrySignOut() {
+        if (retryLogout?.isActive == true) return
+        retryLogout = viewModelScope.launch { services.sessions.retrySignOut() }
     }
 
     private fun shell(action: ShellAction) {
@@ -127,8 +124,7 @@ internal class RetailModel(
 
             ShellAction.RequestDeletion -> {
                 perform {
-                    services.auth.requestDeletion(account())
-                    ui = ui.copy(panel = Panel.Confirmation)
+                    ui = ui.copy(browser = services.auth.portal(), panel = Panel.Form)
                 }
             }
 
@@ -138,6 +134,7 @@ internal class RetailModel(
                 perform {
                     signOut()
                     try {
+                        services.auth.cancel()
                         services.sessions.logout()
                     } catch (failure: StorageFailure) {
                         ui = ui.copy(logoutIncomplete = true)
@@ -160,22 +157,11 @@ internal class RetailModel(
             scheduleRefresh()
             return
         }
-        when (val stage = ui.stage) {
-            is Stage.Auth -> {
-                show(Stage.Auth(stage.form.previous()))
-            }
-
-            is Stage.Setup -> {
-                if (stage.form.step == ShopStep.Picker) {
-                    previous?.let { show(it) }
-                } else {
-                    draft(stage.form.previous())
-                }
-            }
-
-            else -> {
-                return
-            }
+        val stage = ui.stage as? Stage.Setup ?: return
+        if (stage.form.step == ShopStep.Picker) {
+            previous?.let { show(it) }
+        } else {
+            draft(stage.form.previous())
         }
     }
 
@@ -188,47 +174,58 @@ internal class RetailModel(
     }
 
     private fun authentication(action: AuthAction) {
-        val form = (ui.stage as? Stage.Auth)?.form ?: return
-        if (ui.busy) return
-        when (action) {
-            AuthAction.CheckPhone -> {
-                checkPhone()
+        if (ui.stage !is Stage.Auth || ui.logoutIncomplete) return
+        val guidance = ui.problem?.messageId
+        perform {
+            if (action == AuthAction.Submit && guidance == R.string.account_unavailable) {
+                services.sessions.restore()?.let { return@perform enter(it) }
             }
-
-            is AuthAction.Edit -> {
-                show(Stage.Auth(action.value))
-            }
-
-            is AuthAction.Navigate -> {
-                show(Stage.Auth(form.open(action.step)))
-            }
-
-            AuthAction.Submit -> {
-                perform { submitAuthentication(form) }
-            }
-
-            AuthAction.Resend -> {
-                perform {
-                    val updated =
-                        if (form.challenge != null) {
-                            services.auth.requestCode(form, ui.phoneAvailable)
-                        } else {
-                            services.auth.email(form)
-                        }
-                    show(Stage.Auth(updated))
-                }
-            }
+            ui = ui.copy(browser = services.auth.launch(action, guidance))
         }
     }
 
-    private suspend fun submitAuthentication(form: AuthState) {
-        val auth = services.auth
-        when (form.step) {
-            AuthStep.Login -> enter(auth.password(form))
-            AuthStep.Register, AuthStep.Forgot -> show(Stage.Auth(auth.email(form)))
-            AuthStep.PhoneLogin, AuthStep.PhoneRegister -> show(Stage.Auth(auth.requestCode(form, ui.phoneAvailable)))
-            AuthStep.VerifyLogin, AuthStep.VerifyRegister -> enter(auth.verifyPhone(form, ui.phoneAvailable))
-            AuthStep.VerifyEmail, AuthStep.ResetSent -> show(Stage.Auth(form.open(AuthStep.Login)))
+    fun launched(success: Boolean) {
+        pendingBrowser = success && ui.browser?.contains("/app-sign-in?") == true
+        ui = ui.copy(browser = null)
+        if (!success) fail(Problem(R.string.account_unavailable))
+    }
+
+    fun returned(link: String?) {
+        if (link == null || !AuthenticationFlow.isReturn(link)) return
+        pendingBrowser = false
+        returnLink = link
+        consumeReturn()
+    }
+
+    fun closed() {
+        if (!pendingBrowser || ui.busy) return
+        pendingBrowser = false
+        perform { services.auth.cancel() }
+    }
+
+    private fun consumeReturn() {
+        val link = returnLink ?: return
+        if (ui.stage == Stage.Starting || ui.busy || ui.coolingDown || !::services.isInitialized) return
+        returnLink = null
+        if (ui.logoutIncomplete) return
+        val prior = ui.problem
+        perform {
+            val arrival = services.auth.finish(link) ?: return@perform run { ui = ui.copy(problem = prior) }
+            ui = ui.copy(account = arrival.account, stage = Stage.Setup(ShopState(ShopStep.Reconcile)))
+            follow(services.resume(arrival) { show(Stage.Setup(it)) })
+        }
+    }
+
+    private suspend fun ownerAction(
+        shop: String?,
+        action: suspend () -> Unit,
+    ) {
+        try {
+            action()
+        } catch (failure: ApiFailure) {
+            if (failure.status != 403 || failure.code != "Account.SecondFactorNeeded") throw failure
+            val url = services.auth.begin(OwnerAction(account().userId, shop))
+            ui = ui.copy(browser = url, problem = Problem(R.string.account_mfa))
         }
     }
 
@@ -273,13 +270,13 @@ internal class RetailModel(
         id: String,
     ) = perform {
         if (form.choices.none { it.shopId == id }) throw ProtocolFailure()
-        follow(services.shops.select(account(), id))
+        ownerAction(id) { follow(services.shops.select(account(), id)) }
     }
 
     private fun submitShop(form: ShopState) =
         perform {
             autosave?.cancel()
-            follow(services.shops.create(account(), form))
+            ownerAction(null) { follow(services.shops.create(account(), form)) }
         }
 
     private fun edit(change: () -> ShopState) {
@@ -435,8 +432,6 @@ internal class RetailModel(
             RetailState(
                 stage = Stage.Auth(),
                 appearance = ui.appearance,
-                phoneAvailable = ui.phoneAvailable,
-                phoneUnavailable = ui.phoneUnavailable,
                 problem = problem,
                 busy = ui.busy,
             )
@@ -454,6 +449,7 @@ internal class RetailModel(
                 viewModelScope.launch {
                     delay(wait)
                     ui = ui.copy(coolingDown = false)
+                    consumeReturn()
                 }
         }
     }
@@ -490,6 +486,7 @@ internal class RetailModel(
                 fail(Problem(R.string.offline))
             } finally {
                 ui = ui.copy(busy = false)
+                consumeReturn()
                 scheduleRefresh()
             }
         }

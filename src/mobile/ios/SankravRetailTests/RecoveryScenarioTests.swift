@@ -17,7 +17,7 @@ final class RecoveryScenarioTests: XCTestCase {
         XCTAssertEqual(result, .busy(draft))
         XCTAssertNil(try device.vault.read(.shop(account.userID)))
         let calls = await device.api.requests
-        XCTAssertEqual(calls.map(\.route), ["auth/login", "shops", "shops/me"])
+        XCTAssertEqual(calls.map(\.route), ["identity/app/complete", "shops", "shops/me"])
     }
 
     func testEnforcementMetadataDoesNotHideTheStatusOrRetryDeadline() {
@@ -40,7 +40,6 @@ final class RecoveryScenarioTests: XCTestCase {
         XCTAssertEqual(model.destination, .shop)
         model.shop = device.draft
         model.shop.step = .review
-        await device.api.stubRead("auth/phone/availability", [device.reply(#"{"enabled":false}"#)])
         await device.api.add(
             .dropped,
             .reply(device.reply("{}", status: 401)),
@@ -50,8 +49,7 @@ final class RecoveryScenarioTests: XCTestCase {
         try await model.awaitReady()
         XCTAssertEqual(model.destination, .identity)
         XCTAssertEqual(model.notice, "session_expired")
-        XCTAssertTrue(model.identity.password.isEmpty)
-        let automatic = await device.api.writes(to: "auth/login")
+        let automatic = await device.api.writes(to: "identity/app/complete")
         XCTAssertEqual(automatic, 1)
         XCTAssertNotNil(try device.vault.read(.shop(device.user)))
 
@@ -60,15 +58,15 @@ final class RecoveryScenarioTests: XCTestCase {
         )
         await device.api.add(.reply(device.login(secret: "new-session")), .reply(preview))
         try await device.stubWorkspace()
-        model.identity.identifier = "sample@example.test"
-        model.identity.password = "fixture"
-        model.login()
-        try await model.awaitReady()
-        await model.dashboardTask?.value
-        await model.workspaceTasks.subscription?.value
-        XCTAssertEqual(model.dashboardShop?.shopId, device.shop)
+        _ = try await device.session.fixtureAccount()
+        let restartedModel = RetailModel(session: device.session)
+        restartedModel.start()
+        try await restartedModel.awaitReady()
+        await restartedModel.dashboardTask?.value
+        await restartedModel.workspaceTasks.subscription?.value
+        XCTAssertEqual(restartedModel.dashboardShop?.shopId, device.shop)
         XCTAssertNil(try device.vault.read(.shop(device.user)))
-        let signIns = await device.api.writes(to: "auth/login")
+        let signIns = await device.api.writes(to: "identity/app/complete")
         let creates = await device.api.writes(to: "shops")
         XCTAssertEqual(signIns, 2)
         XCTAssertEqual(creates, 1)
@@ -112,8 +110,6 @@ final class RecoveryScenarioTests: XCTestCase {
     func testLogoutOnlyWarnsAfterLocalCleanupFails() async throws {
         let device = setup()
         let model = try await workspace(device)
-        let available = device.reply(#"{"enabled":false}"#)
-        await device.api.stubRead("auth/phone/availability", [available, available])
         await device.api.add(.delayed(device.reply("", status: 204)))
         model.logout()
         try await device.api.awaitPending()
@@ -188,6 +184,7 @@ final class RecoveryScenarioTests: XCTestCase {
         await device.api.add(
             .reply(device.reply("{}", status: 401)),
             .delayed(device.login(secret: "successor")),
+            .reply(device.reply("", status: 204)),
             .reply(device.reply("", status: 204))
         )
         let request = Task { try await device.session.read("dashboard", for: owner) }
@@ -199,7 +196,9 @@ final class RecoveryScenarioTests: XCTestCase {
             XCTFail("Late successor was published")
         } catch MerchantFailure.superseded {}
         let revocations = await device.api.writes(to: "auth/token/revoke")
-        XCTAssertEqual(revocations, 2)
+        // The unsuccessful offline sign-out is retried before the late successor is revoked.
+        XCTAssertEqual(revocations, 3)
+        XCTAssertNil(try device.vault.read(.revocations))
         XCTAssertNil(try device.vault.read(.session))
     }
 
@@ -253,16 +252,6 @@ final class RecoveryScenarioTests: XCTestCase {
             XCTFail("Expected refusal")
         } catch MerchantFailure.rejected(403, _, _, _) {}
         XCTAssertNil(try device.vault.read(.affiliation(device.user, device.shop)))
-    }
-
-    func testAddressEditKeepsMostRecentDestination() {
-        var form = IdentityForm()
-        form.identifier = "old@example.test"
-        form.move(to: .mail(.registration))
-        form.email = "new@example.test"
-        form.move(to: .inbox(.registration))
-        form.move(to: .mail(.registration))
-        XCTAssertEqual(form.email, "new@example.test")
     }
 
     func testIdentityAndCreditBoundariesAndManualGstMatchTheMerchant() throws {

@@ -87,74 +87,13 @@ final class SessionTests: XCTestCase {
         await device.api.add(.delayed(device.reply("[]")), .reply(other.login()))
         let read = Task { try await device.session.read("shops/me", for: account) }
         try await device.api.awaitPending()
-        let replacement = try await device.session.passwordLogin(identifier: "other@example.test", password: "sample")
+        let replacement = try await device.session.fixtureAccount()
         XCTAssertEqual(replacement.userID, other.user)
         await device.api.complete()
         do {
             _ = try await read.value
             XCTFail("Read crossed user boundary")
         } catch MerchantFailure.superseded {}
-    }
-
-    func testEmailAndPasswordResetRequireFreshNativeLogin() async throws {
-        let device = setup()
-        await device.api.add(.reply(device.reply("{}", status: 202)), .reply(device.reply("{}")))
-        try await device.session.sendEmail(.registration, to: "merchant@example.test")
-        try await device.session.sendEmail(.reset, to: "merchant@example.test")
-        let requests = await device.api.requests
-        XCTAssertEqual(requests.map(\.route), ["auth/enrollment/email/request", "auth/password-reset/request"])
-        XCTAssertNil(try device.vault.read(.session))
-        var form = IdentityForm()
-        form.email = "merchant@example.test"
-        form.move(to: .inbox(.registration))
-        form.move(to: .login)
-        XCTAssertEqual(form.identifier, form.email)
-        XCTAssertEqual(form.password, "")
-        XCTAssertEqual(form.code, "")
-    }
-
-    func testPhoneAvailabilityAndExpiredChallenge() async throws {
-        let device = setup()
-        await device.api.add(
-            .dropped,
-            .reply(device.reply(#"{"enabled":false}"#)),
-            .reply(device.reply(#"{"enabled":true}"#))
-        )
-        let failed = await device.session.phoneAvailability()
-        let unavailable = await device.session.phoneAvailability()
-        let available = await device.session.phoneAvailability()
-        XCTAssertNil(failed)
-        XCTAssertEqual(unavailable, false)
-        XCTAssertEqual(available, true)
-        let expired = PhoneChallenge(
-            challengeId: UUID(),
-            maskedDestination: "***",
-            resendAllowedAt: .distantPast,
-            expiresAt: .distantPast
-        )
-        var input = IdentityForm()
-        input.code = "123456"
-        XCTAssertThrowsError(try input.confirmation(.login, challenge: expired))
-        let count = await device.api.writes(to: "auth/phone/login/confirm")
-        XCTAssertEqual(count, 0)
-    }
-
-    func testPhoneCodeRetainsLeadingZerosAcrossSupportedServerLengths() throws {
-        let challenge = PhoneChallenge(
-            challengeId: UUID(),
-            maskedDestination: "***",
-            resendAllowedAt: .distantPast,
-            expiresAt: .distantFuture
-        )
-        var form = IdentityForm()
-        for count in 6...10 {
-            form.code = String(repeating: "0", count: count)
-            XCTAssertEqual(try form.confirmation(.login, challenge: challenge).code, form.code)
-        }
-        for invalid in ["12345", "01234567890", "123x45", "१२३४५६"] {
-            form.code = invalid
-            XCTAssertThrowsError(try form.confirmation(.login, challenge: challenge))
-        }
     }
 
     func testRateLimitDoesNotExposeProviderTextAndHonorsBothHeaderForms() throws {
@@ -173,18 +112,6 @@ final class SessionTests: XCTestCase {
         XCTAssertNil(MerchantHTTP.origin("https://merchant.example.test/api?token=dummy"))
         XCTAssertNil(MerchantHTTP.origin(nil))
         XCTAssertNotNil(MerchantHTTP.origin("https://merchant.example.test/api"))
-    }
-
-    func testDeletionInitiationForUnattachedAccountRequiresAcceptedResponse() async throws {
-        let device = setup()
-        let account = try await device.authenticated(ownsShop: false)
-        await device.api.add(.reply(device.reply("{}", status: 202)))
-        try await device.session.requestDeletion(for: account)
-        let request = await device.api.requests.last
-        XCTAssertEqual(request?.route, "auth/account-deletion-requests")
-        let body = try JSONDecoder().decode([String: Bool].self, from: XCTUnwrap(request?.body))
-        XCTAssertEqual(body, ["confirmed": true])
-        XCTAssertNotNil(try device.vault.read(.session))
     }
 
     func testSessionMaterialIsKeychainOnlyAndDeviceProtected() async throws {

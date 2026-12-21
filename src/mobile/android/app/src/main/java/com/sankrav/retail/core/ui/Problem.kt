@@ -12,16 +12,8 @@ internal class Problem(
 
 private val messages =
     mapOf(
-        "Auth.InvalidCredentials" to R.string.invalid_credentials,
-        "Auth.UserLoginDisabled" to R.string.login_disabled,
-        "Auth.InvalidChallenge" to R.string.invalid_code,
-        "Auth.RecoverySupportRequired" to R.string.recovery_required,
-        "Auth.EmailDeliveryUnavailable" to R.string.email_unavailable,
-        "Auth.InvalidEmail" to R.string.invalid_email,
-        "Auth.InvalidPhoneNumber" to R.string.invalid_phone,
-        "Auth.PhoneDeliveryUnavailable" to R.string.phone_unavailable,
-        "Auth.PhoneEnrollmentUnavailable" to R.string.phone_unavailable,
-        "Auth.PhoneUnavailable" to R.string.phone_unavailable,
+        "Account.AccessUnavailable" to R.string.account_unavailable,
+        "Account.SecondFactorNeeded" to R.string.account_mfa,
         "Shop.GstLookupExpired" to R.string.gst_expired,
         "Shop.GstNumberInvalid" to R.string.gst_invalid,
         "Shop.GstLookupUnavailable" to R.string.gst_unavailable,

@@ -95,7 +95,9 @@ final class ContractTests: XCTestCase {
             }
             XCTAssertEqual(action, example.action, example.event)
             let requests = await device.api.requests
-            let automaticWrites = requests.filter { $0.body != nil && $0.route != "auth/login" && $0.route != "shops" }
+            let automaticWrites = requests.filter {
+                $0.body != nil && $0.route != "identity/app/complete" && $0.route != "shops"
+            }
             XCTAssertEqual(automaticWrites.count, example.automaticWrites, example.event)
         }
     }
@@ -107,7 +109,7 @@ final class ContractTests: XCTestCase {
         let result = try await device.session.createFirstShop(device.draft.payload(), for: owner)
         if event == "Shop.GstLookupExpired" { XCTAssertEqual(result, .expired(try device.draft.payload())) }
         let requests = await device.api.requests
-        XCTAssertEqual(requests.map(\.route), ["auth/login", "shops", "shops/me"])
+        XCTAssertEqual(requests.map(\.route), ["identity/app/complete", "shops", "shops/me"])
         return requests.last?.route == "shops/me" ? "reloadMemberships" : "failed"
     }
 

@@ -38,8 +38,6 @@ struct BrandPanelView: View {
 
     @ViewBuilder private var contextContent: some View {
         switch model.destination {
-        case .identity where model.identity.step.isVerification:
-            EmptyView()
         case .shop:
             VStack(alignment: .leading, spacing: Measure.small) {
                 Text("shop_setup")

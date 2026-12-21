@@ -28,7 +28,7 @@ internal class LoginProfiles {
         ) {
             pressHome()
             openLogin()
-            typeIdentifier()
+            openPreferences()
         }
     }
 

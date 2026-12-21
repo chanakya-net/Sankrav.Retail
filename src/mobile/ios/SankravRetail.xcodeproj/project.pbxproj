@@ -11,6 +11,7 @@
 		013149440E494225F8BDBEA0 /* AdaptiveRegions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 183EB9D6FBADD2C00E613D20 /* AdaptiveRegions.swift */; };
 		031E64A633E0273D52F37559 /* ProductSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86408E5921D2BEB313B3ED11 /* ProductSession.swift */; };
 		0372367690DFBE24883171D3 /* RetailModel+Products.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BEC7BF3CA37FEE603554B96 /* RetailModel+Products.swift */; };
+		085A0EC9090B047039C5DB53 /* AccountReturnTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75BFD843ADCE20D59D334012 /* AccountReturnTests.swift */; };
 		0FC0207D21164C934575A408 /* PartyGstStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBE285DAC85B33789F2F678 /* PartyGstStepView.swift */; };
 		12110BAA4FCB35E14BEA1B7D /* WorkspaceControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A72F53C96F8F619E6914D9 /* WorkspaceControlsView.swift */; };
 		15EB6436D350FD0312F8EC87 /* SnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62CF023B2B5B79F53839A397 /* SnapshotTests.swift */; };
@@ -35,6 +36,7 @@
 		47CF507B1DDE1132CAA22D8F /* TrialActivation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 316EFD6EF5EC374C800D0A70 /* TrialActivation.swift */; };
 		4852F6AB3383FFC9FADD7092 /* AlertText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49DA55EBC86C2E316A34E2D5 /* AlertText.swift */; };
 		49EF4BF0EE3A31349910F161 /* ShopDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7B12E575E5E7FF0600FD659 /* ShopDraft.swift */; };
+		4ACC22726042B46595880A89 /* AccountBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47476A40C9261FA988A094E0 /* AccountBrowser.swift */; };
 		4CA35EFFE3CABE6F76CA8627 /* RetailRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F850B0693456A77E8CF4F70 /* RetailRootView.swift */; };
 		4E7E48DA865A2173C1F7D7D8 /* CustomersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29C74F9CA5B3E76CECF196A5 /* CustomersView.swift */; };
 		4E9D241C0846A6CC45E88B40 /* TrialReason.swift in Sources */ = {isa = PBXBuildFile; fileRef = 059DB2477D1BC034436DE957 /* TrialReason.swift */; };
@@ -54,7 +56,6 @@
 		7C981FC4444C3C5CC0107D25 /* SubscriptionContracts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B6EBF58A11A18EA05D9605 /* SubscriptionContracts.swift */; };
 		7D4FC1C4A9255E9DEDDB2EC6 /* BrandTokens.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7F48A7638732984708260EB /* BrandTokens.generated.swift */; };
 		7E95B85D41993CFC30C795D9 /* TrialContracts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48744649D956378E63033370 /* TrialContracts.swift */; };
-		7ED1A0EEFC1620E0FF760471 /* IdentityForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEDABD71D45C0CC204817405 /* IdentityForm.swift */; };
 		80829587953877CEF15EED2B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8ABD010A3BFBAFF534A11221 /* Assets.xcassets */; };
 		82F9A2A4B341807866EEAD43 /* ProductContracts.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD08E935DFACA5691C17B1CD /* ProductContracts.swift */; };
 		881CB0F1E7D81EAF50AFAD96 /* RetailModel+Directory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 321BEB8E813F428E281F652A /* RetailModel+Directory.swift */; };
@@ -156,6 +157,7 @@
 		3CB2BD2599F1ED97CF6900C2 /* DashboardNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardNavigation.swift; sourceTree = "<group>"; };
 		3F712A7EC869F4A1F99FBEF3 /* MilestoneSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MilestoneSnapshotTests.swift; sourceTree = "<group>"; };
 		46F1893B1E4EFA532C2EA446 /* SankravRetailUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SankravRetailUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		47476A40C9261FA988A094E0 /* AccountBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountBrowser.swift; sourceTree = "<group>"; };
 		48744649D956378E63033370 /* TrialContracts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialContracts.swift; sourceTree = "<group>"; };
 		49DA55EBC86C2E316A34E2D5 /* AlertText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertText.swift; sourceTree = "<group>"; };
 		4CD1519667764EDB5CD439CD /* ShopSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopSetupView.swift; sourceTree = "<group>"; };
@@ -170,6 +172,7 @@
 		7222F0AFBAB4B3B0E5D9BDE8 /* MerchantStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MerchantStyle.swift; sourceTree = "<group>"; };
 		72809087F54EED0A6E3DF1BB /* PartyRegistration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyRegistration.swift; sourceTree = "<group>"; };
 		73F5E29B92FDDE2EF0FD0C30 /* HostedScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostedScreen.swift; sourceTree = "<group>"; };
+		75BFD843ADCE20D59D334012 /* AccountReturnTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountReturnTests.swift; sourceTree = "<group>"; };
 		76444AC7EF07E19FDA067ABD /* IdentityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityView.swift; sourceTree = "<group>"; };
 		777111E8F12D1070BD0DF35A /* ContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractTests.swift; sourceTree = "<group>"; };
 		78B91BE0478FD289EF360050 /* PartyRecoveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyRecoveryTests.swift; sourceTree = "<group>"; };
@@ -222,7 +225,6 @@
 		F7F48A7638732984708260EB /* BrandTokens.generated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandTokens.generated.swift; sourceTree = "<group>"; };
 		FB572BDAA40548E549DD1CBA /* Identity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Identity.swift; sourceTree = "<group>"; };
 		FCEE2BE613810C1A2AE06D1D /* fixtures */ = {isa = PBXFileReference; lastKnownFileType = folder; name = fixtures; path = ../verification/fixtures; sourceTree = SOURCE_ROOT; };
-		FEDABD71D45C0CC204817405 /* IdentityForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityForm.swift; sourceTree = "<group>"; };
 		FFA5589C3BF0F71F557E0F2B /* BillingAffiliation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BillingAffiliation.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -358,6 +360,7 @@
 		709603B47E413FEB22353D2E /* SankravRetailTests */ = {
 			isa = PBXGroup;
 			children = (
+				75BFD843ADCE20D59D334012 /* AccountReturnTests.swift */,
 				D3171E6913A7E58D81A6561F /* AffiliationTests.swift */,
 				B8D28809438BC91D07285188 /* BoundaryTests.swift */,
 				777111E8F12D1070BD0DF35A /* ContractTests.swift */,
@@ -432,7 +435,7 @@
 		B62709C10687FEEE1BDF314D /* Authentication */ = {
 			isa = PBXGroup;
 			children = (
-				FEDABD71D45C0CC204817405 /* IdentityForm.swift */,
+				47476A40C9261FA988A094E0 /* AccountBrowser.swift */,
 				76444AC7EF07E19FDA067ABD /* IdentityView.swift */,
 			);
 			path = Authentication;
@@ -670,6 +673,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6871C0FA872AEE807A18F3C5 /* AccessibleHeading.swift in Sources */,
+				4ACC22726042B46595880A89 /* AccountBrowser.swift in Sources */,
 				013149440E494225F8BDBEA0 /* AdaptiveRegions.swift in Sources */,
 				CB5279CAFAC42E947F6EBB87 /* AffiliationView.swift in Sources */,
 				4852F6AB3383FFC9FADD7092 /* AlertText.swift in Sources */,
@@ -693,7 +697,6 @@
 				3B4A6F8F0293F463CE2BB413 /* GSTRegistration.swift in Sources */,
 				C674412328D0A4C590F580F5 /* GstStates.generated.swift in Sources */,
 				D06B0A48A4DFA4AF4C178A8B /* Identity.swift in Sources */,
-				7ED1A0EEFC1620E0FF760471 /* IdentityForm.swift in Sources */,
 				ADD203511C56AC23BD667473 /* IdentityView.swift in Sources */,
 				C03870B6078E89CD03315267 /* InvoicePrerequisites.swift in Sources */,
 				AC62996BDE4C34BF234573F6 /* KeychainVault.swift in Sources */,
@@ -744,6 +747,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				085A0EC9090B047039C5DB53 /* AccountReturnTests.swift in Sources */,
 				EC47F40BB7EEC1BFAA6259F7 /* AffiliationTests.swift in Sources */,
 				43FE0915F02BB2C71A05A240 /* BoundaryTests.swift in Sources */,
 				D308DE182C1A3CFFB0B69A86 /* ContractTests.swift in Sources */,
@@ -844,6 +848,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Configuration/SankravRetail.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = "$(DEV_SIGNING_TEAM)";
@@ -854,10 +859,11 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MERCHANT_API_URL = "http://127.0.0.1:5277/api";
+				MERCHANT_API_URL = "https://retail.sankrav.test:9443/api";
 				PRODUCT_BUNDLE_IDENTIFIER = com.sankrav.retail.dev;
 				PRODUCT_MODULE_NAME = SankravRetail;
 				PRODUCT_NAME = SankravRetail;
+				RETAIL_LINK_HOST = retail.sankrav.test;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -884,6 +890,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Configuration/SankravRetail.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = "$(PRODUCTION_SIGNING_TEAM)";
@@ -898,6 +905,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.sankrav.retail;
 				PRODUCT_MODULE_NAME = SankravRetail;
 				PRODUCT_NAME = SankravRetail;
+				RETAIL_LINK_HOST = "$(PRODUCTION_APPROVED_MERCHANT_HOST)";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -1132,6 +1140,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Configuration/SankravRetail.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = "$(STAGING_SIGNING_TEAM)";
@@ -1146,6 +1155,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.sankrav.retail.staging;
 				PRODUCT_MODULE_NAME = SankravRetail;
 				PRODUCT_NAME = SankravRetail;
+				RETAIL_LINK_HOST = "$(STAGING_APPROVED_MERCHANT_HOST)";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
