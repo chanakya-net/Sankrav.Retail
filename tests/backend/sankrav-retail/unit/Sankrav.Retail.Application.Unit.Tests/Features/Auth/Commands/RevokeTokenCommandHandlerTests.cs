@@ -24,18 +24,18 @@ public class RevokeTokenCommandHandlerTests
     [Fact]
     public async Task HandleAsync_SignsOutTheSessionThatHoldsTheCredential()
     {
-        _sessions.SignOutAsync("valid", Arg.Any<CancellationToken>()).Returns(Result.Success);
+        _sessions.SignOutAsync("valid", null, Arg.Any<CancellationToken>()).Returns(Result.Success);
 
         var result = await _handler.HandleAsync(new RevokeTokenCommand("valid"), CancellationToken.None);
 
         Assert.False(result.IsError);
-        await _sessions.Received(1).SignOutAsync("valid", Arg.Any<CancellationToken>());
+        await _sessions.Received(1).SignOutAsync("valid", null, Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task HandleAsync_PassesTheRefusalBackUnchanged()
     {
-        _sessions.SignOutAsync("invalid", Arg.Any<CancellationToken>()).Returns(Errors.Auth.InvalidRefreshToken);
+        _sessions.SignOutAsync("invalid", null, Arg.Any<CancellationToken>()).Returns(Errors.Auth.InvalidRefreshToken);
 
         var result = await _handler.HandleAsync(new RevokeTokenCommand("invalid"), CancellationToken.None);
 

@@ -105,11 +105,15 @@ function watch(target) {
   });
 }
 
-function completion(target) {
-  return target
-    .waitForResponse((r) => r.url() === origin + "/api/identity/complete")
-    .then((r) => r.json())
-    .catch(() => null);
+async function admitted(target) {
+  // Read the disposable profile after navigation. A reload can discard the response
+  // body before a Playwright response listener has finished decoding it.
+  const key = "inventory.auth.session.local";
+  await target.waitForFunction(
+    ({ origin, key }) => location.origin === origin && !!localStorage.getItem(key),
+    { origin, key },
+  );
+  return target.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
 }
 
 async function resume(target) {
@@ -161,8 +165,11 @@ async function appSession(channel, requireMfa) {
   });
   assert.equal(new URL(signInUrl).origin, origin);
   await app.goto(signInUrl);
-  await app.waitForURL((url) => url.hostname === account);
-  await resume(app);
+  // An existing central session can redirect through the issuer without rendering a page.
+  await app.waitForURL((url) =>
+    url.hostname === account || (url.origin === origin && url.pathname === "/login")
+  );
+  if (new URL(app.url()).pathname === "/Account/ContinueAs") await resume(app);
   if (requireMfa) {
     phase = "guided two-step";
     await enroll(app);
@@ -240,7 +247,6 @@ async function invite(owner) {
     await enroll(guest);
     phase = "join";
     watch(guest);
-    const outcome = completion(guest);
     await guest.locator("#invitation-continue button").click();
     await guest.waitForURL(
       (url) =>
@@ -248,11 +254,10 @@ async function invite(owner) {
     );
     if (new URL(guest.url()).pathname === "/Account/ContinueAs")
       await resume(guest);
-    const joined = await outcome;
-    assert.equal(joined.outcome, "signed-in");
-    assert.equal(joined.session.activeShopId, owner.activeShopId);
-    assert.equal(joined.session.shops[0].role, "Staff");
-    assert.equal(joined.session.shops[0].shopName, "Account smoke");
+    const joined = await admitted(guest);
+    assert.equal(joined.activeShopId, owner.activeShopId);
+    assert.equal(joined.shops[0].role, "Staff");
+    assert.equal(joined.shops[0].shopName, "Account smoke");
     assert.equal(new URL(guest.url()).hash, "");
   } finally {
     await invited.close();
@@ -278,7 +283,6 @@ try {
   await page
     .locator("#verify-code")
     .fill((await messageText(email)).match(/\b\d{6}\b/)[0]);
-  const completed = completion(page);
   await page.locator("#confirmation button[type=submit]").click();
 
   phase = "central sign-in after registration";
@@ -295,9 +299,8 @@ try {
   );
   if (new URL(page.url()).pathname === "/Account/ContinueAs")
     await resume(page);
-  const first = await completed;
-  assert.equal(first.outcome, "signed-in");
-  assert.equal(first.session.activeShopId, null);
+  const first = await admitted(page);
+  assert.equal(first.activeShopId, null);
   const shop = {
     firstShop: true,
     name: "Account smoke",
@@ -308,11 +311,11 @@ try {
   };
   phase = "owner check";
   assert.equal(
-    (await call("shops", first.session.accessToken, shop)).status,
+    (await call("shops", first.accessToken, shop)).status,
     403,
   );
   const strong = await appSession("android", true);
-  assert.equal(strong.user.id, first.session.user.id);
+  assert.equal(strong.user.id, first.user.id);
   phase = "first shop";
   const created = await call("shops", strong.accessToken, shop);
   assert([200, 201].includes(created.status));
@@ -320,6 +323,10 @@ try {
   phase = "retry first shop";
   const retry = await call("shops", created.data.accessToken, shop);
   assert.equal(retry.data.activeShopId, created.data.activeShopId);
+  const other = await appSession("ios", false);
+  assert.equal(other.user.id, first.user.id);
+  assert.equal(other.activeShopId, created.data.activeShopId);
+  assert.notEqual(other.sessionId, strong.sessionId);
   await invite(retry.data);
   phase = "sign out";
   assert.equal(
@@ -331,7 +338,7 @@ try {
     204,
   );
   console.log(
-    "PASS: web registration, verified email, owner challenge, app binding, replay refusal, first shop, staff join and logout",
+    "PASS: web registration, verified email, owner challenge, Android and iOS browser hand-offs, replay refusal, first shop, staff join and logout",
   );
 } catch (error) {
   console.error(

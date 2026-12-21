@@ -54,7 +54,7 @@ public sealed class AuthController(IMessageBus bus) : ControllerBase
         }
 
         var result = await bus.InvokeAsync<ErrorOr.ErrorOr<bool>>(
-            new RevokeTokenCommand(hash),
+            new RevokeTokenCommand(hash, request.ReplacedBySessionId),
             cancellationToken);
 
         return result.ToActionResult(_ => NoContent());
@@ -71,7 +71,10 @@ public sealed record RefreshTokenRequest(string RefreshToken, Guid? ActiveShopId
     public override string ToString() => $"{nameof(RefreshTokenRequest)} {{ ActiveShopId = {ActiveShopId} }}";
 }
 
-public sealed record RevokeTokenRequest(string? RefreshToken = null, string? RefreshTokenHash = null)
+public sealed record RevokeTokenRequest(
+    string? RefreshToken = null,
+    string? RefreshTokenHash = null,
+    Guid? ReplacedBySessionId = null)
 {
     public override string ToString() => nameof(RevokeTokenRequest);
 }

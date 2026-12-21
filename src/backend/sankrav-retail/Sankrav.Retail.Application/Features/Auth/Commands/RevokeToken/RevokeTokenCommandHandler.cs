@@ -18,7 +18,7 @@ public sealed class RevokeTokenCommandHandler(IAuthSessionService sessions)
         RevokeTokenCommand command,
         CancellationToken cancellationToken)
     {
-        var result = await sessions.SignOutAsync(command.RefreshToken, cancellationToken);
+        var result = await sessions.SignOutAsync(command.RefreshToken, command.ReplacedBySessionId, cancellationToken);
         return result.IsError ? result.Errors : true;
     }
 #pragma warning restore CA1062

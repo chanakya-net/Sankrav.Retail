@@ -106,7 +106,7 @@ internal sealed partial class AuthSessionService(
         return Compose((user, session), accessToken, accessTokenExpiry, secret.Token, successor.ExpiresAt, (activeShopId, shops));
     }
 
-    public async Task<ErrorOr<Success>> SignOutAsync(string hash, CancellationToken ct)
+    public async Task<ErrorOr<Success>> SignOutAsync(string hash, Guid? replacedBySessionId, CancellationToken ct)
     {
         await using var transaction = await sessions.BeginAsync(ct);
 
@@ -128,7 +128,13 @@ internal sealed partial class AuthSessionService(
             return Errors.Auth.InvalidRefreshToken;
         }
 
-        await access.QueueEndAsync(presented.Session.UserId, presented.Session.Id, presented.Now, ct);
+        // A fresh Retail login may have resumed the same central browser session. In that
+        // case spend only the displaced Retail session. The server verifies the binding.
+        if (replacedBySessionId is not { } replacement || !await access.SharesCentralSessionAsync(presented.Session, replacement, ct))
+        {
+            await access.QueueEndAsync(presented.Session.UserId, presented.Session.Id, presented.Now, ct);
+        }
+
         await sessions.RevokeAsync(presented.Session, "signed-out", presented.Now, ct);
         StageSignedOut(presented.Session.UserId, presented.Session.Id);
 

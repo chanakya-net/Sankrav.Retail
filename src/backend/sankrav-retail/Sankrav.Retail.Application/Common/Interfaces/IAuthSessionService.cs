@@ -31,7 +31,7 @@ public interface IAuthSessionService
     /// it issued. Takes the same locks in the same order as <see cref="RotateAsync"/>, so a renewal
     /// running alongside cannot leave a successor behind.
     /// </summary>
-    Task<ErrorOr<Success>> SignOutAsync(string hash, CancellationToken ct);
+    Task<ErrorOr<Success>> SignOutAsync(string hash, Guid? replacedBySessionId, CancellationToken ct);
 
     /// <summary>
     /// Moves one device into a shop it holds a live membership in and reissues only its access

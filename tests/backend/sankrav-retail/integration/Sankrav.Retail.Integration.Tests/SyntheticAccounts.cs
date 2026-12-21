@@ -41,6 +41,7 @@ public sealed class SyntheticAccounts(TimeProvider clock) : IIdentityProtocolCli
     public TimeSpan StatusDelay { get; set; }
     internal AuthorizationRequest? LastAuthorization { get; private set; }
     public int StatusCalls => Volatile.Read(ref _calls);
+    public bool ResumeCentralSession { get; set; }
     public string Sid { get; private set; } = "";
     public string Subject { get; private set; } = "";
 
@@ -80,6 +81,7 @@ public sealed class SyntheticAccounts(TimeProvider clock) : IIdentityProtocolCli
         Revision = ContactVersion = 1;
         StatusDelay = TimeSpan.Zero;
         LastAuthorization = null;
+        ResumeCentralSession = false;
         Sid = Subject = "";
         _calls = 0;
     }
@@ -127,7 +129,7 @@ public sealed class SyntheticAccounts(TimeProvider clock) : IIdentityProtocolCli
         var code = RandomToken();
         var now = clock.GetUtcNow().ToUnixTimeSeconds();
         var subject = _subjects.GetOrAdd(email, SubjectFor);
-        var sid = RandomToken();
+        var sid = ResumeCentralSession ? Sid : RandomToken();
         Subject = subject;
         Sid = sid;
         _codes[code] = new IdentityResult(Issuer, "retail-web-local", subject, sid, now, now + 300, query["nonce"].ToString(),

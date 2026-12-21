@@ -68,6 +68,33 @@ public sealed class AccountFederationTests(PostgreSqlTestFixture fixture) : IAsy
         Assert.Single(await db.ShopMemberships.ToListAsync());
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DisplacingASessionOnlyEndsItsCentralBindingWhenDifferent(bool resume)
+    {
+        using var priorReply = await _factory.SignInAsync(Email);
+        var prior = await priorReply.Content.ReadFromJsonAsync<JsonElement>();
+        Accounts.ResumeCentralSession = resume;
+        using var freshReply = await _factory.SignInAsync(Email);
+        var fresh = await freshReply.Content.ReadFromJsonAsync<JsonElement>();
+        var digest = SHA256.HashData(Encoding.UTF8.GetBytes(prior.GetProperty("refreshToken").GetString()!));
+        using var client = _factory.CreateClient();
+        using var revoke = await client.PostAsJsonAsync("/api/auth/token/revoke", new
+        {
+            refreshTokenHash = Base64Url.EncodeToString(digest),
+            replacedBySessionId = fresh.GetProperty("sessionId").GetGuid(),
+        });
+        Assert.Equal(HttpStatusCode.NoContent, revoke.StatusCode);
+        client.DefaultRequestHeaders.Authorization = new("Bearer", prior.GetProperty("accessToken").GetString());
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(Me)).StatusCode);
+        client.DefaultRequestHeaders.Authorization = new("Bearer", fresh.GetProperty("accessToken").GetString());
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(Me)).StatusCode);
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Assert.Equal(resume ? 0 : 1, await db.Set<AccountTombstone>().CountAsync());
+    }
+
     [Fact]
     public async Task OrdinarySignInDoesNotGrantAuthorityAndOwnerRequiresTwoSteps()
     {

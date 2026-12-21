@@ -67,6 +67,11 @@ internal sealed class AccountAccess(
         return row != null && (row.Link.ProtectionAcknowledgedAt.HasValue || await protection.MarkAsync(row.Link.Id, now, ct));
     }
 
+    public Task<bool> SharesCentralSessionAsync(AuthSession prior, Guid replacement, CancellationToken ct) =>
+        evidence.Valid(clock.GetUtcNow()).AnyAsync(e => e.Session.Id == replacement && e.Session.Id != prior.Id
+            && e.Session.UserId == prior.UserId && e.Session.AccountLinkId == prior.AccountLinkId
+            && e.Session.CreatedAt >= prior.CreatedAt && e.Session.ProviderSid == prior.ProviderSid, ct);
+
     public async Task QueueEndAsync(Guid userId, Guid? sessionId, DateTimeOffset now, CancellationToken ct)
     {
         var rows = await (from session in db.AuthSessions.AsNoTracking()
