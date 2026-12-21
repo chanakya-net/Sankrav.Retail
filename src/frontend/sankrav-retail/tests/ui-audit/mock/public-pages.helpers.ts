@@ -30,6 +30,8 @@ export async function auditPublicPage(
 
   try {
     await mockExternalRequests(page);
+    // Inspect the manual sign-in state. A first visit now leaves Retail for Account immediately.
+    if (url === '/login') await page.addInitScript(() => localStorage.setItem('retail.freshLogin', '1'));
     await configure(page);
     await page.goto(url);
     await waitForStablePage(page);

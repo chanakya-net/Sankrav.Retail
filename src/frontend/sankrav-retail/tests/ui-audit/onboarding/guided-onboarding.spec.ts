@@ -129,7 +129,7 @@ test('verified owner previews a nonfiscal receipt and issues the first real cash
   await test.step('Preview both formats and verify unchanged posting facts', async () => {
     await page.getByRole('link', { name: 'Preview sample receipt' }).click();
     await expect(page.getByText('SAMPLE — NOT A VALID INVOICE')).toBeVisible();
-    for (const format of ['A4', 'Thermal (80 mm)']) {
+    for (const format of ['Normal invoice', 'Thermal receipt']) {
       await page.getByRole('button', { name: format, exact: true }).click();
       for (const width of [390, 1280]) {
         await page.setViewportSize({ width, height: 900 });
@@ -139,7 +139,7 @@ test('verified owner previews a nonfiscal receipt and issues the first real cash
         await expect(receipt).toContainText(product);
         await expect(receipt).toContainText('1 KGS');
         await expect(receipt).toContainText('150.00');
-        await expect(receipt).toContainText('not registered under GST');
+        await expect(receipt).not.toContainText(/not registered under GST|GSTIN/);
         await expect(receipt).not.toContainText('Total Tax');
         await expect(receipt).toContainText('SAMPLE — NOT A VALID INVOICE');
         await expect(receipt).not.toContainText(/Invoice Number|R\/\d+\/\d+/i);
@@ -191,20 +191,21 @@ test('verified owner previews a nonfiscal receipt and issues the first real cash
     });
     const confirmation = page.getByRole('dialog');
     await expect(confirmation).toContainText(sale.invoiceNumber);
-    for (const format of ['A4', 'Thermal']) {
-      const printed = page.waitForEvent('popup');
-      await confirmation.getByRole('button', { name: 'Print ' + format }).click();
-      const receipt = await printed;
-      const issuedDocument = receipt.locator('app-sale-invoice-' + format.toLowerCase()).getByRole('article');
+    const printed = page.waitForEvent('popup');
+    await confirmation.getByRole('button', { name: 'Print', exact: true }).click();
+    const receipt = await printed;
+    for (const [format, label] of [['a4', 'Normal invoice'], ['thermal', 'Thermal receipt']]) {
+      await receipt.getByRole('button', { name: label, exact: true }).click();
+      const issuedDocument = receipt.locator('app-sale-invoice-' + format).getByRole('article');
       await expect(issuedDocument).toContainText(sale.invoiceNumber);
       await expect(issuedDocument).toContainText('Onboarding Market');
       await expect(issuedDocument).toContainText(product);
       await expect(issuedDocument).toContainText('1 KGS');
       await expect(issuedDocument).toContainText('150.00');
-      await expect(issuedDocument).toContainText('not registered under GST');
+      await expect(issuedDocument).not.toContainText(/not registered under GST|GSTIN/);
       await expect(issuedDocument).not.toContainText(/SAMPLE|Total Tax/);
-      await receipt.close();
     }
+    await receipt.close();
     const after = await onboarding.snapshot(shop);
     expect(after.sales).toBe(1);
     expect(after.saleItems).toBe(1);
@@ -264,7 +265,7 @@ test('verified owner previews a nonfiscal receipt and issues the first real cash
     expect(row).toMatchObject({ shopId: shop, status: 'Pending' });
     expect(row.payload['pricing'].totals).toMatchObject({ grandTotal: 150, totalTax: 0, paidAmount: 150 });
     expect(issued).toMatchObject({
-      documentType: 'Receipt', number: row.invoiceNumber,
+      documentType: 'Receipt', number: row.invoiceNumber, declarations: ['NotRegisteredUnderGst'],
       lines: [{ quantity: 1, hsnOrSac: null, lineTotal: 150 }],
       totals: { invoiceTotal: 150, totalTax: 0 },
     });
@@ -275,7 +276,7 @@ test('verified owner previews a nonfiscal receipt and issues the first real cash
     await print.goto(`${onboarding.origin}/sales/${row.payload['clientSaleId']}/print?template=thermal&offline=1`);
     const thermal = print.locator('app-sale-invoice-thermal').getByRole('article');
     await expect(thermal).toContainText(row.invoiceNumber);
-    await expect(thermal).toContainText('not registered under GST');
+    await expect(thermal).not.toContainText(/not registered under GST|GSTIN/);
     await expect(thermal).not.toContainText('Total Tax');
     await print.close();
 

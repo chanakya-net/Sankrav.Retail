@@ -141,12 +141,14 @@ async function receivePurchaseOrderLot(page: Page, origin: string, purchaseOrder
   await dialog.locator('input[formcontrolname="batchNumber"]').fill('po-lot');
   await dialog.locator('input[formcontrolname="mrp"]').fill('200');
   await dialog.locator('input[formcontrolname="salesPrice"]').fill('150');
+  await dialog.getByRole('button', { name: /Purchase Order Details/ }).click();
   await dialog.locator('input[formcontrolname="purchaseTaxIncluded"]').check();
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(dialog).toBeHidden();
   await open.click();
   await expect(dialog.locator('input[formcontrolname="salesPrice"]')).toHaveValue('150');
   await expect(dialog.locator('input[formcontrolname="purchaseTaxIncluded"]')).toBeChecked();
+  await dialog.getByRole('button', { name: 'Review receipt' }).click();
   const path = `/api/purchase-orders/${purchaseOrderId}/receipts`;
   const received = page.waitForRequest(r => new URL(r.url()).pathname === path && r.method() === 'POST');
   await postAndRead(page, path, () => dialog.getByRole('button', { name: 'Receive', exact: true }).click());
