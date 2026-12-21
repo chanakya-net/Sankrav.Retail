@@ -96,6 +96,28 @@ public sealed class AccountFederationTests(PostgreSqlTestFixture fixture) : IAsy
     }
 
     [Fact]
+    public async Task SigningOutAlsoClosesSiblingRowsSharingThatCentralSession()
+    {
+        using var initial = await _factory.SignInAsync(Email);
+        var previous = await initial.Content.ReadFromJsonAsync<JsonElement>();
+        Accounts.ResumeCentralSession = true;
+        using var sibling = await SignedInAsync();
+        Accounts.ResumeCentralSession = false;
+        using var independent = await SignedInAsync();
+        using var signOut = await sibling.PostAsJsonAsync("/api/auth/token/revoke", new
+        {
+            refreshToken = previous.GetProperty("refreshToken").GetString(),
+        });
+        Assert.Equal(HttpStatusCode.NoContent, signOut.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await sibling.GetAsync(Me)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await independent.GetAsync(Me)).StatusCode);
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Assert.Single(await db.AuthSessions.Where(s => s.RevokedAt == null).ToListAsync());
+        Assert.Single(await db.AuthSessions.Where(s => s.RevocationReason == "signed-out").ToListAsync());
+    }
+
+    [Fact]
     public async Task OrdinarySignInDoesNotGrantAuthorityAndOwnerRequiresTwoSteps()
     {
         using var client = await SignedInAsync(mfa: false);

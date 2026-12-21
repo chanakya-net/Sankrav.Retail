@@ -75,7 +75,7 @@ public sealed class CreateShopCommandHandler(
         if (user?.ShopMemberships is not [{ IsActive: true, Role: ShopRole.Owner, IsDefault: true, Shop: { } shop }]
             || shop.Name != command.Name.Trim() || shop.Address != command.Address.Trim()
             || shop.City != command.City.Trim() || shop.State != command.State.Trim() || shop.Pincode != command.Pincode.Trim()
-            || (shop.GstNumber ?? string.Empty) != (command.GstNumber?.Trim() ?? string.Empty))
+            || Gstin.Normalize(shop.GstNumber) != Gstin.Normalize(command.GstNumber))
         {
             return Errors.Shop.SelectExistingShop;
         }

@@ -48,12 +48,19 @@ internal sealed class AccountState(
             """).SingleAsync(ct);
 
     // Raw SQL reason: Invalidate matching live sessions in one statement under the account transaction.
-    internal async Task RevokeAsync(AccountLink link, string? sid, long? below, DateTimeOffset now, CancellationToken ct)
+    internal async Task RevokeAsync(
+        AccountLink link,
+        string? sid,
+        long? below,
+        DateTimeOffset now,
+        CancellationToken ct,
+        Guid? exceptSession = null)
     {
         await db.Database.ExecuteSqlAsync($"""
             UPDATE auth_sessions SET revoked_at={now}, revocation_reason='central'
             WHERE account_link_id={link.Id} AND revoked_at IS NULL
               AND ({sid}::text IS NULL OR provider_sid={sid})
+              AND ({exceptSession}::uuid IS NULL OR id<>{exceptSession})
               AND ({below}::bigint IS NULL OR provider_revision<{below})
             """, ct);
     }

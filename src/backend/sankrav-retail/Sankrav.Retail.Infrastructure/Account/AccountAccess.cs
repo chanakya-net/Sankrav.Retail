@@ -81,6 +81,13 @@ internal sealed class AccountAccess(
                           select new { Link = link, session.ProviderSid }).ToListAsync(ct);
         foreach (var row in rows)
         {
+            // Local sign-out is not echoed by Account. Close siblings sharing this central
+            // session, leaving the target (or the entire revoke-all batch) to the session repository.
+            if (sessionId.HasValue)
+            {
+                await state.RevokeAsync(row.Link, row.ProviderSid, null, now, ct, exceptSession: sessionId);
+            }
+
             if (await state.SignOutAsync(row.Link, row.ProviderSid, now, ct))
             {
                 _terminations.Add((row.Link.Subject, row.ProviderSid));
