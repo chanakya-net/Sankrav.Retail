@@ -6934,6 +6934,7 @@
     "deletion": "Request deletion in Sankrav Account. Transfer sole ownership of shops and billing accounts first. Business records are retained.",
     "access-denied": "Access denied. Check that you used the correct account.",
     "email-needed": "Add and verify an email address in Sankrav Account, then sign in again.",
+    "ownerCreateHint": "As the shop owner, you need two-step verification. We’ll keep your details and create the shop when you return from Sankrav Account.",
     "second-factor-needed": "Shop owners need two-step verification. Continue to set it up or enter your code.",
     "restart": "This sign-in could not be completed. Start again in the same tab.",
     "unavailable": "Sign-in is temporarily unavailable. Please try again.",

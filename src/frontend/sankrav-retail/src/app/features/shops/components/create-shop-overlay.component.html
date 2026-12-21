@@ -138,7 +138,7 @@
       @if (hasTopBanner()) {
         <div class="create-shop-banners">
           @if (needsOwnerProof() && !serverError()) {
-            <p class="create-shop-notice" role="status">{{ 'account.second-factor-needed' | transloco }}</p>
+            <p class="create-shop-notice" role="status">{{ 'account.ownerCreateHint' | transloco }}</p>
           }
           @if (licenceStatusKey(); as key) {
             <div class="create-shop-notice" role="status">
