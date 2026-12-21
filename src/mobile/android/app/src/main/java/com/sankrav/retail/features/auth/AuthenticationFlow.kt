@@ -133,7 +133,10 @@ internal class AuthenticationFlow(
                     put("installationId", pending.installation)
                 }
             val result = api.post<Result>("identity/app/complete", body)
-            if (pending.deadline <= clock.millis()) throw Problem(R.string.account_restart)
+            if (pending.deadline <= clock.millis()) {
+                result.session?.let { sessions.discard(it) }
+                throw Problem(R.string.account_restart)
+            }
             when (result.outcome) {
                 "signed-in" -> accept(result, pending.owner)
                 "second-factor-needed" -> throw Problem(R.string.account_mfa)
@@ -150,7 +153,10 @@ internal class AuthenticationFlow(
         owner: OwnerAction?,
     ): Arrival {
         val response = result.session ?: throw ProtocolFailure()
-        if (owner?.user != null && owner.user != response.user.id) throw Problem(R.string.access_denied)
+        if (owner?.user != null && owner.user != response.user.id) {
+            sessions.discard(response)
+            throw Problem(R.string.access_denied)
+        }
         return Arrival(sessions.signIn(response), owner)
     }
 

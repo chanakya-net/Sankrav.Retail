@@ -68,6 +68,37 @@ internal class AccountReturnTest {
         }
 
     @Test
+    fun mismatchedOwnerQueuesOnlyTheRejectedSessionForRevocation() =
+        runBlocking {
+            setup().use { test ->
+                val prior =
+                    test.sessions.signIn(
+                        test.login.copy(
+                            user =
+                                com.sankrav.retail.core.session
+                                    .UserIdentity(OTHER_ID),
+                            sessionId = OTHER_ID,
+                            refreshToken = "prior",
+                        ),
+                    )
+                test.auth.begin(OwnerAction(prior.userId, SHOP_ID))
+                test.enqueue("""{"outcome":"signed-in","session":${test.fixture.getValue("login")}}""")
+                test.drop()
+                assertEquals(R.string.access_denied, expectFailure<Problem> { test.auth.finish(link) }.messageId)
+                assertEquals(prior, test.sessions.restore())
+                assertFalse(test.secrets.contains(test.login.refreshToken))
+                test.expect("POST", "identity/app/start")
+                test.expect("POST", "identity/app/complete")
+                val expected = MessageDigest.getInstance("SHA-256").digest(test.login.refreshToken.encodeToByteArray())
+                val rejected = test.expect("POST", "auth/token/revoke").json()
+                assertTrue(rejected.field("refreshTokenHash") == Base64.getUrlEncoder().withoutPadding().encodeToString(expected))
+                test.enqueue("", 204)
+                test.sessions.flush()
+                assertTrue(test.expect("POST", "auth/token/revoke").json() == rejected)
+            }
+        }
+
+    @Test
     fun outcomesNeverPublishCredentials() =
         runBlocking {
             val outcomes =

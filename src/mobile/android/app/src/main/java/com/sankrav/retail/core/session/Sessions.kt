@@ -63,6 +63,22 @@ internal class Sessions(
             publish(result, null).account
         }
 
+    suspend fun discard(result: Authentication) {
+        val digest = hash(result.refreshToken)
+        try {
+            rotation.withLock { enqueue(Revocation(digest, result.refreshTokenExpiresAt)) }
+        } catch (failure: StorageFailure) {
+            if (!revoke(digest)) throw failure
+            return
+        }
+        flush()
+    }
+
+    private suspend fun enqueue(item: Revocation) {
+        val queue = store.load<List<Revocation>>(QUEUE).orEmpty()
+        store.save(QUEUE, queue + item)
+    }
+
     suspend fun logout() {
         var localFailure: StorageFailure? = null
         val old =
@@ -73,9 +89,8 @@ internal class Sessions(
                 epoch++
                 try {
                     if (departing != null) {
-                        val queue = store.load<List<Revocation>>(QUEUE).orEmpty()
                         departing.credential.refreshToken?.let { token ->
-                            store.save(QUEUE, queue + Revocation(hash(token), departing.credential.expiresAt))
+                            enqueue(Revocation(hash(token), departing.credential.expiresAt))
                         }
                     }
                     store.write(SIGNED_OUT, "1")

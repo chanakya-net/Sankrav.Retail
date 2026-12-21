@@ -9,7 +9,7 @@ final class AccountReturnTests: XCTestCase {
     private var attempt: String { String(repeating: "A", count: 43) }
     private var code: String { String(repeating: "B", count: 43) }
 
-    private func setup() async throws -> (TestDevice, URL) {
+    private func setup(_ owner: OwnerIntent = .signIn) async throws -> (TestDevice, URL) {
         let device = TestDevice()
         let origin = try XCTUnwrap(RetailLinks.origin)
         let start = origin + "/app-sign-in?attempt=" + attempt
@@ -19,7 +19,7 @@ final class AccountReturnTests: XCTestCase {
             """
         )
         await device.api.add(.reply(reply))
-        let url = try await device.session.beginLogin(.signIn)
+        let url = try await device.session.beginLogin(owner)
         XCTAssertEqual(url.absoluteString, start)
         return (device, try XCTUnwrap(URL(string: origin + "/app-return/ios#" + code)))
     }
@@ -51,6 +51,30 @@ final class AccountReturnTests: XCTestCase {
         XCTAssertTrue(start["installationId"] as? String == body["installationId"])
         XCTAssertTrue(body["returnCode"] == code)
         XCTAssertNil(try device.vault.read(.accountLogin))
+    }
+
+    func testWrongOwnerIsNeverInstalledAndRevocationSurvivesRestart() async throws {
+        let (device, url) = try await setup(.select(UUID(), UUID()))
+        let login = String(decoding: device.login().data, as: UTF8.self)
+        await device.api.add(.reply(device.reply(#"{"outcome":"signed-in","session":\#(login)}"#)), .dropped)
+        guard case .guidance(let message) = try await device.session.finishLogin(url) else {
+            return XCTFail("Missing denial")
+        }
+        XCTAssertEqual(message, "access_denied")
+        XCTAssertNil(try device.vault.read(.session))
+        XCTAssertNotNil(try device.vault.read(.revocations))
+        await device.api.add(.reply(device.reply("", status: 204)))
+        await device.restarted.flushSignOuts()
+        XCTAssertNil(try device.vault.read(.revocations))
+        let calls = await device.api.requests.filter { $0.route == "auth/token/revoke" }
+        XCTAssertEqual(calls.count, 2)
+        let expected = Data(SHA256.hash(data: Data("refresh-initial".utf8))).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+        for call in calls {
+            let body = try JSONDecoder().decode([String: String].self, from: XCTUnwrap(call.body))
+            XCTAssertTrue(body == ["refreshTokenHash": expected])
+        }
     }
 
     func testCancellationAndGuidanceNeverCreateSession() async throws {

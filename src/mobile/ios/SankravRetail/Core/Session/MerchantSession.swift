@@ -25,11 +25,6 @@ private struct Revocation: Codable, Equatable {
     let digest: String
     let expires: Date
 
-    init(_ credential: RefreshCredential) {
-        digest = Self.hash(credential.secret)
-        expires = credential.expires
-    }
-
     static func hash(_ secret: String) -> String {
         Data(SHA256.hash(data: Data(secret.utf8))).base64EncodedString()
             .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
@@ -66,7 +61,9 @@ actor MerchantSession {
         let credential = active?.credential
         var cleanupFailed = false
         do {
-            if let credential { try queue(credential) }
+            if let credential {
+                try queue(Revocation(digest: Revocation.hash(credential.secret), expires: credential.expires))
+            }
             try vault.save(true, for: .signedOut)
             try vault.replace(nil, for: .accountLogin)
             try clear()
@@ -85,9 +82,20 @@ actor MerchantSession {
         await flushSignOuts()
     }
 
-    private func queue(_ credential: RefreshCredential) throws {
+    func discard(_ response: SignedInResponse) async throws {
+        let digest = Revocation.hash(response.refreshToken)
+        do {
+            try queue(Revocation(digest: digest, expires: response.refreshTokenExpiresAt))
+        } catch {
+            if !(await revoke(digest)) { throw error }
+            return
+        }
+        await flushSignOuts()
+    }
+
+    private func queue(_ item: Revocation) throws {
         var queue = try vault.load([Revocation].self, from: .revocations) ?? []
-        queue.append(Revocation(credential))
+        queue.append(item)
         try vault.save(queue, for: .revocations)
     }
 

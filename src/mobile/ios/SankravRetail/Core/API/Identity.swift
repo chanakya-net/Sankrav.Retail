@@ -151,11 +151,17 @@ extension MerchantSession {
         )
         let request = try Request.post("identity/app/complete", body)
         let result = try await transport.send(request).validated().decode(Completion.self)
-        guard expected == generation, pending.expires > .now else { return .guidance("account_restart") }
+        guard expected == generation, pending.expires > .now else {
+            if let session = result.session { try await discard(session) }
+            return .guidance("account_restart")
+        }
         switch result.outcome {
         case "signed-in":
             guard let session = result.session else { throw MerchantFailure.invalidResponse }
-            guard pending.owner?.accepts(session.user.id) != false else { return .guidance("access_denied") }
+            guard pending.owner?.accepts(session.user.id) != false else {
+                try await discard(session)
+                return .guidance("access_denied")
+            }
             return try .signedIn(admit(session), pending.owner)
         case "restart": return .guidance("account_restart")
         case "email-needed": return .guidance("account_email")

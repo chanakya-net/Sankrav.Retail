@@ -5,6 +5,7 @@
     <key>com.apple.developer.associated-domains</key>
     <array>
         <string>applinks:$(RETAIL_LINK_HOST)</string>
+        <string>webcredentials:$(RETAIL_LINK_HOST)</string>
     </array>
 </dict>
 </plist>
