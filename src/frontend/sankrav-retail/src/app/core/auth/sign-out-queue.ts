@@ -6,11 +6,26 @@ import { firstValueFrom } from 'rxjs';
 // Only revocation capabilities survive local sign-out. Neither access nor refresh credentials may be queued.
 const FRESH = 'retail.freshLogin';
 const PREFIX = 'retail.revoke.';
+interface Revocation {
+  refreshTokenHash: string;
+  replacedBySessionId?: string;
+}
+
+function readRevocation(raw: string): Revocation | null {
+  if (/^[a-zA-Z0-9_-]{43}$/.test(raw)) return { refreshTokenHash: raw };
+  try {
+    const { refreshTokenHash, replacedBySessionId } = JSON.parse(raw) as Revocation;
+    if (!/^[a-zA-Z0-9_-]{43}$/.test(refreshTokenHash) || typeof replacedBySessionId !== 'string') return null;
+    return { refreshTokenHash, replacedBySessionId };
+  } catch {
+    return null;
+  }
+}
 
 @Injectable({ providedIn: 'root' })
 export class SignOutQueue {
   private readonly http = inject(HttpClient);
-  private readonly pending = new Map<string, string>();
+  private readonly pending = new Map<string, Revocation>();
   private readonly destroyRef = inject(DestroyRef);
   private timer?: ReturnType<typeof setTimeout>;
   private delay = 2_000;
@@ -22,8 +37,9 @@ export class SignOutQueue {
       if (localStorage.getItem(FRESH)) this.notice.set(true);
       for (const key of Object.keys(localStorage)) {
         const token = key.startsWith(PREFIX) && localStorage.getItem(key);
-        if (token) {
-          this.pending.set(key, token);
+        const item = token && readRevocation(token);
+        if (item) {
+          this.pending.set(key, item);
         }
       }
     } catch {
@@ -40,18 +56,18 @@ export class SignOutQueue {
       clearTimeout(this.timer);
     });
     if (this.pending.size) {
-      this.notice.set(true);
       queueMicrotask(retry);
     }
   }
 
-  enqueue(token: string): void {
-    this.notice.set(true);
+  enqueue(refreshTokenHash: string, replacedBySessionId?: string): void {
+    if (!replacedBySessionId) this.notice.set(true);
     const key = PREFIX + crypto.randomUUID();
-    this.pending.set(key, token);
+    const item = replacedBySessionId ? { refreshTokenHash, replacedBySessionId } : { refreshTokenHash };
+    this.pending.set(key, item);
     try {
-      localStorage.setItem(key, token);
-      localStorage.setItem(FRESH, '1');
+      localStorage.setItem(key, replacedBySessionId ? JSON.stringify(item) : refreshTokenHash);
+      if (!replacedBySessionId) localStorage.setItem(FRESH, '1');
     } catch {
       // Memory retry remains possible while the tab is open.
     }
@@ -84,9 +100,9 @@ export class SignOutQueue {
 
   private async send(): Promise<void> {
     clearTimeout(this.timer);
-    for (const [key, refreshTokenHash] of this.pending) {
+    for (const [key, item] of this.pending) {
       try {
-        await firstValueFrom(this.http.post(AUTH_ENDPOINTS.revokeToken, { refreshTokenHash }, { timeout: 12_000, redirect: 'error' }));
+        await firstValueFrom(this.http.post(AUTH_ENDPOINTS.revokeToken, item, { timeout: 12_000, redirect: 'error' }));
       } catch (error) {
         if (!(error instanceof HttpErrorResponse && [400, 401, 410].includes(error.status))) {
           continue;

@@ -1,0 +1,49 @@
+import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { AccountNavigation } from './account-navigation';
+import { AuthService } from './auth.service';
+import { OwnerIntent } from './owner-intent';
+
+function setup() {
+  const assign = vi.fn();
+  vi.stubGlobal('location', { assign });
+  let signedIn = true;
+  const signOut = vi.fn(() => {
+    signedIn = false;
+    return of(undefined);
+  });
+  const start = vi.fn().mockRejectedValueOnce(new Error('busy')).mockResolvedValue('https://accounts.example/sign-in');
+  const session = () => signedIn ? { user: { id: 'user' }, sessionId: 'session' } : null;
+  TestBed.configureTestingModule({ providers: [
+    { provide: AuthService, useValue: { session, signOut } },
+    { provide: AccountNavigation, useValue: { start } },
+  ] });
+  return { owner: TestBed.inject(OwnerIntent), signOut, start, assign };
+}
+
+afterEach(() => {
+  sessionStorage.clear();
+  TestBed.resetTestingModule();
+  vi.unstubAllGlobals();
+});
+
+describe('Owner continuation', () => {
+  it('retries after failed navigation without signing out twice or replacing the shop draft', async () => {
+    const { owner, signOut, start, assign } = setup();
+    const payload = { name: 'Shop', address: 'A', city: 'B', state: 'C', pincode: '123456' };
+    owner.offer({ kind: 'create', payload });
+    await owner.proceed();
+    expect(owner.failed()).toBe(true);
+    const key = owner.pendingKey();
+    expect(key).toBeTruthy();
+    await owner.proceed();
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(start.mock.calls).toEqual([['web', null, true, key], ['web', null, true, key]]);
+    expect(assign).toHaveBeenCalledExactlyOnceWith('https://accounts.example/sign-in');
+    owner.authorize(key, 'user');
+    expect(owner.take('user')).toMatchObject({ kind: 'create', payload });
+    expect(owner.take('user')).toBeNull();
+  });
+});

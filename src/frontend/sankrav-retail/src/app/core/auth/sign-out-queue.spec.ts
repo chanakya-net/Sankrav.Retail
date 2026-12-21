@@ -77,4 +77,19 @@ describe('durable sign-out', () => {
     expect(await fresh).toBe(true);
     http.verify();
   });
+
+  it('replays only the digest and the replacing session ID after a reload', async () => {
+    const { queue } = setup();
+    const replacedBySessionId = 'af9e9124-86e1-4aef-9e53-4d1cee4ca53b';
+    queue.enqueue(revocation, replacedBySessionId);
+    TestBed.resetTestingModule();
+    const restored = setup();
+    await Promise.resolve();
+    const retry = restored.http.expectOne(AUTH_ENDPOINTS.revokeToken);
+    expect(retry.request.body).toEqual({ replacedBySessionId, refreshTokenHash: revocation });
+    retry.flush(null);
+    await restored.queue.flush();
+    expect(await restored.queue.beforeLogin()).toBe(false);
+    restored.http.verify();
+  });
 });

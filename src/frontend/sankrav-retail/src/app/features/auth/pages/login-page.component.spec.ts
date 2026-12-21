@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { AccountAccess } from '../../../core/auth/account-access';
 import { captureEntry, takeEntry } from '../../../core/auth/account-entry';
 import { AccountNavigation } from '../../../core/auth/account-navigation';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -24,7 +25,8 @@ async function setup(path: string, query: Record<string, string>, result?: objec
     complete: vi.fn().mockResolvedValue({ result }),
     discard: vi.fn(),
   };
-  const auth = { applyAuthResult: vi.fn(), isAuthenticated: () => false };
+  const auth = { applyAuthResult: vi.fn(), isAuthenticated: () => false, session: () => null };
+  const owner = { authorize: vi.fn(), busy: () => false, failed: () => false, pendingKey: vi.fn(), proceed: vi.fn() };
   const router = { navigateByUrl: vi.fn() };
   const snapshot = { routeConfig: { path }, queryParamMap: convertToParamMap(query) };
   TestBed.configureTestingModule({
@@ -34,7 +36,7 @@ async function setup(path: string, query: Record<string, string>, result?: objec
       { provide: Router, useValue: router },
       { provide: AccountNavigation, useValue: account },
       { provide: AuthService, useValue: auth },
-      { provide: OwnerIntent, useValue: { authorize: vi.fn() } },
+      { provide: OwnerIntent, useValue: owner },
       { provide: LocalizationService, useValue: { currentLanguage: () => 'en-IN', supportedLanguages: ['en-IN'] } },
     ],
   });
@@ -43,7 +45,7 @@ async function setup(path: string, query: Record<string, string>, result?: objec
   if (query['complete']) await vi.waitFor(() => expect(fixture.componentInstance.busy()).toBe(false));
   await fixture.whenStable();
   fixture.detectChanges();
-  return { page: fixture.componentInstance, element: fixture.nativeElement as HTMLElement, auth, account, router, assign };
+  return { page: fixture.componentInstance, element: fixture.nativeElement as HTMLElement, auth, account, router, assign, owner };
 }
 
 afterEach(() => {
@@ -90,5 +92,20 @@ describe('Retail Account entry', () => {
     expect(page.returnUrl()).toBe('');
     expect(assign).not.toHaveBeenCalled();
     expect(auth.applyAuthResult).not.toHaveBeenCalled();
+  });
+
+  it('retries a pending owner intent from login after the previous session was cleared', async () => {
+    const { page, owner, account } = await setup('login', {});
+    owner.pendingKey.mockReturnValue('intent');
+    await page.start();
+    expect(owner.proceed).toHaveBeenCalledTimes(1);
+    expect(account.start).not.toHaveBeenCalled();
+  });
+
+  it('requests two-step after a promotion was discovered by token refresh', async () => {
+    const { page, account } = await setup('login', {});
+    TestBed.inject(AccountAccess).requireMfa.set(true);
+    await page.start();
+    expect(account.start).toHaveBeenCalledWith('web', null, true);
   });
 });

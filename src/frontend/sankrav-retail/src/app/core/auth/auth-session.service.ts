@@ -182,8 +182,23 @@ export class AuthSessionService {
     });
   }
 
-  applyAuthResult(result: AuthResult): void {
-    this.setSession(this.toSession(result, this.sessionSignal()?.rememberMe ?? true));
+  async applyAuthResult(result: AuthResult): Promise<void> {
+    const previous = this.sessionSignal();
+    if (previous && previous.sessionId !== result.sessionId && result.sessionId) {
+      // Persist the revocation before any scope transition can trigger a reload. The new session
+      // lets Retail avoid terminating an Account browser session that both sign-ins share.
+      const hash = await digest(previous.refreshToken);
+      if (this.sessionSignal()?.sessionId !== previous.sessionId) {
+        this.signOuts.enqueue(await digest(result.refreshToken), this.sessionSignal()?.sessionId ?? undefined);
+        void this.signOuts.flush();
+        throw new Error('Session changed');
+      }
+      this.signOuts.enqueue(hash, result.sessionId);
+      void this.signOuts.flush();
+    }
+    this.access.requireMfa.set(false);
+    this.access.paused.set(false);
+    this.setSession(this.toSession(result, previous?.rememberMe ?? true));
   }
 
   /** The device session this tab holds now, to pass back to `applyAccessScope`. */
@@ -315,6 +330,10 @@ export class AuthSessionService {
       getSession: () => this.sessionSignal(),
       setSession: (session) => this.setSession(session, 'refresh'),
       clearSession: () => this.clearSession(),
+      beginStepUp: () => {
+        this.access.requireMfa.set(true);
+        return this.signOutAndRedirect();
+      },
       toSession: (result, rememberMe) => this.toSession(result, rememberMe),
     };
   }

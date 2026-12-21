@@ -5,7 +5,9 @@
     <h1 id="login-heading">{{ heading() | transloco }}</h1>
   </header>
   <div class="ib-auth-body">
-    @if (outcome(); as outcome) {
+    @if (owner.failed()) {
+      <p class="ib-auth-alert ib-auth-alert--danger" role="alert">{{ 'account.unavailable' | transloco }}</p>
+    } @else if (outcome(); as outcome) {
       <p class="ib-auth-alert ib-auth-alert--danger" role="alert">{{ ('account.' + outcome) | transloco }}</p>
     }
     @if (details()) {
@@ -22,7 +24,8 @@
         <a ibButton variant="primary" [href]="returnUrl()" rel="noreferrer">{{ 'account.openApp' | transloco }}</a>
       }
     } @else {
-      <button ibButton variant="primary" type="button" class="w-full" [disabled]="busy()" [loading]="busy()" (click)="start()">
+      <button ibButton variant="primary" type="button" class="w-full"
+        [disabled]="busy() || owner.busy()" [loading]="busy() || owner.busy()" (click)="start()">
         {{ 'account.continue' | transloco }}
       </button>
     }

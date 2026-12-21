@@ -1,4 +1,4 @@
-import { AccountAccess, accessUnavailable } from '../auth/account-access';
+import { AccountAccess, accessUnavailable, needsSecondFactor } from '../auth/account-access';
 import {
   type HttpEvent,
   type HttpHandlerFn,
@@ -138,7 +138,9 @@ function sendWithRefresh(
         }));
       }),
       catchError((failure: unknown) => {
-        if (!canClearSession || scopeMoved() || accessUnavailable(failure)) return throwError(() => failure);
+        if (!canClearSession || scopeMoved() || accessUnavailable(failure) || needsSecondFactor(failure)) {
+          return throwError(() => failure);
+        }
         auth.clearSession();
         return of(router.navigateByUrl('/login')).pipe(switchMap(() => throwError(() => failure)));
       }),

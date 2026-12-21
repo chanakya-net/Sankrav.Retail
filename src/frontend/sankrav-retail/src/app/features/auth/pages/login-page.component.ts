@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { IbButtonDirective } from '@sankrav.retail/ui';
 
+import { AccountAccess } from '../../../core/auth/account-access';
 import { takeEntry } from '../../../core/auth/account-entry';
 import { AccountNavigation, type Refusal, appLink } from '../../../core/auth/account-navigation';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -22,7 +23,8 @@ export class LoginPageComponent {
   private readonly router = inject(Router);
   private readonly account = inject(AccountNavigation);
   private readonly auth = inject(AuthService);
-  private readonly owner = inject(OwnerIntent);
+  readonly owner = inject(OwnerIntent);
+  private readonly access = inject(AccountAccess);
   private readonly destroy = inject(DestroyRef);
   private readonly path = this.route.routeConfig?.path;
   readonly deletion = this.path === 'account-deletion';
@@ -51,8 +53,16 @@ export class LoginPageComponent {
       this.handleFailure(params.get('error'));
     } else if (this.path === 'login' && params.get('complete') === '1') {
       void this.complete();
-    } else if (this.path === 'login' && this.auth.isAuthenticated()) {
+    } else if (this.path === 'login') {
+      this.enterLogin();
+    }
+  }
+
+  private enterLogin(): void {
+    if (this.auth.isAuthenticated()) {
       void this.router.navigateByUrl(takeCoverageShare() ?? '/');
+    } else if (this.owner.pendingKey() || this.access.requireMfa()) {
+      this.outcome.set('second-factor-needed');
     }
   }
 
@@ -63,10 +73,15 @@ export class LoginPageComponent {
   }
 
   async start(mode: 'web' | 'join' | 'app' = 'web', entry: string | null = null): Promise<void> {
-    if (this.busy()) return;
+    if (this.busy() || this.owner.busy()) return;
+    if (mode === 'web' && this.owner.pendingKey() && !this.auth.session()) {
+      await this.owner.proceed();
+      return;
+    }
     this.busy.set(true);
     try {
-      const url = await this.account.start(mode, entry, this.outcome() === 'second-factor-needed');
+      const requireMfa = this.outcome() === 'second-factor-needed' || (mode === 'web' && this.access.requireMfa());
+      const url = await this.account.start(mode, entry, requireMfa);
       if (!this.destroy.destroyed) location.assign(url);
     } catch {
       this.outcome.set('unavailable');
@@ -81,8 +96,8 @@ export class LoginPageComponent {
       const { result, ownerKey } = await this.account.complete();
       if (this.destroy.destroyed) return;
       if (result.outcome === 'signed-in') {
+        await this.auth.applyAuthResult(result.session);
         this.owner.authorize(ownerKey, result.session.user.id);
-        this.auth.applyAuthResult(result.session);
         await this.router.navigateByUrl(takeCoverageShare() ?? '/', { replaceUrl: true });
       } else if (result.outcome === 'app-return') {
         const link = appLink(result.returnUrl);

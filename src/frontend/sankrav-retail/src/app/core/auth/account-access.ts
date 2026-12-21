@@ -6,7 +6,12 @@ export function accessUnavailable(error: unknown): boolean {
   return error instanceof HttpErrorResponse && error.status === 503 && problemCode(error.error) === 'Account.AccessUnavailable';
 }
 
+export function needsSecondFactor(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && error.status === 403 && problemCode(error.error) === 'Account.SecondFactorNeeded';
+}
+
 @Injectable({ providedIn: 'root' })
 export class AccountAccess {
   readonly paused = signal(false);
+  readonly requireMfa = signal(false);
 }

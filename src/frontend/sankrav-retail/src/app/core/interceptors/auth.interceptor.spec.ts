@@ -333,6 +333,18 @@ describe('authInterceptor', () => {
     expect(mockRouter.navigateByUrl).not.toHaveBeenCalled();
   });
 
+  it('does not overwrite the guided Owner transition with a generic expired session redirect', () => {
+    mockAuthService.hasRefreshToken.mockReturnValue(true);
+    const promotion = new HttpErrorResponse({ status: 403, error: { code: 'Account.SecondFactorNeeded' } });
+    mockAuthService.refreshAccessToken.mockReturnValue(throwError(() => promotion));
+    const failure = vi.fn();
+    runInterceptor(new HttpRequest('GET', API_BASE_URL + '/shops/me'),
+      () => throwError(() => new HttpErrorResponse({ status: 401 }))).subscribe({ error: failure });
+    expect(failure).toHaveBeenCalledWith(promotion);
+    expect(mockAuthService.clearSession).not.toHaveBeenCalled();
+    expect(mockRouter.navigateByUrl).not.toHaveBeenCalled();
+  });
+
   it('still ends the session when the replay is refused authentication again', () => {
     mockAuthService.getAccessToken.mockReturnValue('expired-token');
     mockAuthService.hasRefreshToken.mockReturnValue(true);
