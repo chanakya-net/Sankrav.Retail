@@ -127,6 +127,96 @@
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   },
+  "/internal/licensing/v1/merchant-events/billing-ownership signed": {
+    "request": {
+      "method": "POST",
+      "path": "/internal/licensing/v1/merchant-events/billing-ownership",
+      "contentType": "application/json",
+      "body": "{\"schemaVersion\":1}",
+      "bodySha256": "0e9561cfb83d50990a103b3896fe249a11fe27fa28985448187f93ec12116d72",
+      "assertion": {
+        "header": {
+          "alg": "RS256",
+          "typ": "intelibill-entitlement-merchant-event+jwt",
+          "kid": "fixture-merchant"
+        },
+        "claims": {
+          "v": 1,
+          "iss": "intelibill-merchant-entitlements",
+          "aud": "intelibill-licensing-entitlements",
+          "jti": "{jti}",
+          "iat": "{iat}",
+          "nbf": "{nbf}",
+          "exp": "{exp}",
+          "method": "POST",
+          "path": "/internal/licensing/v1/merchant-events/billing-ownership",
+          "body_sha256": "0e9561cfb83d50990a103b3896fe249a11fe27fa28985448187f93ec12116d72"
+        }
+      }
+    },
+    "response": {
+      "status": 400,
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": "",
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "/internal/licensing/v1/merchant-events/billing-ownership signed-for-another-path": {
+    "request": {
+      "method": "POST",
+      "path": "/internal/licensing/v1/merchant-events/billing-ownership",
+      "contentType": "application/json",
+      "body": "{\"schemaVersion\":1}",
+      "bodySha256": "0e9561cfb83d50990a103b3896fe249a11fe27fa28985448187f93ec12116d72",
+      "assertion": {
+        "header": {
+          "alg": "RS256",
+          "typ": "intelibill-entitlement-merchant-event+jwt",
+          "kid": "fixture-merchant"
+        },
+        "claims": {
+          "v": 1,
+          "iss": "intelibill-merchant-entitlements",
+          "aud": "intelibill-licensing-entitlements",
+          "jti": "{jti}",
+          "iat": "{iat}",
+          "nbf": "{nbf}",
+          "exp": "{exp}",
+          "method": "POST",
+          "path": "/internal/licensing/v1/merchant-events/billing-ownership-other",
+          "body_sha256": "0e9561cfb83d50990a103b3896fe249a11fe27fa28985448187f93ec12116d72"
+        }
+      }
+    },
+    "response": {
+      "status": 401,
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": "",
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "/internal/licensing/v1/merchant-events/billing-ownership unsigned": {
+    "request": {
+      "method": "POST",
+      "path": "/internal/licensing/v1/merchant-events/billing-ownership",
+      "contentType": "application/json",
+      "body": "{\"schemaVersion\":1}",
+      "bodySha256": "0e9561cfb83d50990a103b3896fe249a11fe27fa28985448187f93ec12116d72",
+      "assertion": null
+    },
+    "response": {
+      "status": 401,
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": "",
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
   "/internal/licensing/v1/merchant-events/capacity-reduction signed": {
     "request": {
       "method": "POST",

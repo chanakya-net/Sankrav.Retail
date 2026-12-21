@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "route": "POST /internal/licensing/v1/merchant-events/billing-ownership",
+      "case": "anonymous",
+      "caller": "anonymous",
+      "request": {
+        "method": "POST",
+        "path": "/internal/licensing/v1/merchant-events/billing-ownership",
+        "contentType": "application/json",
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": null
+      }
+    }
+  ]
+}

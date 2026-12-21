@@ -58,6 +58,7 @@ public sealed partial class SignedWireBytesTests(LicensingPostgreSqlFixture data
     private static readonly string[] LicensingEventReceivers =
     [
         "/internal/licensing/v1/merchant-events/acknowledgement",
+        "/internal/licensing/v1/merchant-events/billing-ownership",
         "/internal/licensing/v1/merchant-events/capacity-reduction",
         "/internal/licensing/v1/merchant-events/capacity-reservation",
         "/internal/licensing/v1/merchant-events/coverage-replacement-consent",
