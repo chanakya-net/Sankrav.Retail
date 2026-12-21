@@ -13,6 +13,9 @@ Scope: `src/frontend/sankrav-retail/`. Commands and required checks: [README](..
 
 The browser redirects to Sankrav Account only after checking the returned address against the HTTPS origin from
 Retail bootstrap. Retail handles the code exchange. A per-tab secret binds the final result to one sign-in.
+Only the AES-GCM envelope, random handle and IV cross navigation in session storage. A non-exportable
+key in IndexedDB is spent atomically on completion. Expired attempts cannot be decrypted by the client
+flow, and the next sign-in removes orphaned keys. If either store is unavailable the attempt fails closed.
 Join and app entries are scrubbed before Angular starts. An installed app must exchange its own code and
 verifier, and the browser never installs an app session. If installed web app storage is lost across a redirect,
 restart in the same browser tab. Never move completion secrets to shared storage to recover that attempt.

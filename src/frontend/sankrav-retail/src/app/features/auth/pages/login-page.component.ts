@@ -49,7 +49,7 @@ export class LoginPageComponent {
       if (entry) void this.start(this.path === 'join' ? 'join' : 'app', entry);
       else this.outcome.set('restart');
     } else if (this.path === 'login' && params.has('error')) {
-      this.account.discard();
+      void this.account.discard();
       this.handleFailure(params.get('error'));
     } else if (this.path === 'login' && params.get('complete') === '1') {
       void this.complete();

@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { of } from 'rxjs';
 
@@ -16,6 +17,8 @@ const navigationUrl = portal + '/authorize';
 const handoff = 'private-handoff';
 
 function setup(outcome = 'signed-in') {
+  vi.stubGlobal('indexedDB', new IDBFactory());
+  vi.stubGlobal('IDBKeyRange', IDBKeyRange);
   const post = vi.fn((url: string, body: object, options: unknown) => {
     expect(body).toBeDefined();
     expect(options).toMatchObject({ headers: { 'X-CSRF': csrf } });
@@ -34,6 +37,7 @@ function setup(outcome = 'signed-in') {
 }
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   sessionStorage.clear();
   history.replaceState(null, '', '/');
   TestBed.resetTestingModule();
@@ -43,6 +47,7 @@ describe('Sankrav Account browser flow', () => {
   it('sends a digest, uses a fresh CSRF token at completion and consumes the tab secret once', async () => {
     const { post, get, signedIn, account } = setup();
     expect(await account.start('web', null)).toBe(navigationUrl);
+    const envelope = JSON.stringify(sessionStorage);
     expect((await account.complete()).result.outcome).toBe('signed-in');
     expect((await account.complete()).result.outcome).toBe('restart');
     expect(signedIn).toHaveBeenCalledTimes(1);
@@ -55,7 +60,21 @@ describe('Sankrav Account browser flow', () => {
     for (const [, , options] of post.mock.calls) {
       expect(options).toMatchObject({ headers: { 'X-CSRF': csrf }, cache: 'no-store', redirect: 'error' });
     }
+    expect(envelope).not.toContain(tabSecret);
+    expect(envelope).not.toContain('tabSecret');
     expect(JSON.stringify(sessionStorage)).not.toContain(tabSecret);
+  });
+
+  it.each(['web', 'app', 'join'] as const)('a new %s start retires the previous tab key', async (mode) => {
+    const { account, post } = setup();
+    await account.start('web', null);
+    const previous = sessionStorage.getItem('retail.account.attempt');
+    if (!previous) throw new Error('Expected a protected attempt');
+    await account.start(mode, 'x'.repeat(43));
+    expect(sessionStorage.getItem('retail.account.attempt')).not.toBe(previous);
+    sessionStorage.setItem('retail.account.attempt', previous);
+    expect((await account.complete()).result.outcome).toBe('restart');
+    expect(post.mock.calls.some(([url]) => url.endsWith('/complete'))).toBe(false);
   });
 
   it('removes the join fragment immediately and never persists a handoff', async () => {

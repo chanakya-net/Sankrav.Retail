@@ -3,11 +3,11 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type { AuthResult } from './auth.models';
+import { type AccountAttempt, discardAttempt, protectAttempt, takeAttempt } from './account-attempt';
 import { digest, encode } from './account-digest';
 import { API_BASE_URL } from './auth.constants';
 import { SignOutQueue } from './sign-out-queue';
 
-const ATTEMPT = 'retail.account.attempt';
 const BASE = API_BASE_URL + '/identity/';
 const RANDOM = /^[A-Za-z0-9_-]{43}$/;
 
@@ -16,12 +16,7 @@ interface Bootstrap {
   accountPortal: string;
 }
 
-type Mode = 'web' | 'join' | 'app';
-interface Attempt {
-  tabSecret: string;
-  mode: Mode;
-  ownerKey?: string;
-}
+type Mode = AccountAttempt['mode'];
 
 export type Refusal = 'restart' | 'access-denied' | 'email-needed' | 'second-factor-needed' | 'unavailable';
 type Result =
@@ -62,7 +57,7 @@ export class AccountNavigation {
   }
 
   async start(mode: Mode, entry: string | null, requireMfa = false, ownerKey?: string): Promise<string> {
-    this.discard();
+    await this.discard();
     if (!validEntry(mode, entry)) {
       throw new Error('Invalid entry');
     }
@@ -73,8 +68,7 @@ export class AccountNavigation {
       : null;
     const tabSecret = encode(crypto.getRandomValues(new Uint8Array(32)));
     const tabDigest = await digest(tabSecret);
-    const attempt: Attempt = { tabSecret, mode, ownerKey };
-    sessionStorage.setItem(ATTEMPT, JSON.stringify(attempt));
+    await protectAttempt({ tabSecret, mode, ownerKey });
     try {
       const body = mode === 'join' ? { tabDigest, handoff: entry } : {
         tabDigest,
@@ -87,16 +81,15 @@ export class AccountNavigation {
       const { navigationUrl } = await this.post<{ navigationUrl: string }>(route, body, csrf);
       return checkedNavigation(navigationUrl, accountPortal).href;
     } catch (error) {
-      this.discard();
+      await this.discard();
       throw error;
     }
   }
 
   async complete(): Promise<{ result: Result; ownerKey?: string }> {
-    const value = sessionStorage.getItem(ATTEMPT);
-    this.discard();
+    const value = await takeAttempt();
     if (!value) return { result: { outcome: 'restart' } };
-    const { tabSecret, mode, ownerKey } = JSON.parse(value) as Attempt;
+    const { tabSecret, mode, ownerKey } = value;
     const { csrf } = await this.bootstrap();
     const result = await this.post<Result>('complete', { tabSecret }, csrf);
     if (mode === 'app' && result.outcome === 'signed-in') throw new Error('Unexpected session');
@@ -105,8 +98,8 @@ export class AccountNavigation {
     return { result, ownerKey };
   }
 
-  discard(): void {
-    sessionStorage.removeItem(ATTEMPT);
+  discard(): Promise<void> {
+    return discardAttempt();
   }
 
   private post<T>(path: string, body: object, csrf: string): Promise<T> {
