@@ -134,6 +134,33 @@ public sealed class AccountFederationTests(PostgreSqlTestFixture fixture) : IAsy
     }
 
     [Fact]
+    public async Task FirstShopEntryLinksTheAccountButIssuesNoSessionUntilStrongProofReturns()
+    {
+        using var browser = await SyntheticAccounts.BrowserAsync(_factory);
+        browser.DefaultRequestHeaders.Add("X-Retail-Entry", "first-shop");
+        var (tabSecret, path) = await Accounts.StartAsync(browser, "Asha", Email, mfa: false);
+        await SyntheticAccounts.CallbackAsync(browser, path);
+        using var response = await browser.PostAsJsonAsync("/api/identity/complete", new { tabSecret });
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("second-factor-needed", body.GetProperty("outcome").GetString());
+        Assert.False(body.TryGetProperty("session", out var weak) && weak.ValueKind != JsonValueKind.Null);
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var userId = body.GetProperty("userId").GetGuid();
+        Assert.Equal(userId, (await db.Set<AccountLink>().SingleAsync()).UserId);
+        Assert.False(await db.AuthSessions.AnyAsync());
+        Assert.False(await db.Shops.AnyAsync());
+
+        (tabSecret, path) = await Accounts.StartAsync(browser, "Asha", Email, flow: BrowserFlow.GuidedWeb);
+        await SyntheticAccounts.CallbackAsync(browser, path);
+        using var returned = await browser.PostAsJsonAsync("/api/identity/complete", new { tabSecret });
+        var verified = await returned.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(userId, verified.GetProperty("userId").GetGuid());
+        Assert.True(verified.GetProperty("session").GetProperty("ownerVerified").GetBoolean());
+        Assert.Single(await db.AuthSessions.ToListAsync());
+    }
+
+    [Fact]
     public async Task OrdinarySignInDoesNotGrantAuthorityAndOwnerRequiresTwoSteps()
     {
         using var client = await SignedInAsync(mfa: false);

@@ -38,4 +38,4 @@ public sealed record AdmissionProof(IdentityResult Account, Confirmation Status)
 public sealed record CheckedAccount(AdmissionProof? Proof, Outcome? Refusal);
 
 public sealed record Destination(
-    string Page, string Channel = "web", Guid? Installation = null, InvitationEvidence? Invite = null);
+    string Page, string Channel = "web", Guid? Installation = null, InvitationEvidence? Invite = null, bool GuideFirstShop = false);

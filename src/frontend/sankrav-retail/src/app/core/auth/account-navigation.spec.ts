@@ -28,14 +28,15 @@ function setup(outcome = 'signed-in', session?: object) {
   });
   const get = vi.fn(() => of({ csrf, accountPortal: portal }));
   const signedIn = vi.fn();
-  const sessionIdentity = vi.fn(() => ({ userId: 'user', sessionId: 'old' }));
+  const signedOut = vi.fn(() => false);
+  const sessionIdentity = vi.fn<() => { userId: string; sessionId: string } | null>(() => ({ userId: 'user', sessionId: 'old' }));
   const enqueue = vi.fn();
   TestBed.configureTestingModule({ providers: [
     { provide: HttpClient, useValue: { post, get } },
     { provide: AuthService, useValue: { session: () => null, sessionIdentity } },
-    { provide: SignOutQueue, useValue: { beforeLogin: async () => false, signedIn, enqueue, flush: vi.fn() } },
+    { provide: SignOutQueue, useValue: { beforeLogin: async () => false, signedIn, signedOut, enqueue, flush: vi.fn() } },
   ] });
-  return { post, get, signedIn, sessionIdentity, enqueue, account: TestBed.inject(AccountNavigation) };
+  return { post, get, signedIn, signedOut, sessionIdentity, enqueue, account: TestBed.inject(AccountNavigation) };
 }
 
 afterEach(() => {
@@ -54,6 +55,7 @@ describe('Sankrav Account browser flow', () => {
     expect((await account.complete()).result.outcome).toBe('restart');
     expect(signedIn).toHaveBeenCalledTimes(1);
     expect(get).toHaveBeenCalledTimes(2);
+    expect(post.mock.calls[1][2]).toMatchObject({ headers: { 'X-Retail-Entry': 'first-shop' } });
     expect(post).toHaveBeenCalledTimes(2);
     const tabSecret = (post.mock.calls[1][1] as { tabSecret: string }).tabSecret;
     expect(post.mock.calls[0][1]).toEqual({
@@ -69,6 +71,25 @@ describe('Sankrav Account browser flow', () => {
 });
 
 describe('Owner verification', () => {
+  it.each([
+    ['user', false, 'signed-in'],
+    ['other', false, 'access-denied'],
+    ['user', true, 'access-denied'],
+  ] as const)('binds first-shop setup to %s after another tab clears its session, logout=%s', async (id, logout, expected) => {
+    const { account, sessionIdentity, signedOut, enqueue } = setup('signed-in', {
+      user: { id }, ownerVerified: true, refreshToken: 'returned',
+    });
+    await account.start('web', null, true, undefined, 'user');
+    sessionIdentity.mockReturnValue(null);
+    signedOut.mockReturnValue(logout);
+    expect((await account.complete()).result.outcome).toBe(expected);
+    if (expected === 'signed-in') expect(enqueue).not.toHaveBeenCalled();
+    else expect(enqueue).toHaveBeenCalledWith(await digest('returned'), undefined);
+    // An ordinary retry is independent of the consumed attempt.
+    await account.start('web', null);
+    expect((await account.complete()).result.outcome).toBe('signed-in');
+  });
+
   it.each([
     ['user', true, 'old', 'signed-in'],
     ['other', true, 'old', 'access-denied'],

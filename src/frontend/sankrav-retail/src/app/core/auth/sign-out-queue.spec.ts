@@ -77,6 +77,29 @@ describe('durable sign-out', () => {
     expect(await fresh).toBe(true);
     http.verify();
   });
+});
+
+describe('Sign-out versus session replacement', () => {
+  it('observes a logout from another tab before deciding on automatic entry', () => {
+    const { queue } = setup();
+    expect(queue.signedOut()).toBe(false);
+    localStorage.setItem('retail.freshLogin', '1');
+    expect(queue.signedOut()).toBe(true);
+  });
+
+  it('a pending replacement cannot force a fresh primary login', async () => {
+    const { queue, http } = setup();
+    const replacement = 'af9e9124-86e1-4aef-9e53-4d1cee4ca53b';
+    localStorage.setItem('retail.freshLogin', '1');
+    expect(queue.signedOut()).toBe(true);
+    queue.enqueue(revocation, replacement);
+    queue.signedIn();
+    expect(queue.signedOut()).toBe(false);
+    const fresh = queue.beforeLogin();
+    http.expectOne(AUTH_ENDPOINTS.revokeToken).flush(null);
+    expect(await fresh).toBe(false);
+    http.verify();
+  });
 
   it('replays only the digest and the replacing session ID after a reload', async () => {
     const { queue } = setup();

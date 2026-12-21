@@ -23,7 +23,7 @@ async function setup(path: string, query: Record<string, string>, result?: objec
   const account = {
     start: vi.fn().mockResolvedValue(destination),
     bootstrap: vi.fn().mockResolvedValue({ accountPortal }),
-    complete: vi.fn().mockResolvedValue({ result }),
+    complete: vi.fn().mockResolvedValue({ result, firstShopUserId: result && 'userId' in result ? result.userId : undefined }),
     discard: vi.fn(),
     signedOut: () => signedOut,
   };
@@ -81,21 +81,23 @@ describe('Retail Account entry', () => {
     expect(router.navigateByUrl).toHaveBeenCalledWith(shared, { replaceUrl: true });
   });
 
+  it('starts guided onboarding without installing or broadcasting a password-only session', async () => {
+    const result = { outcome: 'second-factor-needed', userId: 'user' };
+    const { account, auth, router, assign } = await setup('login', { complete: '1' }, result);
+    expect(auth.applyAuthResult).not.toHaveBeenCalled();
+    expect(account.start).toHaveBeenCalledExactlyOnceWith('web', null, true, undefined, 'user');
+    expect(assign).toHaveBeenCalledWith(destination);
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
   it.each([
-    [false, [], true],
-    [false, [{ role: 'Staff' }], false],
-    [true, [], false],
-  ] as const)('guides first-shop setup before routing, verified=%s shops=%j', async (ownerVerified, shops, guide) => {
+    [false, [{ role: 'Staff' }]],
+    [true, []],
+  ] as const)('routes verified owners or staff, verified=%s shops=%j', async (ownerVerified, shops) => {
     const session = { user: { id: 'user' }, ownerVerified, shops };
-    const { account, router, assign } = await setup('login', { complete: '1' }, { outcome: 'signed-in', session });
-    if (guide) {
-      expect(account.start).toHaveBeenCalledExactlyOnceWith('web', null, true);
-      expect(assign).toHaveBeenCalledWith(destination);
-      expect(router.navigateByUrl).not.toHaveBeenCalled();
-    } else {
-      expect(account.start).not.toHaveBeenCalled();
-      expect(router.navigateByUrl).toHaveBeenCalledWith('/', { replaceUrl: true });
-    }
+    const { account, router } = await setup('login', { complete: '1' }, { outcome: 'signed-in', session });
+    expect(account.start).not.toHaveBeenCalled();
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/', { replaceUrl: true });
   });
 });
 

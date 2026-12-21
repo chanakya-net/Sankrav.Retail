@@ -39,7 +39,10 @@ internal sealed class Completion(
             return Reply(context, await apps.StageAsync(handle, correlation.Completed, result, ct));
         }
 
-        return Reply(context, result.Refusal ?? await admission.AdmitAsync(result.Proof!, new Destination(returnPage), ct));
+        // This hint can only defer issuance. Shop membership and proof are resolved under the admission locks.
+        var firstShop = returnPage == "/login" && context.Request.Headers["X-Retail-Entry"] == "first-shop";
+        var target = new Destination(returnPage, GuideFirstShop: firstShop);
+        return Reply(context, result.Refusal ?? await admission.AdmitAsync(result.Proof!, target, ct));
     }
 
     public async Task<IResult> CompleteInvitationAsync(

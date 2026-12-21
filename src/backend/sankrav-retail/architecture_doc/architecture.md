@@ -9,6 +9,9 @@ Scope: `src/backend/sankrav-retail/`. Commands and local traps: [README](../READ
   single-use attempts and per-device Retail credentials. A link is keyed by issuer and subject. Verified email
   is a projection, never a linking key. The session carries central evidence and strong proof, while the shop,
   role, offline permit and licence authority remain local. Refresh and re-scope cannot promote a weak session.
+  The web entry hint can defer session issuance for first-shop setup. Admission links the verified merchant
+  under its usual locks and returns the expected user ID for the guided attempt. Billing links and clients
+  without the hint keep ordinary admission. The hint cannot grant a role or relax a proof check.
 - **Central delivery** uses a private listener and a shared stream lock before admission. Event application takes
   an exclusive stream lock. Never make remote calls with a transaction open. Granting first business authority
   waits for protection acknowledgement and an unbroken stream. A stale status outage pauses online access.

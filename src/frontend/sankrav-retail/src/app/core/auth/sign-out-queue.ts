@@ -73,15 +73,24 @@ export class SignOutQueue {
     }
   }
 
+  signedOut(): boolean {
+    this.load();
+    return this.notice();
+  }
+
+  private hasSignOut(): boolean {
+    return Array.from(this.pending.values()).some(item => !item.replacedBySessionId);
+  }
+
   async beforeLogin(): Promise<boolean> {
     this.load();
-    const fresh = this.pending.size > 0 || this.notice();
+    const fresh = this.hasSignOut() || this.notice();
     if (this.pending.size) await this.flush();
     return fresh;
   }
 
   signedIn(): void {
-    if (this.pending.size) return;
+    if (this.hasSignOut()) return;
     this.notice.set(false);
     try {
       localStorage.removeItem(FRESH);

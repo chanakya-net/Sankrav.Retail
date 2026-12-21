@@ -9,6 +9,7 @@ export interface AccountAttempt {
   tabSecret: string;
   mode: 'web' | 'join' | 'app';
   ownerKey?: string;
+  firstShopUserId?: string;
   requireMfa?: boolean;
   owner?: { userId: string; sessionId: string | null };
 }

@@ -141,11 +141,7 @@ public sealed class Admission(
                 return Outcome.Denied;
             }
 
-            if (id.Iat >= link.ProjectedAt)
-            {
-                user.ProjectAccount(email, proof.Name);
-            }
-            else if (!user.IsEmailVerified || user.Email != email)
+            if (!ProjectContact(user, link, proof, email))
             {
                 return Outcome.Restart;
             }
@@ -170,9 +166,11 @@ public sealed class Admission(
             return Outcome.SecondFactor;
         }
 
+        // Link the verified person, but never issue a temporary password-only session for first-shop setup.
+        var guide = target.GuideFirstShop && selected.Shops.Count == 0 && !proof.Strong;
         var binding = new AccountSessionProof(link.Id, id.Sid, id.SecurityRevision, proof.Status.Expires, proof.Status.Verified,
             proof.Strong, target.Channel, target.Installation);
-        var result = await sessions.IssueForProvedAccountAsync(user, new(user.Id, binding), selected.ActiveShopId, ct);
+        var result = guide ? null : await sessions.IssueForProvedAccountAsync(user, new(user.Id, binding), selected.ActiveShopId, ct);
         await unit.SaveChangesAsync(ct);
         if (target.Invite is { } accepted)
         {
@@ -184,7 +182,20 @@ public sealed class Admission(
         }
 
         await unit.CommitTransactionAsync(ct);
-        return new Outcome("signed-in", result, target.Page) { UserId = user.Id, ShopId = result.ActiveShopId };
+        return result is null
+            ? Outcome.SecondFactor with { UserId = user.Id }
+            : new Outcome("signed-in", result, target.Page) { UserId = user.Id, ShopId = result.ActiveShopId };
+    }
+
+    private static bool ProjectContact(User user, AccountLink link, AdmissionProof proof, string email)
+    {
+        if (proof.Account.Iat < link.ProjectedAt)
+        {
+            return user.IsEmailVerified && user.Email == email;
+        }
+
+        user.ProjectAccount(email, proof.Name);
+        return true;
     }
 
     private async Task<bool> LockAndJoinAsync(

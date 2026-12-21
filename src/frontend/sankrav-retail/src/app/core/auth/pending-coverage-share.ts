@@ -16,6 +16,14 @@ export function rememberCoverageShare(url: string): void {
   }
 }
 
+export function hasCoverageShare(): boolean {
+  try {
+    return !!coverageSharePath(sessionStorage.getItem(COVERAGE_SHARE_KEY));
+  } catch {
+    return false;
+  }
+}
+
 export function takeCoverageShare(): string | null {
   try {
     const path = sessionStorage.getItem(COVERAGE_SHARE_KEY);

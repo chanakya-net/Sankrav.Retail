@@ -102,18 +102,15 @@ export class LoginPageComponent {
     this.busy.set(true);
     history.replaceState(null, '', '/login');
     try {
-      const { result, ownerKey } = await this.account.complete();
+      const { result, ownerKey, firstShopUserId } = await this.account.complete();
       if (this.destroy.destroyed) return;
-      if (result.outcome === 'signed-in') {
+      if (firstShopUserId) {
+        const url = await this.account.start('web', null, true, undefined, firstShopUserId);
+        if (!this.destroy.destroyed) location.assign(url);
+      } else if (result.outcome === 'signed-in') {
         await this.auth.applyAuthResult(result.session);
         this.owner.authorize(ownerKey, result.session.user.id);
-        const shared = takeCoverageShare();
-        if (!shared && this.needsOwnerSetup()) {
-          const url = await this.account.start('web', null, true);
-          if (!this.destroy.destroyed) location.assign(url);
-          return;
-        }
-        await this.router.navigateByUrl(shared ?? '/', { replaceUrl: true });
+        await this.router.navigateByUrl(takeCoverageShare() ?? '/', { replaceUrl: true });
       } else if (result.outcome === 'app-return') {
         const link = appLink(result.returnUrl);
         this.returnUrl.set(link.href);

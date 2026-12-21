@@ -261,7 +261,7 @@ async function createFirstShop() {
   const legacy = process.env.RETAIL_TEST_LEGACY_SESSION === "1";
   const beforeVerification = legacy ? 1 : 0;
   const firstSession = page.waitForResponse(r => r.url() === origin + "/api/identity/complete")
-    .then(r => r.json()).then(body => body.session);
+    .then(r => r.json());
   const posts = [];
   const results = [];
   page.on("response", response => {
@@ -280,13 +280,17 @@ async function createFirstShop() {
   });
   await page.locator("#confirmation button[type=submit]").click();
   const first = await firstSession;
-  assert.equal(first.activeShopId, null);
-  assert.equal(first.ownerVerified, false);
-  if (!legacy) {
+  assert(first.userId);
+  if (legacy) {
+    assert.equal(first.session.activeShopId, null);
+    assert.equal(first.session.ownerVerified, false);
+  } else {
+    assert.equal(first.outcome, "second-factor-needed");
+    assert(!first.session);
     await verifyOwner();
     await page.getByTestId("create-gst-unregistered").waitFor();
     const verified = await admitted(page);
-    assert.equal(verified.user.id, first.user.id);
+    assert.equal(verified.user.id, first.userId);
     assert.equal(verified.ownerVerified, true);
     assert.equal(verified.activeShopId, null);
     assert.equal(posts.length, 0);
@@ -321,7 +325,7 @@ async function createFirstShop() {
   assert.equal((await created).status(), 200);
   await page.waitForURL(url => url.origin === origin && url.pathname === "/shops/setup");
   const owner = await admitted(page);
-  assert.equal(owner.user.id, first.user.id);
+  assert.equal(owner.user.id, first.userId);
   assert.equal(owner.ownerVerified, true);
   assert(owner.activeShopId);
   const footer = await page.evaluate(async ({ shopId, token }) => {
@@ -400,6 +404,9 @@ try {
     await page.addInitScript(() => {
       const send = window.fetch;
       window.fetch = async (...args) => {
+        const headers = args[0] instanceof Request ? args[0].headers : args[1]?.headers;
+        if (headers instanceof Headers) headers.delete("X-Retail-Entry");
+        else if (headers) delete headers["X-Retail-Entry"];
         const response = await send(...args);
         if (new URL(response.url).pathname !== "/api/identity/complete") return response;
         const body = await response.clone().json();
