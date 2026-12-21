@@ -156,7 +156,7 @@ public sealed partial class ConsumerTests
         var response = await result.Content.ReadFromJsonAsync<JsonElement>();
         string[] expected =
         [
-            "accessToken", "accessTokenExpiresAt", "activeShopId", "refreshToken",
+            "accessToken", "accessTokenExpiresAt", "activeShopId", "ownerVerified", "refreshToken",
             "refreshTokenExpiresAt", "sessionId", "shops", "user",
         ];
         Assert.Equal(expected, response.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal));
