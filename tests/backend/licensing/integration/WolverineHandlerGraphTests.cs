@@ -49,6 +49,7 @@ public sealed partial class WolverineHandlerGraphTests
         "Sankrav.Retail.Admin.Application.BillingAccounts.ReadBillingInvitationInboxQueryHandler",
         "Sankrav.Retail.Admin.Application.BillingAccounts.ReadBillingOwnerRevisionQueryHandler",
         "Sankrav.Retail.Admin.Application.BillingAccounts.ReadBillingOwnershipInboxQueryHandler",
+        "Sankrav.Retail.Admin.Application.BillingAccounts.ReadBillingOwnershipQueryHandler",
         "Sankrav.Retail.Admin.Application.BillingAccounts.ReadBillingRosterQueryHandler",
         "Sankrav.Retail.Admin.Application.BillingAccounts.RecoverBillingOwnershipAcceptanceQueryHandler",
         "Sankrav.Retail.Admin.Application.BillingAccounts.RecoverBillingOwnershipIssueQueryHandler",
