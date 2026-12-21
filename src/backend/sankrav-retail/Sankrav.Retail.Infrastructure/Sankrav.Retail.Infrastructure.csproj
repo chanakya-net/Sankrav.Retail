@@ -67,4 +67,8 @@
     <PackageReference Include="ZXing.Net.Bindings.SkiaSharp" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Sankrav.Identity.Client" />
+    <PackageReference Include="Sankrav.Identity.AspNetCore" />
+  </ItemGroup>
 </Project>

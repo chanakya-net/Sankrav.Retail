@@ -29,4 +29,7 @@
     <PackageReference Include="WolverineFx.RuntimeCompilation" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Sankrav.Identity.AspNetCore" />
+  </ItemGroup>
 </Project>

@@ -206,7 +206,7 @@ done
 
 # Repository-wide inputs select everything.
 for path in .github/workflows/build.yml .github/scripts/detect-changed-projects.sh \
-  Directory.Build.props Directory.Packages.props global.json Sankrav.Retail.slnx .dockerignore; do
+  eng/identity/SHA256SUMS NuGet.Config docker-compose.identity.yml scripts/identity/public.Caddyfile Directory.Build.props Directory.Packages.props global.json Sankrav.Retail.slnx .dockerignore; do
   expect "${path}" backend_suites "${all_suites}" "${path}"
   expect "${path}" images "${all_images}" "${path}"
   expect "${path}" merchant_web true "${path}"

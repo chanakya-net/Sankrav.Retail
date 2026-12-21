@@ -5,6 +5,8 @@ FROM --platform=$BUILDPLATFORM \
 WORKDIR /src
 
 COPY ["global.json", "./"]
+COPY ["NuGet.Config", "./"]
+COPY eng/identity/ eng/identity/
 COPY [".editorconfig", "Directory.Build.targets", "./"]
 COPY ["scripts/quality/SourceSizeAnalyzer.cs", "scripts/quality/"]
 COPY ["Directory.Build.props", "./"]
