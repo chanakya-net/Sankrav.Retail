@@ -112,6 +112,11 @@ jobs:
           fail-on-severity: high
           fail-on-scopes: runtime, development, unknown
           allow-licenses: AGPL-3.0-only, Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, ISC, OFL-1.1, Zlib, CC0-1.0, 0BSD, Unicode-3.0
+          # Reviewed exceptions: Npgsql uses the permissive PostgreSQL licence. The other two are used only by tests.
+          allow-dependencies-licenses: >-
+            pkg:nuget/Npgsql,
+            pkg:nuget/Microsoft.Testing.Extensions.CodeCoverage,
+            pkg:nuget/JsonSchema.Net
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: src/frontend/sankrav-retail/package.json
