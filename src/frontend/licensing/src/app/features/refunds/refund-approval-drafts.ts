@@ -9,6 +9,6 @@ import type { ApproveRefundCommand } from './refund-approval-api.service';
 @Injectable({ providedIn: 'root' })
 export class RefundApprovalDrafts extends PaymentDraftStore<ApproveRefundCommand> {
   constructor() {
-    super('intelibill.admin.refund-approvals');
+    super('sankrav-retail.admin.refund-approvals');
   }
 }

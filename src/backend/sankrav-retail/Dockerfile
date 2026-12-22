@@ -5,14 +5,15 @@
 FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
 WORKDIR /app
 
-# Copy the root-level property files for NuGet package management
-COPY ["global.json", "./"]
-COPY ["NuGet.Config", "./"]
+# Copy the shared backend build settings for NuGet package management
+COPY ["src/backend/global.json", "src/backend/"]
+COPY ["src/backend/NuGet.Config", "src/backend/"]
 COPY eng/identity/ eng/identity/
-COPY [".editorconfig", "Directory.Build.targets", "./"]
+COPY [".editorconfig", "./"]
+COPY ["src/backend/Directory.Build.targets", "src/backend/"]
 COPY ["scripts/quality/SourceSizeAnalyzer.cs", "scripts/quality/"]
-COPY ["Directory.Build.props", "./"]
-COPY ["Directory.Packages.props", "./"]
+COPY ["src/backend/Directory.Build.props", "src/backend/"]
+COPY ["src/backend/Directory.Packages.props", "src/backend/"]
 
 # Copy project files and restore dependencies
 COPY ["src/backend/sankrav-retail/Sankrav.Retail.Api/Sankrav.Retail.Api.csproj", "src/backend/sankrav-retail/Sankrav.Retail.Api/"]
@@ -30,7 +31,10 @@ RUN case "$TARGETARCH" in \
         arm64) echo linux-arm64 ;; \
         *) echo "Unsupported architecture: $TARGETARCH" >&2; exit 1 ;; \
     esac > /tmp/rid
-RUN dotnet restore -r "$(cat /tmp/rid)" "src/backend/sankrav-retail/Sankrav.Retail.Api/Sankrav.Retail.Api.csproj"
+# The SDK reads its version pin from the working directory.
+WORKDIR /app/src/backend
+RUN dotnet restore -r "$(cat /tmp/rid)" "sankrav-retail/Sankrav.Retail.Api/Sankrav.Retail.Api.csproj"
+WORKDIR /app
 
 # Copy the rest of the backend source code
 COPY ["src/backend/sankrav-retail/", "src/backend/sankrav-retail/"]

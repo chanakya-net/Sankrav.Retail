@@ -16,7 +16,7 @@ export interface OfflineShadowStockRecord {
 @Injectable({ providedIn: 'root' })
 export class OfflineSalesShadowStockIndexedDbService {
   private readonly store = new KeyValueIndexedDbStore<OfflineShadowStockRecord>(
-    'intelibill-offline-shadow-stock',
+    'sankrav-retail-offline-shadow-stock',
     1,
     'shadow-stock',
     'key',

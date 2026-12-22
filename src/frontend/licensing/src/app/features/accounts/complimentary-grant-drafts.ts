@@ -9,7 +9,7 @@ export interface PendingGrant {
   readonly createdAt: number;
 }
 
-const prefix = 'intelibill.admin.complimentary-grant.v1.';
+const prefix = 'sankrav-retail.admin.complimentary-grant.v1.';
 const accountKey = (adminId: string, accountId: string) => `${prefix}${adminId}.${accountId}`;
 const operationKey = (pending: PendingGrant) => `${accountKey(pending.adminId, pending.accountId)}.${pending.command.operationKey}`;
 

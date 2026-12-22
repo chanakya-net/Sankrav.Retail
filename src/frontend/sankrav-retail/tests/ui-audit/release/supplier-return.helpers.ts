@@ -215,7 +215,7 @@ export async function storedSupplierReturnIntent(page: Page, storageTarget: stri
 export async function storedSupplierReturnDraft(page: Page, storageTarget: string) {
   return page.evaluate(async (target) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const open = indexedDB.open('intelibill-supplier-returns', 2);
+      const open = indexedDB.open('sankrav-retail-supplier-returns', 2);
       open.onsuccess = () => resolve(open.result);
       open.onerror = () => reject(open.error);
     });
@@ -239,7 +239,7 @@ export async function seedLegacyReversal(page: Page, original: SupplierReturnDra
   await page.evaluate(
     async ({ original, canonicalReversal, uppercaseReversal }) => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('intelibill-supplier-returns', 2);
+        const request = indexedDB.open('sankrav-retail-supplier-returns', 2);
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });

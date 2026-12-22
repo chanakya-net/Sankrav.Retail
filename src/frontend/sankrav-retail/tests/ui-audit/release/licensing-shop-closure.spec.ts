@@ -198,7 +198,7 @@ async function loseShopConsentReply(page: Page, origin: string, record: (key: st
     await expect(page.getByTestId('closure-saved')).toHaveText('Shop owner confirmation recorded.');
     expect(requests).toHaveLength(2);
     expect(requests[1]).toEqual(requests[0]);
-    const storageKey = 'intelibill.billing.closure.v1:' + JSON.stringify([USER, SHOP_A, 'account']);
+    const storageKey = 'sankrav-retail.billing.closure.v1:' + JSON.stringify([USER, SHOP_A, 'account']);
     const draft = await page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? 'null'), storageKey);
     expect(draft).toMatchObject({ operationKey: requests[0].operationKey, settled: true });
   };
@@ -247,7 +247,7 @@ test('an incomplete account-consent draft cannot send a shop closure', async ({ 
   const server = await startPurchaseReceivingServer(resolve(__dirname, '../../../dist/INVENTORY/browser'));
   try {
     await mockSession(page);
-    const key = 'intelibill.billing.closure.v1:' + JSON.stringify([USER, SHOP_A, 'account']);
+    const key = 'sankrav-retail.billing.closure.v1:' + JSON.stringify([USER, SHOP_A, 'account']);
     const operationKey = '72345678-1234-4234-8234-123456789abc';
     const raw = JSON.stringify({ operationKey, settled: false, input: { accountId, command: {
       operationKey, expectedVersion: 0, ownerVersion: 4, workDigest, reviewedKnownWork: true,
@@ -368,7 +368,7 @@ async function acknowledge(panel: ReturnType<Page['getByTestId']>) {
 
 function updateQueue(page: Page, seed: boolean) {
   return page.evaluate(({ seed, row }) => new Promise((resolve, reject) => {
-    const request = indexedDB.open('intelibill-offline-sales-queue', 1);
+    const request = indexedDB.open('sankrav-retail-offline-sales-queue', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('queued-sales', { keyPath: 'key' });
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {

@@ -163,7 +163,8 @@ export class CoverageExceptionService {
 @Injectable({ providedIn: 'root' })
 export class CoverageExceptionDrafts {
   private key(s: EarlyReplacementScope) {
-    return 'intelibill.billing.early-replacement.v1:' + JSON.stringify([s.userId, s.shopId, s.account, s.term, s.target, s.exceptionId]);
+    const scope = [s.userId, s.shopId, s.account, s.term, s.target, s.exceptionId];
+    return 'sankrav-retail.billing.early-replacement.v1:' + JSON.stringify(scope);
   }
 
   read(s: EarlyReplacementScope): EarlyReplacementIntent | null {

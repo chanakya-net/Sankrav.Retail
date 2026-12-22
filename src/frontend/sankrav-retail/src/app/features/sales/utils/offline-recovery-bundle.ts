@@ -2,7 +2,7 @@ import { sha256Hex } from '../../../shared/utils/crypto.util';
 import type { OfflineQueuedSaleRecord, OfflineSaleQueueStatus } from '../services/offline-sale-core.types';
 import { buildSyncRequestFromQueuedSale } from './offline-sale-sync.mapper';
 
-export const OFFLINE_RECOVERY_BUNDLE_FORMAT = 'intelibill.offline-recovery';
+export const OFFLINE_RECOVERY_BUNDLE_FORMAT = 'sankrav-retail.offline-recovery';
 export const OFFLINE_RECOVERY_BUNDLE_VERSION = 1;
 
 /**

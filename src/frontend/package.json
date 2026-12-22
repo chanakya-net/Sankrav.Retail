@@ -1,0 +1,29 @@
+{
+  "name": "sankrav.retail.web",
+  "private": true,
+  "packageManager": "bun@1.4.5",
+  "workspaces": [
+    "sankrav-retail",
+    "licensing",
+    "shared/*"
+  ],
+  "scripts": {
+    "audit:quality": "cd ../.. && node scripts/quality/audit.mjs",
+    "check:mobile": "cd ../.. && node --test scripts/quality/mobile/*.test.mjs && bun run --cwd src/frontend check:mobile-assets",
+    "check:mobile-assets": "cd ../.. && bun test scripts/quality/mobile-assets.test.mjs && bun scripts/quality/mobile-assets.mjs --check",
+    "check:android": "cd ../.. && node scripts/quality/mobile/check.mjs android",
+    "check:ios": "cd ../.. && node scripts/quality/mobile/check.mjs ios",
+    "lint": "cd ../.. && node scripts/quality/lint-frontend.mjs && tsc -p src/frontend/sankrav-retail/tsconfig.browser.json"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.62.0",
+    "@types/bun": "1.4.5",
+    "angular-eslint": "^22.8.0",
+    "eslint": "^10.17.0",
+    "postcss-scss": "^4.0.9",
+    "stylelint": "^18.2.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

@@ -148,7 +148,7 @@ export interface OfflineSellableServiceSnapshot {
   readonly requiresSalesGstReview?: boolean;
 }
 
-export const OFFLINE_SALES_SNAPSHOT_DATABASE_NAME = 'intelibill-offline-sales-snapshot';
+export const OFFLINE_SALES_SNAPSHOT_DATABASE_NAME = 'sankrav-retail-offline-sales-snapshot';
 export const OFFLINE_SALES_SNAPSHOT_DATABASE_VERSION = 2;
 export const OFFLINE_SALES_SNAPSHOT_ATTEMPTS_STORE = 'snapshot-attempts';
 export const OFFLINE_SALES_SNAPSHOT_SHOP_POINTERS_STORE = 'shop-pointers';

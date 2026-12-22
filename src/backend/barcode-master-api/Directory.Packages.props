@@ -1,5 +1,5 @@
 <Project>
-  <!-- Stops the root Directory.Packages.props from applying: imported services pin versions in their csproj files. -->
+  <!-- Stops src/backend/Directory.Packages.props from applying: imported services pin versions in their csproj files. -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
   </PropertyGroup>

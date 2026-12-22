@@ -8,11 +8,11 @@ Each project owns its `README.md` (commands, local setup, required checks) and `
 
 | Working in | Read |
 |---|---|
-| `src/backend/sankrav-retail/` (merchant API), `tests/backend/sankrav-retail/` | `src/backend/sankrav-retail/README.md`, `src/backend/sankrav-retail/architecture_doc/architecture.md` |
-| `src/backend/licensing/`, `tests/backend/licensing/`, `tests/contracts/licensing/` | `src/backend/licensing/README.md`, `src/backend/licensing/architecture_doc/architecture.md` |
-| `src/backend/shared/`, `tests/backend/shared/` | `src/backend/shared/README.md`, `src/backend/shared/architecture_doc/architecture.md` |
-| `src/backend/barcode-master-api/`, `tests/backend/barcode-master-api/` | `src/backend/barcode-master-api/README.md`, `src/backend/barcode-master-api/architecture_doc/architecture.md` |
-| `src/backend/hsn-finder-ai/`, `tests/backend/hsn-finder-ai/` | `src/backend/hsn-finder-ai/README.md`, `src/backend/hsn-finder-ai/architecture_doc/architecture.md` |
+| `src/backend/sankrav-retail/` (merchant API), `src/backend/tests/sankrav-retail/` | `src/backend/sankrav-retail/README.md`, `src/backend/sankrav-retail/architecture_doc/architecture.md` |
+| `src/backend/licensing/`, `src/backend/tests/licensing/`, `src/backend/tests/contracts/licensing/` | `src/backend/licensing/README.md`, `src/backend/licensing/architecture_doc/architecture.md` |
+| `src/backend/shared/`, `src/backend/tests/shared/` | `src/backend/shared/README.md`, `src/backend/shared/architecture_doc/architecture.md` |
+| `src/backend/barcode-master-api/`, `src/backend/tests/barcode-master-api/` | `src/backend/barcode-master-api/README.md`, `src/backend/barcode-master-api/architecture_doc/architecture.md` |
+| `src/backend/hsn-finder-ai/`, `src/backend/tests/hsn-finder-ai/` | `src/backend/hsn-finder-ai/README.md`, `src/backend/hsn-finder-ai/architecture_doc/architecture.md` |
 | `src/mobile/` (native Android and iOS) | `src/mobile/README.md`, `src/mobile/architecture_doc/architecture.md` |
 | `src/frontend/sankrav-retail/` (merchant web) | `src/frontend/sankrav-retail/README.md`, `src/frontend/sankrav-retail/architecture_doc/architecture.md` |
 | `src/frontend/licensing/` (admin web) | `src/frontend/licensing/README.md`, `src/frontend/licensing/architecture_doc/architecture.md` |
@@ -25,11 +25,11 @@ For cross-service local stack setup, cross-service integration runs, signed-chan
 
 ## Toolchain
 
-- **.NET**: SDK and `Microsoft.Testing.Platform` runner pinned in `global.json` (pass `--solution` or `--project` to `dotnet test`). Warnings are errors (`Directory.Build.props`). Backend Dockerfiles pin SDK and runtime images by digest: move all of them together.
-- **NuGet**: Central Package Management in root `Directory.Packages.props`; `<PackageReference>` is versionless. `barcode-master-api` and `hsn-finder-ai` disable root CPM via their own `Directory.Build.props` / `Directory.Packages.props`: keep their source/test copies identical and never add their packages to the root file.
-- **Solutions**: root `Sankrav.Retail.slnx` lists every backend and test project. Each backend has its own solution; the merchant solution includes HSN, and the licensing solution includes neither supporting service (`ProjectBoundaryAssertions`).
-- **Web**: Bun only (version pinned in root `package.json` `packageManager`), never `npm` or `yarn`, with a single root `bun.lock`.
-- **Database**: PostgreSQL (`docker compose up -d` locally). Integration tests require Docker (Testcontainers).
+- **.NET**: SDK and `Microsoft.Testing.Platform` runner pinned in `src/backend/global.json`, so run `dotnet` from `src/backend` (pass `--solution` or `--project` to `dotnet test`). Warnings are errors (`src/backend/Directory.Build.props`). Backend tests live in `src/backend/tests` and inherit these settings. Backend Dockerfiles pin SDK and runtime images by digest: move all of them together.
+- **NuGet**: Central Package Management in `src/backend/Directory.Packages.props`; `<PackageReference>` is versionless. `barcode-master-api` and `hsn-finder-ai` disable it via their own `Directory.Build.props` / `Directory.Packages.props`: keep their source/test copies identical and never add their packages to the shared file.
+- **Solutions**: `src/backend/Sankrav.Retail.slnx` lists every backend and test project. Each backend has its own solution; the merchant solution includes HSN, and the licensing solution includes neither supporting service (`ProjectBoundaryAssertions`).
+- **Web**: Bun only (version pinned in `src/frontend/package.json` `packageManager`), never `npm` or `yarn`. `src/frontend` is the workspace root, with the single `bun.lock`, `node_modules` and lint configuration.
+- **Database**: PostgreSQL (`docker compose up -d` in `src/docker` locally). Integration tests require Docker (Testcontainers).
 
 ## CI Scope
 

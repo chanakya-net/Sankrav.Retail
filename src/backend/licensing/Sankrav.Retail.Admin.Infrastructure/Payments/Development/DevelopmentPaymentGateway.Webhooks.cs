@@ -17,8 +17,8 @@ internal sealed partial class DevelopmentPaymentGateway
             return GatewayResult.Unsupported<VerifiedGatewayEvent>();
         }
 
-        if (!headers.TryGetValue("X-Intelibill-Event-Id", out var id) || !WebhookSignature.Identifier(id, 120) ||
-            !headers.TryGetValue("X-Intelibill-Webhook-Signature", out var signature) ||
+        if (!headers.TryGetValue("X-Sankrav-Retail-Event-Id", out var id) || !WebhookSignature.Identifier(id, 120) ||
+            !headers.TryGetValue("X-Sankrav-Retail-Webhook-Signature", out var signature) ||
             !WebhookSignature.Matches(body, signature, [webhook.WebhookSecret!]))
         {
             return GatewayResult.Rejected<VerifiedGatewayEvent>();

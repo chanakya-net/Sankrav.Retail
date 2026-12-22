@@ -21,7 +21,7 @@ export function isGenerated(source) {
   );
 }
 
-export const webRoots = ['src/frontend', 'tests/backend/licensing/browser'];
+export const webRoots = ['src/frontend', 'src/backend/tests/licensing/browser'];
 
 export function repositoryPath(path) {
   return path.replaceAll('\\', '/');

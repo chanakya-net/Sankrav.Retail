@@ -227,7 +227,7 @@ for (const scope of ['Account', 'Shop'] as const) {
 
 async function seedDraft(page: Page, draft: { adminId: string; accountId: string; command: object }) {
   await page.evaluate(draft => new Promise<void>((resolve, reject) => {
-    const request = indexedDB.open('intelibill.admin.suspensions', 1);
+    const request = indexedDB.open('sankrav-retail.admin.suspensions', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('pending');
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {

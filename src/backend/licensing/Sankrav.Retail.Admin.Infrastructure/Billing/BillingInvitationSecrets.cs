@@ -7,7 +7,7 @@ namespace Sankrav.Retail.Admin.Infrastructure.Billing;
 
 internal sealed class BillingInvitationSecrets(IDataProtectionProvider protection, OpaqueTokenPrimitives tokens)
 {
-    private const string Purpose = "InteliBill.Billing.ManagerInvitation/v1";
+    private const string Purpose = "Sankrav.Retail.Billing.ManagerInvitation/v1";
 
     internal (byte[] Hash, string Sealed) Create(Guid account, Guid invitation, Guid recipient)
     {

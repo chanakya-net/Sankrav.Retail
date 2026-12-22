@@ -12,17 +12,18 @@
       "timeout_seconds": 3600,
       "when_changed": [
         "src/backend/licensing/*",
-        "tests/backend/licensing/*",
-        "tests/contracts/licensing/*",
+        "src/backend/tests/licensing/*",
+        "src/backend/tests/contracts/licensing/*",
         "src/backend/shared/*",
-        "tests/backend/shared/*",
+        "src/backend/tests/shared/*",
         "scripts/db/*",
         "scripts/dev/*",
-        "docker-compose.yml",
-        "Directory.Build.props",
-        "Directory.Packages.props",
-        "global.json",
-        "Sankrav.Retail.slnx"
+        "src/docker/docker-compose.yml",
+        "src/backend/Directory.Build.props",
+        "src/backend/Directory.Build.targets",
+        "src/backend/Directory.Packages.props",
+        "src/backend/global.json",
+        "src/backend/Sankrav.Retail.slnx"
       ]
     },
     {
@@ -36,16 +37,17 @@
       "timeout_seconds": 3600,
       "when_changed": [
         "src/backend/sankrav-retail/*",
-        "tests/backend/sankrav-retail/*",
+        "src/backend/tests/sankrav-retail/*",
         "src/backend/shared/*",
-        "tests/backend/shared/*",
+        "src/backend/tests/shared/*",
         "scripts/db/*",
         "scripts/dev/*",
-        "docker-compose.yml",
-        "Directory.Build.props",
-        "Directory.Packages.props",
-        "global.json",
-        "Sankrav.Retail.slnx"
+        "src/docker/docker-compose.yml",
+        "src/backend/Directory.Build.props",
+        "src/backend/Directory.Build.targets",
+        "src/backend/Directory.Packages.props",
+        "src/backend/global.json",
+        "src/backend/Sankrav.Retail.slnx"
       ]
     }
   ]

@@ -105,7 +105,7 @@ import { ReconciliationRecoveryTabComponent } from './reconciliation-recovery-ta
 
 const PAGE_SIZE = 20;
 const MAX_BUNDLE_BYTES = 2 * 1024 * 1024;
-const LAST_EXPORT_KEY_PREFIX = 'intelibill.offlineSales.lastSupportExport.v1';
+const LAST_EXPORT_KEY_PREFIX = 'sankrav-retail.offlineSales.lastSupportExport.v1';
 const UNSENT_STATUSES = new Set(['Pending', 'Syncing', 'Failed']);
 /** Which candidates each link action may name. */
 const CANDIDATE_KIND: Readonly<

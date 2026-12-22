@@ -43,7 +43,7 @@ internal sealed class AdminMfaKeys(IOptions<AdminMfaOptions> options)
 
     internal byte[] EncryptSecret(Guid adminId, string keyId, ReadOnlySpan<byte> secret)
     {
-        var key = Derive(keyId, "intelibill-admin/totp-encryption/v1"u8)!;
+        var key = Derive(keyId, "sankrav-retail-admin/totp-encryption/v1"u8)!;
         try
         {
             var payload = new byte[NonceBytes + TagBytes + secret.Length];
@@ -61,7 +61,7 @@ internal sealed class AdminMfaKeys(IOptions<AdminMfaOptions> options)
 
     internal bool TryDecrypt(AdminTotp totp, Span<byte> secret)
     {
-        var key = Derive(totp.KeyId, "intelibill-admin/totp-encryption/v1"u8);
+        var key = Derive(totp.KeyId, "sankrav-retail-admin/totp-encryption/v1"u8);
         if (key is null)
         {
             return false;
@@ -87,7 +87,7 @@ internal sealed class AdminMfaKeys(IOptions<AdminMfaOptions> options)
 
     internal string? HashRecovery(AdminTotp totp, string normalized)
     {
-        var key = Derive(totp.RecoveryKeyId ?? totp.KeyId, "intelibill-admin/recovery-hmac/v1"u8);
+        var key = Derive(totp.RecoveryKeyId ?? totp.KeyId, "sankrav-retail-admin/recovery-hmac/v1"u8);
         if (key is null)
         {
             return null;

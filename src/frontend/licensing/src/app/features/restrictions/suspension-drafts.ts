@@ -58,7 +58,7 @@ export class SuspensionDrafts {
 
   private open() {
     return new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('intelibill.admin.suspensions', 1);
+      const request = indexedDB.open('sankrav-retail.admin.suspensions', 1);
       request.onupgradeneeded = () => request.result.createObjectStore(storeName);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);

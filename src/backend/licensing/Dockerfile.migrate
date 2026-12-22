@@ -5,11 +5,12 @@ FROM --platform=$BUILDPLATFORM \
     mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
 WORKDIR /src
 
-COPY ["global.json", "./"]
-COPY [".editorconfig", "Directory.Build.targets", "./"]
+COPY ["src/backend/global.json", "src/backend/"]
+COPY [".editorconfig", "./"]
+COPY ["src/backend/Directory.Build.targets", "src/backend/"]
 COPY ["scripts/quality/SourceSizeAnalyzer.cs", "scripts/quality/"]
-COPY ["Directory.Build.props", "./"]
-COPY ["Directory.Packages.props", "./"]
+COPY ["src/backend/Directory.Build.props", "src/backend/"]
+COPY ["src/backend/Directory.Packages.props", "src/backend/"]
 COPY ["src/backend/licensing/Sankrav.Retail.Admin.Api/Sankrav.Retail.Admin.Api.csproj", "src/backend/licensing/Sankrav.Retail.Admin.Api/"]
 COPY ["src/backend/licensing/Sankrav.Retail.Admin.Application/Sankrav.Retail.Admin.Application.csproj", "src/backend/licensing/Sankrav.Retail.Admin.Application/"]
 COPY ["src/backend/licensing/Sankrav.Retail.Admin.Domain/Sankrav.Retail.Admin.Domain.csproj", "src/backend/licensing/Sankrav.Retail.Admin.Domain/"]
@@ -17,7 +18,10 @@ COPY ["src/backend/licensing/Sankrav.Retail.Admin.Infrastructure/Sankrav.Retail.
 COPY ["src/backend/shared/Sankrav.Retail.Shared.Web/Sankrav.Retail.Shared.Web.csproj", "src/backend/shared/Sankrav.Retail.Shared.Web/"]
 COPY ["src/backend/shared/Sankrav.Retail.Shared.Contracts/Sankrav.Retail.Shared.Contracts.csproj", "src/backend/shared/Sankrav.Retail.Shared.Contracts/"]
 COPY ["src/backend/shared/Sankrav.Retail.Shared.Security/Sankrav.Retail.Shared.Security.csproj", "src/backend/shared/Sankrav.Retail.Shared.Security/"]
-RUN dotnet restore "src/backend/licensing/Sankrav.Retail.Admin.Api/Sankrav.Retail.Admin.Api.csproj"
+# The SDK reads its version pin from the working directory.
+WORKDIR /src/src/backend
+RUN dotnet restore "licensing/Sankrav.Retail.Admin.Api/Sankrav.Retail.Admin.Api.csproj"
+WORKDIR /src
 
 COPY ["src/backend/licensing/", "src/backend/licensing/"]
 COPY ["src/backend/shared/", "src/backend/shared/"]
@@ -28,13 +32,14 @@ COPY ["src/backend/shared/", "src/backend/shared/"]
 # placeholder is scoped to the bundle RUN alone. The runtime bundle reads its
 # real LicensingMigrationDatabase__* configuration from the job.
 ENV LicensingMigrationDatabase__Host=localhost \
-    LicensingMigrationDatabase__Database=intelibill_licensing_build \
-    LicensingMigrationDatabase__Username=intelibill_licensing_build
+    LicensingMigrationDatabase__Database=sankrav_retail_licensing_build \
+    LicensingMigrationDatabase__Username=sankrav_retail_licensing_build
 
 # CI analyzes the whole solution in its own job, so image builds skip the slow analyzers.
 ENV RunAnalyzers=false
 
 ARG TARGETARCH
+WORKDIR /src/src/backend
 RUN dotnet tool install --tool-path /tools dotnet-ef --version 11.0.0 \
     && case "${TARGETARCH}" in \
        amd64) runtime_id="linux-x64" ;; \
@@ -43,8 +48,8 @@ RUN dotnet tool install --tool-path /tools dotnet-ef --version 11.0.0 \
        esac \
     && LicensingMigrationDatabase__Password=build-only-not-a-secret \
        /tools/dotnet-ef migrations bundle \
-         --project src/backend/licensing/Sankrav.Retail.Admin.Infrastructure/Sankrav.Retail.Admin.Infrastructure.csproj \
-         --startup-project src/backend/licensing/Sankrav.Retail.Admin.Api/Sankrav.Retail.Admin.Api.csproj \
+         --project licensing/Sankrav.Retail.Admin.Infrastructure/Sankrav.Retail.Admin.Infrastructure.csproj \
+         --startup-project licensing/Sankrav.Retail.Admin.Api/Sankrav.Retail.Admin.Api.csproj \
          --context LicensingDbContext \
          --configuration Release \
          --target-runtime "${runtime_id}" \

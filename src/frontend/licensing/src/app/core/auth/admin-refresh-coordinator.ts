@@ -8,8 +8,8 @@ type SessionChange = 'ended' | 'uncertain' | 'sign-out';
 type SignOutOutcome = 'confirmed' | 'unconfirmed' | 'superseded';
 
 export const explicitSessionRecovery = new HttpContextToken(() => false);
-const lockName = 'intelibill-admin-session-renewal';
-const storageKey = 'intelibill.admin.session-coordination.v1';
+const lockName = 'sankrav-retail-admin-session-renewal';
+const storageKey = 'sankrav-retail.admin.session-coordination.v1';
 const endIntentPrefix = storageKey + '.sign-out.';
 const contextPath = '/api/admin/auth/sign-in/context';
 const refreshPath = '/api/admin/auth/refresh';

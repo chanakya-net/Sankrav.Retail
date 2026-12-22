@@ -44,7 +44,7 @@ export class ExpiryPolicyService {
   private readonly channel =
     typeof BroadcastChannel === 'undefined'
       ? null
-      : new BroadcastChannel('intelibill-expiry-catalog');
+      : new BroadcastChannel('sankrav-retail-expiry-catalog');
   constructor() {
     if (this.channel)
       this.channel.onmessage = (event) => {

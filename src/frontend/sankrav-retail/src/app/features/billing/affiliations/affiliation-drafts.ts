@@ -48,6 +48,6 @@ export class AffiliationDrafts {
   }
 
   private prefix(scope: readonly string[]): string {
-    return 'intelibill.billing.affiliation.v1:' + JSON.stringify(scope) + ':';
+    return 'sankrav-retail.billing.affiliation.v1:' + JSON.stringify(scope) + ':';
   }
 }

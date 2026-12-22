@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ESLint } from 'eslint';
-import stylelint from 'stylelint';
-
 import { isGenerated } from './scope.mjs';
+import { createEslint, lintStyles } from './web-checks.mjs';
 
-const eslint = new ESLint();
+const eslint = createEslint();
 const root = 'src/frontend/sankrav-retail';
 
 test('generated files and downloads are excluded without hiding the billing coverage feature', async () => {
@@ -33,7 +31,7 @@ test('file, function, line and parameter limits are errors', async () => {
 
 test('unused exceptions and Angular template violations are errors', async () => {
   const [unused] = await eslint.lintText('// eslint-disable-next-line no-console\nexport const value = 0;', {
-    filePath: 'tests/backend/licensing/browser/example.ts',
+    filePath: 'src/backend/tests/licensing/browser/example.ts',
   });
   assert.equal(unused.errorCount, 1);
   const [template] = await eslint.lintText('<p>{{ $any(item) }}</p>', { filePath: root + '/src/example.html' });
@@ -42,7 +40,7 @@ test('unused exceptions and Angular template violations are errors', async () =>
 
 test('invalid shared CSS and nested SCSS declarations are errors', async () => {
   for (const ext of ['css', 'scss']) {
-    const result = await stylelint.lint({
+    const result = await lintStyles({
       code: '.selector { color: #abcd00f; }',
       codeFilename: 'src/frontend/shared/ui/styles/example.' + ext,
     });

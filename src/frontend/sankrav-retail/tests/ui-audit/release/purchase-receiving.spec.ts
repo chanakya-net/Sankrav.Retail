@@ -88,7 +88,7 @@ async function record(page: Page, shopId = SHOP_A, poId = PO) {
   return page.evaluate(
     async ({ userId, shopId, poId }) => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const r = indexedDB.open('intelibill-purchase-receiving', 2);
+        const r = indexedDB.open('sankrav-retail-purchase-receiving', 2);
         r.onsuccess = () => resolve(r.result);
         r.onerror = () => reject(r.error);
       });
@@ -246,7 +246,7 @@ test('storage rejection prevents network dispatch and retains editable values', 
   await page.evaluate(() => {
     const open = indexedDB.open.bind(indexedDB);
     indexedDB.open = ((name: string, version?: number) => {
-      if (name === 'intelibill-purchase-receiving')
+      if (name === 'sankrav-retail-purchase-receiving')
         throw new DOMException('Fixture storage rejection', 'QuotaExceededError');
       return open(name, version);
     }) as typeof indexedDB.open;
@@ -277,7 +277,7 @@ for (const failure of ['already known', 'on closing flush'] as const)
         indexedDB.open = original;
       };
       indexedDB.open = ((name: string, version?: number) => {
-        if (name === 'intelibill-purchase-receiving') {
+        if (name === 'sankrav-retail-purchase-receiving') {
           state.receivingStorageFailures++;
           throw new DOMException('Fixture closing storage rejection', 'QuotaExceededError');
         }

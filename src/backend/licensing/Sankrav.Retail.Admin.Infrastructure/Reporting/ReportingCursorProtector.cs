@@ -8,7 +8,7 @@ namespace Sankrav.Retail.Admin.Infrastructure.Reporting;
 /// <summary>Reporting continuations under the service's existing Data Protection key ring, bound to query and account.</summary>
 internal sealed class ReportingCursorProtector(IDataProtectionProvider protection) : IReportingCursorProtector
 {
-    private const string Purpose = "InteliBill.Licensing.ReportingCursor/1";
+    private const string Purpose = "Sankrav.Retail.Licensing.ReportingCursor/1";
 
     public string Protect(string kind, Guid account, byte[] payload) =>
         Base64Url.EncodeToString(Protector(kind, account).Protect(payload));

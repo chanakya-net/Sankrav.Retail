@@ -8,8 +8,8 @@ namespace Sankrav.Retail.Api.Middleware.RateLimiting;
 /// </summary>
 public sealed class RateLimitMetrics
 {
-    public const string DecisionsInstrumentName = "intelibill.rate_limit.decisions";
-    public const string StoreUnavailableInstrumentName = "intelibill.rate_limit.store_unavailable";
+    public const string DecisionsInstrumentName = "sankrav_retail.rate_limit.decisions";
+    public const string StoreUnavailableInstrumentName = "sankrav_retail.rate_limit.store_unavailable";
 
     private readonly Counter<long> _decisions;
     private readonly Counter<long> _storeUnavailable;

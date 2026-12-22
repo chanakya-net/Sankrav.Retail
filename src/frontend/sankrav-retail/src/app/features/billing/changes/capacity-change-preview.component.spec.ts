@@ -7,7 +7,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '../../../../../public/assets/i18n/en-IN.json';
-import corpus from '../../../../../../../../tests/contracts/licensing/proration-v1.json';
+import corpus from '../../../../../../../backend/tests/contracts/licensing/proration-v1.json';
 import { ShopContextService } from '../../../core/context/shop-context.service';
 import { LocalizationService } from '../../../core/i18n/localization.service';
 import { stubMemoryStorage } from '../billing.test-utils';

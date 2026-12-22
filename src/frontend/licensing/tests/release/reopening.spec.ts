@@ -93,7 +93,7 @@ for (const malformed of [false, true]) {
       await expect(retry).toBeEnabled();
       await page.evaluate(async ({ admin, account, malformed }) => {
         const db = await new Promise<IDBDatabase>((resolve, reject) => {
-          const open = indexedDB.open('intelibill.admin.reopenings', 1);
+          const open = indexedDB.open('sankrav-retail.admin.reopenings', 1);
           open.onsuccess = () => resolve(open.result);
           open.onerror = () => reject(open.error);
         });
@@ -169,7 +169,7 @@ test('corrects pasted evidence with an embedded tab and confirms once in the sam
 function savedDrafts(page: Page) {
   return page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const open = indexedDB.open('intelibill.admin.reopenings', 1);
+      const open = indexedDB.open('sankrav-retail.admin.reopenings', 1);
       open.onupgradeneeded = () => open.result.createObjectStore('pending');
       open.onsuccess = () => resolve(open.result);
       open.onerror = () => reject(open.error);

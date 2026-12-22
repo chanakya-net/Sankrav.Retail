@@ -305,7 +305,7 @@ export class ReceivingDraftService {
   }
   private open(): Promise<IDBDatabase> {
     return openIndexedDb({
-      name: 'intelibill-purchase-receiving',
+      name: 'sankrav-retail-purchase-receiving',
       version: 2,
       blockedMessage: 'Receiving storage is blocked.',
       onUpgrade: (database) => {

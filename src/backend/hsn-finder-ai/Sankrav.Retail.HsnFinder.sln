@@ -11,7 +11,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HsnFinder.Api", "Sankrav.Re
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HsnFinder.Api.Tests", "..\..\..\tests\backend\hsn-finder-ai\HsnFinder.Api.Tests\HsnFinder.Api.Tests.csproj", "{2F2C5841-D70C-4C43-83C7-24857DCA1110}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HsnFinder.Api.Tests", "..\tests\hsn-finder-ai\HsnFinder.Api.Tests\HsnFinder.Api.Tests.csproj", "{2F2C5841-D70C-4C43-83C7-24857DCA1110}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

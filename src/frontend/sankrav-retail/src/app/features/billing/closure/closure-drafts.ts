@@ -47,6 +47,6 @@ export class ClosureDrafts {
   }
 
   private key(scope: string) {
-    return 'intelibill.billing.closure.v1:' + scope;
+    return 'sankrav-retail.billing.closure.v1:' + scope;
   }
 }

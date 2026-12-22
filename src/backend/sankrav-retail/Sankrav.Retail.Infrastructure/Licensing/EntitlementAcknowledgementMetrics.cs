@@ -11,7 +11,7 @@ namespace Sankrav.Retail.Infrastructure.Licensing;
 internal sealed class EntitlementAcknowledgementMetrics(ApplicationDbContext db, Meter meter, TimeProvider clock)
 {
     private readonly Histogram<double> _lag = meter.CreateHistogram<double>(
-        "intelibill.licensing.entitlement.acknowledgement_lag", "s",
+        "sankrav_retail.licensing.entitlement.acknowledgement_lag", "s",
         "Time from upstream shop verification to the first observed acceptance of the applied merchant receipt.");
 
     public async Task RecordAsync(LeasedHttpMessage message, CancellationToken ct)

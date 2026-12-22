@@ -16,7 +16,7 @@ assert.ok(['android', 'ios'].includes(target), 'Choose android or ios');
 assert.ok(process.argv.slice(3).every(option => ['--gst', '--interrupt'].includes(option)));
 const gstin = process.argv.includes('--gst') ? sampleRegistration() : undefined;
 const root = fileURLToPath(new URL('../', import.meta.url));
-const port = Number(process.env.INTELIBILL_MERCHANT_API_PORT);
+const port = Number(process.env.SANKRAV_RETAIL_MERCHANT_API_PORT);
 assert.ok(Number.isInteger(port) && port > 1023 && port <= 65535 && port !== 5277, 'Use an isolated stack');
 const fileName = process.env.RETAIL_QA_SESSIONS;
 assert.ok(fileName?.startsWith('/'), 'Provide the private session fixture path');

@@ -107,7 +107,7 @@ public sealed class Program
         builder.Services.AddScoped<InvitationRequestGate>();
         builder.Services.AddScoped<MfaEnrollmentGate>();
         builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, AdminAuditAccessDeniedHandler>();
-        var protection = builder.Services.AddDataProtection().SetApplicationName("InteliBill.Licensing.Admin");
+        var protection = builder.Services.AddDataProtection().SetApplicationName("Sankrav.Retail.Licensing.Admin");
         if (builder.Configuration["AdminBootstrap:DataProtectionKeyDirectory"] is { Length: > 0 } keyDirectory)
         {
             protection.PersistKeysToFileSystem(new DirectoryInfo(keyDirectory));
@@ -126,6 +126,6 @@ public sealed class Program
     private static IResult Probe(HttpContext context, string status, int statusCode = StatusCodes.Status200OK)
     {
         context.Response.Headers.CacheControl = "no-store";
-        return Results.Json(new { service = "intelibill-licensing", status }, statusCode: statusCode);
+        return Results.Json(new { service = "sankrav-retail-licensing", status }, statusCode: statusCode);
     }
 }

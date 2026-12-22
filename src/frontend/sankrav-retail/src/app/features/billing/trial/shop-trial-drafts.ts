@@ -44,6 +44,6 @@ export class ShopTrialDrafts {
   }
 
   private prefix(owner: ScopeOwner): string {
-    return 'intelibill.billing.trial.v1:' + ownerKey(owner) + ':';
+    return 'sankrav-retail.billing.trial.v1:' + ownerKey(owner) + ':';
   }
 }

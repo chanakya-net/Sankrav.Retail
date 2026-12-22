@@ -1,4 +1,4 @@
-import { installMerchantSession } from '../../../../../../tests/backend/licensing/browser/merchant-session';
+import { installMerchantSession } from '../../../../../backend/tests/licensing/browser/merchant-session';
 import { requiredValue } from '../../helpers/required-value';
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -58,14 +58,14 @@ async function signInMerchant(page: Page, config: LiveConfig): Promise<{ userId:
 }
 
 async function readScopedLease(page: Page, shopId: string, deviceId: string): Promise<LeaseRow | null> {
-  const rows = await readAll<LeaseRow>(page, 'intelibill-invoice-leases', 'invoice-leases');
+  const rows = await readAll<LeaseRow>(page, 'sankrav-retail-invoice-leases', 'invoice-leases');
   return rows.find((row) => row.key.startsWith(`${shopId}::${deviceId}::`) && !row.key.startsWith('clock::')) ?? null;
 }
 
 async function readScopedClock(page: Page, shopId: string, deviceId: string, userId: string) {
   return readRecord<{ key: string; checkpoint: Record<string, unknown> }>(
     page,
-    'intelibill-invoice-leases',
+    'sankrav-retail-invoice-leases',
     'invoice-leases',
     `clock::${shopId}::${deviceId}::${userId}`,
   );
@@ -83,7 +83,7 @@ async function readScopedQueue(page: Page, shopId: string, deviceId: string) {
     reviewCaseId?: string | null;
     errorCode?: string | null;
     serverSaleId?: string | null;
-  }>(page, 'intelibill-offline-sales-queue', 'queued-sales');
+  }>(page, 'sankrav-retail-offline-sales-queue', 'queued-sales');
   return rows.filter((row) => row.shopId === shopId && row.deviceId === deviceId);
 }
 
@@ -95,7 +95,7 @@ async function enableOfflineAndVerifyPack(page: Page, config: LiveConfig, scope:
   await expect(toggle).toHaveAttribute('aria-pressed', 'true', { timeout: 120_000 });
 
   const deviceId = await page.evaluate(
-    (shopId) => localStorage.getItem(`intelibill.offlineSales.deviceId.v1:${shopId}`),
+    (shopId) => localStorage.getItem(`sankrav-retail.offlineSales.deviceId.v1:${shopId}`),
     scope.shopId,
   );
   expect(deviceId).toBeTruthy();

@@ -75,8 +75,8 @@ describe('BillingDocumentService and contract', () => {
     TestBed.resetTestingModule();
   });
 
-  it('pins constants and sample shape against tests/contracts/licensing/billing-document-v1.json', () => {
-    const fixturePath = resolve(process.cwd(), '../../../tests/contracts/licensing/billing-document-v1.json');
+  it('pins constants and sample shape against src/backend/tests/contracts/licensing/billing-document-v1.json', () => {
+    const fixturePath = resolve(process.cwd(), '../../backend/tests/contracts/licensing/billing-document-v1.json');
     const contract = JSON.parse(readFileSync(fixturePath, 'utf8'));
     expect(BILLING_DOCUMENT_SCHEMA_VERSION).toBe(contract.schemaVersion);
     expect(BILLING_DOCUMENT_KIND).toBe(contract.kind);

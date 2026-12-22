@@ -17,7 +17,7 @@ const invitations = '/api/admin/invitations/context';
 const context = '/api/admin/auth/sign-in/context';
 const refresh = '/api/admin/auth/refresh';
 const signOut = '/api/admin/auth/sign-out';
-const coordinationKey = 'intelibill.admin.session-coordination.v1';
+const coordinationKey = 'sankrav-retail.admin.session-coordination.v1';
 const unauthorized = { status: 401, statusText: 'Unauthorized' };
 const snapshot = () => ({ capabilities: ['admin.invitations.manage'], accessExpiresAt: new Date(Date.now() + 60_000).toISOString() });
 

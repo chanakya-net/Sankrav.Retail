@@ -24,7 +24,7 @@ const order = '33333333-3333-4333-8333-333333333333';
 const confirmation = '44444444-4444-4444-8444-444444444444';
 const now = '2028-01-31T04:30:00Z';
 const draftScope: CheckoutScope = { userId: 'payer', shopId: 'shop-1', account };
-const storageKey = 'intelibill.billing.refund-request.v1:' + JSON.stringify(['payer', 'shop-1', account, confirmation]);
+const storageKey = 'sankrav-retail.billing.refund-request.v1:' + JSON.stringify(['payer', 'shop-1', account, confirmation]);
 
 const verifiedPayment: PaymentConfirmation = {
   confirmationId: confirmation, accountId: account, orderId: order, source: 'Online',

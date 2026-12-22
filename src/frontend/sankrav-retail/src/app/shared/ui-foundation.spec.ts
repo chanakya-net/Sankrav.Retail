@@ -182,8 +182,8 @@ describe('@sankrav.retail/ui foundation', () => {
         ['graphite', 'Graphite'],
         ['lagoon', 'Lagoon'],
       ]);
-      expect(MERCHANT_PALETTE_KEY).toBe('intelibill.merchant.palette.v1');
-      expect(LICENSING_PALETTE_KEY).toBe('intelibill.licensing.palette.v1');
+      expect(MERCHANT_PALETTE_KEY).toBe('sankrav-retail.merchant.palette.v1');
+      expect(LICENSING_PALETTE_KEY).toBe('sankrav-retail.licensing.palette.v1');
     });
 
     const restorationCases: ReadonlyArray<{

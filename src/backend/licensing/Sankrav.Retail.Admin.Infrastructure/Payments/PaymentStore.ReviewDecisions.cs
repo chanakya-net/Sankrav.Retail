@@ -109,7 +109,7 @@ internal sealed partial class PaymentStore
         .SingleOrDefaultAsync(ct);
 
     private IDataProtector ReviewProtector(Guid account, Guid id, Guid key) =>
-        protection.CreateProtector("InteliBill.Licensing.PaymentReview/1", account.ToString("D"), id.ToString("D"), key.ToString("D"));
+        protection.CreateProtector("Sankrav.Retail.Licensing.PaymentReview/1", account.ToString("D"), id.ToString("D"), key.ToString("D"));
 
     private static string Canonical(ReviewPaymentCommand command) =>
         JsonSerializer.Serialize(command with { Reason = command.Reason.Trim(), Evidence = command.Evidence.Trim() });

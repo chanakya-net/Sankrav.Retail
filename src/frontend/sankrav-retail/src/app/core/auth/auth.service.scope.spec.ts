@@ -100,7 +100,7 @@ describe('AuthService scope transitions', () => {
 
   it('cross_tab_scope_change_follows_transition: another tab moving the session moves this tab', () => {
     const { service, context, changes } = setupInShopA();
-    const otherTab = new FakeBroadcastChannel('intelibill.auth.session');
+    const otherTab = new FakeBroadcastChannel('sankrav-retail.auth.session');
 
     otherTab.postMessage({
       type: 'SESSION_UPDATED',
@@ -116,7 +116,7 @@ describe('AuthService scope transitions', () => {
 
   it('adopts another tab renewing the same scope without moving this one', () => {
     const { service, context, changes } = setupInShopA();
-    const otherTab = new FakeBroadcastChannel('intelibill.auth.session');
+    const otherTab = new FakeBroadcastChannel('sankrav-retail.auth.session');
 
     otherTab.postMessage({
       type: 'SESSION_UPDATED',
@@ -131,7 +131,7 @@ describe('AuthService scope transitions', () => {
 
   it('detaches the signed-in scope on sign-out, mirrored from another tab', () => {
     const { service, changes } = setupInShopA();
-    const otherTab = new FakeBroadcastChannel('intelibill.auth.session');
+    const otherTab = new FakeBroadcastChannel('sankrav-retail.auth.session');
 
     otherTab.postMessage({ type: 'SESSION_CLEARED' });
 

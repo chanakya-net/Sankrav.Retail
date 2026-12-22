@@ -3,10 +3,10 @@
 #
 # Runs the real `docker compose --profile full up -d --build` workflow under
 # isolated Compose projects (own container names, volumes, network and
-# loopback ports), so a developer's default `intelibill` stack, its containers
+# loopback ports), so a developer's default `sankrav-retail` stack, its containers
 # and its postgres_data volume are never touched.
 #
-#   LICENSING_STACK_PROJECT=intelibill-licensing-stack-dev LICENSING_STACK_ARTIFACTS=/tmp/licensing-stack \
+#   LICENSING_STACK_PROJECT=sankrav-retail-licensing-stack-dev LICENSING_STACK_ARTIFACTS=/tmp/licensing-stack \
 #     bash scripts/dev/test-licensing-stack.sh --case all
 #
 # Cases (default all):
@@ -26,14 +26,14 @@ set -euo pipefail
 
 repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "${repository_root}"
-main_project="${LICENSING_STACK_PROJECT:-intelibill-licensing-stack-local}"
+main_project="${LICENSING_STACK_PROJECT:-sankrav-retail-licensing-stack-local}"
 project="${main_project}"
 evidence="${LICENSING_STACK_ARTIFACTS:-/tmp/${main_project}-evidence}"
 mkdir -p "${evidence}"
 # shellcheck source=scripts/dev/licensing-stack-lib.sh
 source "${repository_root}/scripts/dev/licensing-stack-lib.sh"
 validate_project_name
-for variable in ${!INTELIBILL_@}; do unset "${variable}"; done
+for variable in ${!SANKRAV_RETAIL_@}; do unset "${variable}"; done
 
 case_name="all"
 while (($#)); do
@@ -44,7 +44,7 @@ while (($#)); do
 done
 
 licensing_history() {
-  sql intelibill_licensing_dev -c "select case when to_regclass('public.\"__EFMigrationsHistory\"') is null then 'absent' else 'present' end"
+  sql sankrav_retail_licensing_dev -c "select case when to_regclass('public.\"__EFMigrationsHistory\"') is null then 'absent' else 'present' end"
 }
 
 check_probes() {
@@ -62,28 +62,28 @@ check_probes() {
 check_roles() {
   local attributes
   attributes="$(sql postgres -c "select rolname, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole, rolreplication, rolinherit
-    from pg_roles where rolname in ('intelibill_app', 'intelibill_licensing_app') order by rolname")"
+    from pg_roles where rolname in ('sankrav_retail_app', 'sankrav_retail_licensing_app') order by rolname")"
   record roles-attributes.txt "${attributes}"
-  [[ "${attributes}" == $'intelibill_app|f|f|f|f|f|f\nintelibill_licensing_app|f|f|f|f|f|f' ]] \
+  [[ "${attributes}" == $'sankrav_retail_app|f|f|f|f|f|f\nsankrav_retail_licensing_app|f|f|f|f|f|f' ]] \
     || fail "runtime role attributes: ${attributes}"
   pass "runtime roles NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION NOINHERIT"
   [[ "$(sql postgres -c "select count(*) from pg_auth_members m join pg_roles r on r.oid in (m.member, m.roleid)
-    where r.rolname in ('intelibill_app', 'intelibill_licensing_app')")" == 0 ]] || fail "runtime role has a membership"
-  [[ "$(sql postgres -c "select pg_get_userbyid(datdba) from pg_database where datname = 'intelibill_dev'")" == intelibill ]] \
+    where r.rolname in ('sankrav_retail_app', 'sankrav_retail_licensing_app')")" == 0 ]] || fail "runtime role has a membership"
+  [[ "$(sql postgres -c "select pg_get_userbyid(datdba) from pg_database where datname = 'sankrav_retail_dev'")" == sankrav_retail ]] \
     || fail "merchant database owner changed"
-  [[ "$(sql postgres -c "select pg_get_userbyid(datdba) from pg_database where datname = 'intelibill_licensing_dev'")" == intelibill_licensing_migrator ]] \
+  [[ "$(sql postgres -c "select pg_get_userbyid(datdba) from pg_database where datname = 'sankrav_retail_licensing_dev'")" == sankrav_retail_licensing_migrator ]] \
     || fail "licensing database owner is not its migrator"
-  local merchant=(intelibill_app intelibill_app_password) licensing=(intelibill_licensing_app intelibill_licensing_app_password)
-  expect_denied "merchant runtime -> licensing database" 'permission denied for database' "${merchant[@]}" intelibill_licensing_dev 'select 1'
-  expect_denied "licensing runtime -> merchant database" 'permission denied for database' "${licensing[@]}" intelibill_dev 'select 1'
-  expect_denied "merchant runtime CREATE TABLE" 'permission denied for schema' "${merchant[@]}" intelibill_dev 'create table licensing_stack_x(i int)'
-  expect_denied "licensing runtime CREATE TABLE" 'permission denied for schema' "${licensing[@]}" intelibill_licensing_dev 'create table licensing_stack_x(i int)'
-  expect_denied "merchant runtime TEMP" 'temporary tables' "${merchant[@]}" intelibill_dev 'create temp table licensing_stack_x(i int)'
-  expect_denied "licensing runtime TEMP" 'temporary tables' "${licensing[@]}" intelibill_licensing_dev 'create temp table licensing_stack_x(i int)'
-  expect_denied "merchant runtime SET ROLE owner" 'permission denied to set role' "${merchant[@]}" intelibill_dev 'set role intelibill'
-  expect_denied "licensing runtime SET ROLE migrator" 'permission denied to set role' "${licensing[@]}" intelibill_licensing_dev 'set role intelibill_licensing_migrator'
-  expect_denied "merchant runtime ALTER owned table" 'must be owner|permission denied' "${merchant[@]}" intelibill_dev 'alter table shops disable row level security'
-  [[ "$(sql intelibill_dev -c "select count(*) from pg_class where relnamespace = 'public'::regnamespace and relrowsecurity")" -gt 0 ]] \
+  local merchant=(sankrav_retail_app sankrav_retail_app_password) licensing=(sankrav_retail_licensing_app sankrav_retail_licensing_app_password)
+  expect_denied "merchant runtime -> licensing database" 'permission denied for database' "${merchant[@]}" sankrav_retail_licensing_dev 'select 1'
+  expect_denied "licensing runtime -> merchant database" 'permission denied for database' "${licensing[@]}" sankrav_retail_dev 'select 1'
+  expect_denied "merchant runtime CREATE TABLE" 'permission denied for schema' "${merchant[@]}" sankrav_retail_dev 'create table licensing_stack_x(i int)'
+  expect_denied "licensing runtime CREATE TABLE" 'permission denied for schema' "${licensing[@]}" sankrav_retail_licensing_dev 'create table licensing_stack_x(i int)'
+  expect_denied "merchant runtime TEMP" 'temporary tables' "${merchant[@]}" sankrav_retail_dev 'create temp table licensing_stack_x(i int)'
+  expect_denied "licensing runtime TEMP" 'temporary tables' "${licensing[@]}" sankrav_retail_licensing_dev 'create temp table licensing_stack_x(i int)'
+  expect_denied "merchant runtime SET ROLE owner" 'permission denied to set role' "${merchant[@]}" sankrav_retail_dev 'set role sankrav_retail'
+  expect_denied "licensing runtime SET ROLE migrator" 'permission denied to set role' "${licensing[@]}" sankrav_retail_licensing_dev 'set role sankrav_retail_licensing_migrator'
+  expect_denied "merchant runtime ALTER owned table" 'must be owner|permission denied' "${merchant[@]}" sankrav_retail_dev 'alter table shops disable row level security'
+  [[ "$(sql sankrav_retail_dev -c "select count(*) from pg_class where relnamespace = 'public'::regnamespace and relrowsecurity")" -gt 0 ]] \
     || fail "merchant tables carry no row-level security"
   pass "merchant tables keep row-level security; runtime cannot alter them"
 }
@@ -91,25 +91,25 @@ check_roles() {
 check_sentinels_and_grants() {
   # Future-object path: the migrator creates a table after the grants job ran;
   # default privileges FOR ROLE the migrator must reach the runtime login.
-  sql_as intelibill_licensing_migrator intelibill_licensing_migrator_password intelibill_licensing_dev \
+  sql_as sankrav_retail_licensing_migrator sankrav_retail_licensing_migrator_password sankrav_retail_licensing_dev \
     "create table if not exists licensing_stack_sentinel(note text primary key); insert into licensing_stack_sentinel values ('licensing-sentinel') on conflict do nothing" >/dev/null \
     || fail "licensing migrator cannot create its probe"
-  sql intelibill_dev -c "create table if not exists licensing_stack_sentinel(note text primary key); insert into licensing_stack_sentinel values ('merchant-sentinel') on conflict do nothing" >/dev/null
-  sql_as intelibill_licensing_app intelibill_licensing_app_password intelibill_licensing_dev \
+  sql sankrav_retail_dev -c "create table if not exists licensing_stack_sentinel(note text primary key); insert into licensing_stack_sentinel values ('merchant-sentinel') on conflict do nothing" >/dev/null
+  sql_as sankrav_retail_licensing_app sankrav_retail_licensing_app_password sankrav_retail_licensing_dev \
     "insert into licensing_stack_sentinel values ('runtime-write') on conflict do nothing; select count(*) from licensing_stack_sentinel" >/dev/null \
     || fail "licensing runtime cannot use a table its migrator created"
-  sql_as intelibill_app intelibill_app_password intelibill_dev "select note from licensing_stack_sentinel" | grep -q merchant-sentinel \
+  sql_as sankrav_retail_app sankrav_retail_app_password sankrav_retail_dev "select note from licensing_stack_sentinel" | grep -q merchant-sentinel \
     || fail "merchant runtime cannot read a table its migrator created"
   pass "runtime logins use tables created after grants (default privileges FOR ROLE the migrator)"
 }
 
 snapshot() {
   printf 'merchant_history=%s licensing_history=%s merchant_sentinel=%s licensing_sentinel=%s licensing_owner=%s\n' \
-    "$(sql intelibill_dev -c 'select count(*) from "__EFMigrationsHistory"')" \
+    "$(sql sankrav_retail_dev -c 'select count(*) from "__EFMigrationsHistory"')" \
     "$(licensing_history)" \
-    "$(sql intelibill_dev -c 'select count(*) from licensing_stack_sentinel')" \
-    "$(sql intelibill_licensing_dev -c 'select count(*) from licensing_stack_sentinel')" \
-    "$(sql postgres -c "select pg_get_userbyid(datdba) from pg_database where datname = 'intelibill_licensing_dev'")"
+    "$(sql sankrav_retail_dev -c 'select count(*) from licensing_stack_sentinel')" \
+    "$(sql sankrav_retail_licensing_dev -c 'select count(*) from licensing_stack_sentinel')" \
+    "$(sql postgres -c "select pg_get_userbyid(datdba) from pg_database where datname = 'sankrav_retail_licensing_dev'")"
 }
 
 enable_ddl_log() {
@@ -122,7 +122,7 @@ check_no_runtime_ddl() {
   enable_ddl_log
   since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   sleep 1
-  sql_as intelibill_licensing_migrator intelibill_licensing_migrator_password intelibill_licensing_dev \
+  sql_as sankrav_retail_licensing_migrator sankrav_retail_licensing_migrator_password sankrav_retail_licensing_dev \
     'create table licensing_stack_ddl_control(i int); drop table licensing_stack_ddl_control' >/dev/null
   compose restart backend licensing-api >>"${evidence}/${project}-compose.log" 2>&1
   wait_for backend healthy
@@ -133,8 +133,8 @@ check_no_runtime_ddl() {
   done
   postgres_id="$(container_of postgres)"
   docker logs --since "${since}" "${postgres_id}" >"${evidence}/postgres-ddl.log" 2>&1
-  control="$(grep -c 'user=intelibill_licensing_migrator .*statement: create table licensing_stack_ddl_control' "${evidence}/postgres-ddl.log" || true)"
-  runtime_ddl="$(grep -Ec 'user=(intelibill_app|intelibill_licensing_app) .*statement:' "${evidence}/postgres-ddl.log" || true)"
+  control="$(grep -c 'user=sankrav_retail_licensing_migrator .*statement: create table licensing_stack_ddl_control' "${evidence}/postgres-ddl.log" || true)"
+  runtime_ddl="$(grep -Ec 'user=(sankrav_retail_app|sankrav_retail_licensing_app) .*statement:' "${evidence}/postgres-ddl.log" || true)"
   [[ "${control}" -ge 1 ]] || fail "DDL logging control statement was not captured"
   [[ "${runtime_ddl}" -eq 0 ]] || fail "runtime identities issued ${runtime_ddl} DDL statements"
   pass "DDL log: migrator control captured (${control}); runtime DDL across concurrent restarts and probes = 0"

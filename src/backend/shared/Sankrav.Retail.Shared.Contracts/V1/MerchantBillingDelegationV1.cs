@@ -5,9 +5,9 @@ namespace Sankrav.Retail.Shared.Contracts.V1;
 public static class MerchantBillingDelegationV1
 {
     public const int Version = 1;
-    public const string Issuer = "InteliBill.Merchant.Billing";
-    public const string Audience = "InteliBill.Licensing.Customer";
-    public const string TokenType = "intelibill-merchant-billing-delegation+jwt";
+    public const string Issuer = "Sankrav.Retail.Merchant.Billing";
+    public const string Audience = "Sankrav.Retail.Licensing.Customer";
+    public const string TokenType = "sankrav-retail-merchant-billing-delegation+jwt";
     public const string ReadAccount = "billing.account.read";
     public const string CreateAccount = "billing.account.create";
     public const string ListAccounts = "billing.account.list";

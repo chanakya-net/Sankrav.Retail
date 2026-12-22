@@ -33,8 +33,8 @@ public static class OfflinePermitContractV1
 {
     public const int Version = 1;
     public const string Section = "OfflineLicensePermit";
-    public const string GrantType = "intelibill-offline-grant+v1";
-    public const string PermitType = "intelibill-offline-permit+v1";
+    public const string GrantType = "sankrav-retail-offline-grant+v1";
+    public const string PermitType = "sankrav-retail-offline-permit+v1";
     public const int MaxTokenLength = 8192;
     private const string InstantFormat = "yyyy-MM-dd'T'HH:mm:ss.ffffff'Z'";
 

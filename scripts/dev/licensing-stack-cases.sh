@@ -15,17 +15,17 @@ case_reused() {
   wait_for postgres healthy
   compose run --rm --no-deps merchant-migrate >>"${evidence}/${project}-compose.log" 2>&1
   compose run --rm --no-deps db-runtime-role >>"${evidence}/${project}-compose.log" 2>&1
-  sql intelibill_dev -c "create table licensing_stack_sentinel(note text primary key); insert into licensing_stack_sentinel values ('merchant-before-licensing')" >/dev/null
+  sql sankrav_retail_dev -c "create table licensing_stack_sentinel(note text primary key); insert into licensing_stack_sentinel values ('merchant-before-licensing')" >/dev/null
   local history
-  history="$(sql intelibill_dev -c 'select count(*) from "__EFMigrationsHistory"')"
+  history="$(sql sankrav_retail_dev -c 'select count(*) from "__EFMigrationsHistory"')"
 
   local refused
-  if refused="$(compose run --rm --no-deps --entrypoint psql db-bootstrap -X --host=postgres --username=intelibill \
+  if refused="$(compose run --rm --no-deps --entrypoint psql db-bootstrap -X --host=postgres --username=sankrav_retail \
     --dbname=postgres --set=environment=Production --set=stage=bootstrap --file=/scripts/local-licensing-role.sql 2>&1)"; then
     fail "local preparation ran with environment=Production"
   fi
   grep -q 'local Development/Testing stacks only' <<<"${refused}" || fail "unexpected refusal: ${refused}"
-  [[ "$(sql postgres -c "select count(*) from pg_roles where rolname like 'intelibill_licensing%'")" == 0 ]] \
+  [[ "$(sql postgres -c "select count(*) from pg_roles where rolname like 'sankrav_retail_licensing%'")" == 0 ]] \
     || fail "refused preparation still created roles"
   pass "preparation refuses environment=Production before any DDL"
 
@@ -40,11 +40,11 @@ case_reused() {
 
   stack_up
   check_probes
-  [[ "$(sql intelibill_dev -c 'select note from licensing_stack_sentinel')" == merchant-before-licensing ]] || fail "merchant data lost"
-  [[ "$(sql intelibill_dev -c 'select count(*) from "__EFMigrationsHistory"')" == "${history}" ]] || fail "merchant history changed"
-  [[ "$(sql postgres -c "select pg_get_userbyid(datdba) from pg_database where datname = 'intelibill_dev'")" == intelibill ]] \
+  [[ "$(sql sankrav_retail_dev -c 'select note from licensing_stack_sentinel')" == merchant-before-licensing ]] || fail "merchant data lost"
+  [[ "$(sql sankrav_retail_dev -c 'select count(*) from "__EFMigrationsHistory"')" == "${history}" ]] || fail "merchant history changed"
+  [[ "$(sql postgres -c "select pg_get_userbyid(datdba) from pg_database where datname = 'sankrav_retail_dev'")" == sankrav_retail ]] \
     || fail "merchant database ownership changed"
-  sql_as intelibill_app intelibill_app_password intelibill_dev 'select note from licensing_stack_sentinel' | grep -q merchant-before-licensing \
+  sql_as sankrav_retail_app sankrav_retail_app_password sankrav_retail_dev 'select note from licensing_stack_sentinel' | grep -q merchant-before-licensing \
     || fail "merchant runtime lost access to existing data"
   pass "existing merchant volume kept its data (${history} migrations), owner and runtime access; licensing added beside it"
   discard_project
@@ -105,7 +105,7 @@ browser_phase() {
     cd src/frontend/licensing
     NODE_PATH="${PWD}/node_modules" LICENSING_STACK_PHASE="$1" LICENSING_STACK_MERCHANT_WEB="${merchant_web}" \
       LICENSING_STACK_ADMIN_WEB="${admin_web}" LICENSING_STACK_MAILPIT="${mailpit_ui}" LICENSING_STACK_ARTIFACTS="${evidence}" \
-      bun x playwright test --config ../../../tests/backend/licensing/browser/playwright.config.ts
+      bun x playwright test --config ../../backend/tests/licensing/browser/playwright.config.ts
   ) 2>&1 | tee "${evidence}/browser-$1.log" >&2
   return "${PIPESTATUS[0]}"
 }
@@ -115,11 +115,11 @@ browser_rows() {
   user_id="$(sed -n 's/.*"userId": *"\([^"]*\)".*/\1/p' "${evidence}/browser-state.json")"
   shop_id="$(sed -n 's/.*"shopId": *"\([^"]*\)".*/\1/p' "${evidence}/browser-state.json")"
   printf 'users=%s shops=%s memberships=%s all_users=%s all_shops=%s' \
-    "$(sql intelibill_dev -c "select count(*) from users where id = '${user_id}'")" \
-    "$(sql intelibill_dev -c "select count(*) from shops where id = '${shop_id}'")" \
-    "$(sql intelibill_dev -c "select count(*) from shop_memberships where user_id = '${user_id}' and shop_id = '${shop_id}'")" \
-    "$(sql intelibill_dev -c 'select count(*) from users')" \
-    "$(sql intelibill_dev -c 'select count(*) from shops')"
+    "$(sql sankrav_retail_dev -c "select count(*) from users where id = '${user_id}'")" \
+    "$(sql sankrav_retail_dev -c "select count(*) from shops where id = '${shop_id}'")" \
+    "$(sql sankrav_retail_dev -c "select count(*) from shop_memberships where user_id = '${user_id}' and shop_id = '${shop_id}'")" \
+    "$(sql sankrav_retail_dev -c 'select count(*) from users')" \
+    "$(sql sankrav_retail_dev -c 'select count(*) from shops')"
 }
 
 # customers is row-level secured by app.active_shop_id: the runtime role sees
@@ -127,11 +127,11 @@ browser_rows() {
 check_rls_scope() {
   local shop_id owner unscoped scoped other
   shop_id="$(sed -n 's/.*"shopId": *"\([^"]*\)".*/\1/p' "${evidence}/browser-state.json")"
-  owner="$(sql intelibill_dev -c "select count(*) from customers where shop_id = '${shop_id}'")"
-  unscoped="$(sql_as intelibill_app intelibill_app_password intelibill_dev 'select count(*) from customers')"
-  scoped="$(sql_as intelibill_app intelibill_app_password intelibill_dev \
+  owner="$(sql sankrav_retail_dev -c "select count(*) from customers where shop_id = '${shop_id}'")"
+  unscoped="$(sql_as sankrav_retail_app sankrav_retail_app_password sankrav_retail_dev 'select count(*) from customers')"
+  scoped="$(sql_as sankrav_retail_app sankrav_retail_app_password sankrav_retail_dev \
     "select set_config('app.active_shop_id', '${shop_id}', false) is null; select count(*) from customers" | tail -1)"
-  other="$(sql_as intelibill_app intelibill_app_password intelibill_dev \
+  other="$(sql_as sankrav_retail_app sankrav_retail_app_password sankrav_retail_dev \
     "select set_config('app.active_shop_id', '00000000-0000-0000-0000-000000000001', false) is null; select count(*) from customers" | tail -1)"
   record browser-rls.txt "owner=${owner} runtime_unscoped=${unscoped} runtime_own_shop=${scoped} runtime_other_shop=${other}"
   [[ "${owner}" -ge 1 && "${unscoped}" == 0 && "${scoped}" == "${owner}" && "${other}" == 0 ]] \

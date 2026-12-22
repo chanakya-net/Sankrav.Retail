@@ -15,7 +15,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BarcodeAPI.Api", "BarcodeAP
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BarcodeAPI.Api.Tests", "..\..\..\tests\backend\barcode-master-api\BarcodeAPI.Api.Tests\BarcodeAPI.Api.Tests.csproj", "{0DDAB15F-902A-4345-A873-FF1FE82DBFCA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BarcodeAPI.Api.Tests", "..\tests\barcode-master-api\BarcodeAPI.Api.Tests\BarcodeAPI.Api.Tests.csproj", "{0DDAB15F-902A-4345-A873-FF1FE82DBFCA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

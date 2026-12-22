@@ -37,7 +37,7 @@ import {
 import { OfflineReconciliationPageComponent } from './offline-reconciliation-page.component';
 import { requiredValue } from '../../../../../../tests/helpers/required-value';
 
-const LAST_EXPORT_KEY = 'intelibill.offlineSales.lastSupportExport.v1:shop-1:device-1';
+const LAST_EXPORT_KEY = 'sankrav-retail.offlineSales.lastSupportExport.v1:shop-1:device-1';
 const enIN = JSON.parse(
   readFileSync(join(process.cwd(), 'public/assets/i18n/en-IN.json'), 'utf-8'),
 ) as Record<string, unknown>;
@@ -939,7 +939,7 @@ describe('OfflineReconciliationPageComponent', () => {
     await selectTab('recovery');
 
     await component.onImportFileSelected(
-      fileEvent('bundle.json', '{"format":"intelibill.offline-recovery"}'),
+      fileEvent('bundle.json', '{"format":"sankrav-retail.offline-recovery"}'),
     );
     await settle();
     component.submitImport();
@@ -949,7 +949,7 @@ describe('OfflineReconciliationPageComponent', () => {
     );
 
     await component.onImportFileSelected(
-      fileEvent('bundle.json', '{"format":"intelibill.offline-recovery"}'),
+      fileEvent('bundle.json', '{"format":"sankrav-retail.offline-recovery"}'),
     );
     await settle();
     component.submitImport();
@@ -957,7 +957,7 @@ describe('OfflineReconciliationPageComponent', () => {
 
     const calls = reconciliation.submitRecoveryBundle.mock.calls;
     expect(calls).toHaveLength(2);
-    expect(calls[0][0]).toBe('{"format":"intelibill.offline-recovery"}');
+    expect(calls[0][0]).toBe('{"format":"sankrav-retail.offline-recovery"}');
     expect(calls[1][1]).toBe(calls[0][1]);
 
     const rows = el().querySelectorAll('.import-result');

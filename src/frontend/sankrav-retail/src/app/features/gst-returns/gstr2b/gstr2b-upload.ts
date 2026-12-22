@@ -36,7 +36,7 @@ export async function prepareGstr2bImport(
 ): Promise<PendingImport> {
   const fingerprint = await gstr2bOperationId(owner, ['upload-file', period, raw]);
   const candidate = await gstr2bOperationId(owner, ['import', currentImportId, fingerprint]);
-  const storageKey = `intelibill.gstr2b.pending.v1:${fingerprint}`;
+  const storageKey = `sankrav-retail.gstr2b.pending.v1:${fingerprint}`;
 
   // Only the opaque fingerprint and operation ID survive reload. Reselecting the file rebuilds the body.
   const prior = storage.getItem(storageKey);

@@ -74,7 +74,7 @@ internal sealed class ManualPaymentEvidenceProtector(IOptionsSnapshot<ManualRece
 
     private IDataProtector Protector(Guid account, Guid order, Guid receipt) =>
         protection.CreateProtector(
-            "InteliBill.Licensing.ManualPayment/1",
+            "Sankrav.Retail.Licensing.ManualPayment/1",
             account.ToString("D"),
             order.ToString("D"),
             receipt.ToString("D"));

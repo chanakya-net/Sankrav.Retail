@@ -61,7 +61,7 @@ export class CoverageSlotService {
 @Injectable({ providedIn: 'root' })
 export class CoverageSlotDrafts {
   private key(s: SlotScope) {
-    return 'intelibill.billing.slots.v1:' + JSON.stringify([s.userId, s.shopId, s.account, s.term, s.target, s.assignment]);
+    return 'sankrav-retail.billing.slots.v1:' + JSON.stringify([s.userId, s.shopId, s.account, s.term, s.target, s.assignment]);
   }
 
   read(s: SlotScope): SlotIntent | null {

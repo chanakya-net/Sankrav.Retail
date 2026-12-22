@@ -25,7 +25,7 @@ export type CheckoutRecovery =
 export type CheckoutSendFailure = 'rejected' | 'uncertain';
 
 const SEND_LEASE_MS = 60_000;
-const CHANNEL_NAME = 'intelibill-checkout-intents';
+const CHANNEL_NAME = 'sankrav-retail-checkout-intents';
 
 /**
  * Owns a checkout's lifetime from the cashier's click until the server's answer is known.

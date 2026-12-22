@@ -12,7 +12,7 @@ namespace Sankrav.Retail.Admin.Api.Observability;
 
 public static class LicensingObservabilityExtensions
 {
-    private const string ServiceName = "intelibill-licensing";
+    private const string ServiceName = "sankrav-retail-licensing";
 
     /// <summary>
     /// Serilog for every log producer in the host — requests, background workers, audit

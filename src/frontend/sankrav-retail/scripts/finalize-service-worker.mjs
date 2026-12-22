@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 export const WORKER_FILE = 'ngsw-worker.js';
 export const ANGULAR_WORKER_FILE = 'ngsw-angular-worker.js';
-export const WRAPPER_MARKER = '/* intelibill:protected-api-worker */';
+export const WRAPPER_MARKER = '/* sankrav-retail:protected-api-worker */';
 export const FULL_MANIFEST_FILE = 'ngsw.json';
 export const LITE_MANIFEST_FILE = 'ngsw-lite.json';
 

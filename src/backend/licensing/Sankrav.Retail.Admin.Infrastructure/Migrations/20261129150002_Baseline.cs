@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace Intelibill.Licensing.Infrastructure.Migrations;
+namespace Sankrav.Retail.Admin.Infrastructure.Migrations;
 
 /// <summary>
 /// The complete licensing schema: tables, functions, triggers, row security policies,
@@ -16,7 +16,7 @@ namespace Intelibill.Licensing.Infrastructure.Migrations;
 /// </remarks>
 public partial class Baseline : Migration
 {
-    private const string Script = "Intelibill.Licensing.Infrastructure.Migrations.Baseline.sql";
+    private const string Script = "Sankrav.Retail.Admin.Infrastructure.Migrations.Baseline.sql";
 
     protected override void Up(MigrationBuilder migrationBuilder) =>
         migrationBuilder.Sql(ReadScript());

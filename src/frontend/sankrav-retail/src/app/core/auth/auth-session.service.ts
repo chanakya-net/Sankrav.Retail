@@ -75,7 +75,7 @@ export class AuthSessionService {
     const restored = this.storage.loadSession();
     this.sessionSignal.set(restored);
     this.shopContext.initialize(ownerOfSession(restored));
-    this.sessionChannel = new BroadcastChannel('intelibill.auth.session');
+    this.sessionChannel = new BroadcastChannel('sankrav-retail.auth.session');
     this.sessionChannel.addEventListener(
       'message',
       (event: MessageEvent<SessionBroadcastMessage>) => {

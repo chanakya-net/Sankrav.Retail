@@ -11,5 +11,5 @@ export const APP_WORKER_SCRIPT = 'ngsw-worker.js';
  * the port it is sent with, with `{ protectedApiIsolation: PROTECTED_WORKER_PROTOCOL }`. The worker
  * script carries the same two values.
  */
-export const PROTECTED_WORKER_QUERY = 'intelibill:protected-api-isolation';
+export const PROTECTED_WORKER_QUERY = 'sankrav-retail:protected-api-isolation';
 export const PROTECTED_WORKER_PROTOCOL = 1;

@@ -1,4 +1,4 @@
-/* intelibill:protected-api-worker */
+/* sankrav-retail:protected-api-worker */
 /*
  * Sankrav Retail's service worker: Angular's worker, with protected traffic kept out of it.
  *
@@ -19,7 +19,7 @@
  * It also decides which manifest Angular's worker sees, so that only a device with offline billing
  * downloads the app for offline use. The build writes `ngsw.json` (the full offline pack) and
  * `ngsw-lite.json` (nothing to download, navigations from the network). When the page has written
- * an explicit "off" into the `intelibill:offline-pack:state` cache, Angular's request for
+ * an explicit "off" into the `sankrav-retail:offline-pack:state` cache, Angular's request for
  * `ngsw.json` is answered with the lite manifest; anything else, including no flag at all, keeps
  * the full one, so a device enabled before this existed keeps its pack. Every other request passes
  * through untouched. See src/frontend/sankrav-retail/architecture_doc/architecture.md § Offline Pack.
@@ -30,7 +30,7 @@
   var PROTECTED_PATH_PREFIXES = ['/api/', '/hubs/'];
 
   // Same values as src/app/core/service-worker/service-worker-registration.ts.
-  var ISOLATION_QUERY = 'intelibill:protected-api-isolation';
+  var ISOLATION_QUERY = 'sankrav-retail:protected-api-isolation';
   var ISOLATION_PROTOCOL = 1;
 
   // Same pattern as src/app/core/service-worker/protected-cache-names.ts (kept in step by
@@ -109,8 +109,8 @@
   // Same values as src/app/core/service-worker/offline-pack-flag.ts. The cache name is not
   // `ngsw:`-prefixed, so Angular's cache clean-up never removes it, and it holds one word, never
   // user or shop data.
-  var OFFLINE_PACK_STATE_CACHE = 'intelibill:offline-pack:state';
-  var OFFLINE_PACK_STATE_KEY = 'intelibill-offline-pack-state';
+  var OFFLINE_PACK_STATE_CACHE = 'sankrav-retail:offline-pack:state';
+  var OFFLINE_PACK_STATE_KEY = 'sankrav-retail-offline-pack-state';
   var OFFLINE_PACK_OFF = 'off';
   var FULL_MANIFEST = 'ngsw.json';
   var LITE_MANIFEST = 'ngsw-lite.json';

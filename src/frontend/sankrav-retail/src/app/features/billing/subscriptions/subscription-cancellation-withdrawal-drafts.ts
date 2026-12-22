@@ -54,6 +54,6 @@ export class SubscriptionCancellationWithdrawalDrafts {
   }
 
   private key(scope: CancellationScope): string {
-    return 'intelibill.billing.cancellation-withdrawal.v1:' + JSON.stringify([scope.actor, scope.account, scope.term]);
+    return 'sankrav-retail.billing.cancellation-withdrawal.v1:' + JSON.stringify([scope.actor, scope.account, scope.term]);
   }
 }

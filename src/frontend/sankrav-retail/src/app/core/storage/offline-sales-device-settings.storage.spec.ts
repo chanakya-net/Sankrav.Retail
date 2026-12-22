@@ -63,7 +63,7 @@ describe('OfflineSalesDeviceSettingsStorage', () => {
 
   it('discards malformed persisted reconnect metadata', () => {
     const device = storage.getOrCreateDeviceId('shop-1');
-    localStorage.setItem(`intelibill.offlineSales.deviceSettings.v1:shop-1:${device}`, JSON.stringify({
+    localStorage.setItem(`sankrav-retail.offlineSales.deviceSettings.v1:shop-1:${device}`, JSON.stringify({
       enabled: 'false', permitRefreshNotice: 'unknown', permitAuthorityVerifiedAt: 'tomorrow',
       permitRetry: { leaseId: ' ', failures: '5', after: null },
     }));
@@ -123,8 +123,8 @@ describe('OfflineSalesDeviceSettingsStorage', () => {
 
   it('falls back to default disabled settings when persisted JSON is corrupted', () => {
     const shopId = 'shop-1';
-    const deviceIdKey = `intelibill.offlineSales.deviceId.v1:${shopId}`;
-    const settingsKey = `intelibill.offlineSales.deviceSettings.v1:${shopId}:device-1`;
+    const deviceIdKey = `sankrav-retail.offlineSales.deviceId.v1:${shopId}`;
+    const settingsKey = `sankrav-retail.offlineSales.deviceSettings.v1:${shopId}:device-1`;
 
     localStorage.setItem(deviceIdKey, 'device-1');
     localStorage.setItem(settingsKey, '{this is not json');
@@ -152,7 +152,7 @@ describe('OfflineSalesDeviceSettingsStorage', () => {
 
     storage.updateSettings('shop-1', (current) => ({ ...current, label: 'Counter' }));
     localStorage.setItem('unrelated', JSON.stringify({ enabled: true }));
-    localStorage.setItem('intelibill.offlineSales.deviceSettings.v1:shop-3:device-3', '{broken');
+    localStorage.setItem('sankrav-retail.offlineSales.deviceSettings.v1:shop-3:device-3', '{broken');
     expect(storage.anyShopEnabled()).toBe(false);
 
     storage.updateSettings('shop-2', (current) => ({ ...current, enabled: true }));

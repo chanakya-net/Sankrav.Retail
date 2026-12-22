@@ -60,7 +60,7 @@ test.beforeAll(() => {
   if (!existsSync(worker) || !existsSync(join(BUILD_ROOT, 'ngsw-angular-worker.js'))) {
     throw new Error(`No finalized production build at ${BUILD_ROOT}. Run \`bun run build\` in src/frontend/sankrav-retail first.`);
   }
-  if (!readFileSync(worker, 'utf8').startsWith('/* intelibill:protected-api-worker */')) {
+  if (!readFileSync(worker, 'utf8').startsWith('/* sankrav-retail:protected-api-worker */')) {
     throw new Error(`${worker} is not the wrapper: run \`bun run build\` (it includes build:worker).`);
   }
 });
@@ -323,7 +323,7 @@ test('cleanup_preserves_unsynced_invoice: the purge leaves queued sales exactly 
   await warmLegacyTab(page);
   await page.evaluate(async (sales) => {
     const database = await new Promise<IDBDatabase>((resolveOpen, rejectOpen) => {
-      const request = indexedDB.open('intelibill-offline-sales-queue', 1);
+      const request = indexedDB.open('sankrav-retail-offline-sales-queue', 1);
       request.onupgradeneeded = () => request.result.createObjectStore('queued-sales', { keyPath: 'key' });
       request.onsuccess = () => resolveOpen(request.result);
       request.onerror = () => rejectOpen(request.error);
@@ -343,7 +343,7 @@ test('cleanup_preserves_unsynced_invoice: the purge leaves queued sales exactly 
 
   const stored = await appTab.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolveOpen, rejectOpen) => {
-      const request = indexedDB.open('intelibill-offline-sales-queue', 1);
+      const request = indexedDB.open('sankrav-retail-offline-sales-queue', 1);
       request.onsuccess = () => resolveOpen(request.result);
       request.onerror = () => rejectOpen(request.error);
     });

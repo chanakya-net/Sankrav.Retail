@@ -51,8 +51,8 @@ export async function selectCobaltDarkAppearance(page: Page): Promise<void> {
   await expect(dialog).toHaveCount(0);
 
   const stored = await page.evaluate(() => ({
-    theme: localStorage.getItem('intelibill.theme.v1'),
-    palette: localStorage.getItem('intelibill.merchant.palette.v1'),
+    theme: localStorage.getItem('sankrav-retail.theme.v1'),
+    palette: localStorage.getItem('sankrav-retail.merchant.palette.v1'),
   }));
   expect(stored).toEqual({ theme: 'dark', palette: 'cobalt' });
 }

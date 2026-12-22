@@ -10,9 +10,9 @@ public static class ShopTrialsV1
     public const string PreviewAction = "licensing.shop-trial.preview";
     public const string DeliveryPath = "/internal/licensing/v1/customer/shop-trial-consents";
     public const string DeliverySection = "ShopTrialDelivery";
-    public const string DeliveryType = "intelibill-shop-trial-consent+jwt";
-    public const string DeliveryIssuer = "InteliBill.Merchant.ShopTrial";
-    public const string DeliveryAudience = "InteliBill.Licensing.ShopTrial";
+    public const string DeliveryType = "sankrav-retail-shop-trial-consent+jwt";
+    public const string DeliveryIssuer = "Sankrav.Retail.Merchant.ShopTrial";
+    public const string DeliveryAudience = "Sankrav.Retail.Licensing.ShopTrial";
 
     public static string PreviewPath(Guid shop) => $"{MerchantBillingDelegationV1.InternalPrefix}/shops/{shop:D}/trial";
 

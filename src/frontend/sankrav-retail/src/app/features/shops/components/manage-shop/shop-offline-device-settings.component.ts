@@ -206,7 +206,7 @@ export class ShopOfflineDeviceSettingsComponent {
 
   onOfflineStorageChange(event: StorageEvent): void {
     const settings = this.deviceSettings();
-    if (settings && event.key === `intelibill.offlineSales.deviceSettings.v1:${settings.shopId}:${settings.deviceId}`) {
+    if (settings && event.key === `sankrav-retail.offlineSales.deviceSettings.v1:${settings.shopId}:${settings.deviceId}`) {
       this.deviceSettings.set(this.offlineDeviceSettingsStorage.loadSettings(settings.shopId));
     }
   }

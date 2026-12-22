@@ -10,8 +10,8 @@ export { PALETTE_MODE_MATRIX };
 
 export async function seedPalette(page: Page, palette: string, mode: string): Promise<void> {
   await page.addInitScript(({ palette, mode }) => {
-    localStorage.setItem('intelibill.licensing.palette.v1', palette);
-    localStorage.setItem('intelibill.theme.v1', mode);
+    localStorage.setItem('sankrav-retail.licensing.palette.v1', palette);
+    localStorage.setItem('sankrav-retail.theme.v1', mode);
   }, { palette, mode });
 }
 

@@ -1,0 +1,132 @@
+# Use after scripts/dev/registration-compose.yml. See the merchant API README for the Account handoff.
+x-https: &https
+  image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+  profiles: ["full"]
+  restart: on-failure
+
+services:
+  backend:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: "http://+:8080;http://+:8081;https://+:8443"
+      Proxy__Enabled: "true"
+      Proxy__KnownProxies__0: "172.30.77.3"
+      Proxy__KnownProxies__1: "172.30.77.4"
+      Account__SecretDirectory: /run/retail-identity
+      Account__KeyDirectory: /var/retail-keys
+      Account__Issuer: https://accounts.sankrav.test:8443
+      Account__ClientId: retail-web-local
+      Account__PublicOrigin: https://retail.sankrav.test:9443
+      Account__ReceiverOrigin: https://retail-receiver.sankrav.test
+      Account__Channels__android__ReturnLink: https://retail.sankrav.test:9443/app-return/android
+      Account__Channels__ios__ReturnLink: https://retail.sankrav.test:9443/app-return/ios
+      SSL_CERT_FILE: /run/retail-identity/ca.pem
+    ports: !reset []
+    depends_on:
+      retail-account-relay:
+        condition: service_started
+    networks: [default]
+    volumes:
+      - type: bind
+        source: ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/ca.pem
+        target: /run/retail-identity/ca.pem
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/identity--code-redemption--retail-web-local
+        target: /run/retail-identity/identity--code-redemption--retail-web-local
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/identity--product-invitation--retail-web-local
+        target: /run/retail-identity/identity--product-invitation--retail-web-local
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/identity--status-query--retail
+        target: /run/retail-identity/identity--status-query--retail
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/identity--product-signal--retail
+        target: /run/retail-identity/identity--product-signal--retail
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/identity--event-delivery--retail
+        target: /run/retail-identity/identity--event-delivery--retail
+        read_only: true
+        bind:
+          create_host_path: false
+      - retail_keys:/var/retail-keys
+
+  frontend:
+    environment:
+      PUBLIC_ORIGIN: https://retail.sankrav.test:9443
+      TRUSTED_EDGE: "172.30.77.5"
+      ANDROID_PACKAGE: ${ANDROID_PACKAGE:-}
+      APPLE_APP_ID: ${APPLE_APP_ID:-}
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
+    ports: !reset []
+    networks:
+      default:
+        ipv4_address: 172.30.77.3
+
+  licensing-api:
+    environment:
+      BillingEmail__MerchantOrigin: https://retail.sankrav.test:9443
+
+  retail-https:
+    <<: *https
+    depends_on: [frontend]
+    ports: ["127.0.0.1:9443:443"]
+    networks:
+      default:
+        ipv4_address: 172.30.77.5
+    volumes:
+      - ../../scripts/identity/public.Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/tls.crt:/cert/tls.crt:ro
+      - ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/tls.key:/cert/tls.key:ro
+
+  # TLS passes through to the issuer. No API listener is reachable on the clients network.
+  retail-account-relay:
+    image: haproxy:3.2-alpine@sha256:b0277d2d1dd31051fc74fe5f81b3ed1c9df10046b43a5ec3cf7eb3ce1e7a7d62
+    profiles: ["full"]
+    networks:
+      default:
+        aliases: [accounts.sankrav.test]
+      identity_clients: {}
+    volumes:
+      - ../../scripts/identity/account-relay.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    restart: on-failure
+
+  retail-receiver:
+    <<: *https
+    depends_on: [backend]
+    networks:
+      default:
+        ipv4_address: 172.30.77.4
+      identity_clients:
+        aliases: [retail-receiver.sankrav.test]
+    volumes:
+      - ../../scripts/identity/receiver.Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/tls.crt:/cert/tls.crt:ro
+      - ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/tls.key:/cert/tls.key:ro
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.77.0/24
+          ip_range: 172.30.77.128/25
+  identity_clients:
+    external: true
+    name: ${IDENTITY_CLIENTS_NETWORK:-identity-local_clients}
+
+volumes:
+  retail_keys:

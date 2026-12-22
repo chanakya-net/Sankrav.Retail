@@ -34,7 +34,7 @@ export const SNAPSHOT_RETRY_BASE_MS = 5 * 60 * 1000;
 export const SNAPSHOT_RETRY_MAX_MS = 2 * 60 * 60 * 1000;
 
 /** Shared by every tab of this browser: when the last cycle ran and the snapshot back-off per shop. */
-const CYCLE_STATE_KEY = 'intelibill.offlineSales.offlinePackCycle.v1';
+const CYCLE_STATE_KEY = 'sankrav-retail.offlineSales.offlinePackCycle.v1';
 /** The cross-tab lock name (`RefreshCoordinator.runExclusiveTask`): one tab runs the cycle at a time. */
 const CYCLE_TASK = 'offline-pack-update';
 

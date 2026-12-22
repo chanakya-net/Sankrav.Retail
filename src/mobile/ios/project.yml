@@ -82,7 +82,7 @@ targets:
       - path: ../verification/fixtures
         type: folder
         buildPhase: resources
-      - path: ../../../tests/contracts
+      - path: ../../backend/tests/contracts
         type: folder
         buildPhase: resources
     dependencies:

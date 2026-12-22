@@ -47,8 +47,8 @@ export async function installPosScenario(
 ): Promise<void> {
   const localStorageEntries: Record<string, string> = {
     ...(options.offline ? offlinePosLocalStorageEntries() : {}),
-    ...(options.theme ? { 'intelibill.theme.v1': options.theme } : {}),
-    ...(options.palette ? { 'intelibill.merchant.palette.v1': options.palette } : {}),
+    ...(options.theme ? { 'sankrav-retail.theme.v1': options.theme } : {}),
+    ...(options.palette ? { 'sankrav-retail.merchant.palette.v1': options.palette } : {}),
   };
   await mockExternalRequests(page, {
     authenticated: true,

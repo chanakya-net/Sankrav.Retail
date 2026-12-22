@@ -5,7 +5,7 @@ import { ShopContextService } from '../../../core/context/shop-context.service';
 import { ownerKey, type ScopeOwner, type ShopScope } from '../../../core/context/shop-scope';
 import { ShopService } from '../../shops/services/shop.service';
 
-export const INTAKE_ROLE_REFUSAL_STORAGE_KEY = 'intelibill.inventory.intakeRoleRefusal.v1';
+export const INTAKE_ROLE_REFUSAL_STORAGE_KEY = 'sankrav-retail.inventory.intakeRoleRefusal.v1';
 
 /**
  * Remembers that the server refused stock intake to one user in one shop. The refusal outlives the

@@ -18,14 +18,14 @@ expect() {
   fi
 }
 
-merchant_suite='{"name":"merchant","roots":"tests/backend/sankrav-retail tests/backend/shared"}'
-licensing_first='{"name":"licensing-1","roots":"tests/backend/licensing tests/backend/shared","shard":"1/2"}'
-licensing_second='{"name":"licensing-2","roots":"tests/backend/licensing/integration","shard":"2/2"}'
+merchant_suite='{"name":"merchant","roots":"tests/sankrav-retail tests/shared"}'
+licensing_first='{"name":"licensing-1","roots":"tests/licensing tests/shared","shard":"1/2"}'
+licensing_second='{"name":"licensing-2","roots":"tests/licensing/integration","shard":"2/2"}'
 licensing_suite="${licensing_first},${licensing_second}"
-licensing_only_first='{"name":"licensing-1","roots":"tests/backend/licensing","shard":"1/2"}'
+licensing_only_first='{"name":"licensing-1","roots":"tests/licensing","shard":"1/2"}'
 licensing_only_suite="${licensing_only_first},${licensing_second}"
-shared_suite='{"name":"shared","roots":"tests/backend/shared"}'
-hsn_suite='{"name":"hsn-finder","roots":"tests/backend/hsn-finder-ai"}'
+shared_suite='{"name":"shared","roots":"tests/shared"}'
+hsn_suite='{"name":"hsn-finder","roots":"tests/hsn-finder-ai"}'
 api_image='{"name":"api","dockerfile":"src/backend/sankrav-retail/Dockerfile","tag":"sankrav-retail-api-pr"}'
 migrate_image='{"name":"migrate","dockerfile":"src/backend/sankrav-retail/Dockerfile.migrate","tag":"sankrav-retail-migrate-pr"}'
 licensing_api_image='{"name":"licensing-api","dockerfile":"src/backend/licensing/Dockerfile","tag":"sankrav-retail-licensing-api-pr"}'
@@ -44,11 +44,11 @@ expect 'merchant API' images "[${api_image},${migrate_image}]" "${merchant_chang
 expect 'merchant API' merchant_web false "${merchant_change}"
 expect 'merchant API' admin_web false "${merchant_change}"
 expect 'merchant tests' backend_suites "[${merchant_suite}]" \
-  tests/backend/sankrav-retail/unit/Sankrav.Retail.Domain.Unit.Tests/SomeTests.cs
+  src/backend/tests/sankrav-retail/unit/Sankrav.Retail.Domain.Unit.Tests/SomeTests.cs
 expect 'release fixture' backend_suites "[${merchant_suite}]" \
-  tests/release/Sankrav.Retail.Onboarding.Fixture/Program.cs
+  src/backend/tests/release/Sankrav.Retail.Onboarding.Fixture/Program.cs
 expect 'release fixture' images "[${api_image},${migrate_image}]" \
-  tests/release/Sankrav.Retail.Onboarding.Fixture/Program.cs
+  src/backend/tests/release/Sankrav.Retail.Onboarding.Fixture/Program.cs
 
 # A licensing change runs the licensing suite and nothing else.
 licensing_change=src/backend/licensing/Sankrav.Retail.Admin.Api/Program.cs
@@ -58,20 +58,20 @@ expect 'licensing API' merchant_web false "${licensing_change}"
 expect 'licensing API startup probe' licensing_backend true "${licensing_change}"
 expect 'merchant API startup probe' licensing_backend false "${merchant_change}"
 expect 'shared backend startup probe' licensing_backend true src/backend/shared/Sankrav.Retail.Shared.Web/SafeErrorFactory.cs
-expect 'shared regression-only startup probe' licensing_backend false tests/backend/shared/SafeDiagnosticsConsumerRegressionTests/SomeTests.cs
+expect 'shared regression-only startup probe' licensing_backend false src/backend/tests/shared/SafeDiagnosticsConsumerRegressionTests/SomeTests.cs
 expect 'admin web startup probe' licensing_backend false src/frontend/licensing/src/app/app.ts
 for project in Domain Application Api; do
   expect "licensing ${project} unit tests" backend_suites "[${licensing_suite}]" \
-    "tests/backend/licensing/unit/Sankrav.Retail.Admin.${project}.Unit.Tests/SomeTests.cs"
+    "src/backend/tests/licensing/unit/Sankrav.Retail.Admin.${project}.Unit.Tests/SomeTests.cs"
   expect "licensing ${project} unit tests" images "[${licensing_api_image},${licensing_migrate_image}]" \
-    "tests/backend/licensing/unit/Sankrav.Retail.Admin.${project}.Unit.Tests/SomeTests.cs"
+    "src/backend/tests/licensing/unit/Sankrav.Retail.Admin.${project}.Unit.Tests/SomeTests.cs"
 done
 expect 'licensing contracts' backend_suites "[${licensing_suite}]" \
-  tests/contracts/licensing/billing-accounts-v1.json
+  src/backend/tests/contracts/licensing/billing-accounts-v1.json
 expect 'merchant contracts' backend_suites "[${merchant_suite}]" \
-  tests/contracts/gst-outward-lines-v1.json
-expect 'merchant contracts' merchant_web true tests/contracts/offline-invoice-document-v3.json
-expect 'merchant contracts' admin_web false tests/contracts/offline-invoice-document-v3.json
+  src/backend/tests/contracts/gst-outward-lines-v1.json
+expect 'merchant contracts' merchant_web true src/backend/tests/contracts/offline-invoice-document-v3.json
+expect 'merchant contracts' admin_web false src/backend/tests/contracts/offline-invoice-document-v3.json
 
 # Mobile jobs are independent of image publication. Each runs the full transition suite.
 android_change=src/mobile/android/app/src/main/java/com/sankrav/retail/MainActivity.kt
@@ -95,7 +95,7 @@ expect 'web i18n change skips iOS' mobile_ios false src/frontend/sankrav-retail/
 expect 'web i18n change skips Android' mobile_android false src/frontend/sankrav-retail/public/assets/i18n/hi-IN.json
 expect 'web i18n change still selects merchant web' merchant_web true src/frontend/sankrav-retail/public/assets/i18n/hi-IN.json
 expect 'licensing private API skips mobile' mobile_checks false "$licensing_change"
-expect 'unrelated licensing contracts' mobile_checks false tests/contracts/licensing/refund-request-v1.json
+expect 'unrelated licensing contracts' mobile_checks false src/backend/tests/contracts/licensing/refund-request-v1.json
 retail=src/backend/sankrav-retail/Sankrav.Retail
 for input in src/frontend/licensing/src/app/app.ts "$retail.Api/Controllers/TillsController.cs" \
   "$retail.Api/Controllers/SalesController.Offline.cs" "$retail.Application/Features/Tills/Commands/OpenPersonalTill.cs" \
@@ -111,9 +111,9 @@ for input in "$retail.Api/Controllers/BillingController.Status.cs" "$retail.Api/
   "$retail.Api/Controllers/ItemsController.cs" "$retail.Api/Controllers/EmailOwnershipController.cs" \
   "$retail.Application/Features/Dashboard/Queries/GetDashboard/GetDashboardQuery.cs" "$retail.Domain/Common/GstStateCodes.cs" \
   "$merchant_change" src/backend/shared/Sankrav.Retail.Shared.Web/SafeErrorFactory.cs \
-  tests/contracts/licensing/shop-trial-v1.json tests/contracts/licensing/offline-permit-v1.json \
-  tests/contracts/licensing/offline-permit-delivery-v1.json tests/contracts/quantity-units-v1.json \
-  tests/contracts/offline-invoice-arithmetic-v1.json tests/contracts/mobile/onboarding-v1.json \
+  src/backend/tests/contracts/licensing/shop-trial-v1.json src/backend/tests/contracts/licensing/offline-permit-v1.json \
+  src/backend/tests/contracts/licensing/offline-permit-delivery-v1.json src/backend/tests/contracts/quantity-units-v1.json \
+  src/backend/tests/contracts/offline-invoice-arithmetic-v1.json src/backend/tests/contracts/mobile/onboarding-v1.json \
   src/frontend/shared/ui/styles/tokens.css \
   src/frontend/sankrav-retail/public/icons/install-icon-maskable.svg src/frontend/sankrav-retail/public/icons/icon-512x512.png \
   src/mobile/theme.json scripts/quality/mobile-assets.mjs \
@@ -130,10 +130,10 @@ expect 'brand tokens still select merchant web' merchant_web true src/frontend/s
 expect 'brand tokens still select admin web' admin_web true src/frontend/shared/ui/styles/tokens.css
 expect 'receipt icon still selects web' merchant_web true src/frontend/sankrav-retail/public/icons/icon-512x512.png
 expect 'unrelated web logo' mobile_checks false src/frontend/sankrav-retail/public/brand/symbol.svg
-expect 'trial contracts retain licensing tests' backend_suites "[${licensing_suite}]" tests/contracts/licensing/shop-trial-v1.json
+expect 'trial contracts retain licensing tests' backend_suites "[${licensing_suite}]" src/backend/tests/contracts/licensing/shop-trial-v1.json
 
 expect 'linked observability capture' backend_suites "${merchant_and_licensing_suites}" \
-  tests/backend/shared/CapturingSpans.cs
+  src/backend/tests/shared/CapturingSpans.cs
 expect 'isolated licensing startup check' backend_suites "${all_suites}" \
   .github/scripts/test-licensing-startup-without-handlers.sh
 
@@ -165,7 +165,7 @@ expect 'Licensing web publication' release_images "$licensing_release" "$admin_w
 
 # An HSN finder change runs its tests and validates its image.
 hsn_change=src/backend/hsn-finder-ai/Sankrav.Retail.HsnFinder.Api/Program.cs
-hsn_test_change=tests/backend/hsn-finder-ai/HsnFinder.Api.Tests/HsnEndpointTests.cs
+hsn_test_change=src/backend/tests/hsn-finder-ai/HsnFinder.Api.Tests/HsnEndpointTests.cs
 expect 'HSN finder' images "[${hsn_image}]" "${hsn_change}"
 expect 'HSN finder' backend_suites "[${hsn_suite}]" "${hsn_change}"
 expect 'HSN finder' merchant_web false "${hsn_change}"
@@ -186,19 +186,20 @@ expect 'shared Wolverine setup' images \
 expect 'shared web package' merchant_web true src/frontend/shared/ui/src/index.ts
 expect 'shared web package' admin_web true src/frontend/shared/ui/src/index.ts
 expect 'shared web package' backend_suites '[]' src/frontend/shared/ui/src/index.ts
-expect 'lockfile' images "[${web_image},${admin_image}]" bun.lock
+expect 'lockfile' images "[${web_image},${admin_image}]" src/frontend/bun.lock
+expect 'local stack' backend_suites "${merchant_and_licensing_suites}" src/docker/docker-compose.yml
 expect 'database scripts' backend_suites "${merchant_and_licensing_suites}" scripts/db/verify-tenant-policies.sql
 
 # The consumer regression suites run alone only when nothing else is selected.
 expect 'shared regressions' backend_suites "[${shared_suite}]" \
-  tests/backend/shared/SafeDiagnosticsConsumerRegressionTests/SomeTests.cs
+  src/backend/tests/shared/SafeDiagnosticsConsumerRegressionTests/SomeTests.cs
 expect 'shared regressions' images '[]' \
-  tests/backend/shared/SafeDiagnosticsConsumerRegressionTests/SomeTests.cs
+  src/backend/tests/shared/SafeDiagnosticsConsumerRegressionTests/SomeTests.cs
 
 # Test sources linked into both integration projects select both backend suites; consumer regression
 # project files select only the shared suite.
-for path in tests/backend/shared/RouteInventoryRows.cs tests/backend/shared/IntegrationTestRuntime.cs \
-  tests/backend/shared/FastPasswordHashing.cs tests/backend/shared/TestSales.cs; do
+for path in src/backend/tests/shared/RouteInventoryRows.cs src/backend/tests/shared/IntegrationTestRuntime.cs \
+  src/backend/tests/shared/FastPasswordHashing.cs src/backend/tests/shared/TestSales.cs; do
   expect "${path}" backend_suites "${merchant_and_licensing_suites}" "${path}"
   expect "${path}" images "[${api_image},${migrate_image},${licensing_api_image},${licensing_migrate_image}]" "${path}"
   expect "${path}" merchant_web false "${path}"
@@ -206,7 +207,9 @@ done
 
 # Repository-wide inputs select everything.
 for path in .github/workflows/build.yml .github/scripts/detect-changed-projects.sh \
-  eng/identity/SHA256SUMS NuGet.Config docker-compose.identity.yml scripts/identity/public.Caddyfile Directory.Build.props Directory.Packages.props global.json Sankrav.Retail.slnx .dockerignore; do
+  eng/identity/SHA256SUMS src/docker/docker-compose.identity.yml scripts/identity/public.Caddyfile .dockerignore \
+  src/backend/NuGet.Config src/backend/Directory.Build.props src/backend/Directory.Packages.props src/backend/global.json \
+  src/backend/Sankrav.Retail.slnx; do
   expect "${path}" backend_suites "${all_suites}" "${path}"
   expect "${path}" images "${all_images}" "${path}"
   expect "${path}" merchant_web true "${path}"
@@ -243,7 +246,7 @@ expect 'merchant and licensing backends' backend_suites "${merchant_and_licensin
 expect 'merchant and HSN finder backends' backend_suites "[${merchant_suite},${hsn_suite}]" \
   "${merchant_change}" "${hsn_change}"
 
-for path in .editorconfig Directory.Build.targets scripts/quality/SourceSizeAnalyzer.cs; do
+for path in .editorconfig src/backend/Directory.Build.targets scripts/quality/SourceSizeAnalyzer.cs; do
   expect "${path}" backend_suites "${all_suites}" "${path}"
   expect "${path}" merchant_web false "${path}"
   expect "${path}" admin_web false "${path}"

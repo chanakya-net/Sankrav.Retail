@@ -2,7 +2,7 @@
 
 Source-only Bun workspace packages (`@sankrav.retail/api` and `@sankrav.retail/ui`) compiled directly by [Merchant Web](../sankrav-retail/README.md) and [Admin Web](../licensing/README.md). Boundaries, CSS layer order, and cache traps: [architecture_doc/architecture.md](architecture_doc/architecture.md).
 
-Run `bun run lint` from the repository root after `bun install --frozen-lockfile`. ESLint checks TypeScript and Angular templates. Stylelint checks CSS and SCSS. Warnings and unused exceptions fail the check. See [frontend checks](../../../scripts/quality/README.md).
+Run `bun run lint` from `src/frontend` after `bun install --frozen-lockfile`. ESLint checks TypeScript and Angular templates. Stylelint checks CSS and SCSS. Warnings and unused exceptions fail the check. See [frontend checks](../../../scripts/quality/README.md).
 
 ## Verify changes
 

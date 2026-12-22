@@ -10,7 +10,7 @@ export class ShopSetupSecurityEvents {
   private readonly context = inject(ShopContextService);
   private readonly refused = new Subject<ScopeOwner>();
   private readonly channel = typeof BroadcastChannel === 'undefined' ? null :
-    new BroadcastChannel('intelibill.shop-setup.security-refused');
+    new BroadcastChannel('sankrav-retail.shop-setup.security-refused');
 
   constructor() {
     if (this.channel) {

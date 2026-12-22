@@ -52,7 +52,7 @@ export interface TransferReceipt {
 }
 @Injectable({ providedIn: 'root' })
 export class TransferDrafts extends PaymentDraftStore<TransferCommand> {
-  constructor() { super('intelibill.admin.coverage-transfers'); }
+  constructor() { super('sankrav-retail.admin.coverage-transfers'); }
 }
 
 @Injectable({ providedIn: 'root' })

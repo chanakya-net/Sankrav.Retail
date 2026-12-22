@@ -15,7 +15,7 @@ export class TillDraftService extends FinancialActionDraftStore<
   constructor() {
     super({
       diagnosticName: 'Till',
-      namespace: 'intelibill-till-actions',
+      namespace: 'sankrav-retail-till-actions',
       conflict: () => new TillDraftConflictError(),
       payload: (draft, operationKey) => ({ ...draft.payload, operationKey }),
       externalKey: (draft) =>

@@ -31,7 +31,7 @@ export class TillVerificationStore {
   ): Promise<TillVerification | null> {
     if (!isIndexedDbAvailable()) throw new Error('Till verification storage unavailable.');
     const db = await openIndexedDb({
-      name: 'intelibill-till-verification',
+      name: 'sankrav-retail-till-verification',
       version: 1,
       blockedMessage: 'Till verification storage blocked.',
       onUpgrade: (database) => {

@@ -115,7 +115,7 @@ describe('SidebarNavComponent', () => {
   });
 
   it('keeps the inventory section open when Stock & Supply was expanded before the update', () => {
-    localStorage.setItem('intelibill.sidebar.openGroups.v1', JSON.stringify(['stock-supply']));
+    localStorage.setItem('sankrav-retail.sidebar.openGroups.v1', JSON.stringify(['stock-supply']));
     const fixture = TestBed.createComponent(SidebarNavComponent);
     fixture.componentRef.setInput('navGroups', navGroups);
     fixture.detectChanges();

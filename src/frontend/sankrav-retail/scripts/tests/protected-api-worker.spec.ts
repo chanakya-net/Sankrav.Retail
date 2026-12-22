@@ -164,7 +164,7 @@ describe('protected-api-worker.js', () => {
   });
 
   it('starts with the marker the build step looks for', () => {
-    expect(workerSource.startsWith('/* intelibill:protected-api-worker */')).toBe(true);
+    expect(workerSource.startsWith('/* sankrav-retail:protected-api-worker */')).toBe(true);
   });
 
   it('answers the isolation query, which an earlier worker at the same URL cannot', () => {

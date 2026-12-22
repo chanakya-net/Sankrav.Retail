@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import contract from '../../../../../../../tests/contracts/quantity-units-v1.json';
+import contract from '../../../../../../backend/tests/contracts/quantity-units-v1.json';
 import {
   QUANTITY_CUSTOM_DOCUMENT_UNIT,
   QUANTITY_SCALE_MAX,

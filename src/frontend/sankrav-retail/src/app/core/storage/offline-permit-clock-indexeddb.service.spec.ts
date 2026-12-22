@@ -77,7 +77,7 @@ describe('OfflinePermitClockIndexedDbService', () => {
     const tab = new OfflinePermitClockIndexedDbService();
     await tab.rebase(observation);
     const keys = await new Promise<IDBValidKey[]>((resolve, reject) => {
-      const open = indexedDB.open('intelibill-invoice-leases', 1);
+      const open = indexedDB.open('sankrav-retail-invoice-leases', 1);
       open.onsuccess = () => {
         const request = open.result.transaction('invoice-leases', 'readonly').objectStore('invoice-leases').getAllKeys();
         request.onsuccess = () => resolve(request.result);

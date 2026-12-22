@@ -38,7 +38,7 @@ export type CheckoutIntentUpdate = (current: CheckoutIntent) => CheckoutIntent |
  */
 @Injectable({ providedIn: 'root' })
 export class CheckoutIntentIndexedDbService {
-  private readonly databaseName = 'intelibill-checkout-intents';
+  private readonly databaseName = 'sankrav-retail-checkout-intents';
   private readonly databaseVersion = 1;
   private readonly storeName = 'checkout-intents';
 

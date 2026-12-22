@@ -228,7 +228,7 @@ test('verified owner previews a nonfiscal receipt and issues the first real cash
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-pressed', 'true', { timeout: 60_000 });
     await expect.poll(async () => {
-      const leases = await readAll<LeaseRow>(page, 'intelibill-invoice-leases', 'invoice-leases');
+      const leases = await readAll<LeaseRow>(page, 'sankrav-retail-invoice-leases', 'invoice-leases');
       return leases.some(row => typeof row.lease?.offlinePermit?.['signedPermit'] === 'string');
     }).toBe(true);
 
@@ -246,7 +246,7 @@ test('verified owner previews a nonfiscal receipt and issues the first real cash
     }
     await expect(cart).toBeVisible();
     await expect.poll(async () => {
-      const drafts = await readAll<{ items: unknown[] }>(page, 'intelibill-sales-cart', 'sales-cart-by-owner');
+      const drafts = await readAll<{ items: unknown[] }>(page, 'sankrav-retail-sales-cart', 'sales-cart-by-owner');
       return drafts.some((draft) => draft.items.length === 1);
     }).toBe(true);
     await page.reload();

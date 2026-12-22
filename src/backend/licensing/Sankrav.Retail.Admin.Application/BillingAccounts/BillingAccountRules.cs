@@ -8,7 +8,7 @@ namespace Sankrav.Retail.Admin.Application.BillingAccounts;
 public static class BillingAccountRules
 {
     // Fixed namespace for account identifiers derived from (actor, operation key).
-    private static readonly byte[] Namespace = Encoding.ASCII.GetBytes("intelibill.billing-account.v1\0");
+    private static readonly byte[] Namespace = Encoding.ASCII.GetBytes("sankrav-retail.billing-account.v1\0");
 
     public static string? NormalizeName(string? name) => MerchantBillingDelegationV1.NormalizeAccountName(name);
 

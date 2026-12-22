@@ -43,12 +43,12 @@ public sealed class FileStorageOptions
 
     public string ResolveLocalRootPath() =>
         string.IsNullOrWhiteSpace(LocalRootPath)
-            ? Path.Combine(Path.GetTempPath(), "intelibill-files")
+            ? Path.Combine(Path.GetTempPath(), "sankrav-retail-files")
             : LocalRootPath;
 
     public string ResolveTempDirectory() =>
         string.IsNullOrWhiteSpace(TempDirectory)
-            ? Path.Combine(Path.GetTempPath(), "intelibill-export-staging")
+            ? Path.Combine(Path.GetTempPath(), "sankrav-retail-export-staging")
             : TempDirectory;
 }
 

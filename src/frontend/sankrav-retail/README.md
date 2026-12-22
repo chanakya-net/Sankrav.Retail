@@ -7,12 +7,12 @@ only to the [merchant API](../../backend/sankrav-retail/README.md). Shared UI an
 
 Architecture, storage, service-worker, and offline invariants: [architecture_doc/architecture.md](architecture_doc/architecture.md).
 
-Run `bun run lint` from the repository root after `bun install --frozen-lockfile`. ESLint checks TypeScript and Angular templates. Stylelint checks CSS and SCSS. Warnings and unused exceptions fail the check. See [frontend checks](../../../scripts/quality/README.md).
+Run `bun run lint` from `src/frontend` after `bun install --frozen-lockfile`. ESLint checks TypeScript and Angular templates. Stylelint checks CSS and SCSS. Warnings and unused exceptions fail the check. See [frontend checks](../../../scripts/quality/README.md).
 
 ## Commands
 
 Run from `src/frontend/sankrav-retail`. Use Bun only (never `npm` or `yarn`); toolchain and library versions are pinned in
-the root and app `package.json` (`packageManager`, `engines`, `dependencies`) with the single root `bun.lock`.
+the workspace (`src/frontend`) and app `package.json` (`packageManager`, `engines`, `dependencies`) with the single `src/frontend/bun.lock`.
 
 ```bash
 bun install
@@ -45,7 +45,7 @@ The built server reads:
 | `APPLE_APP_ID` | unset | Team ID followed by a period and the signed iOS bundle ID for Universal Links. |
 
 The proxy keeps the API on the page's origin, so there is no CORS configuration. In the Docker stack the app runs
-as `frontend` on `http://127.0.0.1:4000` (`INTELIBILL_WEB_PORT`); see the [root README](../../../README.md).
+as `frontend` on `http://127.0.0.1:4000` (`SANKRAV_RETAIL_WEB_PORT`); see the [root README](../../../README.md).
 
 A local build cannot issue offline sales unless built with `--define IB_OFFLINE_PERMIT_PUBLIC_KEYS=...` pinning the
 permit signing key's public half (base64 DER SPKI). See

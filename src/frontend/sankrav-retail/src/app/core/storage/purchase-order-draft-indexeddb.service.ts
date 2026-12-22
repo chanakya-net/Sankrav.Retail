@@ -26,7 +26,7 @@ interface StoredPurchaseOrderDraftRecord extends PurchaseOrderDraftRecord {
   readonly draftKey: string;
 }
 
-const DATABASE_NAME = 'intelibill-purchase-order-drafts';
+const DATABASE_NAME = 'sankrav-retail-purchase-order-drafts';
 /**
  * Schema v2 replaces the unscoped v1 `purchase-order-drafts` store (keyed only by `shopId`) with
  * `scoped-purchase-order-drafts` keyed by `(userId, shopId, purchaseOrderId | 'new')` so users on

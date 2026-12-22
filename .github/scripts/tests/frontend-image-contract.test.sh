@@ -8,11 +8,11 @@ fail() {
   exit 1
 }
 
-package_manager="$(node -p 'require(process.argv[1]).packageManager' "${repository_root}/package.json")"
-[[ "${package_manager}" =~ ^bun@[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Root package.json must pin an exact Bun version."
+package_manager="$(node -p 'require(process.argv[1]).packageManager' "${repository_root}/src/frontend/package.json")"
+[[ "${package_manager}" =~ ^bun@[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "src/frontend/package.json must pin an exact Bun version."
 bun_version="${package_manager#bun@}"
 
-# Every web image installs from the root Bun workspace: the lockfile and every
+# Every web image installs from the src/frontend Bun workspace: the lockfile and every
 # workspace manifest arrive before the frozen install, so a shared package edit
 # resolves the same way in both images.
 check_workspace_install() {
@@ -20,10 +20,10 @@ check_workspace_install() {
   local build_stage install_line manifest manifest_line
   build_stage="$(awk '/^FROM .* AS runtime$/ { exit } { print }' "${dockerfile}")"
   install_line="$(grep -nF 'RUN bun install --frozen-lockfile' <<<"${build_stage}" | cut -d: -f1)"
-  [[ -n "${install_line}" ]] || fail "${name} image does not run a frozen root workspace install."
+  [[ -n "${install_line}" ]] || fail "${name} image does not run a frozen workspace install."
   [[ "${build_stage}" == *"curl -fsSL https://bun.sh/install | bash -s -- bun-v${bun_version}"$'\n'* ]] \
     || fail "${name} image does not pin the workspace Bun version ${bun_version}."
-  for manifest in 'package.json bun.lock' src/frontend/sankrav-retail/package.json src/frontend/licensing/package.json \
+  for manifest in 'src/frontend/package.json src/frontend/bun.lock' src/frontend/sankrav-retail/package.json src/frontend/licensing/package.json \
     src/frontend/shared/api/package.json src/frontend/shared/ui/package.json; do
     manifest_line="$(grep -nF "COPY ${manifest}" <<<"${build_stage}" | head -1 | cut -d: -f1)"
     [[ -n "${manifest_line}" && "${manifest_line}" -lt "${install_line}" ]] \

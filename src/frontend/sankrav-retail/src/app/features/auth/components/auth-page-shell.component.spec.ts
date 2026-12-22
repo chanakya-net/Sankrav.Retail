@@ -40,7 +40,7 @@ describe('AuthPageShellComponent', () => {
               auth: { eyebrow: 'Retail Desk', title: 'Fast billing', meta: 'Offline ready' },
               common: { language: 'Language' },
               shell: {
-                appName: 'InteliBill',
+                appName: 'Sankrav Retail',
                 theme: {
                   cycle: 'Theme',
                   appearance: 'Appearance',

@@ -39,6 +39,6 @@ export class BillingMemberRemovalDrafts {
   }
 
   private prefix(user: string, account: string): string {
-    return 'intelibill.billing.memberRemoval.v1:' + JSON.stringify([user, account]) + ':';
+    return 'sankrav-retail.billing.memberRemoval.v1:' + JSON.stringify([user, account]) + ':';
   }
 }

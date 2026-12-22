@@ -19,7 +19,7 @@ export interface CapacityChangeDraft {
 
 export class InvalidCapacityChangeDraft extends Error {}
 
-const prefix = 'intelibill.billing.capacity-change.v1:';
+const prefix = 'sankrav-retail.billing.capacity-change.v1:';
 
 @Injectable({ providedIn: 'root' })
 export class CapacityChangeQuoteDrafts {

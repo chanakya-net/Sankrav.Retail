@@ -33,7 +33,7 @@ check_static() {
     grep -Fq "${prefix}__${setting}=" "${dockerfile}" \
       || fail "${name} migration bundle build is missing design-time setting: ${prefix}__${setting}"
   done
-  grep -Fq 'COPY ["global.json", "./"]' "${dockerfile}" || fail "${name} migration build ignores the SDK pin."
+  grep -Fq 'COPY ["src/backend/global.json", "src/backend/"]' "${dockerfile}" || fail "${name} migration build ignores the SDK pin."
   grep -Fq -- '--target-runtime "${runtime_id}"' "${dockerfile}" \
     || fail "${name} migration bundle must target the requested runtime architecture."
   grep -Fq 'FROM --platform=$BUILDPLATFORM' "${dockerfile}" \
@@ -95,7 +95,7 @@ check_static merchant "${merchant}" Database none
 grep -Fq "Database__UseEntraAuth=" "${merchant}" \
   || fail "merchant migration bundle build is missing design-time setting: Database__UseEntraAuth"
 check_static licensing "${licensing}" LicensingMigrationDatabase build-run-only
-grep -Fq 'src/backend/licensing/Sankrav.Retail.Admin.Infrastructure/Sankrav.Retail.Admin.Infrastructure.csproj' "${licensing}" \
+grep -Fq -- '--project licensing/Sankrav.Retail.Admin.Infrastructure/Sankrav.Retail.Admin.Infrastructure.csproj' "${licensing}" \
   || fail "licensing migration bundle must build the licensing migrations assembly."
 grep -Fq -- '--context LicensingDbContext' "${licensing}" \
   || fail "licensing migration bundle must name LicensingDbContext."
@@ -113,7 +113,7 @@ if (( docker_memory_bytes < minimum_build_memory_bytes )); then
   exit 0
 fi
 
-check_image merchant "${merchant}" intelibill-migrate-contract:local
-check_image licensing "${licensing}" intelibill-licensing-migrate-contract:local
+check_image merchant "${merchant}" sankrav-retail-migrate-contract:local
+check_image licensing "${licensing}" sankrav-retail-licensing-migrate-contract:local
 
 printf 'Migration image contract passed (merchant, licensing).\n'

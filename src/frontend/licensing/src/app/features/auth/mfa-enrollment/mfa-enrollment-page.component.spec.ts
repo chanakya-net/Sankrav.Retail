@@ -12,7 +12,7 @@ import { requiredValue } from '../../../../../tests/helpers/required-value';
 const basePath = '/api/admin/auth/bootstrap/enrollment/mfa';
 const sampleSecret = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
 const sampleUri =
-  `otpauth://totp/Sankrav%20Retail%20Admin:owner%40intelibill.in`
+  `otpauth://totp/Sankrav%20Retail%20Admin:owner%40sankrav-retail.in`
   + `?secret=${sampleSecret}&issuer=Sankrav%20Retail%20Admin&algorithm=SHA1&digits=6&period=30`;
 
 // eslint-disable-next-line max-lines-per-function -- Keep Vitest registration order and the shared suite scope intact.
@@ -50,7 +50,7 @@ describe('MfaEnrollmentPageComponent', () => {
     const qrPath = qrSvg?.querySelector('path');
     expect(qrSvg).toBeTruthy();
     expect(qrPath?.getAttribute('d')).toContain('M0 0h7');
-    expect(qrBlock?.textContent).toContain('owner@intelibill.in');
+    expect(qrBlock?.textContent).toContain('owner@sankrav-retail.in');
 
     const keyEl = el.querySelector('[data-testid="setup-key"]');
     expect(keyEl?.textContent).toBe(sampleSecret);

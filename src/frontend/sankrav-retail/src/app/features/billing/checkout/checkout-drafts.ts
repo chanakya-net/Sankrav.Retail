@@ -18,7 +18,7 @@ export type PaymentDraft = {
 };
 
 const paymentStates: readonly PaymentDraftState[] = ['intent', 'awaiting', 'pending', 'failed', 'verified'];
-const prefix = 'intelibill.billing.checkout.v1:';
+const prefix = 'sankrav-retail.billing.checkout.v1:';
 
 @Injectable({ providedIn: 'root' })
 export class CheckoutDrafts {

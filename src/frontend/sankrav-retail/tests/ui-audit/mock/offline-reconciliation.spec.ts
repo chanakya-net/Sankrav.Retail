@@ -329,7 +329,7 @@ test.describe('offline-reconciliation', () => {
         await mockExternalRequests(page, {
           authenticated: true,
           locale,
-          localStorageEntries: { [`intelibill.offlineSales.deviceId.v1:${SHOP_ID}`]: DEVICE_ID },
+          localStorageEntries: { [`sankrav-retail.offlineSales.deviceId.v1:${SHOP_ID}`]: DEVICE_ID },
         });
         await page.route('**/api/offline-reconciliation**', async (route) => {
           const url = new URL(route.request().url());
@@ -390,7 +390,7 @@ test.describe('offline-reconciliation', () => {
       await mockExternalRequests(page, {
         authenticated: true,
         locale: 'en-IN',
-        localStorageEntries: { [`intelibill.offlineSales.deviceId.v1:${SHOP_ID}`]: DEVICE_ID },
+        localStorageEntries: { [`sankrav-retail.offlineSales.deviceId.v1:${SHOP_ID}`]: DEVICE_ID },
       });
       await page.route('**/api/offline-reconciliation**', async (route) => {
         const url = new URL(route.request().url());

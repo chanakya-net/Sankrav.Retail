@@ -1,9 +1,9 @@
 /* eslint-disable max-lines -- Splitting the suite changes Vitest module isolation and test execution order. */
 import { describe, expect, it } from 'vitest';
 
-import documentContract from '../../../../../../../../tests/contracts/offline-invoice-document-v3.json';
-import contract from '../../../../../../../../tests/contracts/offline-invoice-arithmetic-v1.json';
-import corpus from '../../../../../../../../tests/contracts/offline-invoice-arithmetic-v1-corpus.json';
+import documentContract from '../../../../../../../backend/tests/contracts/offline-invoice-document-v3.json';
+import contract from '../../../../../../../backend/tests/contracts/offline-invoice-arithmetic-v1.json';
+import corpus from '../../../../../../../backend/tests/contracts/offline-invoice-arithmetic-v1-corpus.json';
 import type { OfflineSalePricingInput, OfflineSalePricingRuleInput } from './offline-sale-core.types';
 import { calculateOfflineFrozenSale } from './offline-sale-pricing-calculator';
 import { requiredValue } from '../../../../../tests/helpers/required-value';

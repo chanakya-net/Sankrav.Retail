@@ -64,6 +64,6 @@ export class PaymentDraftStore<T extends { readonly operationKey: string }> {
 @Injectable({ providedIn: 'root' })
 export class ManualPaymentDrafts extends PaymentDraftStore<ManualPaymentCommand> {
   constructor() {
-    super('intelibill.admin.manual-payments');
+    super('sankrav-retail.admin.manual-payments');
   }
 }

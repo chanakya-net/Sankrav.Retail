@@ -1,5 +1,4 @@
 // Disposable local Identity + Retail stacks only. No traces, URLs, sessions or mail contents in output.
-import { chromium } from "@playwright/test";
 import {
   createHash,
   createHmac,
@@ -9,6 +8,9 @@ import {
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { strict as assert } from "node:assert";
+import { webRequire } from "../quality/web-packages.mjs";
+
+const { chromium } = webRequire("@playwright/test");
 
 const origin = "https://retail.sankrav.test:9443";
 const account = "accounts.sankrav.test";

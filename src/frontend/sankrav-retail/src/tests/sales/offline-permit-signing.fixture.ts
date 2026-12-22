@@ -9,7 +9,7 @@ export const PERMIT_SESSION_ID = 'abcdefab-cdef-4abc-8def-abcdefabcdef';
 export const PERMIT_DEVICE_ID = 'device-1';
 export const PERMIT_LEASE_ID = 'fedcba98-7654-4321-8fed-cba987654321';
 export const PERMIT_GRANT_ID = '0a6f3c52-7d1e-4b8a-9c55-1f2e3d4c5b6a';
-export const PERMIT_GRANT_SHA256 = '6eceaedcda11fb4caa3d3bc4a9894ed5ebe33141ea01c3d2beee62c58094ba81';
+export const PERMIT_GRANT_SHA256 = '454de04a614ebf8698ad4480364206be43c08b3a7b82bebbd4a375634f255b21';
 export const PERMIT_SNAPSHOT_ID = '5a5a5a5a-1111-4222-8333-444444444444';
 export const PERMIT_KEY_ID = 'test-permit-key-1';
 
@@ -104,7 +104,7 @@ export async function createPermitSigner(keyId = PERMIT_KEY_ID, modulusLength = 
     keyId,
     publicKeySpki: btoa(binary),
     async sign(fields, headerKeyId = keyId) {
-      const header = `{"alg":"RS256","typ":"intelibill-offline-permit+v1","kid":"${headerKeyId}"}`;
+      const header = `{"alg":"RS256","typ":"sankrav-retail-offline-permit+v1","kid":"${headerKeyId}"}`;
       const signingInput = `${base64Url(utf8(header))}.${base64Url(utf8(JSON.stringify(fields)))}`;
       const signature = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', pair.privateKey, utf8(signingInput) as BufferSource);
       return `${signingInput}.${base64Url(new Uint8Array(signature))}`;

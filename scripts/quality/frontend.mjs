@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import ts from 'typescript';
 import { checkWeb } from './web-checks.mjs';
+import { webRequire } from './web-packages.mjs';
 import { repositoryPath } from './scope.mjs';
+
+const ts = webRequire('typescript');
 
 function functionName(node) {
   if (ts.isConstructorDeclaration(node)) return 'constructor';

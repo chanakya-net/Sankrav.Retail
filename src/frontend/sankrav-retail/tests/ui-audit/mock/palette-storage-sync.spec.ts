@@ -5,8 +5,8 @@ import {
   type AppearanceProfileFixture,
 } from '../../../../licensing/tests/release/appearance-profile.fixture';
 
-const merchantPaletteKey = 'intelibill.merchant.palette.v1';
-const licensingPaletteKey = 'intelibill.licensing.palette.v1';
+const merchantPaletteKey = 'sankrav-retail.merchant.palette.v1';
+const licensingPaletteKey = 'sankrav-retail.licensing.palette.v1';
 const unrelatedKey = 'palette-storage-sync.unrelated';
 
 test.use({ licensingBundle: 'build', colorScheme: 'light', serviceWorkers: 'block' });

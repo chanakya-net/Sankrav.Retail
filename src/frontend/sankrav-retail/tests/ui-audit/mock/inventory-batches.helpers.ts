@@ -150,8 +150,8 @@ export async function openBatches(
   palette?: ApprovedPaletteSpec['id'],
 ): Promise<void> {
   const localStorageEntries: Record<string, string> = {
-    ...(theme ? { 'intelibill.theme.v1': theme } : {}),
-    ...(palette ? { 'intelibill.merchant.palette.v1': palette } : {}),
+    ...(theme ? { 'sankrav-retail.theme.v1': theme } : {}),
+    ...(palette ? { 'sankrav-retail.merchant.palette.v1': palette } : {}),
   };
   await mockExternalRequests(page, { authenticated: true, locale, localStorageEntries });
   await page.route('http://localhost:5277/api/suppliers', async (route) => {

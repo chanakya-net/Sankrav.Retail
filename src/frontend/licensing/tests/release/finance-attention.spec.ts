@@ -15,7 +15,7 @@ import { startStaticServer } from './static-server';
 // the Angular bundle is the real production build. Backend integration tests independently verify PostgreSQL
 // persistence, resolution and capability denial; nothing here claims live payment-provider behavior.
 const contract = JSON.parse(
-  readFileSync(resolve('../../../tests/contracts/licensing/finance-attention-v1.json'), 'utf-8'),
+  readFileSync(resolve('../../backend/tests/contracts/licensing/finance-attention-v1.json'), 'utf-8'),
 ) as { sample: FinanceAttentionResponse };
 const sample = contract.sample;
 const unknownCapture = sample.items[0];

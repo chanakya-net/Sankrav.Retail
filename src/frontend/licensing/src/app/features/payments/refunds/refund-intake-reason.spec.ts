@@ -10,7 +10,7 @@ interface ReasonVector { readonly name: string; readonly input: string; readonly
 
 // The licensing contract test reads these same vectors against RefundRequestsV1.NormalizeReason.
 const contract = JSON.parse(readFileSync(
-  resolve(process.cwd(), '../../../tests/contracts/licensing/refund-request-v1.json'), 'utf8'),
+  resolve(process.cwd(), '../../backend/tests/contracts/licensing/refund-request-v1.json'), 'utf8'),
 ) as { reasonNormalization: { vectors: ReasonVector[] } };
 const vectors = contract.reasonNormalization.vectors;
 const account = '11111111-aaaa-4111-8111-1111111111bb';

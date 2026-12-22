@@ -27,9 +27,9 @@
   }
 
   const app = document.currentScript.dataset.app;
-  const savedPalette = readPreference(`intelibill.${app}.palette.v1`);
+  const savedPalette = readPreference(`sankrav-retail.${app}.palette.v1`);
   const palette = Object.hasOwn(canvases, savedPalette) ? savedPalette : 'ib-default';
-  const mode = resolveMode(readPreference('intelibill.theme.v1'));
+  const mode = resolveMode(readPreference('sankrav-retail.theme.v1'));
   const canvas = canvases[palette][mode];
 
   const root = document.documentElement;

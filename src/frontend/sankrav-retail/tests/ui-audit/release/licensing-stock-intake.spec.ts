@@ -13,7 +13,7 @@ test.setTimeout(25000);
 
 function switchOwner(page: Page, value: ReturnType<typeof session>) {
   return page.evaluate(value => {
-    const channel = new BroadcastChannel('intelibill.auth.session');
+    const channel = new BroadcastChannel('sankrav-retail.auth.session');
     channel.postMessage({ type: 'SESSION_UPDATED', session: value });
     channel.close();
   }, value);

@@ -44,7 +44,7 @@ describe('SubscriptionCancellationDrafts', () => {
     await drafts.settle(scope, command.operationKey);
     expect(await drafts.prepare(scope, again)).toEqual({ command: again, settled: false });
     expect(drafts.read(scope)?.command.expectedVersion).toBe(2);
-    localStorage.setItem('intelibill.billing.cancellation.v1:' + JSON.stringify(['actor', 'account', 'term']),
+    localStorage.setItem('sankrav-retail.billing.cancellation.v1:' + JSON.stringify(['actor', 'account', 'term']),
       JSON.stringify({ command: { ...command, expectedVersion: 1 }, settled: true }));
     expect(() => drafts.read(scope)).toThrow();
   });

@@ -49,7 +49,7 @@ public sealed class JwtOptions
 
     /// <summary>
     /// Versionless key identifier, for example
-    /// <c>https://intelibill-prod-kv.vault.azure.net/keys/jwt-signing</c>.
+    /// <c>https://sankrav-retail-prod-kv.vault.azure.net/keys/jwt-signing</c>.
     /// Versionless on purpose: the signer resolves whichever version is current,
     /// so a rotation needs neither a configuration change nor a redeploy.
     /// </summary>

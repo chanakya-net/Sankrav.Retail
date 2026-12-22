@@ -85,7 +85,7 @@ export async function goOfflineFromWorker(page: Page, context: BrowserContext, a
 
 export async function triggerReconnect(page: Page): Promise<void> {
   await page.evaluate(() => {
-    localStorage.removeItem('intelibill.offlineSales.offlinePackCycle.v1');
+    localStorage.removeItem('sankrav-retail.offlineSales.offlinePackCycle.v1');
     window.dispatchEvent(new Event('online'));
   });
 }

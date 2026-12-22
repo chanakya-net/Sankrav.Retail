@@ -437,7 +437,7 @@ describe('Real payment intent and IndexedDB recovery', () => {
   it('refreshes outer pending state when another tab confirms through storage', () => {
     const intent = intents.prepare(owner, 'customer-payment', 'party', body);
     const revision = intents.revision();
-    const key = 'intelibill.financial-operation-intents.v1';
+    const key = 'sankrav-retail.financial-operation-intents.v1';
     values.set(key, '{}');
     window.dispatchEvent(new StorageEvent('storage', { key, newValue: '{}' }));
     expect(intents.revision()).toBeGreaterThan(revision);

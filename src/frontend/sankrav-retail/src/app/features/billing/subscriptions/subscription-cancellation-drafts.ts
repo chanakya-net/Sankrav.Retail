@@ -66,6 +66,6 @@ export class SubscriptionCancellationDrafts {
   }
 
   private key(scope: CancellationScope): string {
-    return 'intelibill.billing.cancellation.v1:' + JSON.stringify([scope.actor, scope.account, scope.term]);
+    return 'sankrav-retail.billing.cancellation.v1:' + JSON.stringify([scope.actor, scope.account, scope.term]);
   }
 }

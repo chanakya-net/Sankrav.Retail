@@ -158,7 +158,7 @@ describe('NotificationPreviewComponent', () => {
 
   it('shows the local capture with a text outcome only while the live capability allows it', async () => {
     const page = makePage(accountA, true);
-    const href = 'http://localhost:28025/search?q=message-id%3A11111111111111111111111111111111%40notices.intelibill.invalid';
+    const href = 'http://localhost:28025/search?q=message-id%3A11111111111111111111111111111111%40notices.sankrav-retail.invalid';
     const item = { ...page.items[0], emailDelivery: {
       state: 'Uncertain', attempts: 1, lastAttemptAt: page.evaluatedAt, outcomeAt: page.evaluatedAt, nextAttemptAt: null, captureUrl: href,
     }};

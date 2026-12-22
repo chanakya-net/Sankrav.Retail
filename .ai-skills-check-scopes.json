@@ -4,62 +4,65 @@
     {
       "name": "merchant-backend",
       "check_prefixes": [
-        "dotnet build src/backend/sankrav-retail/",
-        "dotnet test tests/backend/sankrav-retail/",
-        "dotnet ef migrations has-pending-model-changes --project src/backend/sankrav-retail/",
+        "cd src/backend && dotnet build sankrav-retail/",
+        "cd src/backend && dotnet test --project tests/sankrav-retail/",
+        "cd src/backend && dotnet ef migrations has-pending-model-changes --project sankrav-retail/",
         "scripts/dev/test-integration.sh"
       ],
       "paths": [
         "src/backend/sankrav-retail/**",
-        "tests/backend/sankrav-retail/**",
+        "src/backend/tests/sankrav-retail/**",
         "src/backend/shared/**",
-        "tests/backend/shared/**",
+        "src/backend/tests/shared/**",
         "scripts/db/**",
         "scripts/dev/**",
-        "docker-compose.yml",
-        "Directory.Build.props",
-        "Directory.Packages.props",
-        "global.json",
-        "Sankrav.Retail.slnx"
+        "src/docker/docker-compose.yml",
+        "src/backend/Directory.Build.props",
+        "src/backend/Directory.Build.targets",
+        "src/backend/Directory.Packages.props",
+        "src/backend/global.json",
+        "src/backend/Sankrav.Retail.slnx"
       ]
     },
     {
       "name": "licensing-backend",
       "check_prefixes": [
-        "dotnet build src/backend/licensing/",
-        "dotnet test tests/backend/licensing/",
-        "dotnet ef migrations has-pending-model-changes --project src/backend/licensing/",
+        "cd src/backend && dotnet build licensing/",
+        "cd src/backend && dotnet test --project tests/licensing/",
+        "cd src/backend && dotnet ef migrations has-pending-model-changes --project licensing/",
         "scripts/dev/test-integration.sh --licensing"
       ],
       "paths": [
         "src/backend/licensing/**",
-        "tests/backend/licensing/**",
-        "tests/contracts/licensing/**",
+        "src/backend/tests/licensing/**",
+        "src/backend/tests/contracts/licensing/**",
         "src/backend/shared/**",
-        "tests/backend/shared/**",
+        "src/backend/tests/shared/**",
         "scripts/db/**",
         "scripts/dev/**",
-        "docker-compose.yml",
-        "Directory.Build.props",
-        "Directory.Packages.props",
-        "global.json",
-        "Sankrav.Retail.slnx"
+        "src/docker/docker-compose.yml",
+        "src/backend/Directory.Build.props",
+        "src/backend/Directory.Build.targets",
+        "src/backend/Directory.Packages.props",
+        "src/backend/global.json",
+        "src/backend/Sankrav.Retail.slnx"
       ]
     },
     {
       "name": "shared-backend-regressions",
       "check_prefixes": [
-        "dotnet test tests/backend/shared/"
+        "cd src/backend && dotnet test --project tests/shared/"
       ],
       "paths": [
         "src/backend/shared/**",
-        "tests/backend/shared/**",
+        "src/backend/tests/shared/**",
         "src/backend/sankrav-retail/**",
         "src/backend/licensing/**",
-        "Directory.Build.props",
-        "Directory.Packages.props",
-        "global.json",
-        "Sankrav.Retail.slnx"
+        "src/backend/Directory.Build.props",
+        "src/backend/Directory.Build.targets",
+        "src/backend/Directory.Packages.props",
+        "src/backend/global.json",
+        "src/backend/Sankrav.Retail.slnx"
       ]
     },
     {
@@ -72,8 +75,8 @@
       "paths": [
         "src/frontend/sankrav-retail/**",
         "src/frontend/shared/**",
-        "package.json",
-        "bun.lock"
+        "src/frontend/package.json",
+        "src/frontend/bun.lock"
       ]
     },
     {
@@ -87,8 +90,8 @@
       "paths": [
         "src/frontend/licensing/**",
         "src/frontend/shared/**",
-        "package.json",
-        "bun.lock"
+        "src/frontend/package.json",
+        "src/frontend/bun.lock"
       ]
     },
     {
@@ -102,14 +105,15 @@
       "paths": [
         ".github/workflows/**",
         ".github/scripts/**",
-        "docker-compose.yml",
+        "src/docker/docker-compose.yml",
         "scripts/**",
         "src/**/Dockerfile*",
         ".dockerignore",
-        "Directory.Build.props",
-        "Directory.Packages.props",
-        "global.json",
-        "Sankrav.Retail.slnx"
+        "src/backend/Directory.Build.props",
+        "src/backend/Directory.Build.targets",
+        "src/backend/Directory.Packages.props",
+        "src/backend/global.json",
+        "src/backend/Sankrav.Retail.slnx"
       ]
     }
   ]

@@ -18,7 +18,7 @@ internal sealed class BillingEmailCaptureLinks(IOptions<BillingEmailOptions> opt
             return null;
         }
 
-        return new Uri(origin, "/search?q=" + Uri.EscapeDataString($"message-id:{id:N}@notices.intelibill.invalid")).AbsoluteUri;
+        return new Uri(origin, "/search?q=" + Uri.EscapeDataString($"message-id:{id:N}@notices.sankrav-retail.invalid")).AbsoluteUri;
     }
 }
 

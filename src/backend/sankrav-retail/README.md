@@ -6,43 +6,43 @@ Design, lock orders, and invariants: [architecture_doc/architecture.md](architec
 
 ## Build, run, test
 
-Run from the repository root:
+Run `dotnet` from `src/backend`, where `global.json` pins the SDK and the test runner:
 
 ```bash
-dotnet build src/backend/sankrav-retail/Sankrav.Retail.slnx
-dotnet run --project src/backend/sankrav-retail/Sankrav.Retail.Api               # http://localhost:5277
+dotnet build sankrav-retail/Sankrav.Retail.slnx
+dotnet run --project sankrav-retail/Sankrav.Retail.Api               # http://localhost:5277
 
-dotnet test --project tests/backend/sankrav-retail/unit/Sankrav.Retail.Domain.Unit.Tests/Sankrav.Retail.Domain.Unit.Tests.csproj
-dotnet test --project tests/backend/sankrav-retail/unit/Sankrav.Retail.Application.Unit.Tests/Sankrav.Retail.Application.Unit.Tests.csproj
-dotnet test --project tests/backend/sankrav-retail/unit/Sankrav.Retail.Api.Unit.Tests/Sankrav.Retail.Api.Unit.Tests.csproj
-scripts/dev/test-integration.sh                                           # Docker required
-scripts/dev/test-integration.sh -- --filter-class '*SalesPostingTests'
+dotnet test --project tests/sankrav-retail/unit/Sankrav.Retail.Domain.Unit.Tests/Sankrav.Retail.Domain.Unit.Tests.csproj
+dotnet test --project tests/sankrav-retail/unit/Sankrav.Retail.Application.Unit.Tests/Sankrav.Retail.Application.Unit.Tests.csproj
+dotnet test --project tests/sankrav-retail/unit/Sankrav.Retail.Api.Unit.Tests/Sankrav.Retail.Api.Unit.Tests.csproj
+../../scripts/dev/test-integration.sh                                     # Docker required
+../../scripts/dev/test-integration.sh -- --filter-class '*SalesPostingTests'
 ```
 
-- **Wolverine pre-generated handlers**: in `Production`, the host loads only pre-generated handlers (`TypeLoadMode.Static`) and refuses to start if any handler is missing. `Dockerfile` generates them at image build time; `scripts/dev/test-integration.sh` caches them under `.cache/wolverine-codegen/` and removes them afterwards. To publish outside Docker, run `DOTNET_ENVIRONMENT=Development dotnet run --project src/backend/sankrav-retail/Sankrav.Retail.Api --no-launch-profile -c Release -- codegen write` first (output in `Sankrav.Retail.Api/Internal/Generated/` is gitignored and never committed).
-- **Licence action classification gate**: when adding, removing, or reclassifying any endpoint or handler, update `tests/backend/sankrav-retail/integration/Sankrav.Retail.Integration.Tests/licence-action-classification-inventory.tsv` (`LicenceActionClassificationTests`).
-- **Audit table rebuild CLI**: replay immutable WORM Blob archives back into daily Azure Tables with `dotnet run --project src/backend/sankrav-retail/Sankrav.Retail.Api -- audit-rebuild-table --from-day yyyy-MM-dd` (optional `--to-day`, `--shop <uuid>`).
+- **Wolverine pre-generated handlers**: in `Production`, the host loads only pre-generated handlers (`TypeLoadMode.Static`) and refuses to start if any handler is missing. `Dockerfile` generates them at image build time; `scripts/dev/test-integration.sh` caches them under `.cache/wolverine-codegen/` and removes them afterwards. To publish outside Docker, run `DOTNET_ENVIRONMENT=Development dotnet run --project sankrav-retail/Sankrav.Retail.Api --no-launch-profile -c Release -- codegen write` first (output in `Sankrav.Retail.Api/Internal/Generated/` is gitignored and never committed).
+- **Licence action classification gate**: when adding, removing, or reclassifying any endpoint or handler, update `src/backend/tests/sankrav-retail/integration/Sankrav.Retail.Integration.Tests/licence-action-classification-inventory.tsv` (`LicenceActionClassificationTests`).
+- **Audit table rebuild CLI**: replay immutable WORM Blob archives back into daily Azure Tables with `dotnet run --project sankrav-retail/Sankrav.Retail.Api -- audit-rebuild-table --from-day yyyy-MM-dd` (optional `--to-day`, `--shop <uuid>`).
 
 ## Local configuration traps
 
-Defaults live in `Sankrav.Retail.Api/appsettings.json` and the bound `*Options` classes (`ValidateOnStart`). Put local secrets in gitignored `Sankrav.Retail.Api/appsettings.Development.json`; the `backend` service in root `docker-compose.yml` is the complete working local reference, and full-stack signed licensing channels are wired by `scripts/dev/start-registration-stack.sh` ([docs/licensing-rollout.md](../../../docs/licensing-rollout.md)).
+Defaults live in `Sankrav.Retail.Api/appsettings.json` and the bound `*Options` classes (`ValidateOnStart`). Put local secrets in gitignored `Sankrav.Retail.Api/appsettings.Development.json`; the `backend` service in `src/docker/docker-compose.yml` is the complete working local reference, and full-stack signed licensing channels are wired by `scripts/dev/start-registration-stack.sh` ([docs/licensing-rollout.md](../../../docs/licensing-rollout.md)).
 
-- **Database role & poolers**: `Database:RequireRestrictedRuntimeRole` refuses a schema-owner login outside `Development`; it defaults to `false` in `Development`, so connect as `intelibill_app` locally whenever testing row-level security. Set `Database:MaxAutoPrepare=0` behind a transaction-mode connection pooler without prepared-statement support.
+- **Database role & poolers**: `Database:RequireRestrictedRuntimeRole` refuses a schema-owner login outside `Development`; it defaults to `false` in `Development`, so connect as `sankrav_retail_app` locally whenever testing row-level security. Set `Database:MaxAutoPrepare=0` behind a transaction-mode connection pooler without prepared-statement support.
 - **Startup refusals outside `Development`/`Testing`**: `RateLimiting:RelaxEndpointPolicies=true`, Azurite `FileStorage:ConnectionString` / `FileStorage:CreateContainerIfNotExists=true`, and `Audit:Provider=Disabled` / `Audit:ConnectionString` / `Audit:CreateIfNotExists=true` all abort startup in deployed environments.
 - **One-way licence enforcement**: `Licensing:EnforcementEnabled` (default `false`, omitted from `appsettings*.json`) enables enforcement and records `shop_license_states.enforcement_activated_at` once per shop on projection or sweep; turning it off pauses activation of new shops without unlocking already-enforced shops.
 
 ## Migrations
 
-The API never runs migrations at startup. `docker compose --profile full up` applies migrations and runtime grants for the local stack. From the host (`DesignTimeDbContextFactory` reads `Database` from `appsettings.Development.json` or `Database__*` env vars):
+The API never runs migrations at startup. `docker compose --profile full up` in `src/docker` applies migrations and runtime grants for the local stack. From the host, in `src/backend` (`DesignTimeDbContextFactory` reads `Database` from `appsettings.Development.json` or `Database__*` env vars):
 
 ```bash
 dotnet ef migrations add <Name> \
-  --project src/backend/sankrav-retail/Sankrav.Retail.Infrastructure \
-  --startup-project src/backend/sankrav-retail/Sankrav.Retail.Api
+  --project sankrav-retail/Sankrav.Retail.Infrastructure \
+  --startup-project sankrav-retail/Sankrav.Retail.Api
 
 dotnet ef database update \
-  --project src/backend/sankrav-retail/Sankrav.Retail.Infrastructure \
-  --startup-project src/backend/sankrav-retail/Sankrav.Retail.Api
+  --project sankrav-retail/Sankrav.Retail.Infrastructure \
+  --startup-project sankrav-retail/Sankrav.Retail.Api
 ```
 
 Deployed environments run migrations from `Dockerfile.migrate` ([Dev release procedure](../../../.tofu/README.md#publish-and-deploy-the-applications)).
@@ -58,7 +58,7 @@ From the Retail root run
 
 ```sh
 bash eng/verify-identity.sh
-export COMPOSE_PROJECT_NAME=retailsso INTELIBILL_CONTAINER_PREFIX=retailsso RETAIL_ACCOUNT_STACK=1
+export COMPOSE_PROJECT_NAME=retailsso SANKRAV_RETAIL_CONTAINER_PREFIX=retailsso RETAIL_ACCOUNT_STACK=1
 scripts/dev/start-registration-stack.sh up -d --build
 ```
 

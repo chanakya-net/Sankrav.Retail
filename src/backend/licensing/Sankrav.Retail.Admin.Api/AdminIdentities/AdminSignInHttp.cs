@@ -16,10 +16,10 @@ public sealed class AdminSignInHttp(IAdminInvitationStore provider, IHostEnviron
     IDataProtectionProvider protection)
 {
     internal const string CsrfHeader = "X-Admin-CSRF";
-    private const string AccessSuffix = "InteliBill.Admin.Access";
-    private const string CsrfSuffix = "InteliBill.Admin.Csrf";
-    private const string RefreshSuffix = "InteliBill.Admin.Refresh";
-    private readonly IDataProtector _csrf = protection.CreateProtector("InteliBill.Licensing.Admin.SignInCsrf.v1");
+    private const string AccessSuffix = "Sankrav.Retail.Admin.Access";
+    private const string CsrfSuffix = "Sankrav.Retail.Admin.Csrf";
+    private const string RefreshSuffix = "Sankrav.Retail.Admin.Refresh";
+    private readonly IDataProtector _csrf = protection.CreateProtector("Sankrav.Retail.Licensing.Admin.SignInCsrf.v1");
 
     internal async Task<string?> ReadOriginAsync(HttpContext context) =>
         await provider.FindProviderOriginAsync(context.RequestAborted) is { } origin

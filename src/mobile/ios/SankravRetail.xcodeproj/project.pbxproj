@@ -191,7 +191,7 @@
 		94C8ACD8D8623890F53CFF7D /* RetailModel+Drafts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RetailModel+Drafts.swift"; sourceTree = "<group>"; };
 		950C93C18CB5D7166AAE7109 /* DashboardChromeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardChromeView.swift; sourceTree = "<group>"; };
 		98FB0B2B64821E3C6966F258 /* GSTRegistration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GSTRegistration.swift; sourceTree = "<group>"; };
-		9AA0E5CF528B1FC037CD9399 /* contracts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = contracts; path = ../../../tests/contracts; sourceTree = SOURCE_ROOT; };
+		9AA0E5CF528B1FC037CD9399 /* contracts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = contracts; path = ../../backend/tests/contracts; sourceTree = SOURCE_ROOT; };
 		9BEC7BF3CA37FEE603554B96 /* RetailModel+Products.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RetailModel+Products.swift"; sourceTree = "<group>"; };
 		9E5764C88098FD40BFDBE24A /* RetailModel+Workspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RetailModel+Workspace.swift"; sourceTree = "<group>"; };
 		A162C09AA8A6ABE555D459EA /* DashboardPeriodBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardPeriodBarView.swift; sourceTree = "<group>"; };

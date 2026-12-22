@@ -17,8 +17,8 @@ const SELLER_PROFILE: InvoiceSellerProfile = {
 
 export function offlinePosLocalStorageEntries(): Readonly<Record<string, string>> {
   return {
-    [`intelibill.offlineSales.deviceId.v1:${SHOP_ID}`]: DEVICE_ID,
-    [`intelibill.offlineSales.deviceSettings.v1:${SHOP_ID}:${DEVICE_ID}`]: JSON.stringify({
+    [`sankrav-retail.offlineSales.deviceId.v1:${SHOP_ID}`]: DEVICE_ID,
+    [`sankrav-retail.offlineSales.deviceSettings.v1:${SHOP_ID}:${DEVICE_ID}`]: JSON.stringify({
       shopId: SHOP_ID,
       deviceId: DEVICE_ID,
       label: 'UI audit offline device',
@@ -65,7 +65,7 @@ export async function seedOfflinePosSnapshot(page: Page): Promise<void> {
         ['active-leases', 'key'],
         ['services', 'key'],
       ] as const;
-      const snapshotDb = await openDatabase('intelibill-offline-sales-snapshot', 2, (database) => {
+      const snapshotDb = await openDatabase('sankrav-retail-offline-sales-snapshot', 2, (database) => {
         snapshotStores.forEach(([name, keyPath]) => {
           if (!database.objectStoreNames.contains(name))
             database.createObjectStore(name, { keyPath });
@@ -145,7 +145,7 @@ export async function seedOfflinePosSnapshot(page: Page): Promise<void> {
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
       });
-      const leaseDb = await openDatabase('intelibill-invoice-leases', 1, (database) => {
+      const leaseDb = await openDatabase('sankrav-retail-invoice-leases', 1, (database) => {
         if (!database.objectStoreNames.contains('invoice-leases'))
           database.createObjectStore('invoice-leases', { keyPath: 'key' });
       });

@@ -6,10 +6,10 @@ namespace Sankrav.Retail.Infrastructure.Observability;
 public sealed class RequestTelemetryMetrics
 {
     public const string DatabaseDurationInstrumentName =
-        "intelibill.http.server.database.duration";
+        "sankrav_retail.http.server.database.duration";
 
     public const string DatabaseCommandCountInstrumentName =
-        "intelibill.http.server.database.command.count";
+        "sankrav_retail.http.server.database.command.count";
 
     private readonly Histogram<double> _databaseDuration;
     private readonly Histogram<long> _databaseCommandCount;
@@ -49,10 +49,10 @@ public sealed class RequestTelemetryMetrics
         _databaseCommandCount.Record(commandCount, tags);
 
         Activity.Current?.SetTag(
-            "intelibill.request.database.duration",
+            "sankrav_retail.request.database.duration",
             durationSeconds);
         Activity.Current?.SetTag(
-            "intelibill.request.database.command.count",
+            "sankrav_retail.request.database.command.count",
             commandCount);
     }
 #pragma warning restore CA1062

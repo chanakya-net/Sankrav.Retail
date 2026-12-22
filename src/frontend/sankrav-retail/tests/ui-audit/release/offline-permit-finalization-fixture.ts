@@ -28,7 +28,7 @@ export const SESSION_ID = '50000000-0000-4000-8000-000000000001';
 export const LEASE_ID = '11111111-1111-4111-8111-111111111111';
 export const GRANT_ID = '22222222-2222-4222-8222-222222222222';
 export const ACCOUNT_ID = '44444444-4444-4444-8444-444444444444';
-export const GRANT_SHA256 = '6eceaedcda11fb4caa3d3bc4a9894ed5ebe33141ea01c3d2beee62c58094ba81';
+export const GRANT_SHA256 = '454de04a614ebf8698ad4480364206be43c08b3a7b82bebbd4a375634f255b21';
 export const BATCH_ID = '60000000-0000-4000-8000-000000000001';
 export const ITEM_NAME = 'Permit Proof Rice 1kg';
 export const BARCODE = 'OfflineFinalizationGuard';
@@ -85,7 +85,7 @@ function signerFor(keyId: string, publicKey: KeyObject, privateKey: KeyObject): 
     keyId,
     publicKeySpki: publicKey.export({ type: 'spki', format: 'der' }).toString('base64'),
     sign(fields) {
-      const header = `{"alg":"RS256","typ":"intelibill-offline-permit+v1","kid":"${keyId}"}`;
+      const header = `{"alg":"RS256","typ":"sankrav-retail-offline-permit+v1","kid":"${keyId}"}`;
       const signingInput = `${b64u(header)}.${b64u(JSON.stringify(fields))}`;
       const signature = createSign('RSA-SHA256').update(signingInput).sign(privateKey);
       return `${signingInput}.${b64u(signature)}`;
@@ -239,7 +239,7 @@ export async function installOfflineSaleFixture(page: Page, signer: FixtureSigne
     ({ authValue, shopId, deviceId }) => {
       localStorage.setItem('inventory.auth.session.local', JSON.stringify(authValue));
       localStorage.setItem('inventory.preferences.language', 'en-IN');
-      localStorage.setItem(`intelibill.offlineSales.deviceId.v1:${shopId}`, deviceId);
+      localStorage.setItem(`sankrav-retail.offlineSales.deviceId.v1:${shopId}`, deviceId);
     },
     { authValue: auth, shopId: SHOP_A, deviceId: DEVICE_ID },
   );
@@ -411,10 +411,10 @@ export interface LeaseRow {
   claim?: unknown;
 }
 
-export const readLeaseRow = (page: Page) => readRecord<LeaseRow>(page, 'intelibill-invoice-leases', 'invoice-leases', LEASE_KEY);
-export const writeLeaseRow = (page: Page, row: LeaseRow) => writeRecord(page, 'intelibill-invoice-leases', 'invoice-leases', row);
+export const readLeaseRow = (page: Page) => readRecord<LeaseRow>(page, 'sankrav-retail-invoice-leases', 'invoice-leases', LEASE_KEY);
+export const writeLeaseRow = (page: Page, row: LeaseRow) => writeRecord(page, 'sankrav-retail-invoice-leases', 'invoice-leases', row);
 export const readClockRow = (page: Page) =>
-  readRecord<{ key: string; checkpoint: Record<string, unknown> }>(page, 'intelibill-invoice-leases', 'invoice-leases', CLOCK_KEY);
+  readRecord<{ key: string; checkpoint: Record<string, unknown> }>(page, 'sankrav-retail-invoice-leases', 'invoice-leases', CLOCK_KEY);
 export const readQueueRows = (page: Page) =>
   readAll<{
     key: string;
@@ -428,14 +428,14 @@ export const readQueueRows = (page: Page) =>
       licenceEvidence: { permitId: string; signedPermit: string; leaseId: string };
     }
   }>(
-    page, 'intelibill-offline-sales-queue', 'queued-sales',
+    page, 'sankrav-retail-offline-sales-queue', 'queued-sales',
   );
 
 /** The durable facts a refusal must leave exactly as they were. */
 export async function durableState(page: Page) {
   const lease = await readLeaseRow(page);
   const queue = await readQueueRows(page);
-  const shadow = await readAll<Record<string, unknown>>(page, 'intelibill-offline-shadow-stock', 'shadow-stock');
+  const shadow = await readAll<Record<string, unknown>>(page, 'sankrav-retail-offline-shadow-stock', 'shadow-stock');
   return {
     nextNumber: lease?.lease.nextNumber ?? null,
     remainingCount: lease?.lease.remainingCount ?? null,

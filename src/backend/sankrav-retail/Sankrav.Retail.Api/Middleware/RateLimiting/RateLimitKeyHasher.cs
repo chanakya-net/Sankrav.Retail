@@ -29,7 +29,7 @@ public sealed partial class RateLimitKeyHasher
     /// <summary>The <see cref="RateLimitingOptions.PreviousBucketKey"/> value that names unkeyed hashing.</summary>
     public const string UnkeyedSentinel = "unkeyed";
 
-    private static readonly byte[] UnkeyedLabel = Encoding.UTF8.GetBytes("intelibill.rate-limit.unkeyed.v1\n");
+    private static readonly byte[] UnkeyedLabel = Encoding.UTF8.GetBytes("sankrav-retail.rate-limit.unkeyed.v1\n");
 
     // An empty entry stands for unkeyed hashing.
     private readonly byte[][] _keys;

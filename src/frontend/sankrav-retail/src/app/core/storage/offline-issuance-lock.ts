@@ -5,7 +5,7 @@ import { Injectable } from '@angular/core';
  * device: taking an invoice number and writing its queue row, replacing a lease, attaching a permit, promoting a
  * snapshot. It is acquired outside any IndexedDB transaction and never nested.
  */
-const lockName = (shopId: string) => `intelibill:offline-issuance:${shopId}`;
+const lockName = (shopId: string) => `sankrav-retail:offline-issuance:${shopId}`;
 
 function lockManager(): LockManager | null {
   return typeof navigator !== 'undefined' && navigator.locks && typeof navigator.locks.request === 'function'

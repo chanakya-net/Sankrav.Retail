@@ -19,7 +19,7 @@ export interface OfflinePackStatus {
   readonly lastUpdatedAt: string | null;
 }
 
-const OFFLINE_PACK_KEY = 'intelibill.offlineSales.offlinePack.v1';
+const OFFLINE_PACK_KEY = 'sankrav-retail.offlineSales.offlinePack.v1';
 
 /** Device-level record of the offline pack, beside the per-shop offline device settings. */
 @Injectable({ providedIn: 'root' })

@@ -9,7 +9,7 @@ async function seedLegacySubmission(page: Page) {
   const legacy = await records(page, 'inventory-inbound-batch') as { rows: unknown[] }[];
   const createdAt = new Date().toISOString();
   await page.evaluate(({ rows, createdAt, shopId }) => new Promise<void>((resolve, reject) => {
-    const db = indexedDB.open('intelibill-offline-drafts');
+    const db = indexedDB.open('sankrav-retail-offline-drafts');
     db.onerror = () => reject(db.error);
     db.onsuccess = () => {
       const tx = db.result.transaction('inventory-inbound-submission', 'readwrite');

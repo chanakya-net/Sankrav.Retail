@@ -1,8 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 import { type ApprovedPaletteSpec } from '../fixtures/palette-audit.helper';
 
-const PALETTE_KEY = 'intelibill.merchant.palette.v1';
-const MODE_KEY = 'intelibill.theme.v1';
+const PALETTE_KEY = 'sankrav-retail.merchant.palette.v1';
+const MODE_KEY = 'sankrav-retail.theme.v1';
 
 type Mode = 'light' | 'dark';
 
@@ -27,8 +27,8 @@ export async function assertScreenAppearance(page: Page, spec: ApprovedPaletteSp
   await expect(root).toHaveAttribute('data-theme', mode);
   await expect(page.locator('.screen-controls')).toBeVisible();
   const state = await root.evaluate((element) => ({
-    palette: localStorage.getItem('intelibill.merchant.palette.v1'),
-    mode: localStorage.getItem('intelibill.theme.v1'),
+    palette: localStorage.getItem('sankrav-retail.merchant.palette.v1'),
+    mode: localStorage.getItem('sankrav-retail.theme.v1'),
     canvas: getComputedStyle(element).getPropertyValue('--ib-bg').trim().toLowerCase(),
   }));
   expect(state).toEqual({ palette: spec.id, mode, canvas: spec[mode].canvas.toLowerCase() });

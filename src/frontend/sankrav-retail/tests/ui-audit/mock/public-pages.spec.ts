@@ -173,8 +173,8 @@ async function seedPublicTheme(
 ): Promise<void> {
   await page.addInitScript(
     ([palette, theme]) => {
-      localStorage.setItem('intelibill.merchant.palette.v1', palette);
-      localStorage.setItem('intelibill.theme.v1', theme);
+      localStorage.setItem('sankrav-retail.merchant.palette.v1', palette);
+      localStorage.setItem('sankrav-retail.theme.v1', theme);
     },
     [paletteId, mode] as const,
   );

@@ -28,11 +28,11 @@ export async function expectClockRefusal(page: Page, before: DurableState): Prom
 export async function forceVerifiedRefresh(page: Page, fixture: OfflineSaleFixture): Promise<void> {
   await expect(async () => {
     await page.evaluate(({ shopId, deviceId }) => {
-      const key = `intelibill.offlineSales.deviceSettings.v1:${shopId}:${deviceId}`;
+      const key = `sankrav-retail.offlineSales.deviceSettings.v1:${shopId}:${deviceId}`;
       const current = JSON.parse(localStorage.getItem(key) ?? 'null');
       current.lastCompleteSnapshotAt = '2020-01-01T00:00:00.000Z';
       localStorage.setItem(key, JSON.stringify(current));
-      localStorage.removeItem('intelibill.offlineSales.offlinePackCycle.v1');
+      localStorage.removeItem('sankrav-retail.offlineSales.offlinePackCycle.v1');
       window.dispatchEvent(new Event('online'));
     }, { shopId: SHOP_A, deviceId: DEVICE_ID });
     await page.waitForTimeout(1_500);

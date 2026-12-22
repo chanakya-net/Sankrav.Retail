@@ -9,9 +9,9 @@ internal sealed class NotificationDestinationProtector(
     IDataProtectionProvider protection,
     OpaqueTokenPrimitives tokens)
 {
-    private const string JobPurpose = "InteliBill.Licensing.NotificationDestination/v1";
-    private const string ContactPurpose = "InteliBill.Licensing.BillingContactDestination/v1";
-    private const string ProofPurpose = "InteliBill.Licensing.BillingContactProof/v1";
+    private const string JobPurpose = "Sankrav.Retail.Licensing.NotificationDestination/v1";
+    private const string ContactPurpose = "Sankrav.Retail.Licensing.BillingContactDestination/v1";
+    private const string ProofPurpose = "Sankrav.Retail.Licensing.BillingContactProof/v1";
 
     internal string ProtectJobDestination(
         Guid accountId,

@@ -1,14 +1,15 @@
 # HSN Finder API image. Same digest-pinned SDK/runtime as the merchant and
 # licensing API images; refresh them together, in a reviewed commit. Build with
 # the repository root as the context. The service has its own
-# Directory.Build.props / Directory.Packages.props, so the root ones are not
+# Directory.Build.props / Directory.Packages.props, so the shared ones are not
 # copied. appsettings.secrets.json is excluded by .dockerignore and must stay
 # out of the image: it would override environment variables at startup.
 FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
 WORKDIR /app
 
-COPY ["global.json", "./"]
-COPY [".editorconfig", "Directory.Build.targets", "./"]
+COPY ["src/backend/global.json", "src/backend/"]
+COPY [".editorconfig", "./"]
+COPY ["src/backend/Directory.Build.targets", "src/backend/"]
 COPY ["scripts/quality/SourceSizeAnalyzer.cs", "scripts/quality/"]
 COPY ["src/backend/hsn-finder-ai/Directory.Build.props", "src/backend/hsn-finder-ai/"]
 COPY ["src/backend/hsn-finder-ai/Directory.Packages.props", "src/backend/hsn-finder-ai/"]
@@ -19,7 +20,10 @@ RUN case "$TARGETARCH" in \
         arm64) echo linux-arm64 ;; \
         *) echo "Unsupported architecture: $TARGETARCH" >&2; exit 1 ;; \
     esac > /tmp/rid
-RUN dotnet restore -r "$(cat /tmp/rid)" "src/backend/hsn-finder-ai/Sankrav.Retail.HsnFinder.Api/HsnFinder.Api.csproj"
+# The SDK reads its version pin from the working directory.
+WORKDIR /app/src/backend
+RUN dotnet restore -r "$(cat /tmp/rid)" "hsn-finder-ai/Sankrav.Retail.HsnFinder.Api/HsnFinder.Api.csproj"
+WORKDIR /app
 
 COPY ["src/backend/hsn-finder-ai/", "src/backend/hsn-finder-ai/"]
 

@@ -305,10 +305,10 @@ mobile_paths = triggers(mobile).dig("push", "paths")
 %w[
   .github/workflows/mobile.yml .github/scripts/detect-changed-projects.sh .gitignore
   scripts/quality/mobile* scripts/quality/mobile/** scripts/quality/scope.mjs
-  src/mobile/** src/backend/sankrav-retail/** src/backend/shared/** tests/contracts/**
+  scripts/quality/web-packages.mjs src/mobile/** src/backend/sankrav-retail/** src/backend/shared/** src/backend/tests/contracts/**
   src/frontend/shared/ui/styles/tokens.css src/frontend/shared/ui/src/theme/**
   src/frontend/shared/ui/fonts/** src/frontend/sankrav-retail/public/icons/**
-  src/frontend/sankrav-retail/public/assets/i18n/** package.json bun.lock
+  src/frontend/sankrav-retail/public/assets/i18n/** src/frontend/package.json src/frontend/bun.lock
 ].each { |path| assert(mobile_paths.include?(path), "Missing mobile push filter for #{path}") }
 assert(mobile_paths.last == "!**/*.md", "Skip docs-only pushes for native builds")
 mobile_jobs = mobile.fetch("jobs")
@@ -425,7 +425,7 @@ backend_run = backend_test.fetch("run")
 assert(backend_test.dig("env", "TEST_SHARD") == "${{ matrix.suite.shard }}", "Pass the selected shard to the test loop")
 assert(backend_run.include?('"${project}" == */Sankrav.Retail.Admin.Integration.Tests.csproj'),
        "Only the licensing integration project may receive class filters")
-assert(backend_run.include?("python3 .github/scripts/shard-test-classes.py") &&
+assert(backend_run.include?("python3 ../../.github/scripts/shard-test-classes.py") &&
        !backend_run.match?(/<\s*<\([^\n]*shard-test-classes/), "Do not hide failed discovery in process substitution")
 assert(backend_run.include?('-getProperty:TargetPath') && backend_run.include?('-property:Configuration=Release'),
        "Discover classes from the actual Release target built by MSBuild")
@@ -444,17 +444,25 @@ cache_actions.each do |job_name, action|
   key = cache.dig("with", "key")
   assert(key.include?("runner.os") && key.include?("runner.arch") && key.include?("-backend-"),
          "Use the platform-specific exact key of the shared backend package set")
-  %w[global.json **/Directory.Packages.props **/Directory.Build.props **/*.csproj **/NuGet.Config].each do |input|
+  %w[src/backend/global.json **/Directory.Packages.props **/Directory.Build.props **/*.csproj **/NuGet.Config].each do |input|
     assert(key.include?(input), "Include #{input} in the package-cache fingerprint")
   end
   setup = steps.find { |step| step.fetch("uses", "").start_with?("actions/setup-dotnet@") }
-  assert(setup.dig("with", "global-json-file") == "global.json" && !setup.fetch("with").key?("cache"),
+  assert(setup.dig("with", "global-json-file") == "src/backend/global.json" && !setup.fetch("with").key?("cache"),
          "Keep the SDK pin and do not require absent NuGet lockfiles")
 end
 cache_index = backend_job.fetch("steps").index { |step| step.fetch("uses", "").start_with?("actions/cache@") }
 restore_index = backend_job.fetch("steps").index { |step| step["name"] == "Restore backends" }
 assert(cache_index < restore_index && backend_job.fetch("steps")[restore_index]["run"] == "dotnet restore Sankrav.Retail.slnx",
        "Package caching must precede, not skip, normal restore and vulnerability auditing")
+
+# The SDK finds its version pin and test runner from the working directory, so every dotnet step runs beside them.
+cache_actions.each_key do |job_name|
+  build_jobs.fetch(job_name).fetch("steps").each do |step|
+    next unless step.fetch("run", "").match?(/(?:^|[\s(])dotnet (?:build|msbuild|restore|run|test)\b/)
+    assert(step["working-directory"] == "src/backend", "#{job_name}: run #{step["name"]} in src/backend, beside global.json")
+  end
+end
 
 # Analysis is slow, so it runs once. Nothing may skip it unless the analysis job covers the whole solution.
 analysis_job = build_jobs.fetch("backend_analysis")
@@ -482,7 +490,7 @@ generate_command = backend_steps[generate_step_index].fetch("run").gsub(/\\\n\s*
   "src/backend/licensing/Sankrav.Retail.Admin.Api" => "src/backend/licensing/Dockerfile",
 }.each do |api_project, dockerfile|
   assert(
-    generate_command.match?(%r{dotnet run --project #{Regexp.escape(api_project)} .*-- codegen write}),
+    generate_command.match?(%r{dotnet run --project #{Regexp.escape(api_project.delete_prefix("src/backend/"))} .*-- codegen write}),
     "the backend job must generate the Wolverine handlers of #{api_project}",
   )
   image = File.read(File.join(root, dockerfile))
@@ -498,22 +506,22 @@ end
 # and the backend job already runs them; the solutions must list them so "Build backends" compiles them.
 %w[Domain Application Api].each do |layer|
   project = "Sankrav.Retail.Admin.#{layer}.Unit.Tests"
-  relative = "tests/backend/licensing/unit/#{project}/#{project}.csproj"
+  relative = "src/backend/tests/licensing/unit/#{project}/#{project}.csproj"
   assert(File.exist?(File.join(root, relative)), "#{project} must exist under the licensing test root")
-  assert(File.read(File.join(root, "Sankrav.Retail.slnx")).include?(relative), "#{project} must be in the root solution")
+  assert(File.read(File.join(root, "src/backend/Sankrav.Retail.slnx")).include?(relative.delete_prefix("src/backend/")), "#{project} must be in the full solution")
   assert(
-    File.read(File.join(root, "src/backend/licensing/Sankrav.Retail.Admin.slnx")).include?("../../../#{relative}"),
+    File.read(File.join(root, "src/backend/licensing/Sankrav.Retail.Admin.slnx")).include?(relative.sub("src/backend/", "../")),
     "#{project} must be in the licensing solution",
   )
 end
 
 assert(
-  detect_script.include?('"roots\\":\\"tests/backend/licensing${shared_roots}'),
-  "the licensing suite roots must cover tests/backend/licensing, which holds the unit projects",
+  detect_script.include?('"roots\\":\\"tests/licensing${shared_roots}'),
+  "the licensing suite roots must cover src/backend/tests/licensing, which holds the unit projects",
 )
 
 # LicensingStack: both consumers of shared code are validated together. A change to
-# src/backend/shared (or the root workspace) must build and test the merchant
+# src/backend/shared (or the web workspace) must build and test the merchant
 # and licensing backends, and a shared web change both web apps, each exactly
 # once.
 merchant_paths = %w[
@@ -524,32 +532,31 @@ merchant_paths = %w[
   src/backend/shared/**
   src/frontend/sankrav-retail/**
   src/frontend/shared/**
-  tests/backend/sankrav-retail/**
-  tests/release/**
-  tests/contracts/**
-  Directory.Build.props
-  Directory.Build.targets
+  src/backend/tests/sankrav-retail/**
+  src/backend/tests/release/**
+  src/backend/tests/contracts/**
+  src/backend/Directory.Build.props
+  src/backend/Directory.Build.targets
   .editorconfig
   scripts/quality/SourceSizeAnalyzer.cs
   eng/**
-  NuGet.Config
-  docker-compose.identity.yml
+  src/backend/NuGet.Config
+  src/docker/**
   scripts/identity/**
-  Directory.Packages.props
-  global.json
+  src/backend/Directory.Packages.props
+  src/backend/global.json
 ]
 licensing_and_shared_paths = %w[
   src/backend/licensing/**
   src/frontend/licensing/**
-  tests/backend/licensing/**
-  tests/backend/shared/**
-  tests/contracts/licensing/**
+  src/backend/tests/licensing/**
+  src/backend/tests/shared/**
+  src/backend/tests/contracts/licensing/**
   src/backend/hsn-finder-ai/**
-  tests/backend/hsn-finder-ai/**
-  Sankrav.Retail.slnx
-  package.json
-  bun.lock
-  docker-compose.yml
+  src/backend/tests/hsn-finder-ai/**
+  src/backend/Sankrav.Retail.slnx
+  src/frontend/package.json
+  src/frontend/bun.lock
   scripts/db/**
   scripts/dev/**
   .dockerignore
@@ -580,9 +587,9 @@ assert(
 assert(
   backend_commands.include?("dotnet restore Sankrav.Retail.slnx") &&
     backend_commands.include?("dotnet build Sankrav.Retail.slnx"),
-  "validation must restore and build the root solution so both backends compile against shared code",
+  "validation must restore and build the full solution so both backends compile against shared code",
 )
-%w[tests/backend/sankrav-retail tests/backend/licensing tests/backend/shared].each do |test_root|
+%w[src/backend/tests/sankrav-retail src/backend/tests/licensing src/backend/tests/shared].each do |test_root|
   assert(
     detect_script.include?(test_root),
     "backend test enumeration omits #{test_root}",
@@ -594,22 +601,23 @@ end
   "admin_web" => ["src/frontend/licensing", "admin web"],
 }.each do |job_name, (directory, consumer)|
   web_steps = Array(build_jobs.fetch(job_name)["steps"]).select { |step| step.is_a?(Hash) }
-  root_install = web_steps.select do |step|
-    step.fetch("run", "").include?("bun install --frozen-lockfile") && !step.key?("working-directory")
+  workspace = "src/frontend"
+  workspace_install = web_steps.select do |step|
+    step.fetch("run", "").include?("bun install --frozen-lockfile") && step["working-directory"] == workspace
   end
-  assert(root_install.length == 1, "#{consumer} dependencies must be installed once from the root workspace")
+  assert(workspace_install.length == 1, "#{consumer} dependencies must be installed once from the web workspace")
   assert(
     web_steps.none? do |step|
-      step.key?("working-directory") && step.fetch("run", "").include?("bun install")
+      step["working-directory"] != workspace && step.fetch("run", "").include?("bun install")
     end,
-    "app-local bun install bypasses the root workspace lockfile",
+    "bun install outside src/frontend bypasses the workspace lockfile",
   )
   owned = web_steps.select { |step| step["working-directory"] == directory }
   owned_runs = owned.map { |step| step.fetch("run", "") }.join("\n")
   assert(owned_runs.scan("bun run build").length == 1, "#{consumer} must be built exactly once")
   assert(owned_runs.scan("bun run test").length == 1, "#{consumer} tests must have exactly one owner")
   assert(
-    web_steps.all? { |step| !step.key?("working-directory") || step["working-directory"] == directory },
+    (web_steps - workspace_install).all? { |step| !step.key?("working-directory") || step["working-directory"] == directory },
     "#{job_name} must build and test only the #{consumer}",
   )
 end
@@ -785,7 +793,7 @@ assert(commands(startup_job).include?("test-licensing-startup-without-handlers.s
        "Keep the source-only missing-handler probe in its independent job")
 assert(!commands(startup_job).include?("-- codegen write"), "The missing-handler probe must not generate handlers")
 startup_script = File.read(File.join(root, ".github/scripts/test-licensing-startup-without-handlers.sh"))
-%w[.editorconfig Directory.Build.targets scripts/quality/SourceSizeAnalyzer.cs].each do |input|
+%w[.editorconfig src/backend scripts/quality/SourceSizeAnalyzer.cs].each do |input|
   assert(startup_script.split.include?(input), "The isolated C# build must copy #{input}")
 end
 

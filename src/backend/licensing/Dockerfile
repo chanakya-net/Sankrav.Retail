@@ -3,11 +3,12 @@
 FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
 WORKDIR /app
 
-COPY ["global.json", "./"]
-COPY [".editorconfig", "Directory.Build.targets", "./"]
+COPY ["src/backend/global.json", "src/backend/"]
+COPY [".editorconfig", "./"]
+COPY ["src/backend/Directory.Build.targets", "src/backend/"]
 COPY ["scripts/quality/SourceSizeAnalyzer.cs", "scripts/quality/"]
-COPY ["Directory.Build.props", "./"]
-COPY ["Directory.Packages.props", "./"]
+COPY ["src/backend/Directory.Build.props", "src/backend/"]
+COPY ["src/backend/Directory.Packages.props", "src/backend/"]
 
 # Every project in the API's reference closure, licensing and shared, before
 # restore, so a shared project edit invalidates this layer for both images.
@@ -24,7 +25,10 @@ RUN case "$TARGETARCH" in \
         arm64) echo linux-arm64 ;; \
         *) echo "Unsupported architecture: $TARGETARCH" >&2; exit 1 ;; \
     esac > /tmp/rid
-RUN dotnet restore -r "$(cat /tmp/rid)" "src/backend/licensing/Sankrav.Retail.Admin.Api/Sankrav.Retail.Admin.Api.csproj"
+# The SDK reads its version pin from the working directory.
+WORKDIR /app/src/backend
+RUN dotnet restore -r "$(cat /tmp/rid)" "licensing/Sankrav.Retail.Admin.Api/Sankrav.Retail.Admin.Api.csproj"
+WORKDIR /app
 
 COPY ["src/backend/licensing/", "src/backend/licensing/"]
 COPY ["src/backend/shared/", "src/backend/shared/"]

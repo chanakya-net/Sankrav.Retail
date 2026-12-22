@@ -27,20 +27,28 @@ Cross-service local stack and signed-channel operations: [docs/licensing-rollout
 
 ### Prerequisites
 
-- .NET SDK (`global.json`) and `dotnet-ef` CLI matching EF Core in `Directory.Packages.props`
-- [Bun](https://bun.sh/) (`packageManager` in root `package.json`; never `npm` or `yarn`)
+- .NET SDK (`src/backend/global.json`) and `dotnet-ef` CLI matching EF Core in `src/backend/Directory.Packages.props`
+- [Bun](https://bun.sh/) (`packageManager` in `src/frontend/package.json`; never `npm` or `yarn`)
 - Docker (PostgreSQL, full stack, Testcontainers suites) and OpenSSL (local stack certificates/keys)
+
+### Layout
+
+Build files live with the code they build. Run each tool from its folder.
+
+- `src/backend`: full solution, `global.json`, `NuGet.Config`, shared MSBuild settings. All backend tests, wire contracts and release fixtures are in `src/backend/tests`.
+- `src/frontend`: Bun workspace, `bun.lock`, `node_modules`, ESLint and Stylelint configuration. Each app keeps its tests in its own folder.
+- `src/docker`: Compose files and the gitignored `.env`. `.dockerignore` stays at the root because every image builds from there.
 
 ### Code quality
 
-Run `dotnet build Sankrav.Retail.slnx` for backend checks. With a Node runtime supported by the merchant app,
-run `bun install --frozen-lockfile` and `bun run lint` at the repository root for frontend checks.
-Run `bun run audit:quality` for a [combined, searchable maintainability report](scripts/quality/README.md#combined-maintainability-report).
+Run `dotnet build Sankrav.Retail.slnx` in `src/backend` for backend checks. With a Node runtime supported by the merchant app,
+run `bun install --frozen-lockfile` and `bun run lint` in `src/frontend` for frontend checks.
+Run `bun run audit:quality` in `src/frontend` for a [combined, searchable maintainability report](scripts/quality/README.md#combined-maintainability-report).
 
 ### Single app on the host
 
 ```bash
-docker compose up -d   # PostgreSQL on localhost:5432
+(cd src/docker && docker compose up -d)   # PostgreSQL on localhost:5432
 ```
 
 Follow the project README for the [merchant API](src/backend/sankrav-retail/README.md#build-run-test) or [merchant web](src/frontend/sankrav-retail/README.md#commands).
@@ -49,10 +57,10 @@ Follow the project README for the [merchant API](src/backend/sankrav-retail/READ
 
 ```bash
 scripts/dev/start-registration-stack.sh                                          # build and start both apps (observe-only default)
-INTELIBILL_LICENSING_ENFORCEMENT_ENABLED=true scripts/dev/start-registration-stack.sh up -d   # enable licence enforcement locally
+SANKRAV_RETAIL_LICENSING_ENFORCEMENT_ENABLED=true scripts/dev/start-registration-stack.sh up -d   # enable licence enforcement locally
 scripts/dev/start-registration-stack.sh prepare-owner owner@example.local ref-1  # bootstrap first Sankrav Retail Admin owner on a fresh DB
 scripts/dev/start-registration-stack.sh down                                     # stop and keep data (add -v to wipe both databases)
-docker compose --profile full up -d --build frontend                             # merchant API and web only
+(cd src/docker && docker compose --profile full up -d --build frontend)         # merchant API and web only
 ```
 
 Generated certificates and keys live in gitignored `.env.registration/`. For a clean reset, run `down -v` and delete `.env.registration/` together so `mfa-key.fingerprint` stays aligned ([docs/licensing-rollout.md](docs/licensing-rollout.md)).

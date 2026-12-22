@@ -25,7 +25,7 @@ function makeRecord(overrides: Partial<PurchaseOrderDraftRecord> = {}): Purchase
 
 function seedLegacyV1Draft(shopId: string, notes: string): Promise<void> {
   return new Promise<void>((resolve, reject) => {
-    const open = indexedDB.open('intelibill-purchase-order-drafts', 1);
+    const open = indexedDB.open('sankrav-retail-purchase-order-drafts', 1);
     open.onupgradeneeded = () => {
       open.result.createObjectStore('purchase-order-drafts', { keyPath: 'shopId' });
     };

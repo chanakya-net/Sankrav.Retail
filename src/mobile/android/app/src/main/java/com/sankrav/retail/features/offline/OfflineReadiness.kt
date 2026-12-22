@@ -28,8 +28,8 @@ internal fun offlineRestriction(
 }
 
 internal object InvoiceUnits {
-    const val GRANT_TYPE = "intelibill-offline-grant+v1"
-    const val PERMIT_TYPE = "intelibill-offline-permit+v1"
+    const val GRANT_TYPE = "sankrav-retail-offline-grant+v1"
+    const val PERMIT_TYPE = "sankrav-retail-offline-permit+v1"
 
     fun exact(
         decimal: String,

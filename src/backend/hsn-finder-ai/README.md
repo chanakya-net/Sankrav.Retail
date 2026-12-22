@@ -2,18 +2,18 @@
 
 Stateless ASP.NET Core service that suggests HSN codes and GST rates using an OpenAI-compatible model and looks up GST registrations by GSTIN through a configurable upstream provider (`IndiaCos` or `GstinApi`). Deployment identifiers retain their historical names (`hsn-finder` in Docker Compose, `intelibill-dev-hsn-finder` in Azure, and `HsnService` in merchant API settings).
 
-It shares no code with the other backends. Target framework and package versions are pinned in its `.csproj` files (SDK in root `global.json`), and local `Directory.Build.props` / `Directory.Packages.props` disable root build settings and Central Package Management — never add its packages to the root `Directory.Packages.props`.
+It shares no code with the other backends. Target framework and package versions are pinned in its `.csproj` files (SDK in `src/backend/global.json`), and local `Directory.Build.props` / `Directory.Packages.props` disable the shared build settings and Central Package Management — never add its packages to the root `Directory.Packages.props`.
 
 Contracts, security rules, and operational traps: [architecture_doc/architecture.md](architecture_doc/architecture.md).
 
 ## Build, run, test
 
-Run from the repository root:
+Run `dotnet` from `src/backend`, where `global.json` pins the SDK and the test runner:
 
 ```bash
-dotnet build src/backend/hsn-finder-ai/Sankrav.Retail.HsnFinder.sln
-dotnet run --project src/backend/hsn-finder-ai/Sankrav.Retail.HsnFinder.Api/HsnFinder.Api.csproj   # http://localhost:5000
-dotnet test --solution src/backend/hsn-finder-ai/Sankrav.Retail.HsnFinder.sln
+dotnet build hsn-finder-ai/Sankrav.Retail.HsnFinder.sln
+dotnet run --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api/HsnFinder.Api.csproj   # http://localhost:5000
+dotnet test --solution hsn-finder-ai/Sankrav.Retail.HsnFinder.sln
 ```
 
 The API reference is served at `/scalar/v1` without authentication.
@@ -26,15 +26,15 @@ Option defaults live in `Sankrav.Retail.HsnFinder.Api/appsettings.json` and the 
 - **Local secret precedence trap**: gitignored `Sankrav.Retail.HsnFinder.Api/appsettings.secrets.json` (copy from `appsettings.secrets.json.example`) and `dotnet user-secrets` are loaded **after** environment variables and override them:
 
   ```bash
-  dotnet user-secrets set "Ai:ApiKey" "<provider key>" --project src/backend/hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
-  dotnet user-secrets set "Ai:Model" "<model>" --project src/backend/hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
-  dotnet user-secrets set "ApiKey:Key" "<shared service key>" --project src/backend/hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
-  dotnet user-secrets set "GstLookup:IndiaCos:ApiKey" "<IndiaCos key>" --project src/backend/hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
+  dotnet user-secrets set "Ai:ApiKey" "<provider key>" --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
+  dotnet user-secrets set "Ai:Model" "<model>" --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
+  dotnet user-secrets set "ApiKey:Key" "<shared service key>" --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
+  dotnet user-secrets set "GstLookup:IndiaCos:ApiKey" "<IndiaCos key>" --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
   ```
 
 ## Local Docker stack
 
-`docker compose --profile full up -d --build` runs `hsn-finder` on `http://127.0.0.1:5279` and wires the merchant API to it using `INTELIBILL_HSN_*` and `INTELIBILL_GST_LOOKUP_*` from the gitignored root `.env` (see `docker-compose.yml`).
+`docker compose --profile full up -d --build` in `src/docker` runs `hsn-finder` on `http://127.0.0.1:5279` and wires the merchant API to it using `SANKRAV_RETAIL_HSN_*` and `SANKRAV_RETAIL_GST_LOOKUP_*` from the gitignored `src/docker/.env` (see `src/docker/docker-compose.yml`).
 
 ## Azure Dev
 

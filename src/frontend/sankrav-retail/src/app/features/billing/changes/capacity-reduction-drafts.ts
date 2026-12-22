@@ -17,7 +17,7 @@ export interface CapacityReductionDraft {
 
 export class InvalidCapacityReductionDraft extends Error {}
 
-const prefix = 'intelibill.billing.capacity-reduction.v1:';
+const prefix = 'sankrav-retail.billing.capacity-reduction.v1:';
 
 @Injectable({ providedIn: 'root' })
 export class CapacityReductionDrafts {

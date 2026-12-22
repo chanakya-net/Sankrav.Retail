@@ -276,8 +276,8 @@ export async function switchPaletteViaSiblingTab(
     );
     await sibling.goto('/__palette-sync-helper');
     await sibling.evaluate((nextId) => {
-      if (nextId === null) localStorage.removeItem('intelibill.merchant.palette.v1');
-      else localStorage.setItem('intelibill.merchant.palette.v1', nextId);
+      if (nextId === null) localStorage.removeItem('sankrav-retail.merchant.palette.v1');
+      else localStorage.setItem('sankrav-retail.merchant.palette.v1', nextId);
     }, paletteId);
   } finally {
     await sibling.close();

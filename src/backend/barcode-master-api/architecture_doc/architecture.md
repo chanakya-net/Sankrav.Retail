@@ -1,6 +1,6 @@
 # Barcode Master API Architecture
 
-Scope: `src/backend/barcode-master-api/` and `tests/backend/barcode-master-api/`. Setup and commands: [../README.md](../README.md).
+Scope: `src/backend/barcode-master-api/` and `src/backend/tests/barcode-master-api/`. Setup and commands: [../README.md](../README.md).
 
 ## Non-obvious quirks and constraints
 
