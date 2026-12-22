@@ -2,7 +2,7 @@ import type { OfflinePermitDisplaySummary } from '../../../core/storage/offline-
 import type { InvoiceLeaseLicenceEvidenceDto } from '../services/sale.models';
 
 export const OFFLINE_PERMIT_VERSION = 1;
-export const OFFLINE_PERMIT_TYPE = 'intelibill-offline-permit+v1';
+export const OFFLINE_PERMIT_TYPE = 'sankrav-retail-offline-permit+v1';
 export const OFFLINE_PERMIT_MAX_TOKEN_LENGTH = 8192;
 
 const BASE64URL_SEGMENT = /^[A-Za-z0-9_-]+$/;

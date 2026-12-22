@@ -5,9 +5,11 @@ import { fileURLToPath } from 'node:url';
 import { repositoryPath } from './scope.mjs';
 
 const targets = '-p:CustomAfterMicrosoftCommonTargets=' + resolve('scripts/quality/audit.targets');
-const solution = 'Sankrav.Retail.slnx';
+const root = resolve('src/backend');
+const solution = join(root, 'Sankrav.Retail.slnx');
+// The SDK reads global.json from its working directory.
 // Keep MSBuild project references and compiler paths on the same physical checkout when the shell used a symlink.
-const dotnetOptions = { stdio: 'inherit', env: { ...process.env, PWD: process.cwd() } };
+const dotnetOptions = { stdio: 'inherit', cwd: root, env: { ...process.env, PWD: root } };
 
 export function collectResults(files, results, seen) {
   for (const result of results) {
@@ -60,6 +62,7 @@ export function backend(paths, directory) {
   const input = join(directory, 'input.json');
   const output = join(directory, 'symbols.json');
   writeFileSync(input, JSON.stringify({ files }));
-  execFileSync('dotnet', ['run', '--file', 'scripts/quality/Symbols.cs', targets, '--', input, output], dotnetOptions);
+  const symbols = resolve('scripts/quality/Symbols.cs');
+  execFileSync('dotnet', ['run', '--file', symbols, targets, '--', process.cwd(), input, output], dotnetOptions);
   return { files: JSON.parse(readFileSync(output, 'utf8')), missing, buildFailed: build.status !== 0 };
 }

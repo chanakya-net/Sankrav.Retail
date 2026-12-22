@@ -14,7 +14,7 @@ const session = '/api/admin/auth/session';
 const invitations = '/api/admin/invitations/context';
 const context = '/api/admin/auth/sign-in/context';
 const refresh = '/api/admin/auth/refresh';
-const coordinationKey = 'intelibill.admin.session-coordination.v1';
+const coordinationKey = 'sankrav-retail.admin.session-coordination.v1';
 const unauthorized = { status: 401, statusText: 'Unauthorized' };
 const snapshot = () => ({ capabilities: ['admin.invitations.manage'], accessExpiresAt: new Date(Date.now() + 60_000).toISOString() });
 
@@ -330,6 +330,6 @@ describe('admin session renewal', () => {
     backend.expectOne(session).flush(null, unauthorized);
     await renew(backend, (rotation) => rotation.flush({ accessExpiresAt: new Date().toISOString() }));
     await vi.waitFor(() => backend.expectOne(session).flush(snapshot()));
-    expect(names).toEqual(['intelibill-admin-session-renewal', 'intelibill-admin-session-renewal']);
+    expect(names).toEqual(['sankrav-retail-admin-session-renewal', 'sankrav-retail-admin-session-renewal']);
   });
 });

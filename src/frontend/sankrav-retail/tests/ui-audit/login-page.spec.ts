@@ -84,8 +84,8 @@ async function loadAndAssertLoginSurface(
   mode: 'light' | 'dark',
 ): Promise<void> {
   await page.addInitScript((selectedMode) => {
-    localStorage.setItem('intelibill.theme.v1', selectedMode);
-    localStorage.removeItem('intelibill.merchant.palette.v1');
+    localStorage.setItem('sankrav-retail.theme.v1', selectedMode);
+    localStorage.removeItem('sankrav-retail.merchant.palette.v1');
   }, mode);
   await mockExternalRequests(page);
   await page.goto('/auth/logout-callback');

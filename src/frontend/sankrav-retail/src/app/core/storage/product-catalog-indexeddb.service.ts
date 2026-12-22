@@ -17,7 +17,7 @@ interface CatalogRecord {
 @Injectable({ providedIn: 'root' })
 export class ProductCatalogIndexedDbService {
   private readonly store = new KeyValueIndexedDbStore<CatalogRecord>(
-    'intelibill-product-catalog',
+    'sankrav-retail-product-catalog',
     1,
     'product-catalog',
     'shopId',

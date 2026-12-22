@@ -183,7 +183,7 @@ describe('AuthService (token flows)', () => {
 
   it('adopts a rotated session broadcast from another tab', () => {
     const { service } = t.setup();
-    const externalTab = new FakeBroadcastChannel('intelibill.auth.session');
+    const externalTab = new FakeBroadcastChannel('sankrav-retail.auth.session');
     const rotatedSession = buildSession({
       accessToken: 'broadcast-access-token',
       refreshToken: 'broadcast-refresh-token',

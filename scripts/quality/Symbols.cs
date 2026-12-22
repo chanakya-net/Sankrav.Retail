@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-var input = JsonSerializer.Deserialize<Audit>(File.ReadAllText(args[0]), JsonSerializerOptions.Web)!;
+var input = JsonSerializer.Deserialize<Audit>(File.ReadAllText(args[1]), JsonSerializerOptions.Web)!;
 foreach (var (file, findings) in input.Files)
 {
     if (findings.Count == 0)
@@ -13,7 +13,7 @@ foreach (var (file, findings) in input.Files)
         continue;
     }
 
-    var tree = CSharpSyntaxTree.ParseText(File.ReadAllText(file));
+    var tree = CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(args[0], file)));
     var root = tree.GetRoot();
     foreach (var issue in findings)
     {
@@ -28,7 +28,7 @@ foreach (var (file, findings) in input.Files)
         issue.Member = string.Join(" → ", parents.Reverse().Select(Name).Where(name => name.Length > 0));
     }
 }
-File.WriteAllText(args[1], JsonSerializer.Serialize(input.Files, JsonSerializerOptions.Web));
+File.WriteAllText(args[2], JsonSerializer.Serialize(input.Files, JsonSerializerOptions.Web));
 
 static string Name(SyntaxNode node) => node switch
 {

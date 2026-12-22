@@ -15,7 +15,7 @@ describe('live API fixture safety', () => {
 
     try {
       requireLiveConfig({
-        INTELIBILL_LIVE_SESSION_FILE: secret, INTELIBILL_LIVE_APP_URL: 'https://example.org',
+        SANKRAV_RETAIL_LIVE_SESSION_FILE: secret, SANKRAV_RETAIL_LIVE_APP_URL: 'https://example.org',
       });
     } catch (error) {
       message = error instanceof Error ? error.message : String(error);

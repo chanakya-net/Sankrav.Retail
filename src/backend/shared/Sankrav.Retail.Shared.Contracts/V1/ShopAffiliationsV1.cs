@@ -53,9 +53,9 @@ public sealed record ShopAffiliationAcknowledgementV1(Guid EventId, string Statu
 public static class ShopAffiliationDeliveryV1
 {
     public const string Section = "ShopAffiliationDelivery";
-    public const string Issuer = "InteliBill.Merchant.Affiliation";
-    public const string Audience = "InteliBill.Licensing.Affiliation";
-    public const string TokenType = "intelibill-shop-affiliation+jwt";
+    public const string Issuer = "Sankrav.Retail.Merchant.Affiliation";
+    public const string Audience = "Sankrav.Retail.Licensing.Affiliation";
+    public const string TokenType = "sankrav-retail-shop-affiliation+jwt";
     public const int LifetimeSeconds = 60;
     public const int MaximumBodyBytes = 8192;
 }

@@ -25,7 +25,7 @@ public sealed class AdminSessionOptions
         try
         {
             return new SymmetricSecurityKey(HKDF.DeriveKey(HashAlgorithmName.SHA256, root, 32,
-                info: "intelibill-admin/access-signing/v1"u8.ToArray()));
+                info: "sankrav-retail-admin/access-signing/v1"u8.ToArray()));
         }
         finally
         {
@@ -48,9 +48,9 @@ public sealed class AdminSessionOptions
 /// </summary>
 public sealed class AdminAccessTokens(IOptions<AdminSessionOptions> options, TimeProvider clock)
 {
-    private const string Issuer = "InteliBill.Licensing.Admin";
-    private const string Audience = "InteliBill.ProviderConsole";
-    private const string TokenType = "intelibill-admin-access+jwt";
+    private const string Issuer = "Sankrav.Retail.Licensing.Admin";
+    private const string Audience = "Sankrav.Retail.ProviderConsole";
+    private const string TokenType = "sankrav-retail-admin-access+jwt";
     private const string SessionClaim = "sid";
     private readonly SymmetricSecurityKey? _key = options.Value.DeriveKey();
     private readonly JwtSecurityTokenHandler _handler = new() { MapInboundClaims = false, MaximumTokenSizeInBytes = 2048 };

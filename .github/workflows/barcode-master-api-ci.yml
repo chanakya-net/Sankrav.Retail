@@ -8,10 +8,11 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
     paths:
       - .github/workflows/barcode-master-api-ci.yml
       - src/backend/barcode-master-api/**
-      - tests/backend/barcode-master-api/**
-      - global.json
+      - src/backend/tests/barcode-master-api/**
+      - src/backend/global.json
       - .editorconfig
-      - Directory.Build.targets
+      - src/backend/Directory.Build.targets
+      - src/backend/NuGet.Config
       - scripts/quality/SourceSizeAnalyzer.cs
   push:
     branches:
@@ -19,10 +20,11 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
     paths:
       - .github/workflows/barcode-master-api-ci.yml
       - src/backend/barcode-master-api/**
-      - tests/backend/barcode-master-api/**
-      - global.json
+      - src/backend/tests/barcode-master-api/**
+      - src/backend/global.json
       - .editorconfig
-      - Directory.Build.targets
+      - src/backend/Directory.Build.targets
+      - src/backend/NuGet.Config
       - scripts/quality/SourceSizeAnalyzer.cs
   workflow_dispatch:
 
@@ -34,12 +36,15 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  SOLUTION: src/backend/barcode-master-api/BarcodeAPI.sln
+  SOLUTION: barcode-master-api/BarcodeAPI.sln
 
 jobs:
   build-and-test:
     name: Build and test barcode-master-api
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/backend
 
     steps:
       - name: Checkout
@@ -50,7 +55,7 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          global-json-file: global.json
+          global-json-file: src/backend/global.json
 
       - name: Restore
         run: dotnet restore "${SOLUTION}"

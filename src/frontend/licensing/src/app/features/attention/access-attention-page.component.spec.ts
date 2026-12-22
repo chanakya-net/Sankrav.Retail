@@ -32,7 +32,7 @@ import { AccessAttentionPageComponent } from './access-attention-page.component'
 import { requiredValue } from '../../../../tests/helpers/required-value';
 
 const contract = JSON.parse(
-  readFileSync(join(process.cwd(), '../../../tests/contracts/licensing/access-attention-v1.json'), 'utf-8'),
+  readFileSync(join(process.cwd(), '../../backend/tests/contracts/licensing/access-attention-v1.json'), 'utf-8'),
 ) as { sample: AccessAttentionResponse };
 const sample = contract.sample;
 

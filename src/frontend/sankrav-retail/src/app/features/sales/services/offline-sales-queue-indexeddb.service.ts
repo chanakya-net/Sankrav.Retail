@@ -50,7 +50,7 @@ const EMPTY_STATUS_COUNTS: Record<OfflineSaleQueueStatus, number> = {
 
 @Injectable({ providedIn: 'root' })
 export class OfflineSalesQueueIndexedDbService {
-  private readonly databaseName = 'intelibill-offline-sales-queue';
+  private readonly databaseName = 'sankrav-retail-offline-sales-queue';
   private readonly databaseVersion = 1;
   private readonly storeName = 'queued-sales';
 

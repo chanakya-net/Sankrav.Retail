@@ -8,10 +8,10 @@ namespace Sankrav.Retail.Shared.Web.Persistence;
 /// </summary>
 public static class RowLockQueryableExtensions
 {
-    internal const string UpdateTag = "intelibill:lock:for-update";
-    internal const string NoKeyUpdateTag = "intelibill:lock:for-no-key-update";
-    internal const string ShareTag = "intelibill:lock:for-share";
-    internal const string SkipLockedTag = "intelibill:lock:for-update-skip-locked";
+    internal const string UpdateTag = "sankrav-retail:lock:for-update";
+    internal const string NoKeyUpdateTag = "sankrav-retail:lock:for-no-key-update";
+    internal const string ShareTag = "sankrav-retail:lock:for-share";
+    internal const string SkipLockedTag = "sankrav-retail:lock:for-update-skip-locked";
 
     public static IQueryable<T> ForUpdate<T>(this IQueryable<T> query) => query.TagWith(UpdateTag);
 

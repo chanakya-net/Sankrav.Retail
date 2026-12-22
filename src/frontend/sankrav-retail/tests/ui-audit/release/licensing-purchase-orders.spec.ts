@@ -98,7 +98,7 @@ async function pending(page: Page) {
   return page.evaluate(
     async (owner) => {
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const open = indexedDB.open('intelibill-purchase-receiving', 2);
+        const open = indexedDB.open('sankrav-retail-purchase-receiving', 2);
         open.onsuccess = () => resolve(open.result);
         open.onerror = () => reject(open.error);
       });
@@ -196,7 +196,7 @@ test('retries a failed IndexedDB read on the expired detail page', async ({ page
     const open = IDBFactory.prototype.open;
     let failOnce = true;
     IDBFactory.prototype.open = function (name, version) {
-      if (failOnce && name === 'intelibill-purchase-receiving') {
+      if (failOnce && name === 'sankrav-retail-purchase-receiving') {
         failOnce = false;
         throw new DOMException('One-shot receiving fixture failure', 'UnknownError');
       }

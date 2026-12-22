@@ -110,23 +110,18 @@ case "${1:-up}" in
     ;;
 esac
 
-# Compose derives the project name from the directory the same way: lower case, [a-z0-9_-] only, and no
-# leading separator.
+# Matches the name stated in src/docker/docker-compose.yml.
 compose_project_name() {
-  if [[ -n "${COMPOSE_PROJECT_NAME:-}" ]]; then
-    printf '%s' "$COMPOSE_PROJECT_NAME"
-    return 0
-  fi
-  basename "$PWD" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9_-' | sed 's/^[_-]*//'
+  printf '%s' "${COMPOSE_PROJECT_NAME:-sankrav-retail}"
 }
 
 # A key generated now cannot read what an earlier key encrypted. The fingerprint below lives beside the key, so
 # it cannot notice both being deleted together; the database volume outliving them is the sign of that.
 refuse_new_mfa_key_over_existing_database() {
-  if [[ -n "${INTELIBILL_ADMIN_MFA_LOCAL_KEY:-}" || -f "$REGISTRATION_LOCAL_DIR/mfa-key" ]]; then
+  if [[ -n "${SANKRAV_RETAIL_ADMIN_MFA_LOCAL_KEY:-}" || -f "$REGISTRATION_LOCAL_DIR/mfa-key" ]]; then
     return 0
   fi
-  if [[ "${INTELIBILL_ACCEPT_NEW_MFA_KEY:-}" == 1 ]]; then
+  if [[ "${SANKRAV_RETAIL_ACCEPT_NEW_MFA_KEY:-}" == 1 ]]; then
     return 0
   fi
   local volume
@@ -140,9 +135,9 @@ Generating a new admin MFA key would leave the administrator TOTP secrets and re
 unreadable (503 Mfa.KeyUnavailable).
 
 To continue:
-  - Restore the earlier key to $REGISTRATION_LOCAL_DIR/mfa-key, or export it as INTELIBILL_ADMIN_MFA_LOCAL_KEY.
+  - Restore the earlier key to $REGISTRATION_LOCAL_DIR/mfa-key, or export it as SANKRAV_RETAIL_ADMIN_MFA_LOCAL_KEY.
   - Or, if no administrator has enrolled MFA in that database yet, accept a new key:
-      INTELIBILL_ACCEPT_NEW_MFA_KEY=1 scripts/dev/start-registration-stack.sh
+      SANKRAV_RETAIL_ACCEPT_NEW_MFA_KEY=1 scripts/dev/start-registration-stack.sh
   - Or reset the local database volume for a clean start:
       scripts/dev/start-registration-stack.sh down -v
 EOF
@@ -151,7 +146,7 @@ EOF
 
 # A fingerprint whose key file is gone describes nothing, and would refuse the key generated next.
 discard_fingerprint_of_missing_mfa_key() {
-  if [[ -z "${INTELIBILL_ADMIN_MFA_LOCAL_KEY:-}" && ! -f "$REGISTRATION_LOCAL_DIR/mfa-key" ]]; then
+  if [[ -z "${SANKRAV_RETAIL_ADMIN_MFA_LOCAL_KEY:-}" && ! -f "$REGISTRATION_LOCAL_DIR/mfa-key" ]]; then
     rm -f "$REGISTRATION_LOCAL_DIR/mfa-key.fingerprint"
   fi
 }
@@ -168,11 +163,11 @@ existing_mfa_key_or_placeholder() {
 if [[ "$starts_services" == 1 ]]; then
   refuse_new_mfa_key_over_existing_database
   discard_fingerprint_of_missing_mfa_key
-  REGISTRATION_MFA_KEY="${INTELIBILL_ADMIN_MFA_LOCAL_KEY:-$(read_local_key mfa-key)}"
+  REGISTRATION_MFA_KEY="${SANKRAV_RETAIL_ADMIN_MFA_LOCAL_KEY:-$(read_local_key mfa-key)}"
 else
-  REGISTRATION_MFA_KEY="${INTELIBILL_ADMIN_MFA_LOCAL_KEY:-$(existing_mfa_key_or_placeholder)}"
+  REGISTRATION_MFA_KEY="${SANKRAV_RETAIL_ADMIN_MFA_LOCAL_KEY:-$(existing_mfa_key_or_placeholder)}"
 fi
-REGISTRATION_SESSION_KEY="${INTELIBILL_ADMIN_SESSION_SIGNING_KEY:-$(read_local_key session-key)}"
+REGISTRATION_SESSION_KEY="${SANKRAV_RETAIL_ADMIN_SESSION_SIGNING_KEY:-$(read_local_key session-key)}"
 export REGISTRATION_MFA_KEY REGISTRATION_SESSION_KEY
 
 check_mfa_key_fingerprint() {
@@ -190,11 +185,11 @@ Starting licensing-api with a different MFA root key breaks existing administrat
 
 Common causes:
   1. $REGISTRATION_LOCAL_DIR/mfa-key was edited or replaced on its own.
-  2. An exported INTELIBILL_ADMIN_MFA_LOCAL_KEY environment variable is overriding $REGISTRATION_LOCAL_DIR/mfa-key,
+  2. An exported SANKRAV_RETAIL_ADMIN_MFA_LOCAL_KEY environment variable is overriding $REGISTRATION_LOCAL_DIR/mfa-key,
      or was set on earlier runs and is not set now.
 
 To recover:
-  - Unset INTELIBILL_ADMIN_MFA_LOCAL_KEY if it is overriding $REGISTRATION_LOCAL_DIR/mfa-key unexpectedly.
+  - Unset SANKRAV_RETAIL_ADMIN_MFA_LOCAL_KEY if it is overriding $REGISTRATION_LOCAL_DIR/mfa-key unexpectedly.
   - Restore the matching mfa-key to $REGISTRATION_LOCAL_DIR/mfa-key if you have a backup for this database.
   - Or reset the local database volume and remove the fingerprint file for a clean start:
       scripts/dev/start-registration-stack.sh down -v
@@ -215,9 +210,9 @@ if [[ "$starts_services" == 1 ]]; then
   check_mfa_key_fingerprint
 fi
 
-compose=(docker compose -f docker-compose.yml -f scripts/dev/registration-compose.yml --profile full)
+compose=(docker compose -f src/docker/docker-compose.yml -f scripts/dev/registration-compose.yml --profile full)
 if [[ "${RETAIL_ACCOUNT_STACK:-0}" == 1 ]]; then
-  compose+=(-f docker-compose.identity.yml)
+  compose+=(-f src/docker/docker-compose.identity.yml)
 fi
 if [[ "${1:-}" == prepare-owner ]]; then
   if [[ "$#" != 3 ]]; then
@@ -225,11 +220,11 @@ if [[ "${1:-}" == prepare-owner ]]; then
     exit 2
   fi
   exec "${compose[@]}" run -T --rm --no-deps -e DOTNET_ENVIRONMENT=Development \
-    -e LicensingMigrationDatabase__Host=postgres -e LicensingMigrationDatabase__Database=intelibill_licensing_dev \
-    -e LicensingMigrationDatabase__Username=intelibill_licensing_migrator \
-    -e LicensingMigrationDatabase__Password=intelibill_licensing_migrator_password \
+    -e LicensingMigrationDatabase__Host=postgres -e LicensingMigrationDatabase__Database=sankrav_retail_licensing_dev \
+    -e LicensingMigrationDatabase__Username=sankrav_retail_licensing_migrator \
+    -e LicensingMigrationDatabase__Password=sankrav_retail_licensing_migrator_password \
     licensing-api bootstrap-admin prepare --verified-email "$2" --verification-reference "$3" \
-    --admin-origin "http://localhost:${INTELIBILL_ADMIN_WEB_PORT:-4001}"
+    --admin-origin "http://localhost:${SANKRAV_RETAIL_ADMIN_WEB_PORT:-4001}"
 fi
 if [[ "$#" == 0 ]]; then
   set -- up --build -d

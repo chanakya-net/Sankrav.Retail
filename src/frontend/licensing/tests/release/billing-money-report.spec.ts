@@ -20,7 +20,7 @@ import { expectContrastAtLeast, hexToCssRgb } from '../../../sankrav-retail/test
 // assets are the real production build. This proves what the built report shows for those facts, not live provider
 // money, and nothing here is bank settlement evidence.
 const contract = JSON.parse(
-  readFileSync(resolve('../../../tests/contracts/licensing/billing-money-report-v1.json'), 'utf-8'),
+  readFileSync(resolve('../../backend/tests/contracts/licensing/billing-money-report-v1.json'), 'utf-8'),
 ) as { sample: BillingMoneyReport };
 const sample = contract.sample;
 const receipt = sample.items[3];

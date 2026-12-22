@@ -56,7 +56,7 @@ export class ReceiptCostCorrectionDraftService extends FinancialActionDraftStore
   constructor() {
     super({
       diagnosticName: 'ReceiptCostCorrection',
-      namespace: 'intelibill-receipt-cost-corrections',
+      namespace: 'sankrav-retail-receipt-cost-corrections',
       conflict: () => new Error('Receipt cost correction changed in another tab or is frozen.'),
       payload: (draft, operationKey) => ({ ...draft.request, operationKey }),
       externalKey: () => `receipt-cost-${crypto.randomUUID()}`,

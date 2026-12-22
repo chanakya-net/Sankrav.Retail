@@ -16,7 +16,7 @@ export interface SyncedDraft {
 @Injectable({ providedIn: 'root' })
 export class BillingDocumentDrafts extends PaymentDraftStore<InvoiceIntent> {
   constructor() {
-    super('intelibill.admin.billing-documents');
+    super('sankrav-retail.admin.billing-documents');
   }
 
   /** Completes local settlement and re-reads revision independently of the server write. */

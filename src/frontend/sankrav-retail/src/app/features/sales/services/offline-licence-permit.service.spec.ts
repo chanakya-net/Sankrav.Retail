@@ -17,8 +17,8 @@ import { OFFLINE_PERMIT_PUBLIC_KEYS } from '../utils/offline-permit-signature';
 import { OfflineLicencePermitService } from './offline-licence-permit.service';
 import { requiredValue } from '../../../../../tests/helpers/required-value';
 
-const PERMIT_FIXTURE_PATH = resolve(process.cwd(), '../../../tests/contracts/licensing/offline-permit-v1.json');
-const DELIVERY_FIXTURE_PATH = resolve(process.cwd(), '../../../tests/contracts/licensing/offline-permit-delivery-v1.json');
+const PERMIT_FIXTURE_PATH = resolve(process.cwd(), '../../backend/tests/contracts/licensing/offline-permit-v1.json');
+const DELIVERY_FIXTURE_PATH = resolve(process.cwd(), '../../backend/tests/contracts/licensing/offline-permit-delivery-v1.json');
 
 const permitFixture = JSON.parse(readFileSync(PERMIT_FIXTURE_PATH, 'utf8')) as {
   key: { keyId: string; publicKeySpki: string };

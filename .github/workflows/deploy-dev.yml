@@ -1,6 +1,7 @@
 name: Infra and App Deployment
 run-name: "${{ github.workflow }} · ${{ inputs.action }} · ${{ github.event.pull_request.number && format('PR #{0}', github.event.pull_request.number) || github.ref_name }}"
 
+# PAUSED: the deployment flow is being rebuilt after the rename to Sankrav Retail. The first step stops every run.
 # Deploys to Dev by hand from main. Images come from the latest verified Build runs (build.yml).
 "on":
   workflow_dispatch:
@@ -53,6 +54,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Every job below needs this one, so nothing signs in to Azure or deploys while this step is here.
+      - name: Stop while deployment is paused
+        run: |
+          echo "::error::Deployment is paused until the flow is rebuilt for Sankrav Retail. Nothing was deployed."
+          exit 1
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

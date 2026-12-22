@@ -35,7 +35,7 @@ internal sealed class AdminFixtureSessionHandler(
     IOptions<AdminFixtureOptions> fixture, TimeProvider clock, IHostEnvironment environment)
     : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
-    internal const string FixtureCookieName = "Intelibill.Admin.FixtureSession";
+    internal const string FixtureCookieName = "Sankrav.Retail.Admin.FixtureSession";
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {

@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace Intelibill.Infrastructure.Migrations;
+namespace Sankrav.Retail.Infrastructure.Migrations;
 
 /// <summary>
 /// The complete merchant schema: tables, functions, triggers, row security policies,
@@ -16,7 +16,7 @@ namespace Intelibill.Infrastructure.Migrations;
 /// </remarks>
 public partial class Baseline : Migration
 {
-    private const string Script = "Intelibill.Infrastructure.Migrations.Baseline.sql";
+    private const string Script = "Sankrav.Retail.Infrastructure.Migrations.Baseline.sql";
 
     protected override void Up(MigrationBuilder migrationBuilder) =>
         migrationBuilder.Sql(ReadScript());

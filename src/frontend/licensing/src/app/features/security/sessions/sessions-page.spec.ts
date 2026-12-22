@@ -119,7 +119,7 @@ describe('provider device sessions', () => {
     requiredValue(form.querySelector('select')).value = 'device-unused';
     form.dispatchEvent(new SubmitEvent('submit', { cancelable: true }));
     const pending = http.expectOne('/api/admin/auth/sign-in/context');
-    localStorage.setItem('intelibill.admin.session-coordination.v1', JSON.stringify({ generation: 'new', state: 'ready' }));
+    localStorage.setItem('sankrav-retail.admin.session-coordination.v1', JSON.stringify({ generation: 'new', state: 'ready' }));
     pending.flush({ requestToken: 'fixture-csrf' });
     http.expectNone(base + '/' + other + '/revoke');
   });

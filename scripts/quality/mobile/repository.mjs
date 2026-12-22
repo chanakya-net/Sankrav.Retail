@@ -42,7 +42,7 @@ export function fingerprint(platform) {
   const hash = createHash('sha256');
   const roots = [
     nativeRoot(platform), 'scripts/quality/mobile', 'scripts/quality/mobile-report.mjs',
-    'scripts/quality/scope.mjs', 'tests/contracts',
+    'scripts/quality/scope.mjs', 'src/backend/tests/contracts',
   ];
   const other = platform === 'ios' ? 'android' : 'ios';
   for (const file of candidates(...roots)) {

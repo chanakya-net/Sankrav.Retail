@@ -214,8 +214,8 @@ export async function assertPublicPaletteState(
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('.ib-auth-shell')).toHaveCSS('background-color', expectedCanvas);
   const stored = await page.evaluate(() => ({
-    palette: localStorage.getItem('intelibill.merchant.palette.v1'),
-    mode: localStorage.getItem('intelibill.theme.v1'),
+    palette: localStorage.getItem('sankrav-retail.merchant.palette.v1'),
+    mode: localStorage.getItem('sankrav-retail.theme.v1'),
   }));
   expect(stored.palette).toBe(expectedId === 'ib-default' ? null : expectedId);
   expect(stored.mode).toBeNull();
@@ -244,8 +244,8 @@ async function assertShellPaletteState(
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('.app-shell')).toHaveCSS('background-color', expectedCanvas);
   const stored = await page.evaluate(() => ({
-    palette: localStorage.getItem('intelibill.merchant.palette.v1'),
-    mode: localStorage.getItem('intelibill.theme.v1'),
+    palette: localStorage.getItem('sankrav-retail.merchant.palette.v1'),
+    mode: localStorage.getItem('sankrav-retail.theme.v1'),
   }));
   expect(stored.palette).toBe(expectedId);
   expect(stored.mode).toBeNull();
@@ -337,7 +337,7 @@ async function assertProfilePaletteEscapeAndShortcut(page: Page): Promise<void> 
     await page.keyboard.press('Alt+Shift+M');
     await expect(page.locator('html')).toHaveAttribute('data-theme', expectedResolved);
     await expect(page.locator('html')).toHaveAttribute('data-palette', 'indigo-ink');
-    expect(await page.evaluate(() => localStorage.getItem('intelibill.theme.v1'))).toBe(expectedPref);
+    expect(await page.evaluate(() => localStorage.getItem('sankrav-retail.theme.v1'))).toBe(expectedPref);
   }
 }
 

@@ -425,7 +425,7 @@ for (const width of [1440, 390]) {
       const sibling = await context.newPage();
       try {
         await sibling.goto(server.origin + '/auth/sign-in');
-        await sibling.evaluate(() => localStorage.setItem('intelibill.licensing.palette.v1', 'cobalt'));
+        await sibling.evaluate(() => localStorage.setItem('sankrav-retail.licensing.palette.v1', 'cobalt'));
         await expect(page.locator('html')).toHaveAttribute('data-palette', 'cobalt');
         await expect(menu).toHaveAttribute('data-palette-probe', 'still-open');
         await expect(menu).toHaveCSS('background-color', 'rgb(24, 34, 57)');

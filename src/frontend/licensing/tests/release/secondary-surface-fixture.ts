@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import type { Page } from '@playwright/test';
 
 const fixtures = ['finance', 'access'].map(name => JSON.parse(readFileSync(
-  resolve(`../../../tests/contracts/licensing/${name}-attention-v1.json`), 'utf-8',
+  resolve(`../../backend/tests/contracts/licensing/${name}-attention-v1.json`), 'utf-8',
 )).sample);
 export const secondaryFixtureAccount = '11111111-1111-4111-8111-111111111111';
 export const secondaryFixtureOrder = '22222222-2222-4222-8222-222222222222';

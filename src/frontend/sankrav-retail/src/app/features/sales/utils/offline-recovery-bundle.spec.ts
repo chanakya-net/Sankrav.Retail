@@ -79,7 +79,7 @@ describe('buildSupportBundle', () => {
     const parsed = JSON.parse(bundle.text);
 
     expect(parsed).toMatchObject({
-      format: 'intelibill.offline-recovery',
+      format: 'sankrav-retail.offline-recovery',
       version: 1,
       shopId: 'shop-1',
       deviceId: 'dev/1',

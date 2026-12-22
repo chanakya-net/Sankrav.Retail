@@ -126,6 +126,8 @@
         </span>
       </button>
     </div>
+  } @else {
+    <app-subscription-inbox-links />
   }
 
   @switch (hub.showGuidedSteps() ? hub.activeTab() : 'status') {

@@ -6,7 +6,7 @@ import { LucideKeyboard, LucideMoon } from '@lucide/icons';
 
 import type { ConsoleNavGroup } from '../../console-navigation';
 
-const sidebarCollapseKey = 'intelibill.licensing.sidebar-collapsed.v1';
+const sidebarCollapseKey = 'sankrav-retail.licensing.sidebar-collapsed.v1';
 
 export function readSidebarCollapsed(): boolean {
   try {

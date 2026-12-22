@@ -13,8 +13,8 @@ import { readOfflinePermitPublicKeys, verifyOfflinePermitSignature } from './off
 import { createPermitSigner, permitFields } from '../../../../tests/sales/offline-permit-signing.fixture';
 import { requiredValue } from '../../../../../tests/helpers/required-value';
 
-const PERMIT_FIXTURE_PATH = resolve(process.cwd(), '../../../tests/contracts/licensing/offline-permit-v1.json');
-const DELIVERY_FIXTURE_PATH = resolve(process.cwd(), '../../../tests/contracts/licensing/offline-permit-delivery-v1.json');
+const PERMIT_FIXTURE_PATH = resolve(process.cwd(), '../../backend/tests/contracts/licensing/offline-permit-v1.json');
+const DELIVERY_FIXTURE_PATH = resolve(process.cwd(), '../../backend/tests/contracts/licensing/offline-permit-delivery-v1.json');
 
 interface PermitFixture {
   readonly permit: {
@@ -179,7 +179,7 @@ describe('verifyOfflinePermitSignature (#900 vectors, WebCrypto)', () => {
     const [, payload] = fixture.permit.token.split('.');
     const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });
     const keys = { x: pair.publicKey.export({ type: 'spki', format: 'der' }).toString('base64') };
-    const raw = '{"alg":"RS256","typ":"intelibill-offline-permit+v1","kid":"x"}';
+    const raw = '{"alg":"RS256","typ":"sankrav-retail-offline-permit+v1","kid":"x"}';
     const header = Buffer.from(raw).toString('base64url');
     const compact = (head: string, body: string) => {
       const input = head + '.' + body;

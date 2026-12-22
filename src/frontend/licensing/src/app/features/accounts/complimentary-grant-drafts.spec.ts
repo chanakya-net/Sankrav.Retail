@@ -69,9 +69,9 @@ describe('complimentary grant drafts', () => {
   });
 
   it('ignores a record whose owner does not match its key', () => {
-    localStorage.setItem('intelibill.admin.complimentary-grant.v1.a1.acc-1.op-owner',
+    localStorage.setItem('sankrav-retail.admin.complimentary-grant.v1.a1.acc-1.op-owner',
       JSON.stringify({ adminId: 'a2', accountId: 'acc-1', createdAt: 1, command: { ...command, operationKey: 'op-owner' } }));
-    localStorage.setItem(`intelibill.admin.complimentary-grant.v1.a1.acc-1.${command.operationKey}`,
+    localStorage.setItem(`sankrav-retail.admin.complimentary-grant.v1.a1.acc-1.${command.operationKey}`,
       JSON.stringify({ adminId: 'a1', accountId: 'acc-1', createdAt: 1, command: { ...command, operationKey: 'mismatch' } }));
     expect(grantDrafts.read('a1', 'acc-1')).toBeNull();
   });

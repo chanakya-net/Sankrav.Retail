@@ -333,7 +333,7 @@ test('enabling downloads and verifies the full pack, and /sales/new then reloads
   expect(staticRequests()).toContain('/ngsw.json');
   expect(await packFlag(page)).toBe('on');
   expect(await missingFromPack(page, full)).toEqual([]);
-  const status = await page.evaluate(() => JSON.parse(localStorage.getItem('intelibill.offlineSales.offlinePack.v1') ?? 'null'));
+  const status = await page.evaluate(() => JSON.parse(localStorage.getItem('sankrav-retail.offlineSales.offlinePack.v1') ?? 'null'));
   expect(status).toMatchObject({ state: 'ready', buildId: full.appData?.buildId, manifestHash: await angularManifestHash(full) });
   expect(await workerState(page)).toContain('Driver state: NORMAL');
 
@@ -377,7 +377,7 @@ test('an interrupted download refuses enabling with a clear message and puts the
   await expect(toggle).toHaveAttribute('title', /could not be downloaded completely/, { timeout: PACK_READY_MS });
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   expect(await packFlag(page)).toBe('off');
-  expect(await page.evaluate(() => localStorage.getItem('intelibill.offlineSales.offlinePack.v1'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('sankrav-retail.offlineSales.offlinePack.v1'))).toBeNull();
 });
 
 test('a later deployment is picked up by a check and applied through the update control', async ({ page }) => {
@@ -455,9 +455,9 @@ test('upgrade: a device that had the pack before the flag existed keeps it', asy
 
   // Then the app opens on this device, where offline billing was already on for Shop A.
   await page.evaluate((shopId) => {
-    localStorage.setItem(`intelibill.offlineSales.deviceId.v1:${shopId}`, 'device-upgrade');
+    localStorage.setItem(`sankrav-retail.offlineSales.deviceId.v1:${shopId}`, 'device-upgrade');
     localStorage.setItem(
-      `intelibill.offlineSales.deviceSettings.v1:${shopId}:device-upgrade`,
+      `sankrav-retail.offlineSales.deviceSettings.v1:${shopId}:device-upgrade`,
       JSON.stringify({ shopId, deviceId: 'device-upgrade', label: '', enabled: true }),
     );
   }, SHOP_A);

@@ -39,8 +39,8 @@ export interface OfflineSalesDeviceSettings {
   readonly lastOfflinePermit?: OfflinePermitDisplaySummary | null;
 }
 
-const DEVICE_ID_KEY_PREFIX = 'intelibill.offlineSales.deviceId.v1';
-const SETTINGS_KEY_PREFIX = 'intelibill.offlineSales.deviceSettings.v1';
+const DEVICE_ID_KEY_PREFIX = 'sankrav-retail.offlineSales.deviceId.v1';
+const SETTINGS_KEY_PREFIX = 'sankrav-retail.offlineSales.deviceSettings.v1';
 
 function safeJsonParse<T>(value: string | null): T | null {
   if (!value) return null;

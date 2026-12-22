@@ -1,5 +1,5 @@
 /**
- * The units catalog v1, pinned with the server by `tests/contracts/quantity-units-v1.json`.
+ * The units catalog v1, pinned with the server by `src/backend/tests/contracts/quantity-units-v1.json`.
  *
  * An item keeps its free-text unit label; a label matching an alias (after trim and invariant upper-casing) is that
  * catalog unit, with its fixed precision and the unit code (UQC) its documents print. Any other label is custom: the

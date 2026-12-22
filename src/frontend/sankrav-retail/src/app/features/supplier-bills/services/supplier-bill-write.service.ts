@@ -23,7 +23,7 @@ export class SupplierBillWriteSession {
   private readonly api = inject(SupplierBillService);
   private readonly errors = inject(ApiErrorMessageService);
   private readonly store = new FinancialActionDraftStore<BillWriteDraft, BillWriteIntent>({
-    namespace: 'intelibill.supplier-bill-drafts',
+    namespace: 'sankrav-retail.supplier-bill-drafts',
     diagnosticName: 'Supplier bill draft',
     conflict: () => new Error('The supplier bill draft changed in another tab.'),
     pendingPrefix: (target) => target.startsWith(RECORD_PREFIX) ? RECORD_PREFIX : undefined,

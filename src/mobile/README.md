@@ -14,7 +14,7 @@ After changing [project.yml](ios/project.yml) or adding source files, run `(cd s
 SwiftLint and XcodeGen release pins and download checksums live in [the CI installer](../../scripts/quality/mobile/ios/tools.sh).
 Swift formatting uses `xcrun swift-format`. Never raise either deployment minimum without explicit approval.
 
-From the repository root, run the following setup once per checkout.
+From `src/frontend`, which installs the web workspace, run the following setup once per checkout.
 
 ```sh
 bun install --frozen-lockfile
@@ -101,7 +101,7 @@ SHA-256 and includes the existing [OFL attribution](../frontend/shared/ui/fonts/
 
 Use a separate local database and a published fixture trial policy. The optional integration runner accepts
 a private file with a fresh Retail app session for a disposable shopless account that completed the two-step flow.
-Pass the absolute path in `RETAIL_QA_SESSIONS` and the isolated local merchant port in `INTELIBILL_MERCHANT_API_PORT`.
+Pass the absolute path in `RETAIL_QA_SESSIONS` and the isolated local merchant port in `SANKRAV_RETAIL_MERCHANT_API_PORT`.
 The file (mode 0600, outside the checkout) contains the unwrapped Retail response under `session`.
 For interruption tests include a second independent Retail session for the same merchant under `recoverySession`.
 These checks exercise post-admission onboarding, trial, directories, restart and sign-out. They create real local records.

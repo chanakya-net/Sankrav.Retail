@@ -13,14 +13,16 @@ RUN apt-get update \
 	&& curl -fsSL https://bun.sh/install | bash -s -- bun-v1.4.5
 
 # Copy the package.json and bun.lock files
-COPY package.json bun.lock ./
+COPY src/frontend/package.json src/frontend/bun.lock src/frontend/
 COPY src/frontend/sankrav-retail/package.json src/frontend/sankrav-retail/
 COPY src/frontend/licensing/package.json src/frontend/licensing/
 COPY src/frontend/shared/api/package.json src/frontend/shared/api/
 COPY src/frontend/shared/ui/package.json src/frontend/shared/ui/
 
 # Install dependencies using Bun
+WORKDIR /app/src/frontend
 RUN bun install --frozen-lockfile
+WORKDIR /app
 
 # Copy the rest of the frontend source code
 COPY src/frontend/shared/ src/frontend/shared/

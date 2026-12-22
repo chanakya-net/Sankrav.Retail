@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 import type { BillingAccountDraft } from './billing-account.models';
 
-export const BILLING_ACCOUNT_DRAFT_PREFIX = 'intelibill.billing.accountDraft.v2:';
+export const BILLING_ACCOUNT_DRAFT_PREFIX = 'sankrav-retail.billing.accountDraft.v2:';
 
 type DraftIdentity = Pick<BillingAccountDraft, 'ownerUserId' | 'operationKey'>;
 type StoredDraft = BillingAccountDraft & { readonly savedAt: number };

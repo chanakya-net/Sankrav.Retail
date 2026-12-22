@@ -1,6 +1,6 @@
 # Onboarding verification
 
-Use the [mobile commands](../README.md) from the repository root. Run both native checks on the same revision.
+Use the [mobile commands](../README.md) from `src/frontend`. Run both native checks on the same revision.
 Record separate results even when one platform fails. The local stack is only for synthetic data.
 
 ## Local service checks

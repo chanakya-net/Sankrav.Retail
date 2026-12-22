@@ -112,7 +112,7 @@ android {
         warningsAsErrors = true
     }
     sourceSets["main"].baselineProfiles.directories += "src/main/generated/baselineProfiles"
-    sourceSets["test"].resources.directories += rootDir.resolve("../../../tests/contracts").path
+    sourceSets["test"].resources.directories += rootDir.resolve("../../backend/tests/contracts").path
     sourceSets["test"].resources.directories += rootDir.resolve("../verification/fixtures").path
     if (providers.gradleProperty("merchantIntegration").orNull == "true") {
         sourceSets["test"].kotlin.directories += "src/testMerchant/java"

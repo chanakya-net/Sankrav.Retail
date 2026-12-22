@@ -17,7 +17,7 @@ export type IbPaletteDefinition = (typeof IB_PALETTES)[number];
 export type IbPaletteId = IbPaletteDefinition['id'];
 
 export const IB_DEFAULT_PALETTE: IbPaletteId = 'ib-default';
-export const IB_THEME_STORAGE_KEY = 'intelibill.theme.v1';
+export const IB_THEME_STORAGE_KEY = 'sankrav-retail.theme.v1';
 export const IB_THEME_APP_ID = /* @__PURE__ */ new InjectionToken<IbThemeAppId>('IB_THEME_APP_ID');
 
 // Match tokens.css and the head bootstrap without depending on stylesheet load order.
@@ -33,7 +33,7 @@ const PALETTE_IDS: ReadonlySet<string> = /* @__PURE__ */ new Set(
 );
 
 export function ibPaletteStorageKey(appId: IbThemeAppId): string {
-  return `intelibill.${appId}.palette.v1`;
+  return `sankrav-retail.${appId}.palette.v1`;
 }
 
 function isThemePreference(value: unknown): value is IbThemePreference {

@@ -160,7 +160,7 @@ describe('NotificationCenterService', () => {
 
     center.markAllAsRead();
     expect(center.unreadCount()).toBe(0);
-    expect(localStorage.getItem('intelibill.notifications.seen.v1:user-1:shop-1')).toContain(
+    expect(localStorage.getItem('sankrav-retail.notifications.seen.v1:user-1:shop-1')).toContain(
       'job-1:export-queued',
     );
 

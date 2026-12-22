@@ -10,7 +10,7 @@
 #   mobile_android=true|false
 #   mobile_ios=true|false
 #   mobile_checks=true|false
-#   backend_suites=[{"name":"merchant","roots":"tests/backend/sankrav-retail ..."}]
+#   backend_suites=[{"name":"merchant","roots":"tests/sankrav-retail ..."}]
 #   images=[{"name":"api","dockerfile":"...","tag":"sankrav-retail-api-pr"}]
 #   release_images=[{"name":"api","dockerfile":"..."}]
 #
@@ -20,24 +20,25 @@
 # Ownership follows the directory layout, with shared code fanning out to every
 # consumer:
 #
-#   merchant backend    src/backend/sankrav-retail, tests/backend/sankrav-retail,
-#                       tests/release
-#   licensing backend   src/backend/licensing, tests/backend/licensing,
-#                       tests/contracts/licensing
+#   merchant backend    src/backend/sankrav-retail, src/backend/tests/sankrav-retail,
+#                       src/backend/tests/release
+#   licensing backend   src/backend/licensing, src/backend/tests/licensing,
+#                       src/backend/tests/contracts/licensing
 #   both backends       src/backend/shared, scripts/db, scripts/dev,
-#                       docker-compose.yml
+#                       src/docker/docker-compose.yml
 #   merchant web        src/frontend/sankrav-retail
-#   HSN finder          src/backend/hsn-finder-ai, tests/backend/hsn-finder-ai
+#   HSN finder          src/backend/hsn-finder-ai, src/backend/tests/hsn-finder-ai
 #   admin web           src/frontend/licensing
-#   both web apps       src/frontend/shared, package.json, bun.lock
-#   everything          the workflow and its scripts, root MSBuild/SDK files,
-#                       the root solution, .dockerignore
+#   both web apps       src/frontend/shared, src/frontend/package.json,
+#                       src/frontend/bun.lock
+#   everything          the workflow and its scripts, the shared MSBuild/SDK
+#                       files and full solution in src/backend, .dockerignore
 #
-# The consumer regression suites in tests/backend/shared run with the merchant
-# or licensing suite. A test source file directly in tests/backend/shared is
+# The consumer regression suites in src/backend/tests/shared run with the merchant
+# or licensing suite. A test source file directly in src/backend/tests/shared is
 # compiled into both integration projects, so it selects both backend suites.
 # The licensing unit, integration and acceptance projects all sit under
-# tests/backend/licensing and run with the licensing suite. Documentation never selects anything.
+# src/backend/tests/licensing and run with the licensing suite. Documentation never selects anything.
 set -euo pipefail
 
 merchant_backend=false
@@ -113,57 +114,59 @@ classify() {
     src/mobile/android/* | scripts/quality/mobile/android/*) mobile_android=true ;;
     src/mobile/ios/* | scripts/quality/mobile/ios/*) mobile_ios=true ;;
     src/backend/sankrav-retail/Sankrav.Retail.*) select_merchant_mobile_inputs "${path#src/backend/sankrav-retail/Sankrav.Retail.}" ;;
-    src/mobile/* | scripts/quality/mobile* | scripts/quality/scope.mjs | \
+    src/mobile/* | scripts/quality/mobile* | scripts/quality/scope.mjs | scripts/quality/web-packages.mjs | \
       .github/workflows/mobile.yml | .github/scripts/detect-changed-projects.sh | \
       .github/scripts/tests/detect-changed-projects.test.sh | .github/scripts/tests/workflow-contracts.test.sh | \
       src/backend/shared/* | \
       src/frontend/shared/ui/styles/tokens.css | src/frontend/shared/ui/src/theme/* | \
       src/frontend/shared/ui/fonts/* | src/frontend/sankrav-retail/public/icons/* | \
-      package.json | bun.lock | \
-      tests/contracts/licensing/shop-trial-* | tests/contracts/licensing/offline-permit-*)
+      src/frontend/package.json | src/frontend/bun.lock | \
+      src/backend/tests/contracts/licensing/shop-trial-* | src/backend/tests/contracts/licensing/offline-permit-*)
       select_mobile
       ;;
-    tests/contracts/licensing/*) ;;
-    tests/contracts/*) select_mobile ;;
+    src/backend/tests/contracts/licensing/*) ;;
+    src/backend/tests/contracts/*) select_mobile ;;
   esac
 
   case "${path}" in
     .github/workflows/build.yml | .github/scripts/* | \
-      eng/* | NuGet.Config | docker-compose.identity.yml | scripts/identity/* | Directory.Build.props | Directory.Packages.props | global.json | \
-      Sankrav.Retail.slnx | .dockerignore)
+      eng/* | src/docker/docker-compose.identity.yml | scripts/identity/* | \
+      src/backend/NuGet.Config | src/backend/Directory.Build.props | src/backend/Directory.Packages.props | \
+      src/backend/global.json | src/backend/Sankrav.Retail.slnx | \
+      .dockerignore)
       select_all
       ;;
-    .editorconfig | Directory.Build.targets | scripts/quality/SourceSizeAnalyzer.cs)
+    .editorconfig | src/backend/Directory.Build.targets | scripts/quality/SourceSizeAnalyzer.cs)
       merchant_backend=true
       licensing_backend=true
       hsn_finder=true
       ;;
-    src/backend/shared/* | scripts/db/* | scripts/dev/* | docker-compose.yml)
+    src/backend/shared/* | scripts/db/* | scripts/dev/* | src/docker/*)
       merchant_backend=true
       licensing_backend=true
       ;;
-    src/backend/sankrav-retail/* | tests/backend/sankrav-retail/* | tests/release/*)
+    src/backend/sankrav-retail/* | src/backend/tests/sankrav-retail/* | src/backend/tests/release/*)
       merchant_backend=true
       ;;
-    src/backend/licensing/* | tests/backend/licensing/* | tests/contracts/licensing/*)
+    src/backend/licensing/* | src/backend/tests/licensing/* | src/backend/tests/contracts/licensing/*)
       licensing_backend=true
       ;;
     # Merchant backend unit tests and the merchant web specs both read these contracts.
-    tests/contracts/*)
+    src/backend/tests/contracts/*)
       merchant_backend=true
       merchant_web=true
       ;;
     # Files linked into the merchant and licensing integration projects (IntegrationTestRuntime.cs,
-    # RouteInventoryRows.cs and the like) sit directly in tests/backend/shared and compile into both suites.
-    tests/backend/shared/*/*)
+    # RouteInventoryRows.cs and the like) sit directly in src/backend/tests/shared and compile into both suites.
+    src/backend/tests/shared/*/*)
       shared_regressions=true
       ;;
-    tests/backend/shared/*)
+    src/backend/tests/shared/*)
       merchant_backend=true
       licensing_backend=true
       shared_regressions=true
       ;;
-    src/frontend/shared/* | package.json | bun.lock)
+    src/frontend/shared/* | src/frontend/package.json | src/frontend/bun.lock)
       merchant_web=true
       admin_web=true
       ;;
@@ -173,7 +176,7 @@ classify() {
     src/frontend/licensing/*)
       admin_web=true
       ;;
-    src/backend/hsn-finder-ai/* | tests/backend/hsn-finder-ai/*)
+    src/backend/hsn-finder-ai/* | src/backend/tests/hsn-finder-ai/*)
       hsn_finder=true
       ;;
   esac
@@ -197,21 +200,21 @@ fi
 # along with whichever backend suite runs first instead of paying for a build
 # of their own. They get their own suite only when nothing else is selected.
 suites=()
-shared_roots=" tests/backend/shared"
+shared_roots=" tests/shared"
 if [ "${merchant_backend}" = true ]; then
-  suites+=("{\"name\":\"merchant\",\"roots\":\"tests/backend/sankrav-retail${shared_roots}\"}")
+  suites+=("{\"name\":\"merchant\",\"roots\":\"tests/sankrav-retail${shared_roots}\"}")
   shared_roots=""
 fi
 if [ "${licensing_backend}" = true ]; then
-  suites+=("{\"name\":\"licensing-1\",\"roots\":\"tests/backend/licensing${shared_roots}\",\"shard\":\"1/2\"}")
-  suites+=('{"name":"licensing-2","roots":"tests/backend/licensing/integration","shard":"2/2"}')
+  suites+=("{\"name\":\"licensing-1\",\"roots\":\"tests/licensing${shared_roots}\",\"shard\":\"1/2\"}")
+  suites+=('{"name":"licensing-2","roots":"tests/licensing/integration","shard":"2/2"}')
   shared_roots=""
 fi
 if [ -n "${shared_roots}" ] && [ "${shared_regressions}" = true ]; then
-  suites+=('{"name":"shared","roots":"tests/backend/shared"}')
+  suites+=('{"name":"shared","roots":"tests/shared"}')
 fi
 if [ "${hsn_finder}" = true ]; then
-  suites+=('{"name":"hsn-finder","roots":"tests/backend/hsn-finder-ai"}')
+  suites+=('{"name":"hsn-finder","roots":"tests/hsn-finder-ai"}')
 fi
 
 images=()

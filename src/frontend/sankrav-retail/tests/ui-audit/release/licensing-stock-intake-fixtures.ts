@@ -3,7 +3,7 @@ import { expect, type Page, type Route } from '@playwright/test';
 import { session, SHOP_A, startPurchaseReceivingServer } from './purchase-receiving-server';
 
 export const STORAGE = 'inventory.auth.session.local';
-const DB = 'intelibill-offline-drafts';
+const DB = 'sankrav-retail-offline-drafts';
 const DRAFT = 'inventory-inbound-batch';
 const SUBMISSION = 'inventory-inbound-submission';
 export const BUILD = resolve(__dirname, '../../../dist/INVENTORY/browser');

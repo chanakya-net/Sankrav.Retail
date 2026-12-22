@@ -89,7 +89,7 @@ export async function installHistoryRoutes(page: Page, state: HistoryState, reso
   await mockExternalRequests(page, {
     authenticated: true,
     locale: 'en-IN',
-    localStorageEntries: { [`intelibill.offlineSales.deviceId.v1:${SHOP_ID}`]: DEVICE_ID },
+    localStorageEntries: { [`sankrav-retail.offlineSales.deviceId.v1:${SHOP_ID}`]: DEVICE_ID },
   });
 
   const historyCases: ReconciliationCaseSummary[] = [

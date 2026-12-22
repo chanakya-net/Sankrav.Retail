@@ -1,4 +1,4 @@
-const COVERAGE_SHARE_KEY = 'intelibill.coverage.share';
+const COVERAGE_SHARE_KEY = 'sankrav-retail.coverage.share';
 const COVERAGE_SHARE_PATH = /^\/billing\/share\/(shop|account)\/([a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12})$/;
 
 function coverageSharePath(value: string | null): string | null {

@@ -75,7 +75,7 @@ const savedCorrection = (body: WireCorrection) => ({
 
 export function receiptDrafts(page: Page): Promise<ReceiptDraftEvidence[]> {
   return page.evaluate(() => new Promise((resolve, reject) => {
-    const opening = indexedDB.open('intelibill-receipt-cost-corrections', 3);
+    const opening = indexedDB.open('sankrav-retail-receipt-cost-corrections', 3);
     opening.onerror = () => reject(opening.error);
     opening.onsuccess = () => {
       const db = opening.result;

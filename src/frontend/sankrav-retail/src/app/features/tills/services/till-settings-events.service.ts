@@ -9,7 +9,7 @@ export class TillSettingsEvents {
   private readonly channel =
     typeof BroadcastChannel === 'undefined'
       ? null
-      : new BroadcastChannel('intelibill-till-settings');
+      : new BroadcastChannel('sankrav-retail-till-settings');
   constructor() {
     if (this.channel)
       this.channel.onmessage = (event) => {

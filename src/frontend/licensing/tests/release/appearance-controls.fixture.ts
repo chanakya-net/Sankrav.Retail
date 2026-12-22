@@ -37,8 +37,8 @@ export async function installAdminAuthRoutes(page: Page, initialAuth: boolean): 
 
 export async function readAppearanceStorage(page: Page) {
   return page.evaluate(() => ({
-    mode: localStorage.getItem('intelibill.theme.v1'),
-    licensing: localStorage.getItem('intelibill.licensing.palette.v1'),
-    merchant: localStorage.getItem('intelibill.merchant.palette.v1'),
+    mode: localStorage.getItem('sankrav-retail.theme.v1'),
+    licensing: localStorage.getItem('sankrav-retail.licensing.palette.v1'),
+    merchant: localStorage.getItem('sankrav-retail.merchant.palette.v1'),
   }));
 }

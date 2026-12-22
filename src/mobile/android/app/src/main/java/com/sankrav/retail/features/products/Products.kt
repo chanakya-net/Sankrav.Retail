@@ -178,7 +178,7 @@ internal sealed interface ProductAction {
     data object Review : ProductAction
 }
 
-// tests/contracts/quantity-units-v1.json defines the fixed scales, including aliases.
+// src/backend/tests/contracts/quantity-units-v1.json defines the fixed scales, including aliases.
 internal val productScales =
     buildMap {
         "PCS PC PIECE PIECES NOS NO NUMBER NUMBERS UNIT UNITS EA EACH".split(" ").forEach { put(it, 0) }

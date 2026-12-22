@@ -28,7 +28,7 @@ export async function installConsoleScenario(page: Page, options: ConsoleScenari
   await mockExternalRequests(page, {
     authenticated: true,
     locale: options.locale ?? 'en-IN',
-    localStorageEntries: { [`intelibill.offlineSales.deviceId.v1:${SHOP_ID}`]: DEVICE_ID },
+    localStorageEntries: { [`sankrav-retail.offlineSales.deviceId.v1:${SHOP_ID}`]: DEVICE_ID },
   });
   if (options.role === 'Staff') await mockStaffRole(page);
 
@@ -101,7 +101,7 @@ async function seedQueue(page: Page, records: typeof LOCAL_RECORDS): Promise<voi
   await page.goto('/');
   await page.evaluate(async (seed) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('intelibill-offline-sales-queue', 1);
+      const request = indexedDB.open('sankrav-retail-offline-sales-queue', 1);
       request.onupgradeneeded = () => {
         if (!request.result.objectStoreNames.contains('queued-sales')) {
           request.result.createObjectStore('queued-sales', { keyPath: 'key' });

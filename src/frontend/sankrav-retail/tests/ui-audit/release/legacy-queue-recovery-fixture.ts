@@ -18,7 +18,7 @@ import {
 import { startReleaseServer, type ReleaseServer } from './release-server';
 
 export const BUILD = resolve(__dirname, '../../../dist/INVENTORY/browser');
-const VECTORS_PATH = resolve(__dirname, '../../../../../../tests/contracts/licensing/legacy-queue-recovery-vectors.json');
+const VECTORS_PATH = resolve(__dirname, '../../../../../backend/tests/contracts/licensing/legacy-queue-recovery-vectors.json');
 
 export interface LegacyVectorEntry {
   readonly producerCommit: string;
@@ -50,10 +50,10 @@ export const { shopId: SHOP_ID, userId: OWNER_ID, deviceId: DEVICE_ID } = vector
 export const STAFF_ID = '30000000-0000-4000-8000-000000000099';
 export const INITIAL_NEXT_NUMBER = 25;
 export const OLD_SIGNED_TOKEN =
-  'eyJhbGciOiJSUzI1NiIsInR5cCI6ImludGVsaWJpbGwtb2ZmbGluZS1wZXJtaXQrdjEiLCJraWQiOiJwMDUwNi1vbGQta2V5In0.eyJ2IjoxLC' +
+  'eyJhbGciOiJSUzI1NiIsInR5cCI6InNhbmtyYXYtcmV0YWlsLW9mZmxpbmUtcGVybWl0K3YxIiwia2lkIjoicDA1MDYtb2xkLWtleSJ9.eyJ2IjoxLC' +
   'JwZXJtaXRJZCI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMyJ9.old-frozen-compact-signature';
 export const CURRENT_PERMIT_TOKEN =
-  'eyJhbGciOiJSUzI1NiIsInR5cCI6ImludGVsaWJpbGwtb2ZmbGluZS1wZXJtaXQrdjEiLCJraWQiOiJwMDUwNi1jdXJyZW50LWtleSJ9.eyJ2I' +
+  'eyJhbGciOiJSUzI1NiIsInR5cCI6InNhbmtyYXYtcmV0YWlsLW9mZmxpbmUtcGVybWl0K3YxIiwia2lkIjoicDA1MDYtY3VycmVudC1rZXkifQ.eyJ2I' +
   'joxLCJwZXJtaXRJZCI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDA5OSJ9.different-current-permit-signature';
 
 export const sha256Hex = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
@@ -267,7 +267,7 @@ export async function readWorkerState(page: Page): Promise<string> {
 
 export async function readQueueRowsRaw(page: Page): Promise<Record<string, unknown>[]> {
   return page.evaluate(() => new Promise<Record<string, unknown>[]>((resolveRows, rejectRows) => {
-    const open = indexedDB.open('intelibill-offline-sales-queue', 1);
+    const open = indexedDB.open('sankrav-retail-offline-sales-queue', 1);
     open.onerror = () => rejectRows(open.error);
     open.onsuccess = () => {
       const db = open.result;
@@ -284,7 +284,7 @@ export async function readQueueRowsRaw(page: Page): Promise<Record<string, unkno
 
 export async function readLeaseNextNumber(page: Page): Promise<number | null> {
   return page.evaluate(({ shopId, deviceId }) => new Promise<number | null>((resolveLease, rejectLease) => {
-    const open = indexedDB.open('intelibill-invoice-leases', 1);
+    const open = indexedDB.open('sankrav-retail-invoice-leases', 1);
     open.onerror = () => rejectLease(open.error);
     open.onsuccess = () => {
       const db = open.result;
@@ -355,8 +355,8 @@ async function seedLegacyLocalStorage(page: Page, authValue: ReturnType<typeof b
     const nowIso = new Date().toISOString();
     localStorage.setItem('inventory.auth.session.local', JSON.stringify(auth));
     localStorage.setItem('inventory.preferences.language', 'en-IN');
-    localStorage.setItem(`intelibill.offlineSales.deviceId.v1:${shopId}`, deviceId);
-    localStorage.setItem(`intelibill.offlineSales.deviceSettings.v1:${shopId}:${deviceId}`, JSON.stringify({
+    localStorage.setItem(`sankrav-retail.offlineSales.deviceId.v1:${shopId}`, deviceId);
+    localStorage.setItem(`sankrav-retail.offlineSales.deviceSettings.v1:${shopId}:${deviceId}`, JSON.stringify({
       shopId, deviceId, label: 'Legacy Counter', enabled: true, enabledAt: nowIso,
       enabledByUserId: auth.user.id, enabledByUserName: 'Owner Demo',
       lastCompleteSnapshotAt: nowIso, lastApiVerifiedAt: nowIso, lastSnapshotWarningMarker: null, lastReservedLease: null,
@@ -367,7 +367,7 @@ async function seedLegacyLocalStorage(page: Page, authValue: ReturnType<typeof b
 async function seedLegacySnapshotIdb(page: Page): Promise<void> {
   await page.evaluate((shopId) => new Promise<void>((res, rej) => {
     const nowIso = new Date().toISOString();
-    const open = indexedDB.open('intelibill-offline-sales-snapshot', 2);
+    const open = indexedDB.open('sankrav-retail-offline-sales-snapshot', 2);
     open.onupgradeneeded = () => {
       for (const [name, keyPath] of [
         ['snapshot-attempts', 'snapshotId'], ['shop-pointers', 'shopId'], ['batches', 'key'],
@@ -414,7 +414,7 @@ async function seedLegacySnapshotIdb(page: Page): Promise<void> {
 
 async function seedLegacyQueueIdb(page: Page, rows: Record<string, unknown>[]): Promise<void> {
   await page.evaluate((items) => new Promise<void>((res, rej) => {
-    const open = indexedDB.open('intelibill-offline-sales-queue', 1);
+    const open = indexedDB.open('sankrav-retail-offline-sales-queue', 1);
     open.onupgradeneeded = () => {
       if (!open.result.objectStoreNames.contains('queued-sales')) open.result.createObjectStore('queued-sales', { keyPath: 'key' });
     };
@@ -434,7 +434,7 @@ async function seedLegacyQueueIdb(page: Page, rows: Record<string, unknown>[]): 
 
 async function seedLegacyLeaseIdb(page: Page): Promise<void> {
   await page.evaluate(({ shopId, deviceId, nextNumber, currentPermitToken }) => new Promise<void>((res, rej) => {
-    const open = indexedDB.open('intelibill-invoice-leases', 1);
+    const open = indexedDB.open('sankrav-retail-invoice-leases', 1);
     open.onupgradeneeded = () => {
       if (!open.result.objectStoreNames.contains('invoice-leases')) open.result.createObjectStore('invoice-leases', { keyPath: 'key' });
     };

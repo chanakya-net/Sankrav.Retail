@@ -90,7 +90,7 @@ export const INVENTORY_DRAFT_DB_VERSION = 2;
 
 @Injectable({ providedIn: 'root' })
 export class InventoryDraftIndexedDbService {
-  private readonly databaseName = 'intelibill-offline-drafts';
+  private readonly databaseName = 'sankrav-retail-offline-drafts';
   private readonly databaseVersion = INVENTORY_DRAFT_DB_VERSION;
   private readonly storeName = 'inventory-inbound-batch';
   private readonly submissionStoreName = 'inventory-inbound-submission';

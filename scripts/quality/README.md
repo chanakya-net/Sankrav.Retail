@@ -1,10 +1,9 @@
 # Frontend checks
 
-Run from the repository root with the Node runtime supported by the merchant app.
+Run with the Node runtime supported by the merchant app. The web workspace in `src/frontend` installs the tools.
 
 ```sh
-bun install --frozen-lockfile
-bun run lint
+(cd src/frontend && bun install --frozen-lockfile && bun run lint)
 node --test scripts/quality/*.test.mjs
 ```
 
@@ -16,7 +15,7 @@ Prefer extracting a cohesive helper. If changing a block would alter behavior, n
 
 ## Native mobile checks
 
-Run from the repository root after the [native toolchain setup](../../src/mobile/README.md).
+Run from `src/frontend` after the [native toolchain setup](../../src/mobile/README.md).
 
 ```sh
 bun install --frozen-lockfile
@@ -79,8 +78,8 @@ then record device, OS, optimized artifact, input workload, timings and any miss
 
 ## Combined maintainability report
 
-Use a Git checkout with the .NET SDK selected by `global.json`, Node supported by the merchant app
-and Bun selected by the root `package.json`. From the repository root run
+Use a Git checkout with the .NET SDK selected by `src/backend/global.json`, Node supported by the merchant app
+and Bun selected by `src/frontend/package.json`. From `src/frontend` run
 
 ```sh
 bun install --frozen-lockfile
@@ -88,7 +87,7 @@ bun run audit:quality
 ```
 
 Open `docs/reviews/maintainability.html` locally. The report is self-contained and ignored by Git.
-Check the revision and generation time before using an older report. The command rebuilds the root
+Check the revision and generation time before using an older report. The command rebuilds the full
 solution, reads compiler diagnostics and runs the same ESLint and Stylelint checks as `bun run lint`.
 Run `bun run lint` separately for the browser TypeScript check. Normal builds and CI continue to
 enforce their rules independently of this report.

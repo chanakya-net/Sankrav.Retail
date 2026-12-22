@@ -200,11 +200,11 @@ test('forged, untrusted, out-of-scope, edited and missing permits take no number
   await expectRefused(page, MSG_INVALID, empty);
 
   // A stock row and a pending row that predate every refusal: neither may change.
-  await writeRecord(page, 'intelibill-offline-shadow-stock', 'shadow-stock', {
+  await writeRecord(page, 'sankrav-retail-offline-shadow-stock', 'shadow-stock', {
     key: `${SHOP_A}::${DEVICE_ID}::${BATCH_ID}`, shopId: SHOP_A, deviceId: DEVICE_ID, inventoryBatchId: BATCH_ID, quantity: 7,
     updatedAt: '2026-01-01T00:00:00.000Z',
   });
-  await writeRecord(page, 'intelibill-offline-sales-queue', 'queued-sales', {
+  await writeRecord(page, 'sankrav-retail-offline-sales-queue', 'queued-sales', {
     key: `${SHOP_A}::${DEVICE_ID}::earlier-sale`, shopId: SHOP_A, deviceId: DEVICE_ID, clientSaleId: 'earlier-sale',
     idempotencyKey: 'offline-sale-earlier-sale', invoiceNumber: 'A/2627/000900', soldAt: '2026-01-01T00:00:00.000Z',
     payload: { clientSaleId: 'earlier-sale', issuedByUserId: USER }, status: 'Pending', warnings: [], errorCode: null,
@@ -296,11 +296,11 @@ test('a clock set back latches a refusal that survives restoring the clock and a
   await expect(async () => {
     await page.evaluate(
       ({ shopId, deviceId }) => {
-        const key = `intelibill.offlineSales.deviceSettings.v1:${shopId}:${deviceId}`;
+        const key = `sankrav-retail.offlineSales.deviceSettings.v1:${shopId}:${deviceId}`;
         const current = JSON.parse(localStorage.getItem(key) ?? 'null');
         current.lastCompleteSnapshotAt = '2020-01-01T00:00:00.000Z';
         localStorage.setItem(key, JSON.stringify(current));
-        localStorage.removeItem('intelibill.offlineSales.offlinePackCycle.v1');
+        localStorage.removeItem('sankrav-retail.offlineSales.offlinePackCycle.v1');
         window.dispatchEvent(new Event('online'));
       },
       { shopId: SHOP_A, deviceId: DEVICE_ID },
@@ -409,7 +409,7 @@ test('reconnect sends the permit frozen in IndexedDB byte for byte', async ({ pa
   const idempotencyKey = 'offline-sale-' + clientSaleId;
   const legacyPayload = { ...queued.payload, clientSaleId, invoiceNumber, idempotencyKey };
   delete (legacyPayload as Record<string, unknown>)['licenceEvidence'];
-  await writeRecord(page, 'intelibill-offline-sales-queue', 'queued-sales', {
+  await writeRecord(page, 'sankrav-retail-offline-sales-queue', 'queued-sales', {
     ...queued, key: [queued.shopId, queued.deviceId, clientSaleId].join('::'), clientSaleId, invoiceNumber,
     idempotencyKey, payload: legacyPayload,
   });

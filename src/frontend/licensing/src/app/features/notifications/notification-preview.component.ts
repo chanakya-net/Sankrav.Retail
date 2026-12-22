@@ -62,7 +62,7 @@ export class NotificationPreviewComponent {
     const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
     const query = url.searchParams.get('q') ?? '';
     return local && ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password && !url.hash &&
-      url.pathname === '/search' && url.searchParams.size === 1 && /^message-id:[0-9a-f]{32}@notices\.intelibill\.invalid$/.test(query)
+      url.pathname === '/search' && url.searchParams.size === 1 && /^message-id:[0-9a-f]{32}@notices\.sankrav-retail\.invalid$/.test(query)
       ? url.href : null;
   }
 

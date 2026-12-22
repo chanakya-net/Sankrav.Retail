@@ -14,8 +14,8 @@ const API_ORIGIN = 'http://localhost:5277';
 const API_BASE = `${API_ORIGIN}/api`;
 const AUTH_SESSION_KEY = 'inventory.auth.session.local';
 const LANGUAGE_KEY = 'inventory.preferences.language';
-const DEVICE_ID_PREFIX = 'intelibill.offlineSales.deviceId.v1';
-const DEVICE_SETTINGS_PREFIX = 'intelibill.offlineSales.deviceSettings.v1';
+const DEVICE_ID_PREFIX = 'sankrav-retail.offlineSales.deviceId.v1';
+const DEVICE_SETTINGS_PREFIX = 'sankrav-retail.offlineSales.deviceSettings.v1';
 
 export type ShellRole = 'Owner' | 'Manager' | 'Staff';
 export type ShellApiResource =
@@ -314,10 +314,10 @@ async function seedShellStorage(page: Page, scenario: ShellScenario): Promise<vo
       localStorage.setItem(authKey, JSON.stringify(session));
       localStorage.setItem(languageKey, locale);
       if (theme) {
-        localStorage.setItem('intelibill.theme.v1', theme);
+        localStorage.setItem('sankrav-retail.theme.v1', theme);
       }
       if (palette) {
-        localStorage.setItem('intelibill.merchant.palette.v1', palette);
+        localStorage.setItem('sankrav-retail.merchant.palette.v1', palette);
       }
       for (const value of Object.values(settings)) {
         localStorage.setItem(`${devicePrefix}:${value.shopId}`, value.deviceId);

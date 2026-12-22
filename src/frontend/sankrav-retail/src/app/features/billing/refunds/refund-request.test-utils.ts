@@ -22,7 +22,7 @@ export const savedKey = '66666666-6666-4666-8666-666666666666';
 export const now = '2028-01-31T04:30:00Z';
 export const draftScope: CheckoutScope = { userId: 'payer', shopId: 'shop-1', account };
 export const storageKey =
-  'intelibill.billing.refund-request.v1:' + JSON.stringify(['payer', 'shop-1', account, confirmation]);
+  'sankrav-retail.billing.refund-request.v1:' + JSON.stringify(['payer', 'shop-1', account, confirmation]);
 
 export const verifiedPayment: PaymentConfirmation = {
   confirmationId: confirmation, accountId: account, orderId: order, source: 'Online',

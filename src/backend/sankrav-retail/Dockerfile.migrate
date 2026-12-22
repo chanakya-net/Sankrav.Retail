@@ -4,13 +4,14 @@ FROM --platform=$BUILDPLATFORM \
     mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
 WORKDIR /src
 
-COPY ["global.json", "./"]
-COPY ["NuGet.Config", "./"]
+COPY ["src/backend/global.json", "src/backend/"]
+COPY ["src/backend/NuGet.Config", "src/backend/"]
 COPY eng/identity/ eng/identity/
-COPY [".editorconfig", "Directory.Build.targets", "./"]
+COPY [".editorconfig", "./"]
+COPY ["src/backend/Directory.Build.targets", "src/backend/"]
 COPY ["scripts/quality/SourceSizeAnalyzer.cs", "scripts/quality/"]
-COPY ["Directory.Build.props", "./"]
-COPY ["Directory.Packages.props", "./"]
+COPY ["src/backend/Directory.Build.props", "src/backend/"]
+COPY ["src/backend/Directory.Packages.props", "src/backend/"]
 COPY ["src/backend/sankrav-retail/Sankrav.Retail.Api/Sankrav.Retail.Api.csproj", "src/backend/sankrav-retail/Sankrav.Retail.Api/"]
 COPY ["src/backend/sankrav-retail/Sankrav.Retail.Application/Sankrav.Retail.Application.csproj", "src/backend/sankrav-retail/Sankrav.Retail.Application/"]
 COPY ["src/backend/sankrav-retail/Sankrav.Retail.Domain/Sankrav.Retail.Domain.csproj", "src/backend/sankrav-retail/Sankrav.Retail.Domain/"]
@@ -19,7 +20,10 @@ COPY ["src/backend/shared/Sankrav.Retail.Shared.Web/Sankrav.Retail.Shared.Web.cs
 
 COPY ["src/backend/shared/Sankrav.Retail.Shared.Contracts/Sankrav.Retail.Shared.Contracts.csproj", "src/backend/shared/Sankrav.Retail.Shared.Contracts/"]
 COPY ["src/backend/shared/Sankrav.Retail.Shared.Security/Sankrav.Retail.Shared.Security.csproj", "src/backend/shared/Sankrav.Retail.Shared.Security/"]
-RUN dotnet restore "src/backend/sankrav-retail/Sankrav.Retail.Api/Sankrav.Retail.Api.csproj"
+# The SDK reads its version pin from the working directory.
+WORKDIR /src/src/backend
+RUN dotnet restore "sankrav-retail/Sankrav.Retail.Api/Sankrav.Retail.Api.csproj"
+WORKDIR /src
 
 COPY ["src/backend/sankrav-retail/", "src/backend/sankrav-retail/"]
 COPY ["src/backend/shared/", "src/backend/shared/"]
@@ -28,14 +32,15 @@ COPY ["src/backend/shared/", "src/backend/shared/"]
 # connects to this database. These non-secret values exist only in the discarded
 # build stage; the runtime bundle reads its real Database__* configuration.
 ENV Database__Host=localhost \
-    Database__Database=intelibill_build \
-    Database__Username=intelibill_build \
+    Database__Database=sankrav_retail_build \
+    Database__Username=sankrav_retail_build \
     Database__UseEntraAuth=true
 
 # CI analyzes the whole solution in its own job, so image builds skip the slow analyzers.
 ENV RunAnalyzers=false
 
 ARG TARGETARCH
+WORKDIR /src/src/backend
 RUN dotnet tool install --tool-path /tools dotnet-ef --version 11.0.0 \
     && case "${TARGETARCH}" in \
        amd64) runtime_id="linux-x64" ;; \
@@ -43,8 +48,8 @@ RUN dotnet tool install --tool-path /tools dotnet-ef --version 11.0.0 \
        *) printf 'Unsupported target architecture: %s\n' "${TARGETARCH}" >&2; exit 1 ;; \
        esac \
     && /tools/dotnet-ef migrations bundle \
-         --project src/backend/sankrav-retail/Sankrav.Retail.Infrastructure/Sankrav.Retail.Infrastructure.csproj \
-         --startup-project src/backend/sankrav-retail/Sankrav.Retail.Api/Sankrav.Retail.Api.csproj \
+         --project sankrav-retail/Sankrav.Retail.Infrastructure/Sankrav.Retail.Infrastructure.csproj \
+         --startup-project sankrav-retail/Sankrav.Retail.Api/Sankrav.Retail.Api.csproj \
          --configuration Release \
          --target-runtime "${runtime_id}" \
          --output /out/efbundle

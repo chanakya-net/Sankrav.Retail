@@ -9,7 +9,7 @@ import { limits } from './scope.mjs';
 import { sources } from './sources.mjs';
 
 const report = 'docs/reviews/maintainability.html';
-const { cs, web, excluded } = sources(['src/backend', 'tests/backend', 'tests/release', 'src/frontend']);
+const { cs, web, excluded } = sources(['src/backend', 'src/frontend']);
 const directory = mkdtempSync(join(tmpdir(), 'sankrav-retail-quality-'));
 try {
   const { files, missing, buildFailed } = backend(cs, directory);

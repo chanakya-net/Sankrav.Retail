@@ -15,7 +15,7 @@ export class SaleCancellationDraftService extends FinancialActionDraftStore<
   constructor() {
     super({
       diagnosticName: 'SaleCancellation',
-      namespace: 'intelibill-sale-cancellations',
+      namespace: 'sankrav-retail-sale-cancellations',
       conflict: () => new SaleCancellationDraftConflictError(),
       payload: (draft, operationKey) => ({ ...draft.payload, operationKey }),
     });

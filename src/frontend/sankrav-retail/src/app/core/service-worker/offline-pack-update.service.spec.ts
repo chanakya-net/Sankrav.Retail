@@ -23,7 +23,7 @@ import {
   UPDATE_TRIGGER_MIN_GAP_MS,
 } from './offline-pack-update.service';
 
-const CYCLE_LOCK = 'intelibill.tab-task:offline-pack-update';
+const CYCLE_LOCK = 'sankrav-retail.tab-task:offline-pack-update';
 
 function ready(currentBuild: string, latestBuild: string): VersionEvent {
   return {
@@ -249,7 +249,7 @@ describe('OfflinePackUpdateService', () => {
     expect(harness.locks.names).toEqual([CYCLE_LOCK, CYCLE_LOCK]);
 
     // The other tab records its cycle, then lets go.
-    harness.shared.set('intelibill.offlineSales.offlinePackCycle.v1', JSON.stringify({ lastRunAt: harness.clock.now }));
+    harness.shared.set('sankrav-retail.offlineSales.offlinePackCycle.v1', JSON.stringify({ lastRunAt: harness.clock.now }));
     releaseOtherTab();
     await waiting;
 

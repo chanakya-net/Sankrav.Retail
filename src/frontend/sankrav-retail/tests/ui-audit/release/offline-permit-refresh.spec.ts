@@ -50,7 +50,7 @@ async function cart(page: Page) {
 
 async function reconnect(page: Page) {
   await page.evaluate(() => {
-    localStorage.removeItem('intelibill.offlineSales.offlinePackCycle.v1');
+    localStorage.removeItem('sankrav-retail.offlineSales.offlinePackCycle.v1');
     window.dispatchEvent(new Event('online'));
   });
 }
@@ -113,9 +113,9 @@ test('unseen renewal extends nothing; a verified reconnect updates future issuan
   expect(second?.payload['licenceEvidence'].leaseId).toBe(renewedLease);
 });
 
-const pointer = (page: Page) => readRecord(page, 'intelibill-offline-sales-snapshot', 'shop-pointers', SHOP_A);
+const pointer = (page: Page) => readRecord(page, 'sankrav-retail-offline-sales-snapshot', 'shop-pointers', SHOP_A);
 const deviceSettings = (page: Page) => page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? 'null'),
-  `intelibill.offlineSales.deviceSettings.v1:${SHOP_A}:${DEVICE_ID}`);
+  `sankrav-retail.offlineSales.deviceSettings.v1:${SHOP_A}:${DEVICE_ID}`);
 
 for (const mode of ['stale', 'untrusted', 'wrong-session', 'reordered-revision', 'refused'] as const) {
   test(`candidate response (${mode}) preserves the old usable authority through reload`, async ({ page, context }) => {
@@ -190,7 +190,7 @@ test('reload repairs settings after IndexedDB committed the new range', async ({
   await page.evaluate(id => {
     const save = Storage.prototype.setItem;
     Storage.prototype.setItem = function(key, value) {
-      if (key.startsWith('intelibill.offlineSales.deviceSettings.') && JSON.parse(value).lastReservedLease?.leaseId === id)
+      if (key.startsWith('sankrav-retail.offlineSales.deviceSettings.') && JSON.parse(value).lastReservedLease?.leaseId === id)
         throw new DOMException('Interrupted settings write', 'QuotaExceededError');
       save.call(this, key, value);
     };
@@ -217,7 +217,7 @@ test('a known suspension survives reload and an unenforced authority response', 
   await enable(page);
   const held = await readLeaseRow(page);
   const counts = await renewalRoutes(page, signer, Date.now());
-  const marker = `intelibill.shopDataRestricted.v1:${USER}|${SHOP_A}`;
+  const marker = `sankrav-retail.shopDataRestricted.v1:${USER}|${SHOP_A}`;
   await page.evaluate(key => localStorage.setItem(key, 'suspension'), marker);
   let reads = 0;
   await page.route('**/trading-authority*', route => {
@@ -354,7 +354,7 @@ for (const cap of ['equal end', 'AuthorityFreshness', 'FiscalYearEnd', 'AuthDead
       await page.evaluate(key => {
         const settings = JSON.parse(localStorage.getItem(key) ?? 'null');
         localStorage.setItem(key, JSON.stringify({ ...settings, permitRefreshNotice: 'restricted' }));
-      }, `intelibill.offlineSales.deviceSettings.v1:${SHOP_A}:${DEVICE_ID}`);
+      }, `sankrav-retail.offlineSales.deviceSettings.v1:${SHOP_A}:${DEVICE_ID}`);
       await reconnect(page);
       await expect.poll(async () => (await deviceSettings(page)).permitRefreshNotice).toBeUndefined();
     }
@@ -369,7 +369,7 @@ async function selectFixtureTill(page: Page, original: Awaited<ReturnType<typeof
   const capability = { enabled: true, businessDate: till.businessDate };
   await page.route('**/tills/capabilities*', route => route.fulfill({ json: capability }));
   await page.route('**/tills/sessions*', route => route.fulfill({ json: { items: [till], totalCount: 1 } }));
-  await writeRecord(page, 'intelibill-till-verification', 'verified', { shopId: SHOP_A, userId: USER,
+  await writeRecord(page, 'sankrav-retail-till-verification', 'verified', { shopId: SHOP_A, userId: USER,
     capability, session: till, verifiedAt: canonicalInstant(fixed) });
   const fields = { ...original.fields, tillSessionId: till.id };
   const row = requiredValue((await readLeaseRow(page)));
@@ -391,7 +391,7 @@ test('a server-only stock cap keeps the earlier range and its retry delay', asyn
   const read = page.waitForRequest('**/trading-authority*');
   await reconnect(page);
   await read;
-  await page.evaluate(() => navigator.locks.request('intelibill.tab-task:offline-pack-update', () => undefined));
+  await page.evaluate(() => navigator.locks.request('sankrav-retail.tab-task:offline-pack-update', () => undefined));
   expect(counts).toEqual({ reservations: 1, streams: 1 });
 });
 

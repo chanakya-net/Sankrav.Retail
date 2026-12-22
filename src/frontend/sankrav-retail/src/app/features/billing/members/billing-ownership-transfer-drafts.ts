@@ -35,7 +35,7 @@ export class BillingOwnershipTransferDrafts {
   }
 
   private prefix(actor: string): string {
-    return 'intelibill.billing.ownership.v1:' + JSON.stringify(actor) + ':';
+    return 'sankrav-retail.billing.ownership.v1:' + JSON.stringify(actor) + ':';
   }
 
   private key(actor: string, draft: OwnershipDraft): string {

@@ -283,8 +283,8 @@ extension ContractTests {
         let grant = example.grant.fields
         let permit = example.permit.fields
         let issued = delivery.issuedRecord.licencePermit
-        XCTAssertEqual(example.grant.type, "intelibill-offline-grant+v1")
-        XCTAssertEqual(example.permit.type, "intelibill-offline-permit+v1")
+        XCTAssertEqual(example.grant.type, "sankrav-retail-offline-grant+v1")
+        XCTAssertEqual(example.permit.type, "sankrav-retail-offline-permit+v1")
         XCTAssertEqual(grant.grantId, permit.grantId)
         XCTAssertEqual(grant.sessionId, permit.sessionId)
         XCTAssertEqual(grant.shopId, permit.shopId)

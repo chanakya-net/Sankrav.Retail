@@ -55,7 +55,7 @@ export class ForeignFinancialOperationScopeError extends Error {
   }
 }
 
-const STORAGE_KEY = 'intelibill.financial-operation-intents.v1';
+const STORAGE_KEY = 'sankrav-retail.financial-operation-intents.v1';
 
 /**
  * Owns a financial operation's identity from the click until its committed outcome is known.

@@ -22,7 +22,7 @@ import type {
 
 // The device's copy of the server's InvoiceDocumentBuilder.Build. A queued offline sale prints the document built
 // here, and the server issues its own from the same lease profile on sync, so the two must agree; both are pinned by
-// tests/contracts/offline-invoice-document-v3.json. Refusals carry the server's error codes.
+// src/backend/tests/contracts/offline-invoice-document-v3.json. Refusals carry the server's error codes.
 
 export const TAX_CALCULATION = 'component-split/1';
 const GOODS_UOM = 'NOS';

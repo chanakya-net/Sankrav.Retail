@@ -9,7 +9,7 @@ import { redactArtifact } from './artifact-redaction';
 
 const DEFAULT_API_BASE_URL = 'http://localhost:5277/api';
 const DEFAULT_APP_BASE_URL = 'http://localhost:4200';
-const REQUIRED_KEYS = ['INTELIBILL_LIVE_SESSION_FILE'] as const;
+const REQUIRED_KEYS = ['SANKRAV_RETAIL_LIVE_SESSION_FILE'] as const;
 
 type RequiredKey = (typeof REQUIRED_KEYS)[number];
 type LiveEnvironment = Readonly<Record<string, string | undefined>>;
@@ -64,7 +64,7 @@ export function parseEnvFile(source: string): Record<string, string> {
 }
 
 export function loadLiveEnv(environment: LiveEnvironment = process.env): LiveEnvironment {
-  const envFile = environment['INTELIBILL_LIVE_ENV_FILE']?.trim();
+  const envFile = environment['SANKRAV_RETAIL_LIVE_ENV_FILE']?.trim();
   if (!envFile) return environment;
 
   try {
@@ -86,9 +86,9 @@ export function buildLiveConfig(environment: LiveEnvironment = process.env): Liv
   return {
     missing,
     config: {
-      apiBaseUrl: trimTrailingSlash(environment['INTELIBILL_LIVE_API_URL'] ?? DEFAULT_API_BASE_URL),
-      appBaseUrl: trimTrailingSlash(environment['INTELIBILL_LIVE_APP_URL'] ?? DEFAULT_APP_BASE_URL),
-      sessionFile: requiredValue(environment['INTELIBILL_LIVE_SESSION_FILE']),
+      apiBaseUrl: trimTrailingSlash(environment['SANKRAV_RETAIL_LIVE_API_URL'] ?? DEFAULT_API_BASE_URL),
+      appBaseUrl: trimTrailingSlash(environment['SANKRAV_RETAIL_LIVE_APP_URL'] ?? DEFAULT_APP_BASE_URL),
+      sessionFile: requiredValue(environment['SANKRAV_RETAIL_LIVE_SESSION_FILE']),
     },
   };
 }

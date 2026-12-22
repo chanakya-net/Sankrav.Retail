@@ -1,4 +1,4 @@
-// Fixed scales from tests/contracts/quantity-units-v1.json, including aliases.
+// Fixed scales from src/backend/tests/contracts/quantity-units-v1.json, including aliases.
 enum ProductUnits {
     static let codes = ["PCS", "PKT", "BOX", "DOZ", "PAIR", "SET", "BTL", "BAG", "KG", "G", "L", "ML", "M", "CM"]
     static let scales: [String: Int] = {

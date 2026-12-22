@@ -14,7 +14,7 @@ internal static class RowLockSqlTags
     // Inspect SQL comments, never quoted values: prepended SQL must not silently turn a tagged query into an unlocked query.
     internal static bool ContainsLockTag(ReadOnlySpan<char> sql)
     {
-        if (!sql.Contains("intelibill:lock:", StringComparison.Ordinal))
+        if (!sql.Contains("sankrav-retail:lock:", StringComparison.Ordinal))
         {
             return false;
         }

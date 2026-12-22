@@ -43,7 +43,7 @@ public static class CoverageTransfersV1
     public const string ConsentKind = "CoverageTransferConsent";
     public const string ConsentReceiptPath = "/internal/licensing/v1/merchant-events/coverage-transfer-consent";
     public const string ShopAuthorityPath = "/internal/licensing/v1/coverage-transfers/check-shop-authority";
-    public const string ProofHeader = "X-Intelibill-Coverage-Transfer-Proof";
+    public const string ProofHeader = "X-Sankrav-Retail-Coverage-Transfer-Proof";
 
     public const string DisconnectedQueuesNotice =
         "Disconnected device queues are unknown. Observed permissions reflect only permits and uploads "

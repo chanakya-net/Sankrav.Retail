@@ -19,7 +19,7 @@ import {
 import { BillingMoneyReportPageComponent, istWindow } from './billing-money-report-page.component';
 import { requiredValue } from '../../../../tests/helpers/required-value';
 
-const contract = JSON.parse(readFileSync(join(process.cwd(), '../../../tests/contracts/licensing/billing-money-report-v1.json'),
+const contract = JSON.parse(readFileSync(join(process.cwd(), '../../backend/tests/contracts/licensing/billing-money-report-v1.json'),
   'utf-8')) as { sample: BillingMoneyReport };
 const sample = contract.sample;
 

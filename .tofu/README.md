@@ -29,6 +29,8 @@ tofu -chdir=.tofu/envs/dev init \
 
 ## Workflows and GitHub configuration
 
+> **Deployment is paused.** The flow is being rebuilt after the rename to Sankrav Retail. `deploy-dev.yml` stops at its first step, and `build.yml` publishes no images. The steps below describe the flow before the pause.
+
 See `.github/workflows/infra-plan.yml`, `deploy-dev.yml`, `build.yml`, and `oidc-smoke-test.yml` for triggers and repository/environment variable bindings.
 
 - Both `dev-infra` (`AZURE_CLIENT_ID_INFRA`) and `dev` (`AZURE_CLIENT_ID_DEPLOY`) GitHub environments require reviewers; federated identities trust only those environments, pull requests, and `main`.

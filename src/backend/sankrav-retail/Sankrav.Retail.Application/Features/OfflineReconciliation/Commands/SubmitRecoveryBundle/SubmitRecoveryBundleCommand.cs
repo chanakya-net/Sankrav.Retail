@@ -14,7 +14,7 @@ public sealed record SubmitRecoveryBundleCommand(
     SessionClaims? Session = null);
 
 /// <summary>A support recovery bundle: the unsynced invoices of one device, checksummed as exported.</summary>
-/// <param name="Format">Always <c>intelibill.offline-recovery</c>.</param>
+/// <param name="Format">Always <c>sankrav-retail.offline-recovery</c>.</param>
 /// <param name="Version">Always 1.</param>
 /// <param name="ShopId">The shop the invoices were issued in.</param>
 /// <param name="DeviceId">The device the invoices were issued on; every invoice number must be leased to it.</param>

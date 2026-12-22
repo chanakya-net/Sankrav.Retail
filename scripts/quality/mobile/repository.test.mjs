@@ -130,7 +130,7 @@ function checkMobileEndpoints(file, source) {
 }
 
 test('hosted API addresses stay out of mobile source, build settings and documentation', () => {
-  for (const file of candidates('src/mobile', '.github/workflows/mobile.yml', 'tests/contracts/mobile-onboarding-v1.json')) {
+  for (const file of candidates('src/mobile', '.github/workflows/mobile.yml', 'src/backend/tests/contracts/mobile-onboarding-v1.json')) {
     const content = readFileSync(file);
     if (!content.includes(0)) checkMobileEndpoints(file, content.toString('utf8'));
   }

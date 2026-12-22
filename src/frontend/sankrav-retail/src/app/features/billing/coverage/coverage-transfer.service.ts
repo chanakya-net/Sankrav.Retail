@@ -184,7 +184,7 @@ export class CoverageTransferService {
 @Injectable({ providedIn: 'root' })
 export class CoverageTransferDrafts {
   private key(s: TransferScope) {
-    return 'intelibill.billing.coverage-transfer.v1:' + JSON.stringify([s.userId, s.shopId, s.account, s.term, s.target, s.transferId]);
+    return 'sankrav-retail.billing.coverage-transfer.v1:' + JSON.stringify([s.userId, s.shopId, s.account, s.term, s.target, s.transferId]);
   }
 
   read(s: TransferScope): TransferIntent | null {

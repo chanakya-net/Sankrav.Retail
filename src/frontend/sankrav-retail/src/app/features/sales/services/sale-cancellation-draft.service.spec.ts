@@ -161,7 +161,7 @@ describe('SaleCancellationDraftService', () => {
   );
   it('keeps version-two confirmation proofs as a target barrier after upgrading storage', async () => {
     await new Promise<void>((resolve, reject) => {
-      const opening = indexedDB.open('intelibill-sale-cancellations', 2);
+      const opening = indexedDB.open('sankrav-retail-sale-cancellations', 2);
       opening.onupgradeneeded = () => {
         opening.result.createObjectStore('drafts', { keyPath: ['userId', 'shopId', 'targetId'] });
         const proofs = opening.result.createObjectStore('confirmations', {

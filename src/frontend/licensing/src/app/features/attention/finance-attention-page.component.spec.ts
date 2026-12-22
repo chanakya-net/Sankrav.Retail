@@ -22,7 +22,7 @@ import { FinanceAttentionPageComponent } from './finance-attention-page.componen
 import { requiredValue } from '../../../../tests/helpers/required-value';
 
 const contract = JSON.parse(
-  readFileSync(join(process.cwd(), '../../../tests/contracts/licensing/finance-attention-v1.json'), 'utf-8'),
+  readFileSync(join(process.cwd(), '../../backend/tests/contracts/licensing/finance-attention-v1.json'), 'utf-8'),
 ) as { sample: FinanceAttentionResponse };
 const sample = contract.sample;
 

@@ -1,5 +1,5 @@
 # Admin web image. Same digest-pinned Node base and Bun version as the
-# merchant web image, built from the root Bun workspace so a shared package
+# merchant web image, built from the src/frontend Bun workspace so a shared package
 # resolves to the same lockfile entry in both.
 FROM node:24-slim@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c AS build
 WORKDIR /app
@@ -11,15 +11,17 @@ RUN apt-get update \
 	&& rm -rf /var/lib/apt/lists/* \
 	&& curl -fsSL https://bun.sh/install | bash -s -- bun-v1.4.5
 
-# Every workspace manifest and the root lockfile arrive before the frozen
+# Every workspace manifest and the shared lockfile arrive before the frozen
 # install; the install is the same one the merchant image runs.
-COPY package.json bun.lock ./
+COPY src/frontend/package.json src/frontend/bun.lock src/frontend/
 COPY src/frontend/sankrav-retail/package.json src/frontend/sankrav-retail/
 COPY src/frontend/licensing/package.json src/frontend/licensing/
 COPY src/frontend/shared/api/package.json src/frontend/shared/api/
 COPY src/frontend/shared/ui/package.json src/frontend/shared/ui/
 
+WORKDIR /app/src/frontend
 RUN bun install --frozen-lockfile
+WORKDIR /app
 
 COPY src/frontend/shared/ src/frontend/shared/
 COPY src/frontend/licensing/ src/frontend/licensing/

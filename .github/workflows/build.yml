@@ -17,30 +17,29 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
       - src/backend/shared/**
       - src/frontend/sankrav-retail/**
       - src/frontend/shared/**
-      - tests/backend/sankrav-retail/**
-      - tests/release/**
-      - tests/contracts/**
-      - Directory.Build.props
+      - src/backend/tests/sankrav-retail/**
+      - src/backend/tests/release/**
+      - src/backend/tests/contracts/**
+      - src/backend/Directory.Build.props
       - eng/**
-      - NuGet.Config
-      - docker-compose.identity.yml
+      - src/backend/NuGet.Config
+      - src/docker/**
       - scripts/identity/**
-      - Directory.Packages.props
-      - global.json
+      - src/backend/Directory.Packages.props
+      - src/backend/global.json
       - .editorconfig
-      - Directory.Build.targets
+      - src/backend/Directory.Build.targets
       - scripts/quality/SourceSizeAnalyzer.cs
       - src/backend/licensing/**
       - src/frontend/licensing/**
-      - tests/backend/licensing/**
-      - tests/backend/shared/**
-      - tests/contracts/licensing/**
+      - src/backend/tests/licensing/**
+      - src/backend/tests/shared/**
+      - src/backend/tests/contracts/licensing/**
       - src/backend/hsn-finder-ai/**
-      - tests/backend/hsn-finder-ai/**
-      - Sankrav.Retail.slnx
-      - package.json
-      - bun.lock
-      - docker-compose.yml
+      - src/backend/tests/hsn-finder-ai/**
+      - src/backend/Sankrav.Retail.slnx
+      - src/frontend/package.json
+      - src/frontend/bun.lock
       - scripts/db/**
       - scripts/dev/**
       - .dockerignore
@@ -56,35 +55,34 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
       - src/backend/shared/**
       - src/frontend/sankrav-retail/**
       - src/frontend/shared/**
-      - tests/backend/sankrav-retail/**
-      - tests/release/**
-      - tests/contracts/**
-      - Directory.Build.props
+      - src/backend/tests/sankrav-retail/**
+      - src/backend/tests/release/**
+      - src/backend/tests/contracts/**
+      - src/backend/Directory.Build.props
       - eng/**
-      - NuGet.Config
-      - docker-compose.identity.yml
+      - src/backend/NuGet.Config
+      - src/docker/**
       - scripts/identity/**
-      - Directory.Packages.props
-      - global.json
+      - src/backend/Directory.Packages.props
+      - src/backend/global.json
       - .editorconfig
-      - Directory.Build.targets
+      - src/backend/Directory.Build.targets
       - scripts/quality/SourceSizeAnalyzer.cs
       - src/backend/licensing/**
       - src/frontend/licensing/**
-      - tests/backend/licensing/**
-      - tests/backend/shared/**
-      - tests/contracts/licensing/**
+      - src/backend/tests/licensing/**
+      - src/backend/tests/shared/**
+      - src/backend/tests/contracts/licensing/**
       - src/backend/hsn-finder-ai/**
-      - tests/backend/hsn-finder-ai/**
-      - Sankrav.Retail.slnx
-      - package.json
-      - bun.lock
-      - docker-compose.yml
+      - src/backend/tests/hsn-finder-ai/**
+      - src/backend/Sankrav.Retail.slnx
+      - src/frontend/package.json
+      - src/frontend/bun.lock
       - scripts/db/**
       - scripts/dev/**
       - .dockerignore
       - "!**/*.md"
-  # A manual run builds, scans and publishes images from main. It deploys nothing.
+  # A manual run builds and scans images from main. Publishing them is paused with deployment. It deploys nothing.
   workflow_dispatch:
 
 permissions:
@@ -188,7 +186,7 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          global-json-file: global.json
+          global-json-file: src/backend/global.json
 
       - name: Restore cached NuGet packages
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
@@ -196,12 +194,13 @@ jobs:
           path: ~/.nuget/packages
           key: >-
             nuget-${{ runner.os }}-${{ runner.arch }}-backend-${{
-              hashFiles('global.json', '**/Directory.Packages.props', '**/Directory.Build.props', '**/*.csproj', '**/NuGet.Config')
+              hashFiles('src/backend/global.json', '**/Directory.Packages.props', '**/Directory.Build.props', '**/*.csproj', '**/NuGet.Config')
             }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-backend-
 
       - name: Build backends with analyzers
+        working-directory: src/backend
         run: dotnet build Sankrav.Retail.slnx --configuration Release
 
   backend:
@@ -225,7 +224,7 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          global-json-file: global.json
+          global-json-file: src/backend/global.json
 
       - name: Cache NuGet packages
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
@@ -233,18 +232,19 @@ jobs:
           path: ~/.nuget/packages
           key: >-
             nuget-${{ runner.os }}-${{ runner.arch }}-backend-${{
-              hashFiles('global.json', '**/Directory.Packages.props', '**/Directory.Build.props', '**/*.csproj', '**/NuGet.Config')
+              hashFiles('src/backend/global.json', '**/Directory.Packages.props', '**/Directory.Build.props', '**/*.csproj', '**/NuGet.Config')
             }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-backend-
             nuget-${{ runner.os }}-${{ runner.arch }}-
 
-      # Build the root solution so the merchant, licensing, HSN Finder and
+      # Build the full solution so the merchant, licensing, HSN Finder and
       # shared regression suites all compile against the same code.
       - name: Verify Account packages
         run: bash eng/verify-identity.sh
 
       - name: Restore backends
+        working-directory: src/backend
         run: dotnet restore Sankrav.Retail.slnx
 
       # The integration tests load pre-built Wolverine handler classes, as the
@@ -253,21 +253,24 @@ jobs:
       # The licensing suite and the shared regression suites start both API hosts, so both are generated.
       - name: Generate Wolverine handlers
         if: ${{ matrix.suite.name != 'hsn-finder' }}
+        working-directory: src/backend
         run: |
           set -euo pipefail
-          DOTNET_ENVIRONMENT=Development dotnet run --project src/backend/sankrav-retail/Sankrav.Retail.Api \
+          DOTNET_ENVIRONMENT=Development dotnet run --project sankrav-retail/Sankrav.Retail.Api \
             --no-launch-profile --no-restore --configuration Release -- codegen write
-          dotnet run --project src/backend/licensing/Sankrav.Retail.Admin.Api \
+          dotnet run --project licensing/Sankrav.Retail.Admin.Api \
             --no-launch-profile --no-restore --configuration Release -- codegen write
 
       - name: Build backends
         if: ${{ matrix.suite.name != 'hsn-finder' }}
+        working-directory: src/backend
         run: dotnet build Sankrav.Retail.slnx --configuration Release --no-restore
 
       # No other project references the HSN Finder, so its suite needs only its own two projects.
       - name: Build HSN Finder
         if: ${{ matrix.suite.name == 'hsn-finder' }}
-        run: dotnet build tests/backend/hsn-finder-ai/HsnFinder.Api.Tests --configuration Release --no-restore
+        working-directory: src/backend
+        run: dotnet build tests/hsn-finder-ai/HsnFinder.Api.Tests --configuration Release --no-restore
 
       - name: Test backend
         env:
@@ -275,6 +278,8 @@ jobs:
           INTEGRATION_TEST_PARALLELISM: ${{ startsWith(matrix.suite.name, 'licensing-') && '4' || '' }}
           SUITE_ROOTS: ${{ matrix.suite.roots }}
           TEST_SHARD: ${{ matrix.suite.shard }}
+        # The SDK reads its test runner from src/backend/global.json. Suite roots are relative to this folder.
+        working-directory: src/backend
         run: |
           set -euo pipefail
 
@@ -292,7 +297,7 @@ jobs:
             if [[ -n "${TEST_SHARD}" && "${project}" == */Sankrav.Retail.Admin.Integration.Tests.csproj ]]; then
               assembly="$(dotnet msbuild "${project}" -getProperty:TargetPath -property:Configuration=Release)"
               # A normal command preserves discovery failures; process substitution would hide a failing helper.
-              python3 .github/scripts/shard-test-classes.py \
+              python3 ../../.github/scripts/shard-test-classes.py \
                 --assembly "${assembly}" --shard "${TEST_SHARD}" >"${shard_args_file}"
               mapfile -d '' -t shard_args <"${shard_args_file}"
               if [ "${#shard_args[@]}" -eq 0 ]; then
@@ -325,7 +330,7 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          global-json-file: global.json
+          global-json-file: src/backend/global.json
 
       # The backend job saves these packages. A second copy would only crowd the repository's cache quota.
       - name: Restore cached NuGet packages
@@ -334,7 +339,7 @@ jobs:
           path: ~/.nuget/packages
           key: >-
             nuget-${{ runner.os }}-${{ runner.arch }}-backend-${{
-              hashFiles('global.json', '**/Directory.Packages.props', '**/Directory.Build.props', '**/*.csproj', '**/NuGet.Config')
+              hashFiles('src/backend/global.json', '**/Directory.Packages.props', '**/Directory.Build.props', '**/*.csproj', '**/NuGet.Config')
             }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-backend-
@@ -357,11 +362,12 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version-file: package.json
+          bun-version-file: src/frontend/package.json
 
-      # One frozen install of the root Bun workspace serves the app and the
+      # One frozen install of the Bun workspace serves the app and the
       # shared packages.
       - name: Install web dependencies
+        working-directory: src/frontend
         run: bun install --frozen-lockfile
 
       - name: Build frontend
@@ -398,9 +404,10 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version-file: package.json
+          bun-version-file: src/frontend/package.json
 
       - name: Install web dependencies
+        working-directory: src/frontend
         run: bun install --frozen-lockfile
 
       - name: Build admin web
@@ -503,8 +510,9 @@ jobs:
   publish_images:
     name: Publish and scan ${{ matrix.image.name }} image
     needs: [changes, validate]
+    # PAUSED with deploy-dev.yml: these images are only used for deployment. Remove `false &&` to publish again.
     if: >-
-      !cancelled() && needs.validate.result == 'success' &&
+      false && !cancelled() && needs.validate.result == 'success' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       needs.changes.outputs.release_images != '[]'

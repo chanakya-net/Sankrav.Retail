@@ -24,7 +24,7 @@ trap 'exit 143' TERM
 refuse() { printf '%s\n' "$1" >&2; exit 1; }
 
 validate_input() {
-  [[ "$project" =~ ^intelibill-licensing-stack-845-[a-z0-9]+$ ]] || refuse 'Set a unique FOUNDATION_AUTHORITY_PROJECT beginning with intelibill-licensing-stack-845-.'
+  [[ "$project" =~ ^sankrav-retail-licensing-stack-845-[a-z0-9]+$ ]] || refuse 'Set a unique FOUNDATION_AUTHORITY_PROJECT beginning with sankrav-retail-licensing-stack-845-.'
   [[ "$destination" = /* && -d "$destination" && -O "$destination" ]] || refuse 'Use an existing, owned absolute FOUNDATION_AUTHORITY_ARTIFACTS directory.'
   destination="$(cd "$destination" && pwd -P)"
   [[ "$destination" != "$repository_root" && "$destination" != "$repository_root/"* ]] || refuse 'Use an evidence directory outside the worktree.'
@@ -41,7 +41,7 @@ validate_input() {
 }
 
 original_resources() {
-  local label='label=com.docker.compose.project=intelibill'
+  local label='label=com.docker.compose.project=sankrav-retail'
   docker ps -a --filter "$label" --format '{{.ID}} {{.Names}}'
   docker network ls --filter "$label" --format '{{.ID}} {{.Name}}'
   local volumes name
@@ -103,9 +103,9 @@ YAML
 prepare_proof() {
   compose run -T --rm --no-deps \
     -e DOTNET_ENVIRONMENT=Development -e LicensingMigrationDatabase__Host=postgres \
-    -e LicensingMigrationDatabase__Database=intelibill_licensing_dev \
-    -e LicensingMigrationDatabase__Username=intelibill_licensing_migrator \
-    -e LicensingMigrationDatabase__Password=intelibill_licensing_migrator_password \
+    -e LicensingMigrationDatabase__Database=sankrav_retail_licensing_dev \
+    -e LicensingMigrationDatabase__Username=sankrav_retail_licensing_migrator \
+    -e LicensingMigrationDatabase__Password=sankrav_retail_licensing_migrator_password \
     licensing-api bootstrap-admin prepare --verified-email foundation-authority-owner@example.test \
     --verification-reference foundation-authority-local-fixture --admin-origin "$admin_web"
 }
@@ -124,7 +124,7 @@ browser_phase() (
   export FOUNDATION_AUTHORITY_PROOF_FILE="$scratch/proof" FOUNDATION_AUTHORITY_SCRATCH="$scratch" FOUNDATION_AUTHORITY_PHASE="$1"
   export FOUNDATION_AUTHORITY_MERCHANT_CREDENTIALS="$evidence/.fixture-credentials.json"
   export FOUNDATION_AUTHORITY_MERCHANT_STATE="$evidence/browser-state.json"
-  bun x playwright test --config ../../../tests/backend/licensing/browser/playwright.foundation-authority.config.ts
+  bun x playwright test --config ../../backend/tests/licensing/browser/playwright.foundation-authority.config.ts
 )
 
 run_browser() {
@@ -143,13 +143,13 @@ assert_audit_role() {
   local statement
   for statement in 'UPDATE provider_audit_events SET action=action' 'DELETE FROM provider_audit_events' 'TRUNCATE provider_audit_events'; do
     expect_denied 'licensing audit mutation' 'permission denied|immutable|append.only' \
-      intelibill_licensing_app intelibill_licensing_app_password intelibill_licensing_dev \
+      sankrav_retail_licensing_app sankrav_retail_licensing_app_password sankrav_retail_licensing_dev \
       "BEGIN; $statement; ROLLBACK;" >>"$scratch/audit-role.log" 2>&1
   done
 }
 
 database_facts() {
-  sql intelibill_licensing_dev -c "
+  sql sankrav_retail_licensing_dev -c "
     SELECT
       (SELECT count(*) FROM initial_admin_bootstrap WHERE owner_id IS NOT NULL AND consumed_at IS NOT NULL),
       (SELECT count(*) FROM admin_identities WHERE mfa_enrolled_at IS NOT NULL),
@@ -158,7 +158,7 @@ database_facts() {
       (SELECT count(*) FROM provider_audit_events);
     SELECT id, capabilities FROM admin_identities ORDER BY id;" || return
   local database
-  for database in intelibill_dev intelibill_licensing_dev; do
+  for database in sankrav_retail_dev sankrav_retail_licensing_dev; do
     sql "$database" -c 'SELECT migration_id FROM "__EFMigrationsHistory" ORDER BY migration_id' || return
   done
 }
@@ -181,7 +181,7 @@ write_summary() {
   local output="$scratch/summary"
   {
     printf 'source_base=%s\nrun_utc=%s\nproject=%s\n' "$source_sha" "$run_utc" "$project"
-    printf 'Primary Compose build: docker compose --env-file /dev/null -f "%s/docker-compose.yml" -p %s --profile full up -d --build\n' "$repository_root" "$project"
+    printf 'Primary Compose build: docker compose --env-file /dev/null -f "%s/src/docker/docker-compose.yml" -p %s --profile full up -d --build\n' "$repository_root" "$project"
     printf '%s\n' \
       'PASS existing LicensingStack all cases (fresh, reused, migration failures, browser)' \
       'PASS bootstrap CLI refused another proof after consumption (exit 2)' \
@@ -192,7 +192,7 @@ write_summary() {
       'PASS original developer Compose resource identities unchanged' \
       'LIVE UNVERIFIED'
     printf 'Chromium command (admin workspace, private fixture variables): %s\n' \
-      'NODE_PATH="$PWD/node_modules" bun x playwright test --config ../../../tests/backend/licensing/browser/playwright.foundation-authority.config.ts'
+      'NODE_PATH="$PWD/node_modules" bun x playwright test --config ../../backend/tests/licensing/browser/playwright.foundation-authority.config.ts'
     printf 'PostgreSQL counts (consumed bootstrap|enrolled identities|accepted invitations|revoked sessions|audit events): %s\n' "$(cat "$scratch/database-counts")"
     printf '%s\n' 'PASS provider Chromium enroll and restart (1 + 1 tests)'
     cat "$scratch/observed-enroll" "$scratch/observed-restart"
@@ -239,7 +239,7 @@ evidence="$scratch/licensing-stack"
 mkdir "$evidence"
 source scripts/dev/licensing-stack-lib.sh
 source scripts/licensing/foundation-acceptance-evidence.sh
-for variable in ${!INTELIBILL_@}; do unset "$variable"; done
+for variable in ${!SANKRAV_RETAIL_@}; do unset "$variable"; done
 case "$2" in
   all) run_all ;;
   cleanup)

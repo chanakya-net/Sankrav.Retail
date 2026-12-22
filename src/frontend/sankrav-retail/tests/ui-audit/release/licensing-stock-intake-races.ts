@@ -87,7 +87,7 @@ for (const editSibling of [false, true]) {
 }
 
 const pointers = 'shop-pointers';
-const snapshotDb = 'intelibill-offline-sales-snapshot';
+const snapshotDb = 'sankrav-retail-offline-sales-snapshot';
 async function seedSnapshots(page: Page) {
   await page.evaluate(({ shops, dbName, pointers }) => new Promise<void>((resolve, reject) => {
     const request = indexedDB.open(dbName, 2);
@@ -129,7 +129,7 @@ test('R003 a dropped partial response invalidates the original shop snapshot acr
     const broadcasts: string[] = [];
     await sibling.exposeFunction('recordIntakeInvalidation', (shop: string) => broadcasts.push(shop));
     await sibling.evaluate(() => {
-      new BroadcastChannel('intelibill-expiry-catalog').onmessage = event => {
+      new BroadcastChannel('sankrav-retail-expiry-catalog').onmessage = event => {
         void (window as unknown as { recordIntakeInvalidation(shop: string): Promise<void> }).recordIntakeInvalidation(event.data);
       };
     });

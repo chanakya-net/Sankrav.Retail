@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import base from '../../../../../../../../tests/contracts/licensing/manual-payment-v1.json';
-import review from '../../../../../../../../tests/contracts/licensing/payment-review-v1.json';
+import base from '../../../../../../../backend/tests/contracts/licensing/manual-payment-v1.json';
+import review from '../../../../../../../backend/tests/contracts/licensing/payment-review-v1.json';
 import { isCheckoutPayment } from './checkout-payment.models';
 
 describe('payment review checkout status contract', () => {

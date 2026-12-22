@@ -32,10 +32,10 @@ export const REFRESH_LEASE_STORAGE = new InjectionToken<Storage | null>('REFRESH
   },
 });
 
-const LOCK_PREFIX = 'intelibill.auth.refresh';
-const LEASE_PREFIX = 'intelibill.auth.refresh-lease';
-const TASK_LOCK_PREFIX = 'intelibill.tab-task';
-const TASK_LEASE_PREFIX = 'intelibill.tab-task-lease';
+const LOCK_PREFIX = 'sankrav-retail.auth.refresh';
+const LEASE_PREFIX = 'sankrav-retail.auth.refresh-lease';
+const TASK_LOCK_PREFIX = 'sankrav-retail.tab-task';
+const TASK_LEASE_PREFIX = 'sankrav-retail.tab-task-lease';
 
 /**
  * Longer than the refresh request timeout, so a live holder is not overtaken; short enough that a

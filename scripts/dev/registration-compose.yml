@@ -6,14 +6,14 @@ services:
       # Keep plain HTTP on 8080 working for the local web proxy and loopback 5277
       # while exposing HTTPS on 8443 for licensing-api inside the Compose network.
       ASPNETCORE_HTTPS_PORT: "-1"
-      ASPNETCORE_Kestrel__Certificates__Default__Path: /run/intelibill/backend.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /run/sankrav-retail/backend.pfx
       ASPNETCORE_Kestrel__Certificates__Default__Password: ${REGISTRATION_PFX_PASSWORD:?}
       EntitlementDelivery__Enabled: "true"
       EntitlementDelivery__PeerOrigin: https://licensing-api:8443
       EntitlementDelivery__LocalKeyId: local-shop-registration
       EntitlementDelivery__LocalPrivateKeyPem: ${REGISTRATION_MERCHANT_PEM:?}
       EntitlementDelivery__PublicKeys__local-licensing-entitlement: ${REGISTRATION_LICENSING_ENTITLEMENT_PUBLIC:?}
-      Licensing__EnforcementEnabled: "${INTELIBILL_LICENSING_ENFORCEMENT_ENABLED:-false}"
+      Licensing__EnforcementEnabled: "${SANKRAV_RETAIL_LICENSING_ENFORCEMENT_ENABLED:-false}"
       MerchantBillingDelegation__LicensingOrigin: https://licensing-api:8443
       MerchantBillingDelegation__LocalKeyId: local-billing-delegation
       MerchantBillingDelegation__LocalPrivateKeyPem: ${REGISTRATION_BILLING_DELEGATION_PEM:?}
@@ -23,14 +23,14 @@ services:
       ShopTrialDelivery__LocalPrivateKeyPem: ${REGISTRATION_SHOP_TRIAL_PEM:?}
     volumes:
       - ${REGISTRATION_LOCAL_DIR:?}/ca.crt:/etc/ssl/certs/${REGISTRATION_CA_HASH:?}.0:ro
-      - ${REGISTRATION_LOCAL_DIR:?}/backend.pfx:/run/intelibill/backend.pfx:ro
+      - ${REGISTRATION_LOCAL_DIR:?}/backend.pfx:/run/sankrav-retail/backend.pfx:ro
   licensing-api:
     environment:
       AdminMfa__ActiveKeyId: local
       AdminMfa__Keys__local: ${REGISTRATION_MFA_KEY:?}
       AdminSessions__SigningKey: ${REGISTRATION_SESSION_KEY:?}
       ASPNETCORE_URLS: http://+:8080;https://+:8443
-      ASPNETCORE_Kestrel__Certificates__Default__Path: /run/intelibill/registration.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /run/sankrav-retail/registration.pfx
       ASPNETCORE_Kestrel__Certificates__Default__Password: ${REGISTRATION_PFX_PASSWORD:?}
       CataloguePublication__Mode: LocalFixture
       CataloguePublication__Revision: local-dev-1
@@ -46,4 +46,4 @@ services:
       ShopTrialDelivery__PublicKeys__local-shop-trial: ${REGISTRATION_SHOP_TRIAL_PUBLIC:?}
     volumes:
       - ${REGISTRATION_LOCAL_DIR:?}/ca.crt:/etc/ssl/certs/${REGISTRATION_CA_HASH:?}.0:ro
-      - ${REGISTRATION_LOCAL_DIR:?}/server.pfx:/run/intelibill/registration.pfx:ro
+      - ${REGISTRATION_LOCAL_DIR:?}/server.pfx:/run/sankrav-retail/registration.pfx:ro

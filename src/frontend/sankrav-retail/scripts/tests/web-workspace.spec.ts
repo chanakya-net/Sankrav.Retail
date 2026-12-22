@@ -15,8 +15,8 @@ const members = [
 const manifest = (directory: string) => join(root, directory, 'package.json');
 
 test('both web apps and their shared packages resolve one installed Angular core', () => {
-  expect(existsSync(manifest(''))).toBe(true);
-  expect(existsSync(join(root, 'bun.lock'))).toBe(true);
+  expect(existsSync(manifest('src/frontend'))).toBe(true);
+  expect(existsSync(join(root, 'src/frontend/bun.lock'))).toBe(true);
   expect(existsSync(join(root, 'src/frontend/sankrav-retail/bun.lock'))).toBe(false);
 
   const packages = members.map((member) =>

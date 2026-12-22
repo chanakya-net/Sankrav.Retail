@@ -7,4 +7,4 @@ export interface SessionPort {
   readonly capabilities: Signal<readonly string[]>;
 }
 
-export const SESSION_PORT = new InjectionToken<SessionPort>('intelibill.session-port');
+export const SESSION_PORT = new InjectionToken<SessionPort>('sankrav-retail.session-port');

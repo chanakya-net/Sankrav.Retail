@@ -47,7 +47,7 @@ test('merchant login retains its appearance and loads only the auth style kit', 
 
 test('merchant ships the protected wrapper with both offline packs and the shared fonts', async () => {
   const read = (path: string) => readFile(join(merchant, path), 'utf8');
-  expect(await read('ngsw-worker.js')).toMatch(/^\/\* intelibill:protected-api-worker \*\//);
+  expect(await read('ngsw-worker.js')).toMatch(/^\/\* sankrav-retail:protected-api-worker \*\//);
   await access(join(merchant, 'ngsw-angular-worker.js'));
 
   const full = JSON.parse(await read('ngsw.json'));

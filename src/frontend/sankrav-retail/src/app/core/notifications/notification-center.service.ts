@@ -10,7 +10,7 @@ import {
   type NotificationSource,
 } from './notification.models';
 
-const SEEN_STORAGE_PREFIX = 'intelibill.notifications.seen.v1';
+const SEEN_STORAGE_PREFIX = 'sankrav-retail.notifications.seen.v1';
 const MAX_SEEN_ENTRIES = 200;
 
 export function notificationSeenKey(item: Pick<NotificationItem, 'id' | 'kind'>): string {

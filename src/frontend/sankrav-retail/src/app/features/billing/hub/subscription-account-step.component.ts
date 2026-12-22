@@ -12,14 +12,11 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { problemCode } from '@sankrav.retail/api';
 import { IbButtonDirective, IbTagComponent } from '@sankrav.retail/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   LucideArrowRight,
-  LucideArrowRightLeft,
-  LucideInbox,
   LucidePlus,
   LucideRefreshCw,
 } from '@lucide/angular';
@@ -29,6 +26,7 @@ import { PageSkeletonComponent } from '../../../shared/components/page-skeleton/
 import { BillingAccountDraftStore } from '../services/billing-account-draft.store';
 import type { BillingAccount, BillingAccountDraft } from '../services/billing-account.models';
 import { BillingAccountService } from '../services/billing-account.service';
+import { SubscriptionInboxLinksComponent } from './subscription-inbox-links.component';
 
 const NAME_LIMIT = 120;
 
@@ -44,16 +42,14 @@ const DEFINITIVE_FAILURES: Readonly<Record<string, string>> = {
   standalone: true,
   imports: [
     DatePipe,
-    RouterLink,
     TranslocoPipe,
     IbButtonDirective,
     IbTagComponent,
     PageSkeletonComponent,
     LucideArrowRight,
-    LucideArrowRightLeft,
-    LucideInbox,
     LucidePlus,
     LucideRefreshCw,
+    SubscriptionInboxLinksComponent,
   ],
   templateUrl: './subscription-account-step.component.html',
   styleUrls: ['../_billing-shared.scss', './_subscription-hub.scss'],

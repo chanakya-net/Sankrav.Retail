@@ -2,7 +2,7 @@
 
 Standalone ASP.NET Core MVC service that stores and looks up product records by barcode in PostgreSQL, falling back to Open Food Facts on single-barcode misses. It lives inside the [Sankrav Retail monorepo](../../../README.md) with its own solution (`BarcodeAPI.sln`, also listed in root `Sankrav.Retail.slnx`) and shares no code with the other backends.
 
-- Local `Directory.Build.props` and `Directory.Packages.props` (here and in `tests/backend/barcode-master-api/`) isolate this service from root build settings and Central Package Management; keep those copies identical and never add this service's packages to the root `Directory.Packages.props`.
+- Local `Directory.Build.props` and `Directory.Packages.props` (here and in `src/backend/tests/barcode-master-api/`) isolate this service from the shared build settings and Central Package Management; keep those copies identical and never add this service's packages to the root `Directory.Packages.props`.
 - Runtime quirks and constraints: [architecture_doc/architecture.md](architecture_doc/architecture.md).
 
 ## Configuration
@@ -11,13 +11,13 @@ Committed `appsettings.json` defines only logging and `OpenFoodFacts` defaults. 
 
 ## Build, run, test
 
-Run from the repository root:
+Run `dotnet` from `src/backend`, where `global.json` pins the SDK and the test runner:
 
 ```bash
-dotnet build src/backend/barcode-master-api/BarcodeAPI.sln
-dotnet run --project src/backend/barcode-master-api/BarcodeAPI.Api
-dotnet test --solution src/backend/barcode-master-api/BarcodeAPI.sln
-dotnet test --project tests/backend/barcode-master-api/BarcodeAPI.Api.Tests/BarcodeAPI.Api.Tests.csproj
+dotnet build barcode-master-api/BarcodeAPI.sln
+dotnet run --project barcode-master-api/BarcodeAPI.Api
+dotnet test --solution barcode-master-api/BarcodeAPI.sln
+dotnet test --project tests/barcode-master-api/BarcodeAPI.Api.Tests/BarcodeAPI.Api.Tests.csproj
 ```
 
 Controller and Open Food Facts client tests use in-memory fakes; `ProductRepositoryTests` starts an isolated PostgreSQL Docker container (Docker required; never touches your local database).
@@ -26,10 +26,10 @@ Migrations never run at startup:
 
 ```bash
 dotnet ef database update \
-  --project src/backend/barcode-master-api/BarcodeAPI.Infrastructure \
-  --startup-project src/backend/barcode-master-api/BarcodeAPI.Api
+  --project barcode-master-api/BarcodeAPI.Infrastructure \
+  --startup-project barcode-master-api/BarcodeAPI.Api
 ```
 
 ## CI
 
-[`.github/workflows/barcode-master-api-ci.yml`](../../../.github/workflows/barcode-master-api-ci.yml) builds (`Release`) and tests `BarcodeAPI.sln` on changes to this service, its tests, the workflow, or `global.json`. There is no Dockerfile or deployment workflow for this service.
+[`.github/workflows/barcode-master-api-ci.yml`](../../../.github/workflows/barcode-master-api-ci.yml) builds (`Release`) and tests `BarcodeAPI.sln` on changes to this service, its tests, the workflow, or `src/backend/global.json`. There is no Dockerfile or deployment workflow for this service.

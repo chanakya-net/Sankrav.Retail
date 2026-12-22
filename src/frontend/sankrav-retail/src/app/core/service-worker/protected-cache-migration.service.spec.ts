@@ -19,7 +19,7 @@ const LEGACY = [
   'ngsw:/:db:1:data:api-fresh:lru',
   'ngsw:/:1:data:offline-sales-api-no-cache:cache',
 ];
-const KEPT = ['ngsw:/:abc123:assets:app:cache', 'ngsw:/:db:control', 'intelibill-unrelated'];
+const KEPT = ['ngsw:/:abc123:assets:app:cache', 'ngsw:/:db:control', 'sankrav-retail-unrelated'];
 
 class FakeCache {
   readonly entries = new Map<string, string>();

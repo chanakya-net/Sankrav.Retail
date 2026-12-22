@@ -35,7 +35,7 @@ describe('SubscriptionCancellationWithdrawalDrafts', () => {
     expect(drafts.read(scope)?.command).toEqual(command);
     await drafts.discardRejected(scope, 'key');
     expect(drafts.read(scope)).toBeNull();
-    localStorage.setItem('intelibill.billing.cancellation-withdrawal.v1:' + JSON.stringify(['actor', 'account', 'term']),
+    localStorage.setItem('sankrav-retail.billing.cancellation-withdrawal.v1:' + JSON.stringify(['actor', 'account', 'term']),
       JSON.stringify({ command: { ...command, currentVersion: 2 }, settled: false }));
     expect(() => drafts.read(scope)).toThrow();
   });

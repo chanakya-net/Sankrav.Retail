@@ -45,7 +45,7 @@ class MemoryStorage implements Storage {
 }
 
 const USER = 'user-1';
-const LEASE_KEY = 'intelibill.auth.refresh-lease:user-1';
+const LEASE_KEY = 'sankrav-retail.auth.refresh-lease:user-1';
 
 /** Two tabs: separate coordinators, one browser lock manager and one localStorage. */
 function openTabs(locks: RefreshLockManager | null, storage: Storage | null): [RefreshCoordinator, RefreshCoordinator] {
@@ -140,7 +140,7 @@ describe('RefreshCoordinator', () => {
         complete: () => (completed = true),
       });
       const name = locks.requested[0];
-      expect(name).toBe('intelibill.auth.refresh:user-1');
+      expect(name).toBe('sankrav-retail.auth.refresh:user-1');
       expect(locks.isHeld(name)).toBe(true);
 
       source.next('renewed');

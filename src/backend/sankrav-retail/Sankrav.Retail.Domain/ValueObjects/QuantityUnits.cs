@@ -2,7 +2,7 @@ namespace Sankrav.Retail.Domain.ValueObjects;
 
 public sealed record QuantityUnit(string Code, int Scale, string DocumentUnit, IReadOnlyList<string> Aliases);
 
-/// <summary>Units catalog v1, pinned by tests/contracts/quantity-units-v1.json.</summary>
+/// <summary>Units catalog v1, pinned by src/backend/tests/contracts/quantity-units-v1.json.</summary>
 public static class QuantityUnits
 {
     public const int MaxScale = 3;

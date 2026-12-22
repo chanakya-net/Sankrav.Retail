@@ -14,6 +14,7 @@ import { map } from 'rxjs';
 import type { BillingAccount } from '../services/billing-account.models';
 import { SubscriptionAccountStepComponent } from './subscription-account-step.component';
 import { type HubTab, SubscriptionHubStore, parseHubTab } from './subscription-hub.store';
+import { SubscriptionInboxLinksComponent } from './subscription-inbox-links.component';
 import { SubscriptionPermissionStepComponent } from './subscription-permission-step.component';
 import { SubscriptionPlansStepComponent } from './subscription-plans-step.component';
 import { SubscriptionStatusStepComponent } from './subscription-status-step.component';
@@ -29,6 +30,7 @@ import { SubscriptionStatusStepComponent } from './subscription-status-step.comp
     IbTagComponent,
     LucideRefreshCw,
     SubscriptionAccountStepComponent,
+    SubscriptionInboxLinksComponent,
     SubscriptionPermissionStepComponent,
     SubscriptionPlansStepComponent,
     SubscriptionStatusStepComponent,

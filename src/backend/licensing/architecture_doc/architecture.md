@@ -5,7 +5,7 @@ Scope: `src/backend/licensing/`. Commands and configuration traps: [README](../R
 ## Boundaries and wire contracts
 
 - Merchant end users never call licensing directly. Shop affiliations and trials start only from signed merchant owner decisions; licensing issues no offline permits (recording only signed merchant device observations).
-- Route inventory, bad-input, and wire goldens under `tests/backend/licensing/integration/` pin exact statuses, headers, and bytes and must never be re-recorded to make a breaking change pass.
+- Route inventory, bad-input, and wire goldens under `src/backend/tests/licensing/integration/` pin exact statuses, headers, and bytes and must never be re-recorded to make a breaking change pass.
 
 ## Controller, binding, and Wolverine traps
 

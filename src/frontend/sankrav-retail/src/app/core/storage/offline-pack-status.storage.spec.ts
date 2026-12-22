@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { OfflinePackStatus } from './offline-pack-status.storage';
 import { OfflinePackStatusStorage } from './offline-pack-status.storage';
 
-const KEY = 'intelibill.offlineSales.offlinePack.v1';
+const KEY = 'sankrav-retail.offlineSales.offlinePack.v1';
 
 const STATUS: OfflinePackStatus = {
   state: 'ready',

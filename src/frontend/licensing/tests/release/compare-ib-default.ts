@@ -12,7 +12,7 @@ async function sample(origin: string, mode: string, width: number) {
   const context = await browser.newContext({ viewport: { width, height: 900 } });
   const page = await context.newPage();
   await page.addInitScript(mode => {
-    localStorage.setItem('intelibill.theme.v1', mode);
+    localStorage.setItem('sankrav-retail.theme.v1', mode);
   }, mode);
   await installSecondaryFixtures(page);
   await page.route('**/api/admin/sessions', route => route.fulfill({ json: { items: [{

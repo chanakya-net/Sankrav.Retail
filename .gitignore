@@ -342,3 +342,6 @@ crash.*.log
 
 # C# Dev Kit language service cache (regenerated automatically)
 *.lscache
+
+# Local planning set for moving Retail sign-in to Sankrav Account
+/docs/retail-single-sign-on/

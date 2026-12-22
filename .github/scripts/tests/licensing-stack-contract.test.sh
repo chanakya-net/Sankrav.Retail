@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Contract for the combined local stack (issue #835, LicensingStack).
 #
-# Resolves docker-compose.yml exactly as `docker compose --profile full up`
+# Resolves src/docker/docker-compose.yml exactly as `docker compose --profile full up`
 # would and asserts the service graph: one database preparation job, an
 # explicit migrator and grants job per service database, each API waiting only
 # for its own branch, loopback-only application ports and isolated runtime
@@ -13,29 +13,29 @@ scratch="$(mktemp -d)"
 trap 'rm -rf "${scratch}"' EXIT
 
 resolve() {
-  # Resolve with no INTELIBILL_* overrides so the defaults are what is checked.
+  # Resolve with no SANKRAV_RETAIL_* overrides so the defaults are what is checked.
   env -u COMPOSE_PROFILES -u COMPOSE_PROJECT_NAME \
-    $(env | sed -n 's/^\(INTELIBILL_[A-Z0-9_]*\)=.*/-u \1/p') \
+    $(env | sed -n 's/^\(SANKRAV_RETAIL_[A-Z0-9_]*\)=.*/-u \1/p') \
     "$@"
 }
 
 (
-  cd "${repository_root}"
+  cd "${repository_root}/src/docker"
   resolve docker compose --profile full config --format json >"${scratch}/full.json"
   resolve docker compose config --services >"${scratch}/db-only.txt"
   resolve env \
-    INTELIBILL_CONTAINER_PREFIX=intelibill-licensing-stack-contract \
-    INTELIBILL_POSTGRES_PORT=25432 \
-    INTELIBILL_MERCHANT_API_PORT=25277 \
-    INTELIBILL_WEB_PORT=24000 \
-    INTELIBILL_LICENSING_API_PORT=25278 \
-    INTELIBILL_ADMIN_WEB_PORT=24001 \
-    INTELIBILL_HSN_FINDER_PORT=25279 \
-    INTELIBILL_MAILPIT_SMTP_PORT=21025 \
-    INTELIBILL_MAILPIT_UI_PORT=28025 \
-    INTELIBILL_AZURITE_BLOB_PORT=20000 \
-    INTELIBILL_AZURITE_TABLE_PORT=20002 \
-    docker compose -p intelibill-licensing-stack-contract --profile full config --format json >"${scratch}/isolated.json"
+    SANKRAV_RETAIL_CONTAINER_PREFIX=sankrav-retail-licensing-stack-contract \
+    SANKRAV_RETAIL_POSTGRES_PORT=25432 \
+    SANKRAV_RETAIL_MERCHANT_API_PORT=25277 \
+    SANKRAV_RETAIL_WEB_PORT=24000 \
+    SANKRAV_RETAIL_LICENSING_API_PORT=25278 \
+    SANKRAV_RETAIL_ADMIN_WEB_PORT=24001 \
+    SANKRAV_RETAIL_HSN_FINDER_PORT=25279 \
+    SANKRAV_RETAIL_MAILPIT_SMTP_PORT=21025 \
+    SANKRAV_RETAIL_MAILPIT_UI_PORT=28025 \
+    SANKRAV_RETAIL_AZURITE_BLOB_PORT=20000 \
+    SANKRAV_RETAIL_AZURITE_TABLE_PORT=20002 \
+    docker compose -p sankrav-retail-licensing-stack-contract --profile full config --format json >"${scratch}/isolated.json"
 )
 
 ruby - "${scratch}" <<'RUBY'
@@ -169,29 +169,29 @@ end
 backend = env(services, "backend")
 assert(!depends(services, "backend").key?("mailpit"), "merchant credentials and invitations are delivered by Account")
 assert(backend.keys.none? { |k| k.start_with?("Email__", "PhoneAuth__", "Identity__") }, "merchant credential delivery settings remain")
-assert(backend["Database__Username"] == "intelibill_app", "merchant API must connect as its restricted runtime role")
+assert(backend["Database__Username"] == "sankrav_retail_app", "merchant API must connect as its restricted runtime role")
 assert(backend["Database__RequireRestrictedRuntimeRole"] == "true", "merchant runtime role guard disabled")
 assert(backend["DistributedCache__CreateIfNotExists"].to_s != "true", "merchant API must not create its cache table")
 assert(backend.keys.none? { |k| k.start_with?("Licensing") }, "merchant API received licensing settings")
 
 licensing = env(services, "licensing-api")
-assert(licensing["LicensingDatabase__Database"] == "intelibill_licensing_dev", "licensing API must use its own database")
-assert(licensing["LicensingDatabase__Username"] == "intelibill_licensing_app", "licensing API must connect as its runtime role")
+assert(licensing["LicensingDatabase__Database"] == "sankrav_retail_licensing_dev", "licensing API must use its own database")
+assert(licensing["LicensingDatabase__Username"] == "sankrav_retail_licensing_app", "licensing API must connect as its runtime role")
 assert(licensing.keys.none? { |k| k.start_with?("LicensingMigrationDatabase__") }, "licensing API received migrator settings")
 assert(licensing.keys.none? { |k| k.start_with?("Database__") }, "licensing API received merchant database settings")
 assert(licensing["ASPNETCORE_ENVIRONMENT"] == "Development", "licensing API must state its local environment")
 
 merchant_migrate = env(services, "merchant-migrate")
-assert(merchant_migrate["Database__Database"] == "intelibill_dev", "merchant migrator targets the wrong database")
-assert(merchant_migrate["Database__Username"] == "intelibill", "merchant migrator must remain the schema owner")
+assert(merchant_migrate["Database__Database"] == "sankrav_retail_dev", "merchant migrator targets the wrong database")
+assert(merchant_migrate["Database__Username"] == "sankrav_retail", "merchant migrator must remain the schema owner")
 
 licensing_migrate = env(services, "licensing-migrate")
-assert(licensing_migrate["LicensingMigrationDatabase__Database"] == "intelibill_licensing_dev", "licensing migrator targets the wrong database")
-assert(licensing_migrate["LicensingMigrationDatabase__Username"] == "intelibill_licensing_migrator", "licensing migrator identity changed")
+assert(licensing_migrate["LicensingMigrationDatabase__Database"] == "sankrav_retail_licensing_dev", "licensing migrator targets the wrong database")
+assert(licensing_migrate["LicensingMigrationDatabase__Username"] == "sankrav_retail_licensing_migrator", "licensing migrator identity changed")
 assert(licensing_migrate.keys.none? { |k| k.start_with?("Database__") }, "licensing migrator received merchant settings")
 
 runtime_users = [backend["Database__Username"], licensing["LicensingDatabase__Username"]]
-privileged = ["intelibill", "intelibill_licensing_migrator", "postgres"]
+privileged = ["sankrav_retail", "sankrav_retail_licensing_migrator", "postgres"]
 assert((runtime_users & privileged).empty?, "an API connects as a privileged identity")
 
 keys = services.fetch("licensing-api").fetch("volumes", []).select { |v| v["source"] == "licensing_keys" }
@@ -218,7 +218,7 @@ assert(grants_args.include?("stage=grants"), "licensing-runtime-role must run th
 iso = isolated.fetch("services")
 iso.each do |name, service|
   container = service["container_name"].to_s
-  assert(container.start_with?("intelibill-licensing-stack-contract"), "#{name} keeps a fixed container name: #{container.inspect}")
+  assert(container.start_with?("sankrav-retail-licensing-stack-contract"), "#{name} keeps a fixed container name: #{container.inspect}")
   Array(service["ports"]).each do |port|
     assert(port["published"].to_s.start_with?("2"), "#{name} keeps a default host port: #{port.inspect}")
   end
@@ -228,7 +228,7 @@ assert(
   "merchant links must follow the web port override",
 )
 iso_volumes = isolated.fetch("volumes").values.map { |v| v["name"] }
-assert(iso_volumes.all? { |v| v.start_with?("intelibill-licensing-stack-contract") }, "isolated project reuses a default volume: #{iso_volumes.inspect}")
+assert(iso_volumes.all? { |v| v.start_with?("sankrav-retail-licensing-stack-contract") }, "isolated project reuses a default volume: #{iso_volumes.inspect}")
 
 puts "Licensing stack contract passed (#{services.size} services)."
 RUBY

@@ -15,12 +15,15 @@ public sealed record VerifiedServiceAssertion(Guid ReplayId, string KeyId, strin
 public static class SignedServiceAssertion
 {
     public static ServiceAssertionPurpose LicensingDelivery { get; } =
-        new("intelibill-entitlement-snapshot+jwt", "intelibill-licensing-entitlements", "intelibill-merchant-entitlements");
+        new("sankrav-retail-entitlement-snapshot+jwt", "sankrav-retail-licensing-entitlements", "sankrav-retail-merchant-entitlements");
     public static ServiceAssertionPurpose MerchantEvents { get; } =
-        new("intelibill-entitlement-merchant-event+jwt", "intelibill-merchant-entitlements", "intelibill-licensing-entitlements");
+        new(
+            "sankrav-retail-entitlement-merchant-event+jwt",
+            "sankrav-retail-merchant-entitlements",
+            "sankrav-retail-licensing-entitlements");
 
     public static ServiceAssertionPurpose ShopRegistrations { get; } =
-        new("intelibill-shop-registration+jwt", "intelibill-merchant-registration", "intelibill-licensing-registration");
+        new("sankrav-retail-shop-registration+jwt", "sankrav-retail-merchant-registration", "sankrav-retail-licensing-registration");
 
     private const int LifetimeSeconds = 60;
     public const int TokenLimit = 4096;

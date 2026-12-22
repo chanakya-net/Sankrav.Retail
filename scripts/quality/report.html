@@ -180,8 +180,9 @@ for (const [file, issues] of Object.entries(data.files)) {
   const area = file.endsWith('.cs') ? 'C#' : /\.[cm]?ts$/.test(file) ? 'TypeScript' :
     file.endsWith('.kt') ? 'Kotlin' : file.endsWith('.swift') ? 'Swift' : file.endsWith('.xml') ? 'Android XML' :
     file.startsWith('src/mobile/') ? 'Mobile configuration' : file.endsWith('.html') ? 'Templates' : 'Styles';
-  const project = file.startsWith('tests/release/') ? 'Release fixtures' : file.split('/')[2];
-  const scope = /(^tests\/|\/(tests?|testMerchant|androidTest|[^/]*Tests)\/|\.(spec|test)\.ts$)/.test(file) ? 'Tests' : 'Source';
+  const project = file.startsWith('src/backend/tests/release/') ? 'Release fixtures' :
+    file.replace('src/backend/tests/', 'src/backend/').split('/')[2];
+  const scope = /(\/(tests?|testMerchant|androidTest|[^/]*Tests)\/|\.(spec|test)\.ts$)/.test(file) ? 'Tests' : 'Source';
   for (const item of issues) {
     const rule = ruleLabel(area, item.rule);
     const group = category(item.rule, area);

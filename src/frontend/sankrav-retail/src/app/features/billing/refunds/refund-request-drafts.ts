@@ -29,7 +29,7 @@ export interface PrepareRefundDraftResult {
 
 export class InvalidRefundRequestDraft extends Error {}
 
-const prefix = 'intelibill.billing.refund-request.v1:';
+const prefix = 'sankrav-retail.billing.refund-request.v1:';
 
 function isCount(value: unknown): boolean {
   return value === undefined || (Number.isSafeInteger(value) && (value as number) >= 0);

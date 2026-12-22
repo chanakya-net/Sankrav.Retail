@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import contract from '../../../../../../../../tests/contracts/offline-invoice-document-v3.json';
+import contract from '../../../../../../../backend/tests/contracts/offline-invoice-document-v3.json';
 import type { GstSupplyClass } from '../../../shared/gst/gst-supply-class';
 import type { OfflineCustomerLiteSnapshot } from '../utils/offline-sales-snapshot.schema';
 import type { OfflineFrozenSaleLine, OfflineFrozenSalePricing } from './offline-sale-core.types';

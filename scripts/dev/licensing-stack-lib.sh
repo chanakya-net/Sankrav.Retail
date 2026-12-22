@@ -16,8 +16,8 @@ compose() (
   validate_project_name
   local variable
   for variable in ${!COMPOSE_@}; do unset "${variable}"; done
-  export INTELIBILL_CONTAINER_PREFIX="${project}"
-  local args=(--env-file /dev/null -f "${repository_root}/docker-compose.yml" -p "${project}" --profile full)
+  export SANKRAV_RETAIL_CONTAINER_PREFIX="${project}"
+  local args=(--env-file /dev/null -f "${repository_root}/src/docker/docker-compose.yml" -p "${project}" --profile full)
   if [[ -n "${failure_override}" ]]; then
     args+=(-f "${failure_override}")
   fi
@@ -123,31 +123,31 @@ guard_project() {
 }
 
 validate_project_name() {
-  [[ "${project}" =~ ^intelibill-licensing-stack-[a-z0-9-]+$ || "${project}" =~ ^intelibill-provider-switch(-[a-z0-9-]+)?$ ]] \
-    || fail "LICENSING_STACK_PROJECT must match intelibill-licensing-stack-* or intelibill-provider-switch[-*]; got '${project}'"
+  [[ "${project}" =~ ^sankrav-retail-licensing-stack-[a-z0-9-]+$ || "${project}" =~ ^sankrav-retail-provider-switch(-[a-z0-9-]+)?$ ]] \
+    || fail "LICENSING_STACK_PROJECT must match sankrav-retail-licensing-stack-* or sankrav-retail-provider-switch[-*]; got '${project}'"
 }
 
 # Host ports for this project; refuses ports something else already listens on.
 assign_ports() {
   local base="$1" name port
-  export INTELIBILL_POSTGRES_PORT="127.0.0.1:$((base + 432))"
-  export INTELIBILL_MERCHANT_API_PORT="$((base + 277))"
-  export INTELIBILL_WEB_PORT="$((base + 0))"
-  export INTELIBILL_LICENSING_API_PORT="$((base + 278))"
-  export INTELIBILL_ADMIN_WEB_PORT="$((base + 1))"
-  export INTELIBILL_HSN_FINDER_PORT="$((base + 279))"
-  export INTELIBILL_MAILPIT_SMTP_PORT="$((base + 25))"
-  export INTELIBILL_MAILPIT_UI_PORT="$((base + 825))"
-  export INTELIBILL_AZURITE_BLOB_PORT="$((base + 100))"
-  export INTELIBILL_AZURITE_TABLE_PORT="$((base + 102))"
-  merchant_api="http://localhost:${INTELIBILL_MERCHANT_API_PORT}"
-  merchant_web="http://localhost:${INTELIBILL_WEB_PORT}"
-  licensing_api="http://localhost:${INTELIBILL_LICENSING_API_PORT}"
-  admin_web="http://localhost:${INTELIBILL_ADMIN_WEB_PORT}"
-  mailpit_ui="http://localhost:${INTELIBILL_MAILPIT_UI_PORT}"
+  export SANKRAV_RETAIL_POSTGRES_PORT="127.0.0.1:$((base + 432))"
+  export SANKRAV_RETAIL_MERCHANT_API_PORT="$((base + 277))"
+  export SANKRAV_RETAIL_WEB_PORT="$((base + 0))"
+  export SANKRAV_RETAIL_LICENSING_API_PORT="$((base + 278))"
+  export SANKRAV_RETAIL_ADMIN_WEB_PORT="$((base + 1))"
+  export SANKRAV_RETAIL_HSN_FINDER_PORT="$((base + 279))"
+  export SANKRAV_RETAIL_MAILPIT_SMTP_PORT="$((base + 25))"
+  export SANKRAV_RETAIL_MAILPIT_UI_PORT="$((base + 825))"
+  export SANKRAV_RETAIL_AZURITE_BLOB_PORT="$((base + 100))"
+  export SANKRAV_RETAIL_AZURITE_TABLE_PORT="$((base + 102))"
+  merchant_api="http://localhost:${SANKRAV_RETAIL_MERCHANT_API_PORT}"
+  merchant_web="http://localhost:${SANKRAV_RETAIL_WEB_PORT}"
+  licensing_api="http://localhost:${SANKRAV_RETAIL_LICENSING_API_PORT}"
+  admin_web="http://localhost:${SANKRAV_RETAIL_ADMIN_WEB_PORT}"
+  mailpit_ui="http://localhost:${SANKRAV_RETAIL_MAILPIT_UI_PORT}"
   if [[ -z "$(compose ps -q 2>/dev/null)" ]]; then
     for name in MERCHANT_API WEB LICENSING_API ADMIN_WEB HSN_FINDER MAILPIT_SMTP MAILPIT_UI AZURITE_BLOB AZURITE_TABLE; do
-      port="INTELIBILL_${name}_PORT"
+      port="SANKRAV_RETAIL_${name}_PORT"
       port="${!port}"
       ! lsof -nP -iTCP:"${port}" -sTCP:LISTEN >/dev/null 2>&1 || fail "host port ${port} is already in use"
     done
@@ -226,7 +226,7 @@ expect_http() {
 sql() {
   local database="$1"
   shift
-  compose exec -T postgres psql -X -q -t -A -v ON_ERROR_STOP=1 -U intelibill -d "${database}" "$@"
+  compose exec -T postgres psql -X -q -t -A -v ON_ERROR_STOP=1 -U sankrav_retail -d "${database}" "$@"
 }
 
 # psql as an arbitrary login over TCP inside the container, so CONNECT

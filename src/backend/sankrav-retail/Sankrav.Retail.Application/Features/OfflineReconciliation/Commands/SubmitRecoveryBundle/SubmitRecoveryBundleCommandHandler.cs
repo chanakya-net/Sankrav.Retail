@@ -32,7 +32,7 @@ public sealed partial class SubmitRecoveryBundleCommandHandler(
     IShopLicenceFence? licenceFence = null,
     IOfflineLicenceHistoryAuthority? licenceHistory = null)
 {
-    public const string BundleFormat = "intelibill.offline-recovery";
+    public const string BundleFormat = "sankrav-retail.offline-recovery";
     public const int BundleVersion = 1;
     public const int MaxInvoices = 100;
 

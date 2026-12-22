@@ -89,7 +89,7 @@ internal static class BillingEmailRenderer
     {
         var message = new MimeMessage
         {
-            MessageId = $"{id:N}@notices.intelibill.invalid",
+            MessageId = $"{id:N}@notices.sankrav-retail.invalid",
             Subject = subject,
             Body = new TextPart(TextFormat.Plain) { Text = body },
         };

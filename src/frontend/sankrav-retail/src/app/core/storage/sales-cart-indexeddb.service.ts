@@ -127,7 +127,7 @@ export function migrateLegacyServiceCartItem(item: unknown): SalesCartDraftServi
 
 @Injectable({ providedIn: 'root' })
 export class SalesCartIndexedDbService {
-  private readonly databaseName = 'intelibill-sales-cart';
+  private readonly databaseName = 'sankrav-retail-sales-cart';
   // Version 2 adds the owner-keyed store; the shop-keyed `sales-cart` store of version 1 is left as
   // it was and no longer read.
   private readonly databaseVersion = 2;

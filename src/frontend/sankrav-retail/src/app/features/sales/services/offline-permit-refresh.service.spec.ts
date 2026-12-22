@@ -20,7 +20,7 @@ import { OfflineSalesSnapshotSyncService } from './offline-sales-snapshot-sync.s
 import { SaleService } from './sale.service';
 import { requiredValue } from '../../../../../tests/helpers/required-value';
 
-const fixture = (name: string) => JSON.parse(readFileSync(resolve(process.cwd(), '../../../tests/contracts/licensing', name), 'utf8'));
+const fixture = (name: string) => JSON.parse(readFileSync(resolve(process.cwd(), '../../backend/tests/contracts/licensing', name), 'utf8'));
 const { key, permit } = fixture('offline-permit-v1.json');
 const delivery = fixture('offline-permit-delivery-v1.json');
 const fields = permit.fields;

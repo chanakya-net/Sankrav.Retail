@@ -10,26 +10,26 @@ import { SHOP_A, USER, session, startPurchaseReceivingServer } from './purchase-
 
 /**
  * Browser release proof for PermitLeaseBinding against the built app, real protected service worker, offline
- * pack, and real IndexedDB (`intelibill-invoice-leases`).
+ * pack, and real IndexedDB (`sankrav-retail-invoice-leases`).
  *
  * Evidence boundary: API answers and compact permit tokens below are local fixtures matching
- * `tests/contracts/licensing/offline-permit-delivery-v1.json`; they exercise client decoding,
+ * `src/backend/tests/contracts/licensing/offline-permit-delivery-v1.json`; they exercise client decoding,
  * binding checks, IndexedDB persistence, stale-snapshot preservation, and offline reload display,
  * not server cryptographic signing (proved on real PostgreSQL by `PermitLeaseBindingLicensingTests`). No live
  * licensing provider or Azure Key Vault is contacted.
  */
 
 const BUILD = resolve(__dirname, '../../../dist/INVENTORY/browser');
-const DELIVERY_FIXTURE_PATH = resolve(__dirname, '../../../../../../tests/contracts/licensing/offline-permit-delivery-v1.json');
+const DELIVERY_FIXTURE_PATH = resolve(__dirname, '../../../../../backend/tests/contracts/licensing/offline-permit-delivery-v1.json');
 const DEVICE_ID = 'device-permit-lease-binding-browser';
 const LEASE_ID = '11111111-1111-4111-8111-111111111111';
 const GRANT_ID = '22222222-2222-4222-8222-222222222222';
 const PERMIT_ID = '33333333-3333-4333-8333-333333333333';
 const ACCOUNT_ID = '44444444-4444-4444-8444-444444444444';
-const GRANT_SHA256 = '6eceaedcda11fb4caa3d3bc4a9894ed5ebe33141ea01c3d2beee62c58094ba81';
+const GRANT_SHA256 = '454de04a614ebf8698ad4480364206be43c08b3a7b82bebbd4a375634f255b21';
 const KEY_ID = 'fixture-permit-key-1';
 const PACK_READY_MS = 120_000;
-const CYCLE_STATE_KEY = 'intelibill.offlineSales.offlinePackCycle.v1';
+const CYCLE_STATE_KEY = 'sankrav-retail.offlineSales.offlinePackCycle.v1';
 
 const deliveryFixture = JSON.parse(readFileSync(DELIVERY_FIXTURE_PATH, 'utf8')) as {
   readonly leaseEvidence: { readonly version: number };
@@ -70,7 +70,7 @@ const b64u = (value: string) => Buffer.from(value, 'utf8').toString('base64url')
 function buildFixturePermitToken(
   leaseId: string, snapshotId: string, snapshotCompletedAt: string, validUntil: string, sessionId: string,
 ): string {
-  const header = `{"alg":"RS256","typ":"intelibill-offline-permit+v1","kid":"${KEY_ID}"}`;
+  const header = `{"alg":"RS256","typ":"sankrav-retail-offline-permit+v1","kid":"${KEY_ID}"}`;
   const payload = JSON.stringify({
     v: 1, permitId: PERMIT_ID, grantId: GRANT_ID, grantSha256: GRANT_SHA256, shopId: SHOP_A, accountId: ACCOUNT_ID,
     userId: USER, sessionId, deviceId: DEVICE_ID, leaseId, snapshotId, accountRevision: 1, shopRevision: 1,
@@ -117,7 +117,7 @@ async function setupRoutes(
     ({ authValue, shopId, deviceId }) => {
       localStorage.setItem('inventory.auth.session.local', JSON.stringify(authValue));
       localStorage.setItem('inventory.preferences.language', 'en-IN');
-      localStorage.setItem(`intelibill.offlineSales.deviceId.v1:${shopId}`, deviceId);
+      localStorage.setItem(`sankrav-retail.offlineSales.deviceId.v1:${shopId}`, deviceId);
     },
     { authValue: authSession, shopId: SHOP_A, deviceId: DEVICE_ID },
   );
@@ -193,7 +193,7 @@ async function readStoredLeaseFromIndexedDb(page: Page): Promise<Record<string, 
   return page.evaluate(
     ({ shopId, deviceId }) =>
       new Promise<Record<string, unknown> | null>((resolveIdb, rejectIdb) => {
-        const open = indexedDB.open('intelibill-invoice-leases', 1);
+        const open = indexedDB.open('sankrav-retail-invoice-leases', 1);
         open.onerror = () => rejectIdb(open.error);
         open.onsuccess = () => {
           const db = open.result;
@@ -213,7 +213,7 @@ async function readStoredLeaseFromIndexedDb(page: Page): Promise<Record<string, 
 async function readDeviceSettings(page: Page): Promise<Record<string, unknown> | null> {
   return page.evaluate(
     ({ shopId, deviceId }) =>
-      JSON.parse(localStorage.getItem(`intelibill.offlineSales.deviceSettings.v1:${shopId}:${deviceId}`) ?? 'null'),
+      JSON.parse(localStorage.getItem(`sankrav-retail.offlineSales.deviceSettings.v1:${shopId}:${deviceId}`) ?? 'null'),
     { shopId: SHOP_A, deviceId: DEVICE_ID },
   );
 }
@@ -236,7 +236,7 @@ async function closeManageShop(page: Page): Promise<void> {
 async function triggerStaleSnapshotRefresh(page: Page): Promise<void> {
   await page.evaluate(
     ({ shopId, deviceId, cycleKey }) => {
-      const settingsKey = `intelibill.offlineSales.deviceSettings.v1:${shopId}:${deviceId}`;
+      const settingsKey = `sankrav-retail.offlineSales.deviceSettings.v1:${shopId}:${deviceId}`;
       const current = JSON.parse(localStorage.getItem(settingsKey) ?? 'null');
       if (current) {
         current.lastCompleteSnapshotAt = '2020-01-01T00:00:00.000Z';
@@ -265,7 +265,7 @@ test('enabling stores bound permit in IndexedDB, shows exact IST deadline, retai
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'true', { timeout: PACK_READY_MS });
 
-  const packStatus = await page.evaluate(() => JSON.parse(localStorage.getItem('intelibill.offlineSales.offlinePack.v1') ?? 'null'));
+  const packStatus = await page.evaluate(() => JSON.parse(localStorage.getItem('sankrav-retail.offlineSales.offlinePack.v1') ?? 'null'));
   expect(packStatus).toMatchObject({ state: 'ready' });
   const flag = await page.evaluate(
     async ({ cacheName, key }) => (await caches.match(new URL(key, document.baseURI).href, { cacheName }))?.text() ?? null,

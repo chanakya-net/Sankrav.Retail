@@ -7,21 +7,21 @@ Provider-side licensing and billing service: administrator identities and MFA, b
 
 ## Build, run, test
 
-Run from the repository root:
+Run `dotnet` from `src/backend`, where `global.json` pins the SDK and the test runner:
 
 ```bash
-dotnet build src/backend/licensing/Sankrav.Retail.Admin.slnx
-dotnet run --project src/backend/licensing/Sankrav.Retail.Admin.Api
-dotnet test --project tests/backend/licensing/unit/Sankrav.Retail.Admin.Domain.Unit.Tests/Sankrav.Retail.Admin.Domain.Unit.Tests.csproj
-dotnet test --project tests/backend/licensing/unit/Sankrav.Retail.Admin.Application.Unit.Tests/Sankrav.Retail.Admin.Application.Unit.Tests.csproj
-dotnet test --project tests/backend/licensing/unit/Sankrav.Retail.Admin.Api.Unit.Tests/Sankrav.Retail.Admin.Api.Unit.Tests.csproj
-scripts/dev/test-integration.sh --licensing                              # Docker required (starts licensing + merchant hosts)
-.github/scripts/test-licensing-startup-without-handlers.sh                # source-only process startup check
-scripts/dev/test-integration.sh --licensing -- --filter-class '*OwnerBootstrapTests'
+dotnet build licensing/Sankrav.Retail.Admin.slnx
+dotnet run --project licensing/Sankrav.Retail.Admin.Api
+dotnet test --project tests/licensing/unit/Sankrav.Retail.Admin.Domain.Unit.Tests/Sankrav.Retail.Admin.Domain.Unit.Tests.csproj
+dotnet test --project tests/licensing/unit/Sankrav.Retail.Admin.Application.Unit.Tests/Sankrav.Retail.Admin.Application.Unit.Tests.csproj
+dotnet test --project tests/licensing/unit/Sankrav.Retail.Admin.Api.Unit.Tests/Sankrav.Retail.Admin.Api.Unit.Tests.csproj
+../../scripts/dev/test-integration.sh --licensing                        # Docker required (starts licensing + merchant hosts)
+../../.github/scripts/test-licensing-startup-without-handlers.sh          # source-only process startup check
+../../scripts/dev/test-integration.sh --licensing -- --filter-class '*OwnerBootstrapTests'
 ```
 
 - For a fast API unit run skipping explicit timeout probes, pass `--filter-not-trait Category=Timing` to `Sankrav.Retail.Admin.Api.Unit.Tests` (run the full suite before finishing).
-- **Wolverine pre-generated handlers & stale `bin/` `--no-build` trap**: outside `Development` (including `Production`, `Staging`, and `Testing`), the API loads only pre-generated handlers (`TypeLoadMode.Static`) and refuses to start if any handler is missing (`Dockerfile` generates them; to publish outside Docker, run `dotnet run --project src/backend/licensing/Sankrav.Retail.Admin.Api --no-launch-profile -c Release -- codegen write` into gitignored `Sankrav.Retail.Admin.Api/Internal/Generated/`). `scripts/dev/test-integration.sh` pre-generates handlers for both APIs under `.cache/wolverine-codegen/` and removes the source files afterwards, whereas plain `dotnet test` compiles handlers at run time (unless `INTEGRATION_TEST_PREGENERATED_HANDLERS=1`) and runs a `Production` missing-handler process exit check. **Rebuild the test project before running `dotnet test --no-build` after the integration script** — otherwise `bin/` still holds the script's generated-handler API assembly, causing the missing-handler check to start instead of exiting.
+- **Wolverine pre-generated handlers & stale `bin/` `--no-build` trap**: outside `Development` (including `Production`, `Staging`, and `Testing`), the API loads only pre-generated handlers (`TypeLoadMode.Static`) and refuses to start if any handler is missing (`Dockerfile` generates them; to publish outside Docker, run `dotnet run --project licensing/Sankrav.Retail.Admin.Api --no-launch-profile -c Release -- codegen write` into gitignored `Sankrav.Retail.Admin.Api/Internal/Generated/`). `scripts/dev/test-integration.sh` pre-generates handlers for both APIs under `.cache/wolverine-codegen/` and removes the source files afterwards, whereas plain `dotnet test` compiles handlers at run time (unless `INTEGRATION_TEST_PREGENERATED_HANDLERS=1`) and runs a `Production` missing-handler process exit check. **Rebuild the test project before running `dotnet test --no-build` after the integration script** — otherwise `bin/` still holds the script's generated-handler API assembly, causing the missing-handler check to start instead of exiting.
 - OpenAPI (`/openapi/v1.json`) and Scalar (`/scalar/v1`) are mapped in `Development` only and omit `/internal/**` and payment webhook routes.
 
 ## Runtime configuration traps
@@ -35,17 +35,17 @@ scripts/dev/test-integration.sh --licensing -- --filter-class '*OwnerBootstrapTe
 
 ## Migrations
 
-The local Docker stack applies migrations and runtime grants on `up`. **Every `dotnet ef` command — including `migrations add` — requires `LicensingMigrationDatabase__*` environment variables**:
+The local Docker stack applies migrations and runtime grants on `up`. **Every `dotnet ef` command — including `migrations add` — requires `LicensingMigrationDatabase__*` environment variables**. Run it from `src/backend`:
 
 ```bash
 export LicensingMigrationDatabase__Host=localhost \
-  LicensingMigrationDatabase__Database=intelibill_licensing_dev \
-  LicensingMigrationDatabase__Username=intelibill_licensing_migrator \
-  LicensingMigrationDatabase__Password=intelibill_licensing_migrator_password
+  LicensingMigrationDatabase__Database=sankrav_retail_licensing_dev \
+  LicensingMigrationDatabase__Username=sankrav_retail_licensing_migrator \
+  LicensingMigrationDatabase__Password=sankrav_retail_licensing_migrator_password
 
 dotnet ef migrations add <Name> \
-  --project src/backend/licensing/Sankrav.Retail.Admin.Infrastructure \
-  --startup-project src/backend/licensing/Sankrav.Retail.Admin.Api \
+  --project licensing/Sankrav.Retail.Admin.Infrastructure \
+  --startup-project licensing/Sankrav.Retail.Admin.Api \
   --context LicensingDbContext
 ```
 
@@ -57,9 +57,9 @@ There is no public sign-up. After migration, an operator with the migrator login
 # Local registration stack:
 scripts/dev/start-registration-stack.sh prepare-owner "$VERIFIED_EMAIL" "$ATTESTATION_REFERENCE"
 
-# Deployed / standalone (with LicensingMigrationDatabase__* set):
+# Deployed / standalone, from src/backend (with LicensingMigrationDatabase__* set):
 umask 077
-dotnet run --project src/backend/licensing/Sankrav.Retail.Admin.Api -- \
+dotnet run --project licensing/Sankrav.Retail.Admin.Api -- \
   bootstrap-admin prepare --verified-email "$VERIFIED_EMAIL" \
   --verification-reference "$ATTESTATION_REFERENCE" --admin-origin "$ADMIN_ORIGIN" \
   > "$PROTECTED_PROOF_FILE"

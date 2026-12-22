@@ -344,7 +344,7 @@ describe('Sankrav Retail Admin navigation', () => {
     await settle(fixture);
     expect(desktopSidebar.classList.contains('is-collapsed')).toBe(true);
     expect(collapseBtn.getAttribute('aria-expanded')).toBe('false');
-    expect(localStorage.getItem('intelibill.licensing.sidebar-collapsed.v1')).toBe('true');
+    expect(localStorage.getItem('sankrav-retail.licensing.sidebar-collapsed.v1')).toBe('true');
     expect(desktopSidebar.querySelector('a[href="/attention/finance"]')?.getAttribute('aria-label')).toBe('Work queue');
   });
 

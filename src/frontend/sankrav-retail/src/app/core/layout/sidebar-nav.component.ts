@@ -25,8 +25,8 @@ const GROUP_ICONS = new Map<string, LucideIconData>([
   ['finance', LucideWallet.icon],
   ['shop-settings', LucideStore.icon],
 ]);
-const OPEN_GROUPS_STORAGE_KEY = 'intelibill.sidebar.openGroups.v2';
-const LEGACY_OPEN_GROUPS_STORAGE_KEY = 'intelibill.sidebar.openGroups.v1';
+const OPEN_GROUPS_STORAGE_KEY = 'sankrav-retail.sidebar.openGroups.v2';
+const LEGACY_OPEN_GROUPS_STORAGE_KEY = 'sankrav-retail.sidebar.openGroups.v1';
 const LEGACY_GROUP_IDS = new Map([
   ['stock-supply', ['inventory', 'purchasing']],
   ['money-accounts', ['finance']],

@@ -324,7 +324,7 @@ export class SupplierReturnDraftService {
 
   private open(): Promise<IDBDatabase> {
     return openIndexedDb({
-      name: 'intelibill-supplier-returns',
+      name: 'sankrav-retail-supplier-returns',
       version: 2,
       blockedMessage: 'SupplierReturn storage is blocked.',
       onUpgrade: (database) => {

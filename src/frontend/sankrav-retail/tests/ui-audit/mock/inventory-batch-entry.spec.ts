@@ -356,7 +356,7 @@ async function seedDraft(page: Page, rows: readonly AddInventoryBatchRowRequest[
   await page.evaluate(
     async ({ draftRows, dbVersion }) => {
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('intelibill-offline-drafts', dbVersion);
+        const request = indexedDB.open('sankrav-retail-offline-drafts', dbVersion);
         request.onupgradeneeded = () => {
           if (!request.result.objectStoreNames.contains('inventory-inbound-batch')) {
             request.result.createObjectStore('inventory-inbound-batch', { keyPath: 'shopId' });

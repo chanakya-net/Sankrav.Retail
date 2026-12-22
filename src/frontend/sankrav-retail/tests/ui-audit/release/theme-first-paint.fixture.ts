@@ -3,7 +3,7 @@ import { expect, type Browser, type Page } from '@playwright/test';
 
 type Mode = 'light' | 'dark';
 
-const MODE_KEY = 'intelibill.theme.v1';
+const MODE_KEY = 'sankrav-retail.theme.v1';
 const CANVASES = {
   'ib-default': { light: '#f7f7f5', dark: '#0f1115' },
   'indigo-ink': { light: '#f1f2f7', dark: '#1a1b29' },
@@ -118,7 +118,7 @@ async function probeStorage(page: Page, entry: ThemeEntry, scenario: ThemeCase):
 
     const originalSet = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key: string, value: string): void {
-      if (key === modeKey || /^intelibill\.(merchant|licensing)\.palette\.v1$/.test(key)) {
+      if (key === modeKey || /^sankrav-retail\.(merchant|licensing)\.palette\.v1$/.test(key)) {
         writes.push([key, value]);
         if (storageFault === 'write') {
           throw new DOMException('Storage full', 'QuotaExceededError');
@@ -171,7 +171,7 @@ async function installFrameSampler(page: Page, entry: ThemeEntry): Promise<void>
 }
 
 function paletteKeyFor(app: ThemeEntry['app']): string {
-  return `intelibill.${app}.palette.v1`;
+  return `sankrav-retail.${app}.palette.v1`;
 }
 
 function seedPreferences(entry: ThemeEntry, scenario: ThemeCase): { name: string; value: string }[] {

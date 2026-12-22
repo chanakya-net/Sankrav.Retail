@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import contract from '../../../../../../../../tests/contracts/expiry-policy-v1.json';
+import contract from '../../../../../../../backend/tests/contracts/expiry-policy-v1.json';
 import {
   evaluateExpiry,
   shopBusinessDate,

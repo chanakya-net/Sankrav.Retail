@@ -9,6 +9,6 @@ import type { ApproveCoverageExceptionCommand } from './coverage-exception-api.s
 @Injectable({ providedIn: 'root' })
 export class CoverageExceptionDrafts extends PaymentDraftStore<ApproveCoverageExceptionCommand> {
   constructor() {
-    super('intelibill.admin.coverage-exceptions');
+    super('sankrav-retail.admin.coverage-exceptions');
   }
 }

@@ -334,9 +334,9 @@ export async function seedExpirySnapshot({ shopId, mode }: SnapshotOptions) {
   const deviceId = 'expiry-test-device';
   const snapshotId = 'expiry-test-snapshot';
   const now = Date.now();
-  localStorage.setItem(`intelibill.offlineSales.deviceId.v1:${shopId}`, deviceId);
+  localStorage.setItem(`sankrav-retail.offlineSales.deviceId.v1:${shopId}`, deviceId);
   localStorage.setItem(
-    `intelibill.offlineSales.deviceSettings.v1:${shopId}:${deviceId}`,
+    `sankrav-retail.offlineSales.deviceSettings.v1:${shopId}:${deviceId}`,
     JSON.stringify({
       shopId,
       deviceId,
@@ -346,7 +346,7 @@ export async function seedExpirySnapshot({ shopId, mode }: SnapshotOptions) {
     }),
   );
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
-    const r = indexedDB.open('intelibill-offline-sales-snapshot', 2);
+    const r = indexedDB.open('sankrav-retail-offline-sales-snapshot', 2);
     r.onupgradeneeded = () => {
       for (const [name, keyPath] of [
         ['snapshot-attempts', 'snapshotId'],

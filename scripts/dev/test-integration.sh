@@ -24,10 +24,10 @@ repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cache_root="${repository_root}/.cache/wolverine-codegen"
 merchant_api=src/backend/sankrav-retail/Sankrav.Retail.Api
 licensing_api=src/backend/licensing/Sankrav.Retail.Admin.Api
-tests="${repository_root}/tests/backend/sankrav-retail/integration/Sankrav.Retail.Integration.Tests/Sankrav.Retail.Integration.Tests.csproj"
+tests="${repository_root}/src/backend/tests/sankrav-retail/integration/Sankrav.Retail.Integration.Tests/Sankrav.Retail.Integration.Tests.csproj"
 suite=merchant
 if [[ "${1:-}" == "--licensing" ]]; then
-  tests="${repository_root}/tests/backend/licensing/integration/Sankrav.Retail.Admin.Integration.Tests.csproj"
+  tests="${repository_root}/src/backend/tests/licensing/integration/Sankrav.Retail.Admin.Integration.Tests.csproj"
   suite=licensing
   shift
 fi
@@ -54,7 +54,7 @@ codegen_fingerprint() {
       find "${backend}" src/backend/shared \
         \( -name bin -o -name obj -o -path "${project}/Internal/Generated" \) -prune -o \
         -type f \( -name '*.cs' -o -name '*.csproj' -o -name '*.props' -o -name '*.targets' -o -name '*.json' \) -print0
-      printf '%s\0' Directory.Build.props Directory.Packages.props global.json
+      printf '%s\0' src/backend/Directory.Build.props src/backend/Directory.Packages.props src/backend/global.json
     } | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256 | cut -c1-32
   )
 }
@@ -101,6 +101,8 @@ provide_handlers() {
   done
 }
 
+# The SDK reads its version pin and test runner from src/backend/global.json.
+cd "${repository_root}/src/backend"
 cleanup
 provide_handlers merchant src/backend/sankrav-retail "${merchant_api}"
 if [[ "${suite}" == "licensing" ]]; then

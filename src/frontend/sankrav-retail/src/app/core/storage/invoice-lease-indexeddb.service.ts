@@ -45,7 +45,7 @@ export class InvoiceLeaseNotFoundError extends Error {
 
 @Injectable({ providedIn: 'root' })
 export class InvoiceLeaseIndexedDbService {
-  private readonly databaseName = 'intelibill-invoice-leases';
+  private readonly databaseName = 'sankrav-retail-invoice-leases';
   private readonly databaseVersion = 1;
   private readonly storeName = 'invoice-leases';
 

@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { chromium } from '@playwright/test';
 import { writeStrings } from './mobile-assets-strings.mjs';
 import { writeTokens } from './mobile-assets-theme.mjs';
+import { webRequire } from './web-packages.mjs';
+
+const { chromium } = webRequire('@playwright/test');
 
 const check = process.argv.includes('--check');
 const roots = { android: 'src/mobile/android/app/src/main', ios: 'src/mobile/ios/SankravRetail' };

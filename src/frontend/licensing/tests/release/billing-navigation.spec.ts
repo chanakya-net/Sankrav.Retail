@@ -15,7 +15,7 @@ const locales = ['en-IN', 'hi-IN', 'kn-IN', 'ml-IN', 'mr-IN', 'te-IN', 'bn-IN', 
 type Locale = (typeof locales)[number];
 type Dictionary = Record<string, Record<string, unknown>>;
 
-const contract = (name: string) => JSON.parse(readFileSync(resolve(`../../../tests/contracts/licensing/${name}`), 'utf-8'));
+const contract = (name: string) => JSON.parse(readFileSync(resolve(`../../backend/tests/contracts/licensing/${name}`), 'utf-8'));
 const finance = (contract('finance-attention-v1.json') as { sample: FinanceAttentionResponse }).sample;
 const access = (contract('access-attention-v1.json') as { sample: AccessAttentionResponse }).sample;
 const dictionary = (locale: Locale) => JSON.parse(readFileSync(resolve(`src/assets/i18n/${locale}.json`), 'utf-8')) as Dictionary;

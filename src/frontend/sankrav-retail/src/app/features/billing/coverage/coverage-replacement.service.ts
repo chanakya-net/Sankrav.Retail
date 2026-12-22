@@ -66,7 +66,7 @@ export class CoverageReplacementService {
 @Injectable({ providedIn: 'root' })
 export class ReplacementDrafts {
   private key(s: ReplacementScope) {
-    return 'intelibill.billing.replacement.v1:' + JSON.stringify([s.userId, s.shopId, s.account, s.term, s.target, s.replacement]);
+    return 'sankrav-retail.billing.replacement.v1:' + JSON.stringify([s.userId, s.shopId, s.account, s.term, s.target, s.replacement]);
   }
 
   read(s: ReplacementScope): Intent | null {

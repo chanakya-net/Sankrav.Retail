@@ -29,7 +29,7 @@ const DOCUMENT_ID =
  */
 @Injectable({ providedIn: 'root' })
 export class OfflinePermitClockIndexedDbService {
-  private readonly databaseName = 'intelibill-invoice-leases';
+  private readonly databaseName = 'sankrav-retail-invoice-leases';
   private readonly databaseVersion = 1;
   private readonly storeName = 'invoice-leases';
   private readonly baselines = new Map<string, OfflineClockSample>();

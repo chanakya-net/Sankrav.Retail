@@ -13,8 +13,8 @@ import {
   type UpdateShopInvoiceFormatRequest,
 } from './shop-invoice-format.models';
 
-const CACHE_KEY_PREFIX = 'intelibill.invoiceFormat.v1';
-const POST_CREATE_WARNING_PREFIX = 'intelibill.invoiceFormat.postCreateWarning.v1';
+const CACHE_KEY_PREFIX = 'sankrav-retail.invoiceFormat.v1';
+const POST_CREATE_WARNING_PREFIX = 'sankrav-retail.invoiceFormat.postCreateWarning.v1';
 export const SHOP_LOGO_FETCH_TIMEOUT_MS = 3_000;
 
 interface CachedLogoEntry {

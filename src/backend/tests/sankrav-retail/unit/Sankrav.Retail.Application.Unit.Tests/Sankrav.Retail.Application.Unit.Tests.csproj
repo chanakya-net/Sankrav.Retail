@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <!-- Underscore naming is the standard xUnit test method convention -->
+    <NoWarn>$(NoWarn);CA1707;CA1852;xUnit1051</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../../sankrav-retail/Sankrav.Retail.Application/Sankrav.Retail.Application.csproj" />
+    <ProjectReference Include="../../../../sankrav-retail/Sankrav.Retail.Domain/Sankrav.Retail.Domain.csproj" />
+    <ProjectReference Include="../../../../sankrav-retail/Sankrav.Retail.Infrastructure/Sankrav.Retail.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../../contracts/*.json" Link="Contracts/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Features/Sales/Services/CreditNotes/Golden/*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../../../shared/TestSales.cs" Link="TestSales.cs" />
+    <Compile Include="../../fixtures/TestSupplierProfiles.cs" Link="TestSupplierProfiles.cs" />
+    <Using Include="Sankrav.Retail.Tests.Fixtures" />
+  </ItemGroup>
+
+</Project>

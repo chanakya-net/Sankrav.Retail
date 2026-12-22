@@ -1,0 +1,26 @@
+# Reviewed false alarms, one exact line each (file:rule:line). Never list a real secret here: revoke it instead.
+
+# Sample offline permits for tests, signed with throwaway keys.
+src/backend/tests/contracts/licensing/offline-permit-delivery-v1.json:jwt:30
+src/backend/tests/contracts/licensing/offline-permit-v1.json:jwt:122
+src/backend/tests/contracts/licensing/offline-permit-v1.json:jwt:127
+src/backend/tests/contracts/licensing/offline-permit-v1.json:jwt:132
+src/backend/tests/contracts/licensing/offline-permit-v1.json:jwt:137
+src/backend/tests/contracts/licensing/offline-permit-v1.json:jwt:142
+src/backend/tests/contracts/licensing/offline-permit-v1.json:jwt:147
+src/backend/tests/contracts/licensing/offline-permit-v1.json:jwt:152
+src/backend/tests/contracts/licensing/offline-permit-v1.json:jwt:157
+src/backend/tests/contracts/licensing/offline-permit-v1.json:jwt:162
+src/backend/tests/contracts/licensing/offline-permit-v1.json:jwt:167
+src/backend/tests/contracts/licensing/offline-permit-v1.json:jwt:172
+src/backend/tests/contracts/licensing/offline-permit-v1.json:jwt:187
+src/backend/tests/contracts/licensing/offline-permit-v1.json:jwt:192
+src/backend/tests/contracts/licensing/offline-permit-v1.json:jwt:204
+src/backend/tests/contracts/licensing/offline-permit-v1.json:jwt:54
+src/backend/tests/contracts/licensing/offline-permit-v1.json:jwt:84
+
+# Names of browser storage entries.
+src/frontend/sankrav-retail/src/app/core/services/financial-operation-intent.service.ts:generic-api-key:58
+src/frontend/sankrav-retail/src/app/features/tills/services/till-payment-recovery.spec.ts:generic-api-key:440
+src/frontend/sankrav-retail/tests/ui-audit/mock/palette-storage-sync.spec.ts:generic-api-key:9
+src/frontend/sankrav-retail/tests/ui-audit/release/licensing-history-security-fixture.ts:generic-api-key:9

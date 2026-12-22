@@ -6,7 +6,7 @@ import { session, SHOP_A, SHOP_B, shops } from './purchase-receiving-server';
 
 export const INVOICE_A = SALE.invoiceNumber;
 export const INVOICE_B = 'B/2627/000222';
-export const PAYMENT_INTENTS_KEY = 'intelibill.financial-operation-intents.v1';
+export const PAYMENT_INTENTS_KEY = 'sankrav-retail.financial-operation-intents.v1';
 
 // eslint-disable-next-line max-lines-per-function -- Keep route registration order and per-test closure state intact.
 export async function startLicensingHistoryFixture(root: string) {

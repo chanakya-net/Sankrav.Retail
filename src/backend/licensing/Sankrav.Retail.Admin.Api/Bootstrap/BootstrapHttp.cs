@@ -7,8 +7,8 @@ namespace Sankrav.Retail.Admin.Api.Bootstrap;
 internal static class BootstrapHttp
 {
     internal const string Path = "/api/admin/auth/bootstrap";
-    internal const string CsrfCookieName = "Intelibill.Admin.BootstrapCsrf";
-    internal const string CookieName = "Intelibill.Admin.BootstrapEnrollment";
+    internal const string CsrfCookieName = "Sankrav.Retail.Admin.BootstrapCsrf";
+    internal const string CookieName = "Sankrav.Retail.Admin.BootstrapEnrollment";
 
     internal static bool AllowsLoopbackHttp(IHostEnvironment environment) =>
         environment.IsDevelopment() || environment.IsEnvironment("Testing");

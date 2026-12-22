@@ -5,6 +5,6 @@ import type { ReviewCommand } from './payment-review-api.service';
 @Injectable({ providedIn: 'root' })
 export class PaymentReviewDrafts extends PaymentDraftStore<ReviewCommand> {
   constructor() {
-    super('intelibill.admin.payment-reviews');
+    super('sankrav-retail.admin.payment-reviews');
   }
 }

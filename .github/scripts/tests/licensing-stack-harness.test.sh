@@ -6,12 +6,12 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 scratch="$(mktemp -d)"
 trap 'rm -rf "${scratch}"' EXIT
 export REAL_DOCKER="$(command -v docker)" RECORDS="${scratch}/mutations"
-export LICENSING_STACK_PROJECT=intelibill-licensing-stack-harness-contract
+export LICENSING_STACK_PROJECT=sankrav-retail-licensing-stack-harness-contract
 export LICENSING_STACK_ARTIFACTS="${LICENSING_STACK_HARNESS_TEST_ARTIFACTS:-${scratch}/evidence}"
 fixture="${scratch}/fixture"
-mkdir -p "${scratch}/bin" "${fixture}/scripts/dev"
+mkdir -p "${scratch}/bin" "${fixture}/scripts/dev" "${fixture}/src/docker"
 cp "${root}/scripts/dev/"*licensing-stack*.sh "${fixture}/scripts/dev/"
-cp "${root}/docker-compose.yml" "${fixture}/docker-compose.yml"
+cp "${root}/src/docker/docker-compose.yml" "${fixture}/src/docker/docker-compose.yml"
 export PATH="${scratch}/bin:${PATH}"
 
 cat >"${scratch}/bin/docker" <<'STUB'
@@ -61,20 +61,20 @@ case_status() {
 }
 
 ambient_overrides() {
-  cat >"${fixture}/docker-compose.override.yml" <<'YAML'
+  cat >"${fixture}/src/docker/docker-compose.override.yml" <<'YAML'
 volumes:
   postgres_data:
     name: foreign_developer_data
 YAML
-  printf 'COMPOSE_FILE=docker-compose.yml:docker-compose.override.yml\nINTELIBILL_CONTAINER_PREFIX=foreign\n' >"${fixture}/.env"
+  printf 'COMPOSE_FILE=docker-compose.yml:docker-compose.override.yml\nSANKRAV_RETAIL_CONTAINER_PREFIX=foreign\n' >"${fixture}/src/docker/.env"
   local case_name verb
   for case_name in fresh cleanup; do
     verb=up
     [[ "${case_name}" == fresh ]] || verb=down
     rm -f "${RECORDS}" "${RECORDS}-${verb}.json"
     # Exercise both explicit ambient settings and auto-discovery of .env/override.
-    COMPOSE_FILE="${fixture}/docker-compose.yml:${fixture}/docker-compose.override.yml" \
-      COMPOSE_ENV_FILES="${fixture}/.env" INTELIBILL_CONTAINER_PREFIX=foreign case_status "${case_name}" || true
+    COMPOSE_FILE="${fixture}/src/docker/docker-compose.yml:${fixture}/src/docker/docker-compose.override.yml" \
+      COMPOSE_ENV_FILES="${fixture}/src/docker/.env" SANKRAV_RETAIL_CONTAINER_PREFIX=foreign case_status "${case_name}" || true
     assert_isolated_or_refused "${verb}"
     rm -f "${RECORDS}" "${RECORDS}-${verb}.json"
     case_status "${case_name}" || true
@@ -104,8 +104,8 @@ assert_isolated_or_refused() {
 
 foreign_resources() {
   local case_name
-  rm -f "${RECORDS}" "${fixture}/.env" "${fixture}/docker-compose.override.yml"
-  printf '    name: foreign_developer_data\n' >>"${fixture}/docker-compose.yml"
+  rm -f "${RECORDS}" "${fixture}/src/docker/.env" "${fixture}/src/docker/docker-compose.override.yml"
+  printf '    name: foreign_developer_data\n' >>"${fixture}/src/docker/docker-compose.yml"
   for case_name in fresh cleanup; do
     if case_status "${case_name}" || [[ -e "${RECORDS}" ]]; then
       printf 'FAIL: %s allowed a foreign volume in the resolved base model\n' "${case_name}" >&2
@@ -113,7 +113,7 @@ foreign_resources() {
     fi
     grep -q 'resolved Compose model targets non-fixture' "${LICENSING_STACK_ARTIFACTS}/run.log"
   done
-  cp "${root}/docker-compose.yml" "${fixture}/docker-compose.yml"
+  cp "${root}/src/docker/docker-compose.yml" "${fixture}/src/docker/docker-compose.yml"
   for case_name in fresh cleanup; do
     for volume in postgres_data licensing_keys azurite_data; do
       if FOREIGN_LABEL="$volume" case_status "${case_name}" || [[ -e "${RECORDS}" ]]; then

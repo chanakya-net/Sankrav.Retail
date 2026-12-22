@@ -8,10 +8,10 @@
  * `ngsw:`-prefixed, so Angular never deletes it, and it holds no user or shop data.
  * See src/frontend/sankrav-retail/architecture_doc/architecture.md § Offline Pack.
  */
-export const OFFLINE_PACK_STATE_CACHE = 'intelibill:offline-pack:state';
+export const OFFLINE_PACK_STATE_CACHE = 'sankrav-retail:offline-pack:state';
 
 /** The key the flag is stored under, resolved against the worker script (the app's base). */
-export const OFFLINE_PACK_STATE_KEY = 'intelibill-offline-pack-state';
+export const OFFLINE_PACK_STATE_KEY = 'sankrav-retail-offline-pack-state';
 
 export type OfflinePackFlag = 'on' | 'off';
 
