@@ -220,6 +220,22 @@ describe('SubscriptionHubPageComponent', () => {
     expect(page.querySelector('[data-testid="what-happens-next"]')).not.toBeNull();
   });
 
+  it.each(['Staff', 'Manager'] as const)('lets a %s open billing invitations and ownership transfers', (role) => {
+    const { page, listAccounts } = renderHub({ role });
+
+    expect(page.querySelector('[data-testid="billing-inbox-link"]')?.getAttribute('href')).toBe('/billing/invitations');
+    expect(page.querySelector('[data-testid="billing-transfer-inbox-link"]')?.getAttribute('href'))
+      .toBe('/billing/ownership-transfers');
+    expect(listAccounts).not.toHaveBeenCalled();
+  });
+
+  it('shows an owner the invitation links once, on the billing account step', () => {
+    const { page } = renderHub({ accounts: [sampleAccount], queryParams: { tab: 'account' } });
+
+    expect(page.querySelectorAll('[data-testid="billing-inbox-link"]')).toHaveLength(1);
+    expect(page.querySelectorAll('[data-testid="billing-transfer-inbox-link"]')).toHaveLength(1);
+  });
+
   it('reloads trial preview and renders trial controls when shop linking completes on Step 3', () => {
     let linked = false;
     const realtime$ = new Subject<BillingInvalidation>();
