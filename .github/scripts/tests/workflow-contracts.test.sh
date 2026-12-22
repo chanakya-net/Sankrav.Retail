@@ -716,6 +716,14 @@ assert(
   deploy_jobs.values.none? { |job| job.dig("permissions", "contents") == "write" || job.dig("permissions", "packages") == "write" },
   "Dev deployment must not write to the repository or the registry",
 )
+# Deployment is paused until the flow is rebuilt. Remove these checks together with both pauses.
+pause = deploy_jobs.fetch("contracts").fetch("steps").first
+assert(pause.fetch("run").lines.last.strip == "exit 1" && !pause.key?("if") && !pause.key?("continue-on-error"),
+       "Deployment is paused: its first step must stop every run")
+assert(deploy_jobs.dig("prepare_dev", "needs") == "contracts" &&
+       !deploy_jobs.dig("prepare_dev", "if").match?(/always\(\)|cancelled\(\)|failure\(\)/),
+       "A paused deployment must not verify a release")
+assert(publish_condition.start_with?("false &&"), "Image publishing is paused with deployment")
 assert(Array(deploy_jobs.dig("dev", "needs")) == %w[prepare_dev infra], "Combined delivery must wait for infrastructure")
 assert(deploy_jobs.dig("dev", "if").include?("needs.prepare_dev.result == 'success'"), "Dev requires a verified manifest")
 assert(deploy_jobs.dig("infra", "uses") == "./.github/workflows/infra-apply.yml", "Infra dispatch must use the reviewed workflow")

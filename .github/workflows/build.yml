@@ -82,7 +82,7 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
       - scripts/dev/**
       - .dockerignore
       - "!**/*.md"
-  # A manual run builds, scans and publishes images from main. It deploys nothing.
+  # A manual run builds and scans images from main. Publishing them is paused with deployment. It deploys nothing.
   workflow_dispatch:
 
 permissions:
@@ -510,8 +510,9 @@ jobs:
   publish_images:
     name: Publish and scan ${{ matrix.image.name }} image
     needs: [changes, validate]
+    # PAUSED with deploy-dev.yml: these images are only used for deployment. Remove `false &&` to publish again.
     if: >-
-      !cancelled() && needs.validate.result == 'success' &&
+      false && !cancelled() && needs.validate.result == 'success' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       needs.changes.outputs.release_images != '[]'
