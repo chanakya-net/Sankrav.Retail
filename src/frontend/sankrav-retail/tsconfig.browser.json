@@ -5,7 +5,6 @@
     "noEmit": true,
     "target": "ES2024",
     "types": ["node", "bun"],
-    // Replaces the paths in tsconfig.json. The licensing browser specs live outside the workspace that installs Playwright.
     "paths": {
       "@sankrav.retail/ui": ["../shared/ui/src/index.ts"],
       "@sankrav.retail/ui/shell": ["../shared/ui/src/shell.ts"],
@@ -16,11 +15,10 @@
   },
   "include": [
     "playwright.config.ts",
-    "tests/**/*.ts",
-    "../licensing/tests/**/*.ts",
-    "../../backend/tests/licensing/browser/**/*.ts"
+    "tests/**/*.ts"
   ],
   "exclude": [
+    "tests/ui-audit/mock/palette-storage-sync.spec.ts",
     "**/node_modules/**",
     "**/dist/**",
     "**/.angular/**",

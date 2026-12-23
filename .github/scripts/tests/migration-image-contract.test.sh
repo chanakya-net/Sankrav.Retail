@@ -15,18 +15,9 @@ for local_settings in appsettings.Development.json appsettings.Local.json; do
     || fail "Docker build context does not exclude local settings: ${local_settings}"
 done
 
-# Prints the Dockerfile instruction (RUN, ENV, ...) each line belongs to.
-instruction_of_line() {
-  awk -v target="$2" '
-    /^[A-Z]+[[:space:]]/ && !continued { instruction = $1 }
-    NR == target { print instruction; exit }
-    { continued = ($0 ~ /\\[[:space:]]*$/) }
-  ' "$1"
-}
-
 check_static() {
-  local name="$1" dockerfile="$2" prefix="$3" password_policy="$4"
-  local setting restore_count line
+  local name="$1" dockerfile="$2" prefix="$3"
+  local setting restore_count
 
   [[ -f "${dockerfile}" ]] || fail "${name} migration Dockerfile is missing: ${dockerfile}"
   for setting in Host Database Username; do
@@ -47,24 +38,9 @@ check_static() {
   grep -Eq '^USER (\$APP_UID|1654|app)$' "${dockerfile}" || fail "${name} migration image must run as the app user."
   grep -Fq 'ENTRYPOINT ["/app/efbundle"]' "${dockerfile}" || fail "${name} migration image entrypoint changed."
 
-  case "${password_policy}" in
-    none)
-      if grep -Fq "${prefix}__Password=" "${dockerfile}"; then
-        fail "${name} migration bundle build must not store a password-shaped value in an image layer."
-      fi
-      ;;
-    build-run-only)
-      # The licensing design-time factory refuses an empty password, so the
-      # bundle step passes a visibly non-secret value to that one RUN only.
-      # An ENV/ARG would persist it into the build stage's configuration.
-      grep -n "${prefix}__Password=" "${dockerfile}" | cut -d: -f1 | while read -r line; do
-        [[ "$(instruction_of_line "${dockerfile}" "${line}")" == "RUN" ]] \
-          || fail "${name} migration password placeholder must be scoped to the bundle RUN (line ${line})."
-      done
-      grep -Fq "${prefix}__Password=build-only-not-a-secret" "${dockerfile}" \
-        || fail "${name} migration build placeholder must be visibly non-secret."
-      ;;
-  esac
+  if grep -Fq "${prefix}__Password=" "${dockerfile}"; then
+    fail "${name} migration bundle build must not store a password-shaped value in an image layer."
+  fi
 }
 
 check_image() {
@@ -89,16 +65,10 @@ check_image() {
 }
 
 merchant="${repository_root}/src/backend/sankrav-retail/Dockerfile.migrate"
-licensing="${repository_root}/src/backend/licensing/Dockerfile.migrate"
 
-check_static merchant "${merchant}" Database none
+check_static merchant "${merchant}" Database
 grep -Fq "Database__UseEntraAuth=" "${merchant}" \
   || fail "merchant migration bundle build is missing design-time setting: Database__UseEntraAuth"
-check_static licensing "${licensing}" LicensingMigrationDatabase build-run-only
-grep -Fq -- '--project licensing/Sankrav.Retail.Admin.Infrastructure/Sankrav.Retail.Admin.Infrastructure.csproj' "${licensing}" \
-  || fail "licensing migration bundle must build the licensing migrations assembly."
-grep -Fq -- '--context LicensingDbContext' "${licensing}" \
-  || fail "licensing migration bundle must name LicensingDbContext."
 
 if ! docker info >/dev/null 2>&1; then
   fail 'Docker daemon unavailable; migration image build requires CI or a running local daemon.'
@@ -108,12 +78,10 @@ docker_memory_bytes="$(docker info --format '{{.MemTotal}}')"
 minimum_build_memory_bytes=$((2 * 1024 * 1024 * 1024))
 if (( docker_memory_bytes < minimum_build_memory_bytes )); then
   docker buildx build --check --file "${merchant}" "${repository_root}"
-  docker buildx build --check --file "${licensing}" "${repository_root}"
   printf 'Migration Dockerfile contracts passed; full image builds deferred because Docker has less than 2 GiB.\n'
   exit 0
 fi
 
 check_image merchant "${merchant}" sankrav-retail-migrate-contract:local
-check_image licensing "${licensing}" sankrav-retail-licensing-migrate-contract:local
 
-printf 'Migration image contract passed (merchant, licensing).\n'
+printf 'Migration image contract passed (Retail).\n'

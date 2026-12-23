@@ -11,13 +11,14 @@ permissions:
 env:
   TF_IN_AUTOMATION: "true"
   TF_INPUT: "false"
+  TF_VAR_alert_email: ${{ vars.TOFU_RETAIL_ALERT_EMAIL }}
+  TF_VAR_initial_images: ${{ vars.TOFU_RETAIL_INITIAL_IMAGES }}
+  TF_VAR_mobile_links: ${{ vars.TOFU_RETAIL_MOBILE_LINKS || 'null' }}
+  TF_VAR_proxy_cidrs: ${{ vars.TOFU_RETAIL_PROXY_CIDRS || '["100.100.0.0/17"]' }}
   TF_VAR_merchant_hostname: ${{ vars.TOFU_DEV_MERCHANT_HOSTNAME }}
   TF_VAR_subscription_id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
   TF_VAR_resource_group_name: ${{ vars.AZURE_RESOURCE_GROUP }}
-  TF_VAR_postgres_server_name: ${{ vars.TOFU_DEV_POSTGRES_SERVER_NAME }}
   TF_VAR_key_vault_name: ${{ vars.TOFU_DEV_KEY_VAULT_NAME }}
-  TF_VAR_admin_object_id: ${{ vars.TOFU_ADMIN_OBJECT_ID }}
-  TF_VAR_admin_principal_name: ${{ vars.TOFU_ADMIN_PRINCIPAL_NAME }}
   TF_VAR_secret_officer_object_ids: ${{ vars.TOFU_SECRET_OFFICER_OBJECT_IDS }}
   TF_VAR_hsn_ai_endpoint: ${{ vars.TOFU_DEV_HSN_AI_ENDPOINT }}
   TF_VAR_hsn_ai_model: ${{ vars.TOFU_DEV_HSN_AI_MODEL }}

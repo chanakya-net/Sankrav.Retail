@@ -7,6 +7,7 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
       - main
     paths:
       - .github/workflows/infra-plan.yml
+      - .tofu/bootstrap/**
       - .tofu/.opentofu-version
       - .tofu/envs/**
       - .tofu/modules/**
@@ -24,25 +25,43 @@ concurrency:
 env:
   TF_IN_AUTOMATION: "true"
   TF_INPUT: "false"
+  TF_VAR_alert_email: ${{ vars.TOFU_RETAIL_ALERT_EMAIL }}
+  TF_VAR_initial_images: ${{ vars.TOFU_RETAIL_INITIAL_IMAGES }}
+  TF_VAR_mobile_links: ${{ vars.TOFU_RETAIL_MOBILE_LINKS || 'null' }}
+  TF_VAR_proxy_cidrs: ${{ vars.TOFU_RETAIL_PROXY_CIDRS || '["100.100.0.0/17"]' }}
   TF_VAR_merchant_hostname: ${{ vars.TOFU_DEV_MERCHANT_HOSTNAME }}
   TF_VAR_subscription_id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
   TF_VAR_resource_group_name: ${{ vars.AZURE_RESOURCE_GROUP }}
-  TF_VAR_postgres_server_name: ${{ vars.TOFU_DEV_POSTGRES_SERVER_NAME }}
   TF_VAR_key_vault_name: ${{ vars.TOFU_DEV_KEY_VAULT_NAME }}
   STATE_ACCOUNT: ${{ vars.AZURE_STATE_STORAGE_ACCOUNT_NAME }}
-  TF_VAR_admin_object_id: ${{ vars.TOFU_ADMIN_OBJECT_ID }}
-  TF_VAR_admin_principal_name: ${{ vars.TOFU_ADMIN_PRINCIPAL_NAME }}
   TF_VAR_secret_officer_object_ids: ${{ vars.TOFU_SECRET_OFFICER_OBJECT_IDS }}
   TF_VAR_hsn_ai_endpoint: ${{ vars.TOFU_DEV_HSN_AI_ENDPOINT }}
   TF_VAR_hsn_ai_model: ${{ vars.TOFU_DEV_HSN_AI_MODEL }}
   TF_VAR_gst_lookup_provider: ${{ vars.TOFU_DEV_GST_LOOKUP_PROVIDER || 'IndiaCos' }}
 
 jobs:
+  validate:
+    name: Validate Retail infrastructure without Azure
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version_file: .tofu/.opentofu-version
+          tofu_wrapper: false
+      - name: Check bootstrap, Dev and workload contracts
+        run: bash .tofu/scripts/test-retail.sh
+
   plan:
+    needs: validate
     name: Plan dev
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
-      vars.AZURE_STATE_STORAGE_ACCOUNT_NAME != ''
+      vars.AZURE_RESOURCE_GROUP == 'Sankrav-dev-Retail' && vars.TOFU_RETAIL_INITIAL_IMAGES != ''
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -63,13 +82,11 @@ jobs:
           set -euo pipefail
           required_variables=(
             AZURE_CLIENT_ID_PLAN
+            TF_VAR_initial_images
             TF_VAR_subscription_id
             TF_VAR_resource_group_name
-            TF_VAR_postgres_server_name
             TF_VAR_key_vault_name
             STATE_ACCOUNT
-            TF_VAR_admin_object_id
-            TF_VAR_admin_principal_name
             TF_VAR_secret_officer_object_ids
           )
           for variable_name in "${required_variables[@]}"; do
@@ -104,10 +121,6 @@ jobs:
           PLAN_TEXT: ${{ runner.temp }}/dev-plan.txt
         run: |
           set -euo pipefail
-          advertised="$(.tofu/scripts/check-container-app-egress.sh --list-advertised \
-            --environment dev --resource-group "${TF_VAR_resource_group_name}")"
-          export TF_VAR_container_apps_outbound_ips
-          TF_VAR_container_apps_outbound_ips="$(jq -c '.dev' <<<"${advertised}")"
           set +e
           tofu -chdir=".tofu/envs/dev" plan \
             -input=false \
@@ -143,7 +156,7 @@ jobs:
         with:
           script: |
             const fs = require("fs");
-            const marker = `<!-- intelibill-tofu-plan-${process.env.LAYER} -->`;
+            const marker = `<!-- retail-tofu-plan-${process.env.LAYER} -->`;
             const exitCode = process.env.PLAN_EXITCODE || "not-run";
             const state =
               exitCode === "0" ? "No changes" :

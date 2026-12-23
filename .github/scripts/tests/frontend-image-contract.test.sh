@@ -12,9 +12,6 @@ package_manager="$(node -p 'require(process.argv[1]).packageManager' "${reposito
 [[ "${package_manager}" =~ ^bun@[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "src/frontend/package.json must pin an exact Bun version."
 bun_version="${package_manager#bun@}"
 
-# Every web image installs from the src/frontend Bun workspace: the lockfile and every
-# workspace manifest arrive before the frozen install, so a shared package edit
-# resolves the same way in both images.
 check_workspace_install() {
   local name="$1" dockerfile="$2"
   local build_stage install_line manifest manifest_line
@@ -23,7 +20,7 @@ check_workspace_install() {
   [[ -n "${install_line}" ]] || fail "${name} image does not run a frozen workspace install."
   [[ "${build_stage}" == *"curl -fsSL https://bun.sh/install | bash -s -- bun-v${bun_version}"$'\n'* ]] \
     || fail "${name} image does not pin the workspace Bun version ${bun_version}."
-  for manifest in 'src/frontend/package.json src/frontend/bun.lock' src/frontend/sankrav-retail/package.json src/frontend/licensing/package.json \
+  for manifest in 'src/frontend/package.json src/frontend/bun.lock' src/frontend/sankrav-retail/package.json \
     src/frontend/shared/api/package.json src/frontend/shared/ui/package.json; do
     manifest_line="$(grep -nF "COPY ${manifest}" <<<"${build_stage}" | head -1 | cut -d: -f1)"
     [[ -n "${manifest_line}" && "${manifest_line}" -lt "${install_line}" ]] \
@@ -51,21 +48,9 @@ check_runtime() {
 }
 
 merchant="${repository_root}/src/frontend/sankrav-retail/Dockerfile"
-admin="${repository_root}/src/frontend/licensing/Dockerfile"
 [[ -f "${merchant}" ]] || fail "Frontend Dockerfile is missing: ${merchant}"
-[[ -f "${admin}" ]] || fail "Admin web Dockerfile is missing: ${admin}"
 
 check_workspace_install merchant "${merchant}"
 check_runtime merchant "${merchant}" 'CMD ["node", "dist/INVENTORY/server/server.mjs"]'
 
-check_workspace_install admin "${admin}"
-check_runtime admin "${admin}" 'CMD ["node", "server.mjs"]'
-grep -Fq 'COPY --from=build /app/src/frontend/licensing/dist/ADMIN/browser /app/browser' "${admin}" \
-  || fail "admin image must ship only the ADMIN browser output."
-grep -Fq 'COPY src/frontend/licensing/server.mjs /app/server.mjs' "${admin}" \
-  || fail "admin image must ship its dependency-free runtime server."
-if grep -Eq 'ngsw|service-worker' "${admin}"; then
-  fail "admin image must not ship a service worker."
-fi
-
-printf 'Frontend image contract passed (merchant web, admin web).\n'
+printf 'Frontend image contract passed (Retail web).\n'

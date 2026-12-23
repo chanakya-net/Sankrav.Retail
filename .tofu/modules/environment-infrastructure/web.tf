@@ -1,5 +1,5 @@
 resource "azurerm_container_app" "web" {
-  name                         = "intelibill-${var.env}-web"
+  name                         = "ca-retail-web-${var.env}"
   container_app_environment_id = azurerm_container_app_environment.main.id
   resource_group_name          = var.resource_group_name
   revision_mode                = "Single"
@@ -43,7 +43,7 @@ resource "azurerm_container_app" "web" {
 
       startup_probe {
         transport               = "HTTP"
-        path                    = "/"
+        path                    = "/health/live"
         port                    = 4000
         failure_count_threshold = 30
         interval_seconds        = 10
@@ -52,7 +52,7 @@ resource "azurerm_container_app" "web" {
 
       liveness_probe {
         transport               = "HTTP"
-        path                    = "/"
+        path                    = "/health/live"
         port                    = 4000
         failure_count_threshold = 3
         interval_seconds        = 10
@@ -61,7 +61,7 @@ resource "azurerm_container_app" "web" {
 
       readiness_probe {
         transport               = "HTTP"
-        path                    = "/"
+        path                    = "/health/live"
         port                    = 4000
         failure_count_threshold = 3
         interval_seconds        = 10

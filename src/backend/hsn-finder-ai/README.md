@@ -1,6 +1,6 @@
 # Sankrav Retail GST Info Finder
 
-Stateless ASP.NET Core service that suggests HSN codes and GST rates using an OpenAI-compatible model and looks up GST registrations by GSTIN through a configurable upstream provider (`IndiaCos` or `GstinApi`). Deployment identifiers retain their historical names (`hsn-finder` in Docker Compose, `intelibill-dev-hsn-finder` in Azure, and `HsnService` in merchant API settings).
+Stateless ASP.NET Core service that suggests HSN codes and GST rates using an OpenAI-compatible model and looks up GST registrations by GSTIN through a configurable upstream provider (`IndiaCos` or `GstinApi`). Service identifiers are defined in the deployment configuration (`hsn-finder` in Docker Compose, `ca-retail-hsn-dev` in Azure, and `HsnService` in merchant API settings).
 
 It shares no code with the other backends. Target framework and package versions are pinned in its `.csproj` files (SDK in `src/backend/global.json`), and local `Directory.Build.props` / `Directory.Packages.props` disable the shared build settings and Central Package Management — never add its packages to the root `Directory.Packages.props`.
 
@@ -38,4 +38,4 @@ Option defaults live in `Sankrav.Retail.HsnFinder.Api/appsettings.json` and the 
 
 ## Azure Dev
 
-Released with the merchant stack before the merchant API as the internal Container App `intelibill-dev-hsn-finder`. Secret names and initial provisioning (`enable_hsn_finder_secrets = false` before Key Vault secrets exist; secret rotations require an app restart) are documented in the [Dev runbook](../../../.tofu/README.md).
+Released with the merchant stack before the merchant API as the internal Container App `ca-retail-hsn-dev`. Secret names and initial provisioning (`enable_hsn_finder_secrets = false` before Key Vault secrets exist; secret rotations require an app restart) are documented in the [Dev runbook](../../../.tofu/README.md).

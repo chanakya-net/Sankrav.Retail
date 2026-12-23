@@ -2,31 +2,6 @@
   "schema_version": 1,
   "commands": [
     {
-      "name": "Full licensing integration tests",
-      "argv": [
-        "bash",
-        "-c",
-        "if [ -x /usr/local/share/dotnet/dotnet ]; then export DOTNET_ROOT=/usr/local/share/dotnet PATH=\"/usr/local/share/dotnet:$PATH\"; fi; exec bash scripts/dev/test-integration.sh --licensing"
-      ],
-      "cwd": ".",
-      "timeout_seconds": 3600,
-      "when_changed": [
-        "src/backend/licensing/*",
-        "src/backend/tests/licensing/*",
-        "src/backend/tests/contracts/licensing/*",
-        "src/backend/shared/*",
-        "src/backend/tests/shared/*",
-        "scripts/db/*",
-        "scripts/dev/*",
-        "src/docker/docker-compose.yml",
-        "src/backend/Directory.Build.props",
-        "src/backend/Directory.Build.targets",
-        "src/backend/Directory.Packages.props",
-        "src/backend/global.json",
-        "src/backend/Sankrav.Retail.slnx"
-      ]
-    },
-    {
       "name": "Full merchant integration tests",
       "argv": [
         "bash",
@@ -47,7 +22,7 @@
         "src/backend/Directory.Build.targets",
         "src/backend/Directory.Packages.props",
         "src/backend/global.json",
-        "src/backend/Sankrav.Retail.slnx"
+        "src/backend/sankrav-retail/Sankrav.Retail.slnx"
       ]
     }
   ]

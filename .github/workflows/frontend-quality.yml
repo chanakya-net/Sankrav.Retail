@@ -8,14 +8,14 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
     paths:
       - '.github/workflows/frontend-quality.yml'
       - 'src/frontend/**'
-      - 'src/backend/tests/licensing/browser/**'
+      - '!src/frontend/licensing/**'
       - 'scripts/quality/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/frontend-quality.yml'
       - 'src/frontend/**'
-      - 'src/backend/tests/licensing/browser/**'
+      - '!src/frontend/licensing/**'
       - 'scripts/quality/**'
 
 permissions:

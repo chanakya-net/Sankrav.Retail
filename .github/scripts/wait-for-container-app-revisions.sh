@@ -57,18 +57,14 @@ web_routes_are_ready() {
     az containerapp show --resource-group "${resource_group}" --name "${web_name}" \
       --query properties.configuration.ingress.fqdn --output tsv 2>/dev/null || true
   )"
+  web_fqdn="${MERCHANT_HOSTNAME:-$web_fqdn}"
   [[ -n "${web_fqdn}" ]] || return 1
 
   root_status="$(curl --silent --max-time 15 --output /dev/null --write-out '%{http_code}' "https://${web_fqdn}/")"
   [[ "${root_status}" == 200 ]] || return 1
-  if [[ "$web_smoke_path" == /api/admin/auth/bootstrap/context ]]; then
-    curl --silent --fail --max-time 15 "https://${web_fqdn}${web_smoke_path}" |
-      jq -e '(.available | type == "boolean") and (.canResume | type == "boolean")' >/dev/null 2>&1 || return 1
-  else
-    smoke_status="$(curl --silent --max-time 15 --output /dev/null --write-out '%{http_code}' \
+  smoke_status="$(curl --silent --max-time 15 --output /dev/null --write-out '%{http_code}' \
       "https://${web_fqdn}${web_smoke_path}")"
-    [[ "${smoke_status}" == 200 ]] || return 1
-  fi
+  [[ "${smoke_status}" == 200 ]] || return 1
   printf 'Healthy API/web revisions and public routes verified at https://%s.\n' "${web_fqdn}"
 }
 

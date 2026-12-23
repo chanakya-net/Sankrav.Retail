@@ -16,7 +16,6 @@ jobs:
       STATE_ACCOUNT: ${{ vars.AZURE_STATE_STORAGE_ACCOUNT_NAME }}
       RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
       SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      POSTGRES_SERVER: ${{ vars.TOFU_DEV_POSTGRES_SERVER_NAME }}
     steps:
       - name: Sign in to Azure with the Dev plan identity
         uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
@@ -29,6 +28,5 @@ jobs:
           set -euo pipefail
           test "$(az account show --query id -o tsv)" = "$SUBSCRIPTION_ID"
           az group show --name "$RESOURCE_GROUP" -o none
-          az postgres flexible-server show --resource-group "$RESOURCE_GROUP" --name "$POSTGRES_SERVER" -o none
           az storage blob show --account-name "$STATE_ACCOUNT" --container-name tfstate-dev --name dev.tfstate \
             --auth-mode login -o none

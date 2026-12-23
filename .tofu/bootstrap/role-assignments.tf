@@ -1,5 +1,3 @@
-data "azurerm_subscription" "current" {}
-
 # Control-plane and data-plane rights are separate in Azure, and both failure modes
 # surface as a generic `AuthorizationFailed`. Contributor is explicitly denied
 # `Microsoft.Authorization/roleAssignments/write`, and neither Reader nor Contributor
@@ -58,8 +56,8 @@ resource "azurerm_role_assignment" "plan_state" {
 # No built-in role covers "update a Container App and start a job" without also
 # granting delete, secret read, or environment-wide control, so define one.
 resource "azurerm_role_definition" "container_app_deployer" {
-  name        = "Intelibill Container App Deployer"
-  scope       = data.azurerm_subscription.current.id
+  name        = "Sankrav Retail Dev Container App Deployer"
+  scope       = azurerm_resource_group.shared.id
   description = "Update Container Apps and start Container Apps jobs. No delete, no secret listing, no identity assignment."
 
   permissions {
@@ -81,7 +79,7 @@ resource "azurerm_role_definition" "container_app_deployer" {
     not_actions = []
   }
 
-  assignable_scopes = [data.azurerm_subscription.current.id]
+  assignable_scopes = [azurerm_resource_group.shared.id]
 }
 
 # Public GHCR needs no registry role assignment: pushes use the job-scoped

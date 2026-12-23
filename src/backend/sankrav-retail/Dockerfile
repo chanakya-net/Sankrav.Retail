@@ -2,7 +2,7 @@
 # of the same commit must produce the same image, and a rollback to a recorded
 # digest is only a rollback if the base cannot move underneath it. Refresh these
 # deliberately, in a reviewed commit.
-FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
 WORKDIR /app
 
 # Copy the shared backend build settings for NuGet package management

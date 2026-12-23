@@ -9,8 +9,8 @@
 # entities/delete prevents the API from overwriting or deleting audit records,
 # even against an unlocked Dev WORM container.
 resource "azurerm_role_definition" "audit_writer" {
-  name  = "Intelibill Audit Writer"
-  scope = data.azurerm_subscription.current.id
+  name  = "Sankrav Retail Dev Audit Writer"
+  scope = azurerm_resource_group.shared.id
   description = join(" ", [
     "Append-only write and read access to Merchant audit blobs and Table search entities.",
     "No overwrite, update, delete, or table management.",
@@ -30,14 +30,14 @@ resource "azurerm_role_definition" "audit_writer" {
     not_data_actions = []
   }
 
-  assignable_scopes = [data.azurerm_subscription.current.id]
+  assignable_scopes = [azurerm_resource_group.shared.id]
 }
 
 # Table lifecycle rights only for the scheduled audit table rotator job. No
 # entity or blob data actions are granted.
 resource "azurerm_role_definition" "audit_table_rotator" {
-  name        = "Intelibill Audit Table Rotator"
-  scope       = data.azurerm_subscription.current.id
+  name        = "Sankrav Retail Dev Audit Table Rotator"
+  scope       = azurerm_resource_group.shared.id
   description = "Create and delete daily Merchant audit search tables without any entity or blob data access."
 
   permissions {
@@ -52,5 +52,5 @@ resource "azurerm_role_definition" "audit_table_rotator" {
     not_data_actions = []
   }
 
-  assignable_scopes = [data.azurerm_subscription.current.id]
+  assignable_scopes = [azurerm_resource_group.shared.id]
 }

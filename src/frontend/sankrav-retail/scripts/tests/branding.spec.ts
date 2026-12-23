@@ -10,8 +10,7 @@ const previousTranslations = /ইন্টেলিবিল|ઇન્ટેલ�
 
 test('product names are consistent in translations, templates, titles and install metadata', () => {
   const merchant = 'Sankrav Retail';
-  const admin = 'Sankrav Retail Admin';
-  for (const [workspace, brand] of [['sankrav-retail', merchant], ['licensing', admin]]) {
+  for (const [workspace, brand] of [['sankrav-retail', merchant]]) {
     expect(read(`${workspace}/src/index.html`)).toContain(`<title>${brand}</title>`);
     const templates = new Bun.Glob(`${workspace}/src/**/*.html`);
     const assets = new Bun.Glob(`${workspace}/${brand === merchant ? 'public' : 'src'}/assets/i18n/*.json`);
@@ -22,7 +21,7 @@ test('product names are consistent in translations, templates, titles and instal
       expect(text, name).not.toMatch(previousTranslations);
       if (name.endsWith('.json')) {
         const labels = JSON.parse(text);
-        expect(brand === merchant ? labels.shell.appName : labels.console.shell.eyebrow, name).toBe(brand);
+        expect(labels.shell.appName, name).toBe(brand);
         locales++;
       }
     }
@@ -33,10 +32,10 @@ test('product names are consistent in translations, templates, titles and instal
 });
 
 test('installation icons and wordmarks ship with the branded entry points', () => {
-  for (const workspace of ['sankrav-retail', 'licensing']) {
+  for (const workspace of ['sankrav-retail']) {
     const entry = read(`${workspace}/src/index.html`);
     for (const icon of ['favicon.svg', 'favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png', 'icons/apple-touch-icon.png']) {
-      expect(entry).toContain(`href="${icon}?v=${workspace === 'licensing' ? 'admin' : 'retail'}"`);
+      expect(entry).toContain(`href="${icon}?v=retail"`);
       expect(readFileSync(join(frontend, workspace, 'public', icon)).length).toBeGreaterThan(0);
     }
   }

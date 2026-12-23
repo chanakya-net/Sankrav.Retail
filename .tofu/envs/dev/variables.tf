@@ -6,18 +6,17 @@ variable "subscription_id" {
 variable "resource_group_name" {
   description = "The single resource group, created in bootstrap"
   type        = string
+  default     = "Sankrav-dev-Retail"
+  validation {
+    condition     = var.resource_group_name == "Sankrav-dev-Retail"
+    error_message = "Only the dedicated Retail Dev group is supported."
+  }
 }
 
 variable "location" {
   description = "Azure region for Dev workloads other than PostgreSQL"
   type        = string
   default     = "centralindia"
-}
-
-variable "postgres_location" {
-  description = "Azure region for the Dev PostgreSQL Flexible Server"
-  type        = string
-  default     = "indiasouthcentral"
 }
 
 variable "secret_officer_object_ids" {
@@ -31,10 +30,20 @@ variable "secret_officer_object_ids" {
   default     = []
 }
 
-variable "bootstrap_image" {
-  description = "Digest-pinned bootstrap image; deployment pipelines later own workload image changes"
-  type        = string
-  default     = "ghcr.io/mendhak/http-https-echo@sha256:0fefe04350131d7bb28355e3bf037062643e45f4a8a32f23679529e1b09d8ce4"
+variable "initial_images" {
+  description = "First reviewed Retail release. Infrastructure uses live images after first provision."
+  type = object({
+    api        = string
+    web        = string
+    migrate    = string
+    hsn-finder = string
+  })
+  validation {
+    condition = alltrue([for name, ref in var.initial_images :
+      startswith(ref, "ghcr.io/chanakya-net/sankrav.retail/${name}@") && can(regex("@sha256:[a-f0-9]{64}$", ref)) && length(split("@", ref)) == 2
+    ])
+    error_message = "Use matching digest-pinned images from the Retail Build manifest."
+  }
 }
 
 variable "new_relic_api_key_secret_name" {
@@ -44,14 +53,14 @@ variable "new_relic_api_key_secret_name" {
 }
 
 variable "enable_mail_delivery" {
-  description = "Attach the Dev SMTP references. Set false for first-time placeholder provisioning before Key Vault is populated."
+  description = "Attach the Dev SMTP references. Disable only for a reviewed offline plan."
   type        = bool
   default     = true
   nullable    = false
 }
 
 variable "enable_hsn_finder_secrets" {
-  description = "Attach the HSN finder Key Vault references to it and to the Merchant API. Set false only for first-time placeholder provisioning before the hsn-* secrets exist."
+  description = "Attach the HSN finder Key Vault references to it and to the Merchant API. Disable only for a reviewed offline plan."
   type        = bool
   default     = true
   nullable    = false
@@ -83,62 +92,15 @@ variable "gst_lookup_provider" {
   }
 }
 
-variable "postgres_server_name" {
-  description = "Globally unique name for the dev PostgreSQL server"
-  type        = string
-}
-
 variable "key_vault_name" {
   description = "Globally unique name for the dev Key Vault"
   type        = string
 }
 
-variable "admin_object_id" {
-  description = "Entra object ID of the PostgreSQL administrator"
-  type        = string
-}
-
-variable "admin_principal_name" {
-  description = "UPN of the PostgreSQL administrator"
-  type        = string
-}
-
-variable "container_apps_outbound_ips" {
-  description = "Live dev Container Apps outbound IPv4 addresses. Use an empty set for the initial placeholder workloads."
-  type        = set(string)
-  default     = []
-}
-
-variable "retained_container_apps_outbound_ips" {
-  description = "Previously advertised dev IPv4 addresses retained during an approved topology transition"
-  type        = set(string)
-  default     = []
-}
-
-variable "allowed_ip_rules" {
-  description = "Temporary reviewed operator rules, each scoped to one IPv4 address"
-  type        = map(object({ start_ip = string, end_ip = string }))
-  default     = {}
-
-  validation {
-    condition = alltrue([
-      for rule in values(var.allowed_ip_rules) :
-      rule.start_ip == rule.end_ip && can(cidrnetmask("${rule.start_ip}/32"))
-    ])
-    error_message = "Each operator firewall rule must contain one exact IPv4 address."
-  }
-}
-
-variable "domain_name" {
-  description = "Optional DNS zone for dev"
-  type        = string
-  default     = null
-}
-
 variable "tenant_files_storage_account_name" {
   description = "Globally unique name for the dev tenant-files Azure Storage Account (3-24 lowercase letters and digits)"
   type        = string
-  default     = "intelibilldevfiles"
+  default     = "stsankravretailfiles"
   nullable    = false
 
   validation {
@@ -150,7 +112,7 @@ variable "tenant_files_storage_account_name" {
 variable "audit_storage_account_name" {
   description = "Globally unique name for the dev Merchant audit trail Azure Storage Account (3-24 lowercase letters and digits)"
   type        = string
-  default     = "intelibilldevaudit"
+  default     = "stsankravretailaudit"
   nullable    = false
 
   validation {

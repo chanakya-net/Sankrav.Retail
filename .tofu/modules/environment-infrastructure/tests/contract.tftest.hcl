@@ -1,56 +1,56 @@
 mock_provider "azurerm" {
   mock_resource "azurerm_container_app_environment" {
     defaults = {
-      id             = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.App/managedEnvironments/intelibill-env"
+      id             = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.App/managedEnvironments/retail-env"
       default_domain = "mock.centralindia.azurecontainerapps.io"
     }
   }
 
   mock_resource "azurerm_container_app" {
     defaults = {
-      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.App/containerApps/intelibill-app"
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.App/containerApps/retail-app"
     }
   }
 
   mock_resource "azurerm_container_app_job" {
     defaults = {
-      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.App/jobs/intelibill-migrate"
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.App/jobs/retail-migrate"
     }
   }
 }
 
 variables {
   env                       = "dev"
-  resource_group_name       = "intelibill-shared"
+  resource_group_name       = "Sankrav-dev-Retail"
   location                  = "centralindia"
   deploy_principal_id       = "10000000-0000-0000-0000-000000000001"
   deploy_role_definition_id = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/10000000-0000-0000-0000-000000000002"
 
   app_identity = {
-    id           = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-app-dev"
+    id           = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-app-dev"
     name         = "id-app-dev"
     client_id    = "7c33ca76-6977-4e45-9c42-fda8cd5b2aab"
     principal_id = "639aa307-3394-4da0-a5bf-bcecf7a36632"
   }
 
   migrator_identity = {
-    id           = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-migrator-dev"
+    id           = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-migrator-dev"
     name         = "id-migrator-dev"
     client_id    = "51dece82-a93c-466b-8a16-6eaca361db28"
     principal_id = "d4463264-a136-467a-af6d-e174d99dab26"
   }
 
   key_vault = {
-    id                         = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.KeyVault/vaults/intelibill-dev-kv"
-    vault_uri                  = "https://intelibill-dev-kv.vault.azure.net/"
-    jwt_signing_key_id         = "https://intelibill-dev-kv.vault.azure.net/keys/jwt-signing"
+    id                         = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.KeyVault/vaults/retail-dev-kv"
+    vault_uri                  = "https://retail-dev-kv.vault.azure.net/"
+    jwt_signing_key_id         = "https://retail-dev-kv.vault.azure.net/keys/jwt-signing"
     jwt_validation_public_keys = { "version1" = "merchant-public-pem" }
   }
 
   database = {
-    host          = "intelibill-pg-01.postgres.database.azure.com"
+    host          = "retail-pg-01.postgres.database.azure.com"
     port          = 5432
-    name          = "intelibill_dev"
+    name          = "sankrav_retail"
     max_pool_size = 12
   }
 
@@ -63,7 +63,7 @@ run "dev_contract" {
   override_resource {
     target = azurerm_container_app_environment.main
     values = {
-      id             = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.App/managedEnvironments/intelibill-dev-env"
+      id             = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.App/managedEnvironments/cae-sankrav-retail-dev"
       default_domain = "mock.centralindia.azurecontainerapps.io"
     }
   }
@@ -71,7 +71,7 @@ run "dev_contract" {
   override_resource {
     target = azurerm_container_app.api
     values = {
-      id                    = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.App/containerApps/intelibill-dev-api"
+      id                    = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.App/containerApps/ca-retail-api-dev"
       outbound_ip_addresses = ["20.10.0.1"]
     }
   }
@@ -79,7 +79,7 @@ run "dev_contract" {
   override_resource {
     target = azurerm_container_app.web
     values = {
-      id                    = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.App/containerApps/intelibill-dev-web"
+      id                    = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.App/containerApps/ca-retail-web-dev"
       outbound_ip_addresses = ["20.10.0.2"]
     }
   }
@@ -87,14 +87,14 @@ run "dev_contract" {
   override_resource {
     target = azurerm_container_app_job.migrate
     values = {
-      id                    = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.App/jobs/intelibill-dev-migrate"
+      id                    = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.App/jobs/caj-retail-migrate-dev"
       outbound_ip_addresses = ["20.10.0.3"]
     }
   }
 
   assert {
     condition = (
-      azurerm_container_app_environment.main.name == "intelibill-dev-env" &&
+      azurerm_container_app_environment.main.name == "cae-sankrav-retail-dev" &&
       length(azurerm_container_app_environment.main.workload_profile) == 1 &&
       one(azurerm_container_app_environment.main.workload_profile).name == "Consumption" &&
       one(azurerm_container_app_environment.main.workload_profile).workload_profile_type == "Consumption"
@@ -112,9 +112,9 @@ run "dev_contract" {
 
   assert {
     condition = (
-      azurerm_container_app.api.name == "intelibill-dev-api" &&
-      azurerm_container_app.web.name == "intelibill-dev-web" &&
-      azurerm_container_app_job.migrate.name == "intelibill-dev-migrate"
+      azurerm_container_app.api.name == "ca-retail-api-dev" &&
+      azurerm_container_app.web.name == "ca-retail-web-dev" &&
+      azurerm_container_app_job.migrate.name == "caj-retail-migrate-dev"
     )
     error_message = "Environment workload names must be stable."
   }
@@ -204,13 +204,13 @@ run "dev_contract" {
         azurerm_container_app.web.template[0].container[0].liveness_probe[0],
         azurerm_container_app.web.template[0].container[0].readiness_probe[0],
       ] :
-      probe.path == "/" && probe.port == 4000 && probe.interval_seconds == 10 && probe.timeout == 5
+      probe.path == "/health/live" && probe.port == 4000 && probe.interval_seconds == 10 && probe.timeout == 5
       ]) && (
       azurerm_container_app.web.template[0].container[0].startup_probe[0].failure_count_threshold == 30 &&
       azurerm_container_app.web.template[0].container[0].liveness_probe[0].failure_count_threshold == 3 &&
       azurerm_container_app.web.template[0].container[0].readiness_probe[0].failure_count_threshold == 3
     )
-    error_message = "Web probes must use the app shell with the approved timings."
+    error_message = "Web probes must use the liveness route with the approved timings."
   }
 
   assert {
@@ -233,7 +233,7 @@ run "dev_contract" {
       setting.name => coalesce(setting.value, setting.secret_name)
       } == {
       ASPNETCORE_ENVIRONMENT                = "Production"
-      ASPNETCORE_HTTP_PORTS                 = "8080"
+      ASPNETCORE_HTTP_PORTS                 = "8080;8081"
       Email__Enabled                        = "false"
       Email__LocalCapture                   = "false"
       HTTP_PORT                             = "8080"
@@ -241,18 +241,18 @@ run "dev_contract" {
       Database__Host                        = var.database.host
       Database__Port                        = tostring(var.database.port)
       Database__Database                    = var.database.name
-      Database__Username                    = var.app_identity.name
+      Database__Username                    = "retail_app"
       Database__UseEntraAuth                = "true"
       Database__MaxPoolSize                 = tostring(var.database.max_pool_size)
       Jwt__SigningMode                      = "KeyVault"
       Jwt__KeyVaultKeyId                    = var.key_vault.jwt_signing_key_id
       Jwt__ValidationPublicKeys__version1   = "merchant-public-pem"
-      Jwt__Issuer                           = "Intelibill-dev"
-      Jwt__Audience                         = "Intelibill-dev"
+      Jwt__Issuer                           = "Sankrav.Retail-dev"
+      Jwt__Audience                         = "Sankrav.Retail-dev"
       App__BaseUrl                          = "https://${azurerm_container_app.web.ingress[0].fqdn}"
       Proxy__Enabled                        = "true"
       Proxy__ForwardLimit                   = "2"
-      Proxy__TrustAnyProxy                  = "true"
+      Proxy__TrustAnyProxy                  = "false"
       Observability__NewRelic__OtlpEndpoint = "https://otlp.nr-data.net:4318"
       Observability__NewRelic__ServiceName  = "Sankrav.Retail.Api"
       Observability__NewRelic__Environment  = "dev"
@@ -267,7 +267,7 @@ run "dev_contract" {
       } == {
       HTTP_PORT  = "4000"
       PORT       = "4000"
-      API_ORIGIN = "https://intelibill-dev-api.internal.${azurerm_container_app_environment.main.default_domain}"
+      API_ORIGIN = "https://ca-retail-api-dev.internal.${azurerm_container_app_environment.main.default_domain}"
       NODE_ENV   = "production"
     }
     error_message = "The web environment must exactly implement the same-origin proxy contract."
@@ -283,7 +283,7 @@ run "dev_contract" {
       Database__Host         = var.database.host
       Database__Port         = tostring(var.database.port)
       Database__Database     = var.database.name
-      Database__Username     = var.migrator_identity.name
+      Database__Username     = "retail_migrator"
       Database__UseEntraAuth = "true"
       Database__MaxPoolSize  = tostring(var.database.max_pool_size)
     }
@@ -344,37 +344,37 @@ run "prod_sizing_contract" {
   override_resource {
     target = azurerm_container_app_environment.main
     values = {
-      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.App/managedEnvironments/intelibill-prod-env"
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.App/managedEnvironments/cae-sankrav-retail-prod"
     }
   }
 
   override_resource {
     target = azurerm_container_app.api
     values = {
-      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.App/containerApps/intelibill-prod-api"
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.App/containerApps/ca-retail-api-prod"
     }
   }
 
   override_resource {
     target = azurerm_container_app.web
     values = {
-      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.App/containerApps/intelibill-prod-web"
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.App/containerApps/ca-retail-web-prod"
     }
   }
 
   override_resource {
     target = azurerm_container_app_job.migrate
     values = {
-      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.App/jobs/intelibill-prod-migrate"
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.App/jobs/caj-retail-migrate-prod"
     }
   }
 
   assert {
     condition = (
-      azurerm_container_app_environment.main.name == "intelibill-prod-env" &&
-      azurerm_container_app.api.name == "intelibill-prod-api" &&
-      azurerm_container_app.web.name == "intelibill-prod-web" &&
-      azurerm_container_app_job.migrate.name == "intelibill-prod-migrate" &&
+      azurerm_container_app_environment.main.name == "cae-sankrav-retail-prod" &&
+      azurerm_container_app.api.name == "ca-retail-api-prod" &&
+      azurerm_container_app.web.name == "ca-retail-web-prod" &&
+      azurerm_container_app_job.migrate.name == "caj-retail-migrate-prod" &&
       azurerm_container_app.api.template[0].container[0].cpu == 0.75 &&
       azurerm_container_app.api.template[0].container[0].memory == "1.5Gi" &&
       azurerm_container_app.web.template[0].container[0].cpu == 0.5 &&
@@ -390,20 +390,20 @@ run "prod_sizing_contract" {
   }
 }
 
-# LicensingStack: the local Compose stack's fixture settings (Development environment,
+# The local Compose stack's fixture settings (Development environment,
 # Mailpit capture, relaxed rate limits, literal JWT/outbox keys, fixed local
-# database logins, licensing database settings) must never reach production.
+# database logins, foreign database settings) must never reach production.
 run "prod_excludes_local_stack_settings" {
   command = plan
 
   variables {
     env = "prod"
-    # The shared fixture names its database intelibill_dev, the local stack's
+    # The shared fixture names its database sankrav_retail, the local stack's
     # merchant database; production names its own.
     database = {
-      host          = "intelibill-pg-01.postgres.database.azure.com"
+      host          = "retail-pg-01.postgres.database.azure.com"
       port          = 5432
-      name          = "intelibill_prod"
+      name          = "sankrav_retail_prod"
       max_pool_size = 12
     }
   }
@@ -428,24 +428,18 @@ run "prod_excludes_local_stack_settings" {
             setting.name == "Identity__OutboxKey" && setting.value != null ||
             setting.name == "Database__Password" ||
             setting.name == "Database__UseEntraAuth" && setting.value != "true" ||
-            startswith(setting.name, "LicensingDatabase__") ||
-            startswith(setting.name, "LicensingMigrationDatabase__") ||
             contains([
-              "intelibill",
-              "intelibill_app",
-              "intelibill_licensing_migrator",
-              "intelibill_licensing_app",
-              "intelibill_dev",
-              "intelibill_licensing_dev",
+              "retail",
+              "sankrav_retail_app",
+              "sankrav_retail",
               "postgres",
               "http://backend:8080",
-              "http://licensing-api:8080",
               "http://localhost:4000",
             ], coalesce(setting.value, "<secret reference>"))
           )
       ])
     ])
-    error_message = "Production workloads must not carry local Compose stack, fixture or licensing development settings."
+    error_message = "Production workloads must not carry local Compose stack, fixture or development settings."
   }
 
   assert {
@@ -471,28 +465,28 @@ run "optional_secret_contract" {
   override_resource {
     target = azurerm_container_app_environment.main
     values = {
-      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.App/managedEnvironments/intelibill-dev-env"
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.App/managedEnvironments/cae-sankrav-retail-dev"
     }
   }
 
   override_resource {
     target = azurerm_container_app.api
     values = {
-      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.App/containerApps/intelibill-dev-api"
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.App/containerApps/ca-retail-api-dev"
     }
   }
 
   override_resource {
     target = azurerm_container_app.web
     values = {
-      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.App/containerApps/intelibill-dev-web"
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.App/containerApps/ca-retail-web-dev"
     }
   }
 
   override_resource {
     target = azurerm_container_app_job.migrate
     values = {
-      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/intelibill-shared/providers/Microsoft.App/jobs/intelibill-dev-migrate"
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.App/jobs/caj-retail-migrate-dev"
     }
   }
 
@@ -502,7 +496,7 @@ run "optional_secret_contract" {
       length(azurerm_container_app.api.secret) == 1 &&
       one(azurerm_container_app.api.secret).name == "new-relic-api-key" &&
       one(azurerm_container_app.api.secret).identity == var.app_identity.id &&
-      one(azurerm_container_app.api.secret).key_vault_secret_id == "https://intelibill-dev-kv.vault.azure.net/secrets/new-relic-api-key" &&
+      one(azurerm_container_app.api.secret).key_vault_secret_id == "https://retail-dev-kv.vault.azure.net/secrets/new-relic-api-key" &&
       {
         for setting in azurerm_container_app.api.template[0].container[0].env :
         setting.name => coalesce(setting.value, setting.secret_name)
@@ -639,11 +633,11 @@ run "mail_delivery_key_vault_contract" {
       for secret in azurerm_container_app.api.secret :
       secret.name => secret.key_vault_secret_id if secret.name != "new-relic-api-key"
       } == {
-      dotplus-smtp-host   = "https://intelibill-dev-kv.vault.azure.net/secrets/smtp-host"
-      dotplus-smtp-user   = "https://intelibill-dev-kv.vault.azure.net/secrets/smtp-user"
-      dotplus-smtp-pass   = "https://intelibill-dev-kv.vault.azure.net/secrets/smtp-pass"
-      dotplus-smtp-from   = "https://intelibill-dev-kv.vault.azure.net/secrets/smtp-from"
-      identity-outbox-key = "https://intelibill-dev-kv.vault.azure.net/secrets/identity-mail-aes-key"
+      dotplus-smtp-host   = "https://retail-dev-kv.vault.azure.net/secrets/smtp-host"
+      dotplus-smtp-user   = "https://retail-dev-kv.vault.azure.net/secrets/smtp-user"
+      dotplus-smtp-pass   = "https://retail-dev-kv.vault.azure.net/secrets/smtp-pass"
+      dotplus-smtp-from   = "https://retail-dev-kv.vault.azure.net/secrets/smtp-from"
+      identity-outbox-key = "https://retail-dev-kv.vault.azure.net/secrets/identity-mail-aes-key"
       } && alltrue([
         for secret in azurerm_container_app.api.secret :
         secret.identity == var.app_identity.id && secret.value == null
@@ -835,7 +829,7 @@ run "file_storage_wires_managed_identity_blob_settings_to_api_only" {
 
   variables {
     file_storage = {
-      service_uri    = "https://intelibilldevfiles.blob.core.windows.net"
+      service_uri    = "https://stsankravretailfiles.blob.core.windows.net"
       container_name = "tenant-files"
     }
   }
@@ -847,7 +841,7 @@ run "file_storage_wires_managed_identity_blob_settings_to_api_only" {
       if startswith(setting.name, "FileStorage__") && setting.secret_name == null
       } == {
       FileStorage__Provider                = "AzureBlob"
-      FileStorage__BlobServiceUri          = "https://intelibilldevfiles.blob.core.windows.net"
+      FileStorage__BlobServiceUri          = "https://stsankravretailfiles.blob.core.windows.net"
       FileStorage__ContainerName           = "tenant-files"
       FileStorage__ManagedIdentityClientId = var.app_identity.client_id
     }
@@ -861,7 +855,7 @@ run "file_storage_wires_managed_identity_blob_settings_to_api_only" {
       if startswith(setting.name, "FileStorage__") && setting.secret_name == null
       } == {
       FileStorage__Provider                = "AzureBlob"
-      FileStorage__BlobServiceUri          = "https://intelibilldevfiles.blob.core.windows.net"
+      FileStorage__BlobServiceUri          = "https://stsankravretailfiles.blob.core.windows.net"
       FileStorage__ContainerName           = "tenant-files"
       FileStorage__ManagedIdentityClientId = var.app_identity.client_id
     }
@@ -886,7 +880,7 @@ run "reject_file_storage_non_https_uri" {
   command = plan
   variables {
     file_storage = {
-      service_uri    = "http://intelibilldevfiles.blob.core.windows.net"
+      service_uri    = "http://stsankravretailfiles.blob.core.windows.net"
       container_name = "tenant-files"
     }
   }
@@ -897,7 +891,7 @@ run "reject_file_storage_uri_with_path" {
   command = plan
   variables {
     file_storage = {
-      service_uri    = "https://intelibilldevfiles.blob.core.windows.net/tenant-files"
+      service_uri    = "https://stsankravretailfiles.blob.core.windows.net/tenant-files"
       container_name = "tenant-files"
     }
   }
@@ -908,7 +902,7 @@ run "reject_file_storage_invalid_container_name" {
   command = plan
   variables {
     file_storage = {
-      service_uri    = "https://intelibilldevfiles.blob.core.windows.net"
+      service_uri    = "https://stsankravretailfiles.blob.core.windows.net"
       container_name = "Tenant--Files"
     }
   }
@@ -920,8 +914,8 @@ run "audit_storage_wires_managed_identity_settings_to_api_only" {
 
   variables {
     audit_storage = {
-      blob_service_uri      = "https://intelibilldevaudit.blob.core.windows.net"
-      table_service_uri     = "https://intelibilldevaudit.table.core.windows.net"
+      blob_service_uri      = "https://stsankravretailaudit.blob.core.windows.net"
+      table_service_uri     = "https://stsankravretailaudit.table.core.windows.net"
       container_name        = "audit"
       table_name_prefix     = "audit"
       ship_interval_minutes = 15
@@ -935,8 +929,8 @@ run "audit_storage_wires_managed_identity_settings_to_api_only" {
       if startswith(setting.name, "Audit__") && setting.secret_name == null
       } == {
       Audit__Provider                = "Azure"
-      Audit__BlobServiceUri          = "https://intelibilldevaudit.blob.core.windows.net"
-      Audit__TableServiceUri         = "https://intelibilldevaudit.table.core.windows.net"
+      Audit__BlobServiceUri          = "https://stsankravretailaudit.blob.core.windows.net"
+      Audit__TableServiceUri         = "https://stsankravretailaudit.table.core.windows.net"
       Audit__ContainerName           = "audit"
       Audit__TableNamePrefix         = "audit"
       Audit__ShipIntervalMinutes     = "15"
@@ -952,8 +946,8 @@ run "audit_storage_wires_managed_identity_settings_to_api_only" {
       if startswith(setting.name, "Audit__") && setting.secret_name == null
       } == {
       Audit__Provider                = "Azure"
-      Audit__BlobServiceUri          = "https://intelibilldevaudit.blob.core.windows.net"
-      Audit__TableServiceUri         = "https://intelibilldevaudit.table.core.windows.net"
+      Audit__BlobServiceUri          = "https://stsankravretailaudit.blob.core.windows.net"
+      Audit__TableServiceUri         = "https://stsankravretailaudit.table.core.windows.net"
       Audit__ContainerName           = "audit"
       Audit__TableNamePrefix         = "audit"
       Audit__ShipIntervalMinutes     = "15"
@@ -980,8 +974,8 @@ run "reject_audit_storage_non_https_blob_uri" {
   command = plan
   variables {
     audit_storage = {
-      blob_service_uri  = "http://intelibilldevaudit.blob.core.windows.net"
-      table_service_uri = "https://intelibilldevaudit.table.core.windows.net"
+      blob_service_uri  = "http://stsankravretailaudit.blob.core.windows.net"
+      table_service_uri = "https://stsankravretailaudit.table.core.windows.net"
     }
   }
   expect_failures = [var.audit_storage]
@@ -991,8 +985,8 @@ run "reject_audit_storage_non_https_table_uri" {
   command = plan
   variables {
     audit_storage = {
-      blob_service_uri  = "https://intelibilldevaudit.blob.core.windows.net"
-      table_service_uri = "https://intelibilldevaudit.table.core.windows.net/audit"
+      blob_service_uri  = "https://stsankravretailaudit.blob.core.windows.net"
+      table_service_uri = "https://stsankravretailaudit.table.core.windows.net/audit"
     }
   }
   expect_failures = [var.audit_storage]
@@ -1002,8 +996,8 @@ run "reject_audit_storage_invalid_table_prefix" {
   command = plan
   variables {
     audit_storage = {
-      blob_service_uri  = "https://intelibilldevaudit.blob.core.windows.net"
-      table_service_uri = "https://intelibilldevaudit.table.core.windows.net"
+      blob_service_uri  = "https://stsankravretailaudit.blob.core.windows.net"
+      table_service_uri = "https://stsankravretailaudit.table.core.windows.net"
       table_name_prefix = "1audit-bad"
     }
   }
@@ -1014,8 +1008,8 @@ run "reject_audit_storage_invalid_ship_interval" {
   command = plan
   variables {
     audit_storage = {
-      blob_service_uri      = "https://intelibilldevaudit.blob.core.windows.net"
-      table_service_uri     = "https://intelibilldevaudit.table.core.windows.net"
+      blob_service_uri      = "https://stsankravretailaudit.blob.core.windows.net"
+      table_service_uri     = "https://stsankravretailaudit.table.core.windows.net"
       ship_interval_minutes = 61
     }
   }

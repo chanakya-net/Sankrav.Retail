@@ -9,9 +9,9 @@ import { expect, it } from 'vitest';
 
 const host = 'retail.sankrav.test';
 
-function probe(port: number, path: string) {
+function probe(port: number, path: string, domain = host, method = 'HEAD') {
   return new Promise<number | undefined>((resolve, reject) => {
-    request({ hostname: '127.0.0.1', port, path, method: 'HEAD', headers: { host } }, response => {
+    request({ hostname: '127.0.0.1', port, path, method, headers: { host: domain, 'x-forwarded-host': 'spoofed' } }, response => {
       response.resume();
       resolve(response.statusCode);
     }).on('error', reject).end();
@@ -67,6 +67,53 @@ it('serves Publisher page probes and proxies only the callback to an unassigned 
     }
   } finally {
     api.close();
+    rmSync(root, { recursive: true, force: true });
+  }
+}, 10_000);
+
+it('routes only signed delivery destinations and probes on the dedicated host', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'retail-delivery-'));
+  const receiver = 'retail-receiver.sankrav.test';
+  const calls: unknown[] = [];
+  const upstream = createServer((req, res) => {
+    calls.push([req.method, req.url, req.headers['x-forwarded-host'], req.headers['x-forwarded-proto']]);
+    res.writeHead(204);
+    res.end();
+  });
+  try {
+    const entry = await buildServer(root);
+    upstream.listen(0, '127.0.0.1');
+    await once(upstream, 'listening');
+    const address = upstream.address();
+    if (!address || typeof address === 'string') throw new Error('Missing fixture address');
+    const child = spawn('node', [entry], {
+      env: {
+        PATH: process.env['PATH'], PORT: '0', WEB_BIND_HOST: '127.0.0.1',
+        PUBLIC_ORIGIN: 'https://' + host, TRUSTED_EDGE: '100.100.0.0/17,127.0.0.1',
+        RECEIVER_ORIGIN: 'https://' + receiver, RECEIVER_TARGET: 'http://127.0.0.1:' + address.port,
+      },
+    });
+    try {
+      const [message] = await once(child.stdout, 'data', { signal: AbortSignal.timeout(5_000) });
+      const port = Number(/localhost:(\d+)/.exec(String(message))?.[1]);
+      const events = '/internal/identity/events';
+      const logout = '/internal/identity/backchannel-logout';
+      expect(await probe(port, events, receiver)).toBe(204);
+      expect(await probe(port, logout, receiver, 'POST')).toBe(204);
+      expect(await probe(port, events, receiver, 'GET')).toBe(404);
+      for (const path of ['/', '/health/live', '/api/identity/start', events + '?extra', events + '/']) {
+        expect(await probe(port, path, receiver)).toBe(404);
+      }
+      expect(await probe(port, events)).toBe(404);
+      expect(await probe(port, logout, host, 'POST')).toBe(404);
+      expect(await probe(port, '/health/live')).toBe(200);
+      expect(calls).toEqual([['HEAD', events, receiver, 'https'], ['POST', logout, receiver, 'https']]);
+    } finally {
+      child.kill();
+      await once(child, 'exit');
+    }
+  } finally {
+    upstream.close();
     rmSync(root, { recursive: true, force: true });
   }
 }, 10_000);

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Resolves the latest verified image digest for each ticked app from successful
-# main Build runs, allowing unchanged stacks to come from earlier Build runs.
+# main Retail Build runs.
 output_file="${1:?Expected output JSON path}"
 shift
 (($# > 0)) || {
@@ -16,7 +16,7 @@ repo="${GITHUB_REPOSITORY:?Expected GITHUB_REPOSITORY}"
 max_pages="${MAX_RUN_PAGES:-5}"
 
 jq -en --args '
-  def known: ["merchant-api", "merchant-web", "hsn-finder", "licensing-api", "provider-console"];
+  def known: ["merchant-api", "merchant-web", "hsn-finder"];
   $ARGS.positional as $apps
   | all($apps[]; . as $app | known | index($app) != null)
     and ($apps | length) == ($apps | unique | length)

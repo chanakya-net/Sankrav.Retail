@@ -120,7 +120,6 @@ advance the cursor by hand or reactivate old sessions.
 ### Hosted cutover
 
 Hold the Retail merge until the target has a fresh merchant database, the Account registration,
-separate secret mounts and shared key ring, private receiver and public edge. The checked-in hosted
-development infrastructure still provisions the previous authentication environment. Do not run a
-hosted deployment against it. Validate verified links with the release signing identities before
+separate secret mounts and shared key ring, private receiver and public edge. Use the [Retail Dev bootstrap](../../../.tofu/README.md#first-deployment)
+and confirm Publisher activation before enabling hosted sign-in. Validate verified links with the release signing identities before
 distributing apps. The local overlay is only for development.

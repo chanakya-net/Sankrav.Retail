@@ -65,12 +65,12 @@ if ! jq -e 'all(.[]; .type != "azurerm_container_app_custom_domain")' "$changes"
   echo 'Custom domain changes require a reviewed manual import or migration.' >&2
   exit 1
 fi
-if jq -e 'any(.[]; .type == "azurerm_container_app" and .change.before.name == "intelibill-dev-web")' "$changes" >/dev/null; then
-  az containerapp show --resource-group "$group" --name intelibill-dev-web --only-show-errors \
+if jq -e 'any(.[]; .type == "azurerm_container_app" and .change.before.name == "ca-retail-web-dev")' "$changes" >/dev/null; then
+  az containerapp show --resource-group "$group" --name ca-retail-web-dev --only-show-errors \
     --query properties.configuration.ingress --output json |
     jq -e --slurpfile changes "$changes" '
       . as $live |
-      first($changes[0][] | select(.type == "azurerm_container_app" and .change.before.name == "intelibill-dev-web")).change as $change |
+      first($changes[0][] | select(.type == "azurerm_container_app" and .change.before.name == "ca-retail-web-dev")).change as $change |
       $change.after.ingress[0] as $next |
       $change.actions == ["update"] and $live.external == true and $next.external_enabled == true and
       $live.allowInsecure == false and $next.allow_insecure_connections == false and
@@ -98,9 +98,7 @@ guard_mail() {
     all($live.env[]? | select(.name | test($pattern)); . as $setting |
       any($planned_env[]; .name==$setting.name and
         (.secret_name // "") == ($setting.secretRef // "") and (
-          (.value // "") == ($setting.value // "") or
-          (.name == "Email__FromName" and $setting.value == "Intelibill Dev" and .value == "Sankrav Retail Dev") or
-          (.name == "AdminMail__FromName" and $setting.value == "InteliBill Provider Console" and .value == "Sankrav Retail Admin")
+          (.value // "") == ($setting.value // "")
         )) and
       (if $setting.secretRef then
         (first($live.secrets[]? | select(.name==$setting.secretRef)) // {}) as $live_secret |
@@ -115,5 +113,4 @@ guard_mail() {
   }
 }
 
-guard_mail intelibill-dev-api '^(Email__|Identity__OutboxKey$)'
-guard_mail intelibill-dev-licensing-api '^AdminMail__'
+guard_mail ca-retail-api-dev '^(Email__|Identity__OutboxKey$)'

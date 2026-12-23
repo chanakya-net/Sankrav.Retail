@@ -41,22 +41,17 @@ output "container_apps" {
 }
 
 output "postgres" {
-  description = "Dev PostgreSQL server and database names"
+  description = "Hand these identities and advertised IPs to the Common owner. Retail never manages the server."
   value = {
-    server_name = module.database.server_name
-    fqdn        = module.database.fqdn
-    databases   = module.database.database_names
+    server_name = local.database_server
+    fqdn        = local.database_host
+    database    = local.database_name
+    logins = {
+      retail_app      = module.workload_identities.identities.app.principal_id
+      retail_migrator = module.workload_identities.identities.migrator.principal_id
+    }
+    application_outbound_ips = { retail = sort(tolist(module.environment_infrastructure.outbound_ip_addresses)) }
   }
-}
-
-output "retained_container_apps_outbound_ips" {
-  description = "Previously advertised addresses retained during a transition"
-  value       = { dev = var.retained_container_apps_outbound_ips }
-}
-
-output "dns_name_servers" {
-  description = "Authoritative nameservers when the dev root manages DNS"
-  value       = var.domain_name == null ? null : module.dns[0].name_servers
 }
 
 output "tenant_files_storage" {

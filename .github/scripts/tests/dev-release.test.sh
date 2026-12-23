@@ -31,12 +31,12 @@ for changed_field in '.head_branch = "feature"' '.event = "pull_request"' '.conc
   reject bash "$manifest" verify-run "$work/other.json"
 done
 
-# Test available extraction and multi-run resolution across merchant and licensing builds.
+# Test complete manifests, selective releases and rejection of unrelated packages.
 digest="$(printf '%064d' 1)"
 digest_old="$(printf '%064d' 2)"
 image_files=()
 old_image_files=()
-for image in api web migrate hsn-finder licensing-api licensing-web licensing-migrate; do
+for image in api web migrate hsn-finder; do
   image_files+=("$work/$image.json")
   old_image_files+=("$work/old-$image.json")
   jq -n --arg key "$image" --arg ref "$image_repository/$image@sha256:$digest" \
@@ -45,22 +45,17 @@ for image in api web migrate hsn-finder licensing-api licensing-web licensing-mi
     '{($key): $ref}' >"$work/old-$image.json"
 done
 bash "$manifest" write "$work/release.json" "${image_files[@]}"
-all_apps=(merchant-api merchant-web hsn-finder licensing-api provider-console)
+all_apps=(merchant-api merchant-web hsn-finder)
 both="$(bash "$manifest" select "$work/release.json" 2 "${all_apps[@]}")"
 confirmed="$(PUBLISH_COMMIT="$GITHUB_SHA" GITHUB_SHA="$other_commit" bash "$manifest" select "$work/release.json" 2 "${all_apps[@]}")"
 [[ "$confirmed" == "$both" ]]
 PUBLISH_COMMIT="$other_commit" reject bash "$manifest" select "$work/release.json" 2 merchant-api
 merchant="$(bash "$manifest" select "$work/release.json" 2 merchant-api merchant-web hsn-finder)"
-licensing="$(bash "$manifest" select "$work/release.json" 2 licensing-api provider-console)"
-jq -e 'keys == ["api","hsn-finder","licensing-api","licensing-migrate","licensing-web","migrate","web"]' <<<"$both" >/dev/null
 jq -e 'keys == ["api","hsn-finder","migrate","web"]' <<<"$merchant" >/dev/null
-jq -e 'keys == ["licensing-api","licensing-migrate","licensing-web"]' <<<"$licensing" >/dev/null
 # Each app brings only its own images; an API brings its migration image.
 jq -e 'keys == ["web"]' <<<"$(bash "$manifest" select "$work/release.json" 2 merchant-web)" >/dev/null
 jq -e 'keys == ["hsn-finder"]' <<<"$(bash "$manifest" select "$work/release.json" 2 hsn-finder)" >/dev/null
-jq -e 'keys == ["licensing-web"]' <<<"$(bash "$manifest" select "$work/release.json" 2 provider-console)" >/dev/null
 jq -e 'keys == ["api","migrate"]' <<<"$(bash "$manifest" select "$work/release.json" 2 merchant-api)" >/dev/null
-jq -e 'keys == ["licensing-api","licensing-migrate"]' <<<"$(bash "$manifest" select "$work/release.json" 2 licensing-api)" >/dev/null
 reject bash "$manifest" select "$work/release.json" 1 "${all_apps[@]}"
 reject bash "$manifest" select "$work/release.json" 2
 reject bash "$manifest" select "$work/release.json" 2 merchant
@@ -75,10 +70,6 @@ bash "$manifest" write "$work/merchant.json" "${image_files[@]:0:4}"
 [[ "$(bash "$manifest" select "$work/merchant.json" 2 merchant-api merchant-web hsn-finder)" == "$merchant" ]]
 reject bash "$manifest" select "$work/merchant.json" 2 provider-console
 reject bash "$manifest" select "$work/merchant.json" 2 hsn-finder licensing-api
-avail_partial="$(bash "$manifest" available "$work/merchant.json" 2 merchant-api licensing-api)"
-jq -e '.matched_apps == ["merchant-api"] and (.images | keys == ["api","migrate"])' <<<"$avail_partial" >/dev/null
-avail_empty="$(bash "$manifest" available "$work/merchant.json" 2 licensing-api provider-console)"
-jq -e '.matched_apps == [] and .images == {}' <<<"$avail_empty" >/dev/null
 
 # Helper to pack dev-release.json into a zip and return its sha256 digest.
 make_artifact_zip() {
@@ -174,25 +165,19 @@ resolve_run() (
   bash "$scripts/resolve-dev-release.sh" "$@"
 )
 
-# Resolving all 5 apps skips run 300 (no manifest), 250 (expired), 225 (fork),
-# picks merchant from run 200 (newest) and licensing from run 100 (latest with licensing).
 resolve_run "$work/resolved-all.json" "${all_apps[@]}"
 jq -e --arg d_new "$digest" --arg d_old "$digest_old" --arg s_new "$GITHUB_SHA" --arg s_old "$other_commit" '
-  (.images | keys == ["api","hsn-finder","licensing-api","licensing-migrate","licensing-web","migrate","web"])
+  (.images | keys == ["api","hsn-finder","migrate","web"])
   and (.images.api | endswith("@sha256:" + $d_new))
   and (.images.migrate | endswith("@sha256:" + $d_new))
   and (.images.web | endswith("@sha256:" + $d_new))
   and (.images["hsn-finder"] | endswith("@sha256:" + $d_new))
-  and (.images["licensing-api"] | endswith("@sha256:" + $d_old))
-  and (.images["licensing-migrate"] | endswith("@sha256:" + $d_old))
-  and (.images["licensing-web"] | endswith("@sha256:" + $d_old))
   and .sources.api.run_id == "200" and .sources.api.commit == $s_new
-  and .sources["licensing-api"].run_id == "100" and .sources["licensing-api"].commit == $s_old
 ' "$work/resolved-all.json" >/dev/null
 grep -q '^images={' "$work/resolve-output"
 
 # Full delivery cannot fall back to another commit or combine partial artifacts.
-REQUIRE_DISPATCH_COMMIT=true reject resolve_run "$work/stale-all.json" "${all_apps[@]}"
+GITHUB_SHA="$(printf '%040d' 8)" REQUIRE_DISPATCH_COMMIT=true reject resolve_run "$work/stale-all.json" "${all_apps[@]}"
 (
   merchant_zip_digest="$(make_artifact_zip "$work/release.json" "$work/art-200.zip")"
   REQUIRE_DISPATCH_COMMIT=true resolve_run "$work/full.json" "${all_apps[@]}"
@@ -209,7 +194,7 @@ ruby -ryaml -e '
 ' "$scripts/../workflows/deploy-dev.yml" >"$work/selection.sh"
 select_apps() (
   export ACTION="$1" MERCHANT_HOSTNAME="$2" GITHUB_OUTPUT="$work/selection"
-  export MERCHANT_API=false MERCHANT_WEB="${3:-false}" HSN_FINDER=false LICENSING_API=false PROVIDER_CONSOLE=false
+  export MERCHANT_API=false MERCHANT_WEB="${3:-false}" HSN_FINDER=false
   : >"$GITHUB_OUTPUT"
   bash "$work/selection.sh"
 )
@@ -250,10 +235,10 @@ for rules in '[]' '[{"type":"wait_timer"}]' '[{"type":"required_reviewers","revi
   reject review_release "$work/resolved-all.json" "merchant-api licensing-api"
 done
 printf '%s\n' '{"protection_rules":[{"type":"required_reviewers","reviewers":[{"type":"User"}]}]}' >"$work/environment.json"
-review_release "$work/resolved-all.json" "merchant-api merchant-web hsn-finder licensing-api provider-console" >"$work/warning"
+jq --arg sha "$other_commit" '.sources |= map_values(.commit=$sha | .run_id="100")' "$work/resolved-all.json" >"$work/stale.json"
+review_release "$work/stale.json" "merchant-api merchant-web hsn-finder" >"$work/warning"
 grep -q '^::warning::' "$work/warning"
 grep -Fq "$other_commit...$GITHUB_SHA" "$work/review-summary"
-grep -Fq 'Build 200' "$work/review-summary"
 grep -Fq 'Build 100' "$work/review-summary"
 grep -Fq 'Confirm Dev release' "$work/review-output"
 
@@ -292,7 +277,7 @@ case "$operation" in
     ;;
   show)
     if [[ "$query" == properties.configuration.ingress.customDomains ]]; then
-      printf '[{"name":"retail.example.org","bindingType":"SniEnabled","certificateId":"/managedCertificates/example"}]\n'
+      printf '[{"name":"retail.example.org","bindingType":"SniEnabled","certificateId":"/managedCertificates/example"},{"name":"retail-receiver.example.org","bindingType":"SniEnabled","certificateId":"/managedCertificates/receiver"}]\n'
     elif [[ "$query" == properties.configuration.ingress.fqdn ]]; then
       printf '%s.example.test\n' "$name"
     else
@@ -305,7 +290,7 @@ case "$operation" in
     ;;
   "revision list")
     if [[ "$query" == '[?properties.active].properties.template.containers[0].image' ]]; then
-      if [[ "$name" == intelibill-dev-api ]]; then
+      if [[ "$name" == ca-retail-api-dev ]]; then
         case "${ROLLBACK_STATE:-ready}" in
           missing) printf '[]\n'; exit ;;
           starting)
@@ -329,7 +314,11 @@ SH
 cat >"$work/bin/curl" <<'SH'
 #!/usr/bin/env bash
 case "${!#}" in
-  */api/admin/auth/bootstrap/context) printf '{"available":false,"canResume":false}' ;;
+  https://retail.example.org/internal/*) printf '%s' "${INTERNAL_STATUS:-404}" ;;
+  https://retail-receiver.example.org/) printf 404 ;;
+  https://retail-receiver.example.org/internal/*) printf '%s' "${RECEIVER_STATUS:-204}" ;;
+  */api/identity/callback) printf 204 ;;
+  */auth/logout-callback|*/join) printf 200 ;;
   https://retail.example.org/api/ping) printf '%s' "${RETAIL_STATUS:-200}" ;;
   */api/ping) printf '%s' "${SMOKE_STATUS:-200}" ;;
   */) printf 200 ;;
@@ -344,15 +333,11 @@ export IMAGES="$both"
 ROLLBACK_STATE=starting bash "$deploy" >/dev/null
 sed -E 's/ ghcr.io\/[^ ]+//' "$work/events" >"$work/order"
 cat >"$work/expected" <<'TXT'
-start intelibill-dev-licensing-migrate
-complete intelibill-dev-licensing-migrate
-start intelibill-dev-migrate
-complete intelibill-dev-migrate
-update intelibill-dev-licensing-api
-update intelibill-dev-hsn-finder
-update intelibill-dev-api
-update intelibill-dev-licensing-web
-update intelibill-dev-web
+start caj-retail-migrate-dev
+complete caj-retail-migrate-dev
+update ca-retail-hsn-dev
+update ca-retail-api-dev
+update ca-retail-web-dev
 TXT
 diff -u "$work/expected" "$work/order"
 
@@ -367,7 +352,7 @@ EXECUTION_STATUS=Failed reject bash "$deploy"
 : >"$work/events"
 export IMAGES="$merchant"
 SMOKE_STATUS=503 reject bash "$deploy"
-[[ "$(tail -n 3 "$work/events")" == $'update intelibill-dev-web previous\nupdate intelibill-dev-api previous\nupdate intelibill-dev-hsn-finder previous' ]]
+[[ "$(tail -n 3 "$work/events")" == $'update ca-retail-web-dev previous\nupdate ca-retail-api-dev previous\nupdate ca-retail-hsn-dev previous' ]]
 if grep -q licensing "$work/events"; then
   printf 'Merchant-only release touched Licensing.\n' >&2
   exit 1
@@ -377,14 +362,16 @@ fi
 : >"$work/events"
 export IMAGES="$(bash "$manifest" select "$work/release.json" 2 hsn-finder)"
 bash "$deploy" >/dev/null
-[[ "$(cat "$work/events")" == "update intelibill-dev-hsn-finder $image_repository/hsn-finder@sha256:$digest" ]]
+[[ "$(cat "$work/events")" == "update ca-retail-hsn-dev $image_repository/hsn-finder@sha256:$digest" ]]
 
 : >"$work/events"
 export IMAGES="$(bash "$manifest" select "$work/release.json" 2 merchant-web)"
 SMOKE_STATUS=503 reject bash "$deploy"
-[[ "$(sed -E 's/ ghcr.io\/[^ ]+//' "$work/events")" == $'update intelibill-dev-web\nupdate intelibill-dev-web previous' ]]
+[[ "$(sed -E 's/ ghcr.io\/[^ ]+//' "$work/events")" == $'update ca-retail-web-dev\nupdate ca-retail-web-dev previous' ]]
 
 MERCHANT_HOSTNAME=retail.example.org bash "$deploy" >/dev/null
+MERCHANT_HOSTNAME=retail.example.org RECEIVER_STATUS=302 reject bash "$deploy"
+MERCHANT_HOSTNAME=retail.example.org INTERNAL_STATUS=200 reject bash "$deploy"
 MERCHANT_HOSTNAME=retail.unknown.example reject bash "$deploy"
 MERCHANT_HOSTNAME=retail.example.org RETAIL_STATUS=503 reject bash "$deploy"
 MERCHANT_HOSTNAME='retail.example.org/other' reject bash "$deploy"

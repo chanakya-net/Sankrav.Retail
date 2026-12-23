@@ -12,6 +12,11 @@ variable "location" {
 variable "resource_group_name" {
   description = "Resource group that hosts Sankrav Retail dev"
   type        = string
+  default     = "Sankrav-dev-Retail"
+  validation {
+    condition     = var.resource_group_name == "Sankrav-dev-Retail"
+    error_message = "Only the dedicated Retail Dev group is supported."
+  }
 }
 
 

@@ -33,8 +33,8 @@ set -euo pipefail
 expected=(
   containerapp job execution show
   --resource-group intelibill-shared
-  --name intelibill-dev-migrate
-  --job-execution-name intelibill-dev-migrate-abc123
+  --name caj-retail-migrate-dev
+  --job-execution-name caj-retail-migrate-dev-abc123
   --query properties.status
   --output tsv
 )
@@ -78,8 +78,8 @@ run_case() {
     PATH="${test_tmp}/fake-bin:${PATH}" \
     "${helper}" \
     intelibill-shared \
-    intelibill-dev-migrate \
-    intelibill-dev-migrate-abc123 \
+    caj-retail-migrate-dev \
+    caj-retail-migrate-dev-abc123 \
     >"${test_tmp}/stdout" 2>"${test_tmp}/stderr"
   case_status=$?
   set -e

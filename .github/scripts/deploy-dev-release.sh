@@ -7,16 +7,18 @@ images="${IMAGES:?Expected the verified image digests}"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 work="$(mktemp -d)"
 # The HSN finder goes before the Merchant API, which calls it.
-apps=(licensing-api hsn-finder api licensing-web web)
+apps=(hsn api web)
 
 image_for() {
-  jq -r --arg name "$1" '.[$name] // empty' <<<"$images"
+  local key="$1"
+  if [[ "$key" == hsn ]]; then key=hsn-finder; fi
+  jq -r --arg name "$key" '.[$name] // empty' <<<"$images"
 }
 
 save_rollback_image() {
   local app="$1" revisions attempt max_attempts=60
   for ((attempt = 1; attempt <= max_attempts; attempt++)); do
-    revisions="$(az containerapp revision list --resource-group "$group" --name "intelibill-dev-$app" \
+    revisions="$(az containerapp revision list --resource-group "$group" --name "ca-retail-$app-dev" \
       --query '[?properties.active].properties.template.containers[0].image' -o json)" || return
     if jq -er 'select(type == "array" and length == 1) | .[0] | select(type == "string" and length > 0)' \
       <<<"$revisions" >"$work/$app.previous"; then
@@ -26,12 +28,12 @@ save_rollback_image() {
       sleep "${POLL_INTERVAL_SECONDS:-5}"
     fi
   done
-  printf 'Could not capture a single active rollback image for intelibill-dev-%s.\n' "$app" >&2
+  printf 'Could not capture a single active rollback image for ca-retail-%s-dev.\n' "$app" >&2
   return 1
 }
 
 update_app() {
-  az containerapp update --resource-group "$group" --name "intelibill-dev-$1" \
+  az containerapp update --resource-group "$group" --name "ca-retail-$1-dev" \
     --image "$2" --output none --only-show-errors
 }
 
@@ -41,7 +43,7 @@ rollback_app() {
   previous="$(cat "$work/$app.previous")"
   printf 'Restoring %s to %s.\n' "$app" "$previous"
   if ! update_app "$app" "$previous" ||
-    ! EXPECTED_API_IMAGE="$previous" "$script_dir/wait-for-container-app-revisions.sh" "$group" "intelibill-dev-$app"; then
+    ! EXPECTED_API_IMAGE="$previous" "$script_dir/wait-for-container-app-revisions.sh" "$group" "ca-retail-$app-dev"; then
     printf 'Could not verify restoration of %s. Inspect the Dev revisions.\n' "$app" >&2
   fi
 }
@@ -75,7 +77,7 @@ migrate() {
   [[ -n "$execution" ]]
   # The job timeout is 30 minutes. Allow another few minutes for startup and polling.
   MAX_POLLS=400 "$script_dir/wait-for-container-app-job.sh" "$group" "$job" "$execution"
-  printf -- '- %s migration and grants: `%s`\n' "$service" "$execution" >>"$GITHUB_STEP_SUMMARY"
+  printf -- '- %s migration and grants %s\n' "$service" "$execution" >>"$GITHUB_STEP_SUMMARY"
 }
 
 release_app() {
@@ -84,13 +86,13 @@ release_app() {
     touch "$work/$name.touched"
     update_app "$name" "$image"
   fi
-  EXPECTED_API_IMAGE="$image" "$script_dir/wait-for-container-app-revisions.sh" "$group" "intelibill-dev-$name"
+  EXPECTED_API_IMAGE="$image" "$script_dir/wait-for-container-app-revisions.sh" "$group" "ca-retail-$name-dev"
 }
 
 smoke_stack() {
   local api="$1" web="$2" path="$3"
   EXPECTED_API_IMAGE="$(image_for "$api")" EXPECTED_WEB_IMAGE="$(image_for "$web")" WEB_SMOKE_PATH="$path" \
-    "$script_dir/wait-for-container-app-revisions.sh" "$group" "intelibill-dev-$api" "intelibill-dev-$web"
+    "$script_dir/wait-for-container-app-revisions.sh" "$group" "ca-retail-$api-dev" "ca-retail-$web-dev"
 }
 
 printf '## Dev application release\n\n' >>"${GITHUB_STEP_SUMMARY:?}"
@@ -100,11 +102,8 @@ for app in "${apps[@]}"; do
   fi
 done
 
-if [[ -n "$(image_for licensing-migrate)" ]]; then
-  migrate licensing intelibill-dev-licensing-migrate "$(image_for licensing-migrate)"
-fi
 if [[ -n "$(image_for migrate)" ]]; then
-  migrate merchant intelibill-dev-migrate "$(image_for migrate)"
+  migrate merchant caj-retail-migrate-dev "$(image_for migrate)"
 fi
 
 for app in "${apps[@]}"; do
@@ -115,9 +114,6 @@ for app in "${apps[@]}"; do
 done
 
 # A stack is checked end to end through its web app when either half changed.
-if [[ -n "$(image_for licensing-api)$(image_for licensing-web)" ]]; then
-  smoke_stack licensing-api licensing-web /api/admin/auth/bootstrap/context
-fi
 if [[ -n "$(image_for api)$(image_for web)" ]]; then
   smoke_stack api web /api/ping
   bash "$script_dir/../../.tofu/scripts/check-merchant-hostname.sh" "$group" "${MERCHANT_HOSTNAME:-}"

@@ -1,5 +1,5 @@
 resource "azurerm_container_app" "api" {
-  name                         = "intelibill-${var.env}-api"
+  name                         = "ca-retail-api-${var.env}"
   container_app_environment_id = azurerm_container_app_environment.main.id
   resource_group_name          = var.resource_group_name
   revision_mode                = "Single"
@@ -31,7 +31,7 @@ resource "azurerm_container_app" "api" {
   }
 
   dynamic "secret" {
-    for_each = local.mail_secret_references
+    for_each = merge(local.mail_secret_references, local.account_secrets)
 
     content {
       name                = secret.key
@@ -61,7 +61,35 @@ resource "azurerm_container_app" "api" {
       concurrent_requests = "50"
     }
 
+    dynamic "volume" {
+      for_each = var.account == null ? [] : [var.account.key_mount]
+      content {
+        name          = "retail-keys"
+        storage_type  = "AzureFile"
+        storage_name  = volume.value
+        mount_options = "uid=1654,gid=1654,dir_mode=0700,file_mode=0600"
+      }
+    }
+    dynamic "volume" {
+      for_each = var.account == null ? [] : [true]
+      content {
+        name         = "publisher"
+        storage_type = "Secret"
+      }
+    }
+
     container {
+      dynamic "volume_mounts" {
+        for_each = var.account == null ? {} : {
+          retail-keys = "/var/retail-keys"
+          publisher   = "/run/retail-identity"
+        }
+        content {
+          name = volume_mounts.key
+          path = volume_mounts.value
+        }
+      }
+
       name   = "api"
       image  = coalesce(var.application_images.api, var.bootstrap_image)
       cpu    = local.api_resources[var.env].cpu
