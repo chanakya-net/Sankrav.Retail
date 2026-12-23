@@ -145,17 +145,17 @@ resource "azapi_update_resource" "audit_container_immutability" {
 }
 
 data "azurerm_role_definition" "audit_writer" {
-  name  = "Intelibill Audit Writer"
-  scope = data.azurerm_subscription.current.id
+  name  = "Sankrav Retail Dev Audit Writer"
+  scope = data.azurerm_resource_group.main.id
 }
 
 data "azurerm_role_definition" "audit_table_rotator" {
-  name  = "Intelibill Audit Table Rotator"
-  scope = data.azurerm_subscription.current.id
+  name  = "Sankrav Retail Dev Audit Table Rotator"
+  scope = data.azurerm_resource_group.main.id
 }
 
 resource "azurerm_user_assigned_identity" "audit_rotator" {
-  name                = "id-audit-rotator-${local.env}"
+  name                = "id-retail-audit-${local.env}"
   resource_group_name = data.azurerm_resource_group.main.name
   location            = var.location
 }
@@ -177,7 +177,7 @@ resource "azurerm_role_assignment" "audit_table_rotator" {
 # deploy identity receives no role on this job because its image is digest-pinned
 # in OpenTofu rather than released by deploy-dev.yml.
 resource "azurerm_container_app_job" "audit_table_rotator" {
-  name                         = "intelibill-${local.env}-audit-rotator"
+  name                         = "caj-retail-audit-${local.env}"
   container_app_environment_id = module.environment_infrastructure.environment_id
   resource_group_name          = data.azurerm_resource_group.main.name
   location                     = var.location

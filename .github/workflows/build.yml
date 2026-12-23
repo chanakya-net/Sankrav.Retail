@@ -30,14 +30,10 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
       - .editorconfig
       - src/backend/Directory.Build.targets
       - scripts/quality/SourceSizeAnalyzer.cs
-      - src/backend/licensing/**
-      - src/frontend/licensing/**
-      - src/backend/tests/licensing/**
       - src/backend/tests/shared/**
-      - src/backend/tests/contracts/licensing/**
       - src/backend/hsn-finder-ai/**
       - src/backend/tests/hsn-finder-ai/**
-      - src/backend/Sankrav.Retail.slnx
+      - src/backend/sankrav-retail/Sankrav.Retail.slnx
       - src/frontend/package.json
       - src/frontend/bun.lock
       - scripts/db/**
@@ -68,21 +64,16 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
       - .editorconfig
       - src/backend/Directory.Build.targets
       - scripts/quality/SourceSizeAnalyzer.cs
-      - src/backend/licensing/**
-      - src/frontend/licensing/**
-      - src/backend/tests/licensing/**
       - src/backend/tests/shared/**
-      - src/backend/tests/contracts/licensing/**
       - src/backend/hsn-finder-ai/**
       - src/backend/tests/hsn-finder-ai/**
-      - src/backend/Sankrav.Retail.slnx
+      - src/backend/sankrav-retail/Sankrav.Retail.slnx
       - src/frontend/package.json
       - src/frontend/bun.lock
       - scripts/db/**
       - scripts/dev/**
       - .dockerignore
       - "!**/*.md"
-  # A manual run builds and scans images from main. Publishing them is paused with deployment. It deploys nothing.
   workflow_dispatch:
 
 permissions:
@@ -109,8 +100,6 @@ jobs:
       images: ${{ steps.detect.outputs.images }}
       release_images: ${{ steps.detect.outputs.release_images }}
       merchant_web: ${{ steps.detect.outputs.merchant_web }}
-      admin_web: ${{ steps.detect.outputs.admin_web }}
-      licensing_backend: ${{ steps.detect.outputs.licensing_backend }}
 
     steps:
       - name: Checkout
@@ -201,7 +190,7 @@ jobs:
 
       - name: Build backends with analyzers
         working-directory: src/backend
-        run: dotnet build Sankrav.Retail.slnx --configuration Release
+        run: dotnet build sankrav-retail/Sankrav.Retail.slnx --configuration Release
 
   backend:
     name: Test ${{ matrix.suite.name }} backend
@@ -238,19 +227,16 @@ jobs:
             nuget-${{ runner.os }}-${{ runner.arch }}-backend-
             nuget-${{ runner.os }}-${{ runner.arch }}-
 
-      # Build the full solution so the merchant, licensing, HSN Finder and
-      # shared regression suites all compile against the same code.
       - name: Verify Account packages
         run: bash eng/verify-identity.sh
 
       - name: Restore backends
         working-directory: src/backend
-        run: dotnet restore Sankrav.Retail.slnx
+        run: dotnet restore sankrav-retail/Sankrav.Retail.slnx
 
       # The integration tests load pre-built Wolverine handler classes, as the
       # deployed images do, instead of compiling them in every API host they
       # start. Written before the build so the one solution build compiles them in.
-      # The licensing suite and the shared regression suites start both API hosts, so both are generated.
       - name: Generate Wolverine handlers
         if: ${{ matrix.suite.name != 'hsn-finder' }}
         working-directory: src/backend
@@ -258,13 +244,11 @@ jobs:
           set -euo pipefail
           DOTNET_ENVIRONMENT=Development dotnet run --project sankrav-retail/Sankrav.Retail.Api \
             --no-launch-profile --no-restore --configuration Release -- codegen write
-          dotnet run --project licensing/Sankrav.Retail.Admin.Api \
-            --no-launch-profile --no-restore --configuration Release -- codegen write
 
       - name: Build backends
         if: ${{ matrix.suite.name != 'hsn-finder' }}
         working-directory: src/backend
-        run: dotnet build Sankrav.Retail.slnx --configuration Release --no-restore
+        run: dotnet build sankrav-retail/Sankrav.Retail.slnx --configuration Release --no-restore
 
       # No other project references the HSN Finder, so its suite needs only its own two projects.
       - name: Build HSN Finder
@@ -275,9 +259,7 @@ jobs:
       - name: Test backend
         env:
           INTEGRATION_TEST_PREGENERATED_HANDLERS: "1"
-          INTEGRATION_TEST_PARALLELISM: ${{ startsWith(matrix.suite.name, 'licensing-') && '4' || '' }}
           SUITE_ROOTS: ${{ matrix.suite.roots }}
-          TEST_SHARD: ${{ matrix.suite.shard }}
         # The SDK reads its test runner from src/backend/global.json. Suite roots are relative to this folder.
         working-directory: src/backend
         run: |
@@ -290,62 +272,9 @@ jobs:
             exit 1
           fi
 
-          shard_args_file="$(mktemp)"
-          trap 'rm -f "${shard_args_file}"' EXIT
           for project in "${test_projects[@]}"; do
-            filter_args=()
-            if [[ -n "${TEST_SHARD}" && "${project}" == */Sankrav.Retail.Admin.Integration.Tests.csproj ]]; then
-              assembly="$(dotnet msbuild "${project}" -getProperty:TargetPath -property:Configuration=Release)"
-              # A normal command preserves discovery failures; process substitution would hide a failing helper.
-              python3 ../../.github/scripts/shard-test-classes.py \
-                --assembly "${assembly}" --shard "${TEST_SHARD}" >"${shard_args_file}"
-              mapfile -d '' -t shard_args <"${shard_args_file}"
-              if [ "${#shard_args[@]}" -eq 0 ]; then
-                echo "No class filters emitted for ${TEST_SHARD}."
-                exit 1
-              fi
-              filter_args=(-- "${shard_args[@]}")
-            fi
-            dotnet test \
-              --project "${project}" \
-              --configuration Release \
-              --no-build \
-              --no-restore \
-              "${filter_args[@]}"
+            dotnet test --project "${project}" --configuration Release --no-build --no-restore
           done
-
-  licensing_startup:
-    name: Test licensing startup without generated handlers
-    needs: changes
-    if: ${{ needs.changes.outputs.licensing_backend == 'true' }}
-    runs-on: ubuntu-latest
-    env:
-      RunAnalyzers: "false"
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: src/backend/global.json
-
-      # The backend job saves these packages. A second copy would only crowd the repository's cache quota.
-      - name: Restore cached NuGet packages
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
-        with:
-          path: ~/.nuget/packages
-          key: >-
-            nuget-${{ runner.os }}-${{ runner.arch }}-backend-${{
-              hashFiles('src/backend/global.json', '**/Directory.Packages.props', '**/Directory.Build.props', '**/*.csproj', '**/NuGet.Config')
-            }}
-          restore-keys: |
-            nuget-${{ runner.os }}-${{ runner.arch }}-backend-
-
-      - name: Test licensing startup without generated handlers
-        run: bash .github/scripts/test-licensing-startup-without-handlers.sh
 
   merchant_web:
     name: Build and test merchant web
@@ -386,46 +315,6 @@ jobs:
           set -euo pipefail
           CI=true FORCE_COLOR=0 bun run test --watch=false
 
-  admin_web:
-    name: Build and test admin web
-    needs: changes
-    if: ${{ needs.changes.outputs.admin_web == 'true' }}
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Test admin web runtime server
-        run: node --test src/frontend/licensing/tests/server.test.mjs
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: src/frontend/package.json
-
-      - name: Install web dependencies
-        working-directory: src/frontend
-        run: bun install --frozen-lockfile
-
-      - name: Build admin web
-        working-directory: src/frontend/licensing
-        shell: bash
-        run: |
-          bun run build 2>&1 | tee "$RUNNER_TEMP/angular-build.log"
-          if grep -Fq '[WARNING]' "$RUNNER_TEMP/angular-build.log"; then
-            echo "::error::Angular build emitted warnings"
-            exit 1
-          fi
-
-      - name: Test admin web
-        working-directory: src/frontend/licensing
-        run: CI=true FORCE_COLOR=0 bun run test --watch=false
-
-  # Pull requests build and scan the images of the projects they change. Nothing
-  # is pushed here; licensing and admin images are built for validation only.
   images:
     name: Build and scan ${{ matrix.image.name }} image
     needs: changes
@@ -452,6 +341,12 @@ jobs:
             --tag "${IMAGE_TAG}:${GITHUB_SHA}" \
             .
 
+      - name: Verify migrations and database isolation
+        if: matrix.image.name == 'migrate'
+        env:
+          IMAGE_TAG: ${{ matrix.image.tag }}
+        run: bash .github/scripts/tests/retail-migration.test.sh "$IMAGE_TAG:$GITHUB_SHA"
+
       - name: Scan pull-request image
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
@@ -470,9 +365,7 @@ jobs:
       - contracts
       - backend_analysis
       - backend
-      - licensing_startup
       - merchant_web
-      - admin_web
       - images
     if: always()
     runs-on: ubuntu-latest
@@ -485,9 +378,7 @@ jobs:
           PROJECT_RESULTS: >-
             ${{ needs.backend_analysis.result }}
             ${{ needs.backend.result }}
-            ${{ needs.licensing_startup.result }}
             ${{ needs.merchant_web.result }}
-            ${{ needs.admin_web.result }}
             ${{ needs.images.result }}
         run: |
           set -euo pipefail
@@ -510,9 +401,8 @@ jobs:
   publish_images:
     name: Publish and scan ${{ matrix.image.name }} image
     needs: [changes, validate]
-    # PAUSED with deploy-dev.yml: these images are only used for deployment. Remove `false &&` to publish again.
     if: >-
-      false && !cancelled() && needs.validate.result == 'success' &&
+      !cancelled() && needs.validate.result == 'success' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       needs.changes.outputs.release_images != '[]'
@@ -615,7 +505,7 @@ jobs:
         run: |
           bash .github/scripts/dev-release-manifest.sh write dev-release.json dev-images/*.json
           {
-            printf '## Dev publish run `%s`\n\n' "$GITHUB_RUN_ID"
+            printf '## Dev publish run %s\n\n' "$GITHUB_RUN_ID"
             jq -r '.images[] | "- `" + . + "`"' dev-release.json
           } >>"$GITHUB_STEP_SUMMARY"
 

@@ -205,11 +205,23 @@ public class RealtimeRevocationWorkerTests
         await _registry.Received(1).RemoveAsync("connection-1", Arg.Any<CancellationToken>());
     }
 
-    private RealtimeRevocationWorker CreateWorker()
+    [Fact]
+    public async Task Sweep_StillClosesExpiredConnectionsAndCleansUpBeforeAccountActivation()
+    {
+        Held(Lease("expired") with { ExpiresAt = Now });
+        using var worker = CreateWorker(() => throw new InvalidOperationException());
+
+        Assert.Equal(1, await worker.SweepAsync(CancellationToken.None));
+        await _registry.Received(1).RemoveExpiredAsync(
+            Now - (RealtimeRevocationWorker.SweepInterval * 2),
+            Arg.Any<CancellationToken>());
+    }
+
+    private RealtimeRevocationWorker CreateWorker(Func<ILiveSessionAuthority>? create = null)
     {
         var services = new ServiceCollection();
         services.AddSingleton(_registry);
-        services.AddSingleton<ILiveSessionAuthority>(_authority);
+        services.AddScoped<ILiveSessionAuthority>(_ => create is null ? _authority : create());
         var provider = services.BuildServiceProvider();
 
         return new RealtimeRevocationWorker(

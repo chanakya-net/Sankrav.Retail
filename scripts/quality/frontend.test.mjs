@@ -31,7 +31,7 @@ test('file, function, line and parameter limits are errors', async () => {
 
 test('unused exceptions and Angular template violations are errors', async () => {
   const [unused] = await eslint.lintText('// eslint-disable-next-line no-console\nexport const value = 0;', {
-    filePath: 'src/backend/tests/licensing/browser/example.ts',
+    filePath: root + '/tests/example.ts',
   });
   assert.equal(unused.errorCount, 1);
   const [template] = await eslint.lintText('<p>{{ $any(item) }}</p>', { filePath: root + '/src/example.html' });

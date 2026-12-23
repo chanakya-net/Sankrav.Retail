@@ -25,8 +25,8 @@ bun run check:mobile
 Use the local merchant stack with the Sankrav Account overlay. The device and the system browser need
 DNS for the Retail and Account HTTPS origins and trust in the local development CA. Configure the association
 files with `ANDROID_PACKAGE`, `ANDROID_CERT_SHA256` and `APPLE_APP_ID` (team ID and bundle ID). Both platforms
-verify the association on the standard HTTPS port. Local debug sign-in uses the configured development port,
-so a device test also needs the association files published on the standard port and a reachable verified domain.
+verify the association on the standard HTTPS port. Publish the association files and serve debug sign-in and app
+returns at the same origin, https://retail.sankrav.test. The device must be able to reach the local HTTPS edge.
 
 ### Android
 
@@ -58,7 +58,12 @@ xcodebuild -project src/mobile/ios/SankravRetail.xcodeproj -scheme SankravRetail
 bun run check:ios
 ```
 
-Debug uses the same Retail HTTPS edge as Android. For distribution set `STAGING_MERCHANT_API_URL` and
+Debug uses the same Retail HTTPS edge as Android. For the local browser return, sign the app with the team
+in `APPLE_APP_ID` and enable **Associated Domains Development** in the test device's Developer settings before
+installing it. Debug uses [Apple's developer mode](https://developer.apple.com/videos/play/wwdc2020/10098/?time=1135)
+for both associated domains so the device can fetch the association file directly from the private Retail host.
+
+For distribution set `STAGING_MERCHANT_API_URL` and
 `PRODUCTION_MERCHANT_API_URL` to the respective HTTPS API roots including `/api`. Supply the environment's signing team
 outside Git. Simulator checks do not require a distribution certificate.
 

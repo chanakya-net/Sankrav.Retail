@@ -74,23 +74,23 @@ locals {
     ASPNETCORE_ENVIRONMENT                = "Production"
     Email__Enabled                        = tostring(var.mail_delivery.enabled)
     Email__LocalCapture                   = "false"
-    ASPNETCORE_HTTP_PORTS                 = "8080"
+    ASPNETCORE_HTTP_PORTS                 = "8080;8081"
     HTTP_PORT                             = "8080"
     AZURE_CLIENT_ID                       = var.app_identity.client_id
     Database__Host                        = var.database.host
     Database__Port                        = tostring(var.database.port)
     Database__Database                    = var.database.name
-    Database__Username                    = var.app_identity.name
+    Database__Username                    = "retail_app"
     Database__UseEntraAuth                = "true"
     Database__MaxPoolSize                 = tostring(var.database.max_pool_size)
     Jwt__SigningMode                      = "KeyVault"
     Jwt__KeyVaultKeyId                    = var.key_vault.jwt_signing_key_id
-    Jwt__Issuer                           = "Intelibill-${var.env}"
-    Jwt__Audience                         = "Intelibill-${var.env}"
-    App__BaseUrl                          = "https://${var.merchant_hostname != "" ? var.merchant_hostname : azurerm_container_app.web.ingress[0].fqdn}"
+    Jwt__Issuer                           = "Sankrav.Retail-${var.env}"
+    Jwt__Audience                         = "Sankrav.Retail-${var.env}"
+    App__BaseUrl                          = var.account != null ? var.account.public_origin : "https://${var.merchant_hostname != "" ? var.merchant_hostname : azurerm_container_app.web.ingress[0].fqdn}"
     Proxy__Enabled                        = "true"
     Proxy__ForwardLimit                   = "2"
-    Proxy__TrustAnyProxy                  = "true"
+    Proxy__TrustAnyProxy                  = "false"
     Observability__NewRelic__OtlpEndpoint = var.new_relic_otlp_endpoint
     Observability__NewRelic__ServiceName  = var.new_relic_service_name
     Observability__NewRelic__Environment  = var.env
@@ -102,14 +102,14 @@ locals {
     Email__FromName    = var.mail_delivery.from_name
     } : {}, {
     for version, pem in var.key_vault.jwt_validation_public_keys : "Jwt__ValidationPublicKeys__${version}" => pem
-  }, local.hsn_plain_environment, local.file_storage_environment, local.audit_environment, var.peer_environment)
+  }, local.hsn_plain_environment, local.file_storage_environment, local.audit_environment, local.account_api)
 
-  web_environment = {
+  web_environment = merge({
     HTTP_PORT  = "4000"
     PORT       = "4000"
-    API_ORIGIN = "https://intelibill-${var.env}-api.internal.${azurerm_container_app_environment.main.default_domain}"
+    API_ORIGIN = "https://ca-retail-api-${var.env}.internal.${azurerm_container_app_environment.main.default_domain}"
     NODE_ENV   = "production"
-  }
+  }, local.account_web)
 
   migration_environment = {
     HTTP_PORT              = "8080"
@@ -117,14 +117,14 @@ locals {
     Database__Host         = var.database.host
     Database__Port         = tostring(var.database.port)
     Database__Database     = var.database.name
-    Database__Username     = var.migrator_identity.name
+    Database__Username     = "retail_migrator"
     Database__UseEntraAuth = "true"
     Database__MaxPoolSize  = tostring(var.database.max_pool_size)
   }
 }
 
 resource "azurerm_container_app_environment" "main" {
-  name                = "intelibill-${var.env}-env"
+  name                = "cae-sankrav-retail-${var.env}"
   resource_group_name = var.resource_group_name
   location            = var.location
 

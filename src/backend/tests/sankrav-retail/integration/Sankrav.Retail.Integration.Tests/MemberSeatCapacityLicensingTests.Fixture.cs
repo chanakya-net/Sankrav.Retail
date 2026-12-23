@@ -205,8 +205,9 @@ public sealed partial class MemberSeatCapacityLicensingTests(PostgreSqlTestFixtu
         using (response)
         {
             var body = await ReadSuccessAsync(response);
-            Assert.Equal("signed-in", body.GetProperty("outcome").GetString());
-            return body.GetProperty("session");
+            Assert.Equal("joined", body.GetProperty("outcome").GetString());
+            Assert.Equal(JsonValueKind.Null, body.GetProperty("session").ValueKind);
+            return body;
         }
     }
 

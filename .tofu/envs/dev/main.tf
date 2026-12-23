@@ -1,6 +1,6 @@
 locals {
   env           = "dev"
-  database_name = "intelibill_dev"
+  database_name = "sankrav_retail"
 }
 
 data "azurerm_resource_group" "main" {
@@ -8,19 +8,18 @@ data "azurerm_resource_group" "main" {
 }
 
 data "azurerm_user_assigned_identity" "deploy" {
-  name                = "id-gha-deploy-${local.env}"
+  name                = "id-retail-deploy-${local.env}"
   resource_group_name = data.azurerm_resource_group.main.name
 }
 
-data "azurerm_subscription" "current" {}
-
 data "azurerm_role_definition" "container_app_deployer" {
-  name  = "Intelibill Container App Deployer"
-  scope = data.azurerm_subscription.current.id
+  name  = "Sankrav Retail Dev Container App Deployer"
+  scope = data.azurerm_resource_group.main.id
 }
 
 module "workload_identities" {
-  source = "../../modules/workload-identities"
+  source       = "../../modules/workload-identities"
+  service_name = "retail"
 
   env                 = local.env
   resource_group_name = data.azurerm_resource_group.main.name
@@ -57,13 +56,13 @@ module "environment_infrastructure" {
   app_identity                = module.workload_identities.identities.app
   migrator_identity           = module.workload_identities.identities.migrator
   key_vault                   = module.key_vault
-  peer_environment            = local.merchant_peer_environment
+  account                     = local.account
   enable_environment_identity = true
   database = {
-    host          = module.database.fqdn
+    host          = local.database_host
     port          = 5432
     name          = local.database_name
-    max_pool_size = 12
+    max_pool_size = 6
   }
   new_relic_otlp_endpoint       = "https://otlp.eu01.nr-data.net:4318"
   new_relic_service_name        = "Sankrav.Retail.Api.Dev"
@@ -82,9 +81,9 @@ module "environment_infrastructure" {
     table_name_prefix     = local.audit_table_prefix
     ship_interval_minutes = local.audit_ship_interval
   }
-  bootstrap_image = var.bootstrap_image
+  bootstrap_image = var.initial_images.migrate
   application_images = {
-    api = lookup(local.deployed_app_images, "intelibill-${local.env}-api", var.bootstrap_image)
-    web = lookup(local.deployed_app_images, "intelibill-${local.env}-web", var.bootstrap_image)
+    api = lookup(local.deployed_app_images, "ca-retail-api-${local.env}", var.initial_images.api)
+    web = lookup(local.deployed_app_images, "ca-retail-web-${local.env}", var.initial_images.web)
   }
 }

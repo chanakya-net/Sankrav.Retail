@@ -12,6 +12,6 @@ https://retail.sankrav.test {
 	@internal path /internal /internal/*
 	respond @internal 404
 	reverse_proxy frontend:4000 {
-		header_up Host retail.sankrav.test:9443
+		header_up Host retail.sankrav.test
 	}
 }

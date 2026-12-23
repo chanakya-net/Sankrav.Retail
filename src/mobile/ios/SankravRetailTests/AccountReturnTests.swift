@@ -9,15 +9,17 @@ final class AccountReturnTests: XCTestCase {
     private var attempt: String { String(repeating: "A", count: 43) }
     private var code: String { String(repeating: "B", count: 43) }
 
+    private func started(_ handle: String, url: String) -> String {
+        """
+        {"attempt":"\(handle)","expiresAt":"2099-02-10T00:00:00Z","signInUrl":"\(url)"}
+        """
+    }
+
     private func setup(_ owner: OwnerIntent? = .signIn) async throws -> (TestDevice, URL) {
         let device = TestDevice()
         let origin = try XCTUnwrap(RetailLinks.origin)
         let start = origin + "/app-sign-in?attempt=" + attempt
-        let reply = device.reply(
-            """
-            {"attempt":"\(attempt)","expiresAt":"2099-02-10T00:00:00Z","signInUrl":"\(start)"}
-            """
-        )
+        let reply = device.reply(started(attempt, url: start))
         await device.api.add(.reply(reply))
         let url = try await device.session.beginLogin(owner)
         XCTAssertEqual(url.absoluteString, start)
@@ -33,13 +35,7 @@ final class AccountReturnTests: XCTestCase {
             .replacingOccurrences(of: "{\"user\"", with: "{\"ownerVerified\":false,\"user\"")
         await device.api.add(
             .reply(device.reply(#"{"outcome":"signed-in","session":\#(weak)}"#)),
-            .reply(
-                device.reply(
-                    """
-                    {"attempt":"\(handle)","expiresAt":"2099-02-10T00:00:00Z","signInUrl":"\(start)"}
-                    """
-                )
-            )
+            .reply(device.reply(started(handle, url: start)))
         )
         return (device, first, start)
     }
@@ -106,6 +102,16 @@ final class AccountReturnTests: XCTestCase {
             let count = await device.api.writes(to: "identity/app/start")
             XCTAssertEqual(count, 2)
         }
+    }
+
+    func testReturnRequiresTheRegisteredHTTPSOriginWithoutAPort() throws {
+        let origin = try XCTUnwrap(RetailLinks.origin)
+        let host = try XCTUnwrap(URL(string: origin)?.host)
+        XCTAssertEqual(origin, "https://" + host)
+        let registered = try XCTUnwrap(URL(string: origin + "/app-return/ios#" + code))
+        let otherPort = try XCTUnwrap(URL(string: origin + ":8443/app-return/ios#" + code))
+        XCTAssertEqual(RetailLinks.code(registered), code)
+        XCTAssertNil(RetailLinks.code(otherPort))
     }
 
     func testReturnAfterRestartUsesBoundProofAndCannotBeDeliveredTwice() async throws {
@@ -203,6 +209,35 @@ final class AccountReturnTests: XCTestCase {
         }
     }
 
+    func testUnavailableRegistrationLeavesNoAttemptAndRetryCanRequestEmailVerification() async throws {
+        let device = TestDevice()
+        let browser = StubAccountBrowser([.started])
+        let model = RetailModel(session: device.session, browser: browser)
+        model.start()
+        try await model.awaitReady()
+        model.changeActivity(active: true)
+        await device.api.add(.reply(device.reply(#"{"code":"Account.AccessUnavailable"}"#, status: 503)))
+        model.login()
+        try await model.awaitReady()
+        XCTAssertEqual(model.notice, "account_unavailable")
+        XCTAssertTrue(browser.presentations.isEmpty)
+        XCTAssertNil(try device.vault.read(.accountLogin))
+        let origin = try XCTUnwrap(RetailLinks.origin)
+        let start = origin + "/app-sign-in?attempt=" + attempt
+        let reply = device.reply(started(attempt, url: start))
+        await device.api.add(.reply(reply), .reply(device.reply(#"{"outcome":"email-needed"}"#)))
+        model.login()
+        try await model.awaitReady()
+        XCTAssertEqual(browser.presentations, [start])
+        let callback = try XCTUnwrap(browser.callbacks.first)
+        callback(URL(string: origin + "/app-return/ios#" + code))
+        try await model.awaitReady()
+        XCTAssertEqual(model.notice, "account_email")
+        XCTAssertNil(try device.vault.read(.session))
+        let routes = await device.api.requests.map(\.route)
+        XCTAssertEqual(routes, ["identity/app/start", "identity/app/start", "identity/app/complete"])
+    }
+
     func testStartupOutageRetriesRefreshInsteadOfOpeningTheBrowser() async throws {
         let device = TestDevice()
         _ = try await device.authenticated(ownsShop: false)
@@ -234,15 +269,7 @@ final class AccountReturnTests: XCTestCase {
         XCTAssertNil(try device.vault.read(.session))
         let origin = try XCTUnwrap(RetailLinks.origin)
         let start = origin + "/app-sign-in?attempt=" + attempt
-        await device.api.add(
-            .reply(
-                device.reply(
-                    """
-                    {"attempt":"\(attempt)","expiresAt":"2099-02-10T00:00:00Z","signInUrl":"\(start)"}
-                    """
-                )
-            )
-        )
+        await device.api.add(.reply(device.reply(started(attempt, url: start))))
         _ = try await device.restarted.beginLogin(nil)
         let calls = await device.api.requests
         XCTAssertEqual(calls.suffix(2).map(\.route), ["auth/token/revoke", "identity/app/start"])
@@ -305,13 +332,7 @@ final class AccountReturnTests: XCTestCase {
         let url = try XCTUnwrap(RetailLinks.origin) + "/app-sign-in?attempt=" + replacement
         await device.api.add(
             .reply(device.reply("", status: 204)),
-            .reply(
-                device.reply(
-                    """
-                    {"attempt":"\(replacement)","expiresAt":"2099-02-10T00:00:00Z","signInUrl":"\(url)"}
-                    """
-                )
-            )
+            .reply(device.reply(started(replacement, url: url)))
         )
         model.login()
         try await model.awaitReady()

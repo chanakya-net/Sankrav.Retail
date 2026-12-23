@@ -59,7 +59,7 @@ describe('Owner continuation', () => {
     expect(key).toBeTruthy();
     await owner.proceed();
     expect(signOut).not.toHaveBeenCalled();
-    expect(start.mock.calls).toEqual([['web', null, true, key], ['web', null, true, key]]);
+    expect(start.mock.calls).toEqual([['web', null, true, { ownerKey: key }], ['web', null, true, { ownerKey: key }]]);
     expect(assign).toHaveBeenCalledExactlyOnceWith('https://accounts.example/sign-in');
     owner.authorize(key, 'user');
     expect(owner.take('user')).toMatchObject({ kind: 'create', payload });

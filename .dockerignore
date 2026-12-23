@@ -24,3 +24,12 @@
 
 # Generate Wolverine handlers in the image even when host integration tests are running.
 **/Internal/Generated
+
+# A local infrastructure preview can contain private identifiers and operator inputs.
+.tofu
+**/*.tfstate*
+**/*.tfplan
+**/*.tfvars
+**/*.tfvars.json
+**/*.pem
+**/*.key

@@ -1,14 +1,13 @@
 name: Infra and App Deployment
 run-name: "${{ github.workflow }} · ${{ inputs.action }} · ${{ github.event.pull_request.number && format('PR #{0}', github.event.pull_request.number) || github.ref_name }}"
 
-# PAUSED: the deployment flow is being rebuilt after the rename to Sankrav Retail. The first step stops every run.
 # Deploys to Dev by hand from main. Images come from the latest verified Build runs (build.yml).
 "on":
   workflow_dispatch:
     inputs:
       action:
         description: >-
-          deploy-dev-all applies infrastructure and deploys all five apps from this main commit.
+          deploy-dev-all applies infrastructure and deploys all three Retail apps from this main commit.
           The checkboxes only apply to deploy-dev-apps.
         required: true
         default: deploy-dev-apps
@@ -29,14 +28,6 @@ run-name: "${{ github.workflow }} · ${{ inputs.action }} · ${{ github.event.pu
         description: HSN finder (deploy-dev-apps)
         type: boolean
         default: false
-      licensing_api:
-        description: Licensing API (deploy-dev-apps; runs the licensing database migrations first)
-        type: boolean
-        default: false
-      provider_console:
-        description: Sankrav Retail Admin, the licensing web app (deploy-dev-apps)
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -54,12 +45,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Every job below needs this one, so nothing signs in to Azure or deploys while this step is here.
-      - name: Stop while deployment is paused
-        run: |
-          echo "::error::Deployment is paused until the flow is rebuilt for Sankrav Retail. Nothing was deployed."
-          exit 1
-
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -97,8 +82,6 @@ jobs:
           MERCHANT_API: ${{ inputs.merchant_api }}
           MERCHANT_WEB: ${{ inputs.merchant_web }}
           HSN_FINDER: ${{ inputs.hsn_finder }}
-          LICENSING_API: ${{ inputs.licensing_api }}
-          PROVIDER_CONSOLE: ${{ inputs.provider_console }}
         run: |
           set -euo pipefail
           if [[ "$ACTION" == deploy-dev-all ]]; then
@@ -106,15 +89,13 @@ jobs:
               echo "Configure the verified Dev merchant hostname before the full release." >&2
               exit 1
             fi
-            echo "apps=merchant-api merchant-web hsn-finder licensing-api provider-console" >>"$GITHUB_OUTPUT"
+            echo "apps=merchant-api merchant-web hsn-finder" >>"$GITHUB_OUTPUT"
             exit 0
           fi
           apps=()
           [[ "$MERCHANT_API" != true ]] || apps+=(merchant-api)
           [[ "$MERCHANT_WEB" != true ]] || apps+=(merchant-web)
           [[ "$HSN_FINDER" != true ]] || apps+=(hsn-finder)
-          [[ "$LICENSING_API" != true ]] || apps+=(licensing-api)
-          [[ "$PROVIDER_CONSOLE" != true ]] || apps+=(provider-console)
           if ((${#apps[@]} == 0)); then
             echo "Tick at least one app to deploy." >&2
             exit 1
@@ -174,7 +155,8 @@ jobs:
        (inputs.action == 'deploy-dev-all' && needs.infra.result == 'success')) &&
       vars.RELEASE_DEPLOYMENTS_ENABLED == 'true' &&
       needs.prepare_dev.result == 'success' &&
-      vars.AZURE_RESOURCE_GROUP != ''
+      vars.AZURE_RESOURCE_GROUP == 'Sankrav-dev-Retail' &&
+      vars.TOFU_DEV_MERCHANT_HOSTNAME == 'retail.sankrav.com'
     runs-on: ubuntu-latest
     timeout-minutes: 110
     environment: dev
@@ -193,8 +175,7 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Verify the merchant hostname before the full rollout
-        if: inputs.action == 'deploy-dev-all'
+      - name: Verify the Retail domains before rollout
         env:
           MERCHANT_HOSTNAME: ${{ vars.TOFU_DEV_MERCHANT_HOSTNAME }}
         run: |

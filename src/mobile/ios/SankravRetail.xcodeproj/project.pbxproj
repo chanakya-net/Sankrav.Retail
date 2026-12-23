@@ -859,11 +859,11 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MERCHANT_API_URL = "https://retail.sankrav.test:9443/api";
+				MERCHANT_API_URL = "https://retail.sankrav.test/api";
 				PRODUCT_BUNDLE_IDENTIFIER = com.sankrav.retail.dev;
 				PRODUCT_MODULE_NAME = SankravRetail;
 				PRODUCT_NAME = SankravRetail;
-				RETAIL_LINK_HOST = retail.sankrav.test;
+				RETAIL_LINK_HOST = "retail.sankrav.test?mode=developer";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

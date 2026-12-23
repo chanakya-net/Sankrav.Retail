@@ -40,7 +40,17 @@ internal sealed class AppAttempts(
     TimeProvider clock, IDataProtectionProvider provider)
 {
     internal const string Cookie = "__Host-retail-app-attempt";
-    private readonly IDataProtector _protector = provider.CreateProtector("Retail.AppReturn.v1", options.Value.ClientId);
+    private readonly IDataProtector _protector = CreateProtector(provider, options.Value);
+
+    private static IDataProtector CreateProtector(IDataProtectionProvider provider, IdentityClientOptions client)
+    {
+        var protector = provider.CreateProtector("Retail.AppReturn.v1", client.ClientId);
+        // An app return staged before a rotation must never prove the replacement generation.
+        return client.BindingGeneration == 0
+            ? protector
+            : protector.CreateProtector(client.BindingGeneration.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
+
     private sealed record Staged(string Payload, string Channel, bool RequireMfa);
 
     internal static bool Valid(string? value) =>

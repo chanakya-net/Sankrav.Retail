@@ -4,7 +4,7 @@
 # Directory.Build.props / Directory.Packages.props, so the shared ones are not
 # copied. appsettings.secrets.json is excluded by .dockerignore and must stay
 # out of the image: it would override environment variables at startup.
-FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
 WORKDIR /app
 
 COPY ["src/backend/global.json", "src/backend/"]

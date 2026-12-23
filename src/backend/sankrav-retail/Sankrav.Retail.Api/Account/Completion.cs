@@ -39,10 +39,28 @@ internal sealed class Completion(
             return Reply(context, await apps.StageAsync(handle, correlation.Completed, result, ct));
         }
 
-        // This hint can only defer issuance. Shop membership and proof are resolved under the admission locks.
-        var firstShop = returnPage == "/login" && context.Request.Headers["X-Retail-Entry"] == "first-shop";
-        var target = new Destination(returnPage, GuideFirstShop: firstShop);
-        return Reply(context, result.Refusal ?? await admission.AdmitAsync(result.Proof!, target, ct));
+        if (result.Refusal is not null)
+        {
+            return Reply(context, result.Refusal);
+        }
+
+        // These hints confer no authority. Admission checks the account, live membership and proof under lock.
+        var headers = context.Request.Headers;
+        JoinedShop? joined = null;
+        if (returnPage == "/login" && (headers.ContainsKey("X-Retail-Joined-User") || headers.ContainsKey("X-Retail-Joined-Shop")))
+        {
+            if (!Guid.TryParseExact(headers["X-Retail-Joined-User"], "D", out var user)
+                || !Guid.TryParseExact(headers["X-Retail-Joined-Shop"], "D", out var shop))
+            {
+                return Reply(context, Outcome.Denied);
+            }
+
+            joined = new JoinedShop(user, shop);
+        }
+
+        var firstShop = returnPage == "/login" && headers["X-Retail-Entry"] == "first-shop";
+        var target = new Destination(returnPage, GuideFirstShop: firstShop, Joined: joined);
+        return Reply(context, await admission.AdmitAsync(result.Proof!, target, ct));
     }
 
     public async Task<IResult> CompleteInvitationAsync(
@@ -88,6 +106,11 @@ internal sealed class Completion(
     internal IResult Reply(HttpContext context, Outcome result)
     {
         AccountMetrics.Outcomes.Add(1, new KeyValuePair<string, object?>("outcome", result.OutcomeName));
+        if (result.Session is not null && context.RequestServices.GetService<AssignedAccount>() is { } assigned)
+        {
+            assigned.SignedIn(context.RequestServices.GetRequiredService<IdentityRuntimeConnection>());
+        }
+
         if (result.OutcomeName == "unavailable")
         {
             context.Response.Headers.RetryAfter = "5";

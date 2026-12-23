@@ -1,5 +1,5 @@
 resource "azurerm_container_app_job" "migrate" {
-  name                         = "intelibill-${var.env}-migrate"
+  name                         = "caj-retail-migrate-${var.env}"
   container_app_environment_id = azurerm_container_app_environment.main.id
   resource_group_name          = var.resource_group_name
   location                     = var.location
@@ -19,10 +19,12 @@ resource "azurerm_container_app_job" "migrate" {
 
   template {
     container {
-      name   = "migrate"
-      image  = var.bootstrap_image
-      cpu    = 0.5
-      memory = "1Gi"
+      name    = "migrate"
+      image   = var.bootstrap_image
+      command = ["/app/apply-dev-migration.sh"]
+      args    = ["merchant"]
+      cpu     = 0.5
+      memory  = "1Gi"
 
       dynamic "env" {
         for_each = local.migration_environment

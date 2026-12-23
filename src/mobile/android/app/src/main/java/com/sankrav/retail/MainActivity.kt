@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
@@ -19,16 +20,23 @@ import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sankrav.retail.theme.AppearanceStore
 import com.sankrav.retail.theme.Brightness
 
 internal class MainActivity : ComponentActivity() {
-    private var activeModel: RetailModel? = null
+    // A restored singleTask activity can receive its browser return before the first composition.
+    private val model by viewModels<RetailModel> {
+        val app = applicationContext
+        viewModelFactory {
+            initializer { RetailModel(AppearanceStore(app)) { RetailServices.create(app) } }
+        }
+    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        activeModel?.returned(intent.dataString)
+        model.returned(intent.dataString)
         intent.data = null
         setIntent(intent)
     }
@@ -48,9 +56,9 @@ internal class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        val app = applicationContext
+        model.returned(intent.dataString)
+        intent.data = null
         setContent {
-            val model = viewModel { RetailModel(AppearanceStore(app)) { RetailServices.create(app) } }
             val state by model.state.collectAsStateWithLifecycle()
             LaunchedEffect(state.browser) {
                 val url = state.browser ?: return@LaunchedEffect
@@ -80,9 +88,6 @@ internal class MainActivity : ComponentActivity() {
                 onPauseOrDispose { model.pause() }
             }
             LaunchedEffect(model) {
-                activeModel = model
-                model.returned(intent.dataString)
-                intent.data = null
                 withFrameNanos { }
                 model.start()
             }

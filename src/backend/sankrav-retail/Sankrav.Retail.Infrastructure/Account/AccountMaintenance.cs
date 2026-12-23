@@ -39,13 +39,34 @@ internal sealed partial class AccountWorker(IServiceScopeFactory scopes, ILogger
     private static partial void Failed(ILogger logger, string failureType);
 }
 
-internal sealed class AccountMaintenance(
-    ApplicationDbContext db, IProductIdentityClient client, AccountSettings settings, TimeProvider clock,
-    AccountInbox inbox, IServiceProvider services)
+internal sealed partial class AccountMaintenance(
+    ApplicationDbContext db,
+    AccountSettings settings,
+    TimeProvider clock,
+    IServiceProvider services,
+    ILogger<AccountMaintenance> logger,
+    AssignedAccount? assigned = null)
 {
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Retail sign-in report delayed with {FailureType}.")]
+    private static partial void ReportFailed(ILogger logger, string failureType);
+
     // Raw SQL reason: Acquire the worker lease by conditional upsert using the database clock across replicas.
     internal async Task RunAsync(CancellationToken ct)
     {
+        // Each replica reports its own sign-ins, including replicas without the shared delivery lease.
+        if (assigned is not null)
+        {
+            try
+            {
+                await assigned.ReportAsync(ct);
+            }
+            catch (Exception ex) when (!ct.IsCancellationRequested)
+            {
+                // A Publisher outage must not starve revocations, invitations or deletion reviews.
+                ReportFailed(logger, ex.GetType().Name);
+            }
+        }
+
         var holder = Guid.NewGuid();
         var acquired = await db.Database.ExecuteSqlAsync($"""
             INSERT INTO account_lease VALUES(1,{holder},now()+interval '60 seconds')
@@ -60,10 +81,17 @@ internal sealed class AccountMaintenance(
         try
         {
             await CleanupAsync(ct);
-            await TerminateAsync(ct);
+            // Local expiry and retention continue before activation. Durable deliveries wait for credentials.
+            if (assigned is not null && assigned.Current is null)
+            {
+                return;
+            }
+
+            var client = services.GetRequiredService<IProductIdentityClient>();
+            await TerminateAsync(client, ct);
             await services.GetRequiredService<ProtectionGate>().RunAsync(ct);
             await services.GetRequiredService<InvitationDelivery>().RunAsync(ct);
-            await inbox.RepairAsync(client, ct);
+            await services.GetRequiredService<AccountInbox>().RepairAsync(client, ct);
             await services.GetRequiredService<DeletionReviews>().RunAsync(ct);
         }
         finally
@@ -74,7 +102,7 @@ internal sealed class AccountMaintenance(
     }
 
     // Raw SQL reason: Fetch a bounded ordered batch of due central sign-outs without loading credential rows.
-    private async Task TerminateAsync(CancellationToken ct)
+    private async Task TerminateAsync(IProductIdentityClient client, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
         var batch = await db.Database.SqlQuery<Termination>($"""

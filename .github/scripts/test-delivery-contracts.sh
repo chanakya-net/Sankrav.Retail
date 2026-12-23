@@ -5,11 +5,9 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 .github/scripts/tests/detect-changed-projects.test.sh
-python3 -B .github/scripts/tests/shard-test-classes.test.py
 .github/scripts/tests/wait-for-container-app-job.test.sh
 .github/scripts/tests/wait-for-container-app-revisions.test.sh
 .github/scripts/tests/workflow-contracts.test.sh
+bash .github/scripts/tests/frontend-image-contract.test.sh
 bash .github/scripts/tests/dev-release.test.sh
 bash .tofu/scripts/tests/guard-dev-live-settings.test.sh
-.github/scripts/tests/licensing-stack-contract.test.sh
-bash .github/scripts/tests/licensing-stack-harness.test.sh

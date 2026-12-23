@@ -45,8 +45,8 @@ if [[ "$1 $2 $3" == "containerapp revision list" ]]; then
   done
 
   case "${name}" in
-    intelibill-dev-api) printf '%s\n' "${API_REVISIONS_JSON:?}" ;;
-    intelibill-dev-web) printf '%s\n' "${WEB_REVISIONS_JSON:?}" ;;
+    ca-retail-api-dev) printf '%s\n' "${API_REVISIONS_JSON:?}" ;;
+    ca-retail-web-dev) printf '%s\n' "${WEB_REVISIONS_JSON:?}" ;;
     *) exit 91 ;;
   esac
 elif [[ "$1 $2" == "containerapp show" ]]; then
@@ -63,10 +63,10 @@ set -euo pipefail
 
 url="${!#}"
 case "${url}" in
-  https://intelibill-dev-web.example.test/)
+  https://ca-retail-web-dev.example.test/)
     printf '%s' "${ROOT_HTTP_CODE:?}"
     ;;
-  https://intelibill-dev-web.example.test/api/ping)
+  https://ca-retail-web-dev.example.test/api/ping)
     printf '%s' "${PING_HTTP_CODE:?}"
     ;;
   *)
@@ -98,7 +98,7 @@ run_case() {
   env \
     API_REVISIONS_JSON="${api_json}" \
     WEB_REVISIONS_JSON="${web_json}" \
-    WEB_FQDN="intelibill-dev-web.example.test" \
+    WEB_FQDN="ca-retail-web-dev.example.test" \
     ROOT_HTTP_CODE="${root_code}" \
     PING_HTTP_CODE="${ping_code}" \
     MAX_POLLS=1 \
@@ -106,8 +106,8 @@ run_case() {
     PATH="${test_tmp}/fake-bin:${PATH}" \
     "${helper}" \
     intelibill-shared \
-    intelibill-dev-api \
-    intelibill-dev-web \
+    ca-retail-api-dev \
+    ca-retail-web-dev \
     >"${test_tmp}/stdout" 2>"${test_tmp}/stderr"
   case_status=$?
   set -e

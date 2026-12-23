@@ -11,7 +11,7 @@ locals {
 # One identity for every PR plan. Fork pull requests must never reach it: a plan
 # cannot mutate Azure, but it reads state, and state describes everything.
 resource "azurerm_user_assigned_identity" "plan" {
-  name                = "id-gha-plan"
+  name                = "id-retail-plan-dev"
   resource_group_name = azurerm_resource_group.shared.name
   location            = var.location
 }
@@ -34,7 +34,7 @@ resource "azurerm_federated_identity_credential" "plan_main_immutable" {
 
 # The approval job can apply only through the Dev infrastructure environment.
 resource "azurerm_user_assigned_identity" "infra_apply" {
-  name                = "id-gha-infra-apply"
+  name                = "id-retail-infra-dev"
   resource_group_name = azurerm_resource_group.shared.name
   location            = var.location
 }
@@ -51,7 +51,7 @@ resource "azurerm_federated_identity_credential" "infra_apply_immutable" {
 # Application deployment uses resource-scoped grants assigned by the dev root.
 resource "azurerm_user_assigned_identity" "deploy" {
   for_each            = local.environments
-  name                = "id-gha-deploy-${each.key}"
+  name                = "id-retail-deploy-${each.key}"
   resource_group_name = azurerm_resource_group.shared.name
   location            = var.location
 }

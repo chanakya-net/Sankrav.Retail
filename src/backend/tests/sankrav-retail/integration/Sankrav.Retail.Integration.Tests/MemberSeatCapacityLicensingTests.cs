@@ -28,7 +28,7 @@ public sealed partial class MemberSeatCapacityLicensingTests
         await ReadSuccessAsync(await PatchAsync(client, merchant, staff, "Suspended", 0));
         offer = await AccountTestSession.ReadInvitationAsync(host, invitee.Email);
         var admitted = await AssertJoinedAsync(await AcceptAsync(client, invitee, offer));
-        Assert.Equal(merchant.Shop, admitted.GetProperty("activeShopId").GetGuid());
+        Assert.Equal(merchant.Shop, admitted.GetProperty("shopId").GetGuid());
         Assert.Equal(3, await CountActiveAsync(merchant.Shop));
         Assert.NotNull(await AcceptedAtAsync(offer.Id));
     }

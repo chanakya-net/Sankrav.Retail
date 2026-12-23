@@ -3,11 +3,11 @@
 // az account show --query id -o tsv
 subscription_id = "00000000-0000-0000-0000-000000000000"
 
-resource_group_name = "intellibill-close-ring1"
+resource_group_name = "Sankrav-dev-Retail"
 location            = "centralindia"
 
 // Globally unique across all of Azure: 3-24 chars, lowercase alphanumeric.
-state_storage_account_name = "intellibillclosering1tf"
+state_storage_account_name = "stsankravretaildev"
 
 // For a fork or rename, verify the exact case and immutable IDs using
 // gh api repos/{owner}/{repo}/actions/oidc/customization/sub --jq .sub_claim_prefix

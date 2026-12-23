@@ -61,7 +61,7 @@ android {
             dimension = "environment"
             applicationIdSuffix = ".dev"
             manifestPlaceholders["accountHost"] = "retail.sankrav.test"
-            buildConfigField("String", "MERCHANT_API", "\"https://retail.sankrav.test:9443/api/\"")
+            buildConfigField("String", "MERCHANT_API", "\"https://retail.sankrav.test/api/\"")
         }
         create("staging") {
             dimension = "environment"

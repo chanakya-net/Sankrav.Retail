@@ -241,7 +241,7 @@ assert(!build_jobs.fetch("publish_manifest").key?("environment"), "Publishing ca
 # Validation is scoped: each project is built and tested by its own job, and
 # only when a change can affect it. detect-changed-projects.sh owns the mapping
 # from changed paths to projects (its own test covers the mapping itself).
-validation_job_names = %w[changes contracts backend_analysis backend licensing_startup merchant_web admin_web images]
+validation_job_names = %w[changes contracts backend_analysis backend merchant_web images]
 validation_job_names.each do |job_name|
   assert(build_jobs.key?(job_name), "#{job_name} validation job missing")
 end
@@ -261,7 +261,7 @@ gate_commands = commands(validation_job)
     "the validation gate ignores #{job_name}",
   )
 end
-%w[backend_analysis backend licensing_startup merchant_web admin_web images].each do |job_name|
+%w[backend_analysis backend merchant_web images].each do |job_name|
   assert(
     gate_commands.include?("needs.#{job_name}.result"),
     "the validation gate ignores #{job_name}",
@@ -286,7 +286,7 @@ assert(
   changes_commands.include?("--all"),
   "change detection must validate everything when no base commit is comparable",
 )
-%w[backend_suites images release_images merchant_web admin_web licensing_backend].each do |output|
+%w[backend_suites images release_images merchant_web].each do |output|
   assert(
     changes_job.dig("outputs", output).to_s.include?("steps.detect.outputs.#{output}"),
     "change detection does not publish #{output}",
@@ -399,10 +399,6 @@ backend_job = build_jobs.fetch("backend")
 backend_commands = commands(backend_job)
 backend_test = backend_job.fetch("steps").find { |step| step["name"] == "Test backend" }
 assert(
-  backend_test.dig("env", "INTEGRATION_TEST_PARALLELISM") == "${{ startsWith(matrix.suite.name, 'licensing-') && '4' || '' }}",
-  "Both Licensing shards must keep integration parallelism at four",
-)
-assert(
   backend_job.dig("strategy", "matrix", "suite").to_s.include?("needs.changes.outputs.backend_suites"),
   "backend suites must come from change detection",
 )
@@ -420,22 +416,9 @@ assert(
   "a backend suite must test only its own test roots",
 )
 
-# Discovery errors must fail the ordinary command, not disappear through process substitution into an empty array.
-backend_run = backend_test.fetch("run")
-assert(backend_test.dig("env", "TEST_SHARD") == "${{ matrix.suite.shard }}", "Pass the selected shard to the test loop")
-assert(backend_run.include?('"${project}" == */Sankrav.Retail.Admin.Integration.Tests.csproj'),
-       "Only the licensing integration project may receive class filters")
-assert(backend_run.include?("python3 ../../.github/scripts/shard-test-classes.py") &&
-       !backend_run.match?(/<\s*<\([^\n]*shard-test-classes/), "Do not hide failed discovery in process substitution")
-assert(backend_run.include?('-getProperty:TargetPath') && backend_run.include?('-property:Configuration=Release'),
-       "Discover classes from the actual Release target built by MSBuild")
-assert(backend_run.include?('filter_args=()') && backend_run.include?('filter_args=(-- "${shard_args[@]}")') &&
-       backend_run.include?('"${filter_args[@]}"'), "Reset filters per project and pass them as an argument array")
-assert(backend_run.include?("mapfile -d ''") && backend_run.include?('"${#shard_args[@]}" -eq 0'),
-       "Read exact NUL-delimited arguments and refuse empty shard filters")
 
 # One job saves the package set and the others only restore it, so the quota holds a single copy.
-cache_actions = {"backend" => "actions/cache@", "backend_analysis" => "actions/cache/restore@", "licensing_startup" => "actions/cache/restore@"}
+cache_actions = {"backend" => "actions/cache@", "backend_analysis" => "actions/cache/restore@"}
 cache_actions.each do |job_name, action|
   steps = build_jobs.fetch(job_name).fetch("steps")
   cache = steps.find { |step| step.fetch("uses", "").start_with?(action) }
@@ -453,7 +436,7 @@ cache_actions.each do |job_name, action|
 end
 cache_index = backend_job.fetch("steps").index { |step| step.fetch("uses", "").start_with?("actions/cache@") }
 restore_index = backend_job.fetch("steps").index { |step| step["name"] == "Restore backends" }
-assert(cache_index < restore_index && backend_job.fetch("steps")[restore_index]["run"] == "dotnet restore Sankrav.Retail.slnx",
+assert(cache_index < restore_index && backend_job.fetch("steps")[restore_index]["run"] == "dotnet restore sankrav-retail/Sankrav.Retail.slnx",
        "Package caching must precede, not skip, normal restore and vulnerability auditing")
 
 # The SDK finds its version pin and test runner from the working directory, so every dotnet step runs beside them.
@@ -466,17 +449,14 @@ end
 
 # Analysis is slow, so it runs once. Nothing may skip it unless the analysis job covers the whole solution.
 analysis_job = build_jobs.fetch("backend_analysis")
-assert(commands(analysis_job).include?("dotnet build Sankrav.Retail.slnx") && !analysis_job.to_s.include?("RunAnalyzers"),
+assert(commands(analysis_job).include?("dotnet build sankrav-retail/Sankrav.Retail.slnx") && !analysis_job.to_s.include?("RunAnalyzers"),
        "One job must build the whole solution with its analyzers enabled")
 assert(analysis_job.fetch("if") == backend_job.fetch("if"), "Every tested backend change must also be analyzed")
 assert(!build.fetch("env", {}).key?("RunAnalyzers"), "A workflow-wide setting would disable the analysis job")
-%w[backend licensing_startup].each do |job_name|
+%w[backend].each do |job_name|
   assert(build_jobs.fetch(job_name).dig("env", "RunAnalyzers") == "false", "#{job_name} must not repeat the analysis")
 end
 
-# Production loads only pre-generated Wolverine handlers, and the integration tests load them the same way. Both
-# API hosts are generated before the one solution build, so it compiles them in, and both images generate their own
-# before publishing.
 backend_steps = Array(backend_job["steps"]).select { |step| step.is_a?(Hash) }
 build_step_index = backend_steps.index { |step| step["name"] == "Build backends" }
 generate_step_index = backend_steps.index { |step| step["name"] == "Generate Wolverine handlers" }
@@ -487,7 +467,6 @@ assert(
 generate_command = backend_steps[generate_step_index].fetch("run").gsub(/\\\n\s*/, " ")
 {
   "src/backend/sankrav-retail/Sankrav.Retail.Api" => "src/backend/sankrav-retail/Dockerfile",
-  "src/backend/licensing/Sankrav.Retail.Admin.Api" => "src/backend/licensing/Dockerfile",
 }.each do |api_project, dockerfile|
   assert(
     generate_command.match?(%r{dotnet run --project #{Regexp.escape(api_project.delete_prefix("src/backend/"))} .*-- codegen write}),
@@ -502,28 +481,6 @@ generate_command = backend_steps[generate_step_index].fetch("run").gsub(/\\\n\s*
   )
 end
 
-# The licensing unit-test projects sit under the licensing suite's root, so change detection already selects them
-# and the backend job already runs them; the solutions must list them so "Build backends" compiles them.
-%w[Domain Application Api].each do |layer|
-  project = "Sankrav.Retail.Admin.#{layer}.Unit.Tests"
-  relative = "src/backend/tests/licensing/unit/#{project}/#{project}.csproj"
-  assert(File.exist?(File.join(root, relative)), "#{project} must exist under the licensing test root")
-  assert(File.read(File.join(root, "src/backend/Sankrav.Retail.slnx")).include?(relative.delete_prefix("src/backend/")), "#{project} must be in the full solution")
-  assert(
-    File.read(File.join(root, "src/backend/licensing/Sankrav.Retail.Admin.slnx")).include?(relative.sub("src/backend/", "../")),
-    "#{project} must be in the licensing solution",
-  )
-end
-
-assert(
-  detect_script.include?('"roots\\":\\"tests/licensing${shared_roots}'),
-  "the licensing suite roots must cover src/backend/tests/licensing, which holds the unit projects",
-)
-
-# LicensingStack: both consumers of shared code are validated together. A change to
-# src/backend/shared (or the web workspace) must build and test the merchant
-# and licensing backends, and a shared web change both web apps, each exactly
-# once.
 merchant_paths = %w[
   .github/scripts/**
   .github/workflows/build.yml
@@ -546,15 +503,11 @@ merchant_paths = %w[
   src/backend/Directory.Packages.props
   src/backend/global.json
 ]
-licensing_and_shared_paths = %w[
-  src/backend/licensing/**
-  src/frontend/licensing/**
-  src/backend/tests/licensing/**
+shared_paths = %w[
   src/backend/tests/shared/**
-  src/backend/tests/contracts/licensing/**
   src/backend/hsn-finder-ai/**
   src/backend/tests/hsn-finder-ai/**
-  src/backend/Sankrav.Retail.slnx
+  src/backend/sankrav-retail/Sankrav.Retail.slnx
   src/frontend/package.json
   src/frontend/bun.lock
   scripts/db/**
@@ -563,7 +516,7 @@ licensing_and_shared_paths = %w[
 ]
 documentation_exclusion = "!**/*.md"
 pull_request_paths = build_triggers.dig("pull_request", "paths")
-(merchant_paths + licensing_and_shared_paths).each do |path|
+(merchant_paths + shared_paths).each do |path|
   assert(
     pull_request_paths.include?(path),
     "pull-request validation does not watch #{path}",
@@ -582,14 +535,14 @@ assert(
 )
 assert(
   build_triggers.dig("push", "paths") == pull_request_paths,
-  "main publishes both application stacks using the validation change filters",
+  "main publishes the Retail stack using the validation change filters",
 )
 assert(
-  backend_commands.include?("dotnet restore Sankrav.Retail.slnx") &&
-    backend_commands.include?("dotnet build Sankrav.Retail.slnx"),
-  "validation must restore and build the full solution so both backends compile against shared code",
+  backend_commands.include?("dotnet restore sankrav-retail/Sankrav.Retail.slnx") &&
+    backend_commands.include?("dotnet build sankrav-retail/Sankrav.Retail.slnx"),
+  "validation must restore and build the Retail solution with its dependencies",
 )
-%w[src/backend/tests/sankrav-retail src/backend/tests/licensing src/backend/tests/shared].each do |test_root|
+%w[src/backend/tests/sankrav-retail src/backend/tests/shared].each do |test_root|
   assert(
     detect_script.include?(test_root),
     "backend test enumeration omits #{test_root}",
@@ -598,7 +551,6 @@ end
 
 {
   "merchant_web" => ["src/frontend/sankrav-retail", "merchant web"],
-  "admin_web" => ["src/frontend/licensing", "admin web"],
 }.each do |job_name, (directory, consumer)|
   web_steps = Array(build_jobs.fetch(job_name)["steps"]).select { |step| step.is_a?(Hash) }
   workspace = "src/frontend"
@@ -622,8 +574,8 @@ end
   )
 end
 assert(
-  all_validation_commands.scan("bun run test").length == 2,
-  "only the two web consumers may own frontend test runs",
+  all_validation_commands.scan("bun run test").length == 1,
+  "only the Retail web job may own frontend test runs",
 )
 contracts_script = ".github/scripts/test-delivery-contracts.sh"
 contract_commands = File.read(File.join(root, contracts_script))
@@ -639,18 +591,6 @@ assert(contract_commands.include?("workflow-contracts.test.sh") && contract_comm
 assert(
   contract_commands.include?("detect-changed-projects.test.sh"),
   "validation must test the change-detection mapping it relies on",
-)
-assert(
-  contract_commands.include?("licensing-stack-contract.test.sh"),
-  "validation must check the combined local stack contract",
-)
-assert(
-  contract_commands.include?("licensing-stack-harness.test.sh"),
-  "validation must check fixture isolation and Compose failure propagation",
-)
-assert(
-  commands(build_jobs.fetch("admin_web")).include?("node --test src/frontend/licensing/tests/server.test.mjs"),
-  "validation must exercise the admin web runtime server",
 )
 
 images_job = build_jobs.fetch("images")
@@ -671,9 +611,6 @@ assert(
   src/backend/sankrav-retail/Dockerfile
   src/frontend/sankrav-retail/Dockerfile
   src/backend/sankrav-retail/Dockerfile.migrate
-  src/backend/licensing/Dockerfile
-  src/backend/licensing/Dockerfile.migrate
-  src/frontend/licensing/Dockerfile
   src/backend/hsn-finder-ai/Dockerfile
 ].each do |dockerfile|
   assert(
@@ -683,7 +620,6 @@ assert(
 end
 %w[
   sankrav-retail-api-pr sankrav-retail-migrate-pr sankrav-retail-web-pr
-  sankrav-retail-licensing-api-pr sankrav-retail-licensing-migrate-pr sankrav-retail-admin-web-pr
   sankrav-retail-hsn-finder-pr
 ].each do |local_tag|
   assert(detect_script.include?(local_tag), "pull-request validation does not build #{local_tag}")
@@ -716,14 +652,6 @@ assert(
   deploy_jobs.values.none? { |job| job.dig("permissions", "contents") == "write" || job.dig("permissions", "packages") == "write" },
   "Dev deployment must not write to the repository or the registry",
 )
-# Deployment is paused until the flow is rebuilt. Remove these checks together with both pauses.
-pause = deploy_jobs.fetch("contracts").fetch("steps").first
-assert(pause.fetch("run").lines.last.strip == "exit 1" && !pause.key?("if") && !pause.key?("continue-on-error"),
-       "Deployment is paused: its first step must stop every run")
-assert(deploy_jobs.dig("prepare_dev", "needs") == "contracts" &&
-       !deploy_jobs.dig("prepare_dev", "if").match?(/always\(\)|cancelled\(\)|failure\(\)/),
-       "A paused deployment must not verify a release")
-assert(publish_condition.start_with?("false &&"), "Image publishing is paused with deployment")
 assert(Array(deploy_jobs.dig("dev", "needs")) == %w[prepare_dev infra], "Combined delivery must wait for infrastructure")
 assert(deploy_jobs.dig("dev", "if").include?("needs.prepare_dev.result == 'success'"), "Dev requires a verified manifest")
 assert(deploy_jobs.dig("infra", "uses") == "./.github/workflows/infra-apply.yml", "Infra dispatch must use the reviewed workflow")
@@ -751,7 +679,9 @@ app_condition = deploy_jobs.dig("dev", "if")
 assert(app_condition.include?("inputs.action == 'deploy-dev-all' && needs.infra.result == 'success'") &&
        app_condition.include?("inputs.action == 'deploy-dev-apps'") && app_condition.include?("!cancelled()"),
        "App-only must allow skipped infra, but a combined release must require successful infrastructure")
-deployable_apps = %w[merchant_api merchant_web hsn_finder licensing_api provider_console]
+assert(!build_jobs.to_s.match?(/licensing_startup|admin_web|Sankrav\.Retail\.Admin|tests\/shared/), "Retail builds must be standalone")
+assert(!deploy_jobs.to_s.match?(/licensing-api|provider-console/), "Retail releases must be standalone")
+deployable_apps = %w[merchant_api merchant_web hsn_finder]
 assert(deployable_apps.all? { |app| inputs.dig(app, "type") == "boolean" && inputs.dig(app, "default") == false },
        "Each Dev app must be its own unticked checkbox")
 assert(inputs.keys == %w[action] + deployable_apps, "Manual inputs must be only the action and the apps")
@@ -791,19 +721,6 @@ assert(prepare.dig("outputs", "review_name") == "${{ steps.review.outputs.name }
 dev_commands = commands(deploy_jobs.fetch("dev"))
 assert(dev_commands.include?("needs.prepare_dev.outputs.images"), "Deploy the verified immutable digests")
 assert(dev_commands.include?("deploy-dev-release.sh"), "Use the tested Dev deploy helper")
-
-startup_job = build_jobs.fetch("licensing_startup")
-assert(startup_job.fetch("if").include?("needs.changes.outputs.licensing_backend == 'true'"),
-       "The isolated startup probe must follow licensing change detection")
-assert(!backend_commands.include?("test-licensing-startup-without-handlers.sh"),
-       "The isolated startup probe must not lengthen either backend shard")
-assert(commands(startup_job).include?("test-licensing-startup-without-handlers.sh"),
-       "Keep the source-only missing-handler probe in its independent job")
-assert(!commands(startup_job).include?("-- codegen write"), "The missing-handler probe must not generate handlers")
-startup_script = File.read(File.join(root, ".github/scripts/test-licensing-startup-without-handlers.sh"))
-%w[.editorconfig src/backend scripts/quality/SourceSizeAnalyzer.cs].each do |input|
-  assert(startup_script.split.include?(input), "The isolated C# build must copy #{input}")
-end
 
 # Tests, fixtures and scripts are named for the behaviour they check, never for a phase or slice code such as P04.
 phase_path = /(?<![A-Za-z0-9])[Pp]0\d{1,3}(?![A-Za-z0-9])/

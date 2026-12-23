@@ -12,14 +12,16 @@ services:
       Proxy__Enabled: "true"
       Proxy__KnownProxies__0: "172.30.77.3"
       Proxy__KnownProxies__1: "172.30.77.4"
-      Account__SecretDirectory: /run/retail-identity
+      Account__Publisher: https://identity-publisher.sankrav.test:8443
+      Account__Workload: retail-api-local
+      Account__ClientCertificate: /run/retail-identity/retail-api-local.pem
+      Account__ClientPrivateKey: /run/retail-identity/retail-api-local.key
       Account__KeyDirectory: /var/retail-keys
       Account__Issuer: https://accounts.sankrav.test:8443
-      Account__ClientId: retail-web-local
-      Account__PublicOrigin: https://retail.sankrav.test:9443
+      Account__PublicOrigin: https://retail.sankrav.test
       Account__ReceiverOrigin: https://retail-receiver.sankrav.test
-      Account__Channels__android__ReturnLink: https://retail.sankrav.test:9443/app-return/android
-      Account__Channels__ios__ReturnLink: https://retail.sankrav.test:9443/app-return/ios
+      Account__Channels__android__ReturnLink: https://retail.sankrav.test/app-return/android
+      Account__Channels__ios__ReturnLink: https://retail.sankrav.test/app-return/ios
       SSL_CERT_FILE: /run/retail-identity/ca.pem
     ports: !reset []
     depends_on:
@@ -28,38 +30,20 @@ services:
     networks: [default]
     volumes:
       - type: bind
-        source: ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/ca.pem
+        source: ${RETAIL_IDENTITY_DIR:?Set RETAIL_IDENTITY_DIR to the private retail-kit directory}/ca.pem
         target: /run/retail-identity/ca.pem
         read_only: true
         bind:
           create_host_path: false
       - type: bind
-        source: ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/identity--code-redemption--retail-web-local
-        target: /run/retail-identity/identity--code-redemption--retail-web-local
+        source: ${RETAIL_IDENTITY_DIR:?Set RETAIL_IDENTITY_DIR to the private retail-kit directory}/retail-api-local.pem
+        target: /run/retail-identity/retail-api-local.pem
         read_only: true
         bind:
           create_host_path: false
       - type: bind
-        source: ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/identity--product-invitation--retail-web-local
-        target: /run/retail-identity/identity--product-invitation--retail-web-local
-        read_only: true
-        bind:
-          create_host_path: false
-      - type: bind
-        source: ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/identity--status-query--retail
-        target: /run/retail-identity/identity--status-query--retail
-        read_only: true
-        bind:
-          create_host_path: false
-      - type: bind
-        source: ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/identity--product-signal--retail
-        target: /run/retail-identity/identity--product-signal--retail
-        read_only: true
-        bind:
-          create_host_path: false
-      - type: bind
-        source: ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/identity--event-delivery--retail
-        target: /run/retail-identity/identity--event-delivery--retail
+        source: ${RETAIL_IDENTITY_DIR:?Set RETAIL_IDENTITY_DIR to the private retail-kit directory}/retail-api-local.key
+        target: /run/retail-identity/retail-api-local.key
         read_only: true
         bind:
           create_host_path: false
@@ -67,7 +51,7 @@ services:
 
   frontend:
     environment:
-      PUBLIC_ORIGIN: https://retail.sankrav.test:9443
+      PUBLIC_ORIGIN: https://retail.sankrav.test
       TRUSTED_EDGE: "172.30.77.5"
       ANDROID_PACKAGE: ${ANDROID_PACKAGE:-}
       APPLE_APP_ID: ${APPLE_APP_ID:-}
@@ -79,27 +63,30 @@ services:
 
   licensing-api:
     environment:
-      BillingEmail__MerchantOrigin: https://retail.sankrav.test:9443
+      BillingEmail__MerchantOrigin: https://retail.sankrav.test
 
   retail-https:
     <<: *https
     depends_on: [frontend]
-    ports: ["127.0.0.1:9443:443"]
+    ports: ["127.0.0.1:443:443"]
     networks:
       default:
         ipv4_address: 172.30.77.5
+      identity_clients:
+        aliases: [retail.sankrav.test]
+        ipv4_address: ${RETAIL_PUBLIC_IP:-172.31.81.20}
     volumes:
       - ../../scripts/identity/public.Caddyfile:/etc/caddy/Caddyfile:ro
-      - ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/tls.crt:/cert/tls.crt:ro
-      - ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/tls.key:/cert/tls.key:ro
+      - ${RETAIL_IDENTITY_DIR:?Set RETAIL_IDENTITY_DIR to the private retail-kit directory}/retail.sankrav.test.pem:/cert/tls.crt:ro
+      - ${RETAIL_IDENTITY_DIR:?Set RETAIL_IDENTITY_DIR to the private retail-kit directory}/retail.sankrav.test.key:/cert/tls.key:ro
 
-  # TLS passes through to the issuer. No API listener is reachable on the clients network.
+  # TLS passes through to the issuer and Publisher. No API listener is reachable on the clients network.
   retail-account-relay:
     image: haproxy:3.2-alpine@sha256:b0277d2d1dd31051fc74fe5f81b3ed1c9df10046b43a5ec3cf7eb3ce1e7a7d62
     profiles: ["full"]
     networks:
       default:
-        aliases: [accounts.sankrav.test]
+        aliases: [accounts.sankrav.test, identity-publisher.sankrav.test]
       identity_clients: {}
     volumes:
       - ../../scripts/identity/account-relay.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
@@ -111,12 +98,13 @@ services:
     networks:
       default:
         ipv4_address: 172.30.77.4
-      identity_clients:
+      identity_receivers:
         aliases: [retail-receiver.sankrav.test]
+        ipv4_address: ${RETAIL_RECEIVER_IP:-172.31.82.20}
     volumes:
       - ../../scripts/identity/receiver.Caddyfile:/etc/caddy/Caddyfile:ro
-      - ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/tls.crt:/cert/tls.crt:ro
-      - ${RETAIL_IDENTITY_DIR:-${HOME}/.local/share/retail-private/identity}/tls.key:/cert/tls.key:ro
+      - ${RETAIL_IDENTITY_DIR:?Set RETAIL_IDENTITY_DIR to the private retail-kit directory}/retail-receiver.sankrav.test.pem:/cert/tls.crt:ro
+      - ${RETAIL_IDENTITY_DIR:?Set RETAIL_IDENTITY_DIR to the private retail-kit directory}/retail-receiver.sankrav.test.key:/cert/tls.key:ro
 
 networks:
   default:
@@ -126,7 +114,10 @@ networks:
           ip_range: 172.30.77.128/25
   identity_clients:
     external: true
-    name: ${IDENTITY_CLIENTS_NETWORK:-identity-local_clients}
+    name: ${IDENTITY_CLIENTS_NETWORK:-identity-retail_clients}
+  identity_receivers:
+    external: true
+    name: ${IDENTITY_RECEIVERS_NETWORK:-identity-retail_receivers}
 
 volumes:
   retail_keys:

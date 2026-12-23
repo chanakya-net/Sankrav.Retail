@@ -79,6 +79,7 @@ output "resolved_contract" {
       api = azurerm_container_app.api.template[0].container[0].image
       web = azurerm_container_app.web.template[0].container[0].image
     }
+    web = { for item in azurerm_container_app.web.template[0].container[0].env : item.name => item.value }
     api = {
       identity_ids = azurerm_container_app.api.identity[0].identity_ids
       env = [
@@ -93,7 +94,7 @@ output "resolved_contract" {
           startswith(setting.name, "Database__") ||
           setting.name == "Jwt__KeyVaultKeyId" ||
           startswith(setting.name, "Jwt__ValidationPublicKeys__") ||
-          contains(keys(var.peer_environment), setting.name) ||
+          startswith(setting.name, "Account__") ||
           startswith(setting.name, "Email__") ||
           setting.name == "Identity__OutboxKey" ||
           startswith(setting.name, "HsnService__") ||
@@ -132,4 +133,9 @@ output "resolved_contract" {
       }
     }
   }
+}
+
+output "validation_id" {
+  sensitive = true
+  value     = azurerm_container_app.web.custom_domain_verification_id
 }

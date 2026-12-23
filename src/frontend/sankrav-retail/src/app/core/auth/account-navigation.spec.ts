@@ -16,13 +16,13 @@ const csrf = 'csrf';
 const navigationUrl = portal + '/authorize';
 const handoff = 'private-handoff';
 
-function setup(outcome = 'signed-in', session?: object) {
+function setup(outcome = 'signed-in', session?: object, details?: object) {
   vi.stubGlobal('indexedDB', new IDBFactory());
   vi.stubGlobal('IDBKeyRange', IDBKeyRange);
   const post = vi.fn((url: string, body: object, options: unknown) => {
     expect(body).toBeDefined();
     expect(options).toMatchObject({ headers: { 'X-CSRF': csrf } });
-    if (url.endsWith('/complete')) return of({ outcome, session });
+    if (url.endsWith('/complete')) return of({ outcome, session, ...details });
     if (url.endsWith('/bind')) return of({ requireMfa: true, forceFresh: true });
     return of({ navigationUrl });
   });
@@ -70,6 +70,56 @@ describe('Sankrav Account browser flow', () => {
   });
 });
 
+describe('Invitation membership and ordinary sign-in', () => {
+  const joined = { userId: 'joined-user', shopId: 'joined-shop' };
+
+  it('only grants membership on the invitation attempt and never marks it as signed in', async () => {
+    const { account, post, signedIn } = setup('joined', undefined, joined);
+    await account.start('join', handoff);
+    expect((await account.complete()).result).toMatchObject({ outcome: 'joined', ...joined });
+    expect(post.mock.calls[1][2]).toMatchObject({ headers: { 'X-CSRF': csrf } });
+    expect(signedIn).not.toHaveBeenCalled();
+    expect((await account.complete()).result.outcome).toBe('restart');
+  });
+
+  it.each([
+    ['web', 'joined'], ['app', 'joined'], ['join', 'signed-in'], ['join', 'app-return'],
+  ] as const)('refuses a %s attempt returning %s', async (mode, outcome) => {
+    const { account, signedIn } = setup(outcome, undefined, joined);
+    await account.start(mode, 'x'.repeat(43));
+    await expect(account.complete()).rejects.toThrow();
+    expect(signedIn).not.toHaveBeenCalled();
+  });
+
+  it('directs invitees to reopen the invitation when verification is incomplete', async () => {
+    const { account } = setup('second-factor-needed');
+    await account.start('join', handoff);
+    expect(await account.complete()).toMatchObject({ reopenInvitation: true });
+  });
+
+  it.each([
+    ['joined-user', 'joined-shop', true, 'signed-in'],
+    ['other', 'joined-shop', true, 'access-denied'],
+    ['joined-user', 'other', true, 'access-denied'],
+    ['joined-user', 'joined-shop', false, 'access-denied'],
+  ])('checks ordinary sign-in for user=%s shop=%s member=%s', async (id, activeShopId, member, outcome) => {
+    const session = { user: { id }, activeShopId, shops: member ? [{ shopId: joined.shopId }] : [], refreshToken: 'new' };
+    const { account, post, signedIn, enqueue } = setup('signed-in', session);
+    await account.start('web', null, false, { joined });
+    const envelope = JSON.stringify(sessionStorage);
+    expect(envelope).not.toContain(joined.shopId);
+    expect(envelope).not.toContain(joined.userId);
+    expect((await account.complete()).result.outcome).toBe(outcome);
+    expect(post.mock.calls[0][0]).toMatch(/identity\/start$/);
+    expect(post.mock.calls[0][1]).not.toHaveProperty('handoff');
+    expect((post.mock.calls[1][2] as { headers: object }).headers).toEqual({
+      'X-CSRF': csrf, 'X-Retail-Joined-User': joined.userId, 'X-Retail-Joined-Shop': joined.shopId,
+    });
+    expect(signedIn).toHaveBeenCalledTimes(outcome === 'signed-in' ? 1 : 0);
+    if (outcome === 'access-denied') expect(enqueue).toHaveBeenCalledWith(await digest('new'), 'old');
+  });
+});
+
 describe('Owner verification', () => {
   it.each([
     ['user', false, 'signed-in'],
@@ -79,7 +129,7 @@ describe('Owner verification', () => {
     const { account, sessionIdentity, signedOut, enqueue } = setup('signed-in', {
       user: { id }, ownerVerified: true, refreshToken: 'returned',
     });
-    await account.start('web', null, true, undefined, 'user');
+    await account.start('web', null, true, { firstShopUserId: 'user' });
     sessionIdentity.mockReturnValue(null);
     signedOut.mockReturnValue(logout);
     expect((await account.complete()).result.outcome).toBe(expected);

@@ -16,7 +16,10 @@ Retail bootstrap. Retail handles the code exchange. A per-tab secret binds the f
 Only the AES-GCM envelope, random handle and IV cross navigation in session storage. A non-exportable
 key in IndexedDB is spent atomically on completion. Expired attempts cannot be decrypted by the client
 flow, and the next sign-in removes orphaned keys. If either store is unavailable the attempt fails closed.
-Join and app entries are scrubbed before Angular starts. An installed app must exchange its own code and
+Join and app entries are scrubbed before Angular starts. An invitation only grants membership. The browser
+starts an ordinary sign-in with a new tab secret, sealing the joined user and shop IDs into that attempt.
+The API checks both IDs against the signed-in account and its current memberships before issuing a session.
+The browser also checks the returned user and active shop before installing it. An installed app must exchange its own code and
 verifier, and the browser never installs an app session. If installed web app storage is lost across a redirect,
 restart in the same browser tab. Never move completion secrets to shared storage to recover that attempt.
 

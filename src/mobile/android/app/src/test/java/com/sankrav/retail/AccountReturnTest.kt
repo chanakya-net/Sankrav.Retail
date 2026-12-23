@@ -5,6 +5,7 @@ import com.sankrav.retail.core.api.ProtocolFailure
 import com.sankrav.retail.core.session.SessionExpired
 import com.sankrav.retail.core.session.Sessions
 import com.sankrav.retail.core.ui.Problem
+import com.sankrav.retail.core.ui.safeProblem
 import com.sankrav.retail.features.auth.Arrival
 import com.sankrav.retail.features.auth.AuthenticationFlow
 import com.sankrav.retail.features.auth.OwnerAction
@@ -14,6 +15,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.net.URI
 import java.security.MessageDigest
 import java.util.Base64
 
@@ -24,10 +26,19 @@ internal class AccountReturnTest {
     private val link = "$origin/app-return/android#$code"
     private val start = "$origin/app-sign-in?attempt=$attempt"
 
+    private fun started(url: String = start) = """{"attempt":"$attempt","signInUrl":"$url","expiresAt":"2030-02-10T00:05:00Z"}"""
+
     private fun setup(url: String = start) =
         MerchantHarness().apply {
-            enqueue("""{"attempt":"$attempt","signInUrl":"$url","expiresAt":"2030-02-10T00:05:00Z"}""")
+            enqueue(started(url))
         }
+
+    @Test
+    fun returnRequiresTheRegisteredHttpsOriginWithoutAPort() {
+        assertEquals("https://${URI(origin).host}", origin)
+        assertTrue(AuthenticationFlow.isReturn(link))
+        assertFalse(AuthenticationFlow.isReturn("$origin:8443/app-return/android#$code"))
+    }
 
     @Test
     fun restoredVerifierAndInstallationAreBoundAndReturnIsSpentExactlyOnce() =
@@ -131,9 +142,29 @@ internal class AccountReturnTest {
                 assertEquals(setOf("refreshTokenHash"), test.expect("POST", "auth/token/revoke").json().keys)
                 assertFalse(cold.hasSession())
                 assertFalse(test.secrets.contains(test.login.refreshToken))
-                test.enqueue("""{"attempt":"$attempt","signInUrl":"$start","expiresAt":"2030-02-10T00:05:00Z"}""")
+                test.enqueue(started())
                 AuthenticationFlow(test.api, cold, test.clock, test.secrets).begin()
                 assertEquals("true", test.expect("POST", "identity/app/start").json().field("requireMfa"))
+            }
+        }
+
+    @Test
+    fun unavailableRegistrationLeavesNoAttemptAndRetryCanRequestEmailVerification() =
+        runBlocking {
+            MerchantHarness().use { test ->
+                test.fail("Account.AccessUnavailable", 503)
+                val failure = expectFailure<ApiFailure> { test.auth.begin() }
+                assertEquals(R.string.account_unavailable, failure.safeProblem().messageId)
+                assertNull(test.auth.finish(link))
+                assertNull(test.sessions.restore())
+                test.enqueue(started())
+                assertEquals(start, test.auth.begin())
+                test.enqueue("""{"outcome":"email-needed"}""")
+                assertEquals(R.string.account_email, expectFailure<Problem> { test.auth.finish(link) }.messageId)
+                test.expect("POST", "identity/app/start")
+                test.expect("POST", "identity/app/start")
+                test.expect("POST", "identity/app/complete")
+                assertNull(test.sessions.restore())
             }
         }
 

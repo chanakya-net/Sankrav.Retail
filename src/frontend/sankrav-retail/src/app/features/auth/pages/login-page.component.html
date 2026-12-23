@@ -7,6 +7,8 @@
   <div class="ib-auth-body">
     @if (owner.failed()) {
       <p class="ib-auth-alert ib-auth-alert--danger" role="alert">{{ 'account.unavailable' | transloco }}</p>
+    } @else if (reopenInvitation() && outcome() === 'second-factor-needed') {
+      <p class="ib-auth-alert ib-auth-alert--danger" role="alert">{{ 'account.joinVerification' | transloco }}</p>
     } @else if (outcome(); as outcome) {
       <p class="ib-auth-alert ib-auth-alert--danger" role="alert">{{ ('account.' + outcome) | transloco }}</p>
     }
@@ -23,6 +25,8 @@
       @if (returnUrl()) {
         <a ibButton variant="primary" [href]="returnUrl()" rel="noreferrer">{{ 'account.openApp' | transloco }}</a>
       }
+    } @else if (reopenInvitation()) {
+      <p>{{ 'account.reopenInvitation' | transloco }}</p>
     } @else {
       <button ibButton variant="primary" type="button" class="w-full"
         [disabled]="busy() || owner.busy()" [loading]="busy() || owner.busy()" (click)="start()">

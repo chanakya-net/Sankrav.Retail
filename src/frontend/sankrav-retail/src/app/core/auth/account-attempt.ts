@@ -5,7 +5,13 @@ const STORE = 'keys';
 const LIFETIME_MS = 5 * 60 * 1000;
 const utf8 = new TextEncoder();
 
+export interface JoinedShop {
+  userId: string;
+  shopId: string;
+}
+
 export interface AccountAttempt {
+  joined?: JoinedShop;
   tabSecret: string;
   mode: 'web' | 'join' | 'app';
   ownerKey?: string;

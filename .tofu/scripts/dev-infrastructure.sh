@@ -10,10 +10,8 @@ required=(
   STATE_ACCOUNT
   TF_VAR_subscription_id
   TF_VAR_resource_group_name
-  TF_VAR_postgres_server_name
+  TF_VAR_initial_images
   TF_VAR_key_vault_name
-  TF_VAR_admin_object_id
-  TF_VAR_admin_principal_name
   TF_VAR_secret_officer_object_ids
 )
 for name in "${required[@]}"; do
@@ -29,16 +27,12 @@ trap 'rm -rf -- "$work"' EXIT
 plan="$work/dev.tfplan"
 plan_json="$work/plan.json"
 group="$TF_VAR_resource_group_name"
-postgres="$TF_VAR_postgres_server_name"
+[[ "$group" == Sankrav-dev-Retail && "$TF_VAR_merchant_hostname" == retail.sankrav.com ]]
 
 tofu -chdir="$dev_root" init -input=false -lockfile=readonly \
   -backend-config="subscription_id=$TF_VAR_subscription_id" \
   -backend-config="resource_group_name=$group" \
   -backend-config="storage_account_name=$STATE_ACCOUNT"
-advertised="$("$script_dir/check-container-app-egress.sh" --list-advertised --environment dev --resource-group "$group")"
-export TF_VAR_container_apps_outbound_ips
-TF_VAR_container_apps_outbound_ips="$(jq -ec '.dev' <<<"$advertised")"
-
 # The plan identity reads state without the app secret-listing privilege used by provider refresh.
 exit_code=0
 tofu -chdir="$dev_root" plan -input=false -lock=false -refresh=false -no-color \
@@ -53,7 +47,11 @@ jq -ecS '
 ' "$plan_json" >"$work/changes.json"
 has_changes="$(jq -r 'length > 0' "$work/changes.json")"
 digest="$(sha256sum "$work/changes.json" | cut -d ' ' -f 1)"
-"$script_dir/guard-dev-egress-plan.sh" --plan-file "$plan" --resource-group "$group" --postgres-server "$postgres"
+# Common infrastructure is owned by its operator. CI cannot adopt it or destroy Retail resources.
+jq -e 'all(.[];
+  (.type | startswith("azurerm_postgresql_") | not) and
+  ((.change.actions | index("delete")) == null or .address == "azapi_update_resource.receiver_port")
+)' "$work/changes.json" >/dev/null || { echo 'Unexpected database or destructive change.' >&2; exit 1; }
 
 bash "$script_dir/check-merchant-hostname.sh" "$group" "${TF_VAR_merchant_hostname:-}"
 
@@ -82,5 +80,4 @@ jq -e 'all(.[]; .type != "azurerm_container_app_environment" or
 bash "$script_dir/guard-dev-live-settings.sh" "$work/changes.json" "$group"
 tofu -chdir="$dev_root" apply -input=false -lock-timeout=60s "$plan" >"$work/apply.log" 2>&1 ||
   { printf 'Dev apply failed. Inspect the recorded state using the Dev runbook.\n' >&2; exit 1; }
-"$script_dir/check-container-app-egress.sh" --environment dev --resource-group "$group" --postgres-server "$postgres"
 bash "$script_dir/check-merchant-hostname.sh" "$group" "${TF_VAR_merchant_hostname:-}"

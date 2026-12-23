@@ -1,7 +1,8 @@
-using Sankrav.Retail.Application.Features.Auth.Account;
-using Sankrav.Retail.Application.Common.Licensing;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Options;
+using System.Security.Cryptography.X509Certificates;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Sankrav.Retail.Application.Features.Auth.Account;
+using Microsoft.AspNetCore.DataProtection;
 using Sankrav.Retail.Api.Middleware.RateLimiting;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Infrastructure.Account;
@@ -17,12 +18,29 @@ internal static class AccountHosting
         var section = config.GetRequiredSection("Account");
         var settings = section.Get<AccountSettings>() ?? throw new InvalidOperationException("Account is required.");
         var local = environment.IsDevelopment() || environment.IsEnvironment("Testing");
+        if (settings.Assigned && !settings.Valid(local))
+        {
+            throw new InvalidOperationException("Invalid Retail Account settings.");
+        }
+
         services.AddSingleton(settings);
         services.AddSingleton(new Application.Features.Users.Commands.InviteShopMember.InvitationLifetime(settings.InvitationLifetimeDays));
-        services.AddSankravIdentity(section, new IdentityWebRoutes(["/login", "/join", "/app-return"], "/login", "/login"));
-        services.AddOptions<IdentityClientOptions>()
-            .Validate(o => settings.Valid(o, local), "Invalid Retail Account settings.").ValidateOnStart();
-        var keys = services.AddDataProtection().SetApplicationName($"Sankrav.Retail.{environment.EnvironmentName}.{section["ClientId"]}");
+        var routes = new IdentityWebRoutes(["/login", "/join", "/app-return"], "/login", "/login");
+        if (settings.Assigned)
+        {
+            AddPublisher(services, section, settings, routes);
+        }
+        else
+        {
+            services.AddSankravIdentity(section, routes);
+            services.AddSingleton<IIdentityCredentialSource, RetailCredentials>();
+            services.AddOptions<IdentityClientOptions>()
+                .Validate(o => settings.Valid(local) && AccountSettings.ValidClient(o), "Invalid Retail Account registration.")
+                .ValidateOnStart();
+        }
+
+        var registration = settings.Assigned ? settings.Workload : section["ClientId"];
+        var keys = services.AddDataProtection().SetApplicationName($"Sankrav.Retail.{environment.EnvironmentName}.{registration}");
         if (!string.IsNullOrWhiteSpace(settings.KeyDirectory))
         {
             keys.PersistKeysToFileSystem(new DirectoryInfo(settings.KeyDirectory));
@@ -35,7 +53,6 @@ internal static class AccountHosting
             o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
             o.Cookie.SameSite = SameSiteMode.Strict;
         });
-        services.AddSingleton<IIdentityCredentialSource, RetailCredentials>();
         services.AddSingleton<StatusGate>();
         services.AddScoped<AccountState>();
         services.AddScoped<SessionEvidence>();
@@ -56,6 +73,42 @@ internal static class AccountHosting
         RegisterDelivery(services, section, local);
     }
 
+    private static void AddPublisher(
+        IServiceCollection services,
+        IConfigurationSection section,
+        AccountSettings settings,
+        IdentityWebRoutes routes)
+    {
+        var trust = new IdentityBindingTrust(
+            settings.Issuer, settings.Publisher, settings.Workload, [settings.PublicOrigin], settings.ReceiverOrigin)
+        {
+            CallbackPath = AccountSettings.Callback,
+            LogoutReturnPath = AccountSettings.LogoutReturn,
+            RequiredMethods = [],
+            AllowInvitations = true,
+        };
+        services.Configure<IdentityClientOptions>(o => o.DeniedKeyIds = section.GetSection("DeniedKeyIds").Get<string[]>() ?? []);
+#pragma warning disable CA2000 // The mTLS handler factory retains the workload certificate for the lifetime of the host.
+        var certificate = X509Certificate2.CreateFromPemFile(settings.ClientCertificate, settings.ClientPrivateKey);
+#pragma warning restore CA2000
+        services.AddRuntimeSankravIdentity(trust, certificate, routes);
+        services.AddSingleton<AssignedAccount>();
+
+        // Keep the adapter's host and backchannel hint checks for HTTP. Outside a request, select the sole Retail
+        // registration once per scope. The package derives options, credential source and all clients from it.
+        var selector = services.Single(d => d.ServiceType == typeof(IdentityRuntimeConnection)).ImplementationFactory!;
+        services.Replace(ServiceDescriptor.Scoped<IdentityRuntimeConnection>(sp =>
+        {
+            var current = sp.GetRequiredService<AssignedAccount>().Current ?? throw new IdentityClientException("unavailable");
+            if (sp.GetRequiredService<IHttpContextAccessor>().HttpContext is not null && !ReferenceEquals(selector(sp), current))
+            {
+                throw new IdentityClientException("unavailable");
+            }
+
+            return current;
+        }));
+    }
+
     private static void RegisterDelivery(IServiceCollection services, IConfiguration section, bool local)
     {
         services.AddScoped<InvitationDelivery>();
@@ -68,115 +121,6 @@ internal static class AccountHosting
         {
             services.AddHostedService<AccountWorker>();
         }
-    }
-
-    internal static void UseAccounts(this WebApplication app)
-    {
-        var port = app.Services.GetRequiredService<AccountSettings>().ReceiverPort;
-        var origin = app.Services.GetRequiredService<IOptions<IdentityClientOptions>>().Value.PublicOrigin;
-        app.Use(async (http, next) =>
-        {
-            var request = http.Request;
-            var receiver = request.Path.StartsWithSegments("/internal/identity");
-            if (receiver != (http.Connection.LocalPort == port))
-            {
-                http.Response.StatusCode = 404;
-                return;
-            }
-
-            if (request.Path.StartsWithSegments("/api/identity"))
-            {
-                http.Response.Headers["Referrer-Policy"] = "no-referrer";
-                if (!request.IsHttps || !string.Equals("https://" + request.Host, origin, StringComparison.OrdinalIgnoreCase)
-                    || request.Headers.Origin.Count > 1
-                    || request.Headers.Origin.Count == 1 && !string.Equals(request.Headers.Origin[0], origin,
-                        StringComparison.OrdinalIgnoreCase))
-                {
-                    http.Response.StatusCode = 400;
-                    return;
-                }
-
-                if (IsStart(request) && (!await http.RequestServices.GetRequiredService<StartLimit>().CheckAsync(http)
-                    || !await BindBrowserAsync(http)))
-                {
-                    return;
-                }
-            }
-
-            try
-            {
-                await next();
-            }
-            catch (AccountUnavailableException) when (!http.Response.HasStarted)
-            {
-                http.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
-                http.Response.Headers.RetryAfter = "5";
-                var error = Application.Common.Errors.Errors.Account.AccessUnavailable;
-                await http.Response.WriteAsJsonAsync(new
-                {
-                    type = "about:blank",
-                    title = error.Description,
-                    status = 503,
-                    code = error.Code,
-                    traceId = http.TraceIdentifier,
-                });
-            }
-        });
-        app.MapGroup(string.Empty)
-            .WithMetadata(new LicenceActionAttribute(LicenceAction.Authentication))
-            .MapSankravIdentityWeb("/api/identity");
-        app.MapGroup(string.Empty)
-            .WithMetadata(new LicenceActionAttribute(LicenceAction.InternalService))
-            .MapSankravIdentityReceivers();
-    }
-
-    private static async Task<bool> BindBrowserAsync(HttpContext http)
-    {
-        var request = http.Request;
-        var cookie = request.Cookies[AppAttempts.Cookie];
-        if (!AppAttempts.Valid(cookie) || !request.HasJsonContentType()
-            || !string.Equals(request.Path.Value?.TrimEnd('/'), "/api/identity/start", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        // Inspect only the bounded start flags. The package still validates the exact request and CSRF token.
-        var bytes = new byte[2049];
-        request.EnableBuffering(2049, 2049);
-        var size = await request.Body.ReadAtLeastAsync(bytes, bytes.Length, false, http.RequestAborted);
-        request.Body.Position = 0;
-        if (size < bytes.Length)
-        {
-            try
-            {
-                using var body = System.Text.Json.JsonDocument.Parse(bytes.AsMemory(0, size));
-                var root = body.RootElement;
-                if (root.ValueKind == System.Text.Json.JsonValueKind.Object && root.TryGetProperty("returnPage", out var page)
-                    && page.ValueKind == System.Text.Json.JsonValueKind.String && page.GetString() == "/app-return")
-                {
-                    var hash = AccountTokens.HashToken(cookie!);
-                    var shared = root.TryGetProperty("sharedDevice", out var flag) && flag.ValueKind == System.Text.Json.JsonValueKind.True;
-                    var fresh = root.TryGetProperty("forceFresh", out var force) && force.ValueKind == System.Text.Json.JsonValueKind.True;
-                    http.RequestServices.GetRequiredService<AppCorrelation>().Start = shared ? hash + "!" : fresh ? hash + "+" : hash;
-                }
-
-                return true;
-            }
-            catch (System.Text.Json.JsonException)
-            {
-                // Return the same neutral malformed-request response as the package.
-            }
-        }
-
-        http.Response.StatusCode = 400;
-        return false;
-    }
-
-    private static bool IsStart(HttpRequest request)
-    {
-        var path = request.Path.Value?.TrimEnd('/');
-        return string.Equals(path, "/api/identity/start", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(path, "/api/identity/invitation", StringComparison.OrdinalIgnoreCase);
     }
 }
 

@@ -1,20 +1,19 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, sep } from 'node:path';
+import { join, sep } from 'node:path';
 import ts from 'typescript';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../../../../', import.meta.url));
 const members = [
   'src/frontend/sankrav-retail',
-  'src/frontend/licensing',
   'src/frontend/shared/ui',
   'src/frontend/shared/api',
 ];
 const manifest = (directory: string) => join(root, directory, 'package.json');
 
-test('both web apps and their shared packages resolve one installed Angular core', () => {
+test('Retail and its shared packages resolve one installed Angular core', () => {
   expect(existsSync(manifest('src/frontend'))).toBe(true);
   expect(existsSync(join(root, 'src/frontend/bun.lock'))).toBe(true);
   expect(existsSync(join(root, 'src/frontend/sankrav-retail/bun.lock'))).toBe(false);
@@ -26,7 +25,7 @@ test('both web apps and their shared packages resolve one installed Angular core
   expect(JSON.parse(readFileSync(packages[0], 'utf8')).version).toBe('22.3.0');
 });
 
-test('admin and shared code have no dependencies on merchant applications or POS libraries', async () => {
+test('shared code have no dependencies on merchant applications or POS libraries', async () => {
   const merchantApp = join(root, 'src/frontend/sankrav-retail') + sep;
   const merchantOnly = /^(?:sankrav\.retail(?:\/|$)|@angular\/service-worker(?:\/|$)|@ngrx\/|@zxing\/)/;
   const signalR = /^@microsoft\/signalr(?:\/|$)/;
@@ -58,13 +57,10 @@ test('admin and shared code have no dependencies on merchant applications or POS
       }
     }
   }
-
-  const adminConfig = readFileSync(join(dirname(manifest(members[1])), 'angular.json'), 'utf8');
-  expect(adminConfig).not.toContain('"serviceWorker"');
 });
 
 test('shared peer ranges are satisfied by the versions the apps use', () => {
-  for (const member of members.slice(2)) {
+  for (const member of members.slice(1)) {
     const { peerDependencies } = JSON.parse(readFileSync(manifest(member), 'utf8'));
     for (const [name, range] of Object.entries<string>(peerDependencies)) {
       const resolve = (directory: string) =>
@@ -72,10 +68,7 @@ test('shared peer ranges are satisfied by the versions the apps use', () => {
       const installed = realpathSync(resolve(member));
       const { version } = JSON.parse(readFileSync(installed, 'utf8'));
       expect(Bun.semver.satisfies(version, range), name).toBe(true);
-      expect(members.slice(0, 2).map((app) => realpathSync(resolve(app)))).toEqual([
-        installed,
-        installed,
-      ]);
+      expect(realpathSync(resolve(members[0]))).toBe(installed);
     }
   }
 });

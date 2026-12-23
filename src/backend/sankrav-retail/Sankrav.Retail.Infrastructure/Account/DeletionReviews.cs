@@ -88,6 +88,7 @@ internal sealed class DeletionReviews(
         var body = new ProductReviewResponse(id, item.Subject, item.CaseId, status, revision);
         using var message = new HttpRequestMessage(HttpMethod.Post, issuer + "/api/v2/review-responses");
         var secret = await credentials.GetAsync(options.Value.CredentialReferences.Signals, ct);
+        message.Headers.Add("X-Sankrav-Product", options.Value.Product);
         message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secret);
         message.Content = JsonContent.Create(body, ContractJson.Default.ProductReviewResponse);
         using var http = clients.CreateClient("SankravIdentity");

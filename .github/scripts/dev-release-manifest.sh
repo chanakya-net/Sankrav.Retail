@@ -10,19 +10,15 @@ image_prefix="$(printf '%s' "$image_prefix" | tr '[:upper:]' '[:lower:]')"
 
 manifest_jq_defs='
   def merchant: ["api", "web", "migrate", "hsn-finder"];
-  def licensing: ["licensing-api", "licensing-web", "licensing-migrate"];
-  def known_keys: [merchant, licensing, (merchant + licensing)] | map(sort);
   def app_images: {
     "merchant-api": ["api", "migrate"],
     "merchant-web": ["web"],
-    "hsn-finder": ["hsn-finder"],
-    "licensing-api": ["licensing-api", "licensing-migrate"],
-    "provider-console": ["licensing-web"]
+    "hsn-finder": ["hsn-finder"]
   };
   def validate_manifest($sha; $attempt; $prefix):
     select(.commit == $sha and .attempt == $attempt)
     | .images
-    | select(type == "object" and (keys as $keys | any(known_keys[]; . == $keys)))
+    | select(type == "object" and (keys == (merchant | sort)))
     | select(all(to_entries[]; .key as $key | .value
         | type == "string" and startswith($prefix + $key + "@")
           and (split("@") | length == 2 and (.[1] | test("^sha256:[a-f0-9]{64}$")))));

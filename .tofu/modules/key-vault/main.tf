@@ -31,8 +31,7 @@ resource "azurerm_key_vault" "main" {
   # Public, consistent with the rest of this estate.
   # Container Apps egress addresses are neither stable nor
   # published, so an IP allowlist here would block the only caller that matters.
-  # The control that stands in its place is RBAC: no principal outside the two
-  # role assignments below can read a secret.
+  # RBAC restricts access to this Retail vault.
   public_network_access_enabled = true
 }
 

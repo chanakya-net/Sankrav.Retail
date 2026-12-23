@@ -3,11 +3,12 @@ import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { JoinedShop } from '../../../core/auth/account-attempt';
 import { AccountAccess } from '../../../core/auth/account-access';
 import { captureEntry, takeEntry } from '../../../core/auth/account-entry';
 import { AccountNavigation } from '../../../core/auth/account-navigation';
 import { AuthService } from '../../../core/auth/auth.service';
-import { rememberCoverageShare } from '../../../core/auth/pending-coverage-share';
+import { hasCoverageShare, rememberCoverageShare } from '../../../core/auth/pending-coverage-share';
 import { OwnerIntent } from '../../../core/auth/owner-intent';
 import { LocalizationService } from '../../../core/i18n/localization.service';
 import { LoginPageComponent } from './login-page.component';
@@ -16,14 +17,26 @@ const origin = 'https://retail.example.test';
 const accountPortal = 'https://account.example.test';
 const destination = accountPortal + '/sign-in';
 
-async function setup(path: string, query: Record<string, string>, result?: object, hash = '', signedOut = false) {
+async function setup(
+  path: string,
+  query: Record<string, string>,
+  result?: object,
+  hash = '',
+  signedOut = false,
+  continuation?: { joined?: JoinedShop; reopenInvitation?: boolean },
+) {
   const assign = vi.fn();
   vi.stubGlobal('location', { origin, assign, pathname: '/' + path, hash });
   if (hash) captureEntry();
   const account = {
     start: vi.fn().mockResolvedValue(destination),
     bootstrap: vi.fn().mockResolvedValue({ accountPortal }),
-    complete: vi.fn().mockResolvedValue({ result, firstShopUserId: result && 'userId' in result ? result.userId : undefined }),
+    complete: vi.fn().mockResolvedValue({
+      result,
+      firstShopUserId: result && 'outcome' in result && result.outcome === 'second-factor-needed' && 'userId' in result
+        ? result.userId : undefined,
+      ...continuation,
+    }),
     discard: vi.fn(),
     signedOut: () => signedOut,
   };
@@ -85,7 +98,7 @@ describe('Retail Account entry', () => {
     const result = { outcome: 'second-factor-needed', userId: 'user' };
     const { account, auth, router, assign } = await setup('login', { complete: '1' }, result);
     expect(auth.applyAuthResult).not.toHaveBeenCalled();
-    expect(account.start).toHaveBeenCalledExactlyOnceWith('web', null, true, undefined, 'user');
+    expect(account.start).toHaveBeenCalledExactlyOnceWith('web', null, true, { firstShopUserId: 'user' });
     expect(assign).toHaveBeenCalledWith(destination);
     expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
@@ -98,6 +111,49 @@ describe('Retail Account entry', () => {
     const { account, router } = await setup('login', { complete: '1' }, { outcome: 'signed-in', session });
     expect(account.start).not.toHaveBeenCalled();
     expect(router.navigateByUrl).toHaveBeenCalledWith('/', { replaceUrl: true });
+  });
+});
+
+describe('Retail invitations', () => {
+  const joined = { userId: 'user', shopId: 'shop' };
+
+  it('starts an ordinary sign-in for the joined shop without applying any session', async () => {
+    const result = { outcome: 'joined', ...joined };
+    const { auth, account, assign, router } = await setup('login', { complete: '1' }, result);
+    expect(auth.applyAuthResult).not.toHaveBeenCalled();
+    expect(account.start).toHaveBeenCalledExactlyOnceWith('web', null, false, { joined });
+    expect(assign).toHaveBeenCalledWith(destination);
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('consumes a pending coverage share only after the follow-up sign-in succeeds', async () => {
+    const shared = '/billing/share/shop/11111111-1111-4111-8111-111111111111';
+    rememberCoverageShare(shared);
+    const invitation = await setup('login', { complete: '1' }, { outcome: 'joined', ...joined });
+    expect(invitation.router.navigateByUrl).not.toHaveBeenCalled();
+    expect(hasCoverageShare()).toBe(true);
+
+    TestBed.resetTestingModule();
+    const session = { user: { id: joined.userId }, activeShopId: joined.shopId, shops: [{ shopId: joined.shopId }] };
+    const signedIn = await setup('login', { complete: '1' }, { outcome: 'signed-in', session }, '', false, { joined });
+    expect(signedIn.auth.applyAuthResult).toHaveBeenCalledWith(session);
+    expect(signedIn.router.navigateByUrl).toHaveBeenCalledWith(shared, { replaceUrl: true });
+    expect(hasCoverageShare()).toBe(false);
+  });
+
+  it('keeps the joined shop through an owner step-up on the subsequent sign-in', async () => {
+    const result = { outcome: 'second-factor-needed' };
+    const { account, page } = await setup('login', { complete: '1' }, result, '', false, { joined });
+    await page.start();
+    expect(account.start).toHaveBeenCalledExactlyOnceWith('web', null, true, { joined });
+  });
+
+  it('provides enrollment and reopen guidance instead of retrying an invitation as an ordinary sign-in', async () => {
+    const result = { outcome: 'second-factor-needed' };
+    const { element, account, page } = await setup('login', { complete: '1' }, result, '', false, { reopenInvitation: true });
+    expect(page.details()).toBe(accountPortal + '/Account/Security');
+    expect(element.querySelector('.ib-auth-body button')).toBeNull();
+    expect(account.start).not.toHaveBeenCalled();
   });
 });
 

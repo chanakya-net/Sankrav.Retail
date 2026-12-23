@@ -1,34 +1,31 @@
 // Copy to terraform.tfvars and fill in. That file is gitignored.
-subscription_id = "00000000-0000-0000-0000-000000000000"
-location             = "centralindia"
-postgres_location    = "indiasouthcentral"
-resource_group_name  = "intellibill-close-ring1"
-postgres_server_name = "intellibill-close-ring1-pg-hyd"
-key_vault_name       = "intellibill-ring1-dev-kv"
-admin_object_id      = "00000000-0000-0000-0000-000000000000"
-admin_principal_name = "operator@example.com"
+subscription_id     = "00000000-0000-0000-0000-000000000000"
+location            = "centralindia"
+resource_group_name = "Sankrav-dev-Retail"
+key_vault_name      = "kv-sankrav-retail-dev"
 
-
-// Object IDs that may write Key Vault secret values in Phase 9.
+// Object IDs that may write Key Vault secret values during bootstrap.
 // az ad signed-in-user show --query id -o tsv
 secret_officer_object_ids = ["00000000-0000-0000-0000-000000000000"]
 
-// The default references new-relic-api-key in Key Vault. Set null only for
-// first-time provisioning before the key has been entered out of band.
-// new_relic_api_key_secret_name = null
-
-// Only for first-time placeholder provisioning before the Dev vault is populated.
-// Remove this override after the SMTP and outbox secrets and grants are ready.
-// enable_mail_delivery = false
-
-// Remove the placeholder override when the Finder secrets are available in the Dev vault.
-// See the Secrets step in .tofu/README.md for the required names.
-// enable_hsn_finder_secrets = false
 // gst_lookup_provider = "IndiaCos" # Use "GstinApi" to switch GST registration providers.
 
 // Merchant audit trail storage (separate account from tenant-files).
 // Keep audit_retention_days = 1 (unlocked) in Dev so the environment stays rebuildable;
 // production uses 2920 days (8 years) and locks the WORM policy via runbook.
-audit_storage_account_name = "intelibilldevaudit"
+audit_storage_account_name = "stsankravretailaudit"
 audit_storage_replication  = "Standard_LRS"
 audit_retention_days       = 1
+
+// Keep the first verified main release stable. Copy the images object from its dev-release.json.
+// initial_images = { api = "...", migrate = "...", web = "...", hsn-finder = "..." }
+// Verify these against the actual Container Apps environment before onboarding.
+// proxy_cidrs = ["100.100.0.0/17"]
+// Enable after the DNS CNAME and TXT records are present.
+// merchant_hostname = "retail.sankrav.com"
+// alert_email = "ops@example.org"
+// mobile_links = {
+//   android_package = "com.sankrav.retail.staging"
+//   android_cert_sha256 = "REPLACE_WITH_COLON_SEPARATED_FINGERPRINT"
+//   apple_app_id = "TEAMIDHERE.com.sankrav.retail.staging"
+// }

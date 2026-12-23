@@ -5,8 +5,6 @@
 # Reads changed paths on stdin, one per line, and prints GitHub Actions outputs:
 #
 #   merchant_web=true|false
-#   admin_web=true|false
-#   licensing_backend=true|false
 #   mobile_android=true|false
 #   mobile_ios=true|false
 #   mobile_checks=true|false
@@ -17,35 +15,10 @@
 # Run with --all to select everything (manual runs, or when the changed range
 # cannot be determined).
 #
-# Ownership follows the directory layout, with shared code fanning out to every
-# consumer:
-#
-#   merchant backend    src/backend/sankrav-retail, src/backend/tests/sankrav-retail,
-#                       src/backend/tests/release
-#   licensing backend   src/backend/licensing, src/backend/tests/licensing,
-#                       src/backend/tests/contracts/licensing
-#   both backends       src/backend/shared, scripts/db, scripts/dev,
-#                       src/docker/docker-compose.yml
-#   merchant web        src/frontend/sankrav-retail
-#   HSN finder          src/backend/hsn-finder-ai, src/backend/tests/hsn-finder-ai
-#   admin web           src/frontend/licensing
-#   both web apps       src/frontend/shared, src/frontend/package.json,
-#                       src/frontend/bun.lock
-#   everything          the workflow and its scripts, the shared MSBuild/SDK
-#                       files and full solution in src/backend, .dockerignore
-#
-# The consumer regression suites in src/backend/tests/shared run with the merchant
-# or licensing suite. A test source file directly in src/backend/tests/shared is
-# compiled into both integration projects, so it selects both backend suites.
-# The licensing unit, integration and acceptance projects all sit under
-# src/backend/tests/licensing and run with the licensing suite. Documentation never selects anything.
 set -euo pipefail
 
 merchant_backend=false
-licensing_backend=false
-shared_regressions=false
 merchant_web=false
-admin_web=false
 hsn_finder=false
 mobile_android=false
 mobile_ios=false
@@ -58,10 +31,7 @@ select_mobile() {
 
 select_all() {
   merchant_backend=true
-  licensing_backend=true
-  shared_regressions=true
   merchant_web=true
-  admin_web=true
   hsn_finder=true
 }
 
@@ -132,49 +102,38 @@ classify() {
     .github/workflows/build.yml | .github/scripts/* | \
       eng/* | src/docker/docker-compose.identity.yml | scripts/identity/* | \
       src/backend/NuGet.Config | src/backend/Directory.Build.props | src/backend/Directory.Packages.props | \
-      src/backend/global.json | src/backend/Sankrav.Retail.slnx | \
+      src/backend/global.json | src/backend/sankrav-retail/Sankrav.Retail.slnx | \
       .dockerignore)
       select_all
       ;;
     .editorconfig | src/backend/Directory.Build.targets | scripts/quality/SourceSizeAnalyzer.cs)
       merchant_backend=true
-      licensing_backend=true
       hsn_finder=true
       ;;
     src/backend/shared/* | scripts/db/* | scripts/dev/* | src/docker/*)
       merchant_backend=true
-      licensing_backend=true
       ;;
     src/backend/sankrav-retail/* | src/backend/tests/sankrav-retail/* | src/backend/tests/release/*)
       merchant_backend=true
       ;;
-    src/backend/licensing/* | src/backend/tests/licensing/* | src/backend/tests/contracts/licensing/*)
-      licensing_backend=true
+    src/backend/tests/contracts/licensing/shop-trial-* | src/backend/tests/contracts/licensing/offline-permit-* | \
+      src/backend/tests/contracts/licensing/shop-trading-authority-* | src/backend/tests/contracts/licensing/legacy-queue-*)
+      merchant_backend=true
+      merchant_web=true
       ;;
+    src/backend/tests/contracts/licensing/*) ;;
     # Merchant backend unit tests and the merchant web specs both read these contracts.
     src/backend/tests/contracts/*)
       merchant_backend=true
       merchant_web=true
       ;;
-    # Files linked into the merchant and licensing integration projects (IntegrationTestRuntime.cs,
-    # RouteInventoryRows.cs and the like) sit directly in src/backend/tests/shared and compile into both suites.
-    src/backend/tests/shared/*/*)
-      shared_regressions=true
-      ;;
-    src/backend/tests/shared/*)
-      merchant_backend=true
-      licensing_backend=true
-      shared_regressions=true
-      ;;
+    src/backend/tests/shared/*/*) ;;
+    src/backend/tests/shared/*) merchant_backend=true ;;
     src/frontend/shared/* | src/frontend/package.json | src/frontend/bun.lock)
       merchant_web=true
-      admin_web=true
       ;;
     src/frontend/sankrav-retail/*)
       merchant_web=true
-      ;;
-    src/frontend/licensing/*)
-      admin_web=true
       ;;
     src/backend/hsn-finder-ai/* | src/backend/tests/hsn-finder-ai/*)
       hsn_finder=true
@@ -196,22 +155,9 @@ if [ "$mobile_android" = true ] || [ "$mobile_ios" = true ]; then
   mobile_checks=true
 fi
 
-# The consumer regression suites compile against both backends, so they ride
-# along with whichever backend suite runs first instead of paying for a build
-# of their own. They get their own suite only when nothing else is selected.
 suites=()
-shared_roots=" tests/shared"
-if [ "${merchant_backend}" = true ]; then
-  suites+=("{\"name\":\"merchant\",\"roots\":\"tests/sankrav-retail${shared_roots}\"}")
-  shared_roots=""
-fi
-if [ "${licensing_backend}" = true ]; then
-  suites+=("{\"name\":\"licensing-1\",\"roots\":\"tests/licensing${shared_roots}\",\"shard\":\"1/2\"}")
-  suites+=('{"name":"licensing-2","roots":"tests/licensing/integration","shard":"2/2"}')
-  shared_roots=""
-fi
-if [ -n "${shared_roots}" ] && [ "${shared_regressions}" = true ]; then
-  suites+=('{"name":"shared","roots":"tests/shared"}')
+if [ "$merchant_backend" = true ]; then
+  suites+=('{"name":"merchant","roots":"tests/sankrav-retail"}')
 fi
 if [ "${hsn_finder}" = true ]; then
   suites+=('{"name":"hsn-finder","roots":"tests/hsn-finder-ai"}')
@@ -220,14 +166,9 @@ fi
 images=()
 release_images=()
 merchant_release=false
-licensing_release=false
 if [ "$merchant_backend" = true ] || [ "$merchant_web" = true ] || [ "$hsn_finder" = true ]; then
   merchant_release=true
 fi
-if [ "$licensing_backend" = true ] || [ "$admin_web" = true ]; then
-  licensing_release=true
-fi
-
 image() {
   local name="$1" dockerfile="$2" tag="$3" validate="$4" release="$5" package="${6:-$1}"
   if [ "$validate" = true ]; then
@@ -239,10 +180,7 @@ image() {
 }
 image api src/backend/sankrav-retail/Dockerfile sankrav-retail-api-pr "$merchant_backend" "$merchant_release"
 image migrate src/backend/sankrav-retail/Dockerfile.migrate sankrav-retail-migrate-pr "$merchant_backend" "$merchant_release"
-image licensing-api src/backend/licensing/Dockerfile sankrav-retail-licensing-api-pr "$licensing_backend" "$licensing_release"
-image licensing-migrate src/backend/licensing/Dockerfile.migrate sankrav-retail-licensing-migrate-pr "$licensing_backend" "$licensing_release"
 image web src/frontend/sankrav-retail/Dockerfile sankrav-retail-web-pr "$merchant_web" "$merchant_release"
-image admin-web src/frontend/licensing/Dockerfile sankrav-retail-admin-web-pr "$admin_web" "$licensing_release" licensing-web
 image hsn-finder src/backend/hsn-finder-ai/Dockerfile sankrav-retail-hsn-finder-pr "$hsn_finder" "$merchant_release"
 
 join() {
@@ -251,8 +189,6 @@ join() {
 }
 
 printf 'merchant_web=%s\n' "${merchant_web}"
-printf 'admin_web=%s\n' "${admin_web}"
-printf 'licensing_backend=%s\n' "${licensing_backend}"
 printf 'mobile_android=%s\n' "${mobile_android}"
 printf 'mobile_ios=%s\n' "${mobile_ios}"
 printf 'mobile_checks=%s\n' "${mobile_checks}"

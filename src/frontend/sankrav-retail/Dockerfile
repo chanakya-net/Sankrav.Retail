@@ -15,7 +15,6 @@ RUN apt-get update \
 # Copy the package.json and bun.lock files
 COPY src/frontend/package.json src/frontend/bun.lock src/frontend/
 COPY src/frontend/sankrav-retail/package.json src/frontend/sankrav-retail/
-COPY src/frontend/licensing/package.json src/frontend/licensing/
 COPY src/frontend/shared/api/package.json src/frontend/shared/api/
 COPY src/frontend/shared/ui/package.json src/frontend/shared/ui/
 

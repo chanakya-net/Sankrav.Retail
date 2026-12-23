@@ -5,7 +5,7 @@
 # passed as plain env vars (via hsn_ai_endpoint / hsn_ai_model) to avoid
 # unnecessary Key Vault secret polling.
 locals {
-  hsn_finder_name        = "intelibill-${local.env}-hsn-finder"
+  hsn_finder_name        = "ca-retail-hsn-${local.env}"
   hsn_finder_origin      = "https://${local.hsn_finder_name}.internal.${module.environment_infrastructure.environment_default_domain}"
   hsn_ai_endpoint_direct = var.hsn_ai_endpoint != null && trimspace(var.hsn_ai_endpoint) != "" ? trimspace(var.hsn_ai_endpoint) : null
   hsn_ai_model_direct    = var.hsn_ai_model != null && trimspace(var.hsn_ai_model) != "" ? trimspace(var.hsn_ai_model) : null
@@ -48,7 +48,7 @@ locals {
 }
 
 resource "azurerm_user_assigned_identity" "hsn_finder" {
-  name                = "id-hsn-finder-app-${local.env}"
+  name                = "id-retail-hsn-${local.env}"
   resource_group_name = data.azurerm_resource_group.main.name
   location            = var.location
 }
@@ -109,7 +109,7 @@ resource "azurerm_container_app" "hsn_finder" {
 
     container {
       name   = "hsn-finder"
-      image  = lookup(local.deployed_app_images, local.hsn_finder_name, var.bootstrap_image)
+      image  = lookup(local.deployed_app_images, local.hsn_finder_name, var.initial_images.hsn-finder)
       cpu    = 0.25
       memory = "0.5Gi"
 

@@ -47,8 +47,7 @@ public sealed partial class MembershipLifecycleIntegrationTests
         (await InviteAsync(client, ownerShopToken, shopId, invitedEmail)).EnsureSuccessStatusCode();
         var (invitationId, token) = await AccountTestSession.ReadInvitationAsync(_factory, invitedEmail);
 
-        // Two clients redeem the same link at once. The barrier makes both requests leave
-        // together, so this exercises the row lock rather than just replay rejection.
+        // Only the winner can exchange the shared handoff for membership evidence.
         var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var attempts = Enumerable.Range(0, 4)
             .Select(async _ =>
@@ -61,10 +60,13 @@ public sealed partial class MembershipLifecycleIntegrationTests
         var responses = await Task.WhenAll(attempts);
 
         var results = await Task.WhenAll(responses.Select(r => r.Content.ReadFromJsonAsync<JsonElement>()));
-        var accepted = Assert.Single(results, r => r.GetProperty("outcome").GetString() == "signed-in");
+        var accepted = Assert.Single(results, r => r.GetProperty("outcome").GetString() == "joined");
         Assert.Equal(3, results.Count(r => r.GetProperty("outcome").GetString() == "access-denied"));
         Assert.Equal(1, await CountMembershipsAsync(shopId, invitedUserId));
-        var session = accepted.GetProperty("session");
+        Assert.Equal(JsonValueKind.Null, accepted.GetProperty("session").ValueKind);
+        Assert.Equal(invitedUserId, accepted.GetProperty("userId").GetGuid());
+        Assert.Equal(shopId, accepted.GetProperty("shopId").GetGuid());
+        var session = await SignInAsync(client, invitedEmail);
         Assert.Equal(shopId, session.GetProperty("activeShopId").GetGuid());
         Assert.Equal("Manager", session.GetProperty("shops")[0].GetProperty("role").GetString());
     }
@@ -356,8 +358,10 @@ public sealed partial class MembershipLifecycleIntegrationTests
         var accepted = await AcceptAsync(invitedEmail, secondToken);
         Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
         var result = await accepted.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal("signed-in", result.GetProperty("outcome").GetString());
-        Assert.Equal("Manager", result.GetProperty("session").GetProperty("shops")[0].GetProperty("role").GetString());
+        Assert.Equal("joined", result.GetProperty("outcome").GetString());
+        Assert.Equal(JsonValueKind.Null, result.GetProperty("session").ValueKind);
+        var session = await SignInAsync(client, invitedEmail);
+        Assert.Equal("Manager", session.GetProperty("shops")[0].GetProperty("role").GetString());
         Assert.Equal(1, await CountMembershipsAsync(shopId, invitedUserId));
     }
 }

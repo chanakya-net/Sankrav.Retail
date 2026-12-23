@@ -10,8 +10,7 @@ function privatePrefix(address: string): number {
   return Infinity;
 }
 
-function trustedPeers(value: string): BlockList {
-  const peers = new BlockList();
+function addTrustedPeer(peers: BlockList, value: string) {
   const [address, prefix, extra] = value.split('/');
   const version = isIP(address);
   if (!version || address.includes('%') || extra !== undefined) throw new Error('Invalid TRUSTED_EDGE address');
@@ -20,17 +19,19 @@ function trustedPeers(value: string): BlockList {
     peers.addAddress(address, family);
   } else {
     const bits = Number(prefix);
-    if (!/^[1-9]\d{0,2}$/.test(prefix) || bits > (version === 4 ? 32 : 128) || bits < privatePrefix(address)) {
+    // Azure Container Apps uses shared address space for internal ingress. Never trust the whole range.
+    const minimum = /^100\.100\./.test(address) ? 17 : privatePrefix(address);
+    if (!/^[1-9]\d{0,2}$/.test(prefix) || bits > (version === 4 ? 32 : 128) || bits < minimum) {
       throw new Error('TRUSTED_EDGE must name a single address or a private subnet');
     }
     peers.addSubnet(address, bits, family);
   }
-  return peers;
 }
 
 export function createEdgeForwarder(publicUrl: URL | null, edge: string | undefined) {
   if (publicUrl && !edge) throw new Error('PUBLIC_ORIGIN requires TRUSTED_EDGE');
-  const peers = edge ? trustedPeers(edge) : null;
+  const peers = new BlockList();
+  for (const value of edge?.split(',') ?? []) addTrustedPeer(peers, value.trim());
   return (req: Pick<IncomingMessage, 'headers' | 'socket'>): boolean => {
     const peer = req.socket.remoteAddress;
     const trusted = peer && peers?.check(peer, isIP(peer) === 6 ? 'ipv6' : 'ipv4');

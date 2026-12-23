@@ -43,6 +43,29 @@ if (publicUrl && (publicUrl.protocol !== 'https:' || publicUrl.href !== publicUr
 }
 const setForwardedHeaders = createEdgeForwarder(publicUrl, process.env['TRUSTED_EDGE']);
 
+// Signed deliveries must never fall through to browser routes, static files or the normal API.
+const receiverOrigin = process.env['RECEIVER_ORIGIN'];
+const receiverTarget = process.env['RECEIVER_TARGET'];
+if (receiverOrigin || receiverTarget) {
+  const receiver = new URL(receiverOrigin ?? '');
+  if (!publicUrl || !receiverTarget || receiver.protocol !== 'https:' ||
+      receiver.origin !== receiverOrigin || receiver.host === publicUrl.host) {
+    throw new Error('A distinct HTTPS receiver and internal destination are required');
+  }
+  const forwardReceiver = createEdgeForwarder(receiver, process.env['TRUSTED_EDGE']);
+  const deliver = createProxyMiddleware({ target: receiverTarget, xfwd: false, on: { error: proxyError } });
+  const allowed = new Set(['/internal/identity/events', '/internal/identity/backchannel-logout']);
+  app.use((req, res, next) => {
+    if (req.headers.host?.toLowerCase() !== receiver.host) return next();
+    res.setHeader('Cache-Control', 'no-store');
+    if (!allowed.has(req.url) || !['HEAD', 'POST'].includes(req.method) || !forwardReceiver(req)) {
+      res.status(404).end();
+      return;
+    }
+    void deliver(req, res, next);
+  });
+}
+
 // Container probes reach the web process directly and never need API or Account access.
 app.get('/health/live', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -54,7 +77,7 @@ app.use((req, res, next) => {
     res.status(400).end();
     return;
   }
-  if (req.path.startsWith('/internal/')) {
+  if (/^\/internal(?:\/|$)/i.test(req.path)) {
     res.status(404).end();
     return;
   }
@@ -112,7 +135,8 @@ app.get('/.well-known/apple-app-site-association', (_req, res) => {
 const apiProxy = apiOrigin
   ? createProxyMiddleware({
       target: apiOrigin,
-      changeOrigin: !publicUrl,
+      // The Azure HTTPS ingress routes on its own Host. The API restores the verified browser origin.
+      changeOrigin: !publicUrl || apiOrigin.startsWith('https://'),
       xfwd: false,
       on: { error: proxyError },
       pathFilter: ['/api/**', '/hubs/**'],

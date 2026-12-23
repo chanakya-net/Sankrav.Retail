@@ -1,145 +1,53 @@
-# Dev Infrastructure
+# Sankrav Retail Dev
 
-OpenTofu for `dev`, the only Azure environment (synthetic test data in one resource group). Use the OpenTofu version pinned in [`.opentofu-version`](.opentofu-version). Design, identities and invariants: [architecture_doc/architecture.md](architecture_doc/architecture.md).
-
-Real `tfvars`, state and saved plans never go in Git.
-
-Dev references the `new-relic-api-key` Key Vault secret by default for Merchant API telemetry (`Sankrav.Retail.Api.Dev`, minimum level `Information`). Populate the secret out of band before deploying; set `new_relic_api_key_secret_name = null` only for initial placeholder provisioning.
+The Retail deployment uses `Sankrav-dev-Retail` and its own state. The separate Common configuration owns PostgreSQL. Read [the ownership and access rules](architecture_doc/architecture.md) before a first deployment. Use a clean checkout. Never reuse a backend cache, saved plan or variable file from a previous environment.
 
 ## Local checks
 
-Run from the repository root:
+Run from the repository root with the CLI pinned in [the version file](.opentofu-version).
 
 ```bash
-tofu -chdir=.tofu/envs/dev init -backend=false
-tofu -chdir=.tofu/envs/dev test
+bash eng/verify-identity.sh
 bash .github/scripts/test-delivery-contracts.sh
-bash .tofu/scripts/tests/check-container-app-egress.test.sh
-bash .tofu/scripts/tests/guard-dev-egress-plan.test.sh
+bash .tofu/scripts/test-retail.sh
 ```
 
-To initialize against remote state:
+The last command initializes providers in a temporary directory with the backend disabled. Tests use mock providers. To exercise the real migration bundle against disposable PostgreSQL, build the migration Dockerfile and pass its local image tag to `bash .github/scripts/tests/retail-migration.test.sh`. The test simulates the Entra principal lookup.
+
+## First deployment
+
+Keep `RELEASE_DEPLOYMENTS_ENABLED` off until the initial rollout is verified. Review each saved plan before applying it. Keep real variables, state, plans, private keys and test accounts outside Git and logs.
+
+1. **Bootstrap.** Select the intended subscription and confirm provider registration and quota. Start with [bootstrap inputs](bootstrap/terraform.tfvars.example). In a private copy without `backend.tf`, initialize locally, plan and apply the bootstrap root. Use the subscription operator with resource and RBAC administration permissions. Grant the operator blob data access for state. Restore `backend.tf` and run `tofu init -migrate-state` using the backend options below. Verify the remote bootstrap state before removing the temporary copy.
+2. **Build.** Run Build on the merged main commit. Confirm the four scanned GHCR digests, anonymous pulls and matching release manifest. Use its `images` object for `initial_images` in the [Dev inputs](envs/dev/terraform.tfvars.example). Keep it stable. A first install must use reviewed Retail images. Later plans discover the live app images.
+3. **Foundation.** Initialize `envs/dev` with fresh state. For the first apply only, target `module.workload_identities`, `module.key_vault` and `module.environment_infrastructure.azurerm_container_app_job.migrate`. This also creates the Container Apps environment. Record the principal IDs from `tofu output -json identities` and outbound IPv4s from the migration job. Verify they are populated. Reconcile a full plan after the staged applies.
+4. **Common handoff.** The Common operator adds `sankrav_retail` alongside existing databases and merges Retail's exact outbound addresses into `application_outbound_ips.retail`. Never replace Garage's entries or open the server to all Azure. Check connection limits across products. Avoid concurrent product releases until PUBLIC access is revoked. As the Common Entra administrator, connect to `postgres` on the Common server with TLS verification and run [bootstrap SQL](../scripts/db/bootstrap-environment-databases.sql) with `-v app_dev_oid=... -v mig_dev_oid=...` using principal IDs. Remove any temporary operator IP rule. Stop if the role mapping or isolation check fails.
+5. **Migrate.** Start `caj-retail-migrate-dev` with the initial reviewed migration image. Wait for the execution to succeed, including restricted runtime grants. The API never migrates at startup.
+6. **Secrets.** Populate the dedicated vault using the approved operator. Supply SMTP, outbox encryption, HSN, GST provider and telemetry values referenced by [mail](envs/dev/mail.tf), [HSN](envs/dev/hsn-finder.tf) and [Dev variables](envs/dev/variables.tf). Generate a dedicated RSA client certificate with clientAuth for the Retail workload. Store the separate PEM certificate and private key under the names in [Account configuration](modules/environment-infrastructure/account.tf). Give Identity only the certificate fingerprint and public registration details. Never reuse a local kit.
+7. **Applications.** Apply a reviewed full Dev plan with `merchant_hostname` empty. Confirm both API ports, HTTPS API proxy, writable key share, verified ingress CIDRs, no public API or HSN ingress, and healthy revisions. Reconcile the complete `tofu output -json postgres` address set with Common. Confirm database connectivity from the API and migrator.
+8. **DNS and TLS.** In DotPlus point `retail` and `retail-receiver` directly at the web FQDN. Use the verification value from `tofu output -json dns` for the corresponding `asuid` TXT records. Verify both resolve to the intended IPv4 destination without redirects or IPv6 records. Leave other records unchanged. Set `merchant_hostname` to `retail.sankrav.com`, review and provision the managed certificates. If Azure requires initial manual hostname binding, bind each issued certificate with SNI and import each binding into `azurerm_container_app_custom_domain.merchant["<label>"]` before a full refresh. AzureRM's uploaded certificate argument cannot represent the managed certificate IDs. Verify a second plan and run `bash .tofu/scripts/check-merchant-hostname.sh Sankrav-dev-Retail retail.sankrav.com`.
+9. **Identity activation.** Follow the sequence below. Enable routine deployment only after successful activation, a clean refreshed plan, and configured environment approvals.
+
+For both roots, supply these backend options to `tofu init` from the relevant directory. Each root declares its own blob and container.
 
 ```bash
-tofu -chdir=.tofu/envs/dev init \
-  -backend-config="subscription_id=$AZURE_SUBSCRIPTION_ID" \
+tofu init -backend-config="subscription_id=$AZURE_SUBSCRIPTION_ID" \
   -backend-config="resource_group_name=$AZURE_RESOURCE_GROUP" \
   -backend-config="storage_account_name=$AZURE_STATE_STORAGE_ACCOUNT_NAME"
 ```
 
-## Workflows and GitHub configuration
+## Identity activation
 
-> **Deployment is paused.** The flow is being rebuilt after the rename to Sankrav Retail. `deploy-dev.yml` stops at its first step, and `build.yml` publishes no images. The steps below describe the flow before the pause.
+Register product `retail`, workload `retail-api-dev` and confidential client `retail-web-dev` with the Identity operator. Use the exact origins and paths in [the Account configuration](envs/dev/account.tf) and [the hosted API](../src/backend/sankrav-retail/Sankrav.Retail.Api/Account/AccountHosting.cs). Enable profile, email and invitations with the standard OpenID flow. Allow the SDK to complete its long poll. No static registration secret files should accompany Publisher mode.
 
-See `.github/workflows/infra-plan.yml`, `deploy-dev.yml`, `build.yml`, and `oidc-smoke-test.yml` for triggers and repository/environment variable bindings.
+Verify the server and application approvals with the Identity operators, run Publisher's reachability checks, publish and activate for testing. Before activation, the web and delivery probes must work while ordinary sign-in returns unavailable. Use the temporary test user and its second factor. Confirm real Retail session issuance, smoke report, link acknowledgement and closure delivery before switching to Live. Reapprove on IP or certificate changes and renew approval before expiry. Restart the API after certificate rotation.
 
-- Both `dev-infra` (`AZURE_CLIENT_ID_INFRA`) and `dev` (`AZURE_CLIENT_ID_DEPLOY`) GitHub environments require reviewers; federated identities trust only those environments, pull requests, and `main`.
-- All Dev deployment actions no-op until `RELEASE_DEPLOYMENTS_ENABLED` is `true`.
+For signed mobile builds use the existing [staging configuration](../src/mobile/README.md) with the approved Retail host and matching package, certificate fingerprint and Apple app identifier. Confirm both well-known association documents and exercise both return links on signed devices. Keep the local development hosts for offline development.
 
 ## Publish and deploy the applications
 
-### One run for a complete release
+Configure immutable repository OIDC subjects and required reviewers on `dev-infra` and `dev`. Use the three bootstrap client outputs for `AZURE_CLIENT_ID_PLAN`, `AZURE_CLIENT_ID_INFRA` and `AZURE_CLIENT_ID_DEPLOY`. Set `AZURE_TENANT_ID` and the backend variables above. Match the identifiers and JSON inputs in [the plan workflow](../.github/workflows/infra-plan.yml) to the reviewed Dev variables, including the initial image map. Keep optional signed mobile links and proxy networks consistent. An empty alert email disables Azure restart notifications. Set `GHCR_PUBLIC` and `RELEASE_DEPLOYMENTS_ENABLED` to true only after verification.
 
-1. Wait for the **Build** on the merged `main` commit to finish publishing both application stacks. If the commit only built one stack, run **Build** manually on `main` for a complete manifest.
-2. Run **Infra and App Deployment** on `main` once. Select `deploy-dev-all` and leave the app checkboxes unticked. This mode uses all apps, requires the [verified merchant hostname](#sankrav-retail-merchant-hostname-cutover) and accepts only a single complete Build for the dispatch commit. The workflow verifies anonymous pulls and the Dev approval gate before it can start infrastructure work.
-3. Review the plan and approve **dev-infra** if infrastructure changes are proposed. The existing plan digest, live settings, image, ingress and TLS checks still apply. If the plan fails or approval is rejected, the application step cannot start.
-4. Approve **dev** in that same run after checking the image digests. The workflow runs migrations and runtime grants, rolls out the verified images, then checks both web apps and the merchant hostname. A failed application release attempts image rollback. Infrastructure changes and database migrations remain in place.
+Run Infra and App Deployment manually on main. Full delivery verifies a complete Build for the dispatch commit before infrastructure review. Infrastructure-only runs review the plan digest. App-only runs allow a selection from verified main builds. Selecting the API includes its migration. Review digests and commit differences before approving. Failed rollout checks attempt to restore previous images in reverse order. Database changes and infrastructure remain applied.
 
-### Separate releases
-
-Use `apply-dev-infrastructure` for infrastructure alone. For a selective application release, choose `deploy-dev-apps` and tick the apps to deploy. This mode can use an earlier verified Build for an unchanged stack. Unticked apps keep their images. Both application modes require public packages and `GHCR_PUBLIC=true`.
-
-Public smoke checks do not sign in; exercise sign-in, mail, and signed API-to-API calls manually when touched.
-
-## First deployment
-
-For a new subscription or resource group. Keep `RELEASE_DEPLOYMENTS_ENABLED` off until step 8 passes.
-
-1. **Subscription.** Select the subscription explicitly, register required resource providers (both roots disable automatic registration), and verify Central India Container Apps quota.
-2. **Bootstrap.** Copy `bootstrap/` without `backend.tf` to a private directory, populate `terraform.tfvars` from `terraform.tfvars.example` (import `azurerm_resource_group.shared` if pre-existing), and apply a reviewed plan. Restore `backend.tf` and run `tofu init -migrate-state` (`bootstrap.tfstate` in `tfstate`). Requires subscription `Owner` (or `Contributor` + `User Access Administrator`) plus `Storage Blob Data Contributor`.
-3. **GitHub.** Configure the `dev-infra` and `dev` environments, reviewers, and workflow variables.
-4. **Database first.** Initialize `envs/dev` with `enable_mail_delivery = false` and `enable_hsn_finder_secrets = false`. Apply `-target=module.database` with an empty firewall allowlist first, then apply the full root (apps start on placeholder images).
-5. **Firewall.** Discover Container Apps outbound IPs and guard the plan before applying:
-
-   ```bash
-   advertised="$(.tofu/scripts/check-container-app-egress.sh --list-advertised \
-     --environment dev --resource-group "$AZURE_RESOURCE_GROUP")"
-   export TF_VAR_container_apps_outbound_ips
-   TF_VAR_container_apps_outbound_ips="$(jq -c '.dev' <<<"$advertised")"
-   tofu -chdir=.tofu/envs/dev plan -out=dev.tfplan
-   .tofu/scripts/guard-dev-egress-plan.sh --plan-file .tofu/envs/dev/dev.tfplan \
-     --resource-group "$AZURE_RESOURCE_GROUP" --postgres-server "$TOFU_DEV_POSTGRES_SERVER_NAME"
-   ```
-
-6. **Secrets.** Populate Key Vault secrets out of band, grant the Licensing API identity secret-scoped read access on the four shared SMTP secrets (OpenTofu grants `Key Vault Secrets User` on the Dev vault only to the Merchant API), then remove both `tfvars` overrides and re-apply:
-   - Dev vault: `dotplus-smtp-host`, `dotplus-smtp-username`, `dotplus-smtp-password`, `dotplus-smtp-from-email` (feeding Merchant `Email__*` and Licensing `AdminMail__*`), `identity-mail-aes-key` (base64 32-byte `Identity__OutboxKey`), `hsn-service-api-key`, `hsn-ai-api-key` (plus `hsn-ai-endpoint` and `hsn-ai-model` unless set via `TOFU_DEV_HSN_AI_*` variables), `hsn-gst-indiacos-api-key`, and `hsn-gst-gstinapi-api-key`.
-   - Sankrav Retail Admin vault: two independent base64 32-byte keys (`console-mfa-v1`, `console-session-signing`), plus Razorpay Test Mode keys (`razorpay-test-key-id`, `razorpay-test-key-secret`).
-
-   ```bash
-   vault_id="$(tofu -chdir=.tofu/envs/dev output -json key_vault | jq -r .id)"
-   principal="$(tofu -chdir=.tofu/envs/dev output -json licensing | jq -r .identities.app.principal_id)"
-   for name in dotplus-smtp-host dotplus-smtp-username dotplus-smtp-password dotplus-smtp-from-email; do
-     az role assignment create --role "Key Vault Secrets User" --assignee-object-id "$principal" \
-       --assignee-principal-type ServicePrincipal --scope "$vault_id/secrets/$name"
-   done
-   ```
-7. **Database roles.** As the Entra administrator, run [bootstrap-environment-databases.sql](../scripts/db/bootstrap-environment-databases.sql) using `app_dev_oid`/`mig_dev_oid` (`tofu output -json identities`) and `lic_app_dev_oid`/`lic_mig_dev_oid` (`tofu output -json licensing`):
-   - Pass the exact principal name Azure returns — PostgreSQL can shorten long Entra names.
-   - Connect with `psql` using an Entra access token (`az account get-access-token --resource https://ossrdbms-aad.database.windows.net --query accessToken -o tsv`), because password sign-in is disabled.
-   - Remove any temporary operator firewall rule afterwards. A client IP missing from `allowed_ip_rules` manifests as a **connection time-out**, not a refusal.
-8. **Pre-release checks.** From inside the Container Apps environment, verify each of the four DB identities signs into its own database and is refused by the other, internal HTTPS origins answer, each API signs with its vault keys, and a second Licensing API start reads a file written to its persistent key share.
-9. **First release.** Enable `RELEASE_DEPLOYMENTS_ENABLED` and deploy per [Publish and deploy the applications](#publish-and-deploy-the-applications). After migrations finish, run [bootstrap-environment-databases.sql](../scripts/db/bootstrap-environment-databases.sql) a **second time** with `-v post_migration=true`, run [verify-dev-runtime-isolation.sql](../scripts/db/verify-dev-runtime-isolation.sql) as each runtime API identity, bootstrap the [first provider owner](../src/backend/licensing/README.md#first-provider-owner), and verify [signed channels](../docs/licensing-rollout.md#signed-channels) both ways.
-
-## Operations
-
-- **Licence enforcement switch.** Setting `Licensing__EnforcementEnabled` (`envs/dev/peer-signing.tf`) to `"false"` pauses activation of further shops without unlocking already-enforced shops ([licensing rollout](../docs/licensing-rollout.md#grants-ingress-and-switches)).
-- **Catalogue publication.** `CataloguePublication__Mode = "Live"` confirms publication live in Sankrav Retail Admin with the Licensing Manager's enrolled TOTP code; no draft snapshot hashes are pinned in OpenTofu.
-- **Audit WORM teardown, table rotator, and production lock.**
-  - Azure exposes a `default` immutability policy on the `audit` container even before retention is enabled; OpenTofu updates it in place (`azapi_update_resource`), and removing the OpenTofu resource leaves the policy active in Azure. For an intentional Dev teardown of a nonempty `audit` container, delete the unlocked policy using its current ETag first.
-  - Trigger the daily table rotator job on demand when tables need immediate creation or cleanup:
-
-    ```bash
-    az containerapp job start \
-      --name intelibill-dev-audit-rotator \
-      --resource-group "$AZURE_RESOURCE_GROUP"
-    ```
-
-  - **Production WORM lock (never in OpenTofu):** keep Dev unlocked so it stays rebuildable. In production, after setting `audit_retention_days = 2920` and verifying an append and read, lock the policy manually with its ETag (irreversible until all retention periods expire):
-
-    ```bash
-    etag="$(az storage container immutability-policy show \
-      --account-name "$AUDIT_ACCOUNT" \
-      --container-name audit \
-      --resource-group "$AZURE_RESOURCE_GROUP" \
-      --query etag -o tsv)"
-    az storage container immutability-policy lock \
-      --account-name "$AUDIT_ACCOUNT" \
-      --container-name audit \
-      --resource-group "$AZURE_RESOURCE_GROUP" \
-      --if-match "$etag"
-    ```
-
-- **Firewall-only change.** Plan with `-target=module.database.azurerm_postgresql_flexible_server_firewall_rule.allowed` and inspect the saved plan for unintended dependency diffs.
-- **Replacing the Container Apps environment.** Pause deployments, keep old egress IPs in `retained_container_apps_outbound_ips` alongside the new IPs until the new path is verified, then remove old rules in a reviewed plan.
-
-## Sankrav Retail merchant hostname cutover
-
-The hostname is opt-in. Leave `TOFU_DEV_MERCHANT_HOSTNAME` unset until the verified binding is imported. Preserve the existing resource group, Container Apps, databases, DNS delegation, Key Vaults, role names and state addresses. Renaming those identifiers can cause replacement or loss of access. The generic `domain_name` variable creates an Azure DNS zone and must stay unset for DotPlus.
-
-1. Pause deployments and confirm that the merchant web revision is ready. Follow the [device recovery checklist](../docs/sankrav-retail-migration.md#release-sequence) before moving users. Resolve the web app ID, generated ingress FQDN and verification ID from the target subscription at runtime. Keep real values out of Git, logs and PRs.
-2. In the existing DotPlus zone add a DNS-only CNAME for `retail` directly to the generated FQDN and a TXT for `asuid.retail` containing Azure's verification ID. Check both authoritative servers and a public resolver. Keep both records for renewal. Do not proxy or chain the CNAME.
-3. Bind the new hostname on the merchant web app and request an Azure-managed certificate using CNAME validation. Verify the certificate's subject, provisioning status, SNI binding and public TLS chain. Keep the app running for issuance and monitor expiry and renewals around scheduled shutdowns. See [Azure managed certificates](https://learn.microsoft.com/azure/container-apps/custom-domains-managed-certificates).
-4. Use an authorized operator session in a clean checkout with the same inputs as the deployment workflow, including the discovered egress addresses. Compare the active subscription, resource group and state account with the GitHub workflow variables. Use the Dev backend and its default workspace only. Initialize with the backend arguments above and `-reconfigure`. Verify the existing web app in state matches the live app ID. Never migrate stale local state to this backend.
-5. Set `TF_VAR_merchant_hostname` privately to the verified bare hostname. Run the following from the repository root with `WEB_APP_ID` set to the confirmed ARM ID. Review the refreshed plan before importing. The only domain creation it proposes should be the existing binding. Do not apply that creation.
-
-```bash
-bash .tofu/scripts/check-merchant-hostname.sh "$AZURE_RESOURCE_GROUP" "$TF_VAR_merchant_hostname"
-tofu -chdir=.tofu/envs/dev plan -refresh=true -lock=false
-tofu -chdir=.tofu/envs/dev import 'azurerm_container_app_custom_domain.merchant[0]' \
-  "${WEB_APP_ID}/customDomainName/${TF_VAR_merchant_hostname}"
-tofu -chdir=.tofu/envs/dev plan -refresh=true
-```
-
-6. Keep Azure responsible for the certificate and renewal. Import only the hostname binding. Reject domain replacement, certificate removal, ingress drift, image changes, unexpected secret or role changes and any unrelated deletion. Check both the merchant identity links and the billing reminder links. The admin public origin stays separate. If the refreshed plan observes a stale computed domain list, reconcile it with a separately reviewed refresh-only plan before relying on CI.
-7. Set the repository variable `TOFU_DEV_MERCHANT_HOSTNAME` to the verified hostname and use the combined release for the cutover. CI checks the live binding and HTTPS before and after infrastructure apply and after merchant releases. Verify a second refreshed plan has no unintended changes. Confirm mail sender labels, checkout, MFA, links and the new telemetry service in the dashboard.
-8. Retire the former custom address only after confirming offline queues and old links are no longer needed. Remove the old DNS route before releasing the old binding. Recheck HTTPS and the refreshed plan. If reverting, keep the imported binding protected and revert the public link routing in a reviewed change. Clearing the input alone would plan a protected deletion.
+For recovery, keep the previous images compatible with the migrated schema. Preserve the Retail key share. Follow the [Account recovery procedure](../src/backend/sankrav-retail/README.md) for paused admissions or quarantined events. Inspect telemetry for delivery lag and rejected registrations. Confirm a real login after changes to Identity, DNS or certificates.

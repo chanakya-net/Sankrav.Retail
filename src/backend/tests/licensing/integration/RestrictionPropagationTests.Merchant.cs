@@ -57,8 +57,11 @@ public sealed partial class RestrictionPropagationTests
 
         using var accepted = await AcceptInvitationAsync(actor, allowedOffer);
         var result = await accepted.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal("signed-in", result.GetProperty("outcome").GetString());
-        Assert.Equal(permitted.ShopId, result.GetProperty("session").GetProperty("activeShopId").GetGuid());
+        Assert.Equal("joined", result.GetProperty("outcome").GetString());
+        Assert.Equal(JsonValueKind.Null, result.GetProperty("session").ValueKind);
+        Assert.Equal(actor.UserId, result.GetProperty("userId").GetGuid());
+        Assert.Equal(permitted.ShopId, result.GetProperty("shopId").GetGuid());
+        await AssertJoinedSignInAsync(actor, permitted.ShopId);
         await using var verify = MerchantDb(fixture.Hosts);
         Assert.Null((await verify.Set<ShopInvitation>().SingleAsync(row => row.Id == blockedOffer)).AcceptedAt);
         Assert.NotNull((await verify.Set<ShopInvitation>().SingleAsync(row => row.Id == allowedOffer)).AcceptedAt);
@@ -153,6 +156,22 @@ public sealed partial class RestrictionPropagationTests
         db.Add(offer);
         await db.SaveChangesAsync();
         return offer.Id;
+    }
+
+    private static async Task AssertJoinedSignInAsync(Merchant actor, Guid shopId)
+    {
+        var factory = AccountTestSession.Factory(actor.Client);
+        var synthetic = factory.Services.GetRequiredService<SyntheticAccounts>();
+        using var browser = await SyntheticAccounts.BrowserAsync(factory);
+        var (tabSecret, path) = await synthetic.StartAsync(browser, "Billing Fixture", actor.Email);
+        await SyntheticAccounts.CallbackAsync(browser, path);
+        browser.DefaultRequestHeaders.Add("X-Retail-Joined-User", actor.UserId.ToString("D"));
+        browser.DefaultRequestHeaders.Add("X-Retail-Joined-Shop", shopId.ToString("D"));
+        using var response = await browser.PostAsJsonAsync("/api/identity/complete", new { tabSecret });
+        response.EnsureSuccessStatusCode();
+        var signedIn = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("signed-in", signedIn.GetProperty("outcome").GetString());
+        Assert.Equal(shopId, signedIn.GetProperty("session").GetProperty("activeShopId").GetGuid());
     }
 
     private static async Task<HttpResponseMessage> AcceptInvitationAsync(Merchant actor, Guid invitationId)

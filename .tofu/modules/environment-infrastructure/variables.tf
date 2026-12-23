@@ -68,13 +68,6 @@ variable "database" {
   })
 }
 
-variable "peer_environment" {
-  description = "Internal HTTPS origins, versioned signing key IDs, and peer public keys for the application"
-  type        = map(string)
-  default     = {}
-  nullable    = false
-}
-
 variable "enable_environment_identity" {
   description = "Enable the Container Apps environment identity for mounting Azure Files"
   type        = bool
