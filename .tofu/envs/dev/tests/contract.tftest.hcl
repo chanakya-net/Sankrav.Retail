@@ -1086,6 +1086,7 @@ run "publisher_and_receiver" {
   }
   assert {
     condition = (
+      can(regex("^[a-f0-9]{64}$", terraform_data.api_revision.input)) &&
       module.environment_infrastructure.resolved_contract.web.PUBLIC_ORIGIN == "https://retail.sankrav.com" &&
       module.environment_infrastructure.resolved_contract.web.RECEIVER_ORIGIN == "https://retail-receiver.sankrav.com" &&
       module.environment_infrastructure.resolved_contract.web.RECEIVER_TARGET == "http://ca-retail-api-dev:8081" &&

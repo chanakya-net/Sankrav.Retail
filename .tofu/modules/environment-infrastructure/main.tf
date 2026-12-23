@@ -102,7 +102,10 @@ locals {
     Email__FromName    = var.mail_delivery.from_name
     } : {}, {
     for version, pem in var.key_vault.jwt_validation_public_keys : "Jwt__ValidationPublicKeys__${version}" => pem
-  }, local.hsn_plain_environment, local.file_storage_environment, local.audit_environment, local.account_api)
+    }, var.env == "dev" ? {
+    # New Dev shops can trade before a subscription service is connected.
+    Licensing__EnforcementEnabled = "false"
+  } : {}, local.hsn_plain_environment, local.file_storage_environment, local.audit_environment, local.account_api)
 
   web_environment = merge({
     HTTP_PORT  = "4000"

@@ -247,6 +247,7 @@ run "dev_contract" {
       Jwt__SigningMode                      = "KeyVault"
       Jwt__KeyVaultKeyId                    = var.key_vault.jwt_signing_key_id
       Jwt__ValidationPublicKeys__version1   = "merchant-public-pem"
+      Licensing__EnforcementEnabled         = "false"
       Jwt__Issuer                           = "Sankrav.Retail-dev"
       Jwt__Audience                         = "Sankrav.Retail-dev"
       App__BaseUrl                          = "https://${azurerm_container_app.web.ingress[0].fqdn}"
@@ -419,6 +420,7 @@ run "prod_excludes_local_stack_settings" {
             setting.name == "ASPNETCORE_ENVIRONMENT" && setting.value != "Production" ||
             setting.name == "Email__LocalCapture" && setting.value != "false" ||
             setting.name == "Email__Host" && setting.value == "mailpit" ||
+            setting.name == "Licensing__EnforcementEnabled" ||
             setting.name == "RateLimiting__RelaxEndpointPolicies" ||
             setting.name == "DistributedCache__CreateIfNotExists" && setting.value == "true" ||
             setting.name == "Audit__ConnectionString" ||

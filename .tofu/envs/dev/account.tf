@@ -41,7 +41,7 @@ locals {
   }
 }
 
-# AzureRM does not model additional TCP ports. Reassert the private mapping after API revisions.
+# AzureRM does not model additional TCP ports. Reassert the private mapping after API configuration changes.
 resource "azapi_update_resource" "receiver_port" {
   type        = "Microsoft.App/containerApps@2025-07-01"
   resource_id = module.environment_infrastructure.api_id
@@ -60,5 +60,5 @@ resource "azapi_update_resource" "receiver_port" {
 }
 
 resource "terraform_data" "api_revision" {
-  input = module.environment_infrastructure.api_revision
+  input = module.environment_infrastructure.api_configuration_fingerprint
 }
