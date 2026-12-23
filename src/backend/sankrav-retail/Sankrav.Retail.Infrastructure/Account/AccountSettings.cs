@@ -5,6 +5,14 @@ namespace Sankrav.Retail.Infrastructure.Account;
 
 internal sealed class AccountSettings
 {
+    public string Issuer { get; set; } = "";
+    public string PublicOrigin { get; set; } = "";
+    public string ReceiverOrigin { get; set; } = "";
+    public string Publisher { get; set; } = "";
+    public string Workload { get; set; } = "";
+    public string ClientCertificate { get; set; } = "";
+    public string ClientPrivateKey { get; set; } = "";
+    public bool Assigned => Publisher.Length > 0;
     public string SecretDirectory { get; set; } = "";
     public string KeyDirectory { get; set; } = "";
     public int InvitationLifetimeDays { get; set; } = 7;
@@ -18,28 +26,37 @@ internal sealed class AccountSettings
         public string ReturnLink { get; set; } = "";
     }
 
-    public bool Valid(IdentityClientOptions client, bool local)
+    internal const string Callback = "/api/identity/callback";
+    internal const string LogoutReturn = "/auth/logout-callback";
+
+    internal static bool RetailClient(string product, string clientId) =>
+        product == "retail" && clientId.StartsWith("retail-web-", StringComparison.Ordinal)
+        && clientId.Length > "retail-web-".Length;
+
+    internal static bool ValidClient(IdentityClientOptions client) =>
+        RetailClient(client.Product, client.ClientId) && client.CallbackPath == Callback
+        && client.LogoutReturnPath == LogoutReturn && client.CredentialReferences.Invitations is not null
+        && client.RequiredMethods.Length == 0 && !client.RequireVerifiedEmail
+        && client.Scopes.Length == 3 && client.Scopes.Contains("profile") && client.Scopes.Contains("email")
+        && client.StatusFreshnessSeconds == 300 && client.ReceiverOrigin is not null;
+
+    internal bool Valid(bool local)
     {
-        if (client.Product != "retail" || !client.ClientId.StartsWith("retail-web-", StringComparison.Ordinal)
-            || client.ClientId.Length == "retail-web-".Length || client.CallbackPath != "/api/identity/callback"
-            || client.LogoutReturnPath != "/auth/logout-callback" || client.CredentialReferences.Invitations is null
-            || client.RequiredMethods.Length != 0 || !client.RequireVerifiedEmail
-            || !client.Scopes.SequenceEqual(["openid", "profile", "email"]) || client.StatusFreshnessSeconds != 300
-            || client.ReceiverOrigin is null || ReceiverPort is < 1 or > 65535 || RetentionDays is < 8 or > 3650)
+        if (ReceiverPort is < 1 or > 65535 || RetentionDays is < 8 or > 3650
+            || (!local && (PublicOrigin == ReceiverOrigin || string.IsNullOrWhiteSpace(KeyDirectory)
+                || !new[] { PublicOrigin, Issuer, ReceiverOrigin }.All(DeploymentOrigin))))
         {
             return false;
         }
 
-        if (!local && (client.PublicOrigin == client.ReceiverOrigin || string.IsNullOrWhiteSpace(KeyDirectory)
-            || !new[] { client.PublicOrigin, client.Issuer, client.ReceiverOrigin }.All(DeploymentOrigin)))
-        {
-            return false;
-        }
-
-        return Path.IsPathFullyQualified(SecretDirectory) && Channels.ContainsKey("android") && Channels.ContainsKey("ios")
+        var credentials = Assigned
+            ? !string.IsNullOrWhiteSpace(Workload) && Path.IsPathFullyQualified(ClientCertificate)
+                && Path.IsPathFullyQualified(ClientPrivateKey) && (local || DeploymentOrigin(Publisher))
+            : Path.IsPathFullyQualified(SecretDirectory);
+        return credentials && Channels.ContainsKey("android") && Channels.ContainsKey("ios")
             && InvitationLifetimeDays is >= 1 and <= 365
             && Channels.All(c => c.Key.Length is > 0 and < 32 && c.Key.All(char.IsAsciiLetterLower)
-                && c.Value.ReturnLink == $"{client.PublicOrigin}/app-return/{c.Key}");
+                && c.Value.ReturnLink == $"{PublicOrigin}/app-return/{c.Key}");
     }
 
     private static bool DeploymentOrigin(string origin) =>

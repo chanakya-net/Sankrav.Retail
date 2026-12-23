@@ -49,40 +49,53 @@ Deployed environments run migrations from `Dockerfile.migrate` ([Dev release pro
 
 ## Local Sankrav Account stack
 
-Use a new Compose project for the first run. The credential cutover migration stops if the merchant database contains users.
-Never point this stack at an existing customer database. Run the Identity migrations, seed, HTTPS overlay and
-`scripts/dev/prepare-retail.py` as described in Identity's `docs/retail-integration.md` first. Keep the handoff
-in the script's private directory and trust the local CA only in the development browser.
+Use a fresh Compose project and an empty merchant database. The credential cutover migration refuses
+a database that already contains users. Start Identity with its publishing stack and obtain a private
+Retail kit and the public issuer leaf certificate from the Identity operator. Keep them outside the
+checkout. The kit provides the CA, the two edge key pairs and the workload key pair. The API collects
+the active registration and its credentials from Publisher over mutual TLS.
 
-From the Retail root run
+Set the paths and a unique project name in the same shell. Run from the Retail root.
 
 ```sh
-bash eng/verify-identity.sh
+export RETAIL_IDENTITY_DIR=/absolute/path/to/retail-kit
+export IDENTITY_CERT_FILE=/absolute/path/to/public-issuer-leaf.pem
 export COMPOSE_PROJECT_NAME=retailsso SANKRAV_RETAIL_CONTAINER_PREFIX=retailsso RETAIL_ACCOUNT_STACK=1
+export REGISTRATION_LOCAL_DIR="$HOME/.local/share/sankrav/$COMPOSE_PROJECT_NAME/registration"
+bash eng/verify-identity.sh
+scripts/dev/start-registration-stack.sh config --quiet
 scripts/dev/start-registration-stack.sh up -d --build
 ```
 
-Resolve `retail.sankrav.test` and `accounts.sankrav.test` to loopback in the development browser. Open
-https://retail.sankrav.test:9443/login. The web proxy preserves the public host and trusts only the configured
-HTTPS edge. The receiver has no published port. Supply the signed apps' association values via
-`ANDROID_PACKAGE`, `ANDROID_CERT_SHA256` and `APPLE_APP_ID` for verified returns. A command-line API alone cannot
-complete browser sign-in.
+The local overlay expects the Identity clients and receivers networks. If the operator assigns different
+network names or addresses, set `IDENTITY_CLIENTS_NETWORK`, `IDENTITY_RECEIVERS_NETWORK`, `RETAIL_PUBLIC_IP`
+and `RETAIL_RECEIVER_IP` before starting. Keep the addresses distinct and within their attested ranges.
+The public edge publishes HTTPS on loopback port 443. The receiver stays private. A TCP relay selects
+Identity or Publisher by TLS server name and leaves certificate checks to the API.
 
-For deployed environments supply the Account configuration, separate private receiver listener, exact public
-and receiver hostnames, a read-only secret directory and a protected, writable key ring shared across replicas.
-Use `Account:AdmissionPaused` to pause new admissions during recovery. Restore the recovery epoch separately
-from the database. Operators must not bypass verified email or second-factor checks. Recover factors in Sankrav
-Account. A rollback after onboarding must preserve business history and repair forward.
+Before activation the callback, join, logout return and private receiver probes must answer HEAD without
+a redirect. Sign-in returns `503 Account.AccessUnavailable` until Publisher activates the registration.
+Have the Identity operator register the workload and approve the client with profile, email and invitations
+enabled. During the test window use the temporary Identity test account for ordinary sign-in with its
+second factor. No shop is required. Wait for Publisher to confirm the sign-in, link delivery and account
+closure before testing ordinary users. Keep the key ring writable and shared across API replicas.
 
-On macOS, `scripts/dev/open-retail-local.command` opens Retail and the local Mailpit inbox in an isolated
-Brave profile. Set `IDENTITY_CERT_FILE` to the local public Account leaf if the Identity checkout is elsewhere.
-The launcher maps the two development names to loopback in this profile and trusts only the two additional
-leaf public keys. Use synthetic addresses ending in `@sankrav.test`.
+On macOS, `scripts/dev/open-retail-local.command` opens https://retail.sankrav.test/login and Mailpit in
+an isolated Brave profile. It maps both hostnames to loopback and trusts the two leaf public keys in that
+profile. Set `IDENTITY_HTTPS_PORT` and `IDENTITY_MAIL_PORT` if the host-side ports differ from the local
+publishing stack. Native devices need DNS, CA trust and the issuer on its original port. Set
+`ANDROID_PACKAGE`, `ANDROID_CERT_SHA256` and `APPLE_APP_ID` for verified returns as described in the
+[mobile setup](../../mobile/README.md).
 
-Run the local browser smoke with an isolated Chromium profile and synthetic mail after startup.
+For automated tests or an existing file-based registration, leave `Account:Publisher` empty and supply
+the mounted credentials under `Account:SecretDirectory`. Mounted credentials alone cannot activate a new
+client with Identity. Use `Account:AdmissionPaused` to pause admissions during recovery. Restore the
+recovery epoch separately from the database and preserve business history on rollback.
+
+After activation, run the browser smoke with synthetic mail at `@sankrav.test` in an isolated Chromium profile.
 
 ```sh
-IDENTITY_CERT_FILE=/path/to/Sankrav.Identity/.local-certs/accounts.sankrav.test.pem bun scripts/dev/test-retail-account.mjs
+bun scripts/dev/test-retail-account.mjs
 ```
 
 Run the same smoke with `RETAIL_TEST_LEGACY_SESSION=1` to exercise a pre-upgrade session. This covers

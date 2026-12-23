@@ -37,130 +37,61 @@ public sealed class Admission(
     {
         ArgumentNullException.ThrowIfNull(proof);
         ArgumentNullException.ThrowIfNull(target);
+        if (target.Invite is { } invitation)
+        {
+            return await JoinAsync(proof, invitation, ct);
+        }
+
         var id = proof.Account;
-        if (id.EmailVerified != true || string.IsNullOrWhiteSpace(id.Email))
+        if (!AdmissionProof.HasVerifiedEmail(id))
         {
             return new("email-needed");
         }
 
-        ShopInvitation? offer = null;
-        if (target.Invite is { } invitation)
-        {
-            offer = await authority.PeekInvitationAsync(invitation.Invitation.Offer.InvitationId, ct);
-            if (!Matches(offer, invitation, proof, clock.GetUtcNow()))
-            {
-                return Outcome.Denied;
-            }
-
-            if (offer!.Role == ShopRole.Owner && !proof.Strong)
-            {
-                return Outcome.SecondFactor;
-            }
-
-            if (!await store.ProtectJoinAsync(invitation, ct))
-            {
-                return Outcome.Unavailable;
-            }
-        }
-
         await using var transaction = await authority.BeginAsync(ct);
         var stream = await store.LockAsync(id.Sub, ct);
-        if (stream.Quarantined || (offer != null && stream.Uncertain))
+        if (stream.Quarantined)
         {
             return Outcome.Unavailable;
         }
 
         var link = await store.FindAsync(id.Sub, ct);
-        if (link?.Retired == true || link?.ContactVersion > proof.Status.ContactVersion)
+        if (RejectsProof(link, proof, target.Joined))
         {
             return Outcome.Denied;
         }
 
-        ShopLicenceLease? lease = null;
-        var actors = new List<Guid>();
-        if (offer != null)
-        {
-            await tenant.EnterAsync(offer.ShopId, ct);
-            var licence = await fence.EnterAsync(offer.ShopId, LicenceAction.OperationalCapacity, ct);
-            if (licence.IsError || licence.Value.SuspensionDenial() != null)
-            {
-                return Outcome.Denied;
-            }
-
-            lease = licence.Value;
-            actors.Add(offer.InvitedByUserId);
-        }
-
-        if (link != null)
-        {
-            actors.Add(link.UserId);
-        }
-
-        await authority.LockUsersAsync(actors, ct);
+        await authority.LockUsersAsync(link == null ? [] : [link.UserId], ct);
         var now = clock.GetUtcNow();
         if (!proof.Current(now) || !await store.BindAsync(id, ct))
         {
             return Outcome.Restart;
         }
 
-        return await AdmitLockedAsync(proof, target, link, lease, now, ct);
-    }
-
-    private async Task<Outcome> AdmitLockedAsync(
-        AdmissionProof proof,
-        Destination target,
-        AccountLink? link,
-        ShopLicenceLease? lease,
-        DateTimeOffset now,
-        CancellationToken ct)
-    {
-        var id = proof.Account;
         var email = id.Email!.Trim().ToLowerInvariant();
-        var existing = await authority.FindUserByEmailAsync(email, ct);
-        if (existing != null && existing.Id != link?.UserId)
+        if (await RecordCollisionIfNeededAsync(email, link, id.Sub, now, ct))
         {
-            await store.RecordCollisionAsync(id.Sub, now, ct);
             await unit.CommitTransactionAsync(ct);
             return Outcome.Denied;
         }
 
-        var created = link == null;
-        User? user;
-        if (link == null)
+        var person = await FindOrCreateAsync(proof, link, email, now, ct);
+        if (person is null)
         {
-            user = User.FromAccount(email, proof.Name);
-            link = new AccountLink { Id = Guid.NewGuid(), Issuer = id.Iss, Subject = id.Sub, UserId = user.Id, LinkedAt = now };
-            authority.AddUser(user);
-            store.Add(link);
-        }
-        else
-        {
-            user = await users.GetByIdWithDetailsAsync(link.UserId, ct);
-            if (user is null || !user.IsLoginEnabled || user.CentrallyBlocked || user.MinimumRevision > id.SecurityRevision)
-            {
-                return Outcome.Denied;
-            }
-
-            if (!ProjectContact(user, link, proof, email))
-            {
-                return Outcome.Restart;
-            }
+            return Outcome.Denied;
         }
 
-        link.ContactVersion = proof.Status.ContactVersion;
-        link.ProjectedAt = Math.Max(link.ProjectedAt, id.Iat);
-        if (target.Invite is { } invite && lease is { } grant)
+        if (link != null && !ProjectContact(person.User, link, proof, email))
         {
-            if (!await LockAndJoinAsync(user, invite, proof, grant, ct))
-            {
-                return Outcome.Denied;
-            }
-
-            link.ProtectionAcknowledgedAt ??= now;
-            link.LinkAcknowledgedAt ??= now;
+            return Outcome.Restart;
         }
 
-        var selected = AuthShopSelection.Resolve(user, lease?.ShopId);
+        var selected = AuthShopSelection.Resolve(person.User, target.Joined?.ShopId);
+        if (target.Joined is { } joined && selected.ActiveShopId != joined.ShopId)
+        {
+            return Outcome.Denied;
+        }
+
         if (selected.ActiveShopRole == nameof(ShopRole.Owner) && !proof.Strong)
         {
             return Outcome.SecondFactor;
@@ -168,38 +99,183 @@ public sealed class Admission(
 
         // Link the verified person, but never issue a temporary password-only session for first-shop setup.
         var guide = target.GuideFirstShop && selected.Shops.Count == 0 && !proof.Strong;
-        var binding = new AccountSessionProof(link.Id, id.Sid, id.SecurityRevision, proof.Status.Expires, proof.Status.Verified,
-            proof.Strong, target.Channel, target.Installation);
-        var result = guide ? null : await sessions.IssueForProvedAccountAsync(user, new(user.Id, binding), selected.ActiveShopId, ct);
+        var session = guide ? null : await IssueSessionAsync(person, proof, target, selected.ActiveShopId, ct);
         await unit.SaveChangesAsync(ct);
-        if (target.Invite is { } accepted)
+        if (link is null)
         {
-            await store.RecordJoinAsync(accepted.Invitation.Offer.InvitationId, link.Id, now, ct);
-        }
-        else if (created)
-        {
-            await store.QueueLinkAsync(link.Id, ct);
+            await store.QueueLinkAsync(person.Link.Id, ct);
         }
 
         await unit.CommitTransactionAsync(ct);
-        return result is null
-            ? Outcome.SecondFactor with { UserId = user.Id }
-            : new Outcome("signed-in", result, target.Page) { UserId = user.Id, ShopId = result.ActiveShopId };
+        return session is null
+            ? Outcome.SecondFactor with { UserId = person.User.Id }
+            : new Outcome("signed-in", session, target.Page) { UserId = person.User.Id, ShopId = session.ActiveShopId };
+    }
+
+    private async Task<Outcome> JoinAsync(AdmissionProof proof, InvitationEvidence invitation, CancellationToken ct)
+    {
+        if (!proof.Strong)
+        {
+            return Outcome.SecondFactor;
+        }
+
+        var offer = await authority.PeekInvitationAsync(invitation.Invitation.Offer.InvitationId, ct);
+        if (offer is null || !Matches(offer, invitation, proof, clock.GetUtcNow()))
+        {
+            return Outcome.Denied;
+        }
+
+        if (!await store.ProtectJoinAsync(invitation, ct))
+        {
+            return Outcome.Unavailable;
+        }
+
+        var id = proof.Account;
+        await using var transaction = await authority.BeginAsync(ct);
+        var stream = await store.LockAsync(id.Sub, ct);
+        if (stream.Quarantined || stream.Uncertain)
+        {
+            return Outcome.Unavailable;
+        }
+
+        var link = await store.FindAsync(id.Sub, ct);
+        if (RejectsProof(link, proof))
+        {
+            return Outcome.Denied;
+        }
+
+        await tenant.EnterAsync(offer.ShopId, ct);
+        var licence = await fence.EnterAsync(offer.ShopId, LicenceAction.OperationalCapacity, ct);
+        if (licence.IsError || licence.Value.SuspensionDenial() != null)
+        {
+            return Outcome.Denied;
+        }
+
+        await authority.LockUsersAsync(link == null ? [offer.InvitedByUserId] : [offer.InvitedByUserId, link.UserId], ct);
+        var now = clock.GetUtcNow();
+        if (!proof.Current(now) || !await store.BindAsync(id, ct))
+        {
+            return Outcome.Restart;
+        }
+
+        // Identity resolves a handoff only for the verified owner of the invited address.
+        if (await RecordCollisionIfNeededAsync(offer.Email, link, id.Sub, now, ct))
+        {
+            await unit.CommitTransactionAsync(ct);
+            return Outcome.Denied;
+        }
+
+        // The invited address can be a secondary login. Only ordinary sign-in may update a linked profile.
+        var person = await FindOrCreateAsync(proof, link, offer.Email, now, ct);
+        if (person is null || !await LockAndJoinAsync(person.User, offer, invitation, proof, licence.Value, ct))
+        {
+            return Outcome.Denied;
+        }
+
+        person.Link.ProtectionAcknowledgedAt ??= now;
+        person.Link.LinkAcknowledgedAt ??= now;
+        await unit.SaveChangesAsync(ct);
+        await store.RecordJoinAsync(offer.Id, person.Link.Id, now, ct);
+        await unit.CommitTransactionAsync(ct);
+        return new Outcome("joined") { UserId = person.User.Id, ShopId = offer.ShopId };
+    }
+
+    private static bool RejectsProof(AccountLink? link, AdmissionProof proof, JoinedShop? expected = null) =>
+        link?.Retired == true || link?.ContactVersion > proof.Status.ContactVersion
+        || (expected != null && link?.UserId != expected.UserId);
+
+    private async Task<bool> RecordCollisionIfNeededAsync(
+        string email,
+        AccountLink? link,
+        string subject,
+        DateTimeOffset now,
+        CancellationToken ct)
+    {
+        var existing = await authority.FindUserByEmailAsync(email, ct);
+        if (existing is null || existing.Id == link?.UserId)
+        {
+            return false;
+        }
+
+        await store.RecordCollisionAsync(subject, now, ct);
+        return true;
+    }
+
+    private sealed record Person(User User, AccountLink Link);
+
+    private async Task<Person?> FindOrCreateAsync(
+        AdmissionProof proof,
+        AccountLink? link,
+        string email,
+        DateTimeOffset now,
+        CancellationToken ct)
+    {
+        var id = proof.Account;
+        if (link != null)
+        {
+            var user = await users.GetByIdWithDetailsAsync(link.UserId, ct);
+            if (user is null || !user.IsLoginEnabled || user.CentrallyBlocked || user.MinimumRevision > id.SecurityRevision)
+            {
+                return null;
+            }
+
+            return new Person(user, link);
+        }
+
+        var created = User.FromAccount(email, proof.NameOr(email));
+        link = new AccountLink
+        {
+            Id = Guid.NewGuid(),
+            Issuer = id.Iss,
+            Subject = id.Sub,
+            UserId = created.Id,
+            LinkedAt = now,
+            ContactVersion = proof.Status.ContactVersion,
+            ProjectedAt = id.Iat,
+        };
+        authority.AddUser(created);
+        store.Add(link);
+        return new Person(created, link);
+    }
+
+    private Task<AuthResult> IssueSessionAsync(
+        Person person,
+        AdmissionProof proof,
+        Destination target,
+        Guid? shopId,
+        CancellationToken ct)
+    {
+        var binding = new AccountSessionProof(
+            person.Link.Id,
+            proof.Account.Sid,
+            proof.Account.SecurityRevision,
+            proof.Status.Expires,
+            proof.Status.Verified,
+            proof.Strong,
+            target.Channel,
+            target.Installation);
+        return sessions.IssueForProvedAccountAsync(person.User, new(person.User.Id, binding), shopId, ct);
     }
 
     private static bool ProjectContact(User user, AccountLink link, AdmissionProof proof, string email)
     {
-        if (proof.Account.Iat < link.ProjectedAt)
+        if (proof.Account.Iat >= link.ProjectedAt)
         {
-            return user.IsEmailVerified && user.Email == email;
+            user.ProjectAccount(email, proof.NameOr(email));
+            link.ProjectedAt = proof.Account.Iat;
+        }
+        else if (!user.IsEmailVerified || user.Email != email)
+        {
+            return false;
         }
 
-        user.ProjectAccount(email, proof.Name);
+        link.ContactVersion = proof.Status.ContactVersion;
         return true;
     }
 
     private async Task<bool> LockAndJoinAsync(
         User user,
+        ShopInvitation offer,
         InvitationEvidence evidence,
         AdmissionProof proof,
         ShopLicenceLease lease,
@@ -212,8 +288,7 @@ public sealed class Admission(
         }
 
         var row = await authority.LockInvitationAsync(evidence.Invitation.Offer.InvitationId, ct);
-        if (row == null || row.ShopId != shop
-            || (row.Role == ShopRole.Owner && !proof.Strong))
+        if (row == null || row.ShopId != shop || row.Email != offer.Email || row.InvitedByUserId != offer.InvitedByUserId)
         {
             return false;
         }
@@ -255,14 +330,14 @@ public sealed class Admission(
         return true;
     }
 
-    private static bool Matches(ShopInvitation? row, InvitationEvidence evidence, AdmissionProof proof, DateTimeOffset now)
+    private static bool Matches(ShopInvitation row, InvitationEvidence evidence, AdmissionProof proof, DateTimeOffset now)
     {
         var id = proof.Account;
         var offer = evidence.Invitation.Offer;
         return evidence.Issuer == id.Iss && evidence.Subject == id.Sub && evidence.Sid == id.Sid
             && evidence.SecurityRevision == id.SecurityRevision && evidence.ContactVersion == proof.Status.ContactVersion
-            && evidence.Expires > now && row is not null && offer.Workspace == row.ShopId.ToString("D")
+            && evidence.Expires > now && offer.Workspace == row.ShopId.ToString("D")
             && row.Id == offer.InvitationId && row.Version == offer.Version && row.ChallengeId == evidence.Invitation.ChallengeId
-            && string.Equals(row.Email, id.Email, StringComparison.OrdinalIgnoreCase) && row.RevokedAt == null && row.ExpiresAt > now;
+            && row.RevokedAt == null && row.ExpiresAt > now;
     }
 }

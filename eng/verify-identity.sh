@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/identity"
 
-version=1.1.0-preview.9
+version=1.1.0-preview.10.local.eba761a
 packages=(Sankrav.Identity.{AspNetCore,Client,Contracts}."$version".nupkg)
 # Reject extra packages in the source, including packages in NuGet's hierarchical layout.
 diff -u <(printf './%s\n' "${packages[@]}") <(find . -mindepth 1 ! -path './SHA256SUMS' | LC_ALL=C sort)

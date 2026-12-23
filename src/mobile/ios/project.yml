@@ -61,8 +61,8 @@ targets:
       configs:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: com.sankrav.retail.dev
-          RETAIL_LINK_HOST: retail.sankrav.test
-          MERCHANT_API_URL: "https://retail.sankrav.test:9443/api"
+          RETAIL_LINK_HOST: "retail.sankrav.test?mode=developer"
+          MERCHANT_API_URL: "https://retail.sankrav.test/api"
           DEVELOPMENT_TEAM: "$(DEV_SIGNING_TEAM)"
         Staging:
           PRODUCT_BUNDLE_IDENTIFIER: com.sankrav.retail.staging

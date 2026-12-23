@@ -43,7 +43,7 @@ public sealed partial class RateLimitIntegrationTests(PostgreSqlTestFixture fixt
     {
         using var scopeFactory = CreateRateLimitFactory();
         using var client = scopeFactory.CreateClient();
-        client.BaseAddress = new Uri("https://retail.sankrav.test:9443");
+        client.BaseAddress = new Uri("https://retail.sankrav.test");
         const string address = "198.51.100.90";
         for (var i = 0; i < 30; i++)
         {
@@ -231,7 +231,7 @@ public sealed partial class RateLimitIntegrationTests(PostgreSqlTestFixture fixt
                     unreachable, Microsoft.Extensions.Options.Options.Create(new RateLimitStoreOptions { CommandTimeoutSeconds = 1 })));
             });
             var client = scopeFactory.CreateClient();
-            client.BaseAddress = new Uri("https://retail.sankrav.test:9443");
+            client.BaseAddress = new Uri("https://retail.sankrav.test");
             using var login = await PostAsync(client, "/api/identity/start", new { }, "198.51.100.20");
             var business = await GetAsync(client, "api/rate-limit-test/default", peer: "198.51.100.20");
 

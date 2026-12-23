@@ -59,7 +59,6 @@ internal sealed partial class RealtimeRevocationWorker(
     {
         using var scope = scopes.CreateScope();
         var registry = scope.ServiceProvider.GetRequiredService<IRealtimeConnectionRegistry>();
-        var authority = scope.ServiceProvider.GetRequiredService<ILiveSessionAuthority>();
 
         var now = clock.GetUtcNow();
 
@@ -77,8 +76,10 @@ internal sealed partial class RealtimeRevocationWorker(
             bool stillAllowed;
             try
             {
+                // Before Publisher activation there may be no session authority. Empty and expired leases still need cleanup.
                 stillAllowed = connection.ExpiresAt > now
-                    && await authority.IsValidAsync(connection.ToSessionClaims(), cancellationToken);
+                    && await scope.ServiceProvider.GetRequiredService<ILiveSessionAuthority>()
+                        .IsValidAsync(connection.ToSessionClaims(), cancellationToken);
             }
             catch (OperationCanceledException)
             {

@@ -6930,6 +6930,8 @@
     "devices": "Devices across Sankrav apps",
     "openApp": "Open Sankrav Retail",
     "fallback": "If the app did not open, return to it and start sign-in again.",
+    "joinVerification": "You need two-step verification to join this shop. Set it up in Sankrav Account.",
+    "reopenInvitation": "Open your invitation again to retry.",
     "join": "Join your shop",
     "deletion": "Request deletion in Sankrav Account. Transfer sole ownership of shops and billing accounts first. Business records are retained.",
     "access-denied": "Access denied. Check that you used the correct account.",

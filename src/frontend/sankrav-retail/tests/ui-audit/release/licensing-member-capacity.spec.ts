@@ -54,9 +54,13 @@ async function installFixture(page: Page) {
   })), 200));
   await page.route(`**/api/shops/${SHOP_A}/invitations`, (route) => respond(route, [], 200));
   await page.route('**/api/auth/token/refresh', (route) => respond(route, session(), 200));
-  await mockAccount(page, async () => state.inviteeSeatFree
-    ? { outcome: 'signed-in', session: session() }
-    : { outcome: 'access-denied' });
+  let joined = false;
+  await mockAccount(page, async () => {
+    if (!state.inviteeSeatFree) return { outcome: 'access-denied' };
+    if (joined) return { outcome: 'signed-in', session: session() };
+    joined = true;
+    return { outcome: 'joined', userId: USER, shopId: SHOP_A };
+  });
   await page.route(`**/api/shops/${SHOP_A}/members/*`, (route) => {
     const userId = requiredValue(new URL(route.request().url()).pathname.split('/').pop());
     const target = requiredValue(state.members.find((member) => member.userId === userId));

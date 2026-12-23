@@ -26,7 +26,7 @@ public sealed class MerchantAccountBrowser : IStartupFilter
         {
             app.Use((context, pipeline) =>
             {
-                if (Authorized(context) && context.Request.Host.Value == "retail.sankrav.test:9443")
+                if (Authorized(context) && context.Request.Host.Value == "retail.sankrav.test")
                 {
                     context.Request.Scheme = Uri.UriSchemeHttps;
                 }
@@ -68,7 +68,7 @@ public sealed class MerchantAccountBrowser : IStartupFilter
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var origin = request.RequestUri!;
-            Assert.Equal("https://retail.sankrav.test:9443", origin.GetLeftPart(UriPartial.Authority));
+            Assert.Equal("https://retail.sankrav.test", origin.GetLeftPart(UriPartial.Authority));
             var cookies = _cookies.GetCookieHeader(origin);
             if (cookies.Length > 0)
             {

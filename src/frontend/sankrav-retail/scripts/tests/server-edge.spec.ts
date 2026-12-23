@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { appleAssociation, createEdgeForwarder } from '../../src/server-edge';
 
-const origin = new URL('https://retail.example:9443');
+const origin = new URL('https://retail.sankrav.test');
 
 function request(peer: string, host = origin.host) {
   const headers: IncomingHttpHeaders = {

@@ -62,7 +62,7 @@ export class OwnerIntent {
       if (action && !create && this.sessionId !== sessionId) return false;
       const key = action ? await this.save(action) : this.pendingKey();
       if (!key || this.auth.session()?.sessionId !== sessionId) return false;
-      const url = await this.injector.get(AccountNavigation).start('web', null, true, key);
+      const url = await this.injector.get(AccountNavigation).start('web', null, true, { ownerKey: key });
       if (this.auth.session()?.sessionId !== sessionId) return false;
       this.prompt.set(null);
       location.assign(url);

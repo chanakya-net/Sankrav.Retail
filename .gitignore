@@ -93,6 +93,7 @@ TestResult.xml
 *.publishproj
 PublishScripts/
 *.nupkg
+!/eng/identity/Sankrav.Identity.*.nupkg
 *.snupkg
 *.[Nn]u[Gg]et.[Pp]rops
 *.[Nn]u[Gg]et.[Tt]argets

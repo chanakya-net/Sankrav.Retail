@@ -6,24 +6,23 @@ import {
   X509Certificate,
 } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { strict as assert } from "node:assert";
 import { webRequire } from "../quality/web-packages.mjs";
 
 const { chromium } = webRequire("@playwright/test");
 
-const origin = "https://retail.sankrav.test:9443";
+const origin = "https://retail.sankrav.test";
 const account = "accounts.sankrav.test";
 const {
-  RETAIL_HTTPS_PORT = "9443",
-  IDENTITY_HTTPS_PORT = "8443",
-  IDENTITY_MAIL_PORT = "8125",
+  RETAIL_HTTPS_PORT = "443",
+  IDENTITY_HTTPS_PORT = "28443",
+  IDENTITY_MAIL_PORT = "28125",
   IDENTITY_CERT_FILE,
   RETAIL_IDENTITY_DIR,
 } = process.env;
+assert(RETAIL_IDENTITY_DIR && IDENTITY_CERT_FILE);
 const pins = [
-  (RETAIL_IDENTITY_DIR ?? homedir() + "/.local/share/retail-private/identity") +
-    "/tls.crt",
+  RETAIL_IDENTITY_DIR + "/retail.sankrav.test.pem",
   IDENTITY_CERT_FILE,
 ].map((file) => {
   const certificate = new X509Certificate(readFileSync(file));
@@ -38,7 +37,7 @@ const context = await chromium.launchPersistentContext("", {
   locale: "en-IN",
   args: [
     "--ignore-certificate-errors-spki-list=" + pins.join(","),
-    "--host-resolver-rules=MAP retail.sankrav.test:9443 127.0.0.1:" +
+    "--host-resolver-rules=MAP retail.sankrav.test 127.0.0.1:" +
       RETAIL_HTTPS_PORT +
       ", MAP " +
       account +
@@ -383,14 +382,48 @@ async function invite(owner) {
     await enroll(guest);
     phase = "join";
     watch(guest);
-    await guest.locator("#invitation-continue button").click();
-    await guest.waitForURL(
-      (url) =>
+    // Inspect the first completion before the app redirects to ordinary sign-in.
+    let membership;
+    await guest.exposeFunction("recordMembership", (userId, shopId) => {
+      membership = { userId, shopId };
+    });
+    await guest.addInitScript((retail) => {
+      if (location.origin !== retail) return;
+      const send = window.fetch;
+      window.fetch = async (...args) => {
+        const response = await send(...args);
+        if (new URL(response.url).pathname === "/api/identity/complete") {
+          const body = await response.clone().json().catch(() => ({}));
+          if (body.outcome === "joined" && body.session === null) {
+            await window.recordMembership(body.userId, body.shopId);
+          }
+        }
+        return response;
+      };
+    }, origin);
+    const completeInvitation = async () => {
+      await guest.locator("#invitation-continue button").click();
+      await guest.waitForURL(url =>
         url.pathname === "/Account/ContinueAs" || url.pathname === "/login",
+      );
+      if (new URL(guest.url()).pathname === "/Account/ContinueAs")
+        await resume(guest);
+    };
+    await Promise.all([
+      guest.waitForRequest(origin + "/api/identity/start"),
+      completeInvitation(),
+    ]);
+    phase = "ordinary sign-in after joining";
+    assert.equal(membership?.shopId, owner.activeShopId);
+    await guest.waitForURL(url =>
+      url.pathname === "/Account/ContinueAs" ||
+      (url.origin === origin && !["/join", "/login"].includes(url.pathname)),
     );
     if (new URL(guest.url()).pathname === "/Account/ContinueAs")
       await resume(guest);
     const joined = await admitted(guest);
+    assert.equal(joined.user.id, membership.userId);
+    assert.equal(joined.user.email, address);
     assert.equal(joined.activeShopId, owner.activeShopId);
     assert.equal(joined.shops[0].role, "Staff");
     assert.equal(joined.shops[0].shopName, "Account smoke");

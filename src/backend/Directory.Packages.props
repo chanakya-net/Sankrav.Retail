@@ -76,8 +76,8 @@
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
   </ItemGroup>
   <ItemGroup Label="Sankrav Identity">
-    <PackageVersion Include="Sankrav.Identity.AspNetCore" Version="1.1.0-preview.9" />
-    <PackageVersion Include="Sankrav.Identity.Client" Version="1.1.0-preview.9" />
-    <PackageVersion Include="Sankrav.Identity.Contracts" Version="1.1.0-preview.9" />
+    <PackageVersion Include="Sankrav.Identity.AspNetCore" Version="1.1.0-preview.10.local.eba761a" />
+    <PackageVersion Include="Sankrav.Identity.Client" Version="1.1.0-preview.10.local.eba761a" />
+    <PackageVersion Include="Sankrav.Identity.Contracts" Version="1.1.0-preview.10.local.eba761a" />
   </ItemGroup>
 </Project>

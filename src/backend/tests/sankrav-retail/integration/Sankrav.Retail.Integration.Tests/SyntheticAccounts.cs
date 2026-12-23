@@ -20,7 +20,7 @@ internal enum BrowserFlow { Web, App, SharedApp, GuidedWeb, GuidedApp }
 public sealed class SyntheticAccounts(TimeProvider clock) : IIdentityProtocolClient, IProductIdentityClient, IInvitationClient
 {
     private const string Issuer = "https://accounts.sankrav.test:8443";
-    private const string Origin = "https://retail.sankrav.test:9443";
+    private const string Origin = "https://retail.sankrav.test";
     private readonly ConcurrentDictionary<string, string> _subjects = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<Guid, string> _addresses = new();
     private readonly ConcurrentDictionary<string, IdentityResult> _codes = new();
@@ -44,6 +44,12 @@ public sealed class SyntheticAccounts(TimeProvider clock) : IIdentityProtocolCli
     public bool ResumeCentralSession { get; set; }
     public string Sid { get; private set; } = "";
     public string Subject { get; private set; } = "";
+
+    internal void AddVerifiedEmail(string primary, string secondary)
+    {
+        Assert.True(_subjects.TryAdd(secondary, _subjects[primary]));
+        ContactVersion++;
+    }
 
     public void ChangeEmail(string oldEmail, string newEmail)
     {
@@ -132,8 +138,10 @@ public sealed class SyntheticAccounts(TimeProvider clock) : IIdentityProtocolCli
         var sid = ResumeCentralSession ? Sid : RandomToken();
         Subject = subject;
         Sid = sid;
-        _codes[code] = new IdentityResult(Issuer, "retail-web-local", subject, sid, now, now + 300, query["nonce"].ToString(),
-            now, mfa ? ["password", "totp", "mfa"] : ["password"], Revision, email, VerifiedEmail, Name: name);
+        // An invitation redeems with openid only. Use the address to pick a subject but return no profile.
+        var result = new IdentityResult(Issuer, "retail-web-local", subject, sid, now, now + 300, query["nonce"].ToString(),
+            now, mfa ? ["password", "totp", "mfa"] : ["password"], Revision);
+        _codes[code] = handoff is null ? result with { Email = email, EmailVerified = VerifiedEmail, Name = name } : result;
         var path = $"/api/identity/callback?state={query["state"]}&iss={Uri.EscapeDataString(Issuer)}&code={code}";
         return (tabSecret, path);
     }

@@ -20,13 +20,16 @@ public sealed record Outcome(
 public sealed record AdmissionProof(IdentityResult Account, Confirmation Status)
 {
     public bool Strong => Account.Amr.Contains("mfa") && (Account.Amr.Contains("totp") || Account.Amr.Contains("recovery"));
-    public string Name
+    public static bool HasVerifiedEmail(IdentityResult account)
     {
-        get
-        {
-            var name = string.IsNullOrWhiteSpace(Account.Name) ? Account.Email! : Account.Name;
-            return name[..Math.Min(name.Length, 160)];
-        }
+        ArgumentNullException.ThrowIfNull(account);
+        return account.EmailVerified == true && !string.IsNullOrWhiteSpace(account.Email) && account.Email.Length <= 254;
+    }
+
+    internal string NameOr(string fallback)
+    {
+        var name = string.IsNullOrWhiteSpace(Account.Name) ? fallback : Account.Name;
+        return name[..Math.Min(name.Length, 160)];
     }
 
     public bool Current(DateTimeOffset now) =>
@@ -37,5 +40,12 @@ public sealed record AdmissionProof(IdentityResult Account, Confirmation Status)
 
 public sealed record CheckedAccount(AdmissionProof? Proof, Outcome? Refusal);
 
+public sealed record JoinedShop(Guid UserId, Guid ShopId);
+
 public sealed record Destination(
-    string Page, string Channel = "web", Guid? Installation = null, InvitationEvidence? Invite = null, bool GuideFirstShop = false);
+    string Page,
+    string Channel = "web",
+    Guid? Installation = null,
+    InvitationEvidence? Invite = null,
+    bool GuideFirstShop = false,
+    JoinedShop? Joined = null);

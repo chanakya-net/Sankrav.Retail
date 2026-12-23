@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type { AuthResult } from './auth.models';
-import { type AccountAttempt, discardAttempt, protectAttempt, takeAttempt } from './account-attempt';
+import { type AccountAttempt, type JoinedShop, discardAttempt, protectAttempt, takeAttempt } from './account-attempt';
 import { digest, encode } from './account-digest';
 import { API_BASE_URL } from './auth.constants';
 import { AuthService } from './auth.service';
@@ -19,10 +19,12 @@ interface Bootstrap {
 }
 
 type Mode = AccountAttempt['mode'];
+type Continuation = Pick<AccountAttempt, 'ownerKey' | 'firstShopUserId' | 'joined'>;
 
 export type Refusal = 'restart' | 'access-denied' | 'email-needed' | 'second-factor-needed' | 'unavailable';
 type Result =
   | { outcome: Refusal; userId?: string }
+  | ({ outcome: 'joined' } & JoinedShop)
   | { outcome: 'signed-in'; session: AuthResult }
   | { outcome: 'app-return'; returnUrl: string };
 
@@ -47,8 +49,26 @@ function validEntry(mode: Mode, value: string | null): boolean {
   return mode !== 'join' || /^[A-Za-z0-9_-]{1,1024}$/.test(value ?? '');
 }
 
-function requestsFirstShop(attempt: AccountAttempt): boolean {
-  return attempt.mode === 'web' && !attempt.requireMfa && !hasCoverageShare();
+function completionHeaders(attempt: AccountAttempt): Record<string, string> {
+  if (attempt.mode !== 'web') return {};
+  if (attempt.joined) {
+    return { 'X-Retail-Joined-User': attempt.joined.userId, 'X-Retail-Joined-Shop': attempt.joined.shopId };
+  }
+  return !attempt.requireMfa && !hasCoverageShare() ? { 'X-Retail-Entry': 'first-shop' } : {};
+}
+
+function assertExpectedResult(mode: Mode, result: Result): void {
+  if (result.outcome === 'joined' && (mode !== 'join' || !result.userId || !result.shopId)) {
+    throw new Error('Unexpected invitation');
+  }
+  if (mode !== 'web' && result.outcome === 'signed-in') throw new Error('Unexpected session');
+  if (mode !== 'app' && result.outcome === 'app-return') throw new Error('Unexpected link');
+}
+
+function matchesMembership(joined: JoinedShop, session: AuthResult): boolean {
+  return session.user.id === joined.userId
+    && session.activeShopId === joined.shopId
+    && session.shops.some(shop => shop.shopId === joined.shopId);
 }
 
 @Injectable({ providedIn: 'root' })
@@ -67,27 +87,35 @@ export class AccountNavigation {
     return result;
   }
 
-  async start(mode: Mode, entry: string | null, requireMfa = false, ownerKey?: string, firstShopUserId?: string): Promise<string> {
-    const owner = mode === 'web' && requireMfa ? this.auth.sessionIdentity() ?? undefined : undefined;
+  private webContinuation(mode: Mode, requireMfa: boolean, continuation: Continuation) {
+    if (mode !== 'web') return {};
+    if (continuation.joined) return { joined: continuation.joined };
+    if (!requireMfa) return {};
+    const { ownerKey, firstShopUserId } = continuation;
+    return { ownerKey, firstShopUserId, owner: this.auth.sessionIdentity() ?? undefined };
+  }
+
+  async start(mode: Mode, entry: string | null, requireMfa = false, continuation: Continuation = {}): Promise<string> {
+    const binding = this.webContinuation(mode, requireMfa, continuation);
     await this.discard();
     if (!validEntry(mode, entry)) {
       throw new Error('Invalid entry');
     }
     const fresh = await this.signOuts.beforeLogin();
     const { csrf, accountPortal } = await this.bootstrap();
-    const binding = mode === 'app'
+    const app = mode === 'app'
       ? await this.post<{ forceFresh: boolean; requireMfa: boolean }>('app/bind', { attempt: entry }, csrf)
       : null;
     const tabSecret = encode(crypto.getRandomValues(new Uint8Array(32)));
     const tabDigest = await digest(tabSecret);
-    await protectAttempt({ tabSecret, mode, ownerKey, requireMfa, owner, firstShopUserId });
+    await protectAttempt({ tabSecret, mode, requireMfa, ...binding });
     try {
       const body = mode === 'join' ? { tabDigest, handoff: entry } : {
         tabDigest,
         returnPage: mode === 'app' ? '/app-return' : '/login',
-        forceFresh: fresh || !!binding?.forceFresh,
+        forceFresh: fresh || !!app?.forceFresh,
         sharedDevice: false,
-        requireMfa: requireMfa || !!binding?.requireMfa,
+        requireMfa: requireMfa || !!app?.requireMfa,
       };
       const route = mode === 'join' ? 'invitation' : 'start';
       const { navigationUrl } = await this.post<{ navigationUrl: string }>(route, body, csrf);
@@ -98,38 +126,47 @@ export class AccountNavigation {
     }
   }
 
-  async complete(): Promise<{ result: Result; ownerKey?: string; firstShopUserId?: string }> {
+  async complete(): Promise<Continuation & { result: Result; reopenInvitation?: boolean }> {
     const value = await takeAttempt();
     if (!value) return { result: { outcome: 'restart' } };
     const { tabSecret, mode, ownerKey } = value;
     const { csrf } = await this.bootstrap();
-    const entry = requestsFirstShop(value);
-    const headers = entry ? { 'X-Retail-Entry': 'first-shop' } : undefined;
+    const headers = completionHeaders(value);
     const result = await this.post<Result>('complete', { tabSecret }, csrf, headers);
-    if (entry && result.outcome === 'second-factor-needed' && result.userId) {
+    assertExpectedResult(mode, result);
+    if (headers['X-Retail-Entry'] && result.outcome === 'second-factor-needed' && result.userId) {
       this.signOuts.signedIn();
       return { result, firstShopUserId: result.userId };
     }
-    if (mode === 'app' && result.outcome === 'signed-in') throw new Error('Unexpected session');
-    if (mode !== 'app' && result.outcome === 'app-return') throw new Error('Unexpected link');
     if (result.outcome === 'signed-in') {
-      if (mode === 'web' && value.requireMfa) {
-        const refusal = await this.verifyOwner(value, result.session);
-        if (refusal) return { result: { outcome: refusal } };
+      if (value.requireMfa || value.joined) {
+        const refusal = await this.verifyContinuation(value, result.session);
+        if (refusal) return { result: { outcome: refusal }, joined: value.joined };
       }
       this.signOuts.signedIn();
     }
-    return { result, ownerKey };
+    return { result, ownerKey, joined: value.joined, reopenInvitation: mode === 'join' && result.outcome !== 'joined' };
   }
 
-  private async verifyOwner(attempt: AccountAttempt, session: AuthResult): Promise<Refusal | null> {
+  private matchesOwner(
+    { firstShopUserId, owner }: AccountAttempt,
+    session: AuthResult,
+    current: AccountAttempt['owner'] | null,
+  ): boolean {
+    if (firstShopUserId) {
+      return session.user.id === firstShopUserId && !this.signedOut() && (!current || current.userId === firstShopUserId);
+    }
+    return !owner || (current?.sessionId === owner.sessionId
+      && current.userId === owner.userId
+      && session.user.id === owner.userId);
+  }
+
+  private async verifyContinuation(attempt: AccountAttempt, session: AuthResult): Promise<Refusal | null> {
     const current = this.auth.sessionIdentity();
-    const { owner, firstShopUserId } = attempt;
-    const changed = firstShopUserId
-      ? session.user.id !== firstShopUserId || this.signedOut() || (current && current.userId !== firstShopUserId)
-      : owner && (current?.sessionId !== owner.sessionId ||
-          current.userId !== owner.userId || session.user.id !== owner.userId);
-    if (!changed && session.ownerVerified === true) return null;
+    const changed = attempt.joined
+      ? !matchesMembership(attempt.joined, session)
+      : !this.matchesOwner(attempt, session, current);
+    if (!changed && (!attempt.requireMfa || session.ownerVerified === true)) return null;
     this.signOuts.enqueue(await digest(session.refreshToken), current?.sessionId ?? undefined);
     void this.signOuts.flush();
     return changed ? 'access-denied' : 'second-factor-needed';

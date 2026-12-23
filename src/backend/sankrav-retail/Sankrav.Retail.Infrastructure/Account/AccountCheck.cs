@@ -21,7 +21,7 @@ internal sealed class AccountCheck(
             return new(null, Outcome.Restart);
         }
 
-        if (id.EmailVerified != true || string.IsNullOrWhiteSpace(id.Email) || id.Email.Length > 254)
+        if (!joining && !AdmissionProof.HasVerifiedEmail(id))
         {
             return new(null, new Outcome("email-needed"));
         }

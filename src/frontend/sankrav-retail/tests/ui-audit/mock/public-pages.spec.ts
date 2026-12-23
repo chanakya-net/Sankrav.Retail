@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Request } from '@playwright/test';
 
 import { SUPPORTED_LANGUAGES } from '../../../src/app/core/i18n/language.constants';
 import {
@@ -13,6 +13,8 @@ import {
   type ApprovedPaletteSpec,
 } from '../fixtures/palette-audit.helper';
 import { mockAccount, mockLongTranslation } from '../fixtures/auth.fixture';
+import { createShellScenario, installShellRoutes } from '../fixtures/shell.fixture';
+import { mockExternalRequests } from '../support/audit-page';
 import { AUDIT_VIEWPORTS } from '../support/layout-assertions';
 import {
   assertActiveLocale,
@@ -25,6 +27,54 @@ const AUTH_ROUTES = ['/login', '/join', '/app-sign-in', '/app-return/ios', '/aut
 function viewportFor(projectName: string) {
   return projectName.includes('mobile') ? AUDIT_VIEWPORTS[0] : AUDIT_VIEWPORTS[1];
 }
+
+test('opens the invited shop only after ordinary sign-in for an existing member of another shop', async ({ page }) => {
+  const scenario = createShellScenario({ role: 'Staff' });
+  const session = { ...scenario.session, activeShopId: scenario.shops[1].shopId };
+  await mockExternalRequests(page);
+  await installShellRoutes(page, { ...scenario, session });
+  let completions = 0;
+  await mockAccount(page, async () => {
+    expect(await page.evaluate(() => localStorage.getItem('inventory.auth.session.local'))).toBeNull();
+    if (++completions === 1) return { outcome: 'joined', userId: session.user.id, shopId: session.activeShopId };
+    return { outcome: 'signed-in', session };
+  });
+  await page.goto('/join#private-handoff');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.active-shop-caption').first()).toContainText('Secondary');
+  expect(completions).toBe(2);
+});
+
+test('an accepted invitation starts a new sign-in before checking the verified email', async ({ page }) => {
+  const joined = { userId: '30000000-0000-4000-8000-000000000001', shopId: '20000000-0000-4000-8000-000000000001' };
+  const calls: Request[] = [];
+  let completions = 0;
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/api/identity/') && request.method() === 'POST') calls.push(request);
+  });
+  await mockAccount(page, async () => ++completions === 1 ? { outcome: 'joined', ...joined } : { outcome: 'email-needed' });
+  await page.goto('/join#private-handoff');
+  await expect(page.getByRole('alert')).toContainText('Add and verify an email address', { timeout: 20_000 });
+  expect(calls.map(call => new URL(call.url()).pathname)).toEqual([
+    '/api/identity/invitation', '/api/identity/complete', '/api/identity/start', '/api/identity/complete',
+  ]);
+  const ordinary = calls[3];
+  expect(await ordinary.headerValue('x-retail-joined-user')).toBe(joined.userId);
+  expect(await ordinary.headerValue('x-retail-joined-shop')).toBe(joined.shopId);
+  expect(await ordinary.headerValue('x-retail-entry')).toBeNull();
+  expect(ordinary.postData()).not.toContain('private-handoff');
+  expect(await page.evaluate(() => localStorage.getItem('inventory.auth.session.local'))).toBeNull();
+});
+
+test('invitation verification guides staff back to the invitation', async ({ page }) => {
+  await mockAccount(page, async () => ({ outcome: 'second-factor-needed' }));
+  await page.goto('/join#private-handoff');
+  await expect(page.getByRole('alert')).toContainText('You need two-step verification to join this shop.');
+  await expect(page.getByText('Open your invitation again to retry.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Manage Sankrav Account' })).toHaveAttribute('href', /\/Account\/Security$/);
+  await expect(page.getByRole('button', { name: 'Continue with Sankrav Account' })).toHaveCount(0);
+});
 
 test('a denied invitation is scrubbed and cannot create a Retail session', async ({ page }) => {
   await mockAccount(page, async () => ({ outcome: 'access-denied' }));
