@@ -23,15 +23,15 @@ internal sealed class PublisherStub : HttpMessageHandler
     internal List<long> Passed { get; } = [];
     internal HttpStatusCode? Failure { get; set; }
 
-    internal void Assign(long generation, string client = "retail-web-local")
+    internal void Assign(long generation, string client = "retail-web-local", string product = "retail")
     {
         string[] names =
         [
             "identity--code-redemption--" + client,
             "identity--product-invitation--" + client,
-            "identity--status-query--retail",
-            "identity--product-signal--retail",
-            "identity--event-delivery--retail",
+            "identity--status-query--" + product,
+            "identity--product-signal--" + product,
+            "identity--event-delivery--" + product,
         ];
         _credentials = names.ToDictionary(n => n, _ => Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
         _profile = new
@@ -41,7 +41,7 @@ internal sealed class PublisherStub : HttpMessageHandler
             generation,
             active = generation > 0,
             issuer = Issuer,
-            product = "retail",
+            product,
             clientId = client,
             redirectUri = Origin + "/api/identity/callback",
             logoutUri = Origin + "/auth/logout-callback",

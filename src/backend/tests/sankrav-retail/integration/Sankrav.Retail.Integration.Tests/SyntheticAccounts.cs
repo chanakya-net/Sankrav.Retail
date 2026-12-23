@@ -20,6 +20,7 @@ internal enum BrowserFlow { Web, App, SharedApp, GuidedWeb, GuidedApp }
 public sealed class SyntheticAccounts(TimeProvider clock) : IIdentityProtocolClient, IProductIdentityClient, IInvitationClient
 {
     private const string Issuer = "https://accounts.sankrav.test:8443";
+    private const string LocalAudience = "retail-web-local";
     private const string Origin = "https://retail.sankrav.test";
     private readonly ConcurrentDictionary<string, string> _subjects = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<Guid, string> _addresses = new();
@@ -33,6 +34,7 @@ public sealed class SyntheticAccounts(TimeProvider clock) : IIdentityProtocolCli
     internal ConcurrentQueue<InvitationReference> Cancellations { get; } = new();
     public ConcurrentQueue<Signal> Signals { get; } = new();
     public Snapshot Snapshot { get; set; } = new([]);
+    internal string Audience { get; set; } = LocalAudience;
     public bool VerifiedEmail { get; set; } = true;
     public bool Unavailable { get; set; }
     public bool Active { get; set; } = true;
@@ -86,6 +88,7 @@ public sealed class SyntheticAccounts(TimeProvider clock) : IIdentityProtocolCli
         Active = VerifiedEmail = true;
         Revision = ContactVersion = 1;
         StatusDelay = TimeSpan.Zero;
+        Audience = LocalAudience;
         LastAuthorization = null;
         ResumeCentralSession = false;
         Sid = Subject = "";
@@ -139,7 +142,7 @@ public sealed class SyntheticAccounts(TimeProvider clock) : IIdentityProtocolCli
         Subject = subject;
         Sid = sid;
         // An invitation redeems with openid only. Use the address to pick a subject but return no profile.
-        var result = new IdentityResult(Issuer, "retail-web-local", subject, sid, now, now + 300, query["nonce"].ToString(),
+        var result = new IdentityResult(Issuer, Audience, subject, sid, now, now + 300, query["nonce"].ToString(),
             now, mfa ? ["password", "totp", "mfa"] : ["password"], Revision);
         _codes[code] = handoff is null ? result with { Email = email, EmailVerified = VerifiedEmail, Name = name } : result;
         var path = $"/api/identity/callback?state={query["state"]}&iss={Uri.EscapeDataString(Issuer)}&code={code}";

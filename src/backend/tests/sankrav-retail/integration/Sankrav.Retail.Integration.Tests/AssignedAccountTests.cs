@@ -60,17 +60,63 @@ public sealed class AssignedAccountTests(PostgreSqlTestFixture fixture) : Publis
         await AssertUnavailableAsync(unrelated);
     }
 
+    [Theory]
+    [InlineData("sankrav-retail", "sankrav-retail-web", true)]
+    [InlineData("sankrav-retail", "retail-web-dev", false)]
+    [InlineData("retail", "sankrav-retail-web", false)]
+    [InlineData("sankrav-retail", "sankrav-retail-web-other", false)]
+    [InlineData("other", "sankrav-retail-web", false)]
+    public async Task OnlyMatchingRegistrationPairsCanBootstrap(string product, string client, bool accepted)
+    {
+        await using var factory = CreateSut();
+        Publisher.Assign(1, client, product);
+        var runtime = factory.Services.GetRequiredService<IdentityRuntime>();
+        await runtime.RefreshAsync(default);
+        Assert.Single(runtime.Active);
+        using var browser = factory.CreateClient(new() { BaseAddress = new Uri(PublisherStub.Origin) });
+        using var response = await browser.GetAsync("/api/identity/bootstrap");
+        if (!accepted)
+        {
+            await AssertUnavailableAsync(response);
+            return;
+        }
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var bootstrap = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(PublisherStub.Issuer, bootstrap.GetProperty("accountPortal").GetString());
+        Assert.False(string.IsNullOrWhiteSpace(bootstrap.GetProperty("csrf").GetString()));
+    }
+
     [Fact]
-    public async Task FirstShopMfaSignInReportsSmokeSendsLinkAndAcceptsClosureWithoutAShop()
+    public async Task HostedRegistrationRejectsAnIdentityIssuedForTheLocalClient()
+    {
+        await using var factory = CreateSut();
+        Publisher.Assign(1, "sankrav-retail-web", "sankrav-retail");
+        await factory.Services.GetRequiredService<IdentityRuntime>().RefreshAsync(default);
+        var accounts = factory.Services.GetRequiredService<SyntheticAccounts>();
+        accounts.Audience = "retail-web-local";
+        using var response = await accounts.CompleteAsync(factory, "Identity test user", "temporary@identity-test.invalid");
+        var result = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("restart", result.GetProperty("outcome").GetString());
+        Assert.Empty(Publisher.Passed);
+        Assert.Empty(accounts.Signals);
+    }
+
+    [Theory]
+    [InlineData("retail", "retail-web-local")]
+    [InlineData("sankrav-retail", "sankrav-retail-web")]
+    public async Task FirstShopMfaSignInReportsSmokeSendsLinkAndAcceptsClosureWithoutAShop(string product, string client)
     {
         await using var factory = CreateSut();
         var services = factory.Services;
         var assigned = services.GetRequiredService<AssignedAccount>();
-        Publisher.Assign(1);
+        Publisher.Assign(1, client, product);
         await services.GetRequiredService<IdentityRuntime>().RefreshAsync(default);
+        Assert.Equal(client, assigned.Current?.ClientId);
         var accounts = services.GetRequiredService<SyntheticAccounts>();
         using var browser = await SyntheticAccounts.BrowserAsync(factory);
         browser.DefaultRequestHeaders.Add("X-Retail-Entry", "first-shop");
+        accounts.Audience = client;
         var (tabSecret, path) = await accounts.StartAsync(browser, "Identity test user", "temporary@identity-test.invalid");
         await SyntheticAccounts.CallbackAsync(browser, path);
         await assigned.ReportAsync(default);
@@ -84,10 +130,10 @@ public sealed class AssignedAccountTests(PostgreSqlTestFixture fixture) : Publis
         await assigned.ReportAsync(default);
         Assert.Equal([1L], Publisher.Passed);
 
-        await AssertLinkAndClosureAsync(services, accounts);
+        await AssertLinkAndClosureAsync(services, accounts, product);
     }
 
-    private static async Task AssertLinkAndClosureAsync(IServiceProvider services, SyntheticAccounts accounts)
+    private static async Task AssertLinkAndClosureAsync(IServiceProvider services, SyntheticAccounts accounts, string product)
     {
         await using var scope = services.CreateAsyncScope();
         var worker = scope.ServiceProvider;
@@ -97,7 +143,7 @@ public sealed class AssignedAccountTests(PostgreSqlTestFixture fixture) : Publis
         Assert.Equal(accounts.Subject, signal.Sub);
         var closed = new LifecycleEvent(Guid.NewGuid().ToString("D"), 1, 1, signal.Sub, "AccountClosed", 1,
             JsonSerializer.SerializeToElement(new { revision = 2 }));
-        var batch = new Delivery(PublisherStub.Issuer, "retail", 1, 2, [closed]);
+        var batch = new Delivery(PublisherStub.Issuer, product, 1, 2, [closed]);
         Assert.True(await worker.GetRequiredService<IIdentityInbox>().CommitAsync(batch, default));
         var db = worker.GetRequiredService<ApplicationDbContext>();
         var link = await db.Set<AccountLink>().AsNoTracking().SingleAsync();
