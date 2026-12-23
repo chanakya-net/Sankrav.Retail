@@ -30,8 +30,12 @@ internal sealed class AccountSettings
     internal const string LogoutReturn = "/auth/logout-callback";
 
     internal static bool RetailClient(string product, string clientId) =>
-        product == "retail" && clientId.StartsWith("retail-web-", StringComparison.Ordinal)
-        && clientId.Length > "retail-web-".Length;
+        product switch
+        {
+            "sankrav-retail" => clientId == "sankrav-retail-web",
+            "retail" => clientId.StartsWith("retail-web-", StringComparison.Ordinal) && clientId.Length > "retail-web-".Length,
+            _ => false,
+        };
 
     internal static bool ValidClient(IdentityClientOptions client) =>
         RetailClient(client.Product, client.ClientId) && client.CallbackPath == Callback
