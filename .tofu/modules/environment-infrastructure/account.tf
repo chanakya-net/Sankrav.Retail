@@ -48,6 +48,16 @@ locals {
   })
 }
 
-output "api_revision" {
-  value = azurerm_container_app.api.latest_revision_name
+# Azure can assign a different revision name during apply, including when the
+# receiver patch itself runs. Trigger from desired inputs known to the plan.
+output "api_configuration_fingerprint" {
+  value = sha256(jsonencode({
+    image       = coalesce(var.application_images.api, var.bootstrap_image)
+    environment = local.api_environment
+    secrets     = merge(local.hsn_secret_references, local.mail_secret_references, local.account_secrets)
+    telemetry   = var.new_relic_api_key_secret_name
+    key_mount   = try(var.account.key_mount, null)
+    resources   = local.api_resources[var.env]
+    identity    = var.app_identity.id
+  }))
 }
