@@ -12,6 +12,7 @@ Sankrav.Retail.Infrastructure/Account/AccountInbox.cs::QuarantineAsync=1
 Sankrav.Retail.Infrastructure/Account/AccountInbox.cs::ReconcilePageAsync=1
 Sankrav.Retail.Infrastructure/Account/AccountInbox.cs::RevokeQuarantineAsync=2
 Sankrav.Retail.Infrastructure/Account/AccountMaintenance.cs::CleanupAsync=2
+Sankrav.Retail.Infrastructure/Account/AccountMaintenance.cs::PurgeEndedSessionsAsync=2
 Sankrav.Retail.Infrastructure/Account/AccountMaintenance.cs::RunAsync=2
 Sankrav.Retail.Infrastructure/Account/AccountMaintenance.cs::SendAsync=1
 Sankrav.Retail.Infrastructure/Account/AccountMaintenance.cs::TerminateAsync=1

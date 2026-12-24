@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224145426_PurgeOfflineExpiryEvidence";
+    public override string LastMigrationId => "20261224150243_IndexSessionExpiry";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -302,6 +302,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("AccountLinkId")
                     .HasDatabaseName("ix_auth_sessions_account_link_id");
+
+                b.HasIndex("ExpiresAt")
+                    .HasDatabaseName("ix_auth_sessions_expires_at");
 
                 b.HasIndex("ProviderSid")
                     .HasDatabaseName("ix_auth_sessions_provider_sid")
