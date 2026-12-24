@@ -217,36 +217,7 @@ internal static class SalePricingMath
             remainders[i] = exactShare - floorShare;
         }
 
-        var remaining = totalCents - allocatedCents;
-        if (remaining > 0)
-        {
-            var candidates = Enumerable.Range(0, eligibleDrafts.Count)
-                .Where(i => allocations[i] < capacities[i])
-                .OrderByDescending(i => remainders[i])
-                .ToList();
-
-            var idx = 0;
-            while (remaining > 0 && candidates.Count > 0)
-            {
-                var i = candidates[idx];
-                if (allocations[i] < capacities[i])
-                {
-                    allocations[i] += 1;
-                    remaining -= 1;
-                }
-
-                idx++;
-                if (idx >= candidates.Count)
-                {
-                    idx = 0;
-                }
-
-                if (idx == 0 && candidates.All(j => allocations[j] >= capacities[j]))
-                {
-                    break;
-                }
-            }
-        }
+        DistributeLeftover(allocations, capacities, remainders, totalCents - allocatedCents);
 
         for (var i = 0; i < eligibleDrafts.Count; i++)
         {
@@ -259,6 +230,41 @@ internal static class SalePricingMath
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Shares the leftover out as if one paisa at a time went round the lines, largest remainder first,
+    /// skipping lines that are full. Whole rounds are taken in one step, so the work grows with the number
+    /// of lines, never with the amount. Web and mobile compute the same split, so the order must not change.
+    /// </summary>
+    private static void DistributeLeftover(long[] allocations, long[] capacities, decimal[] remainders, long leftover)
+    {
+        var open = Enumerable.Range(0, allocations.Length)
+            .Where(i => allocations[i] < capacities[i])
+            .OrderByDescending(i => remainders[i])
+            .ToList();
+
+        while (leftover > 0 && open.Count > 0)
+        {
+            var wholeRounds = Math.Min(leftover / open.Count, open.Min(i => capacities[i] - allocations[i]));
+            if (wholeRounds == 0)
+            {
+                foreach (var i in open.Take((int)leftover))
+                {
+                    allocations[i] += 1;
+                }
+
+                return;
+            }
+
+            foreach (var i in open)
+            {
+                allocations[i] += wholeRounds;
+            }
+
+            leftover -= wholeRounds * open.Count;
+            open.RemoveAll(i => allocations[i] >= capacities[i]);
+        }
     }
 
     internal static decimal ComputeSafeMaxPercent(decimal preTaxAmount, decimal maxDiscountAmount)
