@@ -12,6 +12,7 @@ import { brotliCompress, gzip } from 'node:zlib';
  * container no CPU. The copies sit beside the browser folder, not in it, so the browser folder stays
  * exactly what the service worker manifest describes. Run it last: `finalize-service-worker.mjs`
  * rewrites the worker and its manifests, and a copy made earlier would serve their old content.
+ * A file that compression does not shrink gets no copy, so the server sends the original.
  */
 
 const frontendRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -46,6 +47,10 @@ export async function compressBuild(buildDir = DEFAULT_BUILD_DIR) {
     totals.original += content.length;
     for (const [encoding, encode] of ENCODERS) {
       const compressed = await encode(content);
+      if (compressed.length >= content.length) {
+        totals[encoding] += content.length;
+        continue;
+      }
       const target = join(compressedDir, encoding, file);
       mkdirSync(dirname(target), { recursive: true });
       writeFileSync(target, compressed);
