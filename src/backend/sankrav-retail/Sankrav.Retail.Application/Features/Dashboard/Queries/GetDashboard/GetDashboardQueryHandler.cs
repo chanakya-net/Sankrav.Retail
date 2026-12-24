@@ -151,7 +151,9 @@ public sealed class GetDashboardQueryHandler(
             EndDate: appliedTo,
             SalesCount: data.Summary.InvoiceCount,
             SalesRevenue: data.Summary.PeriodSales,
-            HasNoSalesActivity: data.Summary.InvoiceCount == 0 && data.Summary.CancellationCount == 0,
+            HasNoSalesActivity: data.Summary.InvoiceCount == 0
+                && data.Summary.CancellationCount == 0
+                && data.Summary.RefundAmount == 0m,
             CustomerCreditDue: data.CustomerCreditDue,
             NetSalesBooked: data.Summary.PeriodSales,
             NetProfit: data.ProfitLossReport.Summary.NetProfitAfterTax,

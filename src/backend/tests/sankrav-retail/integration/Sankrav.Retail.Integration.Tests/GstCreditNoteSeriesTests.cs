@@ -37,6 +37,7 @@ public sealed class GstCreditNoteSeriesTests(PostgreSqlTestFixture fixture) : Bu
         });
         return await SendAsync(shop, HttpMethod.Post, $"/api/sales/{saleId}/returns", new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.Refund,
             items = new[]
             {

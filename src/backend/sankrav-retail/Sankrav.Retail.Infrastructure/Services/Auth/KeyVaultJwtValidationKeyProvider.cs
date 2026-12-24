@@ -6,9 +6,13 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Sankrav.Retail.Infrastructure.Services.Auth;
 
-/// <summary>Reuses immutable public keys while periodically checking which versions Key Vault still enables.</summary>
+/// <summary>
+/// Reuses immutable public keys while periodically checking which versions Key Vault still enables. One refresh runs
+/// at a time, outside the lock. It starts before the cached answer expires, so callers with a usable key never wait.
+/// </summary>
 public sealed class KeyVaultJwtValidationKeyProvider
 {
+    private const int RefreshAheadDivisor = 10;
     private static readonly TimeSpan MissRefreshInterval = TimeSpan.FromSeconds(30);
     private readonly Lock _gate = new();
     private readonly JwtOptions _options;
@@ -16,7 +20,8 @@ public sealed class KeyVaultJwtValidationKeyProvider
     private readonly string _keyName;
     private readonly TimeProvider _clock;
     private Dictionary<string, SecurityKey> _enabled = [];
-    private DateTimeOffset _refreshAt;
+    private Task? _refresh;
+    private DateTimeOffset _expiresAt;
     private DateTimeOffset _retryMissAt;
 
 #pragma warning disable CA1062 // An explicit null guard on options would change exception behavior.
@@ -44,29 +49,108 @@ public sealed class KeyVaultJwtValidationKeyProvider
             return [];
         }
 
-        lock (_gate)
+        while (true)
         {
-            var now = _clock.GetUtcNow();
-            var missing = kid is not null && !_enabled.ContainsKey(kid);
-            if (now >= _refreshAt || (missing && now >= _retryMissAt))
+            Task refresh;
+            bool started;
+            lock (_gate)
             {
-                _retryMissAt = now + MissRefreshInterval;
-                _enabled = ReadEnabledKeys();
-                _refreshAt = now + _options.SigningKeyRefreshInterval;
+                var now = _clock.GetUtcNow();
+                var expired = now >= _expiresAt;
+                var missing = kid is not null && !_enabled.ContainsKey(kid);
+                if (!expired && !missing)
+                {
+                    RefreshAhead(now);
+                    return Select(kid);
+                }
+
+                if (!expired && _refresh is null && now < _retryMissAt)
+                {
+                    return [];
+                }
+
+                started = _refresh is null;
+                refresh = _refresh ?? StartRefresh(now);
             }
 
-            if (kid is null)
+            refresh.GetAwaiter().GetResult();
+            if (started)
             {
-                return _enabled.Values;
+                lock (_gate)
+                {
+                    return Select(kid);
+                }
             }
 
-            return _enabled.TryGetValue(kid, out var key) ? [key] : [];
+            // A refresh that was already running may have begun too early for this caller. Decide again.
         }
     }
 #pragma warning restore IDE0060
 #pragma warning restore CA1062
 
-    private Dictionary<string, SecurityKey> ReadEnabledKeys()
+    private SecurityKey[] Select(string? kid)
+    {
+        if (kid is null)
+        {
+            return [.. _enabled.Values];
+        }
+
+        return _enabled.TryGetValue(kid, out var key) ? [key] : [];
+    }
+
+    private void RefreshAhead(DateTimeOffset now)
+    {
+        var lead = _options.SigningKeyRefreshInterval / RefreshAheadDivisor;
+        if (_refresh is null && now >= _expiresAt - lead && now >= _retryMissAt)
+        {
+            StartRefresh(now);
+        }
+    }
+
+    /// <summary>Call under the lock. The refresh has its own thread, so no caller's cancellation or thread starvation stops it.</summary>
+    private Task StartRefresh(DateTimeOffset now)
+    {
+        _retryMissAt = now + MissRefreshInterval;
+        var cached = _enabled;
+        var refresh = Task.Factory.StartNew(
+            () => Refresh(cached, now),
+            CancellationToken.None,
+            TaskCreationOptions.LongRunning,
+            TaskScheduler.Default);
+
+        // Nobody waits for a refresh that started ahead of expiry. If it fails, the cached keys stay valid until they
+        // expire, and callers after that see the failure of their own attempt.
+        _ = refresh.ContinueWith(
+            static failed => _ = failed.Exception,
+            CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
+        _refresh = refresh;
+        return refresh;
+    }
+
+    private void Refresh(Dictionary<string, SecurityKey> cached, DateTimeOffset startedAt)
+    {
+        Dictionary<string, SecurityKey>? enabled = null;
+        try
+        {
+            enabled = ReadEnabledKeys(cached);
+        }
+        finally
+        {
+            lock (_gate)
+            {
+                _refresh = null;
+                if (enabled is not null)
+                {
+                    _enabled = enabled;
+                    _expiresAt = startedAt + _options.SigningKeyRefreshInterval;
+                }
+            }
+        }
+    }
+
+    private Dictionary<string, SecurityKey> ReadEnabledKeys(Dictionary<string, SecurityKey> known)
     {
         Dictionary<string, SecurityKey> enabled = [];
         foreach (var properties in _client.GetPropertiesOfKeyVersions(_keyName))
@@ -74,7 +158,7 @@ public sealed class KeyVaultJwtValidationKeyProvider
             if (properties.Enabled == true)
             {
                 var version = properties.Version;
-                enabled.Add(version, _enabled.TryGetValue(version, out var cached) ? cached : ReadPublicKey(version));
+                enabled.Add(version, known.TryGetValue(version, out var cached) ? cached : ReadPublicKey(version));
             }
         }
         return enabled;

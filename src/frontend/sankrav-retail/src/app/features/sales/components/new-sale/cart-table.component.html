@@ -217,6 +217,7 @@
                           class="ib-input ib-num"
                           type="number"
                           [ngModel]="item.taxRatePercent"
+                          [disabled]="!canChangeTaxRate()"
                           [ngModelOptions]="{ standalone: true }"
                           [id]="controlId(item, 'tax')"
                           [attr.aria-label]="

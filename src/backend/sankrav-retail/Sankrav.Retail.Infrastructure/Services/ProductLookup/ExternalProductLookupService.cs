@@ -10,6 +10,10 @@ using Polly.CircuitBreaker;
 
 namespace Sankrav.Retail.Infrastructure.Services.ProductLookup;
 
+/// <summary>
+/// Registered as a singleton so every request shares one circuit breaker; Polly pipelines are thread-safe.
+/// The lookup service accepts the API key alone, so the caller's bearer token never leaves this API.
+/// </summary>
 internal sealed class ExternalProductLookupService(
     IHttpClientFactory httpClientFactory,
     IOptions<ProductLookupOptions> options,
@@ -30,13 +34,19 @@ internal sealed class ExternalProductLookupService(
                 SamplingDuration = TimeSpan.FromSeconds(circuitBreakerOptions.Value.SamplingDurationSeconds),
                 MinimumThroughput = circuitBreakerOptions.Value.MinimumThroughput,
                 BreakDuration = TimeSpan.FromSeconds(circuitBreakerOptions.Value.BreakDurationSeconds),
-                ShouldHandle = ExternalLookupResilience.TransientFailures(),
+                ShouldHandle = CountsAgainstCircuit,
             })
             .Build();
 
+    private static readonly Func<CircuitBreakerPredicateArguments<HttpResponseMessage>, ValueTask<bool>> IsTransientFailure =
+        ExternalLookupResilience.TransientFailures();
+
+    /// <summary>A caller who gives up says nothing about the service, so it must not open the circuit for everyone.</summary>
+    private static ValueTask<bool> CountsAgainstCircuit(CircuitBreakerPredicateArguments<HttpResponseMessage> args) =>
+        args.Context.CancellationToken.IsCancellationRequested ? ValueTask.FromResult(false) : IsTransientFailure(args);
+
     public async Task<ErrorOr<ExternalProductLookupResult?>> LookupByBarcodeAsync(
         string barcode,
-        string? authorizationHeader,
         CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(barcode))
@@ -51,7 +61,7 @@ internal sealed class ExternalProductLookupService(
             response = await _resiliencePipeline.ExecuteAsync(
                 async token =>
                 {
-                    using var request = CreateLookupRequest(barcode, authorizationHeader);
+                    using var request = CreateLookupRequest(barcode);
                     return await httpClient.SendAsync(request, token);
                 },
                 cancellationToken);
@@ -205,17 +215,12 @@ internal sealed class ExternalProductLookupService(
         return null;
     }
 
-    private HttpRequestMessage CreateLookupRequest(string barcode, string? authorizationHeader)
+    private HttpRequestMessage CreateLookupRequest(string barcode)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, _options.LookupPath)
         {
             Content = JsonContent.Create(new LookupRequest([barcode])),
         };
-
-        if (!string.IsNullOrWhiteSpace(authorizationHeader))
-        {
-            request.Headers.TryAddWithoutValidation("Authorization", authorizationHeader);
-        }
 
         request.Headers.TryAddWithoutValidation("X-API-Key", _options.ApiKey);
         return request;

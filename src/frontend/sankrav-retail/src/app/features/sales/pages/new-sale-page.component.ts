@@ -29,6 +29,7 @@ import {
 
 import type { AffectedSaleItem } from '../../../core/i18n/api-error-message.service';
 import type { BarcodeDetection } from '../../../core/services/barcode-detector.service';
+import { ShopPermissionsService } from '../../../core/layout/shop-permissions.service';
 import { OfflineSalesSnapshotIndexedDbService } from '../../../core/storage/offline-sales-snapshot-indexeddb.service';
 import { BarcodeScannerDialogComponent } from '../../../shared/components/barcode-scanner-dialog.component';
 import { LocaleInstantPipe } from '../../../shared/pipes/locale-instant.pipe';
@@ -91,6 +92,7 @@ import { NewSalePageCoordinatorService } from './new-sale-page.coordinator.servi
 })
 export class NewSalePageComponent implements OnInit, OnDestroy {
   readonly vm = inject(NewSalePageCoordinatorService);
+  readonly canChangeTaxRate = inject(ShopPermissionsService).isOwnerOrManagerOfActiveShop;
   private readonly expiryPolicies = inject(ExpiryPolicyService);
   private readonly expirySnapshots = inject(OfflineSalesSnapshotIndexedDbService);
   private readonly destroyRef = inject(DestroyRef);

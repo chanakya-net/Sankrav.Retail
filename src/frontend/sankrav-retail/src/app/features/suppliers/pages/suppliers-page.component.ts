@@ -82,7 +82,7 @@ export class SuppliersPageComponent {
   readonly totalSuppliers = computed(() => this.directorySummary().totalSuppliers);
   readonly activeSuppliers = computed(() => this.directorySummary().activeSuppliers);
   readonly preferredSuppliers = computed(() => this.directorySummary().preferredSuppliers);
-  readonly pendingPayables = computed(() => this.directorySummary().pendingPayables);
+  readonly pendingPayables = computed(() => this.directorySummary().pendingPayables ?? 0);
   readonly directoryQuery = computed(
     () => this.suppliersFacade.query?.() ?? DEFAULT_DIRECTORY_QUERY,
   );

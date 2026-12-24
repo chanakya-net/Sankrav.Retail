@@ -54,18 +54,19 @@ public sealed class PreviewSaleQueryHandler(
 
         return await PostingTransaction.RunAsync<SalePreviewDto>(
             unitOfWork,
-            ct => LockExpiryAndPriceAsync(query, shop, mode, recordSaleItems, ct),
+            ct => LockExpiryAndPriceAsync(query, access.Value, mode, recordSaleItems, ct),
             cancellationToken);
     }
 #pragma warning restore CA1062
 
     private async Task<ErrorOr<SalePreviewDto>> LockExpiryAndPriceAsync(
         PreviewSaleQuery query,
-        Domain.Entities.Shop shop,
+        ShopMemberAccess access,
         SalesGstMode mode,
         List<RecordSaleItemCommand> recordSaleItems,
         CancellationToken ct)
     {
+        var shop = access.Shop;
         var locked = await expiryFence.AcquireAsync(query.ShopId, false, ct);
         if (locked.IsError)
         {
@@ -92,6 +93,12 @@ public sealed class PreviewSaleQueryHandler(
         if (hsnCheck.IsError)
         {
             return hsnCheck.Errors;
+        }
+
+        var changedRates = SaleLineGstRate.ChangedLines(validatedLines, mode);
+        if (changedRates.Count > 0 && !SaleLineGstRate.MayChange(access.Membership.Role))
+        {
+            return Errors.Sale.GstRateChangeNotAllowed.WithAffectedLines(changedRates);
         }
 
         var pricingRequest = RecordSaleLineMapping.BuildPricingRequest(

@@ -343,6 +343,24 @@ public sealed partial class GetDashboardQueryHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_WithOnlyARefundInThePeriod_ReportsSalesActivity()
+    {
+        var query = new GetDashboardQuery(
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            new DateOnly(2026, 5, 1),
+            new DateOnly(2026, 5, 31),
+            "Owner");
+        ConfigureSummary(new SalesHistorySummaryReadModel(PeriodSales: -500m, InvoiceCount: 0, RefundAmount: 500m));
+
+        var result = await _handler.HandleAsync(query, CancellationToken.None);
+
+        Assert.False(result.IsError);
+        Assert.Equal(-500m, result.Value.SalesRevenue);
+        Assert.False(result.Value.HasNoSalesActivity);
+    }
+
+    [Fact]
     public async Task Handle_ReturnsOnlyComputedFields()
     {
         var query = new GetDashboardQuery(Guid.NewGuid(), Guid.NewGuid(), null, null, "Owner");

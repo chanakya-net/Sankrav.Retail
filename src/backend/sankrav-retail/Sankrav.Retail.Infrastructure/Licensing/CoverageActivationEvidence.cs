@@ -22,14 +22,17 @@ internal sealed record CoverageActivationEvidence(
                 (SELECT convert_from(payload,'UTF8')::jsonb->'shop' AS s) head WHERE event_id={evidence}
             """).SingleOrDefaultAsync(ct);
 
-    internal static async Task<bool> IsPendingAsync(ApplicationDbContext db, ShopLicenseState? shop, CancellationToken ct)
+    internal static async Task<bool> IsPendingAsync(
+        ApplicationDbContext db,
+        ShopLicenseState? shop,
+        ShopLicenceFacts? head,
+        CancellationToken ct)
     {
         if (shop is not { State: "Active" or "Grace", TermId: not null })
         {
             return false;
         }
 
-        var head = await ReadAsync(db, shop.EvidenceId, ct);
         if (head is
             {
                 ReplacementException: { } exceptionId, ReplacementExceptionLeg: CoverageReplacementExceptionsV1

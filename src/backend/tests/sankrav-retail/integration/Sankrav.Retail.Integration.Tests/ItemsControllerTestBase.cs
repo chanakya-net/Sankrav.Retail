@@ -359,15 +359,11 @@ public abstract class ItemsControllerTestBase(PostgreSqlTestFixture fixture) : I
     {
         public int CallCount { get; private set; }
 
-        public string? LastAuthorizationHeader { get; private set; }
-
         public Task<ErrorOr<ExternalProductLookupResult?>> LookupByBarcodeAsync(
             string barcode,
-            string? authorizationHeader,
             CancellationToken cancellationToken)
         {
             CallCount++;
-            LastAuthorizationHeader = authorizationHeader;
             return Task.FromResult(result);
         }
     }

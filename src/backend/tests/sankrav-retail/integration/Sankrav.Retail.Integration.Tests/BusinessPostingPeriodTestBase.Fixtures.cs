@@ -188,6 +188,7 @@ public abstract partial class BusinessPostingPeriodTestBase
         });
         using var response = await SendAsync(shop, HttpMethod.Post, $"/api/sales/{saleId}/returns", new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.Refund,
             dueReductionOverrideAmount = (decimal?)null,
             dueOverrideReason = (string?)null,

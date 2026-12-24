@@ -22,6 +22,7 @@ describe('SalePreviewService', () => {
   };
   const cartState = {
     resetHsnCodes: vi.fn<SaleCartStateService['resetHsnCodes']>(),
+    resetTaxRates: vi.fn<SaleCartStateService['resetTaxRates']>(),
   };
 
   class TestDestroyRef implements DestroyRef {
@@ -297,6 +298,15 @@ describe('SalePreviewService', () => {
 
     expect(service.extractPreviewErrorMessage(refusal)).toBe('errors.sale.hsnCodeMismatch');
     expect(cartState.resetHsnCodes).toHaveBeenCalledWith([{ lineNumber: 2, itemName: 'Tea', barcode: 'BC-2' }]);
+  });
+
+  it('puts the GST rate back on the lines a Sale.GstRateChangeNotAllowed refusal names', () => {
+    const service = setup();
+    const affectedItems = [{ lineNumber: 2, itemName: 'Tea', barcode: 'BC-2', taxRatePercent: 5 }];
+    const refusal = { error: { title: 'Sale.GstRateChangeNotAllowed', affectedItems } };
+
+    expect(service.extractPreviewErrorMessage(refusal)).toBe('errors.sale.gstRateChangeNotAllowed');
+    expect(cartState.resetTaxRates).toHaveBeenCalledWith(affectedItems);
   });
 
   function makePreview(): SalePreviewDto {

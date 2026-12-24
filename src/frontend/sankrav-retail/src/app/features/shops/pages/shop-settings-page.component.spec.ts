@@ -220,6 +220,20 @@ describe('ShopSettingsPageComponent', () => {
     expect(page.querySelectorAll('[role="tabpanel"]:not([hidden])')).toHaveLength(1);
   });
 
+  it('has no bank tab for staff, also on a deep link', () => {
+    const { fixture, component } = setup({ tab: 'bank' });
+    const page: HTMLElement = fixture.nativeElement;
+    expect(page.querySelector('app-bank-account-form')).not.toBeNull();
+
+    component.form.controls.shopId.setValue('shop-3');
+    component.onShopSelectionChange();
+    fixture.detectChanges();
+
+    expect(component.activeTab()).toBe('general');
+    expect(page.querySelector('[data-testid="shop-tab-bank"]')).toBeNull();
+    expect(page.querySelector('app-bank-account-form')).toBeNull();
+  });
+
   it('keeps tills and expiry separate from purchase accounting and Tally on deep links', () => {
     const { fixture } = setup({ tab: 'operations' });
     const page: HTMLElement = fixture.nativeElement;

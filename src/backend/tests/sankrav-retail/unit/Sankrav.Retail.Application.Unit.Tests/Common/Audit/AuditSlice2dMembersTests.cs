@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Sankrav.Retail.Application.Common.Audit;
 using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Features.Users.Commands.InviteShopMember;
 using Sankrav.Retail.Application.Features.Users.Commands.RevokeShopInvitation;
 using Sankrav.Retail.Domain.Common;
@@ -15,6 +16,16 @@ namespace Sankrav.Retail.Application.Unit.Tests.Common.Audit;
 public sealed class AuditSlice2dMembersTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 8, 10, 30, 0, TimeSpan.Zero);
+
+    private static SessionClaims OwnerSession(Guid actorId) => new(actorId, Guid.NewGuid(), 0, 0, Guid.NewGuid(), "Staff");
+
+    private static ILiveSessionAuthority ProvedSessions(SessionClaims session)
+    {
+        var sessions = Substitute.For<ILiveSessionAuthority>();
+        sessions.IsValidAsync(session, Arg.Any<CancellationToken>()).Returns(true);
+        sessions.HasStrongProofAsync(session, Arg.Any<CancellationToken>()).Returns(true);
+        return sessions;
+    }
 
     private static (AuditActionMap Map, AuditEventWriter Writer) CreateAuditPipeline() =>
         (AuditActionMap.CreateFromProviders(new MembersAuditActionMapProvider()), new AuditEventWriter());
@@ -239,9 +250,16 @@ public sealed class AuditSlice2dMembersTests
         authority.When(a => a.AddInvitation(Arg.Any<ShopInvitation>()))
             .Do(call => added = call.Arg<ShopInvitation>());
 
-        var sut = new InviteShopMemberCommandHandler(authority, shops, new InvitationLifetime(7), tenantScope, clock);
+        var session = OwnerSession(actorId);
+        var sut = new InviteShopMemberCommandHandler(
+            authority,
+            shops,
+            new InvitationLifetime(7),
+            tenantScope,
+            clock,
+            ProvedSessions(session));
         var result = await sut.HandleAsync(
-            new InviteShopMemberCommand(actorId, shopId, "newmember@example.com", "Manager"),
+            new InviteShopMemberCommand(actorId, shopId, "newmember@example.com", "Manager") { Session = session },
             CancellationToken.None);
 
         Assert.False(result.IsError);
@@ -286,9 +304,10 @@ public sealed class AuditSlice2dMembersTests
         authority.LockInvitationAsync(invitation.Id, Arg.Any<CancellationToken>()).Returns(invitation);
         authority.CommitAsync(Arg.Any<CancellationToken>()).Returns(true);
 
-        var sut = new RevokeShopInvitationCommandHandler(authority, tenantScope, clock);
+        var session = OwnerSession(actorId);
+        var sut = new RevokeShopInvitationCommandHandler(authority, tenantScope, clock, ProvedSessions(session));
         var result = await sut.HandleAsync(
-            new RevokeShopInvitationCommand(actorId, shopId, invitation.Id),
+            new RevokeShopInvitationCommand(actorId, shopId, invitation.Id) { Session = session },
             CancellationToken.None);
 
         Assert.False(result.IsError);

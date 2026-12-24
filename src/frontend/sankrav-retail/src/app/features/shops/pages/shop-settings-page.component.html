@@ -84,7 +84,7 @@
       class="shop-settings-tabs"
       [attr.aria-label]="'shops.settings.tabsLabel' | transloco"
     >
-      @for (tab of tabs; track tab.id) {
+      @for (tab of tabs(); track tab.id) {
         <button
           [brnTabsTrigger]="tab.id"
           type="button"
@@ -97,7 +97,7 @@
       }
     </div>
 
-    @for (tab of tabs; track tab.id) {
+    @for (tab of tabs(); track tab.id) {
       <div [brnTabsContent]="tab.id">
         @if (tab.id === activeTab()) {
           <ng-container [ngTemplateOutlet]="settingsContent" />

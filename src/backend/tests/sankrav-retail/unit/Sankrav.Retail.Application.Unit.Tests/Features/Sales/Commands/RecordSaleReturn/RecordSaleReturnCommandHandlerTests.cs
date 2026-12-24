@@ -1,3 +1,4 @@
+using ErrorOr;
 using Sankrav.Retail.Application.Features.Payments.Services;
 using Sankrav.Retail.Application.Common.Licensing;
 using Sankrav.Retail.Application.Features.Expiry;
@@ -9,6 +10,7 @@ using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Application.Features.CreditNotes.Services;
 using Sankrav.Retail.Application.Features.Sales.Commands.RecordSaleReturn;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
 using Sankrav.Retail.Application.Features.Sales.Services;
 using Sankrav.Retail.Application.Features.Sales.Services.Returns;
 using Sankrav.Retail.Domain.Entities;
@@ -37,7 +39,7 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
     private readonly ICreditNoteRepository _creditNoteRepository = Substitute.For<ICreditNoteRepository>();
     private readonly ICreditNoteCodeGenerator _creditNoteCodeGenerator = Substitute.For<ICreditNoteCodeGenerator>();
     private readonly ISaleReturnNumberGenerator _returnNumberGenerator = Substitute.For<ISaleReturnNumberGenerator>();
-    private readonly IFinancialOperationExecutor _executor = Substitute.For<IFinancialOperationExecutor>();
+    private readonly IFinancialOperationExecutor _executor = BusinessTestDoubles.RunningOperations<SaleReturnOperationOutcome>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly IItemRepository _itemRepository = Substitute.For<IItemRepository>();
     private readonly IInvoiceNumberAllocator _invoiceNumberAllocator = Substitute.For<IInvoiceNumberAllocator>();
@@ -47,6 +49,7 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
     public RecordSaleReturnCommandHandlerTests()
     {
         _returnNumberGenerator.Generate(Arg.Any<DateOnly>()).Returns("RET-TEST-DEFAULT");
+        _saleRepository.ExistsAsync(Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(true);
         _saleRepository.LockForReturnMutationAsync(Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns(RowLockOutcome.Acquired);
         _invoiceNumberAllocator.AllocateAsync(Arg.Any<InvoiceSeriesKey>(), Arg.Any<CancellationToken>())
@@ -136,7 +139,7 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_TakesSaleLockBeforeReadingEntitlementAndCommitsAfterSave()
+    public async Task HandleAsync_TakesSaleLockBeforeReadingEntitlementInsideTheKeyedOperation()
     {
         var fixture = ArrangeSale(ShopRole.Owner);
 
@@ -152,13 +155,19 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
         Assert.False(result.IsError);
         Received.InOrder(() =>
         {
-            _unitOfWork.BeginTransactionAsync(Arg.Any<CancellationToken>());
+            _executor.ExecuteAsync(
+                Arg.Any<FinancialOperationScope>(),
+                Arg.Any<Guid>(),
+                Arg.Any<Guid>(),
+                Arg.Any<string>(),
+                Arg.Any<Func<CancellationToken, Task<ErrorOr<SaleReturnOperationOutcome>>>>(),
+                Arg.Any<CancellationToken>());
             _saleRepository.LockForReturnMutationAsync(fixture.Shop.Id, fixture.Sale.Id, Arg.Any<CancellationToken>());
             _saleRepository.GetByIdAsync(fixture.Sale.Id, fixture.Shop.Id, Arg.Any<CancellationToken>());
             _saleReturnRepository.GetBySaleAsync(fixture.Shop.Id, fixture.Sale.Id, Arg.Any<CancellationToken>());
             _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>());
-            _unitOfWork.CommitTransactionAsync(Arg.Any<CancellationToken>());
         });
+        await AssertRanInsideTheKeyedOperationAsync();
     }
 
     [Fact]
@@ -181,7 +190,7 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
         await _saleRepository.DidNotReceive().GetByIdAsync(Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>());
         await _saleReturnRepository.DidNotReceive().AddAsync(Arg.Any<SaleReturn>(), Arg.Any<CancellationToken>());
         await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
-        await _unitOfWork.Received(1).RollbackTransactionAsync(Arg.Any<CancellationToken>());
+        await AssertRanInsideTheKeyedOperationAsync();
     }
 
     [Fact]
@@ -203,8 +212,7 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
 
         Assert.Equal("SaleReturn.QuantityExceedsRemaining", result.FirstError.Code);
         await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
-        await _unitOfWork.DidNotReceive().CommitTransactionAsync(Arg.Any<CancellationToken>());
-        await _unitOfWork.Received(1).RollbackTransactionAsync(Arg.Any<CancellationToken>());
+        await AssertRanInsideTheKeyedOperationAsync();
     }
 
     [Theory]

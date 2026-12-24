@@ -149,14 +149,15 @@ export class SuppliersTableComponent {
   }
 
   getBalanceLabel(supplier: Supplier): string {
-    if (supplier.balanceDue > 0) {
+    const balance = supplier.balanceDue ?? 0;
+    if (balance > 0) {
       return this.transloco.translate('suppliers.balanceLabels.amountDue', {
-        amount: this.formatCurrency(supplier.balanceDue),
+        amount: this.formatCurrency(balance),
       });
     }
-    if (supplier.balanceDue < 0) {
+    if (balance < 0) {
       return this.transloco.translate('suppliers.balanceLabels.extraPayment', {
-        amount: this.formatCurrency(Math.abs(supplier.balanceDue)),
+        amount: this.formatCurrency(Math.abs(balance)),
       });
     }
     return this.transloco.translate('suppliers.balanceLabels.none');

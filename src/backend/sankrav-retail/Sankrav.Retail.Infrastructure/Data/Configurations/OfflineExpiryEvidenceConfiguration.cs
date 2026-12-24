@@ -27,6 +27,7 @@ internal sealed class OfflineExpiryEvidenceConfiguration : IEntityTypeConfigurat
                     x => JsonSerializer.Deserialize<ExpiryBatchFacts>(x, (JsonSerializerOptions?)null)!);
         builder.HasIndex(x => new { x.ShopId, x.SnapshotId, x.BatchId }).IsUnique();
         builder.HasIndex(x => new { x.ShopId, x.BatchId, x.CapturedAt });
+        builder.HasIndex(x => new { x.ShopId, x.CapturedAt });
         builder.HasOne<InventoryBatch>().WithMany().HasPrincipalKey(
             x => new { x.Id, x.ItemId, x.ShopId }).HasForeignKey(
                 x => new { x.BatchId, x.ItemId, x.ShopId }).OnDelete(DeleteBehavior.Restrict);

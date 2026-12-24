@@ -182,7 +182,8 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
                     SaleLineType.Service,
                     null,
                     ApprovedRefundAmount: null,
-                    Notes: "Not delivered")]),
+                    Notes: "Not delivered")],
+                OperationKey: "return-1"),
             CancellationToken.None);
 
         Assert.False(result.IsError);
@@ -290,7 +291,8 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
                         null,
                         ApprovedRefundAmount: null,
                         Notes: "Not delivered"),
-                ]),
+                ],
+                OperationKey: "return-1"),
             CancellationToken.None);
         return result;
     }
@@ -348,7 +350,8 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
                     SaleLineType.Service,
                     null,
                     ApprovedRefundAmount: null,
-                    Notes: null)]),
+                    Notes: null)],
+                OperationKey: "return-1"),
             CancellationToken.None);
 
         Assert.False(result.IsError);

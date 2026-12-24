@@ -157,9 +157,9 @@ public sealed class ShopSetupAccess(
             return Errors.Shop.UserIsNotOwner;
         }
 
-        if (!await sessions.IsValidAsync(session, ct))
+        if (await sessions.OwnerProofDenialAsync(session, session.UserId, ct) is { } unproved)
         {
-            return Errors.Auth.SessionInvalidated;
+            return unproved;
         }
 
         var shop = await shops.GetCurrentForSetupAsync(shopId, ct);

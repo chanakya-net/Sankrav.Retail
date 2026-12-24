@@ -15,6 +15,7 @@ using Sankrav.Retail.Application.Features.Customers.DTOs;
 using Sankrav.Retail.Application.Features.Customers.Queries.GetCustomerAccount;
 using Sankrav.Retail.Application.Features.Customers.Queries.GetCustomerCredit;
 using Sankrav.Retail.Application.Features.Customers.Queries.GetCustomers;
+using Sankrav.Retail.Application.Features.Customers.Queries.SearchCustomers;
 using Sankrav.Retail.Application.Features.Payments.DTOs;
 using Sankrav.Retail.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -63,6 +64,20 @@ public sealed class CustomersController : AuthenticatedControllerBase
             new GetCustomerDirectoryQuery(
                 ActiveShopId!.Value,
                 new PartyDirectoryQuery(search, status, pageNumber, pageSize)), cancellationToken);
+        return result.ToActionResult(Ok);
+    }
+
+    [HttpGet("search")]
+    [LicenceAction(LicenceAction.History)]
+    public async Task<IActionResult> Search([FromQuery] string? search, CancellationToken cancellationToken)
+    {
+        if (CheckShop() is { } auth)
+        {
+            return auth;
+        }
+
+        var result = await Bus.InvokeAsync<ErrorOr<CustomerSearchDto>>(
+            new SearchCustomersQuery(ActiveShopId!.Value, search), cancellationToken);
         return result.ToActionResult(Ok);
     }
 

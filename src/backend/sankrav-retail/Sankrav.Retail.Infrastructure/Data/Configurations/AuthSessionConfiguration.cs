@@ -34,6 +34,9 @@ internal sealed class AuthSessionConfiguration : IEntityTypeConfiguration<AuthSe
         // revoking all of them are the other two access paths.
         builder.HasIndex(s => new { s.UserId, s.RevokedAt });
 
+        // Account maintenance looks for long-expired sessions on every pass.
+        builder.HasIndex(s => s.ExpiresAt);
+
         // Sessions, users and refresh tokens are account-scoped. OnTokenValidated runs before
         // the request's RLS context exists. The repository enforces per-user scope.
     }

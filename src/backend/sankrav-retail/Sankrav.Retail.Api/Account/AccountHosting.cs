@@ -134,8 +134,8 @@ internal sealed class StartLimit(
             return true;
         }
 
-        var ip = http.Connection.RemoteIpAddress?.MapToIPv6().ToString() ?? "unknown";
-        var budgets = keys.Hash($"ip:{ip}").Select(key => new RateBudget("identity.start", key, 30, 300, 60)).ToList();
+        var peer = RateBudgetFactory.NormalizeAddress(http.Connection.RemoteIpAddress);
+        var budgets = keys.Hash($"ip:{peer}").Select(key => new RateBudget("identity.start", key, 30, 300, 60)).ToList();
         try
         {
             var result = await store.AcquireAsync(budgets, clock.GetUtcNow(), http.RequestAborted);

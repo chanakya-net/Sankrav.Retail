@@ -24,3 +24,38 @@ export function affectedLineKey(
     : undefined;
   return byCode?.clientLineKey ?? null;
 }
+
+/** The keys of the cart lines a refusal names. */
+export function affectedLineKeys(
+  goods: readonly SalesCartDraftItem[],
+  services: readonly ServiceCartLine[],
+  affected: readonly AffectedSaleItem[],
+): ReadonlySet<string> {
+  return new Set(
+    affected
+      .map((line) => affectedLineKey(goods, services, line))
+      .filter((key): key is string => key !== null),
+  );
+}
+
+/** The product's own GST rate for each cart line a refusal names, by line key. */
+export function affectedTaxRates(
+  goods: readonly SalesCartDraftItem[],
+  services: readonly ServiceCartLine[],
+  affected: readonly AffectedSaleItem[],
+): ReadonlyMap<string, number> {
+  const rates = new Map<string, number>();
+  for (const line of affected) {
+    const key = affectedLineKey(goods, services, line);
+    if (key !== null && line.taxRatePercent !== undefined) rates.set(key, line.taxRatePercent);
+  }
+  return rates;
+}
+
+export function withTaxRate<T extends { readonly clientLineKey: string; readonly taxRatePercent: number }>(
+  line: T,
+  rates: ReadonlyMap<string, number>,
+): T {
+  const taxRatePercent = rates.get(line.clientLineKey);
+  return taxRatePercent === undefined ? line : { ...line, taxRatePercent };
+}

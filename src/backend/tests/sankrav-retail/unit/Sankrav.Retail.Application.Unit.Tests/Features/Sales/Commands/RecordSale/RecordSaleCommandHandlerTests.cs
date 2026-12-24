@@ -110,6 +110,8 @@ public partial class RecordSaleCommandHandlerTests
                     null,
                     []));
             });
+        _shopRepository.GetActiveRoleAsync(Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>())
+            .Returns(ShopRole.Owner);
         _customerRepository.LockForCreditAsync(Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns(RowLockOutcome.Acquired);
         _customerRepository.GetCurrentAsync(Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>())
@@ -151,7 +153,7 @@ public partial class RecordSaleCommandHandlerTests
                 _membershipAuthority,
                 new BusinessClock(_time),
                 Substitute.For<IGstFilingProfileReader>()),
-            new SaleLinePricer(_saleLineValidator, ExpiryTestDoubles.Guard(), _salePricingCalculator),
+            new SaleLinePricer(_saleLineValidator, ExpiryTestDoubles.Guard(), _salePricingCalculator, _shopRepository),
             new SaleCreditDecider(_customerRepository, _customerLedgerEntryRepository, _userRepository, replayReader),
             new SaleCreditNoteRedeemer(_creditNoteRepository),
             new SaleStockAndDuePoster(new SaleStockOutPoster(_stockTransactionRepository), _customerLedgerEntryRepository));

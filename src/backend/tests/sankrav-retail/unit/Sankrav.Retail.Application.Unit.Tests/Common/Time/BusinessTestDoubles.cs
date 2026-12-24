@@ -1,3 +1,5 @@
+using ErrorOr;
+using Sankrav.Retail.Application.Common.Operations;
 using Sankrav.Retail.Application.Features.Tills;
 using Sankrav.Retail.Application.Features.Tills.Services;
 using Sankrav.Retail.Domain.Entities;
@@ -31,6 +33,21 @@ internal static class BusinessTestDoubles
         DisabledTillPosting(),
         AnyShop(),
         RealClock());
+
+    /// <summary>An operation executor that runs every operation as a first attempt.</summary>
+    public static IFinancialOperationExecutor RunningOperations<TResult>()
+    {
+        var executor = Substitute.For<IFinancialOperationExecutor>();
+        executor.ExecuteAsync(
+                Arg.Any<FinancialOperationScope>(),
+                Arg.Any<Guid>(),
+                Arg.Any<Guid>(),
+                Arg.Any<string>(),
+                Arg.Any<Func<CancellationToken, Task<ErrorOr<TResult>>>>(),
+                Arg.Any<CancellationToken>())
+            .Returns(call => call.Arg<Func<CancellationToken, Task<ErrorOr<TResult>>>>()(call.Arg<CancellationToken>()));
+        return executor;
+    }
 
     public static BusinessClock ClockAt(MutableTimeProvider time) => new(time);
 

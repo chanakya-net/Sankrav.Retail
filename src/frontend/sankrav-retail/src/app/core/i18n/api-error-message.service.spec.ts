@@ -162,6 +162,8 @@ describe('ApiErrorMessageService', () => {
     ['Till.SettlementEvidenceInvalid', 'tills.settlementEvidenceInvalid'],
     ['Export.InvalidDateRange', 'apiErrors.exportInvalidDateRange'],
     ['Export.DateRangeTooLong', 'apiErrors.exportDateRangeTooLong'],
+    ['Sales.ProfitLoss.DateRangeTooLong', 'sales.profitLoss.errors.rangeTooLong'],
+    ['Exports.ProfitLoss.DateRangeTooLong', 'sales.profitLoss.errors.rangeTooLong'],
     ['ExportJob.NotFound', 'apiErrors.exportJobNotFound'],
     ['ExportJob.NotReady', 'apiErrors.exportJobNotReady'],
     ['ExportJob.Expired', 'apiErrors.exportJobExpired'],

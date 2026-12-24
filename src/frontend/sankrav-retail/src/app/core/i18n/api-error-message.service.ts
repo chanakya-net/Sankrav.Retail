@@ -10,6 +10,8 @@ export interface AffectedSaleItem {
   readonly lineNumber: number;
   readonly itemName: string;
   readonly barcode: string;
+  /** The rate to put back on the line, when the refusal is about its GST rate. */
+  readonly taxRatePercent?: number;
 }
 
 export interface LocalizedError {
@@ -87,6 +89,7 @@ const COMMON_CODES: Readonly<Record<string, string>> = {
   'Validation.Failed': 'apiErrors.validationFailed',
   'Request.Invalid': 'apiErrors.invalidRequest',
   'Auth.Unauthorized': 'apiErrors.unauthorized',
+  'Account.SecondFactorNeeded': 'account.second-factor-needed',
   'Concurrency.Conflict': 'apiErrors.conflict',
   'Internal.Unexpected': 'apiErrors.unexpected',
   'Operation.PayloadMismatch': 'apiErrors.payloadMismatch',
@@ -125,6 +128,7 @@ const COMMON_CODES: Readonly<Record<string, string>> = {
   'Invoice.CreditNoteSeriesRegisteredToAnotherShop':
     'errors.invoice.creditNoteSeriesRegisteredToAnotherShop',
   'Sale.HsnCodeMismatch': 'errors.sale.hsnCodeMismatch',
+  'Sale.GstRateChangeNotAllowed': 'errors.sale.gstRateChangeNotAllowed',
   'Item.SupplyClassInvalid': 'errors.item.supplyClassInvalid',
   'Item.SupplyClassRateMismatch': 'errors.invoice.supplyClassRateMismatch',
   'Item.HsnCodeInvalid': 'errors.item.hsnCodeInvalid',
@@ -164,6 +168,8 @@ const COMMON_CODES: Readonly<Record<string, string>> = {
   'Export.UnsupportedFormat': 'apiErrors.exportUnsupportedFormat',
   'Export.InvalidDateRange': 'apiErrors.exportInvalidDateRange',
   'Export.DateRangeTooLong': 'apiErrors.exportDateRangeTooLong',
+  'Sales.ProfitLoss.DateRangeTooLong': 'sales.profitLoss.errors.rangeTooLong',
+  'Exports.ProfitLoss.DateRangeTooLong': 'sales.profitLoss.errors.rangeTooLong',
   'Export.UserIsNotOwnerOrManager': 'apiErrors.unauthorized',
   'ExportJob.NotFound': 'apiErrors.exportJobNotFound',
   'ExportJob.NotReady': 'apiErrors.exportJobNotReady',
@@ -271,6 +277,7 @@ export class ApiErrorMessageService {
       const lineNumber = obj?.['lineNumber'];
       const itemName = obj?.['itemName'];
       const barcode = obj?.['barcode'];
+      const taxRatePercent = obj?.['taxRatePercent'];
       if (
         typeof lineNumber === 'number' &&
         Number.isInteger(lineNumber) &&
@@ -282,6 +289,7 @@ export class ApiErrorMessageService {
           lineNumber,
           itemName: itemName.trim(),
           barcode: typeof barcode === 'string' ? barcode.trim() : '',
+          ...(typeof taxRatePercent === 'number' && Number.isFinite(taxRatePercent) ? { taxRatePercent } : {}),
         });
       }
     }

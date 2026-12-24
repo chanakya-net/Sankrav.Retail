@@ -81,6 +81,7 @@ export interface PreviewSaleReturnRequest {
 }
 
 export interface RecordSaleReturnRequest extends PreviewSaleReturnRequest, TillSourceFields {
+  readonly operationKey: string;
   readonly payoutDestination: ReturnPayoutDestination | null;
   readonly notes: string | null;
 }

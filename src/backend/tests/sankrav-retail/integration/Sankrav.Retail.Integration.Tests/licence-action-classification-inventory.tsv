@@ -19,6 +19,7 @@ handler	Sankrav.Retail.Application.Features.Customers.Queries.GetCustomerAccount
 handler	Sankrav.Retail.Application.Features.Customers.Queries.GetCustomerCredit.GetCustomerCreditQueryHandler.HandleAsync	History	history	-
 handler	Sankrav.Retail.Application.Features.Customers.Queries.GetCustomerDirectory.GetCustomerDirectoryQueryHandler.HandleAsync	History	history	-
 handler	Sankrav.Retail.Application.Features.Customers.Queries.GetCustomers.GetCustomersQueryHandler.HandleAsync	History	history	-
+handler	Sankrav.Retail.Application.Features.Customers.Queries.SearchCustomers.SearchCustomersQueryHandler.HandleAsync	History	history	-
 handler	Sankrav.Retail.Application.Features.Dashboard.Queries.GetDashboard.GetDashboardQueryHandler.HandleAsync	History	history	-
 handler	Sankrav.Retail.Application.Features.Discounts.Commands.CreateDiscountRule.CreateDiscountRuleCommandHandler.HandleAsync	OperationalCapacity	operational-capacity	-
 handler	Sankrav.Retail.Application.Features.Discounts.Commands.DisableDiscountRule.DisableDiscountRuleCommandHandler.Handle	SourceCorrection	source-correction	-
@@ -276,6 +277,7 @@ route	GET /api/credit-notes/{code}	History	history	protected/request
 route	GET /api/credit-notes/{code}/print	History	history	protected/request
 route	GET /api/customers	History	history	protected/request
 route	GET /api/customers/directory	History	history	protected/request
+route	GET /api/customers/search	History	history	protected/request
 route	GET /api/customers/{customerId:guid}	History	history	protected/request
 route	GET /api/customers/{customerId:guid}/account	History	history	protected/request
 route	GET /api/customers/{customerId:guid}/credit	History	history	protected/request
@@ -581,6 +583,7 @@ writer	Sankrav.Retail.Infrastructure.Services.Audit.AuditShipperWorker	InternalS
 writer	Sankrav.Retail.Infrastructure.Services.Exports.ExportJobRetentionWorker	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Services.Exports.ExportJobWorker	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Services.Exports.TallyExportRetentionWorker	InternalService	internal	-
+writer	Sankrav.Retail.Infrastructure.Services.Expiry.OfflineExpiryEvidenceRetentionWorker	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Services.GstCataloguePreparation.GstCatalogueScanWorker	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Services.RateLimiting.RateLimitBucketCleanupWorker	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Services.StockIntake.InboundRowExecutor	NewTrading	new-trading	-

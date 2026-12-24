@@ -217,7 +217,7 @@ public sealed partial class DefinitionCreationGateLicensingTests
             Assert.Equal("Licence.TradingRestricted",
                 (await service.HandleAsync(new(session, "Repair", null, 10m, null, 0, false, true), Ct)).FirstError.Code);
             Assert.Equal("Licence.TradingRestricted",
-                (await import.HandleAsync(new(session, null, "direct-import", null), Ct)).FirstError.Code);
+                (await import.HandleAsync(new(session, null, "direct-import"), Ct)).FirstError.Code);
         }
         finally
         {

@@ -45,6 +45,9 @@ public static partial class Errors
                 "Sale.HsnCodeMismatch",
                 "A line's HSN or SAC code does not match its item or service. Refresh and try again.");
 
+        public static Error GstRateChangeNotAllowed =>
+            Error.Forbidden("Sale.GstRateChangeNotAllowed", "Only an owner or manager can change a line's GST rate.");
+
         public static Error TaxProfileChanged =>
             Error.Conflict(
                 "Sale.TaxProfileChanged",

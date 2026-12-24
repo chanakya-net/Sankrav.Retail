@@ -731,6 +731,81 @@ describe('SaleReturnPreviewDialogComponent', () => {
     expect(payload.creditNoteExpiresAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 
+  it('resubmits an unconfirmed return with the same key and expiry when tills are off', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-24T10:00:00Z') });
+    try {
+      const { fixture, component, facade } = await createComponent();
+      const sale = { ...makeSale(), items: [makeServiceItem()] };
+      const submit = () => {
+        component.sale = { ...sale, returns: component.sale?.returns ?? [] };
+        component.visible = true;
+        facade.returnPreview.set({
+          saleId: 'sale-1',
+          hasFinancialAccess: true,
+          lines: [],
+          financial: null,
+          warnings: [],
+        });
+        fixture.detectChanges();
+        component.toggleReturnLine(sale.items[0], true);
+        component.updatePayoutDestination(4);
+        component.updateCreditNoteExpiryMode('30Days');
+        component.submitReturn();
+        return facade.recordSaleReturn.mock.lastCall?.[1];
+      };
+
+      const first = submit();
+      vi.setSystemTime(new Date('2026-12-24T10:05:00Z'));
+      const resubmitted = submit();
+      component.close();
+      const reopened = submit();
+
+      expect(first.operationKey).toBeTruthy();
+      expect(resubmitted).toEqual(first);
+      expect(reopened).toEqual(first);
+
+      component.close();
+      component.sale = { ...sale, returns: [initialSaleReturn()] };
+      const next = submit();
+      expect(next.operationKey).not.toBe(first.operationKey);
+
+      facade.lastMutationType.set('record-return');
+      facade.lastMutationSucceeded.set(true);
+      fixture.detectChanges();
+      facade.lastMutationSucceeded.set(false);
+      expect(submit().operationKey).not.toBe(next.operationKey);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('starts over in the open dialog once the reloaded sale lists the unconfirmed return', async () => {
+    const { fixture, component, facade } = await createComponent();
+    const sale = { ...makeSale(), items: [makeGoodsItem()] };
+    const submit = (quantity: number) => {
+      facade.returnPreview.set({ saleId: 'sale-1', hasFinancialAccess: true, lines: [], financial: null, warnings: [] });
+      component.toggleReturnLine(sale.items[0], true);
+      component.updateReturnQuantity(sale.items[0], quantity);
+      component.updateReturnCondition(sale.items[0], 1);
+      component.submitReturn();
+      return facade.recordSaleReturn.mock.lastCall?.[1];
+    };
+    component.sale = sale;
+    component.visible = true;
+    fixture.detectChanges();
+    const first = submit(1);
+
+    component.sale = {
+      ...sale,
+      items: [makeGoodsItem({ returnedQuantity: 1, returnableQuantity: 1 })],
+      returns: [initialSaleReturn()],
+    };
+    fixture.detectChanges();
+
+    expect(component.selectedDrafts()).toEqual([]);
+    expect(submit(1).operationKey).not.toBe(first.operationKey);
+  });
+
   it('payload includes custom expiry date when credit note mode is custom', async () => {
     const { fixture, component, facade } = await createComponent();
     component.sale = {

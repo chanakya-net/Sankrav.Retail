@@ -146,6 +146,8 @@ function getInviteMemberErrorMessage(error: ApiErrorPayload | undefined): string
   switch (title) {
     case 'Shop.UserIsNotOwner':
       return 'errors.users.onlyOwnerCanAddUsers';
+    case 'Account.SecondFactorNeeded':
+      return 'account.second-factor-needed';
     case 'Users.RoleNotSupported':
       return 'errors.users.roleNotSupported';
     case 'Users.InvitationAlreadyMember':
@@ -190,6 +192,8 @@ function getUpdateMembershipErrorMessage(error: ApiErrorPayload | undefined): st
       return 'errors.users.roleNotSupported';
     case 'Shop.UserIsNotOwner':
       return 'errors.users.onlyOwnerCanEditUsers';
+    case 'Account.SecondFactorNeeded':
+      return 'account.second-factor-needed';
     default:
       return 'errors.users.unableToUpdateUser';
   }

@@ -35,7 +35,7 @@
         variant="outline"
         size="sm"
         class="export-btn"
-        [disabled]="isLoading() || isExporting() || !!serverError()"
+        [disabled]="isLoading() || isExporting() || rangeTooLong() || !!serverError()"
         (click)="onExport()"
         data-qa="profit-loss-export"
       >
@@ -215,15 +215,21 @@
           {{ 'sales.profitLoss.controls.clearFilters' | transloco }}
         </button>
 
-        <span class="controls-count ib-num">
-          {{
-            'sales.profitLoss.pagination.showing'
-              | transloco: { start: rangeStart(), end: rangeEnd(), total: pagination().totalCount }
-          }}
-        </span>
+        @if (!rangeTooLong()) {
+          <span class="controls-count ib-num">
+            {{
+              'sales.profitLoss.pagination.showing'
+                | transloco: { start: rangeStart(), end: rangeEnd(), total: pagination().totalCount }
+            }}
+          </span>
+        }
       </div>
 
-      @if (isLoading()) {
+      @if (rangeTooLong()) {
+        <p class="ib-error-banner error" role="alert" data-qa="profit-loss-range-too-long">
+          {{ 'sales.profitLoss.errors.rangeTooLong' | transloco }}
+        </p>
+      } @else if (isLoading()) {
         <section class="loading-state" role="status" aria-live="polite" aria-busy="true">
           <app-page-skeleton variant="table" [rows]="6" [label]="'common.loading' | transloco" />
         </section>
@@ -433,7 +439,7 @@
         </div>
       }
 
-      @if (!isLoading()) {
+      @if (!isLoading() && !rangeTooLong()) {
         <footer class="report-footer ib-pagination">
           <div class="totals-grid ib-num">
             <p>

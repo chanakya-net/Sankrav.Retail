@@ -520,6 +520,32 @@ describe('SaleCartStateService', () => {
     expect(service.serviceCart()[0].hsnCode).toBeNull();
   });
 
+  it("puts the product's GST rate back on the lines a refused rate change names", () => {
+    const service = setup();
+    service.addBatchToCart(makeBatch({ inventoryBatchId: 'batch-1', taxRatePercent: 12 }), 1);
+    service.addBatchToCart(makeBatch({ inventoryBatchId: 'batch-2', barcode: 'BC-2', taxRatePercent: 12 }), 1);
+    service.addServiceToCart({
+      kind: 'Service',
+      serviceId: 'svc-1',
+      code: 'S1',
+      name: 'Repair',
+      description: null,
+      price: 100,
+      hsnCode: '998714',
+      taxRatePercent: 12,
+      taxIncluded: false,
+    });
+
+    service.resetTaxRates([
+      { lineNumber: 2, itemName: 'Item', barcode: 'BC-2', taxRatePercent: 5 },
+      { lineNumber: 3, itemName: 'Repair', barcode: 'S1', taxRatePercent: 18 },
+      { lineNumber: 9, itemName: 'Gone', barcode: 'MISSING', taxRatePercent: 28 },
+    ]);
+
+    expect(service.cart().map((line) => line.taxRatePercent)).toEqual([12, 5]);
+    expect(service.serviceCart()[0].taxRatePercent).toBe(18);
+  });
+
   it('calculates line totals for included and excluded tax prices', () => {
     const service = setup();
     const included = makeCartItem({

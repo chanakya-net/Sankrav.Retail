@@ -5,10 +5,12 @@ using ErrorOr;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
 using Sankrav.Retail.Infrastructure.Services.GstCataloguePreparation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 
 namespace Sankrav.Retail.Integration.Tests;
 
@@ -247,7 +249,7 @@ public sealed partial class GstActivationAndCatalogueMigrationTests
     [Fact]
     public async Task Pr8And9_FiveHundredSellableScan_CrossPagePreview_AndIdempotentBulkApply()
     {
-        var fakeBarcodeLookup = new FakeNullAuthBarcodeLookup();
+        var fakeBarcodeLookup = new FakeEmptyBarcodeLookup();
         using var host = CreateHost(configure: services =>
         {
             services.RemoveAll<IExternalProductLookupService>();
@@ -373,14 +375,22 @@ public sealed partial class GstActivationAndCatalogueMigrationTests
             Assert.Equal(scanId, claim.ScanId);
 
             await using var runScope = host.Services.CreateAsyncScope();
+            var db = runScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var mostTrackedRows = 0;
+            db.SavedChanges += (_, _) =>
+                mostTrackedRows = Math.Max(mostTrackedRows, db.ChangeTracker.Entries<GstCatalogueScanRow>().Count());
             var runner = runScope.ServiceProvider.GetRequiredService<GstCatalogueScanRunner>();
             await runner.RunAsync(claim, Ct);
+
+            // Memory stays bounded by one page however large the catalogue is.
+            var pageSize = runScope.ServiceProvider.GetRequiredService<IOptions<GstCatalogueScanOptions>>().Value.PageSize;
+            Assert.InRange(mostTrackedRows, 1, pageSize);
         }
         return scanId;
     }
 
     private async Task VerifyBulkPreviewAndApprovalAsync(
-        FakeNullAuthBarcodeLookup fakeBarcodeLookup,
+        FakeEmptyBarcodeLookup fakeBarcodeLookup,
         HttpClient client,
         Actor actor,
         int activationRevision,
@@ -438,9 +448,7 @@ public sealed partial class GstActivationAndCatalogueMigrationTests
             Ct);
         await AssertProblemAsync(conflictingKeyRes, HttpStatusCode.Conflict, "GstCataloguePreparation.BulkApplyOperationConflict");
 
-        // Worker used API-key-only (null Authorization) lookup on every barcode call.
         Assert.True(fakeBarcodeLookup.CallCount > 0);
-        Assert.True(fakeBarcodeLookup.AllCallsOmittedAuthorization);
 
         // Verify PostgreSQL state: 458 approved, 42 still pending, ₹100 selling price / 10 qty / ₹60 cost untouched.
         await using (var db = Open(Migrator))
@@ -459,22 +467,15 @@ public sealed partial class GstActivationAndCatalogueMigrationTests
         }
     }
 
-    private sealed class FakeNullAuthBarcodeLookup : IExternalProductLookupService
+    private sealed class FakeEmptyBarcodeLookup : IExternalProductLookupService
     {
         public int CallCount { get; private set; }
-        public bool AllCallsOmittedAuthorization { get; private set; } = true;
 
         public Task<ErrorOr<ExternalProductLookupResult?>> LookupByBarcodeAsync(
             string barcode,
-            string? authorizationHeader,
             CancellationToken cancellationToken = default)
         {
             CallCount++;
-            if (authorizationHeader is not null)
-            {
-                AllCallsOmittedAuthorization = false;
-            }
-
             return Task.FromResult<ErrorOr<ExternalProductLookupResult?>>((ExternalProductLookupResult?)null);
         }
     }

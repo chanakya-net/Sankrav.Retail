@@ -347,6 +347,7 @@ public sealed partial class PaymentAllocationTests
         var lineId = await QueryAsync(db => db.SaleItems.Where(i => i.SaleId == saleId).Select(i => i.Id).SingleAsync());
         return await SendAsync(shop, HttpMethod.Post, $"/api/sales/{saleId}/returns{suffix}", new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.Refund,
             dueReductionOverrideAmount = reduction,
             dueOverrideReason = reduction.HasValue ? "Apply to customer due" : null,

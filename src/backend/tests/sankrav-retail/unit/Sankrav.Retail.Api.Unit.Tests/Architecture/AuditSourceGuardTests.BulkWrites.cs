@@ -60,6 +60,8 @@ public sealed partial class AuditSourceGuardTests
             "NotAudited: Page affected links from the persisted sweep cursor and advance it in the same transaction.",
         ["Sankrav.Retail.Infrastructure/Account/AccountMaintenance.cs::CleanupAsync"] =
             "NotAudited: Bound each PostgreSQL retention delete by ctid and read backlog counts in one statement.",
+        ["Sankrav.Retail.Infrastructure/Account/AccountMaintenance.cs::PurgeEndedSessionsAsync"] =
+            "NotAudited: Scheduled retention delete of long-expired sessions and their refresh tokens.",
         ["Sankrav.Retail.Infrastructure/Account/AccountMaintenance.cs::RunAsync"] =
             "NotAudited: Acquire the worker lease by conditional upsert using the database clock across replicas.",
         ["Sankrav.Retail.Infrastructure/Account/AccountMaintenance.cs::SendAsync"] =
@@ -120,6 +122,8 @@ public sealed partial class AuditSourceGuardTests
             "NotAudited: Scheduled retention expiry of old export_jobs.",
         ["Sankrav.Retail.Infrastructure/Services/Exports/TallyExportTracking.cs::ClearExpiredFilesAsync"] =
             "NotAudited: Scheduled retention cleanup of expired tally_export_batches storage keys.",
+        ["Sankrav.Retail.Infrastructure/Services/Expiry/OfflineExpiryEvidenceRetentionWorker.cs::DeleteUnneededBatchAsync"] =
+            "NotAudited: Scheduled retention delete of expired offline_expiry_evidence no unfinished invoice needs.",
 
         // Sequence initializers, idempotency receipts, and no-op row locks
         ["Sankrav.Retail.Infrastructure/Repositories/GstReturnPeriodRepository.cs::InsertIfMissingAsync"] =

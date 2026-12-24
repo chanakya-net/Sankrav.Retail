@@ -310,6 +310,7 @@ describe('ShopsEffects', () => {
     ['Shop.InvoiceSeriesCodeInvalid', 'errors.shops.invoiceSeriesCodeInvalid'],
     ['Shop.LegalNameTooLong', 'errors.shops.legalNameTooLong'],
     ['Shop.UserIsNotOwner', 'errors.shops.onlyOwnersCanUpdate'],
+    ['Account.SecondFactorNeeded', 'account.second-factor-needed'],
     ['Something.Unexpected', 'errors.shops.unableToUpdateTaxProfile'],
   ])('explains a refused tax profile save (%s)', async (code, key) => {
     shopService.updateTaxProfile.mockReturnValue(throwError(() => ({ error: { title: code } })));

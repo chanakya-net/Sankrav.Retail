@@ -146,7 +146,6 @@ public sealed class ItemsProductDetailsTests(PostgreSqlTestFixture fixture) : It
         Assert.Equal(0m, body.GetProperty("salesPrice").GetDecimal());
 
         Assert.Equal(1, fakeLookup.CallCount);
-        Assert.Equal($"Bearer {ownerToken}", fakeLookup.LastAuthorizationHeader);
 
         await using var scope = scopedFactory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();

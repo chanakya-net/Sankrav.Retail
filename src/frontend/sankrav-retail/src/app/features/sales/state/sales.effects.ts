@@ -6,9 +6,13 @@ import {
 } from '../../../core/i18n/api-error-message.service';
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import type { Action } from '@ngrx/store';
 import {
   EMPTY,
+  type Observable,
   catchError,
+  concat,
+  defer,
   firstValueFrom,
   from,
   map,
@@ -137,10 +141,13 @@ export class SalesEffects {
           catchError((error) =>
             isScopeChangeError(error)
               ? EMPTY
-              : of(
-                  SalesActions.recordSaleReturnFailed({
-                    ...this.feedback(error, 'errors.sales.returnRecordFailed', saleReturnSourceErrorKey(error)),
-                  }),
+              : concat(
+                  of(
+                    SalesActions.recordSaleReturnFailed({
+                      ...this.feedback(error, 'errors.sales.returnRecordFailed', saleReturnSourceErrorKey(error)),
+                    }),
+                  ),
+                  this.reloadAfterFailedReturn(saleId),
                 ),
           ),
           // Durable settlement continues, while a left epoch can no longer update the store.
@@ -184,7 +191,7 @@ export class SalesEffects {
             map((sale) => SalesActions.recordSaleSucceeded({ sale })),
             catchError((error) => {
               const failure = this.feedback(error, 'errors.sales.recordFailed');
-              this.resetMismatchedHsnCodes(error, failure.localizedError);
+              this.resetRefusedLines(error, failure.localizedError);
               return of(SalesActions.recordSaleFailed(failure));
             }),
           );
@@ -235,7 +242,7 @@ export class SalesEffects {
         const failure = this.feedback(error, 'errors.sales.recordFailed');
         // The cart in memory may by now belong to another user or shop, whose lines the refusal does not name.
         if (sameOwner(this.cartState.owner(), intent)) {
-          this.resetMismatchedHsnCodes(error, failure.localizedError);
+          this.resetRefusedLines(error, failure.localizedError);
         }
         return SalesActions.recordSaleFailed({
           intentId,
@@ -252,11 +259,25 @@ export class SalesEffects {
       });
     }
   }
-  /** The server refuses a line whose HSN differs from the item master; a line that sends none takes the master's. */
-  private resetMismatchedHsnCodes(error: unknown, refusal: LocalizedError | undefined): void {
-    if (problemCode((error as { error?: unknown } | null)?.error) === 'Sale.HsnCodeMismatch') {
+  /** The server refuses a line whose HSN, or for staff whose GST rate, differs from the product's own. */
+  private resetRefusedLines(error: unknown, refusal: LocalizedError | undefined): void {
+    const code = problemCode((error as { error?: unknown } | null)?.error);
+    if (code === 'Sale.HsnCodeMismatch') {
       this.cartState.resetHsnCodes(refusal?.affectedItems ?? []);
     }
+    if (code === 'Sale.GstRateChangeNotAllowed') {
+      this.cartState.resetTaxRates(refusal?.affectedItems ?? []);
+    }
+  }
+
+  // The server may have saved the return although its reply was lost. Showing the sale as it stands now
+  // lets the next return start from there instead of repeating the unconfirmed one.
+  private reloadAfterFailedReturn(saleId: string): Observable<Action> {
+    return defer(() => this.saleService.getSaleById(saleId)).pipe(
+      map((sale) => SalesActions.loadSaleDetailSucceeded({ sale })),
+      catchError(() => EMPTY),
+      takeUntil(this.actions$.pipe(ofType(SalesActions.clearSaleDetail, SalesActions.loadSaleDetailRequested))),
+    );
   }
 
   private feedback(

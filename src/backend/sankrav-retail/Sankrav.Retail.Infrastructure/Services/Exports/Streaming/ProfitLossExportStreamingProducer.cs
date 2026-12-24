@@ -48,11 +48,19 @@ internal sealed class ProfitLossExportStreamingProducer(
             return Errors.Shop.ShopNotFound;
         }
 
-        var to = parameters.To ?? businessClock.Today(shop.BusinessTimeZoneId);
-        var from = parameters.From ?? to.AddDays(-6);
-        if (!ProfitLossExportRange.IsValid(from, to))
+        var (from, to) = ProfitLossDateRange.Resolve(
+            parameters.From,
+            parameters.To,
+            businessClock.Today(shop.BusinessTimeZoneId));
+        if (!ProfitLossDateRange.IsOrdered(from, to))
         {
             return Errors.Export.InvalidDateRange;
+        }
+
+        // Also stops a job queued before the limit existed; the job then fails with this reason.
+        if (ProfitLossDateRange.IsTooLong(from, to))
+        {
+            return Errors.ExportsProfitLoss.DateRangeTooLong;
         }
 
         var report = await reportBuilder.BuildAsync(

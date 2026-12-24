@@ -67,6 +67,21 @@ beforeEach(() => {
 
 // eslint-disable-next-line max-lines-per-function -- Keep Vitest registration order and the shared suite scope intact.
 describe('CartTableComponent', () => {
+  it.each([true, false])('lets a line GST rate be typed only by someone allowed to change it (%s)', async (allowed) => {
+    TestBed.configureTestingModule({ imports: [CartTableComponent, cartTranslations()] });
+    const fixture = TestBed.createComponent(CartTableComponent);
+    fixture.componentRef.setInput('canChangeTaxRate', allowed);
+    fixture.componentInstance.cartItems = [item as never];
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const rate = requiredValue(
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[id$="-tax"]'),
+    );
+    expect(rate.disabled).toBe(!allowed);
+  });
+
   it('duplicate_product_lots_have_distinct_control_names', async () => {
     TestBed.configureTestingModule({
       providers: [{ provide: LocalizationService, useValue: { currentLanguage: () => 'en-IN' } }],

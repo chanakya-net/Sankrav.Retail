@@ -21,6 +21,7 @@ internal sealed class SuspensionResponseBodyFeature(
     private PipeWriter? _writer;
     private ArrayBufferWriter<byte>? _json;
     private bool _dataFreeResult;
+    private bool _flushedByWrite;
     private LicenceAction _action = LicenceAction.History;
     private OwnerResponseAuthority? _owner;
     public bool Stopped { get; private set; }
@@ -122,9 +123,33 @@ internal sealed class SuspensionResponseBodyFeature(
         while (!buffer.IsEmpty)
         {
             var chunk = buffer[..Math.Min(buffer.Length, ChunkSize)];
-            await HandoffAsync(token => inner.Stream.WriteAsync(chunk, token).AsTask(), ct);
+            await HandoffAsync(token => WriteThroughAsync(chunk, token), ct);
             buffer = buffer[chunk.Length..];
         }
+    }
+
+    // Flushing under the same fence leaves nothing unsent, so a flush that follows needs no check of its own.
+    private async Task WriteThroughAsync(ReadOnlyMemory<byte> chunk, CancellationToken ct)
+    {
+        await inner.Stream.WriteAsync(chunk, ct);
+        await inner.Stream.FlushAsync(ct);
+        _flushedByWrite = true;
+    }
+
+    private Task FlushAsync(CancellationToken ct)
+    {
+        if (BuffersJson)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (_flushedByWrite && !Stopped)
+        {
+            _flushedByWrite = false;
+            return Task.CompletedTask;
+        }
+
+        return HandoffAsync(inner.Stream.FlushAsync, ct);
     }
 
     private async Task HandoffAsync(Func<CancellationToken, Task> send, CancellationToken ct)
@@ -222,8 +247,7 @@ internal sealed class SuspensionResponseBodyFeature(
         public override long Length => throw new NotSupportedException();
         public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
         public override void Flush() => FlushAsync(CancellationToken.None).GetAwaiter().GetResult();
-        public override Task FlushAsync(CancellationToken cancellationToken) =>
-            owner.BuffersJson ? Task.CompletedTask : owner.HandoffAsync(owner.InnerStream.FlushAsync, cancellationToken);
+        public override Task FlushAsync(CancellationToken cancellationToken) => owner.FlushAsync(cancellationToken);
         public override void Write(byte[] buffer, int offset, int count) =>
             WriteAsync(buffer, offset, count, CancellationToken.None).GetAwaiter().GetResult();
         public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
@@ -234,8 +258,6 @@ internal sealed class SuspensionResponseBodyFeature(
         public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
         public override void SetLength(long value) => throw new NotSupportedException();
     }
-
-    private Stream InnerStream => inner.Stream;
 }
 
 internal sealed class SuspensionResponseStoppedException : Exception;

@@ -52,6 +52,7 @@ public sealed class SuppliersController : AuthenticatedControllerBase
     }
 
     [HttpGet("{supplierId:guid}/ledger")]
+    [Authorize(Policy = "OwnerOrManager")]
     [LicenceAction(LicenceAction.History)]
     [AuditedRead(
         AuditActions.ReportViewed,

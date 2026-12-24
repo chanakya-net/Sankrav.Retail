@@ -325,6 +325,7 @@ public sealed partial class SaleCancellationTests
             $"/api/sales/{s.Sale.Id}/returns",
             new
             {
+                operationKey = Guid.NewGuid().ToString("N"),
                 payoutDestination = "Refund",
                 items = new[] { new { saleItemId = s.Sale.Items[
                 0].Id, quantity = 2m, condition = "Restockable" } }

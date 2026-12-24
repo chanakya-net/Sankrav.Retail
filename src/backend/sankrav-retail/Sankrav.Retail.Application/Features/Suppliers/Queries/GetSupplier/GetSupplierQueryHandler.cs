@@ -18,7 +18,8 @@ public sealed class GetSupplierQueryHandler(IUserRepository users, ISupplierRepo
             return Errors.Auth.UserNotFound;
         }
 
-        if (!user.ShopMemberships.Any(m => m.ShopId == query.ShopId && m.IsActive))
+        var membership = user.ShopMemberships.FirstOrDefault(m => m.ShopId == query.ShopId && m.IsActive);
+        if (membership is null)
         {
             return Errors.Shop.MembershipNotFound;
         }
@@ -31,7 +32,7 @@ public sealed class GetSupplierQueryHandler(IUserRepository users, ISupplierRepo
             return Errors.Supplier.SupplierNotFound;
         }
 
-        return (await SupplierReadMapping.EnrichAsync(query.ShopId, [supplier], ledger, cancellationToken))[0];
+        return (await SupplierReadMapping.EnrichAsync(membership, [supplier], ledger, cancellationToken))[0];
     }
 #pragma warning restore CA1062
 }

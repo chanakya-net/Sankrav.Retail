@@ -169,5 +169,8 @@ public sealed partial class BillingDelegationTests
             await beforeCheck(claims);
             return await inner.IsValidAsync(claims, cancellationToken);
         }
+
+        public Task<bool> HasStrongProofAsync(SessionClaims claims, CancellationToken cancellationToken = default) =>
+            inner.HasStrongProofAsync(claims, cancellationToken);
     }
 }

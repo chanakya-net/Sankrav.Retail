@@ -128,7 +128,9 @@ internal sealed partial class AccountMaintenance(
             DELETE FROM account_tombstones WHERE ctid IN (SELECT ctid FROM account_tombstones WHERE retain_until<={now} LIMIT 500);
             DELETE FROM account_event_inbox WHERE ctid IN (SELECT ctid FROM account_event_inbox WHERE applied<{cutoff} LIMIT 500);
             DELETE FROM account_logout_inbox WHERE ctid IN (SELECT ctid FROM account_logout_inbox WHERE received<{cutoff} LIMIT 500);
+            DELETE FROM account_terminations WHERE ctid IN (SELECT ctid FROM account_terminations WHERE finished_at<{cutoff} LIMIT 500);
             """, ct);
+        await PurgeEndedSessionsAsync(cutoff, ct);
         var counts = await db.Database.SqlQuery<Backlog>($"""
             SELECT (SELECT count(*) FROM account_event_inbox WHERE applied IS NULL) AS events,
                    (SELECT count(*) FROM account_terminations WHERE due IS NOT NULL) AS terminations,
@@ -142,12 +144,44 @@ internal sealed partial class AccountMaintenance(
         Record("signals", counts.Signals);
     }
 
+    /// <summary>
+    /// Deletes sessions that expired before the cutoff, with their refresh tokens. Revoking a session stops its expiry
+    /// from moving, so expiry covers revoked sessions too. The central session must be over as well, because signing out
+    /// everywhere finds it through this row. A session that can still renew keeps every token it ever used, however old,
+    /// because presenting a used one again is what reveals a stolen copy.
+    /// </summary>
+    /// <remarks>
+    /// Tokens go first and a session only once it has none, so the foreign key cascade never makes a delete unbounded.
+    /// The two statements commit separately and skip locked rows, so neither can deadlock with a sign-out, which locks
+    /// sessions before tokens.
+    /// </remarks>
+    // Raw SQL reason: Bounded deletes that skip locked rows have no EF translation.
+    private async Task PurgeEndedSessionsAsync(DateTimeOffset cutoff, CancellationToken ct)
+    {
+        await db.Database.ExecuteSqlAsync($"""
+            DELETE FROM refresh_tokens WHERE id = ANY(ARRAY(
+                SELECT t.id FROM refresh_tokens t JOIN auth_sessions s ON s.id=t.auth_session_id
+                WHERE s.expires_at<{cutoff} AND s.provider_expires_at<{cutoff}
+                LIMIT 500 FOR UPDATE OF t SKIP LOCKED))
+            """, ct);
+        await db.Database.ExecuteSqlAsync($"""
+            DELETE FROM auth_sessions WHERE id = ANY(ARRAY(
+                SELECT s.id FROM auth_sessions s
+                WHERE s.expires_at<{cutoff} AND s.provider_expires_at<{cutoff}
+                    AND NOT EXISTS (SELECT FROM refresh_tokens t WHERE t.auth_session_id=s.id)
+                LIMIT 500 FOR UPDATE OF s SKIP LOCKED))
+            """, ct);
+    }
+
     private static void Record(string kind, long count) =>
         AccountMetrics.Pending.Record(count, new KeyValuePair<string, object?>("kind", kind));
 }
 
 internal sealed record Termination(string Issuer, string Subject, string Sid, int Attempts)
 {
+    // Account's answer that Retail holds no such central session, so there is nothing left to end.
+    private static bool NotBound(IdentityClientException ex) => ex is { StatusCode: 403, Code: "local_access_denied" };
+
     // Raw SQL reason: Apply retry scheduling and acknowledgement to the same termination in a conditional update.
     internal async Task SendAsync(ApplicationDbContext db, IProductIdentityClient client, TimeProvider clock, CancellationToken ct)
     {
@@ -161,11 +195,11 @@ internal sealed record Termination(string Issuer, string Subject, string Sid, in
                 throw new IdentityClientException("missing_receipt");
             }
         }
-        catch (IdentityClientException ex) when (ProviderCall.Permanent(ex))
+        catch (IdentityClientException ex) when (ProviderCall.Permanent(ex) && (NotBound(ex) || !ProviderCall.Refused(ex)))
         {
             failed = true;
         }
-        catch (Exception ex) when (ProviderCall.Transient(ex) && !ct.IsCancellationRequested)
+        catch (Exception ex) when ((ProviderCall.Transient(ex) || ProviderCall.Refused(ex)) && !ct.IsCancellationRequested)
         {
             next = Retry.Next(clock.GetUtcNow(), Attempts, ex);
         }

@@ -38,7 +38,6 @@ public sealed partial class ApiWebApplicationFactory
         configBuilder.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["App:BaseUrl"] = "https://inventory.test",
-            ["Account:DisableWorker"] = "true",
             ["ConnectionStrings:DefaultConnection"] = runtimeConnectionString,
             ["Database:Host"] = container.Hostname,
             ["Database:Port"] = container.GetMappedPublicPort(5432).ToString(CultureInfo.InvariantCulture),

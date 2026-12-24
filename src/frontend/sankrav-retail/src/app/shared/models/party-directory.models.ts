@@ -29,7 +29,8 @@ export interface SupplierDirectorySummary {
   totalSuppliers: number;
   activeSuppliers: number;
   preferredSuppliers: number;
-  pendingPayables: number;
+  /** Null for staff, who do not see supplier ledgers. */
+  pendingPayables: number | null;
 }
 export type CustomerDirectoryPage = PartyDirectoryPage<Customer, CustomerDirectorySummary>;
 export type SupplierDirectoryPage = PartyDirectoryPage<Supplier, SupplierDirectorySummary>;

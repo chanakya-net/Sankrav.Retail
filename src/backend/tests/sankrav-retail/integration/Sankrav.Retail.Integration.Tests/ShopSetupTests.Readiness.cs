@@ -231,6 +231,7 @@ public sealed partial class ShopSetupTests
         var saleItemId = sale.GetProperty("items")[0].GetProperty("saleItemId").GetGuid();
         _ = await ReadAsync(await client.PostAsJsonAsync($"/api/sales/{saleId}/returns", new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.Refund,
             items = new[] { new {
                 saleItemId,

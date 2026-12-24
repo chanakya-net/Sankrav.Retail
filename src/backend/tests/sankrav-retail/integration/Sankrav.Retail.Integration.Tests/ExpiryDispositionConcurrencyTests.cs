@@ -128,6 +128,7 @@ public sealed class ExpiryDispositionConcurrencyTests(PostgreSqlTestFixture fixt
         var b = await BatchAsync(sale);
         var returning = SendAsync(shop, HttpMethod.Post, $"/api/sales/{sale.SaleId}/returns", new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.Refund,
             items = new[] { Line(sale.LineId, quantity: 1m) }
         });

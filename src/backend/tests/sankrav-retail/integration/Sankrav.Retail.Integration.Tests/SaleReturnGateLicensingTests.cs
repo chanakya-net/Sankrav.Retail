@@ -12,10 +12,8 @@ namespace Sankrav.Retail.Integration.Tests;
 
 public sealed partial class SaleReturnGateLicensingTests
 {
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task Return_fences_licence_before_period(bool keyed)
+    [Fact]
+    public async Task Return_fences_licence_before_period()
     {
         using var host = CreateHost();
         await host.InitializeAsync();
@@ -32,7 +30,7 @@ public sealed partial class SaleReturnGateLicensingTests
         await using var period = await holder.Database.BeginTransactionAsync(Ct);
         await holder.Database.ExecuteSqlAsync($"SELECT id FROM posting_periods WHERE shop_id = {shop} FOR UPDATE", Ct);
         var blocker = ((NpgsqlConnection)holder.Database.GetDbConnection()).ProcessID;
-        var key = keyed ? Guid.NewGuid().ToString() : null;
+        var key = Guid.NewGuid().ToString();
         var request = ReturnAsync(client, sale, ReturnInput(sale.Line, key));
         Task? projection = null;
         try
@@ -61,12 +59,9 @@ public sealed partial class SaleReturnGateLicensingTests
         var saved = await holder.SaleReturns.Include(x => x.Items).SingleAsync(x => x.SaleId == sale.Id, Ct);
         Assert.Equal(sale.Line, Assert.Single(saved.Items).SaleItemId);
         Assert.Equal(9m, await holder.InventoryBatches.Where(x => x.Id == sale.Batch).Select(x => x.Quantity).SingleAsync(Ct));
-        if (key is not null)
-        {
-            var receipt = await holder.OperationReceipts.SingleAsync(x => x.ShopId == shop &&
-                x.OperationType == FinancialOperationType.SaleReturn && x.OperationKey == key, Ct);
-            Assert.Equal(OperationReceiptStatus.Completed, receipt.Status);
-        }
+        var receipt = await holder.OperationReceipts.SingleAsync(x => x.ShopId == shop &&
+            x.OperationType == FinancialOperationType.SaleReturn && x.OperationKey == key, Ct);
+        Assert.Equal(OperationReceiptStatus.Completed, receipt.Status);
     }
 
     [Fact]
@@ -178,6 +173,7 @@ public sealed partial class SaleReturnGateLicensingTests
             "SaleReturn.SaleItemNotFound");
         await AssertProblemAsync(await ReturnAsync(owner, sale, new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.Refund,
             items = new[]
             {
@@ -205,7 +201,7 @@ public sealed partial class SaleReturnGateLicensingTests
             "SaleReturn.QuantityExceedsRemaining");
         Assert.Equal(2, await db.SaleReturns.CountAsync(x => x.ShopId == shop, Ct));
         Assert.Equal(
-            1,
+            2,
             await db.OperationReceipts.CountAsync(x => x.ShopId == shop && x.OperationType == FinancialOperationType.SaleReturn, Ct));
         Assert.Equal(10m, await db.InventoryBatches.Where(x => x.Id == sale.Batch).Select(x => x.Quantity).SingleAsync(Ct));
         Assert.Equal(
@@ -345,9 +341,10 @@ public sealed partial class SaleReturnGateLicensingTests
         // Model an issued sale from before invoice snapshots, while keeping its actual service line.
         await db.Database.ExecuteSqlAsync($"UPDATE sales SET invoice_document = NULL WHERE id = {source.Id}", Ct);
         var line = new { saleItemId = source.Line, quantity = 1m, lineType = "Service", approvedRefundAmount = 100m };
-        var input = new { payoutDestination = "Refund", items = new[] { line } };
+        var input = new { operationKey = Guid.NewGuid().ToString("N"), payoutDestination = "Refund", items = new[] { line } };
         await AssertProblemAsync(await ReturnAsync(client, source, new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = "Refund",
             refundConfirmed = true,
             items = new[] { line },
@@ -447,7 +444,7 @@ public sealed partial class SaleReturnGateLicensingTests
 
     private static object ReturnInput(Guid line, string? operationKey = null, decimal quantity = 1m) => new
     {
-        operationKey,
+        operationKey = operationKey ?? Guid.NewGuid().ToString("N"),
         payoutDestination = (int)ReturnPayoutDestination.Refund,
         items = new[] { new { saleItemId = line, quantity, lineType = (int)SaleLineType.Goods,
             condition = (int)SaleReturnCondition.Restockable, approvedRefundAmount = quantity * 100m } },

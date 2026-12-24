@@ -2,17 +2,23 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using ErrorOr;
+using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Infrastructure;
 using Sankrav.Retail.Infrastructure.Options;
 using Sankrav.Retail.Infrastructure.Services.ProductLookup;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using NSubstitute;
 
 namespace Sankrav.Retail.Api.Unit.Tests.Services;
 
 public sealed class ExternalProductLookupServiceTests
 {
     [Fact]
-    public async Task LookupByBarcodeAsync_WhenLookupSucceeds_ReturnsProductAndForwardsHeaders()
+    public async Task LookupByBarcodeAsync_WhenLookupSucceeds_ReturnsProductAndSendsOnlyTheApiKey()
     {
         using var handler = new RecordingHttpMessageHandler((_, _) =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
@@ -32,12 +38,12 @@ public sealed class ExternalProductLookupServiceTests
 
         var sut = CreateSut(handler);
 
-        var result = await sut.LookupByBarcodeAsync("123456", "Bearer sample-token", CancellationToken.None);
+        var result = await sut.LookupByBarcodeAsync("123456", CancellationToken.None);
 
         Assert.False(result.IsError);
         Assert.NotNull(result.Value);
         Assert.Equal("Premium Salt", result.Value!.ProductName);
-        Assert.Equal("Bearer sample-token", handler.LastAuthorizationHeader);
+        Assert.Null(handler.LastAuthorizationHeader);
         Assert.Equal("dev-api-key-change-in-production", handler.LastApiKeyHeader);
         Assert.Contains("123456", handler.LastRequestBody ?? string.Empty, StringComparison.Ordinal);
     }
@@ -53,7 +59,7 @@ public sealed class ExternalProductLookupServiceTests
 
         var sut = CreateSut(handler);
 
-        var result = await sut.LookupByBarcodeAsync("   ", "Bearer ignored", CancellationToken.None);
+        var result = await sut.LookupByBarcodeAsync("   ", CancellationToken.None);
 
         Assert.False(result.IsError);
         Assert.Null(result.Value);
@@ -71,7 +77,7 @@ public sealed class ExternalProductLookupServiceTests
 
         var sut = CreateSut(handler);
 
-        var result = await sut.LookupByBarcodeAsync("123456", "Bearer sample-token", CancellationToken.None);
+        var result = await sut.LookupByBarcodeAsync("123456", CancellationToken.None);
 
         Assert.True(result.IsError);
         Assert.Equal("product.lookup.failed", result.FirstError.Code);
@@ -88,7 +94,7 @@ public sealed class ExternalProductLookupServiceTests
 
         var sut = CreateSut(handler);
 
-        var result = await sut.LookupByBarcodeAsync("123456", null, CancellationToken.None);
+        var result = await sut.LookupByBarcodeAsync("123456", CancellationToken.None);
 
         Assert.True(result.IsError);
         Assert.Equal("product.lookup.invalid_response", result.FirstError.Code);
@@ -113,7 +119,7 @@ public sealed class ExternalProductLookupServiceTests
 
         var sut = CreateSut(handler);
 
-        var result = await sut.LookupByBarcodeAsync("123456", null, CancellationToken.None);
+        var result = await sut.LookupByBarcodeAsync("123456", CancellationToken.None);
 
         Assert.False(result.IsError);
         Assert.Null(result.Value);
@@ -126,14 +132,14 @@ public sealed class ExternalProductLookupServiceTests
 
         var sut = CreateSut(handler);
 
-        var result = await sut.LookupByBarcodeAsync("123456", null, CancellationToken.None);
+        var result = await sut.LookupByBarcodeAsync("123456", CancellationToken.None);
 
         Assert.True(result.IsError);
         Assert.Equal("product.lookup.request_failed", result.FirstError.Code);
     }
 
     [Fact]
-    public async Task LookupByBarcodeAsync_WhenAuthorizationHeaderIsNull_SendsApiKeyOnlyAndSucceeds()
+    public async Task LookupByBarcodeAsync_WhenAuthenticatedByApiKeyAlone_Succeeds()
     {
         using var handler = new RecordingHttpMessageHandler((_, _) =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
@@ -146,7 +152,7 @@ public sealed class ExternalProductLookupServiceTests
 
         var sut = CreateSut(handler);
 
-        var result = await sut.LookupByBarcodeAsync("8901234", authorizationHeader: null, CancellationToken.None);
+        var result = await sut.LookupByBarcodeAsync("8901234", CancellationToken.None);
 
         Assert.False(result.IsError);
         Assert.NotNull(result.Value);
@@ -163,11 +169,91 @@ public sealed class ExternalProductLookupServiceTests
 
         var sut = CreateSut(handler);
 
-        var result = await sut.LookupByBarcodeAsync("8901234", authorizationHeader: null, CancellationToken.None);
+        var result = await sut.LookupByBarcodeAsync("8901234", CancellationToken.None);
 
         Assert.True(result.IsError);
         Assert.Equal("product.lookup.failed", result.FirstError.Code);
         Assert.Null(handler.LastAuthorizationHeader);
+    }
+
+    [Fact]
+    public async Task LookupByBarcodeAsync_WhenTheServiceKeepsFailing_StopsCallingItForLaterRequestsToo()
+    {
+        using var handler = new RecordingHttpMessageHandler((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)));
+        await using var provider = CreateProvider(handler);
+
+        var first = await LookupInNewRequestAsync(provider);
+        var callsWhenOpened = handler.CallCount;
+        var later = await LookupInNewRequestAsync(provider);
+
+        Assert.True(first.IsError);
+        Assert.Equal(Errors.ProductLookup.CircuitOpen.Code, later.FirstError.Code);
+        Assert.Equal(callsWhenOpened, handler.CallCount);
+    }
+
+    [Fact]
+    public async Task LookupByBarcodeAsync_WhenCallersGiveUp_KeepsTheServiceAvailableToOthers()
+    {
+        using var handler = new RecordingHttpMessageHandler(async (_, token) =>
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(100), token);
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""{"products":[],"notFound":["123456"]}""", Encoding.UTF8, "application/json"),
+            };
+        });
+        await using var provider = CreateProvider(handler);
+
+        for (var i = 0; i < 5; i++)
+        {
+            using var abandoned = new CancellationTokenSource(TimeSpan.FromMilliseconds(20));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => LookupInNewRequestAsync(provider, abandoned.Token));
+        }
+
+        Assert.Equal(5, handler.CallCount);
+        Assert.False((await LookupInNewRequestAsync(provider)).IsError);
+    }
+
+    [Fact]
+    public async Task LookupByBarcodeAsync_WhenAResponseIsRetried_DisposesIt()
+    {
+        var responses = new List<DisposalTrackingResponse>();
+        using var handler = new RecordingHttpMessageHandler((_, _) =>
+        {
+            var response = new DisposalTrackingResponse(responses.Count == 0 ? HttpStatusCode.BadGateway : HttpStatusCode.BadRequest);
+            responses.Add(response);
+            return Task.FromResult<HttpResponseMessage>(response);
+        });
+
+        _ = await CreateSut(handler).LookupByBarcodeAsync("123456", CancellationToken.None);
+
+        Assert.Equal(2, responses.Count);
+        Assert.All(responses, response => Assert.True(response.IsDisposed));
+    }
+
+    private static async Task<ErrorOr<ExternalProductLookupResult?>> LookupInNewRequestAsync(
+        ServiceProvider provider,
+        CancellationToken cancellationToken = default)
+    {
+        await using var request = provider.CreateAsyncScope();
+        return await request.ServiceProvider.GetRequiredService<IExternalProductLookupService>()
+            .LookupByBarcodeAsync("123456", cancellationToken);
+    }
+
+    private static ServiceProvider CreateProvider(HttpMessageHandler handler)
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton(Substitute.For<IHostEnvironment>());
+        services.AddInfrastructure(new ConfigurationBuilder().Build());
+        services.AddHttpClient(ExternalProductLookupService.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => handler);
+        services.AddSingleton(Microsoft.Extensions.Options.Options.Create(new CircuitBreakerOptions
+        {
+            SamplingDurationSeconds = 30,
+            MinimumThroughput = 3,
+            BreakDurationSeconds = 30,
+        }));
+        return services.BuildServiceProvider();
     }
 
     private static ExternalProductLookupService CreateSut(HttpMessageHandler handler)
@@ -189,6 +275,17 @@ public sealed class ExternalProductLookupServiceTests
         });
 
         return new ExternalProductLookupService(factory, options, circuitBreakerOptions);
+    }
+
+    private sealed class DisposalTrackingResponse(HttpStatusCode status) : HttpResponseMessage(status)
+    {
+        public bool IsDisposed { get; private set; }
+
+        protected override void Dispose(bool disposing)
+        {
+            IsDisposed = true;
+            base.Dispose(disposing);
+        }
     }
 
     private sealed class StubHttpClientFactory(HttpClient httpClient) : IHttpClientFactory

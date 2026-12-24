@@ -360,7 +360,12 @@ public sealed partial class ExpiryDispositionTests(PostgreSqlTestFixture fixture
         }
 
         using (var returned = await SendAsync(shop, HttpMethod.Post, $"/api/sales/{sale.SaleId}/returns",
-            new { payoutDestination = (int)ReturnPayoutDestination.Refund, items = new[] { Line(sale.LineId, quantity: 1m) } }))
+            new
+            {
+                operationKey = Guid.NewGuid().ToString("N"),
+                payoutDestination = (int)ReturnPayoutDestination.Refund,
+                items = new[] { Line(sale.LineId, quantity: 1m) },
+            }))
         {
             await AssertCodeAsync(returned, "Expiry.QuarantineUnreconciled");
         }

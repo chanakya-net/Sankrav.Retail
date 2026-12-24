@@ -102,6 +102,7 @@ public sealed class GstCreditNoteIssueTests(PostgreSqlTestFixture fixture) : Bus
         Clock.Set(Utc(2026, 12, 1, 10, 0));
         using var lateResponse = await SendAsync(shop, HttpMethod.Post, $"/api/sales/{saleId}/returns", new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.Refund,
             items = new[]
             {

@@ -43,11 +43,15 @@ public sealed class ExportProfitLossQueryHandler(
             return Errors.Export.UserIsNotOwnerOrManager;
         }
 
-        var to = query.To ?? businessClock.Today(shop.BusinessTimeZoneId);
-        var from = query.From ?? to.AddDays(-6);
-        if (!ProfitLossExportRange.IsValid(from, to))
+        var (from, to) = ProfitLossDateRange.Resolve(query.From, query.To, businessClock.Today(shop.BusinessTimeZoneId));
+        if (!ProfitLossDateRange.IsOrdered(from, to))
         {
             return Errors.ExportsProfitLoss.InvalidDateRange;
+        }
+
+        if (ProfitLossDateRange.IsTooLong(from, to))
+        {
+            return Errors.ExportsProfitLoss.DateRangeTooLong;
         }
 
         var report = await reportBuilder.BuildAsync(

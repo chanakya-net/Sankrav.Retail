@@ -13,6 +13,9 @@ internal sealed partial class GstCatalogueScanRunner
         while (!ct.IsCancellationRequested)
         {
             var outcome = await EnumerateNextPageInTransactionAsync(claim, pageSize, ct);
+
+            // The page is committed. Tracking its rows any longer would hold the whole catalogue in memory.
+            unitOfWork.ClearChanges();
             if (!outcome.ClaimHeld)
             {
                 return false;

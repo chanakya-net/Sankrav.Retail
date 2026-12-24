@@ -72,6 +72,14 @@ public sealed class ExportJobHandlersTests
         ExportJobKind.Sales,
         """{"format":"xlsx","level":"summary","startDate":"2025-01-01","endDate":"2026-12-31"}""",
         "Export.DateRangeTooLong")]
+    [InlineData(
+        ExportJobKind.ProfitLoss,
+        """{"format":"xlsx","from":"2026-02-01","to":"2026-01-01"}""",
+        "Export.InvalidDateRange")]
+    [InlineData(
+        ExportJobKind.ProfitLoss,
+        """{"format":"xlsx","from":"2026-01-01","to":"2026-04-01"}""",
+        "Exports.ProfitLoss.DateRangeTooLong")]
     [InlineData(ExportJobKind.TallyBatch, """{"from":"2026-04-01","to":"2026-04-30","scope":"All"}""", "ExportJob.InvalidParameters")]
     [InlineData(ExportJobKind.TallyOpeningBalances, """{}""", "ExportJob.InvalidParameters")]
     [InlineData(ExportJobKind.Gstr1, """{"returnType":"gstr3b","period":"2026-04"}""", "ExportJob.InvalidParameters")]

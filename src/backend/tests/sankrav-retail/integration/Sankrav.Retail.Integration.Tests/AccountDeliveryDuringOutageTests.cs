@@ -70,6 +70,27 @@ public sealed class AccountDeliveryDuringOutageTests(PostgreSqlTestFixture fixtu
     }
 
     [Fact]
+    public async Task OnlySignOutsDeliveredBeforeTheRetentionPeriodAreForgotten()
+    {
+        await using var factory = CreateSut();
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO account_terminations(issuer,subject,sid,due,failed,finished_at) VALUES
+                ({PublisherStub.Issuer},'person','delivered-long-ago',NULL,false,now()-interval '38 days'),
+                ({PublisherStub.Issuer},'person','delivered-recently',NULL,false,now()-interval '36 days'),
+                ({PublisherStub.Issuer},'person','refused',NULL,true,NULL),
+                ({PublisherStub.Issuer},'person','waiting',now()-interval '38 days',false,NULL);
+            """);
+
+        await scope.ServiceProvider.GetRequiredService<AccountMaintenance>().RunAsync(default);
+
+        Assert.Equal(
+            ["delivered-recently", "refused", "waiting"],
+            await db.Database.SqlQuery<string>($"SELECT sid AS \"Value\" FROM account_terminations ORDER BY sid").ToListAsync());
+    }
+
+    [Fact]
     public async Task RefusedSmokeDoesNotBlockLinkDeliveryAndRetriesOnTheNextPass()
     {
         await using var factory = CreateSut();

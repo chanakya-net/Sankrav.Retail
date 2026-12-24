@@ -36,6 +36,7 @@ internal sealed class ShopSetupAccessFixture
     {
         var claims = new SessionClaims(user, sessionId ?? Guid.NewGuid(), 0, 0, shop, "Owner");
         Sessions.IsValidAsync(claims, Arg.Any<CancellationToken>()).Returns(true);
+        Sessions.HasStrongProofAsync(claims, Arg.Any<CancellationToken>()).Returns(true);
         return claims;
     }
 

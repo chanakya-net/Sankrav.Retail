@@ -2,6 +2,7 @@ using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Application.Common.Licensing;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
 
@@ -10,7 +11,8 @@ namespace Sankrav.Retail.Application.Features.Users.Commands.RevokeShopInvitatio
 public sealed class RevokeShopInvitationCommandHandler(
     IMembershipAuthorityRepository authority,
     ITenantWriteScope tenantScope,
-    TimeProvider clock)
+    TimeProvider clock,
+    ILiveSessionAuthority sessions)
 {
 #pragma warning disable CA1062 // An early guard on command would change handler failure order.
     [LicenceAction(LicenceAction.MemberRemoval)]
@@ -35,6 +37,11 @@ public sealed class RevokeShopInvitationCommandHandler(
         if (actorMembership.Role != ShopRole.Owner)
         {
             return Errors.Shop.UserIsNotOwner;
+        }
+
+        if (await sessions.OwnerProofDenialAsync(command.Session, command.ActorUserId, cancellationToken) is { } unproved)
+        {
+            return unproved;
         }
 
         // Enter the target shop's transaction-local RLS scope before emitting shop audit rows.

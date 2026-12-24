@@ -118,7 +118,7 @@ public sealed partial class CustomerCreationGateLicensingTests
 
     private async Task AssertHistoryAndSettlementAsync(HttpClient owner, HttpClient staff, string path, Guid saleId)
     {
-        foreach (var route in new[] { "/api/customers", "/api/customers/directory", path })
+        foreach (var route in new[] { "/api/customers", "/api/customers/directory", "/api/customers/search", path })
         {
             using var response = await owner.GetAsync(route, Ct);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);

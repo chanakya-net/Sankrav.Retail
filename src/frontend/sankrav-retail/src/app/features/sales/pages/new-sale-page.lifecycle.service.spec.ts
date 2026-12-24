@@ -4,6 +4,7 @@ import { EMPTY, of } from 'rxjs';
 import { NewSalePageComponent } from './new-sale-page.component';
 import { NewSalePageCoordinatorService } from './new-sale-page.coordinator.service';
 import { ExpiryPolicyService } from '../../expiry/services/expiry-policy.service';
+import { ShopPermissionsService } from '../../../core/layout/shop-permissions.service';
 import { OfflineSalesSnapshotIndexedDbService } from '../../../core/storage/offline-sales-snapshot-indexeddb.service';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -122,6 +123,7 @@ describe('new sale shop-day rollover lifecycle', () => {
     TestBed.configureTestingModule({ imports: [NewSalePageComponent], providers: [
       { provide: ExpiryPolicyService, useValue: { businessTimeZone: () => of('Asia/Kolkata'), changed$: EMPTY } },
       { provide: OfflineSalesSnapshotIndexedDbService, useValue: {} },
+      { provide: ShopPermissionsService, useValue: { isOwnerOrManagerOfActiveShop: signal(true) } },
     ] });
     TestBed.overrideComponent(
       NewSalePageComponent,

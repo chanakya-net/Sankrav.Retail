@@ -34,12 +34,15 @@ internal sealed class ItemRepository(ApplicationDbContext context)
             .OrderBy(i => i.Name)
             .ToListAsync(cancellationToken);
 
-    public IAsyncEnumerable<Item> StreamByShopIdAsync(Guid shopId, CancellationToken cancellationToken = default) =>
-        DbSet
-            .AsNoTracking()
-            .Where(i => i.ShopId == shopId)
-            .OrderBy(i => i.Name)
-            .AsAsyncEnumerable();
+    public IAsyncEnumerable<Item> StreamByShopIdAsync(Guid shopId, CancellationToken cancellationToken = default)
+    {
+        var items = DbSet.AsNoTracking().Where(i => i.ShopId == shopId);
+        return KeysetPages.StreamAsync(
+            items.OrderBy(i => i.Name).ThenBy(i => i.Id),
+            last => i => EF.Functions.GreaterThan(
+                ValueTuple.Create(i.Name, i.Id), ValueTuple.Create(last.Name, last.Id)),
+            cancellationToken);
+    }
 
     public async Task<IReadOnlyList<Item>> GetByBarcodesAsync(
         Guid shopId,

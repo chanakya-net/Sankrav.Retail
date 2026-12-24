@@ -118,8 +118,10 @@ export class ShopSettingsPageComponent implements OnInit {
   readonly lastMutationType = this.store.selectSignal(selectShopsLastMutationType);
   readonly lastMutationSucceeded = this.store.selectSignal(selectShopsLastMutationSucceeded);
 
-  readonly tabs = SHOP_SETTINGS_TABS;
-  readonly activeTab = signal<ShopSettingsTab>('general');
+  /** Staff do not see bank accounts, so their settings have no bank tab. */
+  readonly tabs = computed(() => SHOP_SETTINGS_TABS.filter((tab) => tab.id !== 'bank' || this.isSelectedShopOwnerOrManager()));
+  private readonly requestedTab = signal<ShopSettingsTab>('general');
+  readonly activeTab = computed(() => this.tabs().find((tab) => tab.id === this.requestedTab())?.id ?? 'general');
   readonly selectedShopId = signal('');
   readonly activePurchaseSettings = computed(() => this.shopContext.scope()?.shopId === this.selectedShopId());
   readonly regularShop = computed(() => this.details()?.taxProfile?.taxRegime === 'Regular');
@@ -159,7 +161,7 @@ export class ShopSettingsPageComponent implements OnInit {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const parsed = parseShopSettingsTab(params.get('tab'));
       if (parsed) {
-        this.activeTab.set(parsed);
+        this.requestedTab.set(parsed);
       }
     });
     this.registerEffects();
@@ -187,7 +189,7 @@ export class ShopSettingsPageComponent implements OnInit {
     if (!parsed || parsed === this.activeTab()) {
       return;
     }
-    this.activeTab.set(parsed);
+    this.requestedTab.set(parsed);
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { tab: parsed },

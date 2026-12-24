@@ -107,7 +107,7 @@ export class SaleService {
       `/sales/${saleId}/returns`,
       'sale-return',
       saleId,
-      request.operationKey ?? crypto.randomUUID(),
+      request.operationKey,
       request,
       async (response) => {
         const identity = response as { saleReturnId?: string; saleId?: string };

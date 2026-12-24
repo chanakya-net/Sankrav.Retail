@@ -130,6 +130,9 @@ internal sealed partial class GstCatalogueScanRunner(
             var evaluatedAt = clock.GetUtcNow();
             var evaluated = await EvaluateBatchOutsideTransactionAsync(batch, barcodeCache, hsnLookupCache, evaluatedAt, ct);
             var outcome = await PersistEvaluatedBatchAsync(claim, evaluated, evaluatedAt, ct);
+
+            // The batch is committed. Tracking its rows any longer would hold the whole catalogue in memory.
+            unitOfWork.ClearChanges();
             if (!outcome.ClaimHeld)
             {
                 return (false, false);

@@ -348,6 +348,7 @@ function serveDirectory(r: Route, path: string): Promise<void> | undefined {
       purchaseTaxIncluded: false,
     });
   if (path === '/api/customers') return json(r, []);
+  if (path === '/api/customers/search') return json(r, { items: [] });
   if (path === '/api/customers/directory')
     return json(r, customerDirectoryResponse([], new URL(r.request().url())));
   return undefined;

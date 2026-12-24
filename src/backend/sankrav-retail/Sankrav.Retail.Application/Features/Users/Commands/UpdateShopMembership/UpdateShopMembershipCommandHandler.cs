@@ -2,6 +2,7 @@ using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Features.Users.DTOs;
 using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
@@ -110,9 +111,9 @@ public sealed class UpdateShopMembershipCommandHandler(
         }
 
         var target = await authority.LockMembershipAsync(command.ShopId, command.TargetUserId, cancellationToken);
-        if (!await IsLiveAsync(command, cancellationToken))
+        if (await sessions.OwnerProofDenialAsync(command.Session, command.ActorUserId, cancellationToken) is { } unproved)
         {
-            return Errors.Auth.SessionInvalidated;
+            return unproved;
         }
 
         if (ValidateTarget(target, command.ExpectedVersion) is { } targetError)

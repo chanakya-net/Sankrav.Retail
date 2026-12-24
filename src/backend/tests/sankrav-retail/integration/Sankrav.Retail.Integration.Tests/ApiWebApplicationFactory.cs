@@ -35,6 +35,9 @@ public sealed partial class ApiWebApplicationFactory(
     private static readonly HashSet<string> DisabledBackgroundWorkers =
     [
         with(StringComparer.Ordinal),
+        // Account:DisableWorker reaches the configuration only after this worker is registered. A warm host that kept
+        // it would deliver or lease the account work of whichever test it is bound to.
+        "AccountWorker",
         "LeasedHttpDeliveryWorker",
         "ShopRegistrationWorker",
         "TrialActivationDeliveryWorker",
@@ -44,6 +47,7 @@ public sealed partial class ApiWebApplicationFactory(
         "ExportJobWorker",
         "ExportJobRetentionWorker",
         "GstCatalogueScanWorker",
+        "OfflineExpiryEvidenceRetentionWorker",
         "AuditShipperWorker",
     ];
 

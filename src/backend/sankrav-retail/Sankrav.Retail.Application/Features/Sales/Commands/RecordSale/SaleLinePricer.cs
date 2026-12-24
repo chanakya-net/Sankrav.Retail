@@ -1,8 +1,10 @@
 using ErrorOr;
+using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Features.Expiry;
 using Sankrav.Retail.Application.Features.Sales.Services;
 using Sankrav.Retail.Application.Features.Sales.Services.Pricing;
 using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Interfaces.Repositories;
 using Sankrav.Retail.Domain.ValueObjects;
 
 namespace Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
@@ -11,7 +13,8 @@ namespace Sankrav.Retail.Application.Features.Sales.Commands.RecordSale;
 public sealed class SaleLinePricer(
     ISaleLineValidator saleLineValidator,
     SaleExpiryGuard expiryGuard,
-    ISalePricingCalculator salePricingCalculator)
+    ISalePricingCalculator salePricingCalculator,
+    IShopRepository shopRepository)
 {
     internal sealed record ValidatedSaleItems(
         IReadOnlyList<ValidatedSaleLine> ValidatedLines,
@@ -37,6 +40,14 @@ public sealed class SaleLinePricer(
         if (hsnCheck.IsError)
         {
             return hsnCheck.Errors;
+        }
+
+        var changedRates = SaleLineGstRate.ChangedLines(validatedLines, mode);
+        if (changedRates.Count > 0
+            && !SaleLineGstRate.MayChange(
+                await shopRepository.GetActiveRoleAsync(command.ActorUserId, command.ShopId, cancellationToken)))
+        {
+            return Errors.Sale.GstRateChangeNotAllowed.WithAffectedLines(changedRates);
         }
 
         var expiryAuthorization = await expiryGuard.AuthorizeAsync(

@@ -2,6 +2,7 @@ using Sankrav.Retail.Application.Common.Licensing;
 using ErrorOr;
 using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Interfaces;
+using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Features.Users.DTOs;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.Enums;
@@ -14,7 +15,8 @@ public sealed class InviteShopMemberCommandHandler(
     IShopRepository shopRepository,
     InvitationLifetime lifetime,
     ITenantWriteScope tenantScope,
-    TimeProvider clock)
+    TimeProvider clock,
+    ILiveSessionAuthority sessions)
 {
     /// <summary>
     /// A coarse per-shop ceiling, so a compromised owner session cannot use the shop as a mail
@@ -51,6 +53,11 @@ public sealed class InviteShopMemberCommandHandler(
         if (ValidateActorOwnership(actorMembership) is { } actorError)
         {
             return actorError;
+        }
+
+        if (await sessions.OwnerProofDenialAsync(command.Session, command.ActorUserId, cancellationToken) is { } unproved)
+        {
+            return unproved;
         }
 
         // Enter the target shop's transaction-local RLS scope before emitting shop audit rows.

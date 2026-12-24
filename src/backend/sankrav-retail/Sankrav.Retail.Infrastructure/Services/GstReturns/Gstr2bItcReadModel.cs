@@ -42,18 +42,18 @@ internal sealed class Gstr2bItcReadModel(
 
     public async Task<Gstr2bAutoPopulatedTotals> GetAutoPopulatedTotalsAsync(Gstr2bPeriodKey key, CancellationToken ct)
     {
-        var import = await context.Gstr2bImports.AsNoTracking()
+        var importId = await context.Gstr2bImports.AsNoTracking()
             .Where(item => item.ShopId == key.ShopId && item.RecipientGstin == key.RecipientGstin
                 && item.ReturnPeriodValue == key.ReturnPeriod.Value && item.IsCurrent)
-            .Select(item => new { item.Id, item.RawDocument })
+            .Select(item => (Guid?)item.Id)
             .SingleOrDefaultAsync(ct);
-        if (import is null)
+        if (importId is null)
         {
             return new([], []);
         }
 
         var documents = await context.Gstr2bLines.AsNoTracking()
-            .Where(line => line.ShopId == key.ShopId && line.RecipientGstin == key.RecipientGstin && line.ImportId == import.Id)
+            .Where(line => line.ShopId == key.ShopId && line.RecipientGstin == key.RecipientGstin && line.ImportId == importId)
             .GroupBy(line => new
             {
                 line.Section,
@@ -67,15 +67,29 @@ internal sealed class Gstr2bItcReadModel(
                 new Gstr2bAmounts(lines.Sum(line => line.TaxableValue), lines.Sum(line => line.Igst), lines.Sum(line => line.Cgst),
                     lines.Sum(line => line.Sgst), lines.Sum(line => line.Cess))))
             .ToListAsync(ct);
-        return CombinePortalAmounts(documents, import.RawDocument);
+        return CombinePortalAmounts(documents, await ReadAmendmentDeltasAsync(importId.Value, documents, ct));
     }
 
-    private static Gstr2bAutoPopulatedTotals CombinePortalAmounts(IReadOnlyList<PortalDocumentGroup> documents, string raw)
+    // The stored statement can be up to 16 MB and only amendments need it, so other imports never load it.
+    private async Task<IReadOnlyDictionary<Gstr2bAmendmentGroup, Gstr2bAmounts>> ReadAmendmentDeltasAsync(
+        Guid importId, IReadOnlyList<PortalDocumentGroup> documents, CancellationToken ct)
     {
         var groups = documents.Where(group => Gstr2bPortalAmendments.IsAmendment(group.Key.Section)).Select(group => group.Key).ToArray();
-        var deltas = groups.Length == 0
-            ? new Dictionary<Gstr2bAmendmentGroup, Gstr2bAmounts>()
-            : Gstr2bPortalAmendments.ReadTaxDeltas(raw, groups);
+        if (groups.Length == 0)
+        {
+            return new Dictionary<Gstr2bAmendmentGroup, Gstr2bAmounts>();
+        }
+
+        var raw = await context.Gstr2bImports.AsNoTracking()
+            .Where(item => item.Id == importId)
+            .Select(item => item.RawDocument)
+            .SingleAsync(ct);
+        return Gstr2bPortalAmendments.ReadTaxDeltas(raw, groups);
+    }
+
+    private static Gstr2bAutoPopulatedTotals CombinePortalAmounts(
+        IReadOnlyList<PortalDocumentGroup> documents, IReadOnlyDictionary<Gstr2bAmendmentGroup, Gstr2bAmounts> deltas)
+    {
         var complete = new List<PortalDocumentGroup>();
         var missing = new HashSet<Gstr2bSection>();
         foreach (var group in documents)

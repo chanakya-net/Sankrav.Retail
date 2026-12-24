@@ -6,7 +6,7 @@ import type { AffectedSaleItem } from '../../../core/i18n/api-error-message.serv
 import { type SalesCartDraftServiceItem, SalesCartIndexedDbService } from '../../../core/storage/sales-cart-indexeddb.service';
 import type { AvailableBatchDto } from '../../inventory/services/inventory.models';
 import type { SellableServiceDto, ServiceCartLine } from './sale.models';
-import { affectedLineKey } from '../utils/affected-sale-line';
+import { affectedLineKeys, affectedTaxRates, withTaxRate } from '../utils/affected-sale-line';
 
 import {
   SERVICE_QUANTITY_SCALE, canDecreaseCartLine, canIncreaseCartLine, quantityArithmetic, refuseQuantity,
@@ -457,19 +457,20 @@ export class SaleCartStateService extends CartPricing {
    * line that sends none, so the next attempt cannot be refused for the same stale code.
    */
   resetHsnCodes(affected: readonly AffectedSaleItem[]): void {
-    const keys = new Set(
-      affected
-        .map((line) => affectedLineKey(this.cart(), this.serviceCart(), line))
-        .filter((key): key is string => key !== null),
-    );
-    if (keys.size === 0) {
-      return;
-    }
+    const keys = affectedLineKeys(this.cart(), this.serviceCart(), affected);
+    if (keys.size === 0) return;
 
     const cleared = <T extends { clientLineKey: string; hsnCode?: string | null }>(line: T): T =>
       keys.has(line.clientLineKey) && line.hsnCode ? { ...line, hsnCode: null } : line;
     this.cart.update((items) => items.map(cleared));
     this.serviceCart.update((items) => items.map(cleared));
+  }
+
+  /** Puts the product's own GST rate back on the lines a Sale.GstRateChangeNotAllowed refusal names. */
+  resetTaxRates(affected: readonly AffectedSaleItem[]): void {
+    const rates = affectedTaxRates(this.cart(), this.serviceCart(), affected);
+    this.cart.update((items) => items.map((line) => withTaxRate(line, rates)));
+    this.serviceCart.update((items) => items.map((line) => withTaxRate(line, rates)));
   }
 
   normalizeHsnCode(value: string | null | undefined): string | null {
@@ -496,5 +497,4 @@ export class SaleCartStateService extends CartPricing {
       return changed ? nextItems : items;
     });
   }
-
 }

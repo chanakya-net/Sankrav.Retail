@@ -49,48 +49,48 @@ public sealed class RecordSaleReturnCommandHandler(
         }
 
         var key = FinancialOperationHasher.NormalizeKey(command.OperationKey);
-        if (key is not null)
+        if (key is null)
         {
-            var result = await executor.ExecuteAsync<SaleReturnOperationOutcome>(
-                new(command.ShopId, FinancialOperationType.SaleReturn, key)
-                {
-                    SuspensionAction = LicenceAction.SourceCorrection,
-                },
-                command.ActorUserId,
-                command.SaleId,
-                FinancialOperationHasher.Compute(command with { OperationKey = null }),
-                async ct =>
-                {
-                    Guid? sourceId = null;
-                    var posted = await ExecuteAsync(command, ownsTransaction: false, ct, id => sourceId = id);
-                    if (posted.IsError)
-                    {
-                        return posted.Errors;
-                    }
-
-                    return new SaleReturnOperationOutcome(
-                        sourceId ?? throw new InvalidOperationException("Return source was not recorded."),
-                        command.SaleId);
-                },
-                cancellationToken);
-            return result.IsError ? result.Errors : Result.Success;
+            // A partial return without a key would refund and restock again when its lost reply is retried.
+            return Errors.Operation.InvalidKey;
         }
 
-        return await ExecuteAsync(command, ownsTransaction: true, cancellationToken);
+        var result = await executor.ExecuteAsync<SaleReturnOperationOutcome>(
+            new(command.ShopId, FinancialOperationType.SaleReturn, key)
+            {
+                SuspensionAction = LicenceAction.SourceCorrection,
+            },
+            command.ActorUserId,
+            command.SaleId,
+            FinancialOperationHasher.Compute(command with { OperationKey = null }),
+            async ct =>
+            {
+                Guid? sourceId = null;
+                var posted = await ExecuteAsync(command, id => sourceId = id, ct);
+                if (posted.IsError)
+                {
+                    return posted.Errors;
+                }
+
+                return new SaleReturnOperationOutcome(
+                    sourceId ?? throw new InvalidOperationException("Return source was not recorded."),
+                    command.SaleId);
+            },
+            cancellationToken);
+        return result.IsError ? result.Errors : Result.Success;
     }
 #pragma warning restore CA1062
 
     private Task<ErrorOr<Success>> ExecuteAsync(
         RecordSaleReturnCommand command,
-        bool ownsTransaction,
-        CancellationToken ct,
-        Action<Guid>? recorded = null)
+        Action<Guid> recorded,
+        CancellationToken ct)
     {
         // This closure belongs to exactly one transaction attempt; never retain a locked session on the handler.
         TillSession? session = null;
         return mutationCoordinator.ExecuteAsync(
             command.ShopId,
-            token => preparation.ResolveSaleTargetAsync(command, ownsTransaction, token),
+            token => preparation.ResolveSaleTargetAsync(command, token),
             async token =>
             {
                 var acquired = await AcquireTillSessionAsync(command, token);
@@ -102,8 +102,8 @@ public sealed class RecordSaleReturnCommandHandler(
                 session = acquired.Value;
                 return Result.Success;
             },
-            (licence, token) => RecordAsync(command, session, licence, token, recorded),
-            ownsTransaction,
+            (licence, token) => RecordAsync(command, session, licence, recorded, token),
+            ownsTransaction: false,
             ct);
     }
 
@@ -115,11 +115,6 @@ public sealed class RecordSaleReturnCommandHandler(
         if (gate.IsError)
         {
             return gate.Errors;
-        }
-
-        if (gate.Value && FinancialOperationHasher.NormalizeKey(command.OperationKey) is null)
-        {
-            return Errors.Operation.InvalidKey;
         }
 
         if (!gate.Value && (command.RefundTender is not null || command.RefundConfirmed.HasValue))
@@ -145,8 +140,8 @@ public sealed class RecordSaleReturnCommandHandler(
         RecordSaleReturnCommand command,
         TillSession? session,
         ShopLicenceLease licence,
-        CancellationToken cancellationToken,
-        Action<Guid>? recorded = null)
+        Action<Guid> recorded,
+        CancellationToken cancellationToken)
     {
         var processedAt = mutationCoordinator.PostingInstant ?? businessClock.UtcNow;
         var preparedOrError = await preparation.PrepareAsync(command, processedAt, licence, session, cancellationToken);
@@ -350,7 +345,7 @@ public sealed class RecordSaleReturnCommandHandler(
         ShopLicenceLease licence,
         Sale sale,
         Guid saleReturnId,
-        Action<Guid>? recorded,
+        Action<Guid> recorded,
         CancellationToken cancellationToken)
     {
         var currentRole = await shops.GetActiveRoleAsync(command.ActorUserId, command.ShopId, cancellationToken);
@@ -375,7 +370,7 @@ public sealed class RecordSaleReturnCommandHandler(
             return saveDenied;
         }
 
-        recorded?.Invoke(saleReturnId);
+        recorded(saleReturnId);
         return Result.Success;
     }
 }

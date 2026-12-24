@@ -67,4 +67,13 @@ internal sealed class LiveSessionValidator(
         return (!current.Uncertain && current.Session.StatusVerifiedAt > now.AddMinutes(-5))
             || await sessions.AnyAsync(cancellationToken);
     }
+
+    public Task<bool> HasStrongProofAsync(SessionClaims claims, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(claims);
+
+        return db.AuthSessions.AsNoTracking().AnyAsync(
+            session => session.Id == claims.SessionId && session.UserId == claims.UserId && session.StrongProof,
+            cancellationToken);
+    }
 }

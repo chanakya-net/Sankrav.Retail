@@ -275,6 +275,7 @@ public abstract class ExpiryDispositionFixture(PostgreSqlTestFixture fixture) : 
         var earlier = await QueryAsync(db => db.SaleReturns.Where(r => r.SaleId == sale.SaleId).Select(r => r.Id).ToListAsync());
         using var response = await SendAsync(shop, HttpMethod.Post, $"/api/sales/{sale.SaleId}/returns", new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int?)destination,
             dueReductionOverrideAmount = (decimal?)null,
             dueOverrideReason = (string?)null,

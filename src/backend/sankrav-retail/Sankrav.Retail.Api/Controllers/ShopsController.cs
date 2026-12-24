@@ -382,7 +382,8 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
         }
 
         var result = await Bus.InvokeAsync<ErrorOr.ErrorOr<ShopInvitationDto>>(
-            new InviteShopMemberCommand(UserId!.Value, shopId, request.Email, request.Role),
+            new InviteShopMemberCommand(UserId!.Value, shopId, request.Email, request.Role)
+            { Session = SessionClaims.TryRead(User) },
             cancellationToken);
 
         return result.ToActionResult(invitation => StatusCode(StatusCodes.Status201Created, invitation));
@@ -416,7 +417,8 @@ public sealed partial class ShopsController : AuthenticatedControllerBase
         }
 
         var result = await Bus.InvokeAsync<ErrorOr.ErrorOr<bool>>(
-            new RevokeShopInvitationCommand(UserId!.Value, shopId, invitationId),
+            new RevokeShopInvitationCommand(UserId!.Value, shopId, invitationId)
+            { Session = SessionClaims.TryRead(User) },
             cancellationToken);
 
         return result.ToActionResult(_ => NoContent());

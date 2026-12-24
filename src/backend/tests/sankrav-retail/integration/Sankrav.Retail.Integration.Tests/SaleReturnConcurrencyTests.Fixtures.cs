@@ -315,6 +315,7 @@ public sealed partial class SaleReturnConcurrencyTests
         var sale = await SellServiceAsync(shop);
         using var response = await SendAsync(shop, HttpMethod.Post, $"/api/sales/{sale.SaleId}/returns", new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.CreditNote,
             notes = "Store credit",
             creditNoteReason = "Store credit",
@@ -355,6 +356,7 @@ public sealed partial class SaleReturnConcurrencyTests
     private static Task<HttpResponseMessage> RecordReturnAsync(Shop shop, Guid saleId, params object[] lines) =>
         SendAsync(shop, HttpMethod.Post, $"/api/sales/{saleId}/returns", new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.Refund,
             dueReductionOverrideAmount = (decimal?)null,
             dueOverrideReason = (string?)null,

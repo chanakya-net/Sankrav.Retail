@@ -85,7 +85,7 @@ public partial class ItemsControllerTests
     }
 
     [Fact]
-    public async Task GetProductDetails_WhenValid_ForwardsAuthorizationHeader()
+    public async Task GetProductDetails_WhenValid_QueriesTheActiveShop()
     {
         var userId = Guid.NewGuid();
         var shopId = Guid.NewGuid();
@@ -94,7 +94,6 @@ public partial class ItemsControllerTests
             new Claim("active_shop_id", shopId.ToString()));
 
         var barcode = CreateQrLikeBarcode();
-        _controller.HttpContext.Request.Headers.Authorization = "Bearer token-123";
 
         var dto = new ProductDetailsDto(
             Name: "Rice",
@@ -122,8 +121,7 @@ public partial class ItemsControllerTests
                 q.UserId == userId
                 && q.ActiveShopId == shopId
                 && q.ProductName == null
-                && q.Barcode == barcode
-                && q.AuthorizationHeader == "Bearer token-123"),
+                && q.Barcode == barcode),
             Arg.Any<CancellationToken>());
     }
 }

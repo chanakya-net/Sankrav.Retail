@@ -301,6 +301,7 @@ public sealed partial class SalesExportsControllerTests
         returnRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerScopedToken);
         returnRequest.Content = JsonContent.Create(new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.Refund,
             dueReductionOverrideAmount = (decimal?)null,
             dueOverrideReason = (string?)null,

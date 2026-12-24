@@ -254,6 +254,33 @@ public sealed partial class ProfitLossControllerTests
     }
 
     [Fact]
+    public async Task ProfitLoss_AllowsNinetyDaysAndRefusesALongerPeriod()
+    {
+        using var client = CreateClient();
+        var (token, _) = await RegisterAsync(client);
+        var (_, ownerToken) = await CreateShopAsync(client, token, "PL Long Range Shop");
+
+        var ninetyDays = await GetReportAsync(client, ownerToken, "?from=2026-01-01&to=2026-03-31");
+        Assert.Equal("2026-03-31", ninetyDays.GetProperty("appliedFilters").GetProperty("to").GetString());
+        var fromOnly = await GetReportAsync(client, ownerToken, "?from=2026-01-01");
+        Assert.Equal("2026-03-31", fromOnly.GetProperty("appliedFilters").GetProperty("to").GetString());
+
+        foreach (var (path, expectedCode) in new[]
+        {
+            ("/api/sales/profit-loss", "Sales.ProfitLoss.DateRangeTooLong"),
+            ("/api/exports/profit-loss", "Exports.ProfitLoss.DateRangeTooLong"),
+        })
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"{path}?from=2026-01-01&to=2026-04-01");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerToken);
+            using var response = await client.SendAsync(request);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal(expectedCode, problem.GetProperty("title").GetString());
+        }
+    }
+
+    [Fact]
     public async Task ExportProfitLoss_StaffGetsForbidden()
     {
         using var client = CreateClient();

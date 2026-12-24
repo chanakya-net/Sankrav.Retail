@@ -159,6 +159,7 @@ public sealed partial class SaleCancellationConcurrencyTests(PostgreSqlTestFixtu
         s.Client.PostAsJsonAsync($"/api/sales/{s.Sale.Id}/cancellations", Request(s, key));
     private static Task<HttpResponseMessage> ReturnAsync(Seed s) => s.Client.PostAsJsonAsync($"/api/sales/{s.Sale.Id}/returns", new
     {
+        operationKey = Guid.NewGuid().ToString("N"),
         payoutDestination = (int)ReturnPayoutDestination.Refund,
         notes = "Goods returned",
         items = new[] { new { saleItemId = s.Sale.Items[

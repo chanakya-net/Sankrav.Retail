@@ -105,11 +105,12 @@ internal sealed class ServiceRepository(ApplicationDbContext context)
 
     public IAsyncEnumerable<Service> StreamActiveByShopAsync(Guid shopId, CancellationToken cancellationToken = default)
     {
-        return _context.Services
-            .AsNoTracking()
-            .Where(s => s.ShopId == shopId && s.IsActive)
-            .OrderBy(s => s.Name)
-            .AsAsyncEnumerable();
+        var services = _context.Services.AsNoTracking().Where(s => s.ShopId == shopId && s.IsActive);
+        return KeysetPages.StreamAsync(
+            services.OrderBy(s => s.Name).ThenBy(s => s.Id),
+            last => s => EF.Functions.GreaterThan(
+                ValueTuple.Create(s.Name, s.Id), ValueTuple.Create(last.Name, last.Id)),
+            cancellationToken);
     }
 
     public async Task<IReadOnlyList<Service>> SearchActiveAsync(

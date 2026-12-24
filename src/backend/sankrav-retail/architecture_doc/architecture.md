@@ -9,6 +9,7 @@ Scope: `src/backend/sankrav-retail/`. Commands and local traps: [README](../READ
   single-use attempts and per-device Retail credentials. A link is keyed by issuer and subject. Verified email
   is a projection, never a linking key. The session carries central evidence and strong proof, while the shop,
   role, offline permit and licence authority remain local. Refresh and re-scope cannot promote a weak session.
+  A write that acts as owner of a shop other than the active one asks for the same strong proof (`OwnerProof`).
   The web entry hint can defer session issuance for first-shop setup. Admission links the verified merchant
   under its usual locks and returns the expected user ID for the guided attempt. Billing links and clients
   without the hint keep ordinary admission. The hint cannot grant a role or relax a proof check.
@@ -28,6 +29,7 @@ Scope: `src/backend/sankrav-retail/`. Commands and local traps: [README](../READ
 - **Pipeline traps**:
   - The PostgreSQL rate-limit filter runs immediately after authentication and *before* model validation so malformed bodies still spend budget; Account sign-in and invitation starts fail closed when the rate-limit store is unavailable.
   - Every endpoint and handler must declare a `LicenceAction` (`LicenceActionClassificationTests`), and only the published Account adapter maps sign-in and private delivery outside MVC (`MerchantBusinessRouteDeclarationTests`). Once `shop_license_states.enforcement_activated_at` is latched on a shop, an immutability trigger keeps enforcement active even if `Licensing:EnforcementEnabled` is turned off.
+  - Each batch of a guarded response takes a second connection for its access check. A streamed response must finish every query before it writes (`KeysetPages`), or concurrent downloads exhaust the pool.
 - **Signed receivers (`Sankrav.Retail.Api/Internal/`)**: bypass Wolverine and MVC model binding. Actions carry `[AllowAnonymous]`, `[DisableRateLimit]`, and `[LicenceAction(LicenceAction.InternalService)]`, never `[ApiController]` or `[AuditedRead]`, never return `FileResult`, inject only the receivers they call (split controllers otherwise), and bind **zero MVC action parameters** — any bound parameter causes MVC to read a form body before `PrivateIntegrationRequest.ReadAsync` and `MerchantEntitlementTransport.Verify` verify the raw body signature.
 
 ## Lock orders and concurrency
@@ -54,6 +56,8 @@ All waits use bounded lock budgets (`409` on contention). Revalidate live sessio
 ## Offline selling
 
 Offline invoices have already been handed to customers: every sync submission is persisted verbatim before posting, never rewritten, redated, or renumbered, and routed to reconciliation cases when unpostable. Online and offline leases draw from the same `invoice_sequences` row.
+
+`offline_expiry_evidence` is never updated and is deleted by `OfflineExpiryEvidenceRetention` once its retention period ends, except rows an unresolved case or an unposted submission still names. A sale that first arrives after that can no longer be verified, so it is held for review and cannot be posted.
 
 ## Audit trail traps
 

@@ -115,7 +115,7 @@ public sealed partial class DefinitionCreationGateLicensingTests
     }
 
     [Fact]
-    public async Task Staff_can_only_create_via_an_operating_barcode_import()
+    public async Task Staff_see_a_barcode_lookup_without_adding_it_to_the_shop()
     {
         using var host = CreateHost(new Catalogue());
         await host.InitializeAsync();
@@ -139,14 +139,17 @@ public sealed partial class DefinitionCreationGateLicensingTests
         Assert.Equal(HttpStatusCode.Forbidden, itemPost.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, servicePost.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, serviceList.StatusCode);
-        using var imported = await WriteAsync(staff, "import", "staff-import");
-        await ReadSuccessAsync(imported);
+        using var seen = await staff.GetAsync(Details("staff-lookup"), Ct);
+        Assert.Equal("Fixture catalogue product", (await ReadSuccessAsync(seen)).GetProperty("name").GetString());
+        await AssertDefinitionCountAsync(binding.Shop, "item", 0);
 
+        using var ownerImport = await WriteAsync(owner, "import", "owner-import");
+        await ReadSuccessAsync(ownerImport);
         await ApplyAsync(binding, _clock.Now.AddDays(1), 2, restriction: "Trading");
-        using var local = await staff.GetAsync(Details("staff-import"), Ct);
+        using var local = await staff.GetAsync(Details("owner-import"), Ct);
         await ReadSuccessAsync(local);
-        await AssertProblemAsync(await WriteAsync(staff, "import", "restricted-import"), HttpStatusCode.Forbidden,
-            "Licence.TradingRestricted");
+        using var restrictedLookup = await staff.GetAsync(Details("restricted-lookup"), Ct);
+        await ReadSuccessAsync(restrictedLookup);
         await AssertDefinitionCountAsync(binding.Shop, "item", 1);
         await AssertDefinitionCountAsync(binding.Shop, "service", 0);
     }

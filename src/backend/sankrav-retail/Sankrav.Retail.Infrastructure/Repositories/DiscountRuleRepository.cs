@@ -33,10 +33,15 @@ internal sealed class DiscountRuleRepository(ApplicationDbContext context)
     public IAsyncEnumerable<DiscountRule> StreamActiveByShopAsync(
         Guid shopId,
         DateTimeOffset now,
-        CancellationToken cancellationToken = default) =>
-        ActiveRules(shopId, now)
-            .OrderBy(r => r.Name)
-            .AsAsyncEnumerable();
+        CancellationToken cancellationToken = default)
+    {
+        var rules = ActiveRules(shopId, now);
+        return KeysetPages.StreamAsync(
+            rules.OrderBy(r => r.Name).ThenBy(r => r.Id),
+            last => r => EF.Functions.GreaterThan(
+                ValueTuple.Create(r.Name, r.Id), ValueTuple.Create(last.Name, last.Id)),
+            cancellationToken);
+    }
 
     public async Task<IReadOnlyList<DiscountRule>> GetByShopAsync(
         Guid shopId,

@@ -300,9 +300,11 @@ describe('Till source effects isolate detached outcomes from reset reducers', ()
         { detail: 'Current operation refused' },
         { status: 400, statusText: 'Bad Request' },
       );
+      const reloads = test.kind === 'record return';
+      if (reloads) (await one(http, 'GET', '/sales/sale')).flush(test.response);
       actions.complete();
       await finished;
-      expect(emitted).toHaveLength(1);
+      expect(emitted).toHaveLength(reloads ? 2 : 1);
       expect(emitted[0].type.endsWith('Failed')).toBe(true);
       const state = await firstValueFrom(store.select((s) => s[test.feature]));
       expect(state.submitting).toBe(false);

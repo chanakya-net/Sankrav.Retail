@@ -20,6 +20,8 @@ import { SaleService } from '../services/sale.service';
 import type {
   ProfitLossReportQueryParams,
   ProfitLossReportResultDto,
+  RecordSaleReturnRequest,
+  SaleDto,
   SaleListItemDto,
   SalesHistoryQueryParams,
 } from '../services/sale.models';
@@ -110,11 +112,12 @@ describe('SalesEffects', () => {
     saleDiscount: null,
   };
 
-  const cartState = { owner: signal<ScopeOwner | null>(null), resetHsnCodes: vi.fn() };
+  const cartState = { owner: signal<ScopeOwner | null>(null), resetHsnCodes: vi.fn(), resetTaxRates: vi.fn() };
 
   beforeEach(() => {
     actions$ = new Subject<Action>();
     cartState.resetHsnCodes.mockReset();
+    cartState.resetTaxRates.mockReset();
     cartState.owner.set(intentOwner);
     for (const mock of Object.values(checkoutIntents)) mock.mockReset();
     checkoutIntents.claimForSend.mockResolvedValue({
@@ -334,6 +337,7 @@ describe('SalesEffects', () => {
   it('dispatches recordSaleReturnSucceeded on record return success', async () => {
     const sale = makeSaleDto();
     const payload = {
+      operationKey: 'return-1',
       payoutDestination: 2,
       dueReductionOverrideAmount: null,
       dueOverrideReason: null,
@@ -358,6 +362,7 @@ describe('SalesEffects', () => {
 
   it('dispatches recordSaleReturnFailed on record return failure', async () => {
     const payload = {
+      operationKey: 'return-1',
       payoutDestination: 2,
       dueReductionOverrideAmount: null,
       dueOverrideReason: null,
@@ -384,6 +389,28 @@ describe('SalesEffects', () => {
     );
   });
 
+  it('reloads the sale after a failed return, unless another sale was opened meanwhile', () => {
+    const sale = makeSaleDto();
+    const payload = { operationKey: 'return-1' } as RecordSaleReturnRequest;
+    const reload = new Subject<SaleDto>();
+    saleService.recordSaleReturn.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+    saleService.getSaleById.mockReturnValue(reload);
+    const seen: Action[] = [];
+    const subscription = effects.recordSaleReturn$.subscribe((action) => seen.push(action));
+
+    actions$.next(SalesActions.recordSaleReturnRequested({ saleId: 'sale-1', payload }));
+    expect(seen.map((action) => action.type)).toEqual([SalesActions.recordSaleReturnFailed.type]);
+    reload.next(sale);
+    expect(seen.at(-1)).toEqual(SalesActions.loadSaleDetailSucceeded({ sale }));
+
+    actions$.next(SalesActions.recordSaleReturnRequested({ saleId: 'sale-1', payload }));
+    actions$.next(SalesActions.loadSaleDetailRequested({ saleId: 'sale-2' }));
+    const before = seen.length;
+    reload.next(sale);
+    expect(seen).toHaveLength(before);
+    subscription.unsubscribe();
+  });
+
   it.each([
     ['title', { title: 'SaleReturn.QuantityPrecisionExceeded', detail: 'English' }],
     [
@@ -395,6 +422,7 @@ describe('SalesEffects', () => {
     ],
   ])('maps a return precision refusal under %s on record and preview', async (_where, body) => {
     const payload = {
+      operationKey: 'return-1',
       payoutDestination: 2,
       dueReductionOverrideAmount: null,
       dueOverrideReason: null,
@@ -435,7 +463,14 @@ describe('SalesEffects', () => {
     [{ code: 'Validation.Failed', errors: [{ code: 'SaleReturn.SaleItemNotFound' }] }, 'sourceLineUnavailable'],
     [{ title: 'Validation.Failed', errors: [{ code: 'SaleReturn.QuantityExceedsRemaining' }] }, 'sourceQuantityChanged'],
   ])('localizes an invalidated return source on preview and posting', async (body, key) => {
-    const payload = { payoutDestination: 2, dueReductionOverrideAmount: null, dueOverrideReason: null, notes: null, items: [] };
+    const payload = {
+      operationKey: 'return-1',
+      payoutDestination: 2,
+      dueReductionOverrideAmount: null,
+      dueOverrideReason: null,
+      notes: null,
+      items: [],
+    };
     saleService.recordSaleReturn.mockReturnValue(throwError(() => ({ error: body })));
     saleService.previewSaleReturn.mockReturnValue(throwError(() => ({ error: body })));
 
@@ -557,6 +592,22 @@ describe('SalesEffects', () => {
       }),
     );
     expect(cartState.resetHsnCodes).toHaveBeenCalledWith([mismatchedLine]);
+  });
+
+  it('puts the GST rate back on the lines Sale.GstRateChangeNotAllowed names', async () => {
+    const line = { ...mismatchedLine, taxRatePercent: 5 };
+    const refusal = new HttpErrorResponse({
+      status: 403,
+      error: { title: 'Sale.GstRateChangeNotAllowed', affectedItems: [line] },
+    });
+    checkoutIntents.reject.mockResolvedValue(null);
+    checkoutIntents.send.mockReturnValue(throwError(() => refusal));
+
+    const output = firstValueFrom(effects.recordSale$.pipe(take(1)));
+    actions$.next(SalesActions.recordSaleRequested({ payload: intentPayload, intentId: 'intent-1' }));
+
+    await expect(output).resolves.toMatchObject({ errorMessage: 'errors.sale.gstRateChangeNotAllowed' });
+    expect(cartState.resetTaxRates).toHaveBeenCalledWith([line]);
   });
 
   it('dispatches loadProfitLossReportSucceeded on success', async () => {

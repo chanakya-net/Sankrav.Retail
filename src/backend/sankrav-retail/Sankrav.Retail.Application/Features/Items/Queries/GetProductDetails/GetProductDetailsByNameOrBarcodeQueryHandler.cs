@@ -5,6 +5,7 @@ using Sankrav.Retail.Application.Common.Security;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Application.Features.Items.DTOs;
 using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces;
 using System.Data.Common;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
@@ -40,7 +41,11 @@ public sealed class GetProductDetailsByNameOrBarcodeQueryHandler(
 
         if (item is null && !string.IsNullOrWhiteSpace(query.Barcode))
         {
-            var lookup = await FindOrImportAsync(query, query.Barcode.Trim(), cancellationToken);
+            var lookup = await FindOrImportAsync(
+                query,
+                callerMembership.Value.Role,
+                query.Barcode.Trim(),
+                cancellationToken);
             if (lookup.IsError)
             {
                 return lookup.Errors;
@@ -56,7 +61,7 @@ public sealed class GetProductDetailsByNameOrBarcodeQueryHandler(
 #pragma warning restore CA1062
 
     private async Task<ErrorOr<Item?>> FindOrImportAsync(
-        GetProductDetailsByNameOrBarcodeQuery query, string barcode, CancellationToken ct)
+        GetProductDetailsByNameOrBarcodeQuery query, ShopRole role, string barcode, CancellationToken ct)
     {
         var existing = await itemRepository.GetByBarcodeAsync(query.ActiveShopId, barcode, ct);
         if (existing is not null)
@@ -65,7 +70,7 @@ public sealed class GetProductDetailsByNameOrBarcodeQueryHandler(
         }
 
         // The catalogue can be slow. Hold neither the database transaction nor the licence fence here.
-        var external = await externalProductLookupService.LookupByBarcodeAsync(barcode, query.AuthorizationHeader, ct);
+        var external = await externalProductLookupService.LookupByBarcodeAsync(barcode, ct);
         if (external.IsError)
         {
             return external.Errors;
@@ -76,7 +81,10 @@ public sealed class GetProductDetailsByNameOrBarcodeQueryHandler(
             return (Item?)null;
         }
 
-        return await ImportAsync(query, barcode, product, ct);
+        // Only owners and managers add to the catalogue. Staff see what was found, and nothing is saved.
+        return role is ShopRole.Owner or ShopRole.Manager
+            ? await ImportAsync(query, barcode, product, ct)
+            : CreateItem(query, barcode, product);
     }
 
     private async Task<ErrorOr<Item?>> ImportAsync(GetProductDetailsByNameOrBarcodeQuery query,
@@ -122,11 +130,23 @@ public sealed class GetProductDetailsByNameOrBarcodeQueryHandler(
             return (Item?)null;
         }
 
-        var uom = string.IsNullOrWhiteSpace(product.Uom) ? "Unit" : product.Uom.Trim();
-        var item = Item.Create(query.ActiveShopId, product.ProductName.Trim(), product.Description,
-            uom, barcode, true, query.UserId);
+        var item = CreateItem(query, barcode, product);
         await itemRepository.AddAsync(item, ct);
         return item;
+    }
+
+    private static Item CreateItem(
+        GetProductDetailsByNameOrBarcodeQuery query, string barcode, ExternalProductLookupResult product)
+    {
+        var uom = string.IsNullOrWhiteSpace(product.Uom) ? "Unit" : product.Uom.Trim();
+        return Item.Create(
+            query.ActiveShopId,
+            product.ProductName.Trim(),
+            product.Description,
+            uom,
+            barcode,
+            true,
+            query.UserId);
     }
 
     private async Task<ProductDetailsDto> BuildDetailsAsync(Guid shopId, Item item, CancellationToken cancellationToken)

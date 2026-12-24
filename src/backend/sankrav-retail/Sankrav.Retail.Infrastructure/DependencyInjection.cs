@@ -146,6 +146,8 @@ public static class DependencyInjection
         services.AddScoped<IBatchExpiryRevisionRepository, BatchExpiryRevisionRepository>();
         services.AddScoped<IExpiryPolicyRepository, ExpiryPolicyRepository>();
         services.AddScoped<Sankrav.Retail.Application.Features.Expiry.IExpiryPolicyFence, Services.Expiry.ExpiryPolicyFence>();
+        services.AddScoped<Services.Expiry.OfflineExpiryEvidenceRetention>();
+        services.AddHostedService<Services.Expiry.OfflineExpiryEvidenceRetentionWorker>();
         services.AddScoped<IShopRepository, ShopRepository>();
         services.AddScoped<IMembershipAuthorityRepository, MembershipAuthorityRepository>();
         services.AddScoped<IShopSetupPreferencesRepository, ShopSetupPreferencesRepository>();

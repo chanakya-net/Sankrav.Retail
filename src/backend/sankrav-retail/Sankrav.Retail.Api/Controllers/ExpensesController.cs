@@ -94,6 +94,7 @@ public sealed class ExpensesController : AuthenticatedControllerBase
 #pragma warning restore CA1062
 
     [HttpGet]
+    [Authorize(Policy = "OwnerOrManager")]
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetExpenses(
         [FromQuery] string? search,
@@ -123,6 +124,7 @@ public sealed class ExpensesController : AuthenticatedControllerBase
     }
 
     [HttpGet("{id:guid}")]
+    [Authorize(Policy = "OwnerOrManager")]
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetExpense(Guid id, CancellationToken cancellationToken)
     {
@@ -138,6 +140,7 @@ public sealed class ExpensesController : AuthenticatedControllerBase
         return result.ToActionResult(Ok);
     }
 
+    [Authorize(Policy = "OwnerOrManager")]
     [HttpGet("categories")]
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetCategories(CancellationToken cancellationToken)
