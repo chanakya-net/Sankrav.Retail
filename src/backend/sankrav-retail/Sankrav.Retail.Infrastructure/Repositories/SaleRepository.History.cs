@@ -216,15 +216,17 @@ internal sealed partial class SaleRepository
             .GroupBy(_ => 1)
             .Select(group => new { Count = group.Count(), Amount = group.Sum(s => s.TotalAmount) })
             .SingleOrDefaultAsync(cancellationToken);
-        var saleIdsInRange = salesInRange.Select(s => s.Id);
 
-        var refundAmount = await _context.SaleReturns
-            .AsNoTracking()
-            .Where(r =>
-                r.ShopId == shopId
-                && !r.IsVoided
-                && saleIdsInRange.Contains(r.SaleId))
+        // Same rule as GetDailySalesTrendAsync, so this total equals the sum of the daily chart: a return
+        // counts on its own business date even once voided, and the void takes it back on the void's date.
+        var returns = _context.SaleReturns.AsNoTracking().Where(r => r.ShopId == shopId);
+        var returnedAmount = await returns
+            .Where(r => r.BusinessDate >= startDate && r.BusinessDate <= endDate)
             .SumAsync(r => (decimal?)r.TotalRefundAmount, cancellationToken) ?? 0m;
+        var voidedAmount = await returns
+            .Where(r => r.IsVoided && r.VoidedBusinessDate >= startDate && r.VoidedBusinessDate <= endDate)
+            .SumAsync(r => (decimal?)r.TotalRefundAmount, cancellationToken) ?? 0m;
+        var refundAmount = returnedAmount - voidedAmount;
 
         var cancellations = _context.Set<SaleCancellation>().AsNoTracking()
             .Where(c => c.ShopId == shopId && c.BusinessDate >= startDate && c.BusinessDate <= endDate);

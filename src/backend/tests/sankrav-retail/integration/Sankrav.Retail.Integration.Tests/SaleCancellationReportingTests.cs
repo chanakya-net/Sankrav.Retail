@@ -308,6 +308,74 @@ public sealed class SaleCancellationReportingTests(PostgreSqlTestFixture fixture
             Assert.Equal(-200m, dash.GetProperty("grossTradingProfitChangePercent").GetDecimal());
         }
     }
+
+    [Theory]
+    [InlineData("return", 200, -100, 0)]
+    [InlineData("voided return", 200, -100, 100)]
+    [InlineData("cancellation", 200, 0, -200)]
+    public async Task DashboardHeadline_EqualsTheChartTotalWhenTheReversalFallsInALaterPeriod(
+        string reversal,
+        decimal saleDay,
+        decimal returnDay,
+        decimal lastDay)
+    {
+        var clock = factory.Services.GetRequiredService<SettableClock>();
+        clock.Now = new(2026, 11, 8, 10, 0, 0, TimeSpan.Zero);
+        var seed = await SeedAsync();
+        clock.Now = new(2026, 11, 9, 10, 0, 0, TimeSpan.Zero);
+        var returnId = reversal == "cancellation" ? Guid.Empty : await ReturnOneUnitAsync(seed);
+        clock.Now = new(2026, 11, 10, 10, 0, 0, TimeSpan.Zero);
+        if (reversal == "voided return")
+        {
+            using var voided = await seed.Client.PostAsJsonAsync(
+                $"/api/sales/returns/{returnId}/void",
+                new { reason = "Entered in error" });
+            Assert.True(voided.IsSuccessStatusCode, await voided.Content.ReadAsStringAsync());
+        }
+        else if (reversal == "cancellation")
+        {
+            using var cancelled = await seed.Client.PostAsJsonAsync($"/api/sales/{seed.Sale.Id}/cancellations", Request(seed));
+            Assert.True(cancelled.IsSuccessStatusCode, await cancelled.Content.ReadAsStringAsync());
+        }
+
+        await AssertHeadlineEqualsChartAsync(seed, 8, 8, saleDay);
+        await AssertHeadlineEqualsChartAsync(seed, 9, 9, returnDay);
+        await AssertHeadlineEqualsChartAsync(seed, 10, 10, lastDay);
+        await AssertHeadlineEqualsChartAsync(seed, 9, 10, returnDay + lastDay);
+        await AssertHeadlineEqualsChartAsync(seed, 8, 10, saleDay + returnDay + lastDay);
+    }
+
+    private async Task<Guid> ReturnOneUnitAsync(Seed seed)
+    {
+        using var response = await seed.Client.PostAsJsonAsync($"/api/sales/{seed.Sale.Id}/returns", new
+        {
+            payoutDestination = (int)ReturnPayoutDestination.Refund,
+            items = new[]
+            {
+                new
+                {
+                    saleItemId = seed.Sale.Items[0].Id,
+                    quantity = 1m,
+                    condition = (int)SaleReturnCondition.Restockable,
+                    approvedRefundAmount = 100m,
+                },
+            },
+        });
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        return await db.SaleReturns.Where(r => r.SaleId == seed.Sale.Id).Select(r => r.Id).SingleAsync();
+    }
+
+    private static async Task AssertHeadlineEqualsChartAsync(Seed seed, int from, int to, decimal expected)
+    {
+        using var response = await seed.Client.GetAsync($"/api/dashboard?from=2026-11-{from:00}&to=2026-11-{to:00}");
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+        var dashboard = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var chartTotal = dashboard.GetProperty("salesTrendSeries").EnumerateArray().Sum(day => day.GetProperty("netAmount").GetDecimal());
+        Assert.Equal((expected, expected), (dashboard.GetProperty("salesRevenue").GetDecimal(), chartTotal));
+    }
+
     [Fact]
     public async Task FractionalCancellation_PreservesFrozenCostAndHasNoResidualAcrossDates()
     {
