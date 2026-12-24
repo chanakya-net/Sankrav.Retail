@@ -1,5 +1,6 @@
 using Sankrav.Retail.Domain.Common;
 using Sankrav.Retail.Domain.Entities;
+using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Domain.Interfaces.Repositories;
 using Sankrav.Retail.Domain.ValueObjects;
 
@@ -7,14 +8,24 @@ namespace Sankrav.Retail.Application.Features.Suppliers.DTOs;
 
 internal static class SupplierReadMapping
 {
-    internal static async Task<IReadOnlyList<SupplierDto>> EnrichAsync(Guid shopId, IReadOnlyList<Supplier> suppliers,
-        ISupplierLedgerEntryRepository ledger, CancellationToken ct)
+    internal static async Task<IReadOnlyList<SupplierDto>> EnrichAsync(
+        ShopMembership viewer,
+        IReadOnlyList<Supplier> suppliers,
+        ISupplierLedgerEntryRepository ledger,
+        CancellationToken ct)
     {
-        var balances = await ledger.GetSupplierBalancesAsync(shopId, suppliers.Select(s => s.Id).ToArray(), ct);
+        if (!SeesBalances(viewer))
+        {
+            return suppliers.Select(s => ToDto(s, balanceDue: null)).ToList();
+        }
+
+        var balances = await ledger.GetSupplierBalancesAsync(viewer.ShopId, suppliers.Select(s => s.Id).ToArray(), ct);
         return suppliers.Select(s => ToDto(s, balances.GetValueOrDefault(s.Id))).ToList();
     }
 
-    internal static SupplierDto ToDto(Supplier supplier, decimal balanceDue = 0m) =>
+    internal static bool SeesBalances(ShopMembership viewer) => viewer.Role is ShopRole.Owner or ShopRole.Manager;
+
+    internal static SupplierDto ToDto(Supplier supplier, decimal? balanceDue = 0m) =>
         new(
             supplier.Id,
             supplier.IsSystem ? "Unassigned" : supplier.Name,

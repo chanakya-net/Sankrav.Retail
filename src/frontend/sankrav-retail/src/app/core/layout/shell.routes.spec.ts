@@ -81,6 +81,15 @@ describe('shell routes', () => {
     expect(tally?.canActivate).toContain(profitLossGuard);
   });
 
+  it.each(['expenses', 'tills/expenses/:expenseId', 'bank-accounts', 'suppliers'])(
+    'keeps staff out of %s, whose reads the API refuses them',
+    (path) => {
+      const children = shellRoutes.find((route) => route.path === '')?.children ?? [];
+
+      expect(children.find((route) => route.path === path)?.canActivate).toContain(profitLossGuard);
+    },
+  );
+
   it('registers GST returns area lazily under reports/gst with guarded GSTR-2B reconciliation', () => {
     const childRoutes = shellRoutes.find((route) => route.path === '')?.children ?? [];
     const gstRoute = childRoutes.find((route) => route.path === 'reports/gst');

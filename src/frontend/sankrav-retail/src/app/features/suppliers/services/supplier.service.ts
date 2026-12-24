@@ -32,7 +32,8 @@ export interface Supplier extends SupplierGstProfile {
   readonly isSystem: boolean;
   readonly isActive: boolean;
   readonly isPreferred: boolean;
-  readonly balanceDue: number;
+  /** Null for staff, who do not see supplier ledgers. */
+  readonly balanceDue: number | null;
 }
 
 export interface EditSupplierRequest extends SupplierGstProfile {

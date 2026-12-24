@@ -94,6 +94,7 @@ export const shellRoutes: Routes = [
       },
       {
         path: 'tills/expenses/:expenseId',
+        canActivate: [profitLossGuard],
         loadComponent: () =>
           import('../../features/tills/pages/till-expense-reference-page.component').then(
             (m) => m.TillExpenseReferencePageComponent,
@@ -185,6 +186,7 @@ export const shellRoutes: Routes = [
       },
       {
         path: 'expenses',
+        canActivate: [profitLossGuard],
         loadComponent: () =>
           import('../../features/expenses/pages/expenses-page.component').then(
             (m) => m.ExpensesPageComponent,
@@ -192,6 +194,7 @@ export const shellRoutes: Routes = [
       },
       {
         path: 'bank-accounts',
+        canActivate: [profitLossGuard],
         loadChildren: () =>
           import('../../features/bank-accounts/bank-accounts.routes').then(
             (m) => m.bankAccountsRoutes,
@@ -278,6 +281,7 @@ export const shellRoutes: Routes = [
       },
       {
         path: 'suppliers',
+        canActivate: [profitLossGuard],
         loadComponent: () =>
           import('../../features/suppliers/pages/suppliers-page.component').then(
             (m) => m.SuppliersPageComponent,

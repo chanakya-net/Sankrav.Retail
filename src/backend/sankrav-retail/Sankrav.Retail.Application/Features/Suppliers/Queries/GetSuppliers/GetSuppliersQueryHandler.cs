@@ -30,7 +30,7 @@ public sealed class GetSuppliersQueryHandler(
         var suppliers = await supplierRepository.GetByShopIdAsync(query.ActiveShopId, query.IncludeSystem, cancellationToken);
 
         return (await SupplierReadMapping.EnrichAsync(
-            query.ActiveShopId,
+            callerMembership,
             suppliers,
             supplierLedgerEntryRepository,
             cancellationToken)).ToErrorOr();

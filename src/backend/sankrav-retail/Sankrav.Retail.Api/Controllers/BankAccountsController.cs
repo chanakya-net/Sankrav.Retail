@@ -23,6 +23,7 @@ public sealed class BankAccountsController : AuthenticatedControllerBase
     }
 
     [HttpGet]
+    [Authorize(Policy = "OwnerOrManager")]
     [LicenceAction(LicenceAction.History)]
     public async Task<IActionResult> GetBankAccounts(CancellationToken cancellationToken)
     {

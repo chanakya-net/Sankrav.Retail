@@ -21,14 +21,20 @@ public sealed class GetSupplierDirectoryQueryHandler(
             return Errors.Auth.UserNotFound;
         }
 
-        if (!user.ShopMemberships.Any(m => m.ShopId == query.ShopId && m.IsActive))
+        var membership = user.ShopMemberships.FirstOrDefault(m => m.ShopId == query.ShopId && m.IsActive);
+        if (membership is null)
         {
             return Errors.Shop.MembershipNotFound;
         }
 
         var page = await suppliers.GetDirectoryAsync(query.ShopId, query.Filter, query.IncludeSystem, cancellationToken);
-        var items = await SupplierReadMapping.EnrichAsync(query.ShopId, page.Items, ledger, cancellationToken);
+        var items = await SupplierReadMapping.EnrichAsync(membership, page.Items, ledger, cancellationToken);
         var summary = await suppliers.GetDirectorySummaryAsync(query.ShopId, query.IncludeSystem, cancellationToken);
+        if (!SupplierReadMapping.SeesBalances(membership))
+        {
+            summary = summary with { PendingPayables = null };
+        }
+
         return new SupplierDirectoryDto(items, page.TotalCount, page.PageNumber, page.PageSize, summary);
     }
 #pragma warning restore CA1062

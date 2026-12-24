@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, of, switchMap } from 'rxjs';
+import { catchError, filter, map, of, switchMap } from 'rxjs';
+import { ShopPermissionsService } from '../../../core/layout/shop-permissions.service';
 import { BankAccountService } from '../services/bank-account.service';
 import { BankAccountsActions } from './bank-accounts.actions';
 import { ShopsActions } from '../../shops/state/shops.actions';
@@ -9,6 +10,7 @@ import { ShopsActions } from '../../shops/state/shops.actions';
 export class BankAccountsEffects {
   private readonly actions$ = inject(Actions);
   private readonly bankAccountService = inject(BankAccountService);
+  private readonly permissions = inject(ShopPermissionsService);
 
   readonly loadBankAccounts$ = createEffect(() =>
     this.actions$.pipe(
@@ -85,6 +87,7 @@ export class BankAccountsEffects {
   readonly reloadBankAccountsAfterShopSwitch$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ShopsActions.createShopSucceeded, ShopsActions.setDefaultShopSucceeded),
+      filter(() => this.permissions.isOwnerOrManagerOfActiveShop()),
       map(() => BankAccountsActions.loadBankAccountsRequested())
     )
   );
