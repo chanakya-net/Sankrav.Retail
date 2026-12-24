@@ -5,10 +5,12 @@ using ErrorOr;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.Enums;
+using Sankrav.Retail.Infrastructure.Data;
 using Sankrav.Retail.Infrastructure.Services.GstCataloguePreparation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 
 namespace Sankrav.Retail.Integration.Tests;
 
@@ -373,8 +375,16 @@ public sealed partial class GstActivationAndCatalogueMigrationTests
             Assert.Equal(scanId, claim.ScanId);
 
             await using var runScope = host.Services.CreateAsyncScope();
+            var db = runScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var mostTrackedRows = 0;
+            db.SavedChanges += (_, _) =>
+                mostTrackedRows = Math.Max(mostTrackedRows, db.ChangeTracker.Entries<GstCatalogueScanRow>().Count());
             var runner = runScope.ServiceProvider.GetRequiredService<GstCatalogueScanRunner>();
             await runner.RunAsync(claim, Ct);
+
+            // Memory stays bounded by one page however large the catalogue is.
+            var pageSize = runScope.ServiceProvider.GetRequiredService<IOptions<GstCatalogueScanOptions>>().Value.PageSize;
+            Assert.InRange(mostTrackedRows, 1, pageSize);
         }
         return scanId;
     }
