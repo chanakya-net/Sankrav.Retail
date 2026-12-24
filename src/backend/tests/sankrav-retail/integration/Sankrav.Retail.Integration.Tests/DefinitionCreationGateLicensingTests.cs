@@ -106,7 +106,7 @@ public sealed partial class DefinitionCreationGateLicensingTests
     private sealed class Catalogue(Func<string, Task>? beforeLookup = null) : IExternalProductLookupService
     {
         public async Task<ErrorOr<ExternalProductLookupResult?>> LookupByBarcodeAsync(
-            string barcode, string? authorizationHeader, CancellationToken cancellationToken)
+            string barcode, CancellationToken cancellationToken)
         {
             if (beforeLookup is not null)
             {

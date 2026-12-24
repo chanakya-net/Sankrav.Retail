@@ -6,7 +6,6 @@ public interface IExternalProductLookupService
 {
     Task<ErrorOr<ExternalProductLookupResult?>> LookupByBarcodeAsync(
         string barcode,
-        string? authorizationHeader,
         CancellationToken cancellationToken);
 }
 

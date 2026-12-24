@@ -249,7 +249,7 @@ public sealed partial class GstActivationAndCatalogueMigrationTests
     [Fact]
     public async Task Pr8And9_FiveHundredSellableScan_CrossPagePreview_AndIdempotentBulkApply()
     {
-        var fakeBarcodeLookup = new FakeNullAuthBarcodeLookup();
+        var fakeBarcodeLookup = new FakeEmptyBarcodeLookup();
         using var host = CreateHost(configure: services =>
         {
             services.RemoveAll<IExternalProductLookupService>();
@@ -390,7 +390,7 @@ public sealed partial class GstActivationAndCatalogueMigrationTests
     }
 
     private async Task VerifyBulkPreviewAndApprovalAsync(
-        FakeNullAuthBarcodeLookup fakeBarcodeLookup,
+        FakeEmptyBarcodeLookup fakeBarcodeLookup,
         HttpClient client,
         Actor actor,
         int activationRevision,
@@ -448,9 +448,7 @@ public sealed partial class GstActivationAndCatalogueMigrationTests
             Ct);
         await AssertProblemAsync(conflictingKeyRes, HttpStatusCode.Conflict, "GstCataloguePreparation.BulkApplyOperationConflict");
 
-        // Worker used API-key-only (null Authorization) lookup on every barcode call.
         Assert.True(fakeBarcodeLookup.CallCount > 0);
-        Assert.True(fakeBarcodeLookup.AllCallsOmittedAuthorization);
 
         // Verify PostgreSQL state: 458 approved, 42 still pending, ₹100 selling price / 10 qty / ₹60 cost untouched.
         await using (var db = Open(Migrator))
@@ -469,22 +467,15 @@ public sealed partial class GstActivationAndCatalogueMigrationTests
         }
     }
 
-    private sealed class FakeNullAuthBarcodeLookup : IExternalProductLookupService
+    private sealed class FakeEmptyBarcodeLookup : IExternalProductLookupService
     {
         public int CallCount { get; private set; }
-        public bool AllCallsOmittedAuthorization { get; private set; } = true;
 
         public Task<ErrorOr<ExternalProductLookupResult?>> LookupByBarcodeAsync(
             string barcode,
-            string? authorizationHeader,
             CancellationToken cancellationToken = default)
         {
             CallCount++;
-            if (authorizationHeader is not null)
-            {
-                AllCallsOmittedAuthorization = false;
-            }
-
             return Task.FromResult<ErrorOr<ExternalProductLookupResult?>>((ExternalProductLookupResult?)null);
         }
     }

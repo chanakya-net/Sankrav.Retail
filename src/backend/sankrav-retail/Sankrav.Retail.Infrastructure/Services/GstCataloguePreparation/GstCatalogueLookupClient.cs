@@ -6,7 +6,7 @@ namespace Sankrav.Retail.Infrastructure.Services.GstCataloguePreparation;
 
 /// <summary>
 /// Bounded external lookup collaborator for GST catalogue scan enrichment.
-/// Calls barcode metadata with API-key-only auth (null Authorization header) and goods HSN finder.
+/// Calls barcode metadata and the goods HSN finder.
 /// </summary>
 internal sealed class GstCatalogueLookupClient(
     IExternalProductLookupService productLookup,
@@ -29,7 +29,7 @@ internal sealed class GstCatalogueLookupClient(
             return cached;
         }
 
-        var response = await productLookup.LookupByBarcodeAsync(key, authorizationHeader: null, ct);
+        var response = await productLookup.LookupByBarcodeAsync(key, ct);
         var entry = response.IsError ? ((ExternalProductLookupResult?)null, true) : (response.Value, false);
         cache[key] = entry;
         return entry;

@@ -120,10 +120,8 @@ public sealed class ItemsController : AuthenticatedControllerBase
             return Unauthorized();
         }
 
-        var authorizationHeader = HttpContext.Request.Headers.Authorization.ToString();
-
         var result = await Bus.InvokeAsync<ErrorOr<ProductDetailsDto>>(
-            new GetProductDetailsByNameOrBarcodeQuery(session, name, barcode, authorizationHeader),
+            new GetProductDetailsByNameOrBarcodeQuery(session, name, barcode),
             cancellationToken);
 
         return result.ToActionResult(Ok);

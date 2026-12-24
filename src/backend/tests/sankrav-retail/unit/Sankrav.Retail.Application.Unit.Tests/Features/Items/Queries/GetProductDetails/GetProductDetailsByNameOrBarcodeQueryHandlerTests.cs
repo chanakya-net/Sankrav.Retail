@@ -25,7 +25,7 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenUserMissing_ReturnsUserNotFound()
     {
-        var query = CreateQuery(Guid.NewGuid(), Guid.NewGuid(), productName: "Rice", barcode: null, authorizationHeader: null);
+        var query = CreateQuery(Guid.NewGuid(), Guid.NewGuid(), productName: "Rice", barcode: null);
         _userRepository.GetByIdWithDetailsAsync(query.UserId, Arg.Any<CancellationToken>()).Returns((User?)null);
 
         var sut = CreateSut();
@@ -39,7 +39,7 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
     public async Task HandleAsync_WhenMembershipMissing_ReturnsMembershipNotFound()
     {
         var user = User.FromAccount("owner@test.com", "Owner User");
-        var query = CreateQuery(user.Id, Guid.NewGuid(), productName: "Rice", barcode: null, authorizationHeader: null);
+        var query = CreateQuery(user.Id, Guid.NewGuid(), productName: "Rice", barcode: null);
         _userRepository.GetByIdWithDetailsAsync(query.UserId, Arg.Any<CancellationToken>()).Returns(user);
 
         var sut = CreateSut();
@@ -85,7 +85,7 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
 
         var sut = CreateSut();
         var result = await sut.HandleAsync(
-            CreateQuery(owner.Id, shop.Id, productName: "Rice", barcode: null, authorizationHeader: null),
+            CreateQuery(owner.Id, shop.Id, productName: "Rice", barcode: null),
             CancellationToken.None);
 
         Assert.False(result.IsError);
@@ -105,7 +105,6 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
         await _unitOfWork.DidNotReceive().SaveChangesAndCommitAsync(Arg.Any<CancellationToken>());
         await _externalProductLookupService.DidNotReceive().LookupByBarcodeAsync(
             Arg.Any<string>(),
-            Arg.Any<string?>(),
             Arg.Any<CancellationToken>());
     }
 
@@ -146,7 +145,7 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
 
         var sut = CreateSut();
         var result = await sut.HandleAsync(
-            CreateQuery(owner.Id, shop.Id, productName: null, barcode: barcode, authorizationHeader: null),
+            CreateQuery(owner.Id, shop.Id, productName: null, barcode: barcode),
             CancellationToken.None);
 
         Assert.False(result.IsError);
@@ -166,13 +165,12 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
         owner.AddShopMembership(ShopMembership.Create(shop.Id, owner.Id, ShopRole.Owner, true));
 
         var barcode = CreateQrLikeBarcode();
-        const string authHeader = "Bearer token-123";
 
         Item? persistedItem = null;
 
         _userRepository.GetByIdWithDetailsAsync(owner.Id, Arg.Any<CancellationToken>()).Returns(owner);
         _itemRepository.GetByBarcodeAsync(shop.Id, barcode, Arg.Any<CancellationToken>()).Returns((Item?)null);
-        _externalProductLookupService.LookupByBarcodeAsync(barcode, authHeader, Arg.Any<CancellationToken>())
+        _externalProductLookupService.LookupByBarcodeAsync(barcode, Arg.Any<CancellationToken>())
             .Returns(new ExternalProductLookupResult("Lookup Rice", "From external API", null));
         _itemRepository.AddAsync(Arg.Do<Item>(item => persistedItem = item), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
@@ -181,7 +179,7 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
 
         var sut = CreateSut();
         var result = await sut.HandleAsync(
-            CreateQuery(owner.Id, shop.Id, productName: null, barcode: barcode, authorizationHeader: authHeader),
+            CreateQuery(owner.Id, shop.Id, productName: null, barcode: barcode),
             CancellationToken.None);
 
         Assert.False(result.IsError);
@@ -201,7 +199,7 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
         Assert.Equal(0m, result.Value.TaxRatePercent);
         Assert.Null(result.Value.HsnCode);
 
-        await _externalProductLookupService.Received(1).LookupByBarcodeAsync(barcode, authHeader, Arg.Any<CancellationToken>());
+        await _externalProductLookupService.Received(1).LookupByBarcodeAsync(barcode, Arg.Any<CancellationToken>());
         await _itemRepository.Received(1).AddAsync(Arg.Any<Item>(), Arg.Any<CancellationToken>());
         await _unitOfWork.Received(1).SaveChangesAndCommitAsync(Arg.Any<CancellationToken>());
     }
@@ -216,12 +214,12 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
         var barcode = CreateQrLikeBarcode();
         _userRepository.GetByIdWithDetailsAsync(owner.Id, Arg.Any<CancellationToken>()).Returns(owner);
         _itemRepository.GetByBarcodeAsync(shop.Id, barcode, Arg.Any<CancellationToken>()).Returns((Item?)null);
-        _externalProductLookupService.LookupByBarcodeAsync(barcode, "Bearer token-404", Arg.Any<CancellationToken>())
+        _externalProductLookupService.LookupByBarcodeAsync(barcode, Arg.Any<CancellationToken>())
             .Returns((ExternalProductLookupResult?)null);
 
         var sut = CreateSut();
         var result = await sut.HandleAsync(
-            CreateQuery(owner.Id, shop.Id, productName: null, barcode: barcode, authorizationHeader: "Bearer token-404"),
+            CreateQuery(owner.Id, shop.Id, productName: null, barcode: barcode),
             CancellationToken.None);
 
         Assert.True(result.IsError);
@@ -241,12 +239,12 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
         var barcode = CreateQrLikeBarcode();
         _userRepository.GetByIdWithDetailsAsync(owner.Id, Arg.Any<CancellationToken>()).Returns(owner);
         _itemRepository.GetByBarcodeAsync(shop.Id, barcode, Arg.Any<CancellationToken>()).Returns((Item?)null);
-        _externalProductLookupService.LookupByBarcodeAsync(barcode, "Bearer token-500", Arg.Any<CancellationToken>())
+        _externalProductLookupService.LookupByBarcodeAsync(barcode, Arg.Any<CancellationToken>())
             .Returns(Error.Failure("product.lookup.failed", "External lookup failed."));
 
         var sut = CreateSut();
         var result = await sut.HandleAsync(
-            CreateQuery(owner.Id, shop.Id, productName: null, barcode: barcode, authorizationHeader: "Bearer token-500"),
+            CreateQuery(owner.Id, shop.Id, productName: null, barcode: barcode),
             CancellationToken.None);
 
         Assert.True(result.IsError);
@@ -272,7 +270,7 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
 
         var sut = CreateSut();
         var result = await sut.HandleAsync(
-            CreateQuery(owner.Id, shop.Id, productName: null, barcode: barcode, authorizationHeader: "Bearer token"),
+            CreateQuery(owner.Id, shop.Id, productName: null, barcode: barcode),
             CancellationToken.None);
 
         Assert.False(result.IsError);
@@ -288,7 +286,6 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
         Assert.Equal("HSN-123", result.Value.HsnCode);
         await _externalProductLookupService.DidNotReceive().LookupByBarcodeAsync(
             Arg.Any<string>(),
-            Arg.Any<string?>(),
             Arg.Any<CancellationToken>());
     }
 
@@ -317,9 +314,8 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
         Guid userId,
         Guid shopId,
         string? productName,
-        string? barcode,
-        string? authorizationHeader) =>
-        new(new(userId, Guid.NewGuid(), 0, 0, shopId, "Owner"), productName, barcode, authorizationHeader);
+        string? barcode) =>
+        new(new(userId, Guid.NewGuid(), 0, 0, shopId, "Owner"), productName, barcode);
 
 #pragma warning disable IB1004 // Keep existing fixture arguments and test data bindings.
     private static InventoryBatch CreateBatch(

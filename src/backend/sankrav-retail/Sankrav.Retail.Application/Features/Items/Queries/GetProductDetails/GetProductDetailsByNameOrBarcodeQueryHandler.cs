@@ -65,7 +65,7 @@ public sealed class GetProductDetailsByNameOrBarcodeQueryHandler(
         }
 
         // The catalogue can be slow. Hold neither the database transaction nor the licence fence here.
-        var external = await externalProductLookupService.LookupByBarcodeAsync(barcode, query.AuthorizationHeader, ct);
+        var external = await externalProductLookupService.LookupByBarcodeAsync(barcode, ct);
         if (external.IsError)
         {
             return external.Errors;

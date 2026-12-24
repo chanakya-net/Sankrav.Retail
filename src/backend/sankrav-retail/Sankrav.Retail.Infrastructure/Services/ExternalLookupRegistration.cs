@@ -19,7 +19,7 @@ internal static class ExternalLookupRegistration
             client.BaseAddress = new Uri(lookupOptions.BaseUrl);
             client.Timeout = TimeSpan.FromSeconds(5);
         });
-        services.AddScoped<IExternalProductLookupService, ExternalProductLookupService>();
+        services.AddSingleton<IExternalProductLookupService, ExternalProductLookupService>();
 
         services.AddHttpClient("HsnService", (sp, client) =>
         {
