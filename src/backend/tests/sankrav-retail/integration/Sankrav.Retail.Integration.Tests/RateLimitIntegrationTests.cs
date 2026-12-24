@@ -56,6 +56,29 @@ public sealed partial class RateLimitIntegrationTests(PostgreSqlTestFixture fixt
         Assert.DoesNotContain(await ReadBucketsAsync(), bucket => bucket.Contains(address, StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("2001:db8:1:2::", 1, "2001:db8:1:2:ffff::1", "2001:db8:1:3::1")]
+    [InlineData("::ffff:198.51.100.91", 0, "198.51.100.91", "198.51.100.92")]
+    public async Task SignInStartsShareOneBudgetPerIpv6NetworkOrIpv4Address(string peer, int step, string same, string other)
+    {
+        using var scopeFactory = CreateRateLimitFactory();
+        using var client = scopeFactory.CreateClient();
+        client.BaseAddress = new Uri("https://retail.sankrav.test");
+        for (var i = 0; i < 30; i++)
+        {
+            var address = IPAddress.Parse(peer).GetAddressBytes();
+            address[^1] += (byte)(i * step);
+            using var response = await PostAsync(client, "/api/identity/start", new { }, new IPAddress(address).ToString());
+            Assert.NotEqual(HttpStatusCode.TooManyRequests, response.StatusCode);
+        }
+
+        using var blocked = await PostAsync(client, "/api/identity/start", new { }, same);
+        using var allowed = await PostAsync(client, "/api/identity/start", new { }, other);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, blocked.StatusCode);
+        Assert.NotEqual(HttpStatusCode.TooManyRequests, allowed.StatusCode);
+    }
+
     [Fact]
     public async Task DefaultControllerAction_ShouldUseGlobalRateLimit()
     {

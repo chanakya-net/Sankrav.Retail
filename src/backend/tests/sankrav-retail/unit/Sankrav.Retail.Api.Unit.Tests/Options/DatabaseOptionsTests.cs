@@ -39,12 +39,12 @@ public class DatabaseOptionsTests
     }
 
     [Fact]
-    public void ToConnectionString_WithEntraAuth_OmitsThePasswordAndRequiresTls()
+    public void ToConnectionString_WithEntraAuth_OmitsThePasswordAndVerifiesTheServerCertificate()
     {
         var connectionString = new NpgsqlConnectionStringBuilder(EntraOptions().ToConnectionString());
 
         Assert.Null(connectionString.Password);
-        Assert.Equal(SslMode.Require, connectionString.SslMode);
+        Assert.Equal(SslMode.VerifyFull, connectionString.SslMode);
         Assert.Equal("id-app-prod", connectionString.Username);
     }
 

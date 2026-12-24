@@ -237,6 +237,13 @@ internal sealed class AuditSearchExportStreamingProducer(
             return string.Empty;
         }
 
+        // A client chooses some of these values, such as the device ID. Excel and similar programs run text that
+        // starts with one of these characters as a formula, and an apostrophe makes them show it instead.
+        if (value[0] is '=' or '+' or '-' or '@' or '\t' or '\r')
+        {
+            value = $"'{value}";
+        }
+
         var needsQuoting = value.Contains(',', StringComparison.Ordinal)
             || value.Contains('"', StringComparison.Ordinal)
             || value.Contains('\n', StringComparison.Ordinal)

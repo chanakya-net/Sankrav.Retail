@@ -257,6 +257,33 @@ public sealed class AuditSearchExportJobTests
         await AssertExportedAuditCsvAsync(sut, csvText);
     }
 
+    [Theory]
+    [InlineData("=HYPERLINK(1)", "'=HYPERLINK(1)")]
+    [InlineData("+1", "'+1")]
+    [InlineData("-1", "'-1")]
+    [InlineData("@SUM(A1)", "'@SUM(A1)")]
+    [InlineData("\t=1", "'\t=1")]
+    [InlineData("\r=1", "\"'\r=1\"")]
+    [InlineData("=A1,\"x\"", "\"'=A1,\"\"x\"\"\"")]
+    [InlineData("till-1", "till-1")]
+    public void CsvRow_ShowsADeviceIdThatLooksLikeAFormulaAsText(string deviceId, string expected)
+    {
+        var row = AuditSearchExportStreamingProducer.FormatCsvRow(new AuditEventDto(
+            1,
+            "event",
+            ShopA.ToString(),
+            "2026-12-08T12:00:00Z",
+            new AuditEventActorDto("User", "user", "Owner", deviceId),
+            "Audit.LogViewed",
+            "Access",
+            new AuditEventEntityDto("Shop", "shop"),
+            "trace"));
+
+        Assert.Equal(
+            $"2026-12-08T12:00:00Z,event,Audit.LogViewed,Access,User,user,Owner,{expected},Shop,shop,trace,,,,false",
+            row);
+    }
+
     private static async Task AssertExportedAuditCsvAsync(AuditSearchExportStreamingProducer sut, string csvText)
     {
         var csvLines = csvText.Split('\n', StringSplitOptions.RemoveEmptyEntries);

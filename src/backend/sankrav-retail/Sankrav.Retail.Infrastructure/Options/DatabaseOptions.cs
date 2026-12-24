@@ -79,9 +79,9 @@ public sealed class DatabaseOptions
             Username = Username,
             MaxPoolSize = MaxPoolSize,
             MaxAutoPrepare = MaxAutoPrepare,
-            // Entra tokens are bearer credentials: readable on the wire without
-            // TLS, so Require rather than Prefer.
-            SslMode = UseEntraAuth ? SslMode.Require : SslMode.Prefer,
+            // Entra tokens are bearer credentials: anyone who can answer for the server
+            // can collect one, so its certificate has to be trusted and name this host.
+            SslMode = UseEntraAuth ? SslMode.VerifyFull : SslMode.Prefer,
         };
 
         if (!UseEntraAuth)
