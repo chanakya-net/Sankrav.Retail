@@ -159,10 +159,9 @@ export class SalePreviewService {
       return 'sales.newSale.previewError';
     }
 
-    if (problemCode((error as { error?: unknown }).error) === 'Sale.HsnCodeMismatch') {
-      const refusal = this.apiErrors.resolve(error, { fallbackKey: 'errors.sale.hsnCodeMismatch' });
-      this.cartState.resetHsnCodes(refusal.affectedItems ?? []);
-      return 'errors.sale.hsnCodeMismatch';
+    const resetLinesKey = this.resetRefusedLines(error);
+    if (resetLinesKey) {
+      return resetLinesKey;
     }
 
     const quantityKey = saleQuantityErrorKey(error);
@@ -195,6 +194,24 @@ export class SalePreviewService {
     }
 
     return 'sales.newSale.previewError';
+  }
+
+  /** Puts the product's own HSN or GST rate back on refused lines, and returns the message that says so. */
+  private resetRefusedLines(error: unknown): string | null {
+    const code = problemCode((error as { error?: unknown }).error);
+    if (code === 'Sale.HsnCodeMismatch') {
+      const refusal = this.apiErrors.resolve(error, { fallbackKey: 'errors.sale.hsnCodeMismatch' });
+      this.cartState.resetHsnCodes(refusal.affectedItems ?? []);
+      return 'errors.sale.hsnCodeMismatch';
+    }
+
+    if (code === 'Sale.GstRateChangeNotAllowed') {
+      const refusal = this.apiErrors.resolve(error, { fallbackKey: 'errors.sale.gstRateChangeNotAllowed' });
+      this.cartState.resetTaxRates(refusal.affectedItems ?? []);
+      return 'errors.sale.gstRateChangeNotAllowed';
+    }
+
+    return null;
   }
 
   buildPreviewRequest(

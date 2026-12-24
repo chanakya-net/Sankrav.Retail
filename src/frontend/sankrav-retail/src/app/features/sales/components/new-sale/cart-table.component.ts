@@ -85,6 +85,8 @@ export class CartTableComponent {
   readonly expiryStatusKey = expiryStatusKey;
 
   readonly noGstOnline = input(false);
+  /** Only owners and managers may change a line's GST rate; the server refuses a changed one from staff. */
+  readonly canChangeTaxRate = input(false);
 
   @Input() cartItems: CartItem[] = [];
   @Input() serviceCartItems: ServiceCartLine[] = [];

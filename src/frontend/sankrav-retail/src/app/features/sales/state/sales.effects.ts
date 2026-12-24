@@ -191,7 +191,7 @@ export class SalesEffects {
             map((sale) => SalesActions.recordSaleSucceeded({ sale })),
             catchError((error) => {
               const failure = this.feedback(error, 'errors.sales.recordFailed');
-              this.resetMismatchedHsnCodes(error, failure.localizedError);
+              this.resetRefusedLines(error, failure.localizedError);
               return of(SalesActions.recordSaleFailed(failure));
             }),
           );
@@ -242,7 +242,7 @@ export class SalesEffects {
         const failure = this.feedback(error, 'errors.sales.recordFailed');
         // The cart in memory may by now belong to another user or shop, whose lines the refusal does not name.
         if (sameOwner(this.cartState.owner(), intent)) {
-          this.resetMismatchedHsnCodes(error, failure.localizedError);
+          this.resetRefusedLines(error, failure.localizedError);
         }
         return SalesActions.recordSaleFailed({
           intentId,
@@ -259,10 +259,14 @@ export class SalesEffects {
       });
     }
   }
-  /** The server refuses a line whose HSN differs from the item master; a line that sends none takes the master's. */
-  private resetMismatchedHsnCodes(error: unknown, refusal: LocalizedError | undefined): void {
-    if (problemCode((error as { error?: unknown } | null)?.error) === 'Sale.HsnCodeMismatch') {
+  /** The server refuses a line whose HSN, or for staff whose GST rate, differs from the product's own. */
+  private resetRefusedLines(error: unknown, refusal: LocalizedError | undefined): void {
+    const code = problemCode((error as { error?: unknown } | null)?.error);
+    if (code === 'Sale.HsnCodeMismatch') {
       this.cartState.resetHsnCodes(refusal?.affectedItems ?? []);
+    }
+    if (code === 'Sale.GstRateChangeNotAllowed') {
+      this.cartState.resetTaxRates(refusal?.affectedItems ?? []);
     }
   }
 

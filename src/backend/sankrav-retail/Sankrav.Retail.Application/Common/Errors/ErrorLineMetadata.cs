@@ -1,9 +1,15 @@
+using System.Text.Json.Serialization;
 using ErrorOr;
 
 namespace Sankrav.Retail.Application.Common.Errors;
 
 /// <summary>Identifies a specific sale line (1-based position, name, and barcode/code) that caused a checkout refusal.</summary>
-public sealed record AffectedSaleLine(int LineNumber, string ItemName, string Barcode);
+/// <param name="TaxRatePercent">The rate to put back on the line, when the refusal is about its GST rate.</param>
+public sealed record AffectedSaleLine(
+    int LineNumber,
+    string ItemName,
+    string Barcode,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] decimal? TaxRatePercent = null);
 
 public static class ErrorLineMetadata
 {

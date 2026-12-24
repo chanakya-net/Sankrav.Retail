@@ -51,7 +51,8 @@ public abstract partial class SalesControllerTestBase
     private protected static async Task<(Guid UserId, string Email)> AddShopUserAsync(
         HttpClient client,
         string ownerToken,
-        Guid shopId)
+        Guid shopId,
+        string role = "Staff")
     {
         var email = $"member-{Guid.NewGuid():N}@test.com";
 
@@ -67,7 +68,7 @@ public abstract partial class SalesControllerTestBase
             phoneNumber = $"+91{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}",
 
 
-            role = "Staff",
+            role,
         });
 
         using var response = await client.SeedVerifiedStaffAsync(request);
@@ -278,7 +279,13 @@ public abstract partial class SalesControllerTestBase
             lease.GetProperty("numberPadding").GetInt32());
     }
 
-    private protected static async Task RepriceBatchAsync(HttpClient client, string token, Guid batchId, decimal salesPrice, decimal mrp)
+    private protected static async Task RepriceBatchAsync(
+        HttpClient client,
+        string token,
+        Guid batchId,
+        decimal salesPrice,
+        decimal mrp,
+        decimal taxRatePercent = 18m)
     {
         using var listRequest = new HttpRequestMessage(HttpMethod.Get, "/api/inventory/batches");
         listRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -294,7 +301,7 @@ public abstract partial class SalesControllerTestBase
             expectedVersion = batch.GetProperty("version").GetUInt32(),
             mrp,
             salesPrice,
-            taxRatePercent = 18m,
+            taxRatePercent,
             taxIncluded = false,
             batchNumber = (string?)null,
             expiryDate = (DateOnly?)null,

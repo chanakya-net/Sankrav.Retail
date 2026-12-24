@@ -112,11 +112,12 @@ describe('SalesEffects', () => {
     saleDiscount: null,
   };
 
-  const cartState = { owner: signal<ScopeOwner | null>(null), resetHsnCodes: vi.fn() };
+  const cartState = { owner: signal<ScopeOwner | null>(null), resetHsnCodes: vi.fn(), resetTaxRates: vi.fn() };
 
   beforeEach(() => {
     actions$ = new Subject<Action>();
     cartState.resetHsnCodes.mockReset();
+    cartState.resetTaxRates.mockReset();
     cartState.owner.set(intentOwner);
     for (const mock of Object.values(checkoutIntents)) mock.mockReset();
     checkoutIntents.claimForSend.mockResolvedValue({
@@ -591,6 +592,22 @@ describe('SalesEffects', () => {
       }),
     );
     expect(cartState.resetHsnCodes).toHaveBeenCalledWith([mismatchedLine]);
+  });
+
+  it('puts the GST rate back on the lines Sale.GstRateChangeNotAllowed names', async () => {
+    const line = { ...mismatchedLine, taxRatePercent: 5 };
+    const refusal = new HttpErrorResponse({
+      status: 403,
+      error: { title: 'Sale.GstRateChangeNotAllowed', affectedItems: [line] },
+    });
+    checkoutIntents.reject.mockResolvedValue(null);
+    checkoutIntents.send.mockReturnValue(throwError(() => refusal));
+
+    const output = firstValueFrom(effects.recordSale$.pipe(take(1)));
+    actions$.next(SalesActions.recordSaleRequested({ payload: intentPayload, intentId: 'intent-1' }));
+
+    await expect(output).resolves.toMatchObject({ errorMessage: 'errors.sale.gstRateChangeNotAllowed' });
+    expect(cartState.resetTaxRates).toHaveBeenCalledWith([line]);
   });
 
   it('dispatches loadProfitLossReportSucceeded on success', async () => {

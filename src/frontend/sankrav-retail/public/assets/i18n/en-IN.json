@@ -1875,7 +1875,8 @@
       "registrationDateNotApplicable": "A shop that is not registered under GST has no registration date."
     },
     "sale": {
-      "hsnCodeMismatch": "An item's HSN or SAC code no longer matches the product. The code on those lines has been reset to the product's current code — review the cart and try again."
+      "hsnCodeMismatch": "An item's HSN or SAC code no longer matches the product. The code on those lines has been reset to the product's current code — review the cart and try again.",
+      "gstRateChangeNotAllowed": "Only an owner or manager can change a line's GST rate. Those lines are back at the product's current rate — review the cart and try again."
     },
     "item": {
       "supplyClassInvalid": "Choose a valid GST supply class.",

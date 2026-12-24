@@ -250,6 +250,7 @@
 
         <app-cart-table
           [noGstOnline]="vm.noGstSale()"
+          [canChangeTaxRate]="canChangeTaxRate()"
           [cartItems]="vm.cart()"
           [serviceCartItems]="vm.serviceCart()"
           [showGroupedSections]="vm.isMixedCart()"
