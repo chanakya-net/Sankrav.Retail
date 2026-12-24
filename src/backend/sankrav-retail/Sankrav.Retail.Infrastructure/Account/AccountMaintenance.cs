@@ -148,6 +148,9 @@ internal sealed partial class AccountMaintenance(
 
 internal sealed record Termination(string Issuer, string Subject, string Sid, int Attempts)
 {
+    // Account's answer that Retail holds no such central session, so there is nothing left to end.
+    private static bool NotBound(IdentityClientException ex) => ex is { StatusCode: 403, Code: "local_access_denied" };
+
     // Raw SQL reason: Apply retry scheduling and acknowledgement to the same termination in a conditional update.
     internal async Task SendAsync(ApplicationDbContext db, IProductIdentityClient client, TimeProvider clock, CancellationToken ct)
     {
@@ -161,11 +164,11 @@ internal sealed record Termination(string Issuer, string Subject, string Sid, in
                 throw new IdentityClientException("missing_receipt");
             }
         }
-        catch (IdentityClientException ex) when (ProviderCall.Permanent(ex))
+        catch (IdentityClientException ex) when (ProviderCall.Permanent(ex) && (NotBound(ex) || !ProviderCall.Refused(ex)))
         {
             failed = true;
         }
-        catch (Exception ex) when (ProviderCall.Transient(ex) && !ct.IsCancellationRequested)
+        catch (Exception ex) when ((ProviderCall.Transient(ex) || ProviderCall.Refused(ex)) && !ct.IsCancellationRequested)
         {
             next = Retry.Next(clock.GetUtcNow(), Attempts, ex);
         }

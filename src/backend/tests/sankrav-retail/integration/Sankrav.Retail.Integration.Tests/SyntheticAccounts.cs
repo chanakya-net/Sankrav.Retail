@@ -37,6 +37,7 @@ public sealed class SyntheticAccounts(TimeProvider clock) : IIdentityProtocolCli
     internal string Audience { get; set; } = LocalAudience;
     public bool VerifiedEmail { get; set; } = true;
     public bool Unavailable { get; set; }
+    internal IdentityClientException? DeliveryRefusal { get; set; }
     public bool Active { get; set; } = true;
     public long Revision { get; set; } = 1;
     public long ContactVersion { get; set; } = 1;
@@ -85,6 +86,7 @@ public sealed class SyntheticAccounts(TimeProvider clock) : IIdentityProtocolCli
         LoseRegistrationReply = false;
         Snapshot = new([]);
         Unavailable = false;
+        DeliveryRefusal = null;
         Active = VerifiedEmail = true;
         Revision = ContactVersion = 1;
         StatusDelay = TimeSpan.Zero;
@@ -210,6 +212,7 @@ public sealed class SyntheticAccounts(TimeProvider clock) : IIdentityProtocolCli
         ArgumentNullException.ThrowIfNull(request);
         Signals.Enqueue(request);
         CheckAvailability();
+        CheckRefusal();
         return Task.FromResult(new Receipt(request.Id, true));
     }
 
@@ -217,6 +220,7 @@ public sealed class SyntheticAccounts(TimeProvider clock) : IIdentityProtocolCli
     {
         ArgumentNullException.ThrowIfNull(request);
         CheckAvailability();
+        CheckRefusal();
         return Task.FromResult(new Receipt(request.Sid, true));
     }
 
@@ -277,6 +281,14 @@ public sealed class SyntheticAccounts(TimeProvider clock) : IIdentityProtocolCli
 
         return Task.FromResult(new InvitationEvidence(lookup, Issuer, request.Subject, request.Sid, request.SecurityRevision,
             ContactVersion, clock.GetUtcNow().AddMinutes(1)));
+    }
+
+    private void CheckRefusal()
+    {
+        if (DeliveryRefusal is not null)
+        {
+            throw DeliveryRefusal;
+        }
     }
 
     private void CheckAvailability()

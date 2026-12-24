@@ -41,6 +41,9 @@ internal static class ProviderCall
 
     internal static bool Permanent(Exception ex) => ex is IdentityClientException && !Transient(ex);
 
+    /// <summary>Account turned away the call itself, as when this service's credential or registration is not accepted.</summary>
+    internal static bool Refused(Exception ex) => ex is IdentityClientException { StatusCode: 401 or 403 };
+
     internal static async Task<Confirmation?> CheckAsync(
         IProductIdentityClient client, Binding binding, long revision, TimeProvider clock, CancellationToken ct)
     {

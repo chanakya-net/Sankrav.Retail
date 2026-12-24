@@ -47,13 +47,14 @@ internal sealed class ProtectionGate(ApplicationDbContext db, IProductIdentityCl
     private async Task<bool> EnsureSignalAsync(Guid id, string kind, CancellationToken ct)
     {
         var item = await Query().SingleAsync(i => i.Link == id && i.Kind == kind, ct);
-        if (item.Due is null)
+        if (item.Due is null && !item.Failed)
         {
-            return !item.Failed;
+            return true;
         }
 
-        // Explicit business actions may retry immediately, except during a provider throttle.
-        return !item.Failed && !(item.RetryAfter > clock.GetUtcNow()) && await SendAsync(item, ct);
+        // Explicit business actions may retry immediately, except during a provider throttle. That includes a
+        // failed signal: its row does not say why it failed, and the provider answers a repeated id the same way.
+        return !(item.RetryAfter > clock.GetUtcNow()) && await SendAsync(item, ct);
     }
 
     internal async Task RunAsync(CancellationToken ct)
@@ -67,11 +68,20 @@ internal sealed class ProtectionGate(ApplicationDbContext db, IProductIdentityCl
     }
 
     private sealed record Work(
-        Guid Id, Guid Link, string Subject, string Kind, int Attempts, DateTimeOffset? Due, DateTimeOffset? RetryAfter, bool Failed);
+        Guid Id,
+        Guid Link,
+        string Subject,
+        string Kind,
+        int Attempts,
+        DateTimeOffset? Due,
+        DateTimeOffset? RetryAfter,
+        bool Failed,
+        bool Retired);
 
     // Raw SQL reason: Join pending signal receipts to stable subjects without mapping a mutable work entity.
     private IQueryable<Work> Query() => db.Database.SqlQuery<Work>($"""
-        SELECT s.id AS id, s.link_id AS link, l.subject AS subject, s.kind AS kind, s.attempts,s.due,s.retry_after,s.failed
+        SELECT s.id AS id, s.link_id AS link, l.subject AS subject, s.kind AS kind, s.attempts,s.due,s.retry_after,s.failed,
+               l.retired AS retired
         FROM account_signals s JOIN account_links l ON s.link_id=l.id
         """);
 
@@ -96,20 +106,21 @@ internal sealed class ProtectionGate(ApplicationDbContext db, IProductIdentityCl
                 """, ct);
             return true;
         }
-        catch (IdentityClientException ex) when (ProviderCall.Permanent(ex))
+        catch (IdentityClientException ex) when (ProviderCall.Permanent(ex) && (item.Retired || !ProviderCall.Refused(ex)))
         {
             await db.Database.ExecuteSqlAsync($"""
                 UPDATE account_signals SET attempts=attempts+1,due=NULL,failed=true WHERE id={item.Id} AND due IS NOT NULL
                 """, ct);
             return false;
         }
-        catch (Exception ex) when (ProviderCall.Transient(ex) && !ct.IsCancellationRequested)
+        catch (Exception ex) when ((ProviderCall.Transient(ex) || ProviderCall.Refused(ex)) && !ct.IsCancellationRequested)
         {
+            // A refused credential or registration is repaired outside this service, so the owner must not stay blocked by it.
             var due = Retry.Next(clock.GetUtcNow(), item.Attempts, ex);
             DateTimeOffset? throttle = ex is IdentityClientException { RetryAfterSeconds: > 0 } ? due : null;
             await db.Database.ExecuteSqlAsync($"""
-                UPDATE account_signals SET attempts=attempts+1,due=greatest({due},retry_after),
-                  retry_after=greatest({throttle}::timestamptz,retry_after) WHERE id={item.Id} AND due IS NOT NULL
+                UPDATE account_signals SET attempts=attempts+1,failed=false,due=greatest({due},retry_after),
+                  retry_after=greatest({throttle}::timestamptz,retry_after) WHERE id={item.Id} AND (due IS NOT NULL OR failed)
                 """, ct);
             return false;
         }
