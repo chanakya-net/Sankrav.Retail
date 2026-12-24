@@ -50,6 +50,10 @@ Responses from `/api` and `/hubs` belong to the requesting user and shop and mus
 
 Only devices with offline billing enabled download and retain the asset pack (applying updates only after drafts save, without discarding an existing pack on failure). Hashed bundles cache for one year; unhashed files (`index.html`, worker scripts/manifests, and `assets/**` translations) are served and fetched `no-cache` (`src/server-cache-policy.ts`).
 
+### Compressed copies
+
+The build writes Brotli and gzip copies of its text files beside the browser folder, and the web server picks one by `Accept-Encoding` (`src/server-compression.ts`). They are made last, after the worker and manifests are final; changing the browser folder afterwards serves stale copies. Proxied `/api` and `/hubs` answers are never compressed by the web server.
+
 ## Shared Styles
 
 Kit styles follow the [shared cascade layer contract](../../shared/architecture_doc/architecture.md) via `UiKitStylesComponent` and `AuthKitStylesComponent`. `IB_THEME_APP_ID = 'merchant'` isolates palette storage (`sankrav-retail.merchant.palette.v1`) from Sankrav Retail Admin while sharing brightness mode (`sankrav-retail.theme.v1`) and restoring theme pre-paint via `ib-theme-startup.v1.js`. Open Chart.js canvases recolour live while keeping `ib-default` series colours; avatars, `@media print`, and document printouts always keep fixed light-paper ink.

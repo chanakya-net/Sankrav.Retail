@@ -1,12 +1,13 @@
 import type { ServerResponse, IncomingMessage } from 'node:http';
 import { Socket } from 'node:net';
-import express from 'express';
+import express, { type Response } from 'express';
 import { createProxyMiddleware } from 'http-proxy-middleware';
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 import { appleAssociation, createEdgeForwarder } from './server-edge';
 import { cacheControlFor } from './server-cache-policy';
+import { createShellSender, serveCompressedCopies } from './server-compression';
 
 /**
  * Serves the built single-page application and forwards its API calls.
@@ -21,12 +22,13 @@ import { cacheControlFor } from './server-cache-policy';
  * with them the CORS configuration and the second hostname in the bundle.
  */
 const browserDistFolder = join(import.meta.dirname, '../browser');
+const compressedDistFolder = join(import.meta.dirname, '../compressed');
 /**
  * The shell is read once at startup: it is fixed for the life of a deployment,
  * and answering client-side routes from memory keeps those requests off the
  * file system, so a flood of deep links cannot turn into a flood of disk reads.
  */
-const indexHtml = readFileSync(join(browserDistFolder, 'index.html'));
+const sendShell = createShellSender(readFileSync(join(browserDistFolder, 'index.html')));
 
 const app = express();
 
@@ -151,19 +153,24 @@ if (apiProxy) {
  * Hashed build output is immutable and cached for a year. The files whose name
  * never changes are not: index.html names those hashed files, and the service
  * worker files decide which version runs, so a cached copy would keep the
- * previous deployment alive (see server-cache-policy.ts).
+ * previous deployment alive (see server-cache-policy.ts). Compressed copies follow
+ * the same rules, and Vary keeps a shared cache from mixing the versions of a file.
  */
+function setFileHeaders(res: Response, root: string, path: string): void {
+  res.vary('Accept-Encoding');
+  const cacheControl = cacheControlFor(relative(root, path));
+  if (cacheControl) {
+    res.setHeader('Cache-Control', cacheControl);
+  }
+}
+
+app.use(serveCompressedCopies(compressedDistFolder, setFileHeaders));
 app.use(
   express.static(browserDistFolder, {
     maxAge: '1y',
     index: false,
     redirect: false,
-    setHeaders: (res, path) => {
-      const cacheControl = cacheControlFor(relative(browserDistFolder, path));
-      if (cacheControl) {
-        res.setHeader('Cache-Control', cacheControl);
-      }
-    },
+    setHeaders: (res: Response, path) => setFileHeaders(res, browserDistFolder, path),
   }),
 );
 
@@ -172,9 +179,9 @@ app.use(
  * bundle loads, so a deep link such as /sales/123/print has to be answered with
  * the shell rather than a 404.
  */
-app.use((_req, res) => {
+app.use((req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
-  res.type('html').send(indexHtml);
+  sendShell(req, res);
 });
 
 const port = Number(process.env['PORT'] ?? 4000);
