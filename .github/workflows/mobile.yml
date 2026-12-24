@@ -263,6 +263,13 @@ jobs:
           name: ios-diagnostics
           path: artifacts/mobile/ios.json
           if-no-files-found: error
+      - name: Upload iOS test results on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-test-results
+          path: src/mobile/ios/.build/Checks/
+          if-no-files-found: ignore
 
   ios_18:
     # The Xcode 27 runner does not ship an iOS 18 simulator. This supplemental
@@ -279,6 +286,15 @@ jobs:
         with:
           persist-credentials: false
       - run: bash scripts/quality/mobile/ios/minimum.sh
+        env:
+          IOS_RESULT_BUNDLE: ${{ runner.temp }}/Compatibility.xcresult
+      - name: Upload iOS 18 test results on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-18-test-results
+          path: ${{ runner.temp }}/Compatibility.xcresult
+          if-no-files-found: ignore
 
   validate:
     name: Mobile validation

@@ -12,6 +12,7 @@ cd "$(dirname "$0")"
 }
 
 python3 -B ../verification/test_distribution.py
+python3 -B Configuration/test_simulator.py
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -44,8 +45,19 @@ destination=${IOS_DESTINATION:-platform=iOS Simulator,name=iPhone 17,OS=27.2}
 build=(-project "$project" -scheme SankravRetail -derivedDataPath "$derived")
 mkdir -p "$derived/Checks"
 bundle="$derived/Checks/Onboarding-$(uuidgen).xcresult"
-xcodebuild "${build[@]}" -configuration Debug -destination "$destination" -resultBundlePath "$bundle" \
-    -parallel-testing-enabled NO -skip-testing:SankravRetailTests/MerchantIntegrationTests test
+simulator=$(python3 -B Configuration/simulator.py resolve --destination "$destination")
+if [[ -n "$simulator" ]]; then
+    test_destination="platform=iOS Simulator,id=$simulator"
+    # Finish compiling before booting the simulator so build work and cold boot never compete for CPU.
+    xcodebuild "${build[@]}" -configuration Debug -destination "$test_destination" build-for-testing
+    xcrun simctl bootstatus "$simulator" -b -d
+    xcodebuild "${build[@]}" -configuration Debug -destination "$test_destination" \
+        -destination-timeout 120 -resultBundlePath "$bundle" \
+        -parallel-testing-enabled NO -skip-testing:SankravRetailTests/MerchantIntegrationTests test-without-building
+else
+    xcodebuild "${build[@]}" -configuration Debug -destination "$destination" -resultBundlePath "$bundle" \
+        -parallel-testing-enabled NO -skip-testing:SankravRetailTests/MerchantIntegrationTests test
+fi
 python3 Configuration/verify-tests.py "$bundle"
 
 for configuration in Staging Release; do
