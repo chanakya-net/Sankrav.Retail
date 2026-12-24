@@ -165,6 +165,8 @@ const COMMON_CODES: Readonly<Record<string, string>> = {
   'Export.UnsupportedFormat': 'apiErrors.exportUnsupportedFormat',
   'Export.InvalidDateRange': 'apiErrors.exportInvalidDateRange',
   'Export.DateRangeTooLong': 'apiErrors.exportDateRangeTooLong',
+  'Sales.ProfitLoss.DateRangeTooLong': 'sales.profitLoss.errors.rangeTooLong',
+  'Exports.ProfitLoss.DateRangeTooLong': 'sales.profitLoss.errors.rangeTooLong',
   'Export.UserIsNotOwnerOrManager': 'apiErrors.unauthorized',
   'ExportJob.NotFound': 'apiErrors.exportJobNotFound',
   'ExportJob.NotReady': 'apiErrors.exportJobNotReady',

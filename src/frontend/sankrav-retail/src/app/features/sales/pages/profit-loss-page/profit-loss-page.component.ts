@@ -43,6 +43,7 @@ import {
   buildPaginationItems,
   getEndOfToday,
   getRelativeStartDate,
+  isProfitLossRangeTooLong,
   parseLocalBoundaryDate,
 } from '../../utils/sales-report-date.util';
 import type {
@@ -98,6 +99,9 @@ export class ProfitLossPageComponent {
   readonly toDate = signal<Date>(this.getDefaultToDate());
   readonly fromDateValue = computed(() => formatLocalIsoDate(this.fromDate()));
   readonly toDateValue = computed(() => formatLocalIsoDate(this.toDate()));
+  readonly rangeTooLong = computed(() =>
+    isProfitLossRangeTooLong(this.fromDateValue(), this.toDateValue()),
+  );
   readonly typeFilter = signal<ProfitLossReportTypeFilter>('all');
   readonly debouncedSearch = toSignal(
     merge(
@@ -145,7 +149,9 @@ export class ProfitLossPageComponent {
     { label: '50', value: 50 },
   ];
 
-  readonly economics = computed(() => this.summary()?.economics ?? null);
+  readonly economics = computed(() =>
+    this.rangeTooLong() ? null : (this.summary()?.economics ?? null),
+  );
   readonly kpiCards = [
     {
       label: 'sales.profitLoss.economics.netSales',
@@ -293,7 +299,9 @@ export class ProfitLossPageComponent {
   }
 
   refreshReport(): void {
-    this.salesFacade.loadProfitLossReport(this.buildQueryParams());
+    if (!this.rangeTooLong()) {
+      this.salesFacade.loadProfitLossReport(this.buildQueryParams());
+    }
   }
 
   onPageChange(nextPage: number): void {
@@ -315,7 +323,7 @@ export class ProfitLossPageComponent {
   }
 
   onExport(): void {
-    if (this.isExporting()) {
+    if (this.isExporting() || this.rangeTooLong()) {
       return;
     }
 
@@ -377,9 +385,7 @@ export class ProfitLossPageComponent {
   }
 
   private setupEffects(): void {
-    effect(() => {
-      this.salesFacade.loadProfitLossReport(this.buildQueryParams());
-    });
+    effect(() => this.refreshReport());
   }
 
   private buildQueryParams(): ProfitLossReportQueryParams {

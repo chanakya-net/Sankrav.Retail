@@ -38,8 +38,17 @@ public sealed class GetProfitLossReportQueryHandler(
         var shop = access.Value.Shop;
 
         var today = businessClock.Today(shop.BusinessTimeZoneId);
-        var to = query.To ?? today;
-        var from = query.From ?? to.AddDays(-6);
+        var (from, to) = ProfitLossDateRange.Resolve(query.From, query.To, today);
+        if (!ProfitLossDateRange.IsOrdered(from, to))
+        {
+            return Errors.SalesProfitLoss.InvalidDateRange;
+        }
+
+        if (ProfitLossDateRange.IsTooLong(from, to))
+        {
+            return Errors.SalesProfitLoss.DateRangeTooLong;
+        }
+
         var pageNumber = query.Page < 1 ? 1 : query.Page;
         var pageSize = query.PageSize < 1 ? DefaultPageSize : Math.Min(query.PageSize, MaxPageSize);
         var report = await reportBuilder.BuildAsync(

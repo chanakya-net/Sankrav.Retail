@@ -2635,7 +2635,8 @@
         "ariaLabel": "P&L pagination"
       },
       "errors": {
-        "exportFailed": "Unable to export profit and loss report."
+        "exportFailed": "Unable to export profit and loss report.",
+        "rangeTooLong": "Choose a range of no more than 90 days."
       },
       "economics": {
         "notAvailable": "Not available",

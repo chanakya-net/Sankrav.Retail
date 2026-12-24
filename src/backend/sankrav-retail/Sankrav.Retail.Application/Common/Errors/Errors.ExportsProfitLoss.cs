@@ -16,5 +16,8 @@ public static partial class Errors
 
         public static Error InvalidDateRange =>
             Error.Validation("Exports.ProfitLoss.InvalidDateRange", "'from' date must be before or equal to 'to' date.");
+
+        public static Error DateRangeTooLong =>
+            Error.Validation("Exports.ProfitLoss.DateRangeTooLong", "The date range cannot exceed 90 days.");
     }
 }

@@ -106,9 +106,14 @@ public static partial class ExportJobParameterValidator
             return Errors.ExportJob.InvalidParameters;
         }
 
-        if (from.HasValue && to.HasValue && !ProfitLossExportRange.IsValid(from.Value, to.Value))
+        if (from.HasValue && to.HasValue && !ProfitLossDateRange.IsOrdered(from.Value, to.Value))
         {
             return Errors.Export.InvalidDateRange;
+        }
+
+        if (from.HasValue && to.HasValue && ProfitLossDateRange.IsTooLong(from.Value, to.Value))
+        {
+            return Errors.ExportsProfitLoss.DateRangeTooLong;
         }
 
         if (!TryGetOptionalString(root, "type", out var type))

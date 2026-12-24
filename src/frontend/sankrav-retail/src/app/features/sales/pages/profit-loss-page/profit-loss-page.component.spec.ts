@@ -41,6 +41,7 @@ describe('ProfitLossPageComponent', () => {
     sales: {
       profitLoss: {
         economics: en.sales.profitLoss.economics,
+        errors: en.sales.profitLoss.errors,
         status: en.sales.profitLoss.status,
         limitations: en.sales.profitLoss.limitations,
         eyebrow: 'Sales Report',
@@ -538,6 +539,38 @@ describe('ProfitLossPageComponent', () => {
     expect(cards[0].textContent).toContain('INV-MOBILE');
     expect(cards[0].textContent).toContain('Net sales excluding tax');
     expect(cards[0].textContent).toContain('₹200.00');
+  });
+
+  it('explains a period over 90 days without requesting it, and recovers when it is shortened', () => {
+    const fixture = TestBed.createComponent(ProfitLossPageComponent);
+    const component = fixture.componentInstance;
+    const element: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    salesFacade.loadProfitLossReport.mockClear();
+
+    component.onToDateChange('2026-04-01');
+    component.onFromDateChange('2026-01-01');
+    fixture.detectChanges();
+    component.refreshReport();
+    component.onExport();
+
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain(
+      en.sales.profitLoss.errors.rangeTooLong,
+    );
+    expect(element.querySelector('#profit-loss-from')).not.toBeNull();
+    expect(element.querySelector('.report-content')).toBeNull();
+    expect(element.querySelector('.report-footer')).toBeNull();
+    expect(element.querySelector<HTMLButtonElement>('[data-qa="profit-loss-export"]')?.disabled).toBe(true);
+    expect(salesFacade.loadProfitLossReport).not.toHaveBeenCalled();
+    expect(exportJobs.enqueue).not.toHaveBeenCalled();
+
+    component.onToDateChange('2026-03-31');
+    fixture.detectChanges();
+
+    expect(element.querySelector('[role="alert"]')).toBeNull();
+    expect(salesFacade.loadProfitLossReport).toHaveBeenLastCalledWith(
+      expect.objectContaining({ from: '2026-01-01', to: '2026-03-31' }),
+    );
   });
 
   it('handles serverError cleanly by showing the error and hiding the report surface', () => {

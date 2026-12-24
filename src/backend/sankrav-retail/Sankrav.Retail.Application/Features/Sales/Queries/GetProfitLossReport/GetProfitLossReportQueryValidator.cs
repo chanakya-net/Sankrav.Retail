@@ -21,5 +21,5 @@ internal sealed class GetProfitLossReportQueryValidator : AbstractValidator<GetP
     private static bool HaveValidDateRange(GetProfitLossReportQuery query) =>
         !query.From.HasValue
         || !query.To.HasValue
-        || query.From.Value <= query.To.Value;
+        || ProfitLossDateRange.IsOrdered(query.From.Value, query.To.Value);
 }

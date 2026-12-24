@@ -34,5 +34,5 @@ public sealed class ExportProfitLossQueryValidator : AbstractValidator<ExportPro
         string.Equals(format, "xlsx", StringComparison.OrdinalIgnoreCase);
 
     private static bool HaveValidDateRange(ExportProfitLossQuery query) =>
-        query.From is not { } from || query.To is not { } to || ProfitLossExportRange.IsValid(from, to);
+        query.From is not { } from || query.To is not { } to || ProfitLossDateRange.IsOrdered(from, to);
 }

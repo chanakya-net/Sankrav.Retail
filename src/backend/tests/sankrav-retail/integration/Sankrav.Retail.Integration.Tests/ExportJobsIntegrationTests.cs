@@ -135,6 +135,40 @@ public sealed class ExportJobsIntegrationTests(PostgreSqlTestFixture fixture)
         await VerifyCompletedExportAsync(notifications, factory, ownerClient, shopA, shopB, jobId);
     }
 
+    [Fact]
+    public async Task ProfitLossJobQueuedBeforeTheRangeLimit_FailsWithTheReason()
+    {
+        await using var factory = new ApiWebApplicationFactory(fixture);
+        await factory.InitializeAsync();
+        using var client = CreateClient(factory);
+        var (shopId, _) = await TenantRowLevelSecurityTests.CreateShopWithTokenAsync(client, "exports-long-pnl");
+        Guid jobId;
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var ownerId = await db.ShopMemberships.Where(m => m.ShopId == shopId).Select(m => m.UserId).SingleAsync();
+            var job = ExportJob.Queue(
+                shopId,
+                ExportJobKind.ProfitLoss,
+                "queued-before-the-limit",
+                """{"format":"xlsx","from":"2025-01-01","to":"2025-12-31"}""",
+                ownerId,
+                DateTimeOffset.UtcNow);
+            db.ExportJobs.Add(job);
+            await db.SaveChangesAsync();
+            jobId = job.Id;
+        }
+
+        await RunClaimedExportAsync(factory, shopId, jobId);
+
+        await using var inspectScope = factory.Services.CreateAsyncScope();
+        var inspectDb = inspectScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var failed = await inspectDb.ExportJobs.AsNoTracking().SingleAsync(j => j.Id == jobId);
+        Assert.Equal(ExportJobState.Failed, failed.State);
+        Assert.Equal(Errors.ExportsProfitLoss.DateRangeTooLong.Code, failed.ErrorCode);
+        Assert.Equal(1, failed.AttemptCount);
+    }
+
     private static async Task RunClaimedExportAsync(ApiWebApplicationFactory factory, Guid shopA, Guid jobId)
     {
         // 7. Claim & execute via ExportJobClaimer + IExportJobRunner in fresh scopes.

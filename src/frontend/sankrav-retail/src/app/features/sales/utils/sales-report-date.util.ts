@@ -11,6 +11,14 @@ export function parseLocalBoundaryDate(value: string, endOfDay: boolean): Date |
     : new Date(year, month, day, 0, 0, 0, 0);
 }
 
+const PROFIT_LOSS_MAX_DAYS = 90;
+
+/** Counts both end dates, like the server. Takes ISO dates (yyyy-MM-dd). */
+export function isProfitLossRangeTooLong(from: string, to: string): boolean {
+  const days = (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000;
+  return days >= PROFIT_LOSS_MAX_DAYS;
+}
+
 export function getRelativeStartDate(daysBack: number): Date {
   const date = new Date();
   date.setDate(date.getDate() - daysBack);

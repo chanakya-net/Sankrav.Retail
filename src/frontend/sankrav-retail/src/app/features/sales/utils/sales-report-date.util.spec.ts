@@ -2,6 +2,7 @@ import {
   buildPaginationItems,
   getEndOfToday,
   getRelativeStartDate,
+  isProfitLossRangeTooLong,
   parseLocalBoundaryDate,
 } from './sales-report-date.util';
 
@@ -18,6 +19,11 @@ describe('sales-report-date.util', () => {
     expect(end?.getMinutes()).toBe(59);
     expect(end?.getSeconds()).toBe(59);
     expect(parseLocalBoundaryDate('invalid', false)).toBeNull();
+  });
+
+  it('allows a profit and loss period of up to 90 days, counting both ends', () => {
+    expect(isProfitLossRangeTooLong('2026-01-01', '2026-03-31')).toBe(false);
+    expect(isProfitLossRangeTooLong('2026-01-01', '2026-04-01')).toBe(true);
   });
 
   it('computes local relative start date and end of today', () => {
