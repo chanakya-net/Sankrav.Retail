@@ -204,6 +204,33 @@ public class GetProductDetailsByNameOrBarcodeQueryHandlerTests
         await _unitOfWork.Received(1).SaveChangesAndCommitAsync(Arg.Any<CancellationToken>());
     }
 
+    [Theory]
+    [InlineData(ShopRole.Owner, 1)]
+    [InlineData(ShopRole.Manager, 1)]
+    [InlineData(ShopRole.Staff, 0)]
+    public async Task HandleAsync_WhenFoundOutsideTheShop_AddsItToTheCatalogueOnlyForOwnersAndManagers(ShopRole role, int saved)
+    {
+        var caller = User.FromAccount("caller@test.com", "Caller");
+        var shop = Shop.Create("Main", "Address", "City", "State", "560001", null, null, null);
+        caller.AddShopMembership(ShopMembership.Create(shop.Id, caller.Id, role, true));
+        var barcode = CreateQrLikeBarcode();
+        _userRepository.GetByIdWithDetailsAsync(caller.Id, Arg.Any<CancellationToken>()).Returns(caller);
+        _itemRepository.GetByBarcodeAsync(shop.Id, barcode, Arg.Any<CancellationToken>()).Returns((Item?)null);
+        _externalProductLookupService.LookupByBarcodeAsync(barcode, Arg.Any<CancellationToken>())
+            .Returns(new ExternalProductLookupResult("Lookup Rice", "From external API", "kg"));
+        _inventoryBatchRepository.GetByItemAsync(shop.Id, Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns([]);
+
+        var result = await CreateSut().HandleAsync(
+            CreateQuery(caller.Id, shop.Id, productName: null, barcode: barcode),
+            CancellationToken.None);
+
+        Assert.Equal("Lookup Rice", result.Value.Name);
+        Assert.Equal("From external API", result.Value.Description);
+        Assert.Equal("kg", result.Value.Uom);
+        await _itemRepository.Received(saved).AddAsync(Arg.Any<Item>(), Arg.Any<CancellationToken>());
+        await _unitOfWork.Received(saved).SaveChangesAndCommitAsync(Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public async Task HandleAsync_WhenBarcodeMissingInDb_AndExternalLookupFails_ReturnsNotFound()
     {
