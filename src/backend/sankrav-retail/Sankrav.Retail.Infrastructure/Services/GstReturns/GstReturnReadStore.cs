@@ -1,5 +1,6 @@
 using Sankrav.Retail.Shared.Web.Persistence;
 using System.Data;
+using System.Globalization;
 using Sankrav.Retail.Application.Features.Exports.Sales.Services;
 using Sankrav.Retail.Application.Features.GstReturns.Gstr1.Services;
 using Sankrav.Retail.Domain.Common;
@@ -45,6 +46,8 @@ internal sealed partial class GstReturnReadSnapshot(
     ApplicationDbContext db,
     IDbContextTransaction? ownedTransaction) : IGstReturnReadSnapshot
 {
+    private const int IssuedNumberLookupSize = 5_000;
+
     public ValueTask DisposeAsync() =>
         ownedTransaction is not null ? ownedTransaction.DisposeAsync() : ValueTask.CompletedTask;
 
@@ -140,11 +143,13 @@ internal sealed partial class GstReturnReadSnapshot(
         var start = BusinessCalendar.StartOf(periodStart);
         var endExclusive = BusinessCalendar.StartOf(periodEnd.AddDays(1));
         var leases = new List<ExpiredLeaseRow>();
+        var issuedNumbers = new HashSet<string>(StringComparer.Ordinal);
         Guid? after = null;
         while (true)
         {
             var page = await ReadExpiredLeasePageAsync(shopId, start, endExclusive, after, cancellationToken);
             leases.AddRange(page);
+            await AddIssuedNumbersAsync(shopId, page, issuedNumbers, cancellationToken);
             if (page.Count < ExportReadLimits.PageSize)
             {
                 break;
@@ -157,8 +162,32 @@ internal sealed partial class GstReturnReadSnapshot(
             .OrderBy(l => l.FiscalYearStart)
             .ThenBy(l => l.Prefix, StringComparer.Ordinal)
             .ThenBy(l => l.RangeStart)
-            .Select(ToFact)
+            .Select(lease => ToFact(lease, issuedNumbers))
             .ToArray();
+    }
+
+    // Read across every period: a number used in an earlier month belongs to that month's Table 13. An invoice the
+    // server holds but has not posted was still handed to a customer, so its number counts as used too.
+    private async Task AddIssuedNumbersAsync(
+        Guid shopId,
+        List<ExpiredLeaseRow> leases,
+        HashSet<string> issuedNumbers,
+        CancellationToken cancellationToken)
+    {
+        var leasedNumbers = leases
+            .SelectMany(lease => Enumerable.Range(lease.RangeStart, lease.RangeEnd - lease.RangeStart + 1).Select(lease.FormatNumber));
+        foreach (var numbers in leasedNumbers.Chunk(IssuedNumberLookupSize))
+        {
+            var posted = db.Sales
+                .AsNoTracking()
+                .Where(s => s.ShopId == shopId && numbers.Contains(s.InvoiceNumber))
+                .Select(s => s.InvoiceNumber);
+            var submitted = db.OfflineSubmissions
+                .AsNoTracking()
+                .Where(s => s.ShopId == shopId && numbers.Contains(s.InvoiceNumber))
+                .Select(s => s.InvoiceNumber);
+            issuedNumbers.UnionWith(await posted.Union(submitted).ToListAsync(cancellationToken));
+        }
     }
 
     private async Task<List<ExpiredLeaseRow>> ReadExpiredLeasePageAsync(
@@ -188,15 +217,20 @@ internal sealed partial class GstReturnReadSnapshot(
                 l.FiscalYearStart,
                 l.NumberPadding,
                 l.RangeStart,
-                l.RangeEnd,
-                l.NextNumber))
+                l.RangeEnd))
             .ToListAsync(cancellationToken);
     }
 
-    private static Gstr1ExpiredLeaseFact ToFact(ExpiredLeaseRow lease)
+    // A device issues its numbers in order, so everything up to the last issued number was used. A missing number
+    // before it may be an invoice the device has not synced yet, so it is left to the numbering-gap warning.
+    private static Gstr1ExpiredLeaseFact ToFact(ExpiredLeaseRow lease, HashSet<string> issuedNumbers)
     {
-        var rangeSize = Math.Max(0, lease.RangeEnd - lease.RangeStart + 1);
-        var used = Math.Clamp(lease.NextNumber - lease.RangeStart, 0, rangeSize);
+        var lastIssued = lease.RangeEnd;
+        while (lastIssued >= lease.RangeStart && !issuedNumbers.Contains(lease.FormatNumber(lastIssued)))
+        {
+            lastIssued--;
+        }
+
         return new Gstr1ExpiredLeaseFact(
             lease.Series,
             lease.Prefix,
@@ -204,7 +238,7 @@ internal sealed partial class GstReturnReadSnapshot(
             lease.NumberPadding,
             lease.RangeStart,
             lease.RangeEnd,
-            used);
+            lastIssued - lease.RangeStart + 1);
     }
 
     private sealed record ExpiredLeaseRow(
@@ -214,6 +248,9 @@ internal sealed partial class GstReturnReadSnapshot(
         int FiscalYearStart,
         int NumberPadding,
         int RangeStart,
-        int RangeEnd,
-        int NextNumber);
+        int RangeEnd)
+    {
+        public string FormatNumber(int counter) =>
+            Prefix + counter.ToString($"D{NumberPadding}", CultureInfo.InvariantCulture);
+    }
 }

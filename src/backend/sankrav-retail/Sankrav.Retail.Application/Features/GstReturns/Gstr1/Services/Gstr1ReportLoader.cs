@@ -166,8 +166,11 @@ public sealed class Gstr1ReportLoader(
         }
 
         var rows = await ReadAllRowsPagedAsync(snapshot, key.ShopId, coveredMonths, cancellationToken);
+
+        // While the period is still running, a lease that has not expired can still issue its remaining numbers.
+        var lastExpiryDate = key.PeriodEnd < today ? key.PeriodEnd : today.AddDays(-1);
         var expiredLeases = key.ReturnType == GstReturnType.Gstr1
-            ? await snapshot.ReadExpiredLeasesAsync(key.ShopId, key.PeriodStart, key.PeriodEnd, cancellationToken)
+            ? await snapshot.ReadExpiredLeasesAsync(key.ShopId, key.PeriodStart, lastExpiryDate, cancellationToken)
             : [];
         var facts = await snapshot.ReadChecklistFactsAsync(key, frequency, rows, cancellationToken);
 

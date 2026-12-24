@@ -151,6 +151,32 @@ public sealed class Gstr1SectionBuilderTests
         Assert.DoesNotContain(report.Checklist, c => c.Code == Gstr1ChecklistCodes.NumberingGaps);
     }
 
+    [Fact]
+    public void Assemble_CancelledInvoiceInAnExpiringLease_IsCountedOnceWithTheUnusedTail()
+    {
+        var issued = Invoices("A/2627/", 101, 103).ToArray();
+        var cancellation = issued[2] with
+        {
+            Id = Guid.NewGuid(),
+            EntryKind = GstLedgerEntryKind.Cancellation,
+            ReversesLineId = issued[2].Id,
+            Quantity = -issued[2].Quantity,
+            TaxableValue = -issued[2].TaxableValue,
+            Cgst = -issued[2].Cgst,
+            SgstUtgst = -issued[2].SgstUtgst,
+            InvoiceValue = -issued[2].InvoiceValue,
+        };
+        Gstr1ExpiredLeaseFact[] leases = [new("A", "A/2627/", 2026, 6, 101, 125, 3)];
+
+        var report = Gstr1ReportAssembler.Assemble(new Gstr1SourceInput(
+            MonthKey(11), GstFilingFrequency.Monthly, new DateOnly(2026, 12, 5), 4, [.. issued, cancellation], leases, EmptyFacts()));
+
+        var series = Assert.Single(report.Docs);
+        Assert.Equal(25, series.TotalCount);
+        Assert.Equal(23, series.CancelledCount);
+        Assert.Equal(2, series.NetIssuedCount);
+    }
+
     private static GstReturnPeriodKey MonthKey(int month)
     {
         var start = new DateOnly(2026, month, 1);
