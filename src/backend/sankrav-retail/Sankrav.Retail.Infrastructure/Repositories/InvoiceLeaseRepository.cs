@@ -14,12 +14,15 @@ internal sealed class InvoiceLeaseRepository : RepositoryBase<InvoiceLease>, IIn
     public IAsyncEnumerable<InvoiceLease> StreamActiveByShopAsync(
         Guid shopId,
         DateTimeOffset now,
-        CancellationToken cancellationToken = default) =>
-        DbSet
-            .AsNoTracking()
-            .Where(l => l.ShopId == shopId && l.ExpiresAt > now)
-            .OrderBy(l => l.ExpiresAt)
-            .AsAsyncEnumerable();
+        CancellationToken cancellationToken = default)
+    {
+        var leases = DbSet.AsNoTracking().Where(l => l.ShopId == shopId && l.ExpiresAt > now);
+        return KeysetPages.StreamAsync(
+            leases.OrderBy(l => l.ExpiresAt).ThenBy(l => l.Id),
+            last => l => EF.Functions.GreaterThan(
+                ValueTuple.Create(l.ExpiresAt, l.Id), ValueTuple.Create(last.ExpiresAt, last.Id)),
+            cancellationToken);
+    }
 
     public async Task<IReadOnlyList<InvoiceLease>> GetActiveByShopAsync(
         Guid shopId,

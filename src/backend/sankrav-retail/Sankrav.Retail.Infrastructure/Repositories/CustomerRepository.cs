@@ -91,12 +91,15 @@ internal sealed class CustomerRepository(ApplicationDbContext context)
             summary?.Credit ?? 0m, summary?.WithCredit ?? 0, revenue - cancelled);
     }
 
-    public IAsyncEnumerable<Customer> StreamActiveByShopAsync(Guid shopId, CancellationToken cancellationToken = default) =>
-        DbSet
-            .AsNoTracking()
-            .Where(c => c.ShopId == shopId && c.IsActive)
-            .OrderBy(c => c.Name)
-            .AsAsyncEnumerable();
+    public IAsyncEnumerable<Customer> StreamActiveByShopAsync(Guid shopId, CancellationToken cancellationToken = default)
+    {
+        var customers = DbSet.AsNoTracking().Where(c => c.ShopId == shopId && c.IsActive);
+        return KeysetPages.StreamAsync(
+            customers.OrderBy(c => c.Name).ThenBy(c => c.Id),
+            last => c => EF.Functions.GreaterThan(
+                ValueTuple.Create(c.Name, c.Id), ValueTuple.Create(last.Name, last.Id)),
+            cancellationToken);
+    }
 
     public async Task<IReadOnlyList<Customer>> GetByShopIdAsync(Guid shopId, CancellationToken cancellationToken = default) =>
         await DbSet
