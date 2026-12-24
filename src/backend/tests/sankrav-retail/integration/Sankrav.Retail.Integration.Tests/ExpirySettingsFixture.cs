@@ -24,5 +24,8 @@ internal static class ExpirySettingsFixture
     {
         public Task<bool> IsValidAsync(SessionClaims claims, CancellationToken cancellationToken = default) =>
             Task.FromResult(true);
+
+        public Task<bool> HasStrongProofAsync(SessionClaims claims, CancellationToken cancellationToken = default) =>
+            Task.FromResult(true);
     }
 }

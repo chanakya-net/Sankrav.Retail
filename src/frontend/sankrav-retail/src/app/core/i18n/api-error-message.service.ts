@@ -87,6 +87,7 @@ const COMMON_CODES: Readonly<Record<string, string>> = {
   'Validation.Failed': 'apiErrors.validationFailed',
   'Request.Invalid': 'apiErrors.invalidRequest',
   'Auth.Unauthorized': 'apiErrors.unauthorized',
+  'Account.SecondFactorNeeded': 'account.second-factor-needed',
   'Concurrency.Conflict': 'apiErrors.conflict',
   'Internal.Unexpected': 'apiErrors.unexpected',
   'Operation.PayloadMismatch': 'apiErrors.payloadMismatch',

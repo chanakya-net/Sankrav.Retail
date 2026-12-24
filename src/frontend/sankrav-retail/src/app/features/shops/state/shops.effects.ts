@@ -328,6 +328,10 @@ function getBankDetailsErrorMessage(error: ApiErrorPayload | undefined): string 
     return 'errors.shops.onlyOwnersCanUpdate';
   }
 
+  if (title === 'Account.SecondFactorNeeded') {
+    return 'account.second-factor-needed';
+  }
+
   if (title === 'Shop.IfscCodeInvalid') {
     return 'errors.shops.ifscCodeInvalid';
   }
@@ -385,6 +389,10 @@ function getShopMutationErrorMessage(
 
   if (title === 'Shop.UserIsNotOwner') {
     return 'errors.shops.onlyOwnersCanUpdate';
+  }
+
+  if (title === 'Account.SecondFactorNeeded') {
+    return 'account.second-factor-needed';
   }
 
   return requiredShopFieldMessage(title, fallback);

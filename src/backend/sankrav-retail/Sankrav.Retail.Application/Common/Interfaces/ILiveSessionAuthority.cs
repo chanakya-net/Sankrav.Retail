@@ -15,4 +15,10 @@ namespace Sankrav.Retail.Application.Common.Interfaces;
 public interface ILiveSessionAuthority
 {
     Task<bool> IsValidAsync(SessionClaims claims, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Whether the device session was opened with two-step proof. <see cref="IsValidAsync"/> already
+    /// demands it for an owner's active shop; a write to any other shop has to ask.
+    /// </summary>
+    Task<bool> HasStrongProofAsync(SessionClaims claims, CancellationToken cancellationToken = default);
 }

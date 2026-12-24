@@ -9,6 +9,7 @@ Scope: `src/backend/sankrav-retail/`. Commands and local traps: [README](../READ
   single-use attempts and per-device Retail credentials. A link is keyed by issuer and subject. Verified email
   is a projection, never a linking key. The session carries central evidence and strong proof, while the shop,
   role, offline permit and licence authority remain local. Refresh and re-scope cannot promote a weak session.
+  A write that acts as owner of a shop other than the active one asks for the same strong proof (`OwnerProof`).
   The web entry hint can defer session issuance for first-shop setup. Admission links the verified merchant
   under its usual locks and returns the expected user ID for the guided attempt. Billing links and clients
   without the hint keep ordinary admission. The hint cannot grant a role or relax a proof check.

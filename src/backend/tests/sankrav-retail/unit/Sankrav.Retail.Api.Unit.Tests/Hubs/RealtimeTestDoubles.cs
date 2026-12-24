@@ -26,6 +26,9 @@ internal sealed class FakeSessionAuthority : ILiveSessionAuthority
 
     public int Calls { get; private set; }
 
+    public Task<bool> HasStrongProofAsync(SessionClaims claims, CancellationToken cancellationToken = default) =>
+        Task.FromResult(true);
+
     public Task<bool> IsValidAsync(SessionClaims claims, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(claims);
