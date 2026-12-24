@@ -115,6 +115,13 @@ public sealed partial class BoundedOfflineAcceptanceTests
                 Directory.Delete(browserTarget, recursive: true);
             }
 
+            // Copies of the replaced build would win over the pinned files for any browser that accepts them.
+            var compressedCopies = Path.Combine(staged.Root, "dist/INVENTORY/compressed");
+            if (Directory.Exists(compressedCopies))
+            {
+                Directory.Delete(compressedCopies, recursive: true);
+            }
+
             foreach (var file in Directory.EnumerateFiles(pinned.BrowserRoot, "*", SearchOption.AllDirectories))
             {
                 var target = Path.Combine(browserTarget, Path.GetRelativePath(pinned.BrowserRoot, file));

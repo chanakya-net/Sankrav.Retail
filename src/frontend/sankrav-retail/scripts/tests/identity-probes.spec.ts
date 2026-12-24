@@ -1,11 +1,13 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { expect, it } from 'vitest';
+
+import { buildServer } from './web-server-fixture';
 
 const host = 'retail.sankrav.test';
 
@@ -16,19 +18,6 @@ function probe(port: number, path: string, domain = host, method = 'HEAD') {
       resolve(response.statusCode);
     }).on('error', reject).end();
   });
-}
-
-async function buildServer(root: string): Promise<string> {
-  mkdirSync(join(root, 'browser'));
-  writeFileSync(join(root, 'browser/index.html'), '<!doctype html>');
-  const bundle = await Bun.build({
-    entrypoints: [join(import.meta.dir, '../../src/server.ts')],
-    target: 'node',
-    outdir: join(root, 'server'),
-    naming: 'server.mjs',
-  });
-  if (!bundle.success) throw new Error('Failed to bundle the web server');
-  return bundle.outputs[0].path;
 }
 
 it('serves Publisher page probes and proxies only the callback to an unassigned API', async () => {

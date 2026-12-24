@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -101,6 +101,8 @@ export function writeOfflinePackManifests(browserDir = DEFAULT_BROWSER_DIR) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  // Copies from an earlier compress-build.mjs run would hide the files rewritten here.
+  rmSync(join(DEFAULT_BROWSER_DIR, '..', 'compressed'), { recursive: true, force: true });
   const { moved } = finalizeServiceWorker();
   console.log(
     moved

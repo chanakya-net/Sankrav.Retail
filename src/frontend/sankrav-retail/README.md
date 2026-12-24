@@ -17,7 +17,7 @@ the workspace (`src/frontend`) and app `package.json` (`packageManager`, `engine
 ```bash
 bun install
 bun run start                        # dev server, http://localhost:4200
-bun run build                        # app, wrapped service worker and server bundle
+bun run build                        # app, wrapped service worker, compressed copies and server bundle
 bun run serve                        # built server, http://localhost:4000
 bun run test --watch=false           # all unit specs (Vitest)
 bun run test --run <path-fragment>   # some specs
