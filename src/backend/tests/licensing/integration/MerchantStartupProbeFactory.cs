@@ -39,7 +39,6 @@ internal sealed class MerchantStartupProbeFactory(
                 ["App:BaseUrl"] = "https://merchant.test",
                 ["Database:RequireRestrictedRuntimeRole"] = "true",
                 ["Database:UseEntraAuth"] = "false",
-                ["Account:DisableWorker"] = "true",
                 ["Jwt:SigningMode"] = "Hmac",
                 ["Jwt:Secret"] = "merchant-test-secret-key-at-least-32-chars",
                 ["Jwt:Issuer"] = "merchant.test",
@@ -94,9 +93,11 @@ internal sealed class MerchantStartupProbeFactory(
             AccountTestSession.ConfigureServices(services);
             services.AddSingleton<IStartupFilter, MerchantAccountBrowser>();
             services.AddSingleton<IStartupFilter>(new MerchantBrowserSessions(this));
-            var mailWorkers = services.Where(service => service.ServiceType == typeof(IHostedService)
-                && service.ImplementationType?.Name is "AuditShipperWorker").ToArray();
-            foreach (var worker in mailWorkers)
+            // No fixture relies on these workers, and their cleanup would run on a clock that fixtures move.
+            var unattendedWorkers = services.Where(service => service.ServiceType == typeof(IHostedService)
+                && service.ImplementationType?.Name
+                    is "AuditShipperWorker" or "AccountWorker" or "OfflineExpiryEvidenceRetentionWorker").ToArray();
+            foreach (var worker in unattendedWorkers)
             {
                 services.Remove(worker);
             }
