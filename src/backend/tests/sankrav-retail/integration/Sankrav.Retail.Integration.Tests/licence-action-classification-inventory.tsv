@@ -581,6 +581,7 @@ writer	Sankrav.Retail.Infrastructure.Services.Audit.AuditShipperWorker	InternalS
 writer	Sankrav.Retail.Infrastructure.Services.Exports.ExportJobRetentionWorker	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Services.Exports.ExportJobWorker	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Services.Exports.TallyExportRetentionWorker	InternalService	internal	-
+writer	Sankrav.Retail.Infrastructure.Services.Expiry.OfflineExpiryEvidenceRetentionWorker	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Services.GstCataloguePreparation.GstCatalogueScanWorker	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Services.RateLimiting.RateLimitBucketCleanupWorker	InternalService	internal	-
 writer	Sankrav.Retail.Infrastructure.Services.StockIntake.InboundRowExecutor	NewTrading	new-trading	-

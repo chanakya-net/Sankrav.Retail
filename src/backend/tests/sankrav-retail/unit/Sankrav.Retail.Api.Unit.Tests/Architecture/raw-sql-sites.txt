@@ -110,6 +110,7 @@ Sankrav.Retail.Infrastructure/Services/Audit/IdentityAuditOutboxWriter.cs::Write
 Sankrav.Retail.Infrastructure/Services/Exports/TallyExportTracking.cs::LockProfileAsync=1
 Sankrav.Retail.Infrastructure/Services/Exports/TallyExportTracking.cs::LockShopForExportAsync=1
 Sankrav.Retail.Infrastructure/Services/Exports/TallySupplementalVouchers.Expenses.cs::ReadExpenseHistoryAsync=1
+Sankrav.Retail.Infrastructure/Services/Expiry/OfflineExpiryEvidenceRetentionWorker.cs::DeleteUnneededBatchAsync=1
 Sankrav.Retail.Infrastructure/Services/GstLedger/GstOutwardLedgerReader.cs::CountUnprojectedSalesAsync=1
 Sankrav.Retail.Infrastructure/Services/GstLedger/GstOutwardLedgerReader.cs::ReadUndocumentedSalesAsync=1
 Sankrav.Retail.Infrastructure/Services/GstReturns/GstReturnReadStore.Facts.cs::ReadSnapshotlessSalesAsync=2

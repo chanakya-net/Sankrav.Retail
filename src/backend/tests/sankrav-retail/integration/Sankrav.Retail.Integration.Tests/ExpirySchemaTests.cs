@@ -174,7 +174,11 @@ public sealed class ExpirySchemaTests(PostgreSqlTestFixture fixture) : IAsyncLif
             }
             if (table != "shop_expiry_states")
             {
-                foreach (var mutation in new[] { $"UPDATE {table} SET shop_id=shop_id", $"DELETE FROM {table}" })
+                // Offline evidence is deleted by the retention sweep, so only its UPDATE is refused.
+                string[] refused = table == "offline_expiry_evidence"
+                    ? [$"UPDATE {table} SET shop_id=shop_id"]
+                    : [$"UPDATE {table} SET shop_id=shop_id", $"DELETE FROM {table}"];
+                foreach (var mutation in refused)
                 {
                     await using var command = new NpgsqlCommand(mutation, runtime);
                     var error = await Assert.ThrowsAsync<PostgresException>(() => command.ExecuteNonQueryAsync());

@@ -12,6 +12,7 @@ using Sankrav.Retail.Application.Common.Time;
 using Sankrav.Retail.Domain.Entities;
 using Sankrav.Retail.Domain.Enums;
 using Sankrav.Retail.Infrastructure.Data;
+using Sankrav.Retail.Infrastructure.Services.Expiry;
 using Sankrav.Retail.Infrastructure.Services.Time;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -265,6 +266,67 @@ public sealed partial class ExpiryOfflineApiTests : IAsyncLifetime, IDisposable
         var replay = await Sync(client, seed.Sale);
         Assert.Equal(saleId, replay.GetProperty("saleId").GetGuid());
         Assert.Equal(9, (await Facts(seed.Shop, seed.Batch)).Quantity);
+    }
+    [Fact]
+    public async Task SaleHeldBeforeItsEvidenceExpired_StillPostsAfterTheCleanup()
+    {
+        var seed = await Seed();
+        using var client = seed.Client;
+        var caseId = await Recover(client, seed.Shop, seed.Sale);
+        _time.Now = _time.Now.AddDays(10);
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await db.Database.ExecuteSqlAsync($"UPDATE auth_sessions SET expires_at = {_time.Now.AddDays(30)} WHERE user_id = {seed.Actor}");
+        await scope.ServiceProvider.GetRequiredService<OfflineExpiryEvidenceRetention>().PurgeExpiredAsync(_time.Now, default);
+
+        var detail = await Detail(client, caseId);
+        using var retry = await client.PostAsJsonAsync(
+            $"/api/offline-reconciliation/{caseId}/resolve",
+            new
+            {
+                operationId = Guid.NewGuid().ToString(),
+                expectedVersion = detail.GetProperty("version").GetUInt32(),
+                action = "RetryHistoricalLease",
+                reason = "the evidence was kept for this case"
+            });
+
+        Assert.True(retry.IsSuccessStatusCode, await retry.Content.ReadAsStringAsync());
+        Assert.Equal(9, (await Facts(seed.Shop, seed.Batch)).Quantity);
+    }
+    [Fact]
+    public async Task SaleFirstSyncedAfterItsEvidenceWasDeleted_IsHeldAndCannotBePosted()
+    {
+        var seed = await Seed();
+        using var client = seed.Client;
+        var before = await Facts(seed.Shop, seed.Batch);
+        seed.Sale["soldAt"] = _time.Now.AddDays(7).AddHours(-1);
+        _time.Now = _time.Now.AddDays(9);
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await db.Database.ExecuteSqlAsync($"UPDATE auth_sessions SET expires_at = {_time.Now.AddDays(30)} WHERE user_id = {seed.Actor}");
+        await scope.ServiceProvider.GetRequiredService<OfflineExpiryEvidenceRetention>().PurgeExpiredAsync(_time.Now, default);
+        Assert.False(await db.OfflineExpiryEvidence.AnyAsync(x => x.ShopId == seed.Shop));
+
+        var result = await Sync(client, seed.Sale);
+
+        Assert.Equal("NeedsReview", result.GetProperty("status").GetString());
+        Assert.Equal(
+            "OfflineReconciliation.HistoricalLeaseReviewRequired",
+            result.GetProperty("errors")[0].GetProperty("code").GetString());
+        var caseId = result.GetProperty("reviewCaseId").GetGuid();
+        var detail = await Detail(client, caseId);
+        using var retry = await client.PostAsJsonAsync(
+            $"/api/offline-reconciliation/{caseId}/resolve",
+            new
+            {
+                operationId = Guid.NewGuid().ToString(),
+                expectedVersion = detail.GetProperty("version").GetUInt32(),
+                action = "RetryHistoricalLease",
+                reason = "the evidence is gone"
+            });
+        Assert.Equal(HttpStatusCode.Conflict, retry.StatusCode);
+        Assert.Contains("Expiry.ReviewRequired", await retry.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal(before, await Facts(seed.Shop, seed.Batch));
     }
     [Theory]
     [InlineData("missing")]

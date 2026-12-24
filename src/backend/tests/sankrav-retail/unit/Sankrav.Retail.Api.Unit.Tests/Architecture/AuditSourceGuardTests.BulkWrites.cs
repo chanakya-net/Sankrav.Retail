@@ -120,6 +120,8 @@ public sealed partial class AuditSourceGuardTests
             "NotAudited: Scheduled retention expiry of old export_jobs.",
         ["Sankrav.Retail.Infrastructure/Services/Exports/TallyExportTracking.cs::ClearExpiredFilesAsync"] =
             "NotAudited: Scheduled retention cleanup of expired tally_export_batches storage keys.",
+        ["Sankrav.Retail.Infrastructure/Services/Expiry/OfflineExpiryEvidenceRetentionWorker.cs::DeleteUnneededBatchAsync"] =
+            "NotAudited: Scheduled retention delete of expired offline_expiry_evidence no unfinished invoice needs.",
 
         // Sequence initializers, idempotency receipts, and no-op row locks
         ["Sankrav.Retail.Infrastructure/Repositories/GstReturnPeriodRepository.cs::InsertIfMissingAsync"] =

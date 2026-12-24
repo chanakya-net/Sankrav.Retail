@@ -242,10 +242,8 @@ public sealed partial class ExpiryOfflineTests(PostgreSqlTestFixture fixture) : 
         var result = await Authority(db).ValidateAsync(request.Request, [request.Line], default);
         Assert.Equal(!afterIssue, result.IsError);
     }
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task Evidence_RetainedFactsAreImmutableAndTenantScoped(bool delete)
+    [Fact]
+    public async Task Evidence_RetainedFactsAreImmutableAndTenantScoped()
     {
         var seed = await Seed();
         await using var db = Db(runtime: true);
@@ -254,9 +252,8 @@ public sealed partial class ExpiryOfflineTests(PostgreSqlTestFixture fixture) : 
         Assert.Empty(await db.OfflineExpiryEvidence.ToListAsync());
         await db.Database.ExecuteSqlAsync($"SELECT set_config('app.active_shop_id', {seed.Shop.ToString()}, true)");
         Assert.Single(await db.OfflineExpiryEvidence.ToListAsync());
-        var error = await Assert.ThrowsAsync<Npgsql.PostgresException>(() => delete
-            ? db.Database.ExecuteSqlAsync($"DELETE FROM offline_expiry_evidence WHERE id = {seed.Evidence}")
-            : db.Database.ExecuteSqlAsync($"UPDATE offline_expiry_evidence SET catalog_version = 99 WHERE id = {seed.Evidence}"));
+        var error = await Assert.ThrowsAsync<Npgsql.PostgresException>(() =>
+            db.Database.ExecuteSqlAsync($"UPDATE offline_expiry_evidence SET catalog_version = 99 WHERE id = {seed.Evidence}"));
         Assert.Equal(Npgsql.PostgresErrorCodes.CheckViolation, error.SqlState);
     }
     [Theory]

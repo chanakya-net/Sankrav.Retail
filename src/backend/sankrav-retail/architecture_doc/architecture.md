@@ -56,6 +56,8 @@ All waits use bounded lock budgets (`409` on contention). Revalidate live sessio
 
 Offline invoices have already been handed to customers: every sync submission is persisted verbatim before posting, never rewritten, redated, or renumbered, and routed to reconciliation cases when unpostable. Online and offline leases draw from the same `invoice_sequences` row.
 
+`offline_expiry_evidence` is never updated and is deleted by `OfflineExpiryEvidenceRetention` once its retention period ends, except rows an unresolved case or an unposted submission still names. A sale that first arrives after that can no longer be verified, so it is held for review and cannot be posted.
+
 ## Audit trail traps
 
 - **Fail-closed `FileResult` gate**: every controller action returning a file must carry `[AuditedRead]` or `[NotAuditedRead("reason")]` (Roslyn-enforced; unmarked actions or audit write failures dispose the stream and return `503 Audit.RecordingUnavailable`).
