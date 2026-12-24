@@ -32,10 +32,9 @@ public sealed class SaleReturnPreparation(
 #pragma warning disable CA1062 // An explicit null guard on command would change exception behavior.
     public async Task<ErrorOr<SaleReturnLockTarget>> ResolveSaleTargetAsync(
         RecordSaleReturnCommand command,
-        bool ownsTransaction,
         CancellationToken cancellationToken)
     {
-        if (ownsTransaction || await sales.ExistsAsync(command.ShopId, command.SaleId, cancellationToken))
+        if (await sales.ExistsAsync(command.ShopId, command.SaleId, cancellationToken))
         {
             return new SaleReturnLockTarget(command.SaleId, []);
         }

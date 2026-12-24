@@ -235,6 +235,7 @@ public sealed partial class CustomerCreditPolicyTests
         var lineId = await QueryAsync(db => db.SaleItems.Where(i => i.SaleId == saleId).Select(i => i.Id).SingleAsync());
         return await SendAsync(shop, HttpMethod.Post, $"/api/sales/{saleId}/returns", new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.Refund,
             dueReductionOverrideAmount = (decimal?)null,
             dueOverrideReason = (string?)null,

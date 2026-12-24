@@ -75,6 +75,7 @@ public sealed class FractionalQuantityTests(PostgreSqlTestFixture fixture) : IAs
         using var returnRequest = Authorized(HttpMethod.Post, $"/api/sales/{saleId}/returns", token);
         returnRequest.Content = JsonContent.Create(new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.Refund,
             dueReductionOverrideAmount = (decimal?)null,
             dueOverrideReason = (string?)null,

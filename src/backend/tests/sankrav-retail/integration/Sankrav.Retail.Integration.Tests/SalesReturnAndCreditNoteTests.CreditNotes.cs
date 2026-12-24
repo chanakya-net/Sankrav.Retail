@@ -189,6 +189,7 @@ public sealed partial class SalesReturnAndCreditNoteTests
     {
         recordReturnRequest.Content = JsonContent.Create(new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.CreditNote,
             dueReductionOverrideAmount = (decimal?)null,
             dueOverrideReason = (string?)null,
@@ -341,6 +342,7 @@ public sealed partial class SalesReturnAndCreditNoteTests
     {
         returnRequest.Content = JsonContent.Create(new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.CreditNote,
             dueReductionOverrideAmount = (decimal?)null,
             dueOverrideReason = (string?)null,
@@ -454,9 +456,8 @@ public sealed partial class SalesReturnAndCreditNoteTests
         recordReturnRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ownerToken);
         recordReturnRequest.Content = JsonContent.Create(new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.CreditNote,
-            dueReductionOverrideAmount = (decimal?)null,
-            dueOverrideReason = (string?)null,
             notes = "Return for store credit",
             creditNoteReason = new string('x', 1001),
             items = new[]

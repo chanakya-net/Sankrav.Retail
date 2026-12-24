@@ -197,6 +197,7 @@ public sealed class ProfitEconomicsTests(PostgreSqlTestFixture fixture) : IAsync
         {
             await ReadAsync(await SendAsync(client, shop.Token, HttpMethod.Post, $"/api/sales/{saleId}/returns", new
             {
+                operationKey = Guid.NewGuid().ToString("N"),
                 payoutDestination = 2,
                 notes = "Return half",
                 items = new[] { new {

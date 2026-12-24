@@ -349,6 +349,7 @@ public sealed class SaleCancellationReportingTests(PostgreSqlTestFixture fixture
     {
         using var response = await seed.Client.PostAsJsonAsync($"/api/sales/{seed.Sale.Id}/returns", new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.Refund,
             items = new[]
             {

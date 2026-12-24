@@ -54,6 +54,14 @@ interface ReturnLineDraft {
   readonly notes: string;
 }
 
+/** One return as the shop means it, kept until the server confirms it. */
+interface ReturnIntent {
+  readonly saleId: string;
+  readonly priorReturnCount: number;
+  readonly operationKey: string;
+  readonly submittedAt: Date;
+}
+
 interface ReturnLineAriaLabels {
   readonly select: string;
   readonly quantity: string;
@@ -82,7 +90,8 @@ interface ReturnLineAriaLabels {
 })
 export class SaleReturnPreviewDialogComponent {
   @ViewChild(TillPostingFieldsComponent) tillFields!: TillPostingFieldsComponent;
-  private tillIntentId = crypto.randomUUID();
+  /** Resubmitting after a lost reply reuses this key and time, so the server refunds and restocks once. */
+  private returnIntent: ReturnIntent | null = null;
   readonly tillLocked = signal(false);
   private readonly salesFacade = inject(SalesFacade);
   private readonly authService = inject(AuthService);
@@ -264,7 +273,7 @@ export class SaleReturnPreviewDialogComponent {
       if (!this.isVisible() || !this.saleInput()) return;
       if (!this.canPreviewReturns()) return;
 
-      if (this.returnDrafts().length > 0) return;
+      if (this.returnDrafts().length > 0 && !this.earlierReturnIsRecorded()) return;
       this.initializeDrafts();
     });
 
@@ -273,6 +282,7 @@ export class SaleReturnPreviewDialogComponent {
       if (!this.salesFacade.lastMutationSucceeded()) return;
 
       if (this.salesFacade.lastMutationType() === 'record-return') {
+        this.returnIntent = null;
         if (this.submittedPayoutDestination() !== ReturnPayoutDestination.CreditNote) {
           this.close();
           this.salesFacade.clearMutationStatus();
@@ -293,7 +303,6 @@ export class SaleReturnPreviewDialogComponent {
 
   close(): void {
     this.visibleChange.emit(false);
-    this.tillIntentId = crypto.randomUUID();
     this.validationMessages.set([]);
     this.dueReductionOverrideAmount.set(null);
     this.dueOverrideReason.set('');
@@ -464,12 +473,20 @@ export class SaleReturnPreviewDialogComponent {
 
     const isCreditNote =
       this.mapSelectedPayoutDestination(this.payoutDestination()) === ReturnPayoutDestination.CreditNote;
+    const payoutAmount = this.returnPreview()?.financial?.payoutAmount ?? 0;
+    const payoutDestination = payoutAmount > 0 ? this.mapSelectedPayoutDestination(this.payoutDestination()) : null;
+    let refundFields: Record<string, unknown>;
+    try {
+      refundFields = this.tillFields.refundFields(payoutAmount, payoutDestination === ReturnPayoutDestination.Refund);
+    } catch {
+      this.validationMessages.set(['tills.evidenceRequired']);
+      return;
+    }
 
+    const intent = this.currentReturnIntent(sale);
     const payload = {
-      payoutDestination:
-        (this.returnPreview()?.financial?.payoutAmount ?? 0) > 0
-          ? this.mapSelectedPayoutDestination(this.payoutDestination())
-          : null,
+      operationKey: intent.operationKey,
+      payoutDestination,
       dueReductionOverrideAmount: this.dueReductionOverrideAmount(),
       dueOverrideReason: nullableTrimmed(this.dueOverrideReason()),
       notes: null,
@@ -482,23 +499,10 @@ export class SaleReturnPreviewDialogComponent {
         notes: nullableTrimmed(draft.notes),
       })),
       ...(isCreditNote && {
-        creditNoteExpiresAt: this.computeCreditNoteExpiresAt(),
+        creditNoteExpiresAt: this.computeCreditNoteExpiresAt(intent.submittedAt),
       }),
+      ...refundFields,
     } as unknown as RecordSaleReturnRequest;
-
-    try {
-      Object.assign(
-        payload,
-        this.tillFields.refundFields(
-          this.returnPreview()?.financial?.payoutAmount ?? 0,
-          payload.payoutDestination === ReturnPayoutDestination.Refund,
-        ),
-      );
-    } catch {
-      this.validationMessages.set(['tills.evidenceRequired']);
-      return;
-    }
-    if (this.tillFields.context.enabled()) Object.assign(payload, { operationKey: this.tillIntentId });
     this.salesFacade.recordSaleReturn(sale.saleId, payload);
   }
 
@@ -676,9 +680,35 @@ export class SaleReturnPreviewDialogComponent {
     return `/sales/credit-notes/${encodeURIComponent(code)}/print`;
   }
 
+  private currentReturnIntent(sale: SaleDto): ReturnIntent {
+    if (this.returnIntent?.saleId !== sale.saleId) {
+      this.returnIntent = {
+        saleId: sale.saleId,
+        priorReturnCount: sale.returns.length,
+        operationKey: crypto.randomUUID(),
+        submittedAt: new Date(),
+      };
+    }
+    return this.returnIntent;
+  }
+
+  private earlierReturnIsRecorded(): boolean {
+    const sale = this.saleInput();
+    return (
+      this.returnIntent !== null &&
+      this.returnIntent.saleId === sale?.saleId &&
+      this.returnIntent.priorReturnCount !== sale.returns.length
+    );
+  }
+
   private initializeDrafts(): void {
     const sale = this.saleInput();
     if (!sale) return;
+
+    // A reloaded sale that already lists the earlier return makes the next one a new return.
+    if (this.earlierReturnIsRecorded()) {
+      this.returnIntent = null;
+    }
 
     this.returnDrafts.set(
       sale.items.map((item) => ({
@@ -827,11 +857,10 @@ export class SaleReturnPreviewDialogComponent {
     return this.getLineType(saleItemId) === 'Service' ? null : (condition ?? 1);
   }
 
-  private computeCreditNoteExpiresAt(): string | null {
+  private computeCreditNoteExpiresAt(submittedAt: Date): string | null {
     const mode = this.creditNoteExpiryMode();
     if (mode === 'NoExpiry') return null;
 
-    const today = new Date();
     let expiryDate: Date;
 
     if (mode === 'Custom') {
@@ -840,7 +869,7 @@ export class SaleReturnPreviewDialogComponent {
       expiryDate = new Date(`${dateStr}T23:59:59Z`);
     } else {
       const days = mode === '30Days' ? 30 : mode === '60Days' ? 60 : 90;
-      expiryDate = new Date(today);
+      expiryDate = new Date(submittedAt);
       expiryDate.setDate(expiryDate.getDate() + days);
     }
 

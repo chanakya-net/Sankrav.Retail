@@ -179,7 +179,14 @@ describe('SalesFacade', () => {
   });
 
   it('recordSaleReturn dispatches recordSaleReturnRequested', () => {
-    const payload = { payoutDestination: 2, dueReductionOverrideAmount: null, dueOverrideReason: null, notes: null, items: [] };
+    const payload = {
+      operationKey: 'return-1',
+      payoutDestination: 2,
+      dueReductionOverrideAmount: null,
+      dueOverrideReason: null,
+      notes: null,
+      items: [],
+    };
     facade.recordSaleReturn('s1', payload);
     expect(dispatch).toHaveBeenCalledWith(SalesActions.recordSaleReturnRequested({ saleId: 's1', payload }));
   });

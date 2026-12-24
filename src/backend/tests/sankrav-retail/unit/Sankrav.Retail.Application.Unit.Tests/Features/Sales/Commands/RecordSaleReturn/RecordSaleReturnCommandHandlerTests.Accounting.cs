@@ -1,3 +1,4 @@
+using ErrorOr;
 using Sankrav.Retail.Application.Common.Licensing;
 using Sankrav.Retail.Application.Features.Expiry;
 using Sankrav.Retail.Application.Unit.Tests.Common;
@@ -8,6 +9,7 @@ using Sankrav.Retail.Application.Common.Errors;
 using Sankrav.Retail.Application.Common.Interfaces;
 using Sankrav.Retail.Application.Features.CreditNotes.Services;
 using Sankrav.Retail.Application.Features.Sales.Commands.RecordSaleReturn;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
 using Sankrav.Retail.Application.Features.Sales.Services;
 using Sankrav.Retail.Application.Features.Sales.Services.Returns;
 using Sankrav.Retail.Domain.Entities;
@@ -195,7 +197,7 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
         await _saleReturnRepository.DidNotReceive().AddAsync(Arg.Any<SaleReturn>(), Arg.Any<CancellationToken>());
         await _stockTransactionRepository.DidNotReceive().AddAsync(Arg.Any<StockTransaction>(), Arg.Any<CancellationToken>());
         await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
-        await _unitOfWork.Received(1).RollbackTransactionAsync(Arg.Any<CancellationToken>());
+        await AssertRanInsideTheKeyedOperationAsync();
     }
 
     private Func<SaleReturn> CaptureSavedReturn()
@@ -327,7 +329,21 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
             Notes: "Customer returned sealed items",
             CreditNoteExpiresAt: creditNoteExpiresAt,
             CreditNoteReason: creditNoteReason,
-            Items: [new RecordSaleReturnItemCommand(saleItemId, 2m, SaleLineType.Goods, condition, approvedRefundAmount, lineNotes)]);
+            Items: [new RecordSaleReturnItemCommand(saleItemId, 2m, SaleLineType.Goods, condition, approvedRefundAmount, lineNotes)],
+            OperationKey: "return-1");
+
+    /// <summary>The operation executor owns commit and rollback, so the handler must not open a transaction of its own.</summary>
+    private async Task AssertRanInsideTheKeyedOperationAsync()
+    {
+        await _executor.Received(1).ExecuteAsync(
+            Arg.Is<FinancialOperationScope>(scope => scope.Key == "return-1"),
+            Arg.Any<Guid>(),
+            Arg.Any<Guid>(),
+            Arg.Any<string>(),
+            Arg.Any<Func<CancellationToken, Task<ErrorOr<SaleReturnOperationOutcome>>>>(),
+            Arg.Any<CancellationToken>());
+        await _unitOfWork.DidNotReceive().BeginTransactionAsync(Arg.Any<CancellationToken>());
+    }
 
     private static SaleReturn MakeSaleReturn(Guid shopId, Guid saleId, Guid saleItemId, decimal quantity)
     {
@@ -411,9 +427,32 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
         await _saleRepository.DidNotReceive().LockForReturnMutationAsync(Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>());
         await _saleReturnRepository.DidNotReceive().AddAsync(Arg.Any<SaleReturn>(), Arg.Any<CancellationToken>());
         await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
-        await _unitOfWork.DidNotReceive().CommitTransactionAsync(Arg.Any<CancellationToken>());
-        await _unitOfWork.Received().RollbackTransactionAsync(Arg.Any<CancellationToken>());
+        await AssertRanInsideTheKeyedOperationAsync();
     }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("  ")]
+    public async Task HandleAsync_WithoutOperationKey_IsRefusedBeforeAnythingIsPosted(string? operationKey)
+    {
+        var fixture = ArrangeSale(ShopRole.Owner);
+
+        var result = await CreateHandler().HandleAsync(
+            Command(
+                fixture.User.Id,
+                fixture.Shop.Id,
+                fixture.Sale.Id,
+                fixture.SaleItem.Id,
+                payoutDestination: ReturnPayoutDestination.Refund) with
+            { OperationKey = operationKey },
+            CancellationToken.None);
+
+        Assert.Equal(Errors.Operation.InvalidKey.Code, result.FirstError.Code);
+        Assert.Empty(_executor.ReceivedCalls());
+        await _saleReturnRepository.DidNotReceive().AddAsync(Arg.Any<SaleReturn>(), Arg.Any<CancellationToken>());
+        await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public async Task KeyedReturn_SuspendedOwner_IsRefusedBeforeReplay()
     {

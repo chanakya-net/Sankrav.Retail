@@ -7,6 +7,7 @@ using Sankrav.Retail.Application.Features.CreditNotes.Services;
 using Sankrav.Retail.Application.Features.Expiry;
 using Sankrav.Retail.Application.Features.Inventory.Services;
 using Sankrav.Retail.Application.Features.Sales.Commands.RecordSaleReturn;
+using Sankrav.Retail.Application.Features.Sales.DTOs;
 using Sankrav.Retail.Application.Features.Sales.Services;
 using Sankrav.Retail.Application.Features.Sales.Services.Returns;
 using Sankrav.Retail.Application.Unit.Tests.Common;
@@ -38,7 +39,7 @@ public sealed class RecordSaleReturnGstCreditNoteTests
     private readonly ICreditNoteRepository _creditNoteRepository = Substitute.For<ICreditNoteRepository>();
     private readonly ICreditNoteCodeGenerator _creditNoteCodeGenerator = Substitute.For<ICreditNoteCodeGenerator>();
     private readonly ISaleReturnNumberGenerator _returnNumberGenerator = Substitute.For<ISaleReturnNumberGenerator>();
-    private readonly IFinancialOperationExecutor _executor = Substitute.For<IFinancialOperationExecutor>();
+    private readonly IFinancialOperationExecutor _executor = BusinessTestDoubles.RunningOperations<SaleReturnOperationOutcome>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly IItemRepository _itemRepository = Substitute.For<IItemRepository>();
     private readonly IInvoiceNumberAllocator _invoiceNumberAllocator = Substitute.For<IInvoiceNumberAllocator>();
@@ -48,6 +49,7 @@ public sealed class RecordSaleReturnGstCreditNoteTests
     public RecordSaleReturnGstCreditNoteTests()
     {
         _returnNumberGenerator.Generate(Arg.Any<DateOnly>()).Returns("RET-TEST-CN");
+        _saleRepository.ExistsAsync(Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(true);
         _saleRepository.LockForReturnMutationAsync(Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns(RowLockOutcome.Acquired);
         _invoiceNumberAllocator.AllocateAsync(Arg.Any<InvoiceSeriesKey>(), Arg.Any<CancellationToken>())
@@ -210,7 +212,8 @@ public sealed class RecordSaleReturnGstCreditNoteTests
                 SaleLineType.Goods,
                 SaleReturnCondition.Restockable,
                 approvedRefund,
-                approvedRefund == 0m ? "Exchange only" : null)]);
+                approvedRefund == 0m ? "Exchange only" : null)],
+            OperationKey: "return-1");
 
 #pragma warning disable CA1506 // Keep the existing fixture, setup and assertions together.
     private (User User, Shop Shop, Sale Sale, SaleItem SaleItem, InventoryBatch Batch) ArrangeDocumentedSale(

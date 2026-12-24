@@ -388,6 +388,33 @@ public sealed partial class SaleCancellationTests
         var session = await app.OpenAsync(s.ShopId, s.ActorId);
         return (s, app, session);
     }
+
+    [Fact]
+    public async Task PartialReturnWithoutTills_RetriedAfterALostReply_RefundsAndRestocksOnce()
+    {
+        var s = await SeedAsync();
+        await using var app = new TillTestContext(factory.MigratorConnectionString);
+        object PartialReturn(string? operationKey) => new
+        {
+            operationKey,
+            payoutDestination = "Refund",
+            items = new[] { new { saleItemId = s.Sale.Items[0].Id, quantity = 1m, condition = "Restockable" } },
+        };
+
+        using var keyless = await s.Client.PostAsJsonAsync($"/api/sales/{s.Sale.Id}/returns", PartialReturn(null));
+        Assert.Equal(HttpStatusCode.BadRequest, keyless.StatusCode);
+        Assert.Contains("Operation.InvalidKey", await keyless.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.False(await app.Db.SaleReturns.AnyAsync());
+
+        using var first = await s.Client.PostAsJsonAsync($"/api/sales/{s.Sale.Id}/returns", PartialReturn("retry-key"));
+        Assert.True(first.IsSuccessStatusCode, await first.Content.ReadAsStringAsync());
+        using var retry = await s.Client.PostAsJsonAsync($"/api/sales/{s.Sale.Id}/returns", PartialReturn("retry-key"));
+        Assert.True(retry.IsSuccessStatusCode, await retry.Content.ReadAsStringAsync());
+
+        Assert.Single(await app.Db.SaleReturns.ToArrayAsync());
+        Assert.Equal(9m, (await app.Db.InventoryBatches.SingleAsync()).Quantity);
+    }
+
     private static System.Text.Json.Nodes.JsonObject ReturnRequest(
         Seed s,
         Guid session,

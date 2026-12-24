@@ -83,6 +83,7 @@ public sealed partial class SupplierReturnWorkflowTests
                 $"/api/sales/{sale.GetProperty("saleId").GetGuid()}/returns",
                 new
                 {
+                    operationKey = Guid.NewGuid().ToString("N"),
                     payoutDestination = (int)ReturnPayoutDestination.Refund,
                     items = new[] { new {
                     saleItemId,

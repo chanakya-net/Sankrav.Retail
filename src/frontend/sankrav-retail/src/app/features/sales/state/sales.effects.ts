@@ -6,9 +6,13 @@ import {
 } from '../../../core/i18n/api-error-message.service';
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import type { Action } from '@ngrx/store';
 import {
   EMPTY,
+  type Observable,
   catchError,
+  concat,
+  defer,
   firstValueFrom,
   from,
   map,
@@ -137,10 +141,13 @@ export class SalesEffects {
           catchError((error) =>
             isScopeChangeError(error)
               ? EMPTY
-              : of(
-                  SalesActions.recordSaleReturnFailed({
-                    ...this.feedback(error, 'errors.sales.returnRecordFailed', saleReturnSourceErrorKey(error)),
-                  }),
+              : concat(
+                  of(
+                    SalesActions.recordSaleReturnFailed({
+                      ...this.feedback(error, 'errors.sales.returnRecordFailed', saleReturnSourceErrorKey(error)),
+                    }),
+                  ),
+                  this.reloadAfterFailedReturn(saleId),
                 ),
           ),
           // Durable settlement continues, while a left epoch can no longer update the store.
@@ -257,6 +264,16 @@ export class SalesEffects {
     if (problemCode((error as { error?: unknown } | null)?.error) === 'Sale.HsnCodeMismatch') {
       this.cartState.resetHsnCodes(refusal?.affectedItems ?? []);
     }
+  }
+
+  // The server may have saved the return although its reply was lost. Showing the sale as it stands now
+  // lets the next return start from there instead of repeating the unconfirmed one.
+  private reloadAfterFailedReturn(saleId: string): Observable<Action> {
+    return defer(() => this.saleService.getSaleById(saleId)).pipe(
+      map((sale) => SalesActions.loadSaleDetailSucceeded({ sale })),
+      catchError(() => EMPTY),
+      takeUntil(this.actions$.pipe(ofType(SalesActions.clearSaleDetail, SalesActions.loadSaleDetailRequested))),
+    );
   }
 
   private feedback(

@@ -66,6 +66,7 @@ public sealed partial class RestrictionPropagationTests
         var line = await db.SaleItems.Where(row => row.SaleId == saleId).Select(row => row.Id).SingleAsync();
         using var returned = await shop.Client.PostAsJsonAsync($"/api/sales/{saleId:D}/returns", new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.Refund,
             items = new[] { new { saleItemId = line, quantity = 2, lineType = (int)SaleLineType.Goods,
                 condition = (int)SaleReturnCondition.Restockable } },

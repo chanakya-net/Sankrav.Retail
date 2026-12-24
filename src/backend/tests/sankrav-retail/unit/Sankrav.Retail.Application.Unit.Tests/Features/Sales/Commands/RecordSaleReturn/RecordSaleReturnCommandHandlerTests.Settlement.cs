@@ -72,7 +72,8 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
                     SaleLineType.Service,
                     SaleReturnCondition.Restockable,
                     ApprovedRefundAmount: null,
-                    Notes: null)]),
+                    Notes: null)],
+                OperationKey: "return-1"),
             CancellationToken.None);
 
         Assert.True(result.IsError);
@@ -194,7 +195,8 @@ public sealed partial class RecordSaleReturnCommandHandlerTests
                         SaleReturnCondition.Wastage,
                         ApprovedRefundAmount: 25m,
                         Notes: "Damaged"),
-                ]),
+                ],
+                OperationKey: "return-1"),
             CancellationToken.None);
         return result;
     }

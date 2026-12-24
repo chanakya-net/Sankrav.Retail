@@ -223,6 +223,7 @@ public sealed partial class BusinessPostingPeriodClosureTests
         }
         using (var returned = await SendAsync(shop, HttpMethod.Post, $"/api/sales/{await SaleIdAsync(invoice)}/returns", new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int)ReturnPayoutDestination.Refund,
             items = new[] { new { saleItemId = await SaleLineIdAsync(
                 invoice), quantity = 1m, lineType = (int)SaleLineType.Goods, condition = (int)SaleReturnCondition.Restockable } },

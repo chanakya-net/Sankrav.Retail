@@ -202,7 +202,11 @@ public sealed partial class SaleCancellationConcurrencyTests
                 scope.ServiceProvider);
             var response = await handler.HandleAsync(
                 new(s.ActorId, s.ShopId, s.Sale.Id, ReturnPayoutDestination.Refund, null, null, null, null, null,
-                [new(s.Sale.Items[0].Id, 2m, SaleLineType.Goods, SaleReturnCondition.Restockable, null, null)]), CancellationToken.None);
+                [new(s.Sale.Items[0].Id, 2m, SaleLineType.Goods, SaleReturnCondition.Restockable, null, null)])
+                {
+                    OperationKey = "pre-lock-return",
+                },
+                CancellationToken.None);
             Assert.True(response.IsError);
             Assert.Equal("SaleReturn.SaleCancelled", response.FirstError.Code);
         }

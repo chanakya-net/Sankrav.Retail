@@ -204,6 +204,7 @@ public sealed partial class ReturnAccountingExportTests
         var earlier = await QueryAsync(db => db.SaleReturns.Where(r => r.SaleId == sale.SaleId).Select(r => r.Id).ToListAsync());
         using var response = await SendAsync(shop, HttpMethod.Post, $"/api/sales/{sale.SaleId}/returns", new
         {
+            operationKey = Guid.NewGuid().ToString("N"),
             payoutDestination = (int?)destination,
             dueReductionOverrideAmount = reduction,
             dueOverrideReason = reduction > 0m ? "Apply against customer dues" : null,
