@@ -32,7 +32,7 @@ public sealed class ShopLicenceFence(
             throw new InvalidOperationException("The shop licence fence requires a read-committed source transaction.");
         }
 
-        return WithinBudgetAsync(() => ReadUnderFenceAsync(shopId, action, cancellationToken), cancellationToken);
+        return WithinSavepointAsync(() => LockAndReadAsync(shopId, action, cancellationToken), cancellationToken);
     }
 
     internal Task<ErrorOr<Success>> EnterProjectionAsync(Guid accountId, Guid shopId, CancellationToken ct) =>
@@ -64,42 +64,42 @@ public sealed class ShopLicenceFence(
             return Result.Success;
         }, ct);
 
-    private async Task<ErrorOr<ShopLicenceLease>> ReadUnderFenceAsync(Guid shopId, LicenceAction action, CancellationToken ct)
+    private async Task<ErrorOr<Held<ShopLicenceLease>>> LockAndReadAsync(Guid shopId, LicenceAction action, CancellationToken ct)
     {
-        // Raw SQL reason: Pending EF conversion: preserve this legacy query's snapshot, null and authorization semantics until converted.
-        var scope = await db.Database.SqlQuery<Guid?>(
-            $"SELECT nullif(current_setting('app.active_shop_id', true), '')::uuid AS \"Value\"").SingleAsync(ct);
-        if (scope != shopId)
+        if (await LockShopAsync(shopId, ct) is not { } entry)
         {
             return LicenceErrors.ScopeMismatch;
         }
 
-        // Discover the account before taking either lock. An initial projection can appear between
-        // this read and the shop lock. Retry if the binding changed, so we never lock shop then account.
-        var shops = db.Set<ShopLicenseState>().AsNoTracking().Where(row => row.ShopId == shopId);
-        var accountId = await shops.Select(row => (Guid?)row.AccountId).SingleOrDefaultAsync(ct);
-        await LockAsync(accountId, shopId, shared: true, ct);
-
-        var shop = await shops.SingleOrDefaultAsync(ct);
+        // A separate statement, so its snapshot sees a projection that committed while we waited for the lock.
+        // Every writer of these rows holds the fence exclusively, so one snapshot reads them all.
+        var accountId = entry.AccountId;
+        var row = await (
+            from state in db.Set<ShopLicenseState>().AsNoTracking()
+            where state.ShopId == shopId
+            join evidence in ShopLicenceFacts.Query(db, shopId) on state.ShopId equals evidence.ShopId
+            join restriction in db.Set<AccountLicenseRestriction>() on state.AccountId equals restriction.AccountId into restrictions
+            from restriction in restrictions.DefaultIfEmpty()
+            select new { Shop = state, Account = restriction, Facts = evidence }).SingleOrDefaultAsync(ct);
+        var shop = row?.Shop;
         if (shop?.AccountId != accountId)
         {
             return LicenceErrors.Busy;
         }
 
-        if (shop is { Basis: "Paid", TermId: { } paidTerm })
+        var facts = row?.Facts;
+        if (shop is not null && facts?.CutoffAt is { } cutoff)
         {
-            await ApplyExceptionCutoffAsync(shop, paidTerm, ct);
+            ApplyExceptionCutoff(shop, cutoff);
         }
 
-        var account = accountId is { } id
-            ? await db.Set<AccountLicenseRestriction>().AsNoTracking().SingleOrDefaultAsync(row => row.AccountId == id, ct)
-            : null;
-        var proofs = shop is null ? null : await ReadProofIssuanceAsync(shopId, ct);
+        var account = row?.Account;
+        var proofs = facts is null ? null : new LicenseProofIssuance(facts.ShopIssuedAt, facts.AccountIssuedAt);
         // A sibling can advance the shared account head; the shop's own slot activation still gates its trading.
-        var pending = await CoverageActivationEvidence.IsPendingAsync(db, shop, ct);
+        var pending = await CoverageActivationEvidence.IsPendingAsync(db, shop, facts, ct);
         var now = clock.GetUtcNow();
         var enforcementEnabled = enforcementOptions?.CurrentValue.EnforcementEnabled == true;
-        return new ShopLicenceLease(shopId, accountId, account?.Revision, shop?.Revision,
+        var lease = new ShopLicenceLease(shopId, accountId, account?.Revision, shop?.Revision,
             policy.Decide(action, shop, account, proofs, now, pending, enforcementEnabled))
         {
             Reevaluate = () => policy.Decide(
@@ -119,6 +119,37 @@ public sealed class ShopLicenceFence(
             AccountEvidenceId = account?.EvidenceId,
             ShopEvidenceId = shop?.EvidenceId,
         };
+        return new Held<ShopLicenceLease>(lease, entry.PreviousTimeout);
+    }
+
+    /// <summary>
+    /// Sets the brief lock budget, finds the shop's account, and takes the shared account lock and then the shop lock,
+    /// in one round trip. Returns null, with nothing locked, when the transaction is not scoped to this shop.
+    /// </summary>
+    private async Task<FenceEntry?> LockShopAsync(Guid shopId, CancellationToken ct)
+    {
+        var budget = DatabaseLockTimeouts.Value(db, LockWait.Brief);
+
+        // Each step reads the one before it, so the budget is in force before the first lock. An initial projection can
+        // appear between the account read and the shop lock. The caller checks the binding again under the lock and
+        // reports a change as busy, so we never lock shop then account. Do not compose over this query: PostgreSQL
+        // could then drop the unread lock column.
+        // Raw SQL reason: PostgreSQL transaction settings and advisory locks have no LINQ form, and their order matters.
+        return (await db.Database.SqlQuery<FenceEntry>($"""
+            WITH before AS MATERIALIZED (
+                SELECT current_setting('lock_timeout') AS previous_timeout,
+                    nullif(current_setting('app.active_shop_id', true), '')::uuid AS scope
+            ), budgeted AS MATERIALIZED (
+                SELECT previous_timeout, scope, set_config('lock_timeout', {budget}, true) AS budget FROM before
+            ), bound AS MATERIALIZED (
+                SELECT previous_timeout,
+                    (SELECT s.account_id FROM public.shop_license_states s WHERE s.shop_id = {shopId}) AS account_id
+                FROM budgeted WHERE scope = {shopId} AND budget IS NOT NULL
+            )
+            SELECT previous_timeout, account_id,
+                public.take_merchant_licence_fence(account_id, {shopId}, true) IS NULL AS void_result
+            FROM bound
+            """).ToListAsync(ct)).SingleOrDefault();
     }
 
     private static bool HasUndatedTradingRestriction(ShopLicenseState? shop, AccountLicenseRestriction? account) =>
@@ -138,20 +169,8 @@ public sealed class ShopLicenceFence(
             ? await AppliedAllowanceAsync(shop, term, now, ct) ?? shop.MemberAllowance
             : shop?.MemberAllowance;
 
-    private async Task ApplyExceptionCutoffAsync(ShopLicenseState shop, Guid termId, CancellationToken ct)
+    private static void ApplyExceptionCutoff(ShopLicenseState shop, DateTimeOffset end)
     {
-        // Raw SQL reason: Pending EF conversion: preserve this legacy query's snapshot, null and authorization semantics until converted.
-        var cutoff = await db.Database.SqlQuery<DateTimeOffset?>($"""
-            SELECT least(public.transfer_source_cutoff({shop.ShopId},{shop.AffiliationRequestId}),min(cutoff_at)) AS "Value"
-            FROM public.merchant_coverage_exception_cutoffs
-            WHERE shop_id = {shop.ShopId} AND account_id = {shop.AccountId}
-                AND affiliation_request_id = {shop.AffiliationRequestId} AND term_id = {termId}
-            """).SingleAsync(ct);
-        if (cutoff is not { } end)
-        {
-            return;
-        }
-
         var nextEnd = shop.AccessEndsAt is { } current && current < end ? current : end;
         var nextBoundary = shop.NextBoundary is { } bound && bound < end ? bound : end;
         shop.Apply(shop.Revision, shop.UpstreamVerifiedAt, shop.State, shop.TermId, shop.Basis, shop.StartsAt,
@@ -223,20 +242,23 @@ public sealed class ShopLicenceFence(
             (DateTimeOffset?)persistedRow.AccountIssuedAt))
         .ToListAsync(ct)).SingleOrDefault();
 
-    private async Task<ErrorOr<T>> WithinBudgetAsync<T>(Func<Task<ErrorOr<T>>> acquire, CancellationToken ct)
+    private Task<ErrorOr<T>> WithinBudgetAsync<T>(Func<Task<ErrorOr<T>>> acquire, CancellationToken ct) =>
+        WithinSavepointAsync<T>(async () =>
+        {
+            var previous = await db.ReadLockTimeoutAsync(ct);
+            await db.SetLockTimeoutAsync(LockWait.Brief, ct);
+            var result = await acquire();
+            return result.IsError ? result.Errors : new Held<T>(result.Value, previous);
+        }, ct);
+
+    private async Task<ErrorOr<T>> WithinSavepointAsync<T>(Func<Task<ErrorOr<Held<T>>>> acquire, CancellationToken ct)
     {
         var transaction = Transaction;
         await transaction.CreateSavepointAsync(Savepoint, ct);
-        ErrorOr<T> result;
+        ErrorOr<Held<T>> result;
         try
         {
-            var previous = await db.ReadLockTimeoutAsync(ct);
-            await SetTimeoutAsync(DatabaseLockTimeouts.Value(db, LockWait.Brief), ct);
             result = await acquire();
-            if (!result.IsError)
-            {
-                await SetTimeoutAsync(previous, ct);
-            }
         }
         catch (Exception error) when (error.GetBaseException() is PostgresException { SqlState: PostgresErrorCodes.LockNotAvailable })
         {
@@ -253,13 +275,11 @@ public sealed class ShopLicenceFence(
         if (result.IsError)
         {
             await UndoAsync(transaction);
-        }
-        else
-        {
-            await transaction.ReleaseSavepointAsync(Savepoint, CancellationToken.None);
+            return result.Errors;
         }
 
-        return result;
+        await RestoreTimeoutAndReleaseAsync(result.Value.PreviousTimeout);
+        return result.Value.Value;
     }
 
     private IDbContextTransaction Transaction => db.Database.CurrentTransaction
@@ -272,12 +292,20 @@ public sealed class ShopLicenceFence(
         CancellationToken ct) => db.TakeMerchantLicenceFence(accountId, shopId, shared)
         .SingleAsync(ct);
 
-    private Task<int> SetTimeoutAsync(string timeout, CancellationToken ct) =>
-        db.SetLocalConfigAsync("lock_timeout", timeout, ct);
+    // Cancellation must not leave the brief budget or the savepoint in the caller's open transaction.
+    // Raw SQL reason: PostgreSQL restores the caller's exact lock timeout and releases the savepoint in one round trip.
+    private Task<int> RestoreTimeoutAndReleaseAsync(string previousTimeout) =>
+        db.Database.ExecuteSqlAsync(
+            $"SELECT set_config('lock_timeout', {previousTimeout}, true); RELEASE SAVEPOINT shop_licence_fence",
+            CancellationToken.None);
 
     private static async Task UndoAsync(IDbContextTransaction transaction)
     {
         await transaction.RollbackToSavepointAsync(Savepoint, CancellationToken.None);
         await transaction.ReleaseSavepointAsync(Savepoint, CancellationToken.None);
     }
+
+    private sealed record FenceEntry(string PreviousTimeout, Guid? AccountId);
+
+    private readonly record struct Held<T>(T Value, string PreviousTimeout);
 }

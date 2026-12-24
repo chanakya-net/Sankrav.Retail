@@ -28,7 +28,8 @@ public sealed partial class ProtectedHistoryAccessLicensingTests(PostgreSqlTestF
         RSA key,
         Action<IServiceCollection>? configure = null,
         bool productionLockBudgets = false,
-        string? databaseName = null)
+        string? databaseName = null,
+        (string Host, int Port)? runtimePooler = null)
     {
         var host = new ApiWebApplicationFactory(fixture, services =>
         {
@@ -42,7 +43,10 @@ public sealed partial class ProtectedHistoryAccessLicensingTests(PostgreSqlTestF
                 PublicKeys = new() { ["protected-history-access-source"] = key.ExportSubjectPublicKeyInfoPem() },
             }));
             configure?.Invoke(services);
-        }, runtimeIdentityOutsideRequests: true, productionLockBudgets: productionLockBudgets, databaseName: databaseName);
+        }, runtimeIdentityOutsideRequests: true, productionLockBudgets: productionLockBudgets, databaseName: databaseName)
+        {
+            RuntimePooler = runtimePooler,
+        };
         if (databaseName is null)
         {
             _migratorConnection = () => host.MigratorConnectionString;

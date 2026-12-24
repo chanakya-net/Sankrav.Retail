@@ -84,8 +84,9 @@ Sankrav.Retail.Infrastructure/Licensing/OfflineLicenceEvidenceStore.cs::RetainKe
 Sankrav.Retail.Infrastructure/Licensing/OfflineLicenceEvidenceStore.cs::TryInsertPermitAsync=1
 Sankrav.Retail.Infrastructure/Licensing/ReplacementActivationGate.cs::CheckAsync=1
 Sankrav.Retail.Infrastructure/Licensing/ReplacementActivationGate.cs::RecordAsync=1
-Sankrav.Retail.Infrastructure/Licensing/ShopLicenceFence.cs::ApplyExceptionCutoffAsync=1
-Sankrav.Retail.Infrastructure/Licensing/ShopLicenceFence.cs::ReadUnderFenceAsync=1
+Sankrav.Retail.Infrastructure/Licensing/ShopLicenceFacts.cs::Query=1
+Sankrav.Retail.Infrastructure/Licensing/ShopLicenceFence.cs::LockShopAsync=1
+Sankrav.Retail.Infrastructure/Licensing/ShopLicenceFence.cs::RestoreTimeoutAndReleaseAsync=1
 Sankrav.Retail.Infrastructure/Licensing/SlotActivationGate.cs::RecordAsync=1
 Sankrav.Retail.Infrastructure/Repositories/CreditNoteRepository.cs::GetByCodeForUpdateWithRedemptionsAsync=1
 Sankrav.Retail.Infrastructure/Repositories/CustomerRepository.cs::LockForCreditAsync=1
