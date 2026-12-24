@@ -75,8 +75,11 @@ public sealed partial class Gstr2bImportTests
     private sealed class ReportQueryCounter : DbCommandInterceptor
     {
         private int count;
+        private int statementReads;
 
         internal int Take() => Interlocked.Exchange(ref count, 0);
+
+        internal int TakeStatementReads() => Interlocked.Exchange(ref statementReads, 0);
 
         public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
             DbCommand command,
@@ -87,6 +90,11 @@ public sealed partial class Gstr2bImportTests
             if (command.CommandText.Contains("gstr2b_", StringComparison.Ordinal))
             {
                 Interlocked.Increment(ref count);
+            }
+
+            if (command.CommandText.Contains("raw_document", StringComparison.Ordinal))
+            {
+                Interlocked.Increment(ref statementReads);
             }
 
             return ValueTask.FromResult(result);

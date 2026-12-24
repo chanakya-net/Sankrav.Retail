@@ -59,6 +59,24 @@ public sealed partial class Gstr2bImportTests
     }
 
     [Fact]
+    public async Task Worksheet_DoesNotLoadTheRawStatementWithoutAmendments()
+    {
+        using var shop = await OpenShopAsync();
+        Clock.Set(Utc(2026, 11, 18, 8, 0));
+        var gstin = await ReadGstinAsync(shop);
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var counter = scope.ServiceProvider.GetServices<IInterceptor>().OfType<ReportQueryCounter>().Single();
+        await ImportAsync(shop, Statement(gstin, TestTaxProfile.NewGstin(), 100m), Guid.NewGuid());
+        counter.TakeStatementReads();
+
+        using var worksheet = await GetJsonAsync(shop, "/api/gst-returns/gstr3b?period=2026-10");
+
+        var portal = FindWorksheetRow(worksheet.RootElement, "R4A5").GetProperty("autoPopulated");
+        Assert.Equal(9m, portal.GetProperty("cgst").GetDecimal());
+        Assert.Equal(0, counter.TakeStatementReads());
+    }
+
+    [Fact]
     public async Task Worksheet_ShowsBookCreditHeldWhenMatchedTaxExceedsTheStatementWithinTolerance()
     {
         using var shop = await OpenShopAsync();
