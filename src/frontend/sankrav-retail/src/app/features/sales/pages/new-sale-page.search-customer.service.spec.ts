@@ -173,7 +173,7 @@ describe('NewSalePageSearchCustomerService', () => {
     const customers = signal<Customer[]>([]);
     const loadingCustomers = signal(true);
     const reachable = signal(true);
-    const directory = vi.fn(() =>
+    const search = vi.fn(() =>
       of({
         items: [
           { ...customer('late'), name: 'Same' },
@@ -195,7 +195,7 @@ describe('NewSalePageSearchCustomerService', () => {
       imports: [ReactiveFormsModule],
       providers: [
         TestNewSalePageSearchCustomerService,
-        { provide: CustomerService, useValue: { getDirectory: directory, getCustomer: byId } },
+        { provide: CustomerService, useValue: { searchCustomers: search, getCustomer: byId } },
         { provide: ActivatedRoute, useValue: route },
         { provide: Router, useValue: router },
         { provide: AuthService, useValue: { session: signal({ activeShopId: 'shop-1' }) } },
@@ -242,7 +242,7 @@ describe('NewSalePageSearchCustomerService', () => {
     });
 
     const service = TestBed.inject(TestNewSalePageSearchCustomerService);
-    return { customers, loadingCustomers, service, directory, byId, reachable };
+    return { customers, loadingCustomers, service, search, byId, reachable };
   }
 
   function offlineSalesProvider() {
@@ -283,22 +283,20 @@ describe('NewSalePageSearchCustomerService', () => {
     };
   }
 
-  it('restores a route customer by exact ID without loading any directory page', () => {
-    const { service, directory, byId } = buildService('c1');
+  it('restores a route customer by exact ID without searching', () => {
+    const { service, search, byId } = buildService('c1');
     service.applyRouteCustomerPreselection();
     expect(byId).toHaveBeenCalledWith('c1');
-    expect(directory).not.toHaveBeenCalled();
+    expect(search).not.toHaveBeenCalled();
     expect(service.selectedCustomerId()).toBe('c1');
   });
 
   it('selects late-page duplicate names by ID and preserves selection through a new search', () => {
     vi.useFakeTimers();
-    const { service, directory } = buildService(null);
+    const { service, search } = buildService(null);
     service.onFilterCustomerName({ query: 'Same' });
     vi.advanceTimersByTime(250);
-    expect(directory).toHaveBeenCalledWith(
-      expect.objectContaining({ search: 'Same', status: 'active', pageSize: 20 }),
-    );
+    expect(search).toHaveBeenCalledWith('Same');
     service.onCustomerSuggestionSelected(
       customerOptionLabel({ ...customer('late-2'), name: 'Same' }),
     );
@@ -327,21 +325,21 @@ describe('NewSalePageSearchCustomerService', () => {
     vi.useRealTimers();
   });
 
-  it('makes no directory request when connectivity is lost during the online search debounce', () => {
+  it('makes no search request when connectivity is lost during the online search debounce', () => {
     vi.useFakeTimers();
-    const { service, directory, byId, reachable } = buildService(null);
+    const { service, search, byId, reachable } = buildService(null);
     service.onFilterCustomerName({ query: 'Same' });
     reachable.set(false);
     vi.advanceTimersByTime(250);
     expect(service.isOfflineMode()).toBe(true);
-    expect(directory).not.toHaveBeenCalled();
+    expect(search).not.toHaveBeenCalled();
     expect(byId).not.toHaveBeenCalled();
     service.onDestroy();
     vi.useRealTimers();
   });
 
-  it('searches the owned snapshot offline without any directory or ID request', () => {
-    const { service, directory, byId } = buildService('c1');
+  it('searches the owned snapshot offline without any search or ID request', () => {
+    const { service, search, byId } = buildService('c1');
     vi.spyOn(service, 'isOfflineMode').mockReturnValue(true);
     (TestBed.inject(OfflineSaleStateService).offlineCustomers).set([
       { customerId: 'offline-id', name: 'Same', phoneNumber: '123' },
@@ -351,7 +349,7 @@ describe('NewSalePageSearchCustomerService', () => {
     expect(service.customerNameSuggestions()).toEqual(['Same · 123 · offline-id']);
     service.onCustomerSuggestionSelected('Same · 123 · offline-id');
     expect(service.selectedCustomerId()).toBe('offline-id');
-    expect(directory).not.toHaveBeenCalled();
+    expect(search).not.toHaveBeenCalled();
     expect(byId).not.toHaveBeenCalled();
   });
 

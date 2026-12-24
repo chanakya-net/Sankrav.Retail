@@ -269,6 +269,12 @@ export interface KeyedRecordCustomerPaymentRequest extends RecordCustomerPayment
   operationKey: string;
 }
 
+export type CustomerSearchMatch = Pick<Customer, 'customerId' | 'name' | 'phoneNumber'>;
+
+export interface CustomerSearchResult {
+  items: readonly CustomerSearchMatch[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -282,6 +288,11 @@ export class CustomerService {
     return this.http.get<CustomerDirectoryPage>(`${this.apiUrl}/directory`, {
       params: directoryParams(query),
     });
+  }
+
+  /** The first active matches for a picker, without the balances and shop totals of the directory. */
+  searchCustomers(search: string): Observable<CustomerSearchResult> {
+    return this.http.get<CustomerSearchResult>(`${this.apiUrl}/search`, { params: { search } });
   }
 
   getCustomer(customerId: string): Observable<Customer> {

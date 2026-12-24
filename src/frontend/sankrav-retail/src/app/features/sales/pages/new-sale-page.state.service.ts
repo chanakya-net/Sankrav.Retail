@@ -4,7 +4,7 @@ import { of } from 'rxjs';
 import { TillContextService } from '../../tills/services/till-context.service';
 import { ShopGstCatalogueContextService } from '../../../shared/gst/shop-gst-catalogue-context.service';
 import { ShopContextService } from '../../../core/context/shop-context.service';
-import { type Customer, CustomerService } from '../../customers/services/customer.service';
+import { type CustomerSearchMatch, CustomerService } from '../../customers/services/customer.service';
 import { RemotePartySearch } from '../../../shared/models/remote-party-search';
 import { customerOptionLabel } from '../../../shared/models/party-directory.models';
 import type { AffectedSaleItem } from '../../../core/i18n/api-error-message.service';
@@ -180,14 +180,7 @@ export abstract class NewSalePageStateService {
       }));
     }
 
-    return this.customers()
-      .filter((customer) => customer.isActive)
-      .map((customer) => ({
-        customerId: customer.customerId,
-        name: customer.name,
-        phoneNumber: customer.phoneNumber,
-        address: customer.address,
-      }));
+    return this.customers();
   });
   readonly syncStatus = computed<SyncStatus>(() => ({
     snapshotAgeHours: this.snapshotAgeHours(),
@@ -279,13 +272,11 @@ export abstract class NewSalePageStateService {
   readonly lastMutationSucceeded = this.salesFacade.lastMutationSucceeded;
   readonly lastMutationType = this.salesFacade.lastMutationType;
   readonly lastRecordedSale = this.salesFacade.lastRecordedSale;
-  protected readonly onlineCustomerSearch = new RemotePartySearch<Customer>(
+  protected readonly onlineCustomerSearch = new RemotePartySearch<CustomerSearchMatch>(
     (search) =>
       this.isOfflineMode()
         ? of({ items: [] })
-        : this.injector
-            .get(CustomerService)
-            .getDirectory({ search, status: 'active', pageNumber: 1, pageSize: 20 }),
+        : this.injector.get(CustomerService).searchCustomers(search),
     () => this.partyContext.epoch(),
     (items) => {
       if (!this.isOfflineMode()) this.customerNameSuggestions.set(items.map(customerOptionLabel));

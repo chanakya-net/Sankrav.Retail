@@ -46,6 +46,17 @@ describe('CustomerService', () => {
     httpMock.expectOne((req) => req.url.endsWith('/customers/late-id')).flush({});
   });
 
+  it('searches customers for a picker without loading the directory', () => {
+    const match = { customerId: 'c1', name: 'Alice', phoneNumber: '+9198' };
+    const found = vi.fn();
+    service.searchCustomers('Al %').subscribe(found);
+    const request = httpMock.expectOne((req) => req.url.endsWith('/customers/search'));
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('search')).toBe('Al %');
+    request.flush({ items: [match] });
+    expect(found).toHaveBeenCalledWith({ items: [match] });
+  });
+
   it('getCustomers performs GET to /customers', () => {
     const customers = [
       {

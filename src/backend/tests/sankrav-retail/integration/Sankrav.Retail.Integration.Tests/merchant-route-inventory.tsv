@@ -104,6 +104,7 @@ business	POST	/api/credit-notes/{code}/void	schemes=(default);requirements=authe
 business	GET	/api/customers	schemes=(default);requirements=authenticated	-	-	-	licence=History;suspension=request
 business	POST	/api/customers	schemes=(default);requirements=authenticated	-	-	-	licence=OperationalCapacity;suspension=recover-then-source
 business	GET	/api/customers/directory	schemes=(default);requirements=authenticated	-	-	-	licence=History;suspension=request
+business	GET	/api/customers/search	schemes=(default);requirements=authenticated	-	-	-	licence=History;suspension=request
 business	GET	/api/customers/{customerId:guid}	schemes=(default);requirements=authenticated	-	-	-	licence=History;suspension=request
 business	PUT	/api/customers/{customerId:guid}	schemes=(default);requirements=authenticated	-	-	-	licence=OperationalCapacity;suspension=request
 business	GET	/api/customers/{customerId:guid}/account	schemes=(default);requirements=authenticated,claim:active_shop_role=Manager|Owner	-	-	-	licence=History;suspension=request

@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
 
-import { customerDirectoryResponse } from '../support/party-directory-mock';
+import { customerDirectoryResponse, customerSearchResponse } from '../support/party-directory-mock';
 import { accessibilityFixtures, CUSTOMER } from './accessibility-localization-fixtures';
 import { session, SHOP_A, startPurchaseReceivingServer } from './purchase-receiving-server';
 
@@ -57,6 +57,8 @@ async function installFixture(page: Page) {
   });
   await page.route(/\/api\/customers\/directory(?:\?|$)/, (route) =>
     respond(route, customerDirectoryResponse(customers, new URL(route.request().url())), 200));
+  await page.route(/\/api\/customers\/search(?:\?|$)/, (route) =>
+    respond(route, customerSearchResponse(customers, new URL(route.request().url())), 200));
   await page.route('**/api/customers', (route) => {
     if (route.request().method() !== 'POST') return route.fallback();
     if (state.writeDenial) {
@@ -202,7 +204,7 @@ test('CustomerCreationGate expired checkout accepts walk-in text without creatin
   const phone = checkoutCustomer.locator('input[type="tel"]');
   const search = page.waitForResponse((response) => {
     const url = new URL(response.url());
-    return url.pathname === '/api/customers/directory' && url.searchParams.get('search') === 'Unknown buyer';
+    return url.pathname === '/api/customers/search' && url.searchParams.get('search') === 'Unknown buyer';
   });
   await name.fill('Unknown buyer');
   await search;

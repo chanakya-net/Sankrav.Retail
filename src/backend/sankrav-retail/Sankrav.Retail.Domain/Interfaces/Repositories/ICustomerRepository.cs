@@ -10,6 +10,13 @@ public interface ICustomerRepository : IRepository<Customer>
         Guid shopId,
         PartyDirectoryQuery query,
         CancellationToken cancellationToken = default);
+
+    /// <summary>The first active matches by name, by the directory's match rule, read in one query.</summary>
+    Task<IReadOnlyList<CustomerSearchMatch>> SearchActiveAsync(
+        Guid shopId,
+        string? search,
+        int limit,
+        CancellationToken cancellationToken = default);
     Task<CustomerDirectorySummary> GetDirectorySummaryAsync(
         Guid shopId,
         UtcDateWindow month,

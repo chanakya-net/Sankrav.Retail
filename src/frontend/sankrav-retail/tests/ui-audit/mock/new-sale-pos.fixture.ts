@@ -1,4 +1,4 @@
-import { customerDirectoryResponse } from '../support/party-directory-mock';
+import { customerDirectoryResponse, customerSearchResponse } from '../support/party-directory-mock';
 import { expect, type Locator, type Page, type Route } from '@playwright/test';
 
 import { mockExternalRequests, waitForStablePage } from '../support/audit-page';
@@ -76,9 +76,11 @@ async function installPosRoutes(page: Page, options: PosScenarioOptions): Promis
       body: JSON.stringify(
         url.pathname.endsWith('/directory')
           ? customerDirectoryResponse([customer], url)
-          : url.pathname.endsWith('/customers')
-            ? [customer]
-            : customer,
+          : url.pathname.endsWith('/search')
+            ? customerSearchResponse([customer], url)
+            : url.pathname.endsWith('/customers')
+              ? [customer]
+              : customer,
       ),
     });
   });

@@ -391,6 +391,10 @@ async function fulfillPaletteRouteMock(route: Route, path: string): Promise<void
     await fulfillJson(route, MOCK_TILL_SESSION);
     return;
   }
+  if (path === '/api/customers/search') {
+    await fulfillJson(route, { items: [] });
+    return;
+  }
   if (path === '/api/customers/directory') {
     await fulfillJson(route, customerDirectoryResponse([], new URL(route.request().url())));
     return;

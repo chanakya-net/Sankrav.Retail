@@ -1,5 +1,5 @@
 import { observeOnlyShopSetup } from './shop-setup-mock';
-import { customerDirectoryResponse } from './party-directory-mock';
+import { customerDirectoryResponse, customerSearchResponse } from './party-directory-mock';
 import type { Page } from '@playwright/test';
 import { getSupplierDefaults, createSupplierRouteHandler } from './suppliers-mock';
 import {
@@ -288,6 +288,10 @@ export async function mockExternalRequests(
       return;
     }
 
+    if (requestUrl.pathname === '/api/customers/search') {
+      await fulfillJson(route, customerSearchResponse(customers, requestUrl));
+      return;
+    }
     if (['/api/customers', '/api/customers/directory'].includes(requestUrl.pathname)) {
       if (route.request().method() === 'GET') {
         if (customersListState === 'loading') await delay(1_000);

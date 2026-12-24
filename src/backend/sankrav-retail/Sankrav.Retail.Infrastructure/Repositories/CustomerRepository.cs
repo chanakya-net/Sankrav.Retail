@@ -17,16 +17,7 @@ internal sealed class CustomerRepository(ApplicationDbContext context)
         PartyDirectoryQuery query,
         CancellationToken cancellationToken = default)
     {
-        var parties = DbSet.AsNoTracking().Where(p => p.ShopId == shopId);
-        var search = query.Search?.Trim();
-        if (!string.IsNullOrEmpty(search))
-        {
-            var pattern = PartyDirectorySearch.Pattern(search);
-            parties = parties.Where(p => EF.Functions.ILike(p.Name, pattern, "\\")
-                || EF.Functions.ILike(p.PhoneNumber, pattern, "\\")
-                || EF.Functions.ILike((p.Address ?? ""), pattern, "\\")
-                || EF.Functions.ILike(p.Id.ToString(), pattern, "\\"));
-        }
+        var parties = Matching(shopId, query.Search);
         var status = query.Status.Trim().ToLowerInvariant();
         if (status != "all")
         {
@@ -37,6 +28,35 @@ internal sealed class CustomerRepository(ApplicationDbContext context)
         var items = await parties.OrderBy(p => p.Name).ThenBy(p => p.Id)
             .Skip(checked((query.PageNumber - 1) * query.PageSize)).Take(query.PageSize).ToListAsync(cancellationToken);
         return new(items, count, query.PageNumber, query.PageSize);
+    }
+
+    public async Task<IReadOnlyList<CustomerSearchMatch>> SearchActiveAsync(
+        Guid shopId,
+        string? search,
+        int limit,
+        CancellationToken cancellationToken = default) =>
+        await Matching(shopId, search)
+            .Where(p => p.IsActive)
+            .OrderBy(p => p.Name)
+            .ThenBy(p => p.Id)
+            .Take(limit)
+            .Select(p => new CustomerSearchMatch(p.Id, p.Name, p.PhoneNumber))
+            .ToListAsync(cancellationToken);
+
+    private IQueryable<Customer> Matching(Guid shopId, string? search)
+    {
+        var parties = DbSet.AsNoTracking().Where(p => p.ShopId == shopId);
+        var term = search?.Trim();
+        if (string.IsNullOrEmpty(term))
+        {
+            return parties;
+        }
+
+        var pattern = PartyDirectorySearch.Pattern(term);
+        return parties.Where(p => EF.Functions.ILike(p.Name, pattern, "\\")
+            || EF.Functions.ILike(p.PhoneNumber, pattern, "\\")
+            || EF.Functions.ILike((p.Address ?? ""), pattern, "\\")
+            || EF.Functions.ILike(p.Id.ToString(), pattern, "\\"));
     }
 
     public async Task<CustomerDirectorySummary> GetDirectorySummaryAsync(

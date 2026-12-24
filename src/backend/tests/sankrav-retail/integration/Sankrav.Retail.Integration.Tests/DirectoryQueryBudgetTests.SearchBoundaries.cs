@@ -33,6 +33,48 @@ public sealed partial class DirectoryQueryBudgetTests
     }
 
     [Fact]
+    public async Task CustomerSearch_ListsTheFirstActiveMatches_WithoutBalancesOrShopTotals()
+    {
+        await Seed(50);
+        await using (var db = Owner())
+        {
+            var foreignShop = Shop.Create("Other", "Road", "City", "State", "560001", null, null, null);
+            db.AddRange(foreignShop, Customer.Create(foreignShop.Id, "Same name", "999", null));
+            await db.SaveChangesAsync();
+        }
+
+        Assert.Empty((await Get("/api/customers/search?search=999")).GetProperty("items").EnumerateArray());
+        var directory = await Get("/api/customers/directory?search=same&status=active&pageSize=20");
+        using var observed = ObserveRequest();
+
+        var found = await Get("/api/customers/search?search=same");
+
+        Assert.Equal(20, found.GetProperty("items").GetArrayLength());
+        Assert.Equal(CustomerIds(directory), CustomerIds(found));
+        Assert.Equal(["items"], found.EnumerateObject().Select(p => p.Name));
+        Assert.All(
+            found.GetProperty("items").EnumerateArray(),
+            item => Assert.Equal(["customerId", "name", "phoneNumber"], item.EnumerateObject().Select(p => p.Name)));
+        Assert.Single(observed.Reads, read => read.Sql.Contains("FROM customers", StringComparison.Ordinal));
+        Assert.DoesNotContain(observed.Reads, read => read.Sql.Contains("ledger_entries", StringComparison.Ordinal));
+        Assert.DoesNotContain(observed.Reads, read => read.Sql.Contains("FROM sales", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task CustomerSearch_TreatsWildcardsAsText_AndRejectsAnOverlongTerm()
+    {
+        await Seed();
+        var literal = await Get($"/api/customers/search?search={Uri.EscapeDataString("  TARGET %_\\  ")}");
+        Assert.Single(literal.GetProperty("items").EnumerateArray());
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            (await _client.GetAsync($"/api/customers/search?search={new string('x', 201)}")).StatusCode);
+    }
+
+    private static IEnumerable<Guid> CustomerIds(JsonElement page) =>
+        page.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("customerId").GetGuid());
+
+    [Fact]
     public async Task DirectoryAndIdReads_RejectSuspendedLiveMembership()
     {
         await Seed(1);
@@ -44,6 +86,7 @@ public sealed partial class DirectoryQueryBudgetTests
         await db.SaveChangesAsync();
         foreach (var url in new[] {
             "/api/customers/directory",
+            "/api/customers/search",
             "/api/suppliers/directory",
             $"/api/customers/{customer.Id}",
             $"/api/suppliers/{supplier.Id}" })

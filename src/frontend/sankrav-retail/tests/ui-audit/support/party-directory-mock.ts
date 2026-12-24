@@ -50,6 +50,16 @@ export function customerDirectoryResponse<T extends Customer>(items: readonly T[
     },
   };
 }
+export function customerSearchResponse<T extends Customer>(items: readonly T[], url: URL) {
+  const active = items.filter((x) => x.isActive);
+  return {
+    items: customerDirectoryResponse(active, url).items.map(({ customerId, name, phoneNumber }) => ({
+      customerId,
+      name,
+      phoneNumber,
+    })),
+  };
+}
 type Supplier = Party & {
   supplierId: string;
   isSystem: boolean;
