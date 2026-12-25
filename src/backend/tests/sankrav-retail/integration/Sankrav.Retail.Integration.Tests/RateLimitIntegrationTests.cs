@@ -202,7 +202,7 @@ public sealed partial class RateLimitIntegrationTests(PostgreSqlTestFixture fixt
     }
 
     /// <summary>
-    /// The deployed shape: Container Apps ingress in front of the web container's proxy, so two
+    /// Hosting with an ingress in front of the web container's proxy, so two
     /// trusted hops, from addresses that are not published. Only the two right-most entries are
     /// read; whatever a caller writes to the left of them is not where it is counted from.
     /// </summary>

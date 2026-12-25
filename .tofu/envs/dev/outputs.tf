@@ -1,10 +1,10 @@
 output "identities" {
-  description = "Runtime and migrator identities for Phase 7.3 and Phase 10"
+  description = "Runtime and migrator identities"
   value       = module.workload_identities.identities
 }
 
 output "key_vault" {
-  description = "Vault name and base URI for Phase 9 entry and Phase 10 references"
+  description = "Vault name, base URI and signing key"
   value = {
     name               = module.key_vault.name
     id                 = module.key_vault.id
@@ -13,35 +13,8 @@ output "key_vault" {
   }
 }
 
-output "container_apps" {
-  description = "Environment workload resources and outbound database firewall inputs"
-  value = {
-    environment = {
-      name           = module.environment_infrastructure.environment_name
-      id             = module.environment_infrastructure.environment_id
-      default_domain = module.environment_infrastructure.environment_default_domain
-    }
-    api = {
-      name = module.environment_infrastructure.api_name
-      id   = module.environment_infrastructure.api_id
-      fqdn = module.environment_infrastructure.api_fqdn
-    }
-    web = {
-      name = module.environment_infrastructure.web_name
-      id   = module.environment_infrastructure.web_id
-      fqdn = module.environment_infrastructure.web_fqdn
-    }
-    migration_job = {
-      name = module.environment_infrastructure.migration_job_name
-      id   = module.environment_infrastructure.migration_job_id
-    }
-    outbound_ip_addresses           = module.environment_infrastructure.outbound_ip_addresses
-    observability_secret_configured = module.environment_infrastructure.observability_secret_configured
-  }
-}
-
 output "postgres" {
-  description = "Hand these identities and advertised IPs to the Common owner. Retail never manages the server."
+  description = "Hand these identities to the Common owner. Retail never manages the server."
   value = {
     server_name = local.database_server
     fqdn        = local.database_host
@@ -50,7 +23,6 @@ output "postgres" {
       retail_app      = module.workload_identities.identities.app.principal_id
       retail_migrator = module.workload_identities.identities.migrator.principal_id
     }
-    application_outbound_ips = { retail = sort(tolist(module.environment_infrastructure.outbound_ip_addresses)) }
   }
 }
 
@@ -65,7 +37,7 @@ output "tenant_files_storage" {
 }
 
 output "audit_storage" {
-  description = "Dev Azure Storage account, WORM container, and rotator job for the Merchant audit trail"
+  description = "Dev Azure Storage account, WORM container and table rotator identity for the Merchant audit trail"
   value = {
     account_name      = azapi_resource.audit_storage.name
     account_id        = azapi_resource.audit_storage.id
@@ -74,7 +46,6 @@ output "audit_storage" {
     container_name    = local.audit_container_name
     table_name_prefix = local.audit_table_prefix
     retention_days    = var.audit_retention_days
-    rotator_job_name  = azurerm_container_app_job.audit_table_rotator.name
     rotator_identity  = azurerm_user_assigned_identity.audit_rotator.name
   }
 }

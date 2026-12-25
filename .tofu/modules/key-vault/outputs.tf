@@ -3,7 +3,7 @@
 # when they are marked sensitive.
 
 output "name" {
-  description = "Vault name, for the Phase 9 az commands"
+  description = "Vault name"
   value       = azurerm_key_vault.main.name
 }
 
@@ -14,9 +14,8 @@ output "id" {
 
 output "vault_uri" {
   description = <<-EOT
-    Base URI. Phase 10 builds versionless secret references from it as
-    "$${vault_uri}secrets/<name>" so Container Apps resolves the current
-    version under the runtime identity, without a rebuild when one rotates.
+    Base URI. "$${vault_uri}secrets/<name>" is a secret's address without a
+    version, which always leads to the current one.
   EOT
   value       = azurerm_key_vault.main.vault_uri
 }

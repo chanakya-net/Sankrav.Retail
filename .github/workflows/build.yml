@@ -8,11 +8,9 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
     # Pull requests are watched for every project this workflow validates. Which
     # of them a run actually builds and tests is decided per change by the
     # `changes` job. Main pushes publish the affected application stacks.
-    # Deployment lives in deploy-dev.yml; its file is watched so its contracts are tested.
     paths:
       - .github/scripts/**
       - .github/workflows/build.yml
-      - .github/workflows/deploy-dev.yml
       - src/backend/sankrav-retail/**
       - src/backend/shared/**
       - src/frontend/sankrav-retail/**
@@ -47,7 +45,6 @@ run-name: "${{ github.workflow }} · ${{ github.event.pull_request.number && for
     paths:
       - .github/scripts/**
       - .github/workflows/build.yml
-      - .github/workflows/deploy-dev.yml
       - src/backend/sankrav-retail/**
       - src/backend/shared/**
       - src/frontend/sankrav-retail/**
@@ -493,35 +490,20 @@ jobs:
     if: "!cancelled() && github.ref == 'refs/heads/main' && needs.publish_images.result == 'success'"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: dev-image-*
           merge-multiple: true
           path: dev-images
 
-      - name: Assemble the manifest
-        run: |
-          bash .github/scripts/dev-release-manifest.sh write dev-release.json dev-images/*.json
-          {
-            printf '## Dev publish run %s\n\n' "$GITHUB_RUN_ID"
-            jq -r '.images[] | "- `" + . + "`"' dev-release.json
-          } >>"$GITHUB_STEP_SUMMARY"
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: dev-release-${{ github.run_attempt }}
-          path: dev-release.json
-          overwrite: true
-          if-no-files-found: error
-
-      # The same digests, under the name and in the form in which the cluster's platform looks for them.
+      # The cluster's platform and release-k3s.yml look for the digests under this name and in this form.
       - name: Assemble the image list for the cluster
         run: |
-          jq '{initial_images: .images}' dev-release.json >images.tfvars.json
+          jq -es '{initial_images: (add // {})}' dev-images/*.json >images.tfvars.json
+          {
+            printf '## Dev publish run %s\n\n' "$GITHUB_RUN_ID"
+            jq -r '.initial_images[] | "- `" + . + "`"' images.tfvars.json
+          } >>"$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

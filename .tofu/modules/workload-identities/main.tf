@@ -6,8 +6,8 @@ terraform {
 }
 
 # The identities the *workload* authenticates with — distinct from the
-# GitHub-facing identities in bootstrap. These carry no federated credentials:
-# Container Apps attaches them directly.
+# GitHub-facing identities in bootstrap. bootstrap/cluster-trust.tf lets the
+# cluster's service accounts use them.
 #
 # Runtime and migrator are separate on purpose. The migrator
 # holds CREATE and owns the schema; the runtime holds DML only and can never

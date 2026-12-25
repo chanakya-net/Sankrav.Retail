@@ -7,8 +7,8 @@ terraform {
 }
 
 # The environment's secret store: the JWT signing key and whatever integration
-# credentials are enabled. Container Apps resolves the values at runtime under
-# the app's managed identity, so CI never sees them and they never reach state.
+# credentials are enabled. The cluster reads the values with its own identity,
+# so CI never sees them and they never reach state.
 
 resource "azurerm_key_vault" "main" {
   name                = var.name
@@ -29,8 +29,7 @@ resource "azurerm_key_vault" "main" {
   purge_protection_enabled   = var.purge_protection_enabled
 
   # Public, consistent with the rest of this estate.
-  # Container Apps egress addresses are neither stable nor
-  # published, so an IP allowlist here would block the only caller that matters.
+  # The cluster, the API and the people who enter secrets all reach it over the internet.
   # RBAC restricts access to this Retail vault.
   public_network_access_enabled = true
 }

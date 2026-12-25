@@ -1,6 +1,6 @@
 # Sankrav Retail GST Info Finder
 
-Stateless ASP.NET Core service that suggests HSN codes and GST rates using an OpenAI-compatible model and looks up GST registrations by GSTIN through a configurable upstream provider (`IndiaCos` or `GstinApi`). Service identifiers are defined in the deployment configuration (`hsn-finder` in Docker Compose, `ca-retail-hsn-dev` in Azure, and `HsnService` in merchant API settings).
+Stateless ASP.NET Core service that suggests HSN codes and GST rates using an OpenAI-compatible model and looks up GST registrations by GSTIN through a configurable upstream provider (`IndiaCos` or `GstinApi`). Service identifiers are defined in the deployment configuration (`hsn-finder` in Docker Compose, also on the cluster, and `HsnService` in merchant API settings).
 
 It shares no code with the other backends. Target framework and package versions are pinned in its `.csproj` files (SDK in `src/backend/global.json`), and local `Directory.Build.props` / `Directory.Packages.props` disable the shared build settings and Central Package Management — never add its packages to the root `Directory.Packages.props`.
 
@@ -36,6 +36,6 @@ Option defaults live in `Sankrav.Retail.HsnFinder.Api/appsettings.json` and the 
 
 `docker compose --profile full up -d --build` in `src/docker` runs `hsn-finder` on `http://127.0.0.1:5279` and wires the merchant API to it using `SANKRAV_RETAIL_HSN_*` and `SANKRAV_RETAIL_GST_LOOKUP_*` from the gitignored `src/docker/.env` (see `src/docker/docker-compose.yml`).
 
-## Azure Dev
+## Cluster
 
-Released with the merchant stack before the merchant API as the internal Container App `ca-retail-hsn-dev`. Secret names and initial provisioning (`enable_hsn_finder_secrets = false` before Key Vault secrets exist; secret rotations require an app restart) are documented in the [Dev runbook](../../../.tofu/README.md).
+`deploy/k3s/hsn-finder.yaml` runs it as `hsn-finder`, which only the merchant API can reach. It is released together with the merchant API and web. Its secrets come from the Dev vault, and a changed secret needs a restart of the app. See [Retail on the cluster](../../../deploy/k3s/README.md).

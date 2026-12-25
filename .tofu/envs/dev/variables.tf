@@ -30,66 +30,25 @@ variable "secret_officer_object_ids" {
   default     = []
 }
 
-variable "initial_images" {
-  description = "First reviewed Retail release. Infrastructure uses live images after first provision."
-  type = object({
-    api        = string
-    web        = string
-    migrate    = string
-    hsn-finder = string
-  })
-  validation {
-    condition = alltrue([for name, ref in var.initial_images :
-      startswith(ref, "ghcr.io/chanakya-net/sankrav.retail/${name}@") && can(regex("@sha256:[a-f0-9]{64}$", ref)) && length(split("@", ref)) == 2
-    ])
-    error_message = "Use matching digest-pinned images from the Retail Build manifest."
-  }
-}
-
-variable "new_relic_api_key_secret_name" {
-  description = "Out-of-band Key Vault secret name, or null for first-time provisioning before the key exists"
-  type        = string
-  default     = "new-relic-api-key"
-}
-
-variable "enable_mail_delivery" {
-  description = "Attach the Dev SMTP references. Disable only for a reviewed offline plan."
-  type        = bool
-  default     = true
-  nullable    = false
-}
-
 variable "enable_hsn_finder_secrets" {
-  description = "Attach the HSN finder Key Vault references to it and to the Merchant API. Disable only for a reviewed offline plan."
+  description = "Let the HSN finder identity read its own Key Vault secrets. Disabling this removes that access."
   type        = bool
   default     = true
   nullable    = false
 }
 
 variable "hsn_ai_endpoint" {
-  description = "Optional plain-text OpenAI-compatible base URL for HSN finder. When set, replaces the hsn-ai-endpoint Key Vault secret reference."
+  description = "Keep the value that was applied before. When set, the HSN finder identity has no access to the hsn-ai-endpoint secret."
   type        = string
   default     = null
   nullable    = true
 }
 
 variable "hsn_ai_model" {
-  description = "Optional plain-text AI model name for HSN finder. When set, replaces the hsn-ai-model Key Vault secret reference."
+  description = "Keep the value that was applied before. When set, the HSN finder identity has no access to the hsn-ai-model secret."
   type        = string
   default     = null
   nullable    = true
-}
-
-variable "gst_lookup_provider" {
-  description = "GST registration provider selected by the GST Info Finder."
-  type        = string
-  default     = "IndiaCos"
-  nullable    = false
-
-  validation {
-    condition     = contains(["IndiaCos", "GstinApi"], var.gst_lookup_provider)
-    error_message = "gst_lookup_provider must be IndiaCos or GstinApi."
-  }
 }
 
 variable "key_vault_name" {

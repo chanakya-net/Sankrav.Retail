@@ -68,7 +68,7 @@ jobs:
             exit 1
           fi
           if [[ "$CHANGE" == stop-all ]]; then
-            echo "This stops all of Retail on the cluster. Approve only if it runs elsewhere." >> "$GITHUB_STEP_SUMMARY"
+            echo "This stops all of Retail. It is down until the next release." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Find the images and show them to the approver
