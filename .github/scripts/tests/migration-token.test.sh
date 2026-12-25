@@ -42,9 +42,12 @@ class TokenServer(http.server.BaseHTTPRequestHandler):
                 "form": dict(urllib.parse.parse_qsl(form, keep_blank_values=True)),
             }, record)
         refused = "/refused/" in self.path
+        body = json.dumps({} if "/empty/" in self.path else {"access_token": access_token}).encode()
         self.send_response(400 if refused else 200)
+        # Without a length, newer OpenSSL reports the end of a TLS reply as an error.
+        self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(json.dumps({} if "/empty/" in self.path else {"access_token": access_token}).encode())
+        self.wfile.write(body)
 
     def do_GET(self):
         self.answer(self.path.partition("?")[2], "dummy-container-apps-database-token")
