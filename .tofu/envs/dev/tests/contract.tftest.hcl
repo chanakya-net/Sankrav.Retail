@@ -953,6 +953,9 @@ run "audit_storage_is_private_worm_unlocked_and_least_privilege" {
         AUDIT_TABLE_LEAD_DAYS      = "3"
       } &&
       strcontains(azurerm_container_app_job.audit_table_rotator.template[0].container[0].args[0], "az login --identity --client-id \"$AZURE_CLIENT_ID\" --allow-no-subscriptions") &&
+      strcontains(azurerm_container_app_job.audit_table_rotator.template[0].container[0].args[0], "if [ -n \"$${AZURE_FEDERATED_TOKEN_FILE:-}\" ]; then") &&
+      strcontains(azurerm_container_app_job.audit_table_rotator.template[0].container[0].args[0], "az login --service-principal --username \"$${AZURE_CLIENT_ID:?}\" --tenant \"$${AZURE_TENANT_ID:?}\"") &&
+      strcontains(azurerm_container_app_job.audit_table_rotator.template[0].container[0].args[0], "--federated-token \"@$AZURE_FEDERATED_TOKEN_FILE\" --allow-no-subscriptions") &&
       strcontains(azurerm_container_app_job.audit_table_rotator.template[0].container[0].args[0], "--auth-mode")
     )
     error_message = "Audit table rotator job must run on schedule with a digest-pinned azure-cli image, user-assigned identity sign-in, and login auth mode."

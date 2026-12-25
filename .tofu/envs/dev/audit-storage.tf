@@ -24,7 +24,13 @@ locals {
 
   audit_rotator_script = <<-EOT
     set -eu
-    az login --identity --client-id "$AZURE_CLIENT_ID" --allow-no-subscriptions --only-show-errors >/dev/null
+    if [ -n "$${AZURE_FEDERATED_TOKEN_FILE:-}" ]; then
+      # The CLI expands @file itself, which keeps the token out of the process arguments.
+      az login --service-principal --username "$${AZURE_CLIENT_ID:?}" --tenant "$${AZURE_TENANT_ID:?}" \
+        --federated-token "@$AZURE_FEDERATED_TOKEN_FILE" --allow-no-subscriptions --only-show-errors >/dev/null
+    else
+      az login --identity --client-id "$AZURE_CLIENT_ID" --allow-no-subscriptions --only-show-errors >/dev/null
+    fi
     python3 - <<'PY'
     import datetime, os, re, subprocess
 
