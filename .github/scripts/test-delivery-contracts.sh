@@ -10,4 +10,5 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 .github/scripts/tests/workflow-contracts.test.sh
 bash .github/scripts/tests/frontend-image-contract.test.sh
 bash .github/scripts/tests/dev-release.test.sh
+bash .github/scripts/tests/migration-token.test.sh
 bash .tofu/scripts/tests/guard-dev-live-settings.test.sh
