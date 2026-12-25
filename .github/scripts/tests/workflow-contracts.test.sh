@@ -512,6 +512,7 @@ shared_paths = %w[
   src/frontend/bun.lock
   scripts/db/**
   scripts/dev/**
+  deploy/k3s/**
   .dockerignore
 ]
 documentation_exclusion = "!**/*.md"

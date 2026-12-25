@@ -1,7 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-[[ "$1" == merchant ]]
+# "check-database" changes nothing. It proves that the database can be reached and lets the migrator sign in.
+operation="${1:?Expected merchant or check-database}"
+case "$operation" in
+  merchant | check-database) ;;
+  *)
+    printf 'Unsupported operation.\n' >&2
+    exit 1
+    ;;
+esac
 host="${Database__Host:?}"
 port="${Database__Port:-5432}"
 database="${Database__Database:?}"
@@ -36,8 +44,15 @@ request_token() {
     --data-urlencode "client_id=${AZURE_CLIENT_ID:?}" "${IDENTITY_ENDPOINT:?}"
 }
 
+work=(-v migrator="$migrator" -v runtime="$runtime" -f /app/post-migration-runtime-grants.sql)
+if [[ "$operation" == check-database ]]; then
+  work=(-c 'SELECT count(*) AS migrations FROM public."__EFMigrationsHistory"')
+fi
+
 # Fetch a fresh password for psql after the bundle has finished.
-/app/efbundle
+if [[ "$operation" == merchant ]]; then
+  /app/efbundle
+fi
 token="$(
   request_token |
     jq -er '.access_token | select(type == "string" and length > 0)'
@@ -45,5 +60,4 @@ token="$(
 
 PGPASSWORD="$token" PGCONNECT_TIMEOUT=15 PGSSLMODE=verify-full PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt \
   psql -X --no-password --host "$host" --port "$port" --dbname "$database" --username "$migrator" \
-    -v ON_ERROR_STOP=1 -v migrator="$migrator" -v runtime="$runtime" \
-    -f /app/post-migration-runtime-grants.sql
+    -v ON_ERROR_STOP=1 "${work[@]}"

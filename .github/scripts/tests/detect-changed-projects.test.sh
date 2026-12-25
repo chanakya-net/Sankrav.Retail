@@ -133,6 +133,12 @@ expect 'HSN finder tests' backend_suites "[${hsn_suite}]" "${hsn_test_change}"
 expect 'HSN finder tests' images "[${hsn_image}]" "${hsn_test_change}"
 expect 'HSN finder publication' release_images "$merchant_release" "$hsn_change"
 
+# New cluster settings publish images for their commit without testing the unchanged apps again.
+expect 'cluster settings publication' release_images "$merchant_release" deploy/k3s/api.yaml
+expect 'cluster settings' backend_suites '[]' deploy/k3s/api.yaml
+expect 'cluster settings' images '[]' deploy/k3s/api.yaml
+expect 'cluster documentation' release_images '[]' deploy/k3s/README.md
+
 # Shared code reaches every consumer.
 expect 'shared backend library' backend_suites "[${merchant_suite}]" \
   src/backend/shared/Sankrav.Retail.Shared.Web/SafeErrorFactory.cs

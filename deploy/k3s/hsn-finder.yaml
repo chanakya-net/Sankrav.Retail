@@ -1,0 +1,69 @@
+# Looks up HSN codes and GST registrations for the API, its only caller.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hsn-finder
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  # Its limits per minute are counted in memory, so two copies would allow twice as much.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      platform.sankrav.com/app: hsn-finder
+  template:
+    metadata:
+      labels:
+        platform.sankrav.com/app: hsn-finder
+    spec:
+      serviceAccountName: hsn-finder
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: hsn-finder
+          image: ${HSN_FINDER_IMAGE}
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: ASPNETCORE_HTTP_PORTS, value: "8080" }
+            - { name: GstLookup__Provider, value: IndiaCos }
+            - name: Ai__ApiKey
+              valueFrom:
+                secretKeyRef: { name: hsn-finder, key: hsn-ai-api-key }
+            - name: Ai__Endpoint
+              valueFrom:
+                secretKeyRef: { name: hsn-finder, key: hsn-ai-endpoint }
+            - name: Ai__Model
+              valueFrom:
+                secretKeyRef: { name: hsn-finder, key: hsn-ai-model }
+            - name: ApiKey__Key
+              valueFrom:
+                secretKeyRef: { name: hsn-finder, key: hsn-service-api-key }
+            - name: GstLookup__GstinApi__ApiKey
+              valueFrom:
+                secretKeyRef: { name: hsn-finder, key: hsn-gst-gstinapi-api-key }
+            - name: GstLookup__IndiaCos__ApiKey
+              valueFrom:
+                secretKeyRef: { name: hsn-finder, key: hsn-gst-indiacos-api-key }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 250m, memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          startupProbe:
+            tcpSocket: { port: 8080 }
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            tcpSocket: { port: 8080 }
+            timeoutSeconds: 5
+          readinessProbe:
+            tcpSocket: { port: 8080 }
+            timeoutSeconds: 5

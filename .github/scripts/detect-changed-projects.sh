@@ -23,6 +23,7 @@ hsn_finder=false
 mobile_android=false
 mobile_ios=false
 mobile_checks=false
+cluster_settings=false
 
 select_mobile() {
   mobile_android=true
@@ -138,6 +139,8 @@ classify() {
     src/backend/hsn-finder-ai/* | src/backend/tests/hsn-finder-ai/*)
       hsn_finder=true
       ;;
+    # A release takes the cluster settings and the images from one commit, so new settings need images too.
+    deploy/k3s/*) cluster_settings=true ;;
   esac
 }
 
@@ -166,7 +169,8 @@ fi
 images=()
 release_images=()
 merchant_release=false
-if [ "$merchant_backend" = true ] || [ "$merchant_web" = true ] || [ "$hsn_finder" = true ]; then
+if [ "$merchant_backend" = true ] || [ "$merchant_web" = true ] || [ "$hsn_finder" = true ] ||
+  [ "$cluster_settings" = true ]; then
   merchant_release=true
 fi
 image() {

@@ -95,7 +95,7 @@ cat >"$work/bin/psql" <<MOCK
 printf '%s\n' "\$@" >"$work/psql-arguments"
 printf '%s' "\$PGPASSWORD" >"$work/password"
 MOCK
-printf '#!/usr/bin/env bash\n' >"$work/app/efbundle"
+printf '#!/usr/bin/env bash\ntouch "%s/bundle-ran"\n' "$work" >"$work/app/efbundle"
 chmod +x "$work/bin/curl" "$work/bin/psql" "$work/app/efbundle"
 for script in apply-retail-migration.sh apply-dev-migration.sh; do
   sed "s#/app/#$work/app/#g" "$repository_root/scripts/db/$script" >"$work/$script"
@@ -115,10 +115,10 @@ migrate() {
     database=intelibill_dev
     username=id-migrator-dev
   fi
-  rm -f "$work/request.json" "$work/password" "$work/curl-arguments" "$work/psql-arguments"
+  rm -f "$work/request.json" "$work/password" "$work/curl-arguments" "$work/psql-arguments" "$work/bundle-ran"
   env -i PATH="$work/bin:$PATH" CURL_CA_BUNDLE="$work/server.pem" Database__Host=psql-sankrav-common-dev.postgres.database.azure.com \
     Database__Database="$database" Database__Username="$username" Database__UseEntraAuth=true \
-    "$@" bash "$work/$script" merchant >"$work/output" 2>&1
+    "$@" bash "$work/$script" "$operation" >"$work/output" 2>&1
 }
 
 expect_no_secrets() {
@@ -141,6 +141,7 @@ refuse() {
   expect_no_secrets "$description"
 }
 
+operation=merchant
 for script in apply-retail-migration.sh apply-dev-migration.sh; do
   container_apps=("IDENTITY_ENDPOINT=$container_apps_origin/msi/token" IDENTITY_HEADER=local-header)
   federated=("AZURE_FEDERATED_TOKEN_FILE=$work/federated token" "AZURE_AUTHORITY_HOST=$authority/")
@@ -189,5 +190,18 @@ for script in apply-retail-migration.sh apply-dev-migration.sh; do
   refuse 'authority rejection' "$script" "${container_apps[@]}" "${federated[@]}" "$client" AZURE_TENANT_ID=refused
   refuse 'response without a token' "$script" "${container_apps[@]}" "${federated[@]}" "$client" AZURE_TENANT_ID=empty
 done
+
+# The database check signs in the same way, but runs no migration and no grants.
+federated=("AZURE_FEDERATED_TOKEN_FILE=$work/federated token" "AZURE_AUTHORITY_HOST=$authority/")
+migrate apply-retail-migration.sh "${federated[@]}" "$client" "$tenant" || fail 'The migration failed.'
+[[ -e "$work/bundle-ran" ]] || fail 'The migration did not run its bundle.'
+grep -Fq post-migration-runtime-grants.sql "$work/psql-arguments" || fail 'The migration did not set the grants.'
+operation=check-database
+migrate apply-retail-migration.sh "${federated[@]}" "$client" "$tenant" || fail 'The database check failed.'
+[[ "$(cat "$work/password")" == dummy-federated-database-token ]] || fail 'The database check did not sign in.'
+[[ ! -e "$work/bundle-ran" ]] || fail 'The database check ran the migration.'
+if grep -Fq -- .sql "$work/psql-arguments"; then fail 'The database check ran a script.'; fi
+operation=anything-else
+refuse 'an unknown operation' apply-retail-migration.sh "${federated[@]}" "$client" "$tenant"
 
 printf 'Migration sign-in contracts passed.\n'

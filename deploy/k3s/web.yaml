@@ -1,0 +1,55 @@
+# Serves the website and passes calls on to the API: the public ones to port 8080, the signed messages from Identity to 8081.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      platform.sankrav.com/app: web
+  template:
+    metadata:
+      labels:
+        platform.sankrav.com/app: web
+    spec:
+      serviceAccountName: web
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        # The image names its user, and Kubernetes only accepts a number.
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: ${WEB_IMAGE}
+          env:
+            - { name: API_ORIGIN, value: "http://api:8080" }
+            - { name: NODE_ENV, value: production }
+            - { name: PORT, value: "4000" }
+            - { name: PUBLIC_ORIGIN, value: "https://retail.sankrav.com" }
+            - { name: RECEIVER_ORIGIN, value: "https://retail-receiver.sankrav.com" }
+            - { name: RECEIVER_TARGET, value: "http://api:8081" }
+            # The pods of this cluster. Only Traefik can reach Web, and it passes on the visitor's address.
+            - { name: TRUSTED_EDGE, value: 10.42.0.0/24 }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 250m, memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          startupProbe:
+            httpGet: { path: /health/live, port: 4000 }
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /health/live, port: 4000 }
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet: { path: /health/live, port: 4000 }
+            timeoutSeconds: 5

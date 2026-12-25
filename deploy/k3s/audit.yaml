@@ -1,0 +1,129 @@
+# Makes the tables for the audit search a few days ahead and deletes those older than eight days. Running it twice does no harm.
+# The script is the one in .tofu/envs/dev/audit-storage.tf.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: audit
+spec:
+  # Half an hour after the old hosting's job, which runs at 00:15 and 12:15 UTC.
+  schedule: "45 0,12 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 300
+      ttlSecondsAfterFinished: 604800
+      template:
+        metadata:
+          labels:
+            platform.sankrav.com/app: audit
+        spec:
+          serviceAccountName: audit
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1654
+            runAsGroup: 1654
+            fsGroup: 1654
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: audit
+              # Also listed in cluster/products/retail.yaml of Sankrav.Identity.
+              image: mcr.microsoft.com/azure-cli@sha256:32a819682322c5479caff119b47bf5d74ee2c745f779220b719046560c37903a
+              command: [/bin/sh, -c]
+              args:
+                - |
+                  set -eu
+                  # The CLI expands @file itself, which keeps the token out of the process arguments.
+                  az login --service-principal --username "$AZURE_CLIENT_ID" --tenant "$AZURE_TENANT" \
+                    --federated-token "@$AZURE_FEDERATED_TOKEN_FILE" --allow-no-subscriptions --only-show-errors >/dev/null
+                  python3 - <<'PY'
+                  import datetime, os, re, subprocess
+
+                  account = os.environ["AUDIT_ACCOUNT"]
+                  prefix = os.environ["AUDIT_TABLE_PREFIX"]
+                  retention_days = int(os.environ["AUDIT_TABLE_RETENTION_DAYS"])
+                  lead_days = int(os.environ["AUDIT_TABLE_LEAD_DAYS"])
+                  today = datetime.datetime.now(datetime.timezone.utc).date()
+
+                  for offset in range(lead_days + 1):
+                      day = (today + datetime.timedelta(days=offset)).strftime("%Y%m%d")
+                      name = f"{prefix}{day}"
+                      subprocess.run(
+                          [
+                              "az", "storage", "table", "create",
+                              "--account-name", account,
+                              "--name", name,
+                              "--auth-mode", "login",
+                              "--only-show-errors",
+                          ],
+                          check=True,
+                          stdout=subprocess.DEVNULL,
+                      )
+
+                  cutoff = today - datetime.timedelta(days=retention_days)
+                  listing = subprocess.run(
+                      [
+                          "az", "storage", "table", "list",
+                          "--account-name", account,
+                          "--auth-mode", "login",
+                          "--query", "[].name",
+                          "-o", "tsv",
+                          "--only-show-errors",
+                      ],
+                      check=True,
+                      capture_output=True,
+                      text=True,
+                  )
+                  pattern = re.compile(rf"^{re.escape(prefix)}(\d{{8}})$")
+                  for raw_name in listing.stdout.splitlines():
+                      name = raw_name.strip()
+                      match = pattern.match(name)
+                      if not match:
+                          continue
+                      table_date = datetime.datetime.strptime(match.group(1), "%Y%m%d").date()
+                      if table_date < cutoff:
+                          subprocess.run(
+                              [
+                                  "az", "storage", "table", "delete",
+                                  "--account-name", account,
+                                  "--name", name,
+                                  "--auth-mode", "login",
+                                  "--only-show-errors",
+                              ],
+                              check=True,
+                              stdout=subprocess.DEVNULL,
+                          )
+                  PY
+              env:
+                - { name: AUDIT_ACCOUNT, value: stsankravretailaudit }
+                - { name: AUDIT_TABLE_LEAD_DAYS, value: "3" }
+                - { name: AUDIT_TABLE_PREFIX, value: audit }
+                - { name: AUDIT_TABLE_RETENTION_DAYS, value: "8" }
+                - { name: AZURE_CLIENT_ID, value: 65bdf7f4-0983-46d1-a709-b9dbd48a5b87 }
+                # The CLI keeps its session here, because this user has no home folder.
+                - { name: AZURE_CONFIG_DIR, value: /tmp/azure }
+                - { name: AZURE_FEDERATED_TOKEN_FILE, value: /var/run/secrets/azure/token }
+                - { name: AZURE_TENANT, value: "${AZURE_TENANT_ID}" }
+              resources:
+                requests: { cpu: 50m, memory: 256Mi }
+                limits: { cpu: 250m, memory: 512Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - { name: azure, mountPath: /var/run/secrets/azure, readOnly: true }
+          volumes:
+            - name: azure
+              projected:
+                sources:
+                  - serviceAccountToken:
+                      audience: api://AzureADTokenExchange
+                      expirationSeconds: 3600
+                      path: token
