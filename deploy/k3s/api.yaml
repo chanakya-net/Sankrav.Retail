@@ -1,0 +1,139 @@
+# The merchant API with its background work. Only Web can reach it, so the visitor address that Web passes on can be trusted.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  # Live updates and part of the background work expect a single copy, so an update stops the old one first.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      platform.sankrav.com/app: api
+  template:
+    metadata:
+      labels:
+        platform.sankrav.com/app: api
+    spec:
+      serviceAccountName: api
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 1654
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: ${API_IMAGE}
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            # 8081 only takes the signed messages from Identity.
+            - { name: ASPNETCORE_HTTP_PORTS, value: "8080;8081" }
+            - { name: AZURE_AUTHORITY_HOST, value: "https://login.microsoftonline.com/" }
+            - { name: AZURE_CLIENT_ID, value: 0e914c96-bc37-47aa-b67d-8cdb23ee0b16 }
+            - { name: AZURE_FEDERATED_TOKEN_FILE, value: /var/run/secrets/azure/token }
+            - { name: AZURE_TENANT_ID, value: "${AZURE_TENANT_ID}" }
+            - { name: Account__Channels__android__ReturnLink, value: "https://retail.sankrav.com/app-return/android" }
+            - { name: Account__Channels__ios__ReturnLink, value: "https://retail.sankrav.com/app-return/ios" }
+            - { name: Account__ClientCertificate, value: /run/retail-identity/account-cert }
+            - { name: Account__ClientPrivateKey, value: /run/retail-identity/account-key }
+            - { name: Account__Issuer, value: "https://identity.sankrav.com" }
+            - { name: Account__KeyDirectory, value: /var/retail-keys }
+            - { name: Account__PublicOrigin, value: "https://retail.sankrav.com" }
+            - { name: Account__Publisher, value: "https://identity-publisher.sankrav.com" }
+            - { name: Account__ReceiverOrigin, value: "https://retail-receiver.sankrav.com" }
+            - { name: Account__ReceiverPort, value: "8081" }
+            - { name: Account__Workload, value: retail-api-dev }
+            - { name: App__BaseUrl, value: "https://retail.sankrav.com" }
+            - { name: Audit__BlobServiceUri, value: "https://stsankravretailaudit.blob.core.windows.net" }
+            - { name: Audit__ContainerName, value: audit }
+            - { name: Audit__ManagedIdentityClientId, value: 0e914c96-bc37-47aa-b67d-8cdb23ee0b16 }
+            - { name: Audit__Provider, value: Azure }
+            - { name: Audit__ShipIntervalMinutes, value: "15" }
+            - { name: Audit__TableNamePrefix, value: audit }
+            - { name: Audit__TableServiceUri, value: "https://stsankravretailaudit.table.core.windows.net" }
+            - { name: Database__Database, value: sankrav_retail }
+            - { name: Database__Host, value: psql-sankrav-common-dev.postgres.database.azure.com }
+            - { name: Database__MaxPoolSize, value: "6" }
+            - { name: Database__Port, value: "5432" }
+            - { name: Database__UseEntraAuth, value: "true" }
+            - { name: Database__Username, value: retail_app }
+            - { name: FileStorage__BlobServiceUri, value: "https://stsankravretailfiles.blob.core.windows.net" }
+            - { name: FileStorage__ContainerName, value: tenant-files }
+            - { name: FileStorage__ManagedIdentityClientId, value: 0e914c96-bc37-47aa-b67d-8cdb23ee0b16 }
+            - { name: FileStorage__Provider, value: AzureBlob }
+            - { name: HsnService__BaseUrl, value: "http://hsn-finder:8080" }
+            - { name: Jwt__Audience, value: Sankrav.Retail-dev }
+            - { name: Jwt__Issuer, value: Sankrav.Retail-dev }
+            - { name: Jwt__KeyVaultKeyId, value: "https://kv-sankrav-retail-dev.vault.azure.net/keys/jwt-signing" }
+            - { name: Jwt__SigningMode, value: KeyVault }
+            - name: Jwt__ValidationPublicKeys__bd7c96e49937420e990b42c37aba1784
+              value: |
+                -----BEGIN PUBLIC KEY-----
+                MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1eRdtk67Tf3jyK9kUFtx
+                h38v03MYXNBxUc6ZsXHkVNuy5KNsJl+7R2gsAk1kePW9kxlMoNmPBqABfL3L5S8w
+                mwJEnMrUMZgNFTXBRH4jan8oGEuJbZABB4RhHm0Api0NMLK2eRN3CWWuimCpaWyO
+                owIAwm5A71gf8aq4ej5aiaFxZCQzDz4h4h+dH5g7JaC1gvKQYxJWnvqj9ZxBVbrq
+                T3fN8mCuZrNnT8zbDim2f5aXT49RG0qCTde7bCR3jHVko+0oRWMauNbtAGRW8wCo
+                0ahnnySjRJ8Z8yca5wUe7GDkiLUuZ2SljGLT4wAdqfNu2I/PoDitXnCZIodfCzk3
+                AQIDAQAB
+                -----END PUBLIC KEY-----
+            - { name: Licensing__EnforcementEnabled, value: "false" }
+            - { name: Observability__Logging__MinimumLevel, value: Information }
+            - { name: Observability__NewRelic__Environment, value: dev }
+            - { name: Observability__NewRelic__OtlpEndpoint, value: "https://otlp.eu01.nr-data.net:4318" }
+            - { name: Observability__NewRelic__ServiceName, value: Sankrav.Retail.Api.Dev }
+            - { name: Proxy__Enabled, value: "true" }
+            - { name: Proxy__ForwardLimit, value: "2" }
+            - { name: Proxy__KnownNetworks__0, value: 10.42.0.0/24 }
+            - { name: Proxy__TrustAnyProxy, value: "false" }
+            - name: HsnService__ApiKey
+              valueFrom:
+                secretKeyRef: { name: api, key: hsn-service-api-key }
+            - name: Observability__NewRelic__ApiKey
+              valueFrom:
+                secretKeyRef: { name: api, key: new-relic-api-key }
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { cpu: 750m, memory: 1536Mi, ephemeral-storage: 4Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          startupProbe:
+            httpGet: { path: /health/live, port: 8080 }
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /health/live, port: 8080 }
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet: { path: /health/ready, port: 8080 }
+            timeoutSeconds: 5
+          volumeMounts:
+            - { name: azure, mountPath: /var/run/secrets/azure, readOnly: true }
+            - { name: identity, mountPath: /run/retail-identity, readOnly: true }
+            - { name: keys, mountPath: /var/retail-keys }
+      volumes:
+        - name: azure
+          projected:
+            sources:
+              - serviceAccountToken:
+                  audience: api://AzureADTokenExchange
+                  expirationSeconds: 3600
+                  path: token
+        - name: identity
+          secret:
+            secretName: api
+            defaultMode: 0440
+            items:
+              - { key: retail-publisher-client-certificate, path: account-cert }
+              - { key: retail-publisher-client-private-key, path: account-key }
+        # The keys that protect a sign-in while it is under way.
+        - name: keys
+          persistentVolumeClaim:
+            claimName: api

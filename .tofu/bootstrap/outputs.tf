@@ -12,6 +12,11 @@ output "infra_apply_client_id" {
   value       = azurerm_user_assigned_identity.infra_apply.client_id
 }
 
+output "cluster_secrets_client_id" {
+  description = "For vault.clientId in infra/azure/platform/cluster/products/retail.yaml of Sankrav.Identity"
+  value       = azurerm_user_assigned_identity.cluster_secrets.client_id
+}
+
 output "deploy_client_ids" {
   description = "Client IDs for the per-environment routine deploy identities"
   value       = { for env, id in azurerm_user_assigned_identity.deploy : env => id.client_id }
