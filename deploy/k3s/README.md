@@ -86,7 +86,7 @@ kubectl logs job/audit-now --namespace retail
 | What | Where |
 |---|---|
 | Approval | Environment `dev-k3s`, with a required reviewer and only for `main`. Never give it an Azure identity |
-| Way to the cluster | `K3S_API_URL` and `K3S_CA_CERT` in that environment, with the same values as in Sankrav.Identity |
+| Way to the cluster | `K3S_API_URL` and `K3S_CA_CERT` in that environment, with the same values as in Sankrav.Identity, plus [private Kubernetes access](#private-kubernetes-access) |
 | Tenant | The repository variable `AZURE_TENANT_ID` |
 | Copying secrets | The output `cluster_secrets_client_id` of `.tofu/bootstrap` is `vault.clientId` in `cluster/products/retail.yaml` |
 | Database | The server's firewall lets in `20.207.103.206`. The rule is in Sankrav.Garage |
