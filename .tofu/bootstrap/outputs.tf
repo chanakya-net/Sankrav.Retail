@@ -1,14 +1,10 @@
-# Client IDs are identifiers, not credentials. They are published as GitHub
-# *variables* rather than secrets in Phase 4 so that an OIDC failure shows the
-# actual value instead of `***`.
-
 output "plan_client_id" {
   description = "Client ID for the main-branch state reader"
   value       = azurerm_user_assigned_identity.plan.client_id
 }
 
 output "infra_apply_client_id" {
-  description = "Client ID for the infrastructure apply identity, used by every layer"
+  description = "Retired infrastructure identity ID retained for operator inventory"
   value       = azurerm_user_assigned_identity.infra_apply.client_id
 }
 
@@ -24,7 +20,7 @@ output "deploy_client_ids" {
 
 # Principal (object) IDs, for verifying role assignments with `az role assignment list`.
 output "principal_ids" {
-  description = "Principal IDs of every GitHub-facing identity, keyed by purpose"
+  description = "Principal IDs for operator inventory, including the retired infrastructure identity"
   value = merge(
     {
       plan        = azurerm_user_assigned_identity.plan.principal_id

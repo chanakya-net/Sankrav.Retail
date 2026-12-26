@@ -12,6 +12,11 @@ permissions, the vault, and the storage for merchants' files and the audit trail
 
 **No workflow plans or applies this.** The owner does both by hand. A pull request only runs the local checks below.
 
+The retired `id-retail-infra-dev` has no roles or federated credentials. The old `dev-infra` subject cannot
+apply infrastructure. Keep its IDs for inventory. Use your own approved, temporary container access for manual
+plans and remove it afterward. For recovery, review the exact permission needed and its expiry before granting
+access. Reverting the retirement would restore broad resource group and role administration rights.
+
 ## Local checks
 
 Run from the repository root with the CLI pinned in [the version file](.opentofu-version).

@@ -11,26 +11,17 @@ variables {
   state_storage_account_name = "retailteststate"
 }
 
-run "state_access_requires_main_or_protected_infra" {
+run "state_reader_requires_main" {
   command = plan
 
   plan_options {
     target = [
       azurerm_federated_identity_credential.plan_main_immutable,
-      azurerm_federated_identity_credential.infra_apply_immutable,
     ]
   }
 
   assert {
     condition     = azurerm_federated_identity_credential.plan_main_immutable.subject == "${var.github_subject_prefix}:ref:refs/heads/main"
     error_message = "Only the main branch may sign in as the Retail state reader."
-  }
-
-  assert {
-    condition = alltrue([
-      for env, credential in azurerm_federated_identity_credential.infra_apply_immutable :
-      credential.subject == "${var.github_subject_prefix}:environment:${env}-infra"
-    ])
-    error_message = "State writers require the matching protected infrastructure environment."
   }
 }
