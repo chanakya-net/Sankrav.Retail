@@ -30,5 +30,5 @@ module "key_vault" {
   secret_officer_object_ids = var.secret_officer_object_ids
 
   soft_delete_retention_days = 7
-  purge_protection_enabled   = false
+  purge_protection_enabled   = true
 }
