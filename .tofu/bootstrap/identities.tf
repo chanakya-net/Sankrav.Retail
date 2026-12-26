@@ -7,21 +7,11 @@ locals {
   oidc_audience = ["api://AzureADTokenExchange"]
 }
 
-# --- Plan: read-only, pull requests -----------------------------------------
-# One identity for every PR plan. Fork pull requests must never reach it: a plan
-# cannot mutate Azure, but it reads state, and state describes everything.
+# The state reader trusts main only. Pull request checks run without Azure.
 resource "azurerm_user_assigned_identity" "plan" {
   name                = "id-retail-plan-dev"
   resource_group_name = azurerm_resource_group.shared.name
   location            = var.location
-}
-
-resource "azurerm_federated_identity_credential" "plan_immutable" {
-  name      = "gha-immutable-plan"
-  parent_id = azurerm_user_assigned_identity.plan.id
-  audience  = local.oidc_audience
-  issuer    = local.oidc_issuer
-  subject   = "${var.github_subject_prefix}:pull_request"
 }
 
 resource "azurerm_federated_identity_credential" "plan_main_immutable" {
