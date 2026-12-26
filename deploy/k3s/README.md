@@ -86,7 +86,7 @@ kubectl logs job/audit-now --namespace retail
 | What | Where |
 |---|---|
 | Approval | Environment `dev-k3s`, with a required reviewer and only for `main`. Never give it an Azure identity |
-| Way to the cluster | `K3S_API_URL` and `K3S_CA_CERT` in that environment, with the same values as in Sankrav.Identity |
+| Way to the cluster | `K3S_API_URL` and `K3S_CA_CERT` in that environment, with the same values as in Sankrav.Identity, plus [private Kubernetes access](#private-kubernetes-access) |
 | Tenant | The repository variable `AZURE_TENANT_ID` |
 | Copying secrets | The output `cluster_secrets_client_id` of `.tofu/bootstrap` is `vault.clientId` in `cluster/products/retail.yaml` |
 | Database | The server's firewall lets in `20.207.103.206`. The rule is in Sankrav.Garage |
@@ -117,7 +117,7 @@ the steps below are done, events and sign-out notices wait there. Retail itself 
 
 The approval and the client certificate also expire. Renew both before that.
 
-## Kubernetes access during the WireGuard pilot
+## Private Kubernetes access
 
 Use the usual release or rollback from main. The approved job in `dev-k3s` uses peer `10.250.64.13/32`. Keep `K3S_API_URL` public for HTTPS probes and TLS identity. Keep `K3S_CA_CERT` unchanged.
 The operator registers the peer first, sets the environment secret `WG_PRIVATE_KEY` and variable `WG_SERVER_PUBLIC_KEY`,
@@ -129,5 +129,5 @@ Revoke it if exposure is suspected. Verify first because a failed release login 
 
 Use the matching **Verify private connection** choice to check login and permissions without changing the release.
 If it fails, check the peer mapping, UDP 51820, handshake and certificate. There is no automatic retry over the public route.
-Only while public 6443 remains open, drain jobs, remove just the private URL and explicitly verify the public connection
-from a fresh main dispatch. Never rerun a historical workflow. Follow the [platform recovery guide](https://github.com/chanakya-net/Sankrav.Identity/tree/main/infra/azure/platform/wireguard).
+Missing private settings stop the job before migrations or deployment. Pause releases and repair the tunnel.
+Never rerun a historical workflow. Follow the [platform recovery guide](https://github.com/chanakya-net/Sankrav.Identity/tree/main/infra/azure/platform/wireguard).
