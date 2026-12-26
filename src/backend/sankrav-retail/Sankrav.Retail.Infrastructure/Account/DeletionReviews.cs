@@ -22,7 +22,8 @@ internal sealed class DeletionReviews(
     IIdentityCredentialSource credentials,
     TimeProvider clock)
 {
-    private sealed record Pending(string CaseId, string Subject, Guid? UserId, string? Status, long Revision, long Sent);
+    private sealed record Pending(
+        string CaseId, string Subject, Guid? UserId, string? Status, long Revision, long Sent, int DeliveryAttempts);
 
     // Raw SQL reason: Page due reviews joined to account links and defer the next ownership check.
     public async Task RunAsync(CancellationToken ct)
@@ -30,16 +31,21 @@ internal sealed class DeletionReviews(
         var issuer = options.Value.Issuer;
         var now = clock.GetUtcNow();
         var pending = await db.Database.SqlQuery<Pending>($"""
-            SELECT r.case_id,r.subject,l.user_id,r.status,r.revision,r.sent FROM account_reviews r
+            SELECT r.case_id,r.subject,l.user_id,r.status,r.revision,r.sent,r.delivery_attempts FROM account_reviews r
             LEFT JOIN account_links l ON l.issuer=r.issuer AND l.subject=r.subject
-            WHERE r.issuer={issuer} AND r.due<={now} AND (l.retired IS NOT TRUE)
+            WHERE r.issuer={issuer} AND NOT r.delivery_parked AND r.due<={now} AND (l.retired IS NOT TRUE)
             ORDER BY r.due LIMIT 8
             """).ToListAsync(ct);
         foreach (var item in pending)
         {
-            await db.Database.ExecuteSqlAsync($"""
+            var claimed = await db.Database.ExecuteSqlAsync($"""
                 UPDATE account_reviews SET due={now.AddSeconds(30)} WHERE issuer={issuer} AND case_id={item.CaseId}
+                    AND due<={now} AND NOT delivery_parked AND revision={item.Revision}
                 """, ct);
+            if (claimed != 1)
+            {
+                continue;
+            }
             try
             {
                 await RespondAsync(item, ct);
@@ -52,7 +58,7 @@ internal sealed class DeletionReviews(
         }
     }
 
-    // Raw SQL reason: Store each review revision before delivery and conditionally acknowledge only that revision.
+    // Raw SQL reason: Persist review revisions and schedule retries only for the current unsent revision.
     private async Task RespondAsync(Pending item, CancellationToken ct)
     {
         var status = "Ready";
@@ -72,16 +78,44 @@ internal sealed class DeletionReviews(
         if (item.Status != status)
         {
             revision++;
-            await db.Database.ExecuteSqlAsync($"""
-                UPDATE account_reviews SET status={status},revision={revision}
-                WHERE issuer={issuer} AND case_id={item.CaseId}
+            var changed = await db.Database.ExecuteSqlAsync($"""
+                UPDATE account_reviews SET status={status},revision={revision},delivery_attempts=0
+                WHERE issuer={issuer} AND case_id={item.CaseId} AND revision={item.Revision}
                 """, ct);
+            if (changed != 1)
+            {
+                return;
+            }
         }
         else if (item.Sent == revision)
         {
             return;
         }
 
+        var attempts = revision == item.Revision ? item.DeliveryAttempts : 0;
+        try
+        {
+            await SendAsync(item, revision, status, ct);
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested
+            && (ProviderCall.Transient(ex) || ProviderCall.Permanent(ex) || ex is JsonException))
+        {
+            var parked = attempts >= 11 || ex is IdentityClientException { StatusCode: 409 };
+            var due = Retry.Next(clock.GetUtcNow(), attempts, ex).AddMilliseconds(Random.Shared.Next(250));
+            await db.Database.ExecuteSqlAsync($"""
+                UPDATE account_reviews SET delivery_attempts=delivery_attempts+1,delivery_parked={parked},
+                    due=CASE WHEN {parked} THEN 'infinity' ELSE greatest(due,{due}) END
+                WHERE issuer={issuer} AND case_id={item.CaseId} AND revision={revision} AND sent<revision
+                    AND delivery_attempts={attempts}
+                """, ct);
+            AccountMetrics.Pending.Record(1, new KeyValuePair<string, object?>("kind", parked ? "review_parked" : "review"));
+        }
+    }
+
+    // Raw SQL reason: Acknowledge only the matching review revision so a late receipt cannot mark a newer revision sent.
+    private async Task SendAsync(Pending item, long revision, string status, CancellationToken ct)
+    {
+        var issuer = options.Value.Issuer;
         // The published SDK exposes only the unversioned signal. Use its existing contract,
         // no-redirect transport and scoped signal credential for the versioned review endpoint.
         var id = FormattableString.Invariant($"retail-{item.CaseId}-{revision}");
@@ -94,14 +128,25 @@ internal sealed class DeletionReviews(
         using var http = clients.CreateClient("SankravIdentity");
         http.MaxResponseContentBufferSize = 4096;
         using var response = await http.SendAsync(message, ct);
-        response.EnsureSuccessStatusCode();
+        if (!response.IsSuccessStatusCode)
+        {
+            var retry = response.Headers.RetryAfter;
+            var delay = retry?.Delta ?? retry?.Date - (response.Headers.Date ?? clock.GetUtcNow());
+            throw new IdentityClientException("unavailable", (int)response.StatusCode)
+            {
+                RetryAfterSeconds = delay.HasValue ? (int)Math.Clamp(Math.Ceiling(delay.Value.TotalSeconds), 1, 3600) : null,
+            };
+        }
         var receipt = await response.Content.ReadFromJsonAsync(ContractJson.Default.Receipt, ct);
         if (receipt is { Committed: true } && receipt.Id == id)
         {
             await db.Database.ExecuteSqlAsync($"""
-                UPDATE account_reviews SET sent={revision} WHERE issuer={issuer} AND case_id={item.CaseId} AND revision={revision}
+                UPDATE account_reviews SET sent={revision},delivery_attempts=0,delivery_parked=false
+                WHERE issuer={issuer} AND case_id={item.CaseId} AND revision={revision}
                 """, ct);
+            return;
         }
+        throw new IdentityClientException("missing_receipt");
     }
 
     private async Task<bool> OwnsBillingAsync(Guid actor, CancellationToken ct)

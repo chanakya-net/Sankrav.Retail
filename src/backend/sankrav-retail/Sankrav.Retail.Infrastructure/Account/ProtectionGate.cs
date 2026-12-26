@@ -54,7 +54,7 @@ internal sealed class ProtectionGate(ApplicationDbContext db, IProductIdentityCl
 
         // Explicit business actions may retry immediately, except during a provider throttle. That includes a
         // failed signal: its row does not say why it failed, and the provider answers a repeated id the same way.
-        return !(item.RetryAfter > clock.GetUtcNow()) && await SendAsync(item, ct);
+        return item.BackgroundAttempts < 12 && !(item.RetryAfter > clock.GetUtcNow()) && await SendAsync(item, Attempt.Interactive, ct);
     }
 
     internal async Task RunAsync(CancellationToken ct)
@@ -63,7 +63,7 @@ internal sealed class ProtectionGate(ApplicationDbContext db, IProductIdentityCl
         var due = await Query().Where(s => s.Due <= now).OrderBy(s => s.Due).Take(16).ToListAsync(ct);
         foreach (var item in due)
         {
-            await SendAsync(item, ct);
+            await SendAsync(item, Attempt.Background, ct);
         }
     }
 
@@ -73,6 +73,7 @@ internal sealed class ProtectionGate(ApplicationDbContext db, IProductIdentityCl
         string Subject,
         string Kind,
         int Attempts,
+        int BackgroundAttempts,
         DateTimeOffset? Due,
         DateTimeOffset? RetryAfter,
         bool Failed,
@@ -81,12 +82,15 @@ internal sealed class ProtectionGate(ApplicationDbContext db, IProductIdentityCl
     // Raw SQL reason: Join pending signal receipts to stable subjects without mapping a mutable work entity.
     private IQueryable<Work> Query() => db.Database.SqlQuery<Work>($"""
         SELECT s.id AS id, s.link_id AS link, l.subject AS subject, s.kind AS kind, s.attempts,s.due,s.retry_after,s.failed,
+               s.background_attempts,
                l.retired AS retired
         FROM account_signals s JOIN account_links l ON s.link_id=l.id
         """);
 
+    private enum Attempt { Interactive, Background }
+
     // Raw SQL reason: Couple signal acknowledgement to its link update and preserve later retry deadlines.
-    private async Task<bool> SendAsync(Work item, CancellationToken ct)
+    private async Task<bool> SendAsync(Work item, Attempt source, CancellationToken ct)
     {
         try
         {
@@ -115,12 +119,18 @@ internal sealed class ProtectionGate(ApplicationDbContext db, IProductIdentityCl
         }
         catch (Exception ex) when ((ProviderCall.Transient(ex) || ProviderCall.Refused(ex)) && !ct.IsCancellationRequested)
         {
-            // A refused credential or registration is repaired outside this service, so the owner must not stay blocked by it.
-            var due = Retry.Next(clock.GetUtcNow(), item.Attempts, ex);
+            var background = source == Attempt.Background;
+            var due = Retry.Next(clock.GetUtcNow(), item.BackgroundAttempts, ex).AddMilliseconds(Random.Shared.Next(250));
             DateTimeOffset? throttle = ex is IdentityClientException { RetryAfterSeconds: > 0 } ? due : null;
             await db.Database.ExecuteSqlAsync($"""
-                UPDATE account_signals SET attempts=attempts+1,failed=false,due=greatest({due},retry_after),
-                  retry_after=greatest({throttle}::timestamptz,retry_after) WHERE id={item.Id} AND (due IS NOT NULL OR failed)
+                UPDATE account_signals SET attempts=attempts+1, background_attempts=background_attempts+{background}::int,
+                  failed={background} AND background_attempts>=11,
+                  due=CASE WHEN {background} AND background_attempts>=11 THEN NULL
+                           WHEN {background} OR due IS NULL THEN greatest({due},retry_after)
+                           ELSE greatest(due,{throttle}::timestamptz) END,
+                  retry_after=greatest({throttle}::timestamptz,retry_after)
+                WHERE id={item.Id} AND background_attempts={item.BackgroundAttempts} AND background_attempts<12
+                  AND (due IS NOT NULL OR failed)
                 """, ct);
             return false;
         }
@@ -138,6 +148,6 @@ internal sealed class ProtectionGate(ApplicationDbContext db, IProductIdentityCl
 internal static class Retry
 {
     internal static DateTimeOffset Next(DateTimeOffset now, int attempts, Exception ex) =>
-        now.AddSeconds(ex is IdentityClientException { RetryAfterSeconds: > 0 } error
-            ? error.RetryAfterSeconds.Value : Math.Min(3600, 2 << Math.Min(11, attempts)));
+        now.AddSeconds(Math.Max(Math.Min(3600, 2 << Math.Min(11, attempts)),
+            (ex as IdentityClientException)?.RetryAfterSeconds ?? 0));
 }
