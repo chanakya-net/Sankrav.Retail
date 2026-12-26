@@ -94,6 +94,6 @@ certificate fingerprint and Apple app identifier. Check both well-known associat
 
 ## Recovery
 
-A deleted vault can be recovered for 7 days. The state storage keeps older versions and deleted files for 30 days. For paused admissions or
+Purge protection is permanent. Recover a deleted vault or secret within 7 days. Its name stays reserved during recovery. The platform bootstrap exports vault access events separately from the merchant audit trail. The state storage keeps older versions and deleted files for 30 days. For paused admissions or
 quarantined events, follow the [Account recovery procedure](../src/backend/sankrav-retail/README.md). The audit container's retention policy
 is unlocked in Dev. Locking it is a manual step for production only, because a locked policy can never be shortened or removed.
