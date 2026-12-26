@@ -40,6 +40,7 @@ For cross-service local stack setup, cross-service integration runs, signed-chan
 - Layers: `Domain ← Application ← Infrastructure ← Api`, each wired through its own `DependencyInjection.cs`. Both APIs dispatch Wolverine handlers from MVC controllers, validate requests with FluentValidation, and return `ErrorOr` results for expected failures.
 - Writes go through repository abstractions and `IUnitOfWork`. Map entities with `IEntityTypeConfiguration<T>`, never data annotations.
 - The API never applies migrations at startup. Each database starts from one immutable `Baseline` migration: never edit it; add new migrations after it.
+- Every database change must also work with the version that runs when it is released, because a rollback leaves the database as it is. Remove a column or table only when the version that runs no longer uses it.
 
 ## Web Conventions
 
