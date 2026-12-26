@@ -1,8 +1,7 @@
 # Retail on the cluster
 
-Retail runs on the k3s VM that all products share, at `20.207.103.206`. This folder holds its apps. "Platform" is the workflow
-**Deploy Platform Dev** in Sankrav.Identity (environment `dev-platform`). "Release" is **Release Retail on k3s** here (environment
-`dev-k3s`). Both show what they will do and then wait for the owner's approval.
+Retail runs on the k3s VM that all products share, at `20.207.103.206`. This folder holds its apps. "Release" is the
+workflow **Release Retail** here. It shows what it will do and then waits for the owner's approval (environment `dev-k3s`).
 
 | App | What it does | Good to know |
 |---|---|---|
@@ -17,21 +16,26 @@ The settings of the apps are in the files here. Their addresses, network rules, 
 
 ## Release
 
-Use one commit on main for all steps. Its build must have succeeded and stored `image-digests-COMMIT`.
+1. Open **Actions**, **[Release Retail](https://github.com/chanakya-net/Sankrav.Retail/actions/workflows/release-k3s.yml)**, **Run
+   workflow**. **Release newest version** is already chosen.
+2. Read what runs now, what will run and what is new. Then approve.
 
-1. Platform, `check-database`, with the product `retail` and the full commit ID. It only reads. If it fails, stop.
-   Only a database that is certainly new and empty has nothing to check yet. There, do step 2 first.
-2. Platform, `migration`, with the same choices. Compare the commit, build and image that it shows, then approve. The version that still
-   runs must work with the new migrations.
-3. Release, `release`, with the same commit. It stops if the migration of that commit has not succeeded.
+It takes the newest build of main. If that build still runs, it waits. If the build failed, it stops. After the approval it updates the
+database first, and does not touch the apps if that fails. Then it starts the HSN finder, API and Web, asks them for their pages, and runs
+the audit job once. Retail is away for up to a minute. Events and sign-out notices from Identity wait there and arrive a little later.
 
-The release starts the HSN finder, API and Web, asks them for their pages, and then runs the audit job once. Retail is away for up to a
-minute. Events and sign-out notices from Identity wait there and arrive a little later.
+If an app does not start or does not answer, the versions from before come back by themselves. If only the audit job fails, the apps keep
+running. It makes tables for three days ahead, so solve that before the last ones are used up.
 
-If an app does not start or does not answer, the versions from before come back by themselves. The database stays as it is. If only the
-audit job fails, the apps keep running. It makes tables for three days ahead, so solve that before the last ones are used up.
+**To go back,** choose **Roll back to previous version** on the same page. It puts back the images and settings from before the last
+release. It goes one version back, and only a new release makes another one possible.
 
-To put an earlier version back, start Release with its commit. It needs no migration, but it must work with today's database.
+**Every database change must also work with the version that runs when it is released,** because a rollback leaves the database as it is.
+Remove a column or table only when the version that runs no longer uses it. If a release updates the database and then fails, only the
+version that runs stays saved, because an older one may not fit the database any more.
+
+`release-lib.sh`, `prepare-release.sh`, `find-images.sh` and `github-token.sh` are copies. The originals and their tests are in
+`infra/azure/platform/cluster` of Sankrav.Identity, so correct a mistake in every copy.
 
 ## Checks
 
@@ -63,7 +67,8 @@ kubectl logs job/audit-now --namespace retail
 
 ## Stop and start
 
-- Release, `stop-all`, without a commit, removes all apps and the audit job. Retail is down until the next `release`.
+- **Maintenance - stop everything** removes all apps and the audit job. Retail is down until **Maintenance - start again**, which starts the
+  version that ran last.
 - After a restart of the VM, the apps start by themselves.
 - To stop releases, run `gh variable set K3S_RELEASES --body off`. With `on` they work again.
 
