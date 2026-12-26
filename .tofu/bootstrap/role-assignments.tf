@@ -3,41 +3,6 @@
 # `Microsoft.Authorization/roleAssignments/write`, and neither Reader nor Contributor
 # grants blob *data* access. Every scope below is therefore granted explicitly.
 
-# --- Infrastructure apply ---------------------------------------------------
-# Everything lives in one resource group, so this is the whole estate. Creating
-# resources requires write at group scope — it cannot be narrowed to resources
-# that do not exist yet — which is why a single group means a single blast radius.
-resource "azurerm_role_assignment" "infra_apply" {
-  scope                = azurerm_resource_group.shared.id
-  role_definition_name = "Contributor"
-  principal_id         = azurerm_user_assigned_identity.infra_apply.principal_id
-}
-
-# Needed because the environment layers create their own role assignments
-# (app identity to Key Vault, migrator to the job).
-resource "azurerm_role_assignment" "infra_apply_rbac" {
-  scope                = azurerm_resource_group.shared.id
-  role_definition_name = "Role Based Access Control Administrator"
-  principal_id         = azurerm_user_assigned_identity.infra_apply.principal_id
-}
-
-# Dev state owns the Key Vault signing key and rotation policy.
-# Contributor and RBAC Administrator have no Key Vault data actions, so the
-# apply identity needs key management without any access to secret values.
-resource "azurerm_role_assignment" "infra_apply_key_vault_crypto_officer" {
-  scope                = azurerm_resource_group.shared.id
-  role_definition_name = "Key Vault Crypto Officer"
-  principal_id         = azurerm_user_assigned_identity.infra_apply.principal_id
-}
-
-# CI operates on the dev state container. Bootstrap state requires a separate operator grant.
-resource "azurerm_role_assignment" "infra_apply_state" {
-  for_each             = local.state_layers
-  scope                = azurerm_storage_container.state[each.key].id
-  role_definition_name = "Storage Blob Data Contributor"
-  principal_id         = azurerm_user_assigned_identity.infra_apply.principal_id
-}
-
 # --- Plan: read-only --------------------------------------------------------
 resource "azurerm_role_assignment" "plan_reader" {
   scope                = azurerm_resource_group.shared.id

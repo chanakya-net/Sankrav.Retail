@@ -7,7 +7,8 @@
 
 Bootstrap creates the Retail group, the versioned state storage, the GitHub identities, the Retail-scoped custom roles, and the trust that
 lets the cluster's service accounts use Retail's identities. Bootstrap and Dev use separate state containers. The owner applies both by
-hand. No workflow signs in to Azure any more. The GitHub identities for plan, infrastructure and deployment still exist but are unused.
+hand. No workflow signs in to Azure any more. The former infrastructure writer is retained without Azure roles or GitHub federation.
+The plan and application deployment identities remain separate from that retired identity.
 The plan identity trusts only main. Pull requests must validate without Azure credentials or remote state.
 Credentials and real variable files stay outside the repository.
 

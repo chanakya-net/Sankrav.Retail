@@ -19,4 +19,4 @@ for root in bootstrap envs/dev; do
   tofu -chdir="$tmp/$root" test
 done
 bash bootstrap/tests/deploy-role.test.sh
-bash bootstrap/tests/infra-apply-key-vault-role.test.sh
+bash bootstrap/tests/retired-infra.test.sh
