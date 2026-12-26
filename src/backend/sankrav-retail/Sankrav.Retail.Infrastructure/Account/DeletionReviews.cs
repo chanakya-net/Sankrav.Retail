@@ -58,7 +58,7 @@ internal sealed class DeletionReviews(
         }
     }
 
-    // Raw SQL reason: Store each review revision before delivery and conditionally acknowledge only that revision.
+    // Raw SQL reason: Persist review revisions and schedule retries only for the current unsent revision.
     private async Task RespondAsync(Pending item, CancellationToken ct)
     {
         var status = "Ready";
@@ -112,6 +112,7 @@ internal sealed class DeletionReviews(
         }
     }
 
+    // Raw SQL reason: Acknowledge only the matching review revision so a late receipt cannot mark a newer revision sent.
     private async Task SendAsync(Pending item, long revision, string status, CancellationToken ct)
     {
         var issuer = options.Value.Issuer;

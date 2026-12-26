@@ -87,9 +87,9 @@ internal sealed class ProtectionGate(ApplicationDbContext db, IProductIdentityCl
         FROM account_signals s JOIN account_links l ON s.link_id=l.id
         """);
 
-    // Raw SQL reason: Couple signal acknowledgement to its link update and preserve later retry deadlines.
     private enum Attempt { Interactive, Background }
 
+    // Raw SQL reason: Couple signal acknowledgement to its link update and preserve later retry deadlines.
     private async Task<bool> SendAsync(Work item, Attempt source, CancellationToken ct)
     {
         try

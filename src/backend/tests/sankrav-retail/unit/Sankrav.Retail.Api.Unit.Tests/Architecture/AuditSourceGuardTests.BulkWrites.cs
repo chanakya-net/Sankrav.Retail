@@ -89,7 +89,9 @@ public sealed partial class AuditSourceGuardTests
         ["Sankrav.Retail.Infrastructure/Account/BrowserAttempts.cs::StageAsync"] =
             "NotAudited: Require the claimed phase and preserve the app binding when replacing protected evidence.",
         ["Sankrav.Retail.Infrastructure/Account/DeletionReviews.cs::RespondAsync"] =
-            "NotAudited: Store each review revision before delivery and conditionally acknowledge only that revision.",
+            "NotAudited: Persist review revisions and schedule retries only for the current unsent revision.",
+        ["Sankrav.Retail.Infrastructure/Account/DeletionReviews.cs::SendAsync"] =
+            "NotAudited: Acknowledge only the matching review revision so a late receipt cannot mark a newer revision sent.",
         ["Sankrav.Retail.Infrastructure/Account/DeletionReviews.cs::RunAsync"] =
             "NotAudited: Page due reviews joined to account links and defer the next ownership check.",
         ["Sankrav.Retail.Infrastructure/Account/InvitationDelivery.cs::ClaimAsync"] =

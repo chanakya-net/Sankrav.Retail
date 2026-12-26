@@ -34,6 +34,7 @@ Sankrav.Retail.Infrastructure/Account/BrowserAttempts.cs::CreateAsync=1
 Sankrav.Retail.Infrastructure/Account/BrowserAttempts.cs::StageAsync=1
 Sankrav.Retail.Infrastructure/Account/DeletionReviews.cs::RespondAsync=2
 Sankrav.Retail.Infrastructure/Account/DeletionReviews.cs::RunAsync=2
+Sankrav.Retail.Infrastructure/Account/DeletionReviews.cs::SendAsync=1
 Sankrav.Retail.Infrastructure/Account/ProtectionGate.cs::MarkAsync=1
 Sankrav.Retail.Infrastructure/Account/ProtectionGate.cs::Query=1
 Sankrav.Retail.Infrastructure/Account/ProtectionGate.cs::QueueAsync=1
