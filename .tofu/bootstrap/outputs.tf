@@ -3,7 +3,7 @@
 # actual value instead of `***`.
 
 output "plan_client_id" {
-  description = "Client ID for the read-only pull request plan identity"
+  description = "Client ID for the main-branch state reader"
   value       = azurerm_user_assigned_identity.plan.client_id
 }
 

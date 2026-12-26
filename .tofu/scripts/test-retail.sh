@@ -16,7 +16,7 @@ for name in $(compgen -A variable TF_VAR_); do unset "$name"; done
 for root in bootstrap envs/dev; do
   tofu -chdir="$tmp/$root" init -backend=false -input=false -lockfile=readonly
   tofu -chdir="$tmp/$root" validate
-  if [[ "$root" != bootstrap ]]; then tofu -chdir="$tmp/$root" test; fi
+  tofu -chdir="$tmp/$root" test
 done
 bash bootstrap/tests/deploy-role.test.sh
 bash bootstrap/tests/infra-apply-key-vault-role.test.sh
