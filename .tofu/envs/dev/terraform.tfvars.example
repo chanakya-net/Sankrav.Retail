@@ -8,8 +8,6 @@ key_vault_name      = "kv-sankrav-retail-dev"
 // az ad signed-in-user show --query id -o tsv
 secret_officer_object_ids = ["00000000-0000-0000-0000-000000000000"]
 
-// gst_lookup_provider = "IndiaCos" # Use "GstinApi" to switch GST registration providers.
-
 // Merchant audit trail storage (separate account from tenant-files).
 // Keep audit_retention_days = 1 (unlocked) in Dev so the environment stays rebuildable;
 // production uses 2920 days (8 years) and locks the WORM policy via runbook.
@@ -17,15 +15,5 @@ audit_storage_account_name = "stsankravretailaudit"
 audit_storage_replication  = "Standard_LRS"
 audit_retention_days       = 1
 
-// Keep the first verified main release stable. Copy the images object from its dev-release.json.
-// initial_images = { api = "...", migrate = "...", web = "...", hsn-finder = "..." }
-// Verify these against the actual Container Apps environment before onboarding.
-// proxy_cidrs = ["100.100.0.0/17"]
-// Enable after the DNS CNAME and TXT records are present.
-// merchant_hostname = "retail.sankrav.com"
+// Creates an action group that sends email to this address. Without it there is none.
 // alert_email = "ops@example.org"
-// mobile_links = {
-//   android_package = "com.sankrav.retail.staging"
-//   android_cert_sha256 = "REPLACE_WITH_COLON_SEPARATED_FINGERPRINT"
-//   apple_app_id = "TEAMIDHERE.com.sankrav.retail.staging"
-// }

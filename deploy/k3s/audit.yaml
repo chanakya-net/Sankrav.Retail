@@ -1,11 +1,10 @@
 # Makes the tables for the audit search a few days ahead and deletes those older than eight days. Running it twice does no harm.
-# The script is the one in .tofu/envs/dev/audit-storage.tf.
+# Its storage and permissions are in .tofu/envs/dev/audit-storage.tf.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: audit
 spec:
-  # Half an hour after the old hosting's job, which runs at 00:15 and 12:15 UTC.
   schedule: "45 0,12 * * *"
   timeZone: Etc/UTC
   concurrencyPolicy: Forbid

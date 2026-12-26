@@ -44,24 +44,19 @@ def commands(job)
 end
 
 plan = load_workflow(workflow_dir, "infra-plan.yml")
-apply = load_workflow(workflow_dir, "infra-apply.yml")
 build = load_workflow(workflow_dir, "build.yml")
 mobile = load_workflow(workflow_dir, "mobile.yml")
-deploy = load_workflow(workflow_dir, "deploy-dev.yml")
-oidc_smoke = load_workflow(workflow_dir, "oidc-smoke-test.yml")
 
 tofu_version_path = ".tofu/.opentofu-version"
 assert(File.read(File.join(root, tofu_version_path)).strip.match?(/\A\d+\.\d+\.\d+\z/),
        "Dev must pin a specific OpenTofu release")
 assert(triggers(plan).dig("pull_request", "paths").include?(tofu_version_path),
-       "Changing the OpenTofu pin must trigger the PR plan")
-[plan, apply].each do |workflow|
-  setup_steps = workflow.fetch("jobs").values.flat_map { |job| Array(job["steps"]) }.select do |step|
-    step.fetch("uses", "").start_with?("opentofu/setup-opentofu@")
-  end
-  assert(!setup_steps.empty? && setup_steps.all? { |step| step.dig("with", "tofu_version_file") == tofu_version_path },
-         "Dev plans and applies must install the same pinned OpenTofu version")
+       "Changing the OpenTofu pin must trigger the infrastructure checks")
+setup_steps = plan.fetch("jobs").values.flat_map { |job| Array(job["steps"]) }.select do |step|
+  step.fetch("uses", "").start_with?("opentofu/setup-opentofu@")
 end
+assert(!setup_steps.empty? && setup_steps.all? { |step| step.dig("with", "tofu_version_file") == tofu_version_path },
+       "The infrastructure checks must install the pinned OpenTofu version")
 
 %w[
   backend-pr-ci.yml
@@ -87,7 +82,7 @@ Dir.glob(File.join(workflow_dir, "*.{yml,yaml}")).sort.each do |path|
   )
 end
 
-[plan, apply, build, deploy, mobile].each do |workflow|
+[plan, build, mobile].each do |workflow|
   workflow.fetch("jobs").each do |job_name, job|
     checkout_steps = Array(job["steps"]).select do |step|
       step.is_a?(Hash) && step.fetch("uses", "").start_with?("actions/checkout@")
@@ -101,96 +96,22 @@ end
   end
 end
 
-smoke_jobs = oidc_smoke.fetch("jobs")
-assert(smoke_jobs.keys == ["plan_identity"], "OIDC smoke must use only the read-only identity")
-smoke_commands = commands(smoke_jobs.fetch("plan_identity"))
-assert(smoke_commands.include?("vars.AZURE_CLIENT_ID_PLAN"), "OIDC smoke must verify the plan identity")
-assert(smoke_commands.include?("az storage blob show"), "OIDC smoke must verify Dev state access")
-assert(!smoke_commands.match?(/az (group create|postgres flexible-server update|containerapp update)/),
-       "OIDC smoke must use read-only commands")
-
 plan_triggers = triggers(plan)
-assert(plan_triggers.key?("pull_request"), "plan must run for pull requests")
-assert(!plan_triggers.key?("pull_request_target"), "plan must reject pull_request_target")
+assert(plan_triggers.key?("pull_request"), "the infrastructure checks must run for pull requests")
+assert(!plan_triggers.key?("pull_request_target"), "the infrastructure checks must reject pull_request_target")
 plan_paths = plan_triggers.dig("pull_request", "paths")
 assert(
   plan_paths.include?(".tofu/envs/**") &&
     plan_paths.include?(".tofu/modules/**") &&
     plan_paths.include?(".tofu/scripts/**"),
-  "plan paths must cover automatically managed OpenTofu",
+  "the infrastructure checks must cover the Dev root, its modules and scripts",
 )
-assert(
-  !plan_paths.include?(".tofu/**"),
-  "manual bootstrap changes must not imply an automatic plan",
-)
-assert(
-  plan["permissions"] == {
-    "contents" => "read",
-    "id-token" => "write",
-    "pull-requests" => "write",
-  },
-  "plan permissions changed",
-)
-plan_job = plan.fetch("jobs").fetch("plan")
-assert(!plan_job.key?("environment"), "plan must not enter a GitHub environment")
-assert(
-  !plan_job.key?("strategy") && commands(plan_job).include?(".tofu/envs/dev"),
-  "infra plans must target the single dev root",
-)
-plan_commands = commands(plan_job)
-assert(plan_commands.include?("vars.AZURE_CLIENT_ID_PLAN"), "plan identity missing")
-assert(!plan_commands.include?("vars.AZURE_CLIENT_ID_INFRA"), "plan uses infra identity")
-assert(!plan_commands.include?("vars.AZURE_CLIENT_ID_DEPLOY"), "plan uses deploy identity")
-assert(
-  plan_commands.include?("public-plan-summary.jq") && !plan_commands.include?('cp "${PLAN_LOG}"'),
-  "public PR comments must exclude raw plan data and diagnostics",
-)
-[plan, apply].each do |workflow|
-  assert(workflow.dig("env", "TF_VAR_merchant_hostname") == '${{ vars.TOFU_DEV_MERCHANT_HOSTNAME }}',
-         "Dev plan and apply must use the same externally supplied merchant hostname")
-end
-assert(
-  plan_commands.include?("-lock=false"),
-  "read-only pull-request plans must not acquire the state lock",
-)
-assert(
-  plan_commands.include?("-refresh=false"),
-  "read-only pull-request plans must not refresh privileged resource data",
-)
-assert(
-  plan_job.fetch("if").include?(
-    "github.event.pull_request.head.repo.full_name == github.repository",
-  ),
-  "plan must reject fork pull requests before login",
-)
-enforce_plan_step = plan_job.fetch("steps").find do |step|
-  step.fetch("name", "") == "Enforce successful plan"
-end
-assert(!enforce_plan_step.nil?, "plan result enforcement missing")
-assert(
-  enforce_plan_step.fetch("run").include?("0|2)"),
-  "plan result enforcement must accept only exit codes 0 and 2",
-)
-
-apply_jobs = apply.fetch("jobs")
-assert(triggers(apply).keys == ["workflow_call"], "infrastructure approval must use the explicit dispatch target")
-assert(apply_jobs.keys == %w[plan apply], "infrastructure must plan and conditionally apply")
-assert(!apply_jobs.fetch("plan").key?("environment"), "the plan must run before approvals")
-assert(apply_jobs.dig("apply", "environment") == "dev-infra", "changed infrastructure needs its own approval")
-assert(apply_jobs.dig("apply", "needs") == "plan", "approval must follow the plan")
-assert(apply_jobs.dig("apply", "if").include?("needs.plan.outputs.has_changes == 'true'"),
-       "a no-change plan must never request infrastructure approval")
-apply_commands = apply_jobs.values.map { |job| commands(job) }.join("\n")
-assert(commands(apply_jobs.fetch("plan")).include?("vars.AZURE_CLIENT_ID_PLAN"), "infra plan identity missing")
-assert(commands(apply_jobs.fetch("apply")).include?("vars.AZURE_CLIENT_ID_INFRA"), "infra apply identity missing")
-assert(!apply_commands.include?("vars.AZURE_CLIENT_ID_DEPLOY"), "apply uses deploy identity")
-assert(commands(apply_jobs.fetch("apply")).include?("needs.plan.outputs.digest"), "apply must bind to the reviewed plan")
-
-[plan, apply].each do |workflow|
-  assert(
-    !workflow.to_s.include?("TOFU_DEV_MAIL_DELIVERY"),
-    "infrastructure workflows must use the Dev root's mail references without a mail settings variable",
-  )
+assert(plan["permissions"] == { "contents" => "read" } && plan.fetch("jobs").keys == ["validate"],
+       "The infrastructure checks must only read the repository")
+assert(!plan.to_s.match?(/azure\/login|AZURE_|TF_VAR_|id-token/), "The infrastructure checks must never sign in to Azure")
+# The apps run on the cluster, and the owner applies .tofu by hand.
+%w[deploy-dev.yml infra-apply.yml oidc-smoke-test.yml].each do |former|
+  assert(!File.exist?(File.join(workflow_dir, former)), "#{former} belonged to the former hosting")
 end
 
 build_jobs = build.fetch("jobs")
@@ -484,7 +405,6 @@ end
 merchant_paths = %w[
   .github/scripts/**
   .github/workflows/build.yml
-  .github/workflows/deploy-dev.yml
   src/backend/sankrav-retail/**
   src/backend/shared/**
   src/frontend/sankrav-retail/**
@@ -580,15 +500,12 @@ assert(
 )
 contracts_script = ".github/scripts/test-delivery-contracts.sh"
 contract_commands = File.read(File.join(root, contracts_script))
-[build, deploy].each do |workflow|
-  contracts = workflow.fetch("jobs").fetch("contracts")
-  assert(
-    !contracts.key?("needs") && !contracts.key?("if") && commands(contracts).include?(contracts_script),
-    "delivery contracts must be checked on every build and deployment run",
-  )
-end
-assert(contract_commands.include?("workflow-contracts.test.sh") && contract_commands.include?("dev-release.test.sh"),
-       "delivery contracts must check the workflows and the Dev release helpers")
+contracts = build_jobs.fetch("contracts")
+assert(
+  !contracts.key?("needs") && !contracts.key?("if") && commands(contracts).include?(contracts_script),
+  "delivery contracts must be checked on every build",
+)
+assert(contract_commands.include?("workflow-contracts.test.sh"), "delivery contracts must check the workflows")
 assert(
   contract_commands.include?("detect-changed-projects.test.sh"),
   "validation must test the change-detection mapping it relies on",
@@ -646,82 +563,7 @@ assert(build_group.include?("build-") && build_group.include?("github.event.pull
        "build concurrency missing")
 assert(build.dig("concurrency", "cancel-in-progress") == "${{ github.event_name == 'pull_request' }}",
        "Only an obsolete pull-request run may be cancelled, never a main publication")
-deploy_jobs = deploy.fetch("jobs")
-assert(triggers(deploy).keys == ["workflow_dispatch"], "Dev deployment must run only by hand")
-assert(deploy_jobs.keys == %w[contracts prepare_dev infra dev], "Deployment must only check, verify and deploy")
-assert(
-  deploy_jobs.values.none? { |job| job.dig("permissions", "contents") == "write" || job.dig("permissions", "packages") == "write" },
-  "Dev deployment must not write to the repository or the registry",
-)
-assert(Array(deploy_jobs.dig("dev", "needs")) == %w[prepare_dev infra], "Combined delivery must wait for infrastructure")
-assert(deploy_jobs.dig("dev", "if").include?("needs.prepare_dev.result == 'success'"), "Dev requires a verified manifest")
-assert(deploy_jobs.dig("infra", "uses") == "./.github/workflows/infra-apply.yml", "Infra dispatch must use the reviewed workflow")
-assert(Array(deploy_jobs.dig("infra", "needs")) == %w[contracts prepare_dev], "Verify the full release before infrastructure")
-infra_condition = deploy_jobs.dig("infra", "if")
-assert(infra_condition.include?("inputs.action == 'apply-dev-infrastructure'") &&
-       !infra_condition.include?("inputs.action == 'deploy-dev-apps'"),
-       "A Dev application dispatch must never plan or apply shared infrastructure")
-%w[prepare_dev infra dev].each do |job|
-  condition = deploy_jobs.dig(job, "if")
-  assert(condition.include?("github.ref == 'refs/heads/main'") && condition.include?("github.event_name == 'workflow_dispatch'"),
-         "#{job} must only run in a main dispatch")
-end
-deployment_environments = deploy_jobs.values.map { |job| job["environment"] }.compact
-assert(deployment_environments == ["dev"], "Application deployment must use only Dev")
-inputs = triggers(deploy).dig("workflow_dispatch", "inputs")
-assert(inputs.dig("action", "options") == %w[deploy-dev-all apply-dev-infrastructure deploy-dev-apps],
-       "Manual actions cover Dev infrastructure and Dev app deployment")
-assert(!inputs.key?("images_run_id"), "deploy-dev-apps resolves the latest verified Build runs without a manual run ID")
-assert(inputs.dig("action", "default") == "deploy-dev-apps", "The full release must be explicit")
-assert(infra_condition.include?("inputs.action == 'deploy-dev-all' && needs.prepare_dev.result == 'success'") &&
-       infra_condition.include?("!cancelled()") && infra_condition.include?("needs.contracts.result == 'success'"),
-       "The full release must verify images first and preserve independent infra dispatch")
-app_condition = deploy_jobs.dig("dev", "if")
-assert(app_condition.include?("inputs.action == 'deploy-dev-all' && needs.infra.result == 'success'") &&
-       app_condition.include?("inputs.action == 'deploy-dev-apps'") && app_condition.include?("!cancelled()"),
-       "App-only must allow skipped infra, but a combined release must require successful infrastructure")
 assert(!build_jobs.to_s.match?(/licensing_startup|admin_web|Sankrav\.Retail\.Admin|tests\/shared/), "Retail builds must be standalone")
-assert(!deploy_jobs.to_s.match?(/licensing-api|provider-console/), "Retail releases must be standalone")
-deployable_apps = %w[merchant_api merchant_web hsn_finder]
-assert(deployable_apps.all? { |app| inputs.dig(app, "type") == "boolean" && inputs.dig(app, "default") == false },
-       "Each Dev app must be its own unticked checkbox")
-assert(inputs.keys == %w[action] + deployable_apps, "Manual inputs must be only the action and the apps")
-app_step = Array(deploy_jobs.dig("prepare_dev", "steps")).find { |step| step["id"] == "apps" }
-assert(!app_step.nil? && deployable_apps.all? { |app| app_step.dig("env").values.include?("${{ inputs.#{app} }}") } &&
-       app_step.fetch("run").include?("Tick at least one app"),
-       "deploy-dev-apps must read every checkbox and refuse an empty selection")
-assert(deploy.dig("concurrency", "group") == "dev-deployment", "Dev deployments must queue behind each other")
-assert(
-  deploy.dig("concurrency", "cancel-in-progress") == false,
-  "dev deployments must not cancel in progress",
-)
-deploy_commands = deploy_jobs.values.map { |job| commands(job) }.join("\n")
-assert(deploy_commands.include?("vars.AZURE_CLIENT_ID_DEPLOY"), "deploy identity missing")
-assert(!deploy_commands.include?("vars.AZURE_CLIENT_ID_INFRA"), "release uses infra identity")
-assert(deploy_jobs.to_s.include?("GHCR_PUBLIC"), "public-package deployment gate missing")
-
-prepare = deploy_jobs.fetch("prepare_dev")
-assert(prepare.dig("permissions", "actions") == "read", "Read Actions artifacts with a scoped job token")
-assert(commands(prepare).include?("resolve-dev-release.sh"), "Resolve latest verified Build images via the tested helper")
-resolver_script = File.read(File.join(root, ".github/scripts/resolve-dev-release.sh"))
-assert(resolver_script.include?("verify-run") && resolver_script.include?("available"),
-       "Release resolver must validate every source Build run and manifest")
-assert(commands(prepare).include?("docker pull --platform linux/amd64"), "Check anonymous pulls before approvals")
-review = prepare.fetch("steps").find { |step| step["id"] == "review" }
-image_check = prepare.fetch("steps").find { |step| step["id"] == "images" }
-assert(image_check.dig("env", "REQUIRE_DISPATCH_COMMIT") == "${{ inputs.action == 'deploy-dev-all' }}" &&
-       prepare.dig("if").include?("inputs.action == 'deploy-dev-all'"),
-       "Full release must pin every image to the selected main commit")
-assert(!review.nil? && !image_check.nil? &&
-       review.fetch("run").include?("review-dev-release.sh") &&
-       prepare.fetch("steps").index(image_check) < prepare.fetch("steps").index(review),
-       "Verify Dev approval gate and write release summary after image checks")
-assert(prepare.dig("outputs", "review_name") == "${{ steps.review.outputs.name }}" &&
-       deploy_jobs.dig("dev", "name").include?("needs.prepare_dev.outputs.review_name"),
-       "Show the release review title on the protected Dev job")
-dev_commands = commands(deploy_jobs.fetch("dev"))
-assert(dev_commands.include?("needs.prepare_dev.outputs.images"), "Deploy the verified immutable digests")
-assert(dev_commands.include?("deploy-dev-release.sh"), "Use the tested Dev deploy helper")
 
 # Tests, fixtures and scripts are named for the behaviour they check, never for a phase or slice code such as P04.
 phase_path = /(?<![A-Za-z0-9])[Pp]0\d{1,3}(?![A-Za-z0-9])/

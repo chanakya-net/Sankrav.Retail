@@ -187,10 +187,6 @@ for path in README.md docs/licensing-rollout.md src/backend/sankrav-retail/READM
   expect "${path}" mobile_checks false "${path}"
 done
 
-# The deployment workflow builds nothing; the contracts job still checks it.
-expect 'deployment workflow' backend_suites '[]' .github/workflows/deploy-dev.yml
-expect 'deployment workflow' images '[]' .github/workflows/deploy-dev.yml
-
 # Projects with their own workflows select nothing here.
 expect 'barcode service' backend_suites '[]' src/backend/barcode-master-api/BarcodeAPI.Api/Program.cs
 

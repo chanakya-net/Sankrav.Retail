@@ -25,7 +25,7 @@ variable "app_principal_id" {
 
 variable "secret_officer_object_ids" {
   description = <<-EOT
-    Object IDs of the humans who enter secret values out of band in Phase 9.
+    Object IDs of the humans who enter secret values out of band.
     Empty in CI: the pipeline never reads or writes a secret. Find yours with
     `az ad signed-in-user show --query id -o tsv`.
   EOT

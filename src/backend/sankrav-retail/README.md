@@ -45,7 +45,7 @@ dotnet ef database update \
   --startup-project sankrav-retail/Sankrav.Retail.Api
 ```
 
-Deployed environments run migrations from `Dockerfile.migrate` ([Dev release procedure](../../../.tofu/README.md#publish-and-deploy-the-applications)).
+Deployed environments run migrations from `Dockerfile.migrate` ([Dev release procedure](../../../deploy/k3s/README.md#release)).
 
 ## Local Sankrav Account stack
 

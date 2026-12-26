@@ -15,8 +15,8 @@ public sealed class ProxyOptions
 
     /// <summary>
     /// Off by default, because running directly on a developer machine has no
-    /// proxy in front of it. Deployed environments sit behind Container Apps
-    /// ingress and set this.
+    /// proxy in front of it. Deployed environments sit behind the
+    /// cluster's ingress and the web container, and set this.
     /// </summary>
     public bool Enabled { get; init; }
 
@@ -28,9 +28,9 @@ public sealed class ProxyOptions
     public int ForwardLimit { get; init; } = 1;
 
     /// <summary>
-    /// Accept forwarded headers from any peer. Container Apps needs this: ingress
+    /// Accept forwarded headers from any peer. Only for hosting whose ingress
     /// reaches the container from an address range that is neither published nor
-    /// stable, and nothing else can route to the container. Set it anywhere that
+    /// stable, and where nothing else can route to the container. Set it anywhere that
     /// is not true and a caller can forge its own client IP.
     /// </summary>
     public bool TrustAnyProxy { get; init; }

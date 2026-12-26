@@ -75,7 +75,7 @@ put_back() {
   fi
 }
 
-# DNS may still lead to the old hosting, so this asks the cluster's own address.
+# Asks the cluster's own address, so that a mistake in DNS does not undo a good release.
 expect() {
   local wanted=$1 host=$2 path=$3 address=${API_URL#https://} status=""
   shift 3

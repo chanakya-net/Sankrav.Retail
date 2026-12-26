@@ -71,11 +71,6 @@ classify() {
     *.md | docs/* | */architecture_doc/*) return ;;
   esac
 
-  case "${path}" in
-    # The deployment workflow builds nothing; the contracts job checks it on every run.
-    .github/workflows/deploy-dev.yml) return ;;
-  esac
-
   # Mobile has its own gate. A shared input can select existing consumers below too.
   case "${path}" in
     # Web translations only affect mobile when a key mapped in src/mobile/web-strings.json changes;

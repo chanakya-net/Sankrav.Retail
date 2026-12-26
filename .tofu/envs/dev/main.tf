@@ -7,16 +7,6 @@ data "azurerm_resource_group" "main" {
   name = var.resource_group_name
 }
 
-data "azurerm_user_assigned_identity" "deploy" {
-  name                = "id-retail-deploy-${local.env}"
-  resource_group_name = data.azurerm_resource_group.main.name
-}
-
-data "azurerm_role_definition" "container_app_deployer" {
-  name  = "Sankrav Retail Dev Container App Deployer"
-  scope = data.azurerm_resource_group.main.id
-}
-
 module "workload_identities" {
   source       = "../../modules/workload-identities"
   service_name = "retail"
@@ -41,49 +31,4 @@ module "key_vault" {
 
   soft_delete_retention_days = 7
   purge_protection_enabled   = false
-}
-
-module "environment_infrastructure" {
-  source = "../../modules/environment-infrastructure"
-
-  merchant_hostname = var.merchant_hostname
-
-  env                         = local.env
-  resource_group_name         = data.azurerm_resource_group.main.name
-  location                    = var.location
-  deploy_principal_id         = data.azurerm_user_assigned_identity.deploy.principal_id
-  deploy_role_definition_id   = data.azurerm_role_definition.container_app_deployer.id
-  app_identity                = module.workload_identities.identities.app
-  migrator_identity           = module.workload_identities.identities.migrator
-  key_vault                   = module.key_vault
-  account                     = local.account
-  enable_environment_identity = true
-  database = {
-    host          = local.database_host
-    port          = 5432
-    name          = local.database_name
-    max_pool_size = 6
-  }
-  new_relic_otlp_endpoint       = "https://otlp.eu01.nr-data.net:4318"
-  new_relic_service_name        = "Sankrav.Retail.Api.Dev"
-  new_relic_api_key_secret_name = var.new_relic_api_key_secret_name
-  api_log_minimum_level         = "Information"
-  mail_delivery                 = local.merchant_mail_delivery
-  hsn_service                   = local.merchant_hsn_service
-  file_storage = {
-    service_uri    = local.tenant_files_blob_uri
-    container_name = local.tenant_files_container_name
-  }
-  audit_storage = {
-    blob_service_uri      = local.audit_blob_uri
-    table_service_uri     = local.audit_table_uri
-    container_name        = local.audit_container_name
-    table_name_prefix     = local.audit_table_prefix
-    ship_interval_minutes = local.audit_ship_interval
-  }
-  bootstrap_image = var.initial_images.migrate
-  application_images = {
-    api = lookup(local.deployed_app_images, "ca-retail-api-${local.env}", var.initial_images.api)
-    web = lookup(local.deployed_app_images, "ca-retail-web-${local.env}", var.initial_images.web)
-  }
 }
