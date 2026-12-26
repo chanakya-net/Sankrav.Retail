@@ -26,6 +26,20 @@ public sealed class AccountDeliveryRefusalTests(PostgreSqlTestFixture fixture) :
 
     public ValueTask DisposeAsync() => _factory.DisposeAsync();
 
+    [Fact]
+    public async Task RepeatedCapacityRefusalsParkTheSignalWithoutAllowingShopCreation()
+    {
+        using var client = await SignedInAsync();
+        Accounts.DeliveryRefusal = new IdentityClientException("unavailable", 503) { RetryAfterSeconds = 300 };
+        await ExecuteAsync("UPDATE account_signals SET attempts=11,background_attempts=11");
+        await RunWorkerAsync();
+        Assert.Equal(new Delivery(12, true, false), await SignalAsync());
+        Accounts.DeliveryRefusal = null;
+        using var refused = await CreateShopAsync(client);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, refused.StatusCode);
+        Assert.Single(Accounts.Signals);
+    }
+
     [Theory]
     [InlineData(401, "invalid_client")]
     [InlineData(403, "invalid_client")]
