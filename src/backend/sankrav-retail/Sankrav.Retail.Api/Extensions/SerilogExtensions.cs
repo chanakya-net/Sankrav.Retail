@@ -37,7 +37,9 @@ public static class SerilogExtensions
                 .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
                 .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
                 .MinimumLevel.Override("Wolverine", LogEventLevel.Warning)
-                .Filter.ByExcluding(IsProbeCommand)
+                // Background workers and the telemetry exporters run every few seconds and would bury every other event.
+                .MinimumLevel.Override("Npgsql", LogEventLevel.Warning)
+                .MinimumLevel.Override("System.Net.Http.HttpClient", LogEventLevel.Warning)
                 .Enrich.FromLogContext()
                 .Enrich.WithMachineName()
                 .Enrich.WithEnvironmentName()
@@ -81,17 +83,6 @@ public static class SerilogExtensions
         return builder;
     }
 #pragma warning restore CA1062
-
-    // Readiness checks execute database commands before the request status is known.
-    // Keep failures and warnings, and let request logging report the final status.
-    private static bool IsProbeCommand(LogEvent logEvent) =>
-        logEvent.Level == LogEventLevel.Information
-        && logEvent.Exception is null
-        && logEvent.Properties.TryGetValue("SourceContext", out var source)
-        && source is ScalarValue { Value: "Npgsql.Command" }
-        && logEvent.Properties.TryGetValue("RequestPath", out var path)
-        && path is ScalarValue { Value: string requestPath }
-        && new PathString(requestPath).StartsWithSegments("/health");
 
     /// <summary>
     /// Pre-configured <see cref="RequestLoggingOptions"/> action for
