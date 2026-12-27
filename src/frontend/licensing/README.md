@@ -1,21 +1,21 @@
 # Admin Web (Sankrav Retail Admin)
 
-Sankrav Retail Admin Angular app (`ADMIN`, package `sankrav.retail.admin`) operating `/api/admin/**` on the [licensing service](../../backend/licensing/README.md). Architecture and proxy traps: [architecture_doc/architecture.md](architecture_doc/architecture.md). Cross-service local stack: [docs/licensing-rollout.md](../../../docs/licensing-rollout.md).
+For local services follow the [licensing rollout](../../../docs/licensing-rollout.md). Read the [architecture notes](architecture_doc/architecture.md).
 
-Run `bun run lint` from `src/frontend` after `bun install --frozen-lockfile`. ESLint checks TypeScript and Angular templates. Stylelint checks CSS and SCSS. Warnings and unused exceptions fail the check. See [frontend checks](../../../scripts/quality/README.md).
+Use Bun only. From `src/frontend` run `bun install --frozen-lockfile` and `bun run lint`.
 
 ## Commands
 
-Run from `src/frontend/licensing` after `bun install` in `src/frontend` (Bun only, never `npm` or `yarn`):
+Run from `src/frontend/licensing`. The development server has no API proxy.
 
 ```bash
-bun run start                 # dev server (no dev proxy configured in angular.json)
-bun run build                 # production build into dist/ADMIN/browser
-bun run test --watch=false    # Vitest unit specs
-bun run audit:release         # build + Chromium Playwright release suite against dist/ADMIN/browser
+bun run start
+bun run build
+bun run test --watch=false
+bun run audit:release
 ```
 
-Run the zero-dependency production Node proxy/static server test suite from the repository root:
+Run the proxy checks from the repository root.
 
 ```bash
 node --test src/frontend/licensing/tests/server.test.mjs
@@ -23,9 +23,5 @@ node --test src/frontend/licensing/tests/server.test.mjs
 
 ## Production runtime (`server.mjs`)
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `PORT` | `4000` | Listening port (`127.0.0.1:4001` in local Docker `full` profile) |
-| `API_ORIGIN` | required | Bare `http(s)` licensing API origin (no credentials, path, or query) |
-| `ADMIN_PUBLIC_ORIGIN` | unset | Required public `Host` match when behind a private ingress (e.g. Azure Dev) |
-| `ADMIN_WEB_ROOT` | `./browser` | Built static asset directory next to `server.mjs` |
+Set `API_ORIGIN` to the bare HTTP(S) [licensing API](../../backend/licensing/README.md) origin.
+Exclude credentials, paths and queries. Behind private ingress set `ADMIN_PUBLIC_ORIGIN` to enforce the public host.

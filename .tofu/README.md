@@ -1,16 +1,7 @@
 # Sankrav Retail Dev
 
-This folder describes what Retail uses in Azure: the resource group `Sankrav-dev-Retail`, the state storage, identities and their
-permissions, the vault, and the storage for merchants' files and the audit trail. The apps run on the shared cluster, see
-[Retail on the cluster](../deploy/k3s/README.md). The database server belongs to the Common configuration in Sankrav.Garage. Read
-[the ownership and access rules](architecture_doc/architecture.md) before a first deployment.
-
-| Folder | What it holds | State |
-|---|---|---|
-| `bootstrap` | Resource group, state storage, GitHub identities, custom roles, and the cluster's trust and access to secrets | `tfstate` |
-| `envs/dev` | App identities, vault, storage accounts and their permissions | `tfstate-dev` |
-
-**No workflow plans or applies this.** The owner does both by hand. A pull request only runs the local checks below.
+Read the [ownership rules](architecture_doc/architecture.md) before deploying [Retail on the cluster](../deploy/k3s/README.md).
+The owner plans and applies manually. Keep bootstrap (`tfstate`) separate from Dev (`tfstate-dev`).
 
 The retired `id-retail-infra-dev` has no roles or federated credentials. The old `dev-infra` subject cannot
 apply infrastructure. Keep its IDs for inventory. Use your own approved, temporary container access for manual
@@ -28,9 +19,8 @@ bash .github/scripts/test-delivery-contracts.sh
 bash .tofu/scripts/test-retail.sh
 ```
 
-The last command works in a temporary directory with the backend disabled. Its tests use mock providers. To try the real migration
-bundle against a disposable PostgreSQL, build the migration Dockerfile and pass its local image tag to
-`bash .github/scripts/tests/retail-migration.test.sh`. That test simulates the lookup of Entra principals.
+To rehearse against disposable PostgreSQL, build the migration Dockerfile and pass its local image tag to
+`bash .github/scripts/tests/retail-migration.test.sh`. This simulates Entra lookups.
 
 ## Plan and apply
 
@@ -76,7 +66,7 @@ assignment `retail_keys_smb`, role assignments on apps that no longer exist, and
    revoked. As the Entra administrator, connect to `postgres` with a verified certificate and run
    [the bootstrap SQL](../scripts/db/bootstrap-environment-databases.sql) with `-v app_dev_oid=... -v mig_dev_oid=...`. Remove any
    temporary firewall rule. Stop if the check of roles or isolation fails.
-4. **Secrets.** Enter the values that `cluster_secrets` in [`cluster-trust.tf`](bootstrap/cluster-trust.tf) lists. Make an own RSA client
+4. **Secrets.** Enter the values that `cluster_secrets` in [`cluster-trust.tf`](bootstrap/cluster-trust.tf) lists. Create a dedicated RSA client
    certificate with clientAuth for Retail. Store its certificate and key as PEM in `retail-publisher-client-certificate` and
    `retail-publisher-client-private-key`. Give Identity only the fingerprint and the public details. Never reuse a local kit.
 5. **Cluster.** Set up what [Connection settings](../deploy/k3s/README.md#connection-settings) lists. Then run Platform with `rules` and

@@ -1,11 +1,10 @@
 # Cross-Service Stack, Signed Channels, and Operations
 
-Cross-service rules for running and operating the merchant API and the licensing service together. Deployed Azure setup: [.tofu/README.md](../.tofu/README.md).
+For hosted setup see [.tofu/README.md](../.tofu/README.md).
 
 For merchant sign-in use the [local Account stack](../src/backend/sankrav-retail/README.md#local-sankrav-account-stack).
 Licensing administrators retain their own credentials. Sign in with a verified email at Sankrav Account, then
-complete two-step verification before creating a shop. The signed merchant-events transport also carries the
-billing ownership check used by central deletion review. A failed check leaves the review pending.
+complete two-step verification before creating a shop. Leave deletion reviews pending if billing ownership cannot be verified.
 
 ## Local two-service stack traps (`scripts/dev/start-registration-stack.sh`)
 
@@ -22,7 +21,7 @@ bash scripts/dev/test-licensing-stack.sh --case all   # isolated project; follow
 ```
 
 - **Sequential runs only**: `scripts/dev/test-integration.sh` generates and deletes `Internal/Generated` Wolverine handler folders in both APIs, so concurrent invocations collide.
-- **CI scope gap**: CI skips the `--licensing` suite on merchant-only diffs; run it manually whenever a merchant change touches licence enforcement, delegation, or offline permits.
+- Run the licensing suite manually whenever a merchant change touches licence enforcement, delegation, or offline permits.
 - **Parallelism & browser flags**: tune slot count only via `INTEGRATION_TEST_PARALLELISM` (never set `maxParallelThreads` in `xunit.runner.json`). `<NAME>_RUN_BROWSER=1` suites require building both web apps first.
 
 ## Operations
@@ -32,7 +31,7 @@ bash scripts/dev/test-licensing-stack.sh --case all   # isolated project; follow
 Each channel (`MerchantBillingDelegation` / `MerchantBillingVerification`, `ShopAffiliationDelivery`, `ShopTrialDelivery`, `EntitlementDelivery`) requires a dedicated RSA key; cross-purpose key reuse is refused.
 
 - **Staged key rotation**: if a signer uses a versionless Key Vault reference, first pin the accepted version on every replica. Create the new key version, add its public key on every verifier replica, then switch the signer. Wait at least 60 seconds (assertion lifetime) after the last old signature before removing the old public key (remove compromised keys immediately). Versionless merchant delegation keys refresh within five minutes (`503 Billing.DelegationUnavailable` / `UpstreamAuthentication` if licensing does not trust the new version yet).
-- **Zero future-skew clocks**: licensing permits zero future `iat` tolerance and rejects assertions at expiry; keep host clocks synchronized.
+- Synchronize host clocks. Even small future timestamps invalidate signed requests.
 
 ### Grants, ingress and switches
 

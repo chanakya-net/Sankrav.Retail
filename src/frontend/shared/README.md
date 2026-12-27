@@ -1,12 +1,12 @@
 # Shared Web Workspace Packages
 
-Source-only Bun workspace packages (`@sankrav.retail/api` and `@sankrav.retail/ui`) compiled directly by [Merchant Web](../sankrav-retail/README.md) and [Admin Web](../licensing/README.md). Boundaries, CSS layer order, and cache traps: [architecture_doc/architecture.md](architecture_doc/architecture.md).
+Verify changes in both [Merchant](../sankrav-retail/README.md) and [Admin](../licensing/README.md). Read the [architecture notes](architecture_doc/architecture.md).
 
-Run `bun run lint` from `src/frontend` after `bun install --frozen-lockfile`. ESLint checks TypeScript and Angular templates. Stylelint checks CSS and SCSS. Warnings and unused exceptions fail the check. See [frontend checks](../../../scripts/quality/README.md).
+Use Bun only. From `src/frontend` run `bun install --frozen-lockfile` and `bun run lint`.
 
 ## Verify changes
 
-A change under `src/frontend/shared/**` triggers both web apps in CI. Build and test both apps locally (Bun only, never `npm` or `yarn`):
+Run from the repository root.
 
 ```bash
 (cd src/frontend/sankrav-retail && bun run build && bun run test --watch=false)

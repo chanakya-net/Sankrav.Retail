@@ -1,17 +1,16 @@
 # Barcode Master API
 
-Standalone ASP.NET Core MVC service that stores and looks up product records by barcode in PostgreSQL, falling back to Open Food Facts on single-barcode misses. It lives inside the [Sankrav Retail monorepo](../../../README.md) with its own solution (`BarcodeAPI.sln`, also listed in root `Sankrav.Retail.slnx`) and shares no code with the other backends.
-
-- Local `Directory.Build.props` and `Directory.Packages.props` (here and in `src/backend/tests/barcode-master-api/`) isolate this service from the shared build settings and Central Package Management; keep those copies identical and never add this service's packages to the root `Directory.Packages.props`.
-- Runtime quirks and constraints: [architecture_doc/architecture.md](architecture_doc/architecture.md).
+Keep the service and test build settings synchronized and independent of shared package management.
+Review [lookup limitations](architecture_doc/architecture.md) before importing a batch.
 
 ## Configuration
 
-Committed `appsettings.json` defines only logging and `OpenFoodFacts` defaults. Supply `ConnectionStrings:DefaultConnection`, `Jwt:Secret`, `Jwt:Issuer`, `Jwt:Audience`, and `Authentication:ApiKey` (sent in `X-API-Key`; API-key auth fails closed while unset) via gitignored `appsettings.Development.json`, user secrets, or environment variables. `Properties/launchSettings.json` is gitignored, so bind ports via `ASPNETCORE_URLS` or a local profile. OpenAPI is mapped in `Development` only.
+Supply the PostgreSQL connection, JWT secret, issuer, audience and API key through private development settings,
+user secrets or environment variables. Set `ASPNETCORE_URLS` explicitly because launch profiles are local.
 
 ## Build, run, test
 
-Run `dotnet` from `src/backend`, where `global.json` pins the SDK and the test runner:
+Run from `src/backend` with Docker available for PostgreSQL tests.
 
 ```bash
 dotnet build barcode-master-api/BarcodeAPI.sln
@@ -20,16 +19,10 @@ dotnet test --solution barcode-master-api/BarcodeAPI.sln
 dotnet test --project tests/barcode-master-api/BarcodeAPI.Api.Tests/BarcodeAPI.Api.Tests.csproj
 ```
 
-Controller and Open Food Facts client tests use in-memory fakes; `ProductRepositoryTests` starts an isolated PostgreSQL Docker container (Docker required; never touches your local database).
-
-Migrations never run at startup:
+Apply migrations separately before starting the service.
 
 ```bash
 dotnet ef database update \
   --project barcode-master-api/BarcodeAPI.Infrastructure \
   --startup-project barcode-master-api/BarcodeAPI.Api
 ```
-
-## CI
-
-[`.github/workflows/barcode-master-api-ci.yml`](../../../.github/workflows/barcode-master-api-ci.yml) builds (`Release`) and tests `BarcodeAPI.sln` on changes to this service, its tests, the workflow, or `src/backend/global.json`. There is no Dockerfile or deployment workflow for this service.
