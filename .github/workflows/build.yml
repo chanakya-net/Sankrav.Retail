@@ -163,6 +163,9 @@ jobs:
     name: Analyze backend code
     needs: changes
     if: ${{ needs.changes.outputs.backend_suites != '[]' }}
+    permissions:
+      contents: read
+      packages: read
     runs-on: ubuntu-latest
 
     steps:
@@ -182,10 +185,18 @@ jobs:
           path: ~/.nuget/packages
           key: >-
             nuget-${{ runner.os }}-${{ runner.arch }}-backend-${{
-              hashFiles('src/backend/global.json', '**/Directory.Packages.props', '**/Directory.Build.props', '**/*.csproj', '**/NuGet.Config')
+              hashFiles('eng/identity/SHA256SUMS', 'src/backend/global.json', '**/Directory.Packages.props', '**/Directory.Build.props', '**/*.csproj', '**/NuGet.Config')
             }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-backend-
+
+      - name: Fetch and verify Identity packages
+        env:
+          GITHUB_TOKEN: >-
+            ${{ github.repository_owner == 'chanakya-net' &&
+            (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
+            github.token || '' }}
+        run: python3 eng/bootstrap-packages.py
 
       - name: Build backends with analyzers
         working-directory: src/backend
@@ -195,6 +206,9 @@ jobs:
     name: Test ${{ matrix.suite.name }} backend
     needs: changes
     if: ${{ needs.changes.outputs.backend_suites != '[]' }}
+    permissions:
+      contents: read
+      packages: read
     runs-on: ubuntu-latest
     env:
       RunAnalyzers: "false"
@@ -220,14 +234,19 @@ jobs:
           path: ~/.nuget/packages
           key: >-
             nuget-${{ runner.os }}-${{ runner.arch }}-backend-${{
-              hashFiles('src/backend/global.json', '**/Directory.Packages.props', '**/Directory.Build.props', '**/*.csproj', '**/NuGet.Config')
+              hashFiles('eng/identity/SHA256SUMS', 'src/backend/global.json', '**/Directory.Packages.props', '**/Directory.Build.props', '**/*.csproj', '**/NuGet.Config')
             }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-backend-
             nuget-${{ runner.os }}-${{ runner.arch }}-
 
-      - name: Verify Account packages
-        run: bash eng/verify-identity.sh
+      - name: Fetch and verify Identity packages
+        env:
+          GITHUB_TOKEN: >-
+            ${{ github.repository_owner == 'chanakya-net' &&
+            (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
+            github.token || '' }}
+        run: python3 eng/bootstrap-packages.py
 
       - name: Restore backends
         working-directory: src/backend
@@ -318,6 +337,9 @@ jobs:
     name: Build and scan ${{ matrix.image.name }} image
     needs: changes
     if: ${{ github.event_name == 'pull_request' && needs.changes.outputs.images != '[]' }}
+    permissions:
+      contents: read
+      packages: read
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -329,6 +351,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Fetch and verify Identity packages
+        if: matrix.image.name == 'api' || matrix.image.name == 'migrate'
+        env:
+          GITHUB_TOKEN: >-
+            ${{ github.repository_owner == 'chanakya-net' &&
+            (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
+            github.token || '' }}
+        run: python3 eng/bootstrap-packages.py
 
       - name: Build pull-request image
         env:
@@ -417,6 +448,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Fetch and verify Identity packages
+        if: matrix.image.name == 'api' || matrix.image.name == 'migrate'
+        env:
+          GITHUB_TOKEN: >-
+            ${{ github.repository_owner == 'chanakya-net' &&
+            (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
+            github.token || '' }}
+        run: python3 eng/bootstrap-packages.py
 
       - name: Login to GHCR
         uses: docker/login-action@abd2ef45e78c5afb21d64d4ca52ee8550d9572c7 # v4.5.1

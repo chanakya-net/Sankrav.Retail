@@ -43,6 +43,10 @@ while (($#)); do
   esac
 done
 
+if [[ "$case_name" != cleanup ]]; then
+  python3 eng/bootstrap-packages.py
+fi
+
 licensing_history() {
   sql sankrav_retail_licensing_dev -c "select case when to_regclass('public.\"__EFMigrationsHistory\"') is null then 'absent' else 'present' end"
 }

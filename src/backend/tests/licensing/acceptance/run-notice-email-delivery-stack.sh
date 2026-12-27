@@ -38,6 +38,7 @@ failure_override="$scratch/override.json"
 base="${NOTICE_EMAIL_DELIVERY_PORT_BASE:-$((23000 + RANDOM % 22000))}"
 assign_ports "$base"
 ! lsof -nP -iTCP:"$((base + 432))" -sTCP:LISTEN >/dev/null 2>&1 || fail "PostgreSQL port is in use"
+python3 eng/bootstrap-packages.py
 project_owned=true
 stack_up
 compose ps -a >"$evidence/services.txt"

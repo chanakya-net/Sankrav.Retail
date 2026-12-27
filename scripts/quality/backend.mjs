@@ -35,6 +35,7 @@ export function collectResults(files, results, seen) {
 }
 
 export function backend(paths, directory) {
+  execFileSync('python3', ['eng/bootstrap-packages.py'], { stdio: ['ignore', 'ignore', 'inherit'] });
   const build = spawnSync('dotnet', [
     'build', solution, '--no-incremental', targets, '-p:QualityOutput=' + directory,
   ], dotnetOptions);

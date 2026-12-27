@@ -3,6 +3,9 @@
 set -euo pipefail
 umask 077
 cd "$(git rev-parse --show-toplevel)"
+case "${1:-up}" in
+  build|up|run) python3 eng/bootstrap-packages.py >&2 ;;
+esac
 export REGISTRATION_LOCAL_DIR="${REGISTRATION_LOCAL_DIR:-$PWD/.env.registration}"
 mkdir -p "$REGISTRATION_LOCAL_DIR"
 

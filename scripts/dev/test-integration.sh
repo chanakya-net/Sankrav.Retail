@@ -21,6 +21,7 @@
 set -euo pipefail
 
 repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+python3 "${repository_root}/eng/bootstrap-packages.py"
 cache_root="${repository_root}/.cache/wolverine-codegen"
 merchant_api=src/backend/sankrav-retail/Sankrav.Retail.Api
 licensing_api=src/backend/licensing/Sankrav.Retail.Admin.Api

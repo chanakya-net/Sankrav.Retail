@@ -9,6 +9,7 @@ WORKDIR /app
 COPY ["src/backend/global.json", "src/backend/"]
 COPY ["src/backend/NuGet.Config", "src/backend/"]
 COPY eng/identity/ eng/identity/
+RUN cd eng/identity && sha256sum -c SHA256SUMS
 COPY [".editorconfig", "./"]
 COPY ["src/backend/Directory.Build.targets", "src/backend/"]
 COPY ["scripts/quality/SourceSizeAnalyzer.cs", "scripts/quality/"]

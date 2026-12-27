@@ -31,6 +31,9 @@ Cross-service local stack and signed-channel operations: [docs/licensing-rollout
 - [Bun](https://bun.sh/) (`packageManager` in `src/frontend/package.json`; never `npm` or `yarn`)
 - Docker (PostgreSQL, full stack, Testcontainers suites) and OpenSSL (local stack certificates/keys)
 
+Run `python3 eng/bootstrap-packages.py` from the root before .NET restore or Docker builds on a clean checkout
+and whenever the [Identity package pins](eng/identity-packages.md) change.
+
 ### Layout
 
 Build files live with the code they build. Run each tool from its folder.

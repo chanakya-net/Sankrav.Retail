@@ -1,22 +1,30 @@
-# Sankrav Identity packages 1.1.0-preview.11
+# Sankrav Identity SDK
 
-| | |
-| --- | --- |
-| Repository | chanakya-net/Sankrav.Identity |
-| Commit | `36307d90d16d396ca08f1a03a73ad773afef9518` (main) |
-| Build | `.github/workflows/build.yml`, push to main, run 51998408313, attempt 1, success |
-| Artifact | `identity-packages-36307d90d16d396ca08f1a03a73ad773afef9518`, ID 17933605223, expires 2027-03-26 |
-| Artifact ZIP SHA-256 | `e2d3e924520db9fa7701a87e871ec433321fc4ee0e3578c15a7e0cb930ad3ae5` |
+From the repository root, run the bootstrap before the first .NET restore or Docker build, and again after a package update.
 
-Verification on 2026-12-27
+```sh
+python3 eng/bootstrap-packages.py
+python3 eng/bootstrap-packages.py --verify-only
+```
 
-- The downloaded ZIP has the same SHA-256 that GitHub reports for the artifact.
-- All three packages have version `1.1.0-preview.11` and name the commit above in their nuspec.
-- AspNetCore depends on Client, and Client on Contracts, at this version.
+Use Python 3.9 or later. The first command prepares the ignored NuGet archives in [identity](identity/).
+The second verifies that the local source is complete without connecting to the network.
+NuGet maps `Sankrav.Identity.*` to that directory. Other dependencies still need their usual NuGet sources or caches.
 
-The local feed manifest in [identity/SHA256SUMS](identity/SHA256SUMS) records the hashes of these three files.
+Local checkouts and fork PRs download the exact filenames from the public
+[Sankrav.Identity release](https://github.com/chanakya-net/Sankrav.Identity/releases) tagged `packages-v<version>`.
+Trusted GitHub Actions jobs use the ephemeral job token to fetch the same archives from GitHub Packages.
+Never put a token in NuGet.Config, Docker build arguments or image layers.
 
-This CI candidate is for local verification. Before publishing or deploying this product, obtain the official
-Identity packages and release checksums, check all three package versions and source commits, and rerun
-restore, build and integration tests if any bytes differ. Keep the three packages, pins, verification and
-manifest together. Builds with a `.local.*` suffix have different hashes.
+The script checks every archive against [SHA256SUMS](identity/SHA256SUMS) and the exact family pins in
+[Directory.Packages.props](../src/backend/Directory.Packages.props). Once cached, valid archives are reused offline.
+Stale SDK versions are removed after successful verification. If a hash fails, check the reviewed manifest and release provenance,
+remove the corrupt archive from the local feed, and rerun. Never change a hash just to make a build pass.
+If testing locally built archives, use a separate `NUGET_PACKAGES` directory to avoid reusing assemblies under a released version.
+
+## Upgrades
+
+Review the producer's published package attestation for the trusted release workflow on main. Update all family pins and
+their release hashes together. Keep the manifest in standard SHA-256 format with two spaces before each filename.
+Run `python3 eng/test-bootstrap-packages.py`, bootstrap, then build and test with a clean package cache.
+Do not commit package binaries.
