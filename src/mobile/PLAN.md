@@ -45,6 +45,11 @@ and owner return in a new session. Never transfer credentials or permits.
 batches and expiry, discounts, services, returns and cancellations. Document when to refer merchants to the web.
 Block sales with missing required evidence.
 
+**Storage decisions.** [SQLite WAL](https://www.sqlite.org/wal.html) permits only one writer. Download and
+validate outside the write transaction. Import into an inactive snapshot in short batches, giving checkout
+priority between batches. Start invoice writes with [synchronous=FULL](https://www.sqlite.org/pragma.html#pragma_synchronous).
+Keep device identity and the number cursor in the same store. Exclude both from backups and device transfers.
+
 ### Release tests
 
 - Verify the signed permit, shop, user, session, device, applicable till, trusted time, number range and complete

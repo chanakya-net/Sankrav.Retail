@@ -32,5 +32,8 @@ dependencies via factories or interfaces to prevent unexpected self-construction
 ## Security and operational limits
 
 Use database rate budgets because middleware timers can outlive stopped hosts. Redact before telemetry export.
-Verify actual gateway settlement separately from refund approval and reserved balances. Plan retention for
-delegation replay evidence.
+Plan retention for delegation replay evidence.
+
+**Refund approval does not settle a refund.** Outside Development and Testing, approval reserves the balance and
+records access treatment without sending anything to the gateway. Automatic dispatch is limited to the local
+simulator or Razorpay Test in those two environments. Verify settlement separately.
