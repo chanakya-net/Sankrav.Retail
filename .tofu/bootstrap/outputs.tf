@@ -3,11 +3,6 @@ output "plan_client_id" {
   value       = azurerm_user_assigned_identity.plan.client_id
 }
 
-output "infra_apply_client_id" {
-  description = "Retired infrastructure identity ID retained for operator inventory"
-  value       = azurerm_user_assigned_identity.infra_apply.client_id
-}
-
 output "cluster_secrets_client_id" {
   description = "For vault.clientId in infra/azure/platform/cluster/products/retail.yaml of Sankrav.Identity"
   value       = azurerm_user_assigned_identity.cluster_secrets.client_id
@@ -20,11 +15,10 @@ output "deploy_client_ids" {
 
 # Principal (object) IDs, for verifying role assignments with `az role assignment list`.
 output "principal_ids" {
-  description = "Principal IDs for operator inventory, including the retired infrastructure identity"
+  description = "Principal IDs for operator inventory"
   value = merge(
     {
-      plan        = azurerm_user_assigned_identity.plan.principal_id
-      infra_apply = azurerm_user_assigned_identity.infra_apply.principal_id
+      plan = azurerm_user_assigned_identity.plan.principal_id
     },
     { for env, id in azurerm_user_assigned_identity.deploy : "deploy_${env}" => id.principal_id },
   )

@@ -15,7 +15,7 @@ older versions may no longer be safe.
 
 If an app fails to start or respond, check that the previous version returned automatically.
 For manual recovery choose **Roll back to previous version** once per release. If only the audit job fails,
-the apps stay up. Fix it before the three days of prepared tables run out.
+the apps stay up. Fix it before the tables prepared in advance run out.
 
 Fix `release-lib.sh`, `prepare-release.sh`, `find-images.sh` and `github-token.sh` in
 `infra/azure/platform/cluster` of Sankrav.Identity and update every copy.
@@ -58,7 +58,7 @@ and use `on` to resume.
 
 - **Database:** on `psql-sankrav-common-dev`, which Sankrav.Garage owns together with its backups. Other products use the same server, so
   arrange a restore with them.
-- **Files of merchants and the audit trail:** in the storage accounts `stsankravretailfiles` and `stsankravretailaudit`, not on the VM.
+- **Files of merchants and the audit trail:** in the storage accounts that `.tofu/envs/dev` defines, not on the VM.
 - **Cluster and `/var/retail-keys`:** the platform saves both every day. These keys only protect sign-ins while they are under way. If
   they are lost, such a sign-in must be repeated, and nobody else is signed out, because sessions are signed by a key in the vault.
 - **To restore them,** follow **Recover** in `infra/azure/platform/README.md` of Sankrav.Identity. The app with files is `retail/api`.
@@ -88,7 +88,7 @@ After a change of a secret in the vault, wait until the cluster has copied it. T
 ### If the address or the client certificate changes
 
 Identity sends events only to the address, and accepts only the certificate, that was approved for the server `retail-api-dev`. Until
-the steps below are done, events and sign-out notices wait there. Retail itself asks Identity about each session at least every 5 minutes.
+the steps below are done, events and sign-out notices wait there. Retail itself still rechecks each session with Identity.
 
 1. In Identity's Admin, request a **change** of the server `retail-api-dev`, even if only the address is different. "Renew" does not work
    then. A second operator compares the address or the certificate and approves.

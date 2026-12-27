@@ -28,7 +28,7 @@ Run `bun run audit:quality` in `src/frontend` for a [combined, searchable mainta
 ### Single app on the host
 
 ```bash
-(cd src/docker && docker compose up -d)   # PostgreSQL on localhost:5432
+(cd src/docker && docker compose up -d)   # PostgreSQL only
 ```
 
 Follow the project README for the [merchant API](src/backend/sankrav-retail/README.md#build-run-test) or [merchant web](src/frontend/sankrav-retail/README.md#commands).
@@ -51,13 +51,13 @@ GNU Affero General Public License (AGPL-3.0-only). See [LICENSE](LICENSE).
 
 ## Identity delivery operations
 
-Use the [verified Identity package set](eng/identity-packages.md) for local testing. Apply the additive ReviewDelivery migration before starting updated workers.
+Use the [verified Identity package set](eng/identity-packages.md) for local testing. Apply migrations before starting updated workers.
 Keep the additive schema during application rollback. Older workers may not respect parking. Pause delivery before rollback and verify pending IDs and due times before resuming.
 
-Signal and review submissions can return 429 or 503. Keep the same ID and payload, observe Retry-After and leave protected operations pending. Credential refusals can be transient. Investigate repeated 401 or 403 responses before retrying. Twelve unsuccessful background attempts park the work.
+Signal and review submissions can return 429 or 503. Keep the same ID and payload, observe Retry-After and leave protected operations pending. Credential refusals can be transient. Investigate repeated 401 or 403 responses before retrying. Work that exhausts its background attempts is parked.
 
 1. Run `psql -X -f eng/check-identity-retries.sql` each minute against the product database under a read-only monitoring role. Route nonzero exits to the product on-call.
-2. Inspect `account_signals` for `failed AND background_attempts>=12` with a restricted operator connection. Record the incident and intended item. Check credentials, registration and capacity. Reconcile uncertain commits and respect the last server delay.
+2. Inspect the parked `account_signals` rows with a restricted operator connection, using the predicate in that script. Record the incident and intended item. Check credentials, registration and capacity. Reconcile uncertain commits and respect the last server delay.
 3. After repair, run `psql -X -v signal_id=UUID -f eng/resume-identity-signal.sql` under the maintenance role. Check the exit status. The script captures the matching ID internally. Verify a committed receipt and no pending duplicates. Never mark the work committed manually.
 
 For a parked deletion review, confirm the case is open and resolve any 409 conflict before resuming. Pass `issuer`, `case_id` and `revision` with `psql -v` to `eng/resume-identity-review.sql`. Check for a revised decision if ownership changed.

@@ -69,13 +69,6 @@ override_module {
 }
 
 override_resource {
-  target = azapi_resource.retail_key_ring_account
-  values = {
-    id = "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.Storage/storageAccounts/stsankravretailkeys"
-  }
-}
-
-override_resource {
   target = azapi_resource.tenant_files_storage
   values = {
     id = "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/Sankrav-dev-Retail/providers/Microsoft.Storage/storageAccounts/stsankravretailfiles"
@@ -113,7 +106,7 @@ override_resource {
   }
 }
 
-run "keeps_the_database_vault_and_key_share" {
+run "keeps_the_database_and_vault" {
   command = plan
 
   assert {
@@ -136,16 +129,6 @@ run "keeps_the_database_vault_and_key_share" {
       }
     }
     error_message = "Retail must target only its own Common database."
-  }
-
-  assert {
-    condition = (
-      azapi_resource.retail_key_ring_account.name == "stsankravretailkeys" &&
-      azapi_resource.retail_key_ring_account.body.properties.allowSharedKeyAccess == false &&
-      azurerm_storage_share.retail_keys.name == "retail-keys" &&
-      azurerm_storage_share.retail_keys.storage_account_id == azapi_resource.retail_key_ring_account.id
-    )
-    error_message = "The former key share must stay until it is removed on purpose."
   }
 
   assert {

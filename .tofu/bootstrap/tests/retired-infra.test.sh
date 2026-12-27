@@ -2,21 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-# No trust, role, or alias may refer to the retired identity. Its two existing
-# inventory outputs are the only permitted references in these roots.
+# The infrastructure identity that could apply from GitHub is deleted. Nothing may bring it back.
 ruby <<'RUBY'
-refs = []
-Dir["**/*.{tf,tofu,tf.json,tofu.json}"].each do |path|
-  File.foreach(path) do |line|
-    next unless line.match?(/\b(?:infra_apply|id-retail-infra-dev|dev-infra)\b/)
-    refs << [path, line.strip.gsub(/\s+/, " ")]
-  end
+refs = Dir["**/*.{tf,tofu,tf.json,tofu.json}"].select do |path|
+  File.foreach(path).any? { |line| line.match?(/\b(?:infra_apply|id-retail-infra-dev|dev-infra)\b/) }
 end
-expected = [
-  ['bootstrap/identities.tf', 'resource "azurerm_user_assigned_identity" "infra_apply" {'],
-  ['bootstrap/identities.tf', 'name = "id-retail-infra-dev"'],
-  ['bootstrap/outputs.tf', 'value = azurerm_user_assigned_identity.infra_apply.client_id'],
-  ['bootstrap/outputs.tf', 'infra_apply = azurerm_user_assigned_identity.infra_apply.principal_id'],
-]
-abort "Retired infrastructure identity must remain detached. Check bootstrap and Dev references." unless refs.sort == expected.sort
+abort "The deleted infrastructure identity must not return: #{refs.join(', ')}" unless refs.empty?
 RUBY

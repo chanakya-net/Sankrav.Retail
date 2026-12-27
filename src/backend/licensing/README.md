@@ -59,7 +59,7 @@ dotnet ef migrations add <Name> \
 
 ## First provider owner
 
-There is no public sign-up. After migration, an operator with the migrator login issues a one-time, 30-minute setup proof for an independently verified email and delivers it out of band to `/auth/bootstrap`:
+There is no public sign-up. After migration, an operator with the migrator login issues a one-time, short-lived setup proof for an independently verified email and delivers it out of band to `/auth/bootstrap`:
 
 ```bash
 # Local registration stack:

@@ -3,10 +3,9 @@
 Read the [ownership rules](architecture_doc/architecture.md) before deploying [Retail on the cluster](../deploy/k3s/README.md).
 The owner plans and applies manually. Keep bootstrap (`tfstate`) separate from Dev (`tfstate-dev`).
 
-The retired `id-retail-infra-dev` has no roles or federated credentials. The old `dev-infra` subject cannot
-apply infrastructure. Keep its IDs for inventory. Use your own approved, temporary container access for manual
+No GitHub identity may apply infrastructure. Use your own approved, temporary container access for manual
 plans and remove it afterward. For recovery, review the exact permission needed and its expiry before granting
-access. Reverting the retirement would restore broad resource group and role administration rights.
+access.
 
 ## Local checks
 
@@ -50,9 +49,6 @@ and may manage resources and role assignments.
    a storage account, a share or a permission that you did not mean to change.
 4. Run `tofu apply FILE`, then delete the file. A second plan must show no change.
 
-The first plan of `envs/dev` after the move to the cluster removes what is left of the former hosting. It may delete only the role
-assignment `retail_keys_smb`, role assignments on apps that no longer exist, and entries that exist only in the state.
-
 ## First deployment
 
 1. **Bootstrap.** Check the subscription, the registered resource providers and the quota. In a private copy without `backend.tf`, plan and
@@ -90,6 +86,8 @@ certificate fingerprint and Apple app identifier. Check both well-known associat
 
 ## Recovery
 
-Purge protection is permanent. Recover a deleted vault or secret within 7 days. Its name stays reserved during recovery. The platform bootstrap exports vault access events separately from the merchant audit trail. The state storage keeps older versions and deleted files for 30 days. For paused admissions or
+Purge protection is permanent. Recover a deleted vault or secret within the retention set in
+[`envs/dev/main.tf`](envs/dev/main.tf). Its name stays reserved during recovery. The platform bootstrap exports vault access events separately from the
+merchant audit trail. The state storage keeps older versions and deleted files for a limited time. For paused admissions or
 quarantined events, follow the [Account recovery procedure](../src/backend/sankrav-retail/README.md). The audit container's retention policy
 is unlocked in Dev. Locking it is a manual step for production only, because a locked policy can never be shortened or removed.

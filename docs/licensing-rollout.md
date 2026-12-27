@@ -8,8 +8,7 @@ complete two-step verification before creating a shop. Leave deletion reviews pe
 
 ## Local two-service stack traps (`scripts/dev/start-registration-stack.sh`)
 
-- **`.env.registration/` MFA key & database volume coupling**: first startup records a SHA-256 fingerprint of `.env.registration/mfa-key` in `mfa-key.fingerprint` (`SANKRAV_RETAIL_ADMIN_MFA_LOCAL_KEY` and `SANKRAV_RETAIL_ADMIN_SESSION_SIGNING_KEY` override the local files when exported). Later `up` runs refuse a mismatched fingerprint and refuse to generate a fresh `mfa-key` while the `postgres_data` volume already exists, preventing silent `503 Mfa.KeyUnavailable` lockouts. Pass `SANKRAV_RETAIL_ACCEPT_NEW_MFA_KEY=1` only when no administrator has enrolled MFA in that database; otherwise restore the key or wipe both with `scripts/dev/start-registration-stack.sh down -v` and `rm -rf .env.registration/`.
-- **Selective rotation**: deleting `server.pfx` or `backend.pfx` regenerates the local CA and both server certificates together on the next `up`; deleting a single channel's `.pem`/`.pub` pair regenerates only that channel.
+- **`.env.registration/` MFA key & database volume coupling**: the key and the `postgres_data` volume belong together, and the script refuses a mismatch. Follow its error message. Set `SANKRAV_RETAIL_ACCEPT_NEW_MFA_KEY=1` only when no administrator has enrolled MFA in that database. Otherwise restore the key or wipe both with `scripts/dev/start-registration-stack.sh down -v` and `rm -rf .env.registration/`.
 - **Role checks**: `db-bootstrap` and `licensing-runtime-role` fail closed on unexpected role attributes, memberships, or object ownership — repair the database role as superuser rather than editing the check.
 
 ## Cross-service integration tests
@@ -20,7 +19,7 @@ scripts/dev/test-integration.sh --licensing -- --filter-class '*CommerceContinui
 bash scripts/dev/test-licensing-stack.sh --case all   # isolated project; follow with --case cleanup
 ```
 
-- **Sequential runs only**: `scripts/dev/test-integration.sh` generates and deletes `Internal/Generated` Wolverine handler folders in both APIs, so concurrent invocations collide.
+- **Sequential runs only**: concurrent `scripts/dev/test-integration.sh` invocations collide on the generated handlers.
 - Run the licensing suite manually whenever a merchant change touches licence enforcement, delegation, or offline permits.
 - **Parallelism & browser flags**: tune slot count only via `INTEGRATION_TEST_PARALLELISM` (never set `maxParallelThreads` in `xunit.runner.json`). `<NAME>_RUN_BROWSER=1` suites require building both web apps first.
 
@@ -28,9 +27,9 @@ bash scripts/dev/test-licensing-stack.sh --case all   # isolated project; follow
 
 ### Signed channels
 
-Each channel (`MerchantBillingDelegation` / `MerchantBillingVerification`, `ShopAffiliationDelivery`, `ShopTrialDelivery`, `EntitlementDelivery`) requires a dedicated RSA key; cross-purpose key reuse is refused.
+Give each channel a dedicated RSA key. Cross-purpose key reuse is refused.
 
-- **Staged key rotation**: if a signer uses a versionless Key Vault reference, first pin the accepted version on every replica. Create the new key version, add its public key on every verifier replica, then switch the signer. Wait at least 60 seconds (assertion lifetime) after the last old signature before removing the old public key (remove compromised keys immediately). Versionless merchant delegation keys refresh within five minutes (`503 Billing.DelegationUnavailable` / `UpstreamAuthentication` if licensing does not trust the new version yet).
+- **Staged key rotation**: if a signer uses a versionless Key Vault reference, first pin the accepted version on every replica. Create the new key version, add its public key on every verifier replica, then switch the signer. Wait out the assertion lifetime (`SignedServiceAssertion`) after the last old signature before removing the old public key (remove compromised keys immediately). Versionless merchant delegation keys refresh on their own interval (`MerchantBillingDelegationKeys`). `503 Billing.DelegationUnavailable` / `UpstreamAuthentication` means licensing does not trust the new version yet.
 - Synchronize host clocks. Even small future timestamps invalidate signed requests.
 
 ### Grants, ingress and switches
@@ -41,7 +40,7 @@ Each channel (`MerchantBillingDelegation` / `MerchantBillingVerification`, `Shop
 
 ### Outbox replay and administrator recovery
 
-- **`shop_registration_outbox` manual replay**: after 12 attempts or a `400`/`409` from licensing (`Shop registration delivery delayed`), inspect `shop_registration_conflicts` in the licensing database, fix the root cause, and replay as the merchant database operator (preserving payload, event ID, revision, and digest):
+- **`shop_registration_outbox` manual replay**: when an event is in `NeedsReview`, inspect `shop_registration_conflicts` in the licensing database, fix the root cause, and replay as the merchant database operator (preserving payload, event ID, revision, and digest):
 
   ```sql
   BEGIN;
@@ -52,4 +51,4 @@ Each channel (`MerchantBillingDelegation` / `MerchantBillingVerification`, `Shop
   COMMIT;
   ```
 
-- **Administrator MFA reset verification**: verify identity over a pre-recorded non-email channel (video, in person, or callback to a number on file), record only a compact ticket ID as the evidence reference (no PII or narrative in Sankrav Retail), and deliver the 24-hour reset code over that same channel — never via email, chat, or ticket. Keep at least two active MFA-enrolled platform owners, and retain old `AdminMfa:Keys:<id>` entries while any authenticator or unused recovery code still references them.
+- **Administrator MFA reset verification**: verify identity over a pre-recorded non-email channel (video, in person, or callback to a number on file), record only a compact ticket ID as the evidence reference (no PII or narrative in Sankrav Retail), and deliver the reset code over that same channel — never via email, chat, or ticket. Keep at least two active MFA-enrolled platform owners, and retain old `AdminMfa:Keys:<id>` entries while any authenticator or unused recovery code still references them.

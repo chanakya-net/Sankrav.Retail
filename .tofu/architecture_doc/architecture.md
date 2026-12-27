@@ -3,7 +3,7 @@
 ## Ownership
 
 The [Retail owner](../README.md) applies both states manually. Restrict the plan identity to main.
-Pull requests must validate without Azure credentials or remote state. Keep the retired writer disabled.
+Pull requests must validate without Azure credentials or remote state. Never give a workflow an identity that can apply.
 
 Sankrav.Garage owns Common. Coordinate firewall access, connection limits and restores across products.
 Keep schema ownership with the migrator. Runtime must never own tables, bypass RLS or write migration
@@ -20,8 +20,8 @@ signed delivery endpoints and their HEAD probes.
 
 Keep Publisher's mutual TLS key and certificate in the vault and registration credentials in memory.
 Never log callback URLs, signatures or tokens. Identity operators own approval and activation.
-Credential-free probes cannot prove sign-in. Recover the Data Protection ring from the cluster disk,
-not the former `retail-keys` share. Losing the ring interrupts pending sign-ins.
+Credential-free probes cannot prove sign-in. Recover the Data Protection ring from the cluster disk.
+Losing the ring interrupts pending sign-ins.
 
 ## Release invariants
 
