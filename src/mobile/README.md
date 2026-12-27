@@ -7,19 +7,14 @@ See [verification](verification/README.md) for the recovery tests, baseline size
 
 ## Run locally
 
-Install Android Studio with the SDK and emulator, or full Xcode with an iOS simulator. Android uses JDK 21,
-the checked-in Gradle wrapper and [version catalog](android/gradle/libs.versions.toml).
-Use the Xcode release in [the toolchain pin](ios/.xcode-version). The generated project and scheme are committed.
+Install Android Studio with the SDK and emulator, or full Xcode with an iOS simulator. Use the [pinned Xcode release](ios/.xcode-version).
 After changing [project.yml](ios/project.yml) or adding source files, run `(cd src/mobile/ios && xcodegen generate)`.
-SwiftLint and XcodeGen release pins and download checksums live in [the CI installer](../../scripts/quality/mobile/ios/tools.sh).
-Swift formatting uses `xcrun swift-format`. Never raise either deployment minimum without explicit approval.
-
-From `src/frontend`, which installs the web workspace, run the following setup once per checkout.
+See the [CI installer](../../scripts/quality/mobile/ios/tools.sh) for verified tools.
+Run commands from the repository root. Install workspace dependencies once per checkout.
 
 ```sh
-bun install --frozen-lockfile
-bun x playwright install chromium
-bun run check:mobile
+(cd src/frontend && bun install --frozen-lockfile && bun x playwright install chromium)
+bun run --cwd src/frontend check:mobile
 ```
 
 Use the local merchant stack with the Sankrav Account overlay. The device and the system browser need
@@ -31,16 +26,16 @@ returns at the same origin, https://retail.sankrav.test. The device must be able
 ### Android
 
 Set `ANDROID_HOME` and `JAVA_HOME` before running Gradle. Install the platform and build tools declared in
-[the app configuration](android/app/build.gradle.kts). Select the development debug variant and an API 33 or newer emulator.
+[the app configuration](android/app/build.gradle.kts). Select the development debug variant and an emulator meeting the [minimum OS](PLAN.md#supported-operating-systems).
 
 ```sh
 (cd src/mobile/android && ./gradlew :app:installDevelopmentDebug)
-bun run check:android
+bun run --cwd src/frontend check:android
 (cd src/mobile/android && ./gradlew :app:connectedDevelopmentDebugAndroidTest)
 python3 scripts/quality/mobile/android/reports.py connected
 ```
 
-Development points at Retail's HTTPS edge. Install the local CA only on a disposable test device.
+Install the local CA only on a disposable test device.
 Set `staging.merchantHost` or `production.merchantHost` to the corresponding HTTPS
 DNS name in private Gradle settings before packaging. Unconfigured hosts deliberately cannot connect. Release builds
 are unsigned until distribution signing is supplied.
@@ -55,10 +50,10 @@ the app runs on the minimum OS.
 ```sh
 xcodebuild -project src/mobile/ios/SankravRetail.xcodeproj -scheme SankravRetail \
   -configuration Debug -destination 'generic/platform=iOS Simulator' build
-bun run check:ios
+bun run --cwd src/frontend check:ios
 ```
 
-Debug uses the same Retail HTTPS edge as Android. For the local browser return, sign the app with the team
+For the local browser return, sign the app with the team
 in `APPLE_APP_ID` and enable **Associated Domains Development** in the test device's Developer settings before
 installing it. Debug uses [Apple's developer mode](https://developer.apple.com/videos/play/wwdc2020/10098/?time=1135)
 for both associated domains so the device can fetch the association file directly from the private Retail host.
@@ -90,17 +85,10 @@ python3 -B src/mobile/verification/distribution.py production /path/to/SankravRe
 ## Regenerate assets
 
 Run `bun scripts/quality/mobile-assets.mjs` after editing the web tokens, mapped web strings, mobile-only
-translations or statutory GST state list. The source [Retail icons](../frontend/sankrav-retail/public/icons/)
-match the Sankrav Retail v3 kit. Both apps display the original rounded receipt tile. The platform supplies
-the outer mask on the launcher, so the generator uses the square install SVG and separates the Android layers.
-After replacing the kit, run `bun scripts/quality/mobile-assets.mjs --icons` and review the digests and icons. The generator reads CSS through the pinned Playwright browser,
-including the cascade and alpha blending. The app resources are checked in so neither native build needs a browser.
-Run `bun run check:mobile` to detect stale resources. Never edit generated files directly.
-
-The bundled variable typefaces are the upstream Google Fonts releases of
-[Plus Jakarta Sans](https://github.com/google/fonts/tree/main/ofl/plusjakartasans) and
-[IBM Plex Sans](https://github.com/google/fonts/tree/main/ofl/ibmplexsans). The generator checks both native copies by
-SHA-256 and includes the existing [OFL attribution](../frontend/shared/ui/fonts/LICENSE) in both bundles.
+translations or statutory GST state list. After replacing the [icon kit](../frontend/sankrav-retail/public/icons/),
+run `bun scripts/quality/mobile-assets.mjs --icons` and review icons and digests. Preserve the
+[font attribution](../frontend/shared/ui/fonts/LICENSE) in both bundles.
+Run `bun run --cwd src/frontend check:mobile`. Never edit generated resources directly.
 
 ## Live acceptance on a disposable stack
 
@@ -119,9 +107,7 @@ node src/mobile/verification/live-onboarding.mjs android --interrupt
 node src/mobile/verification/live-onboarding.mjs ios --gst --interrupt
 ```
 
-The interruption proxy drops the first successful reply for shop, trial, customer and supplier creation and
-requires exactly one submission of each. The GST option exercises manual entry with a synthetic registration.
-Use the device matrix for the actual browser round trip and verified-link interception checks.
+See [acceptance criteria](verification/README.md#local-service-checks) for expected outcomes.
 
 ## Check failures
 

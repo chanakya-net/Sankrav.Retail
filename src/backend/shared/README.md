@@ -1,12 +1,9 @@
 # Shared Backend Libraries
 
-Three non-deployable class libraries compiled into both the [merchant API](../sankrav-retail/architecture_doc/architecture.md) and the [licensing service](../licensing/architecture_doc/architecture.md): versioned wire contracts (`Sankrav.Retail.Shared.Contracts`), credential and signed-assertion primitives (`Sankrav.Retail.Shared.Security`), and host infrastructure for safe errors, redacted logging/tracing, PostgreSQL persistence, leased HTTP outbox delivery, and Wolverine registration (`Sankrav.Retail.Shared.Web`).
-
-Design, persistence primitives, and security invariants: [architecture_doc/architecture.md](architecture_doc/architecture.md).
+Run `python3 eng/bootstrap-packages.py` from the repository root before restoring the merchant consumer.
+Then run the following commands from `src/backend`.
 
 ## Build
-
-Run `dotnet` from `src/backend`, where `global.json` pins the SDK and the test runner:
 
 ```bash
 dotnet build Sankrav.Retail.slnx                                    # all backends, shared, and tests
@@ -16,16 +13,14 @@ dotnet build licensing/Sankrav.Retail.Admin.slnx   # licensing service + shared
 
 ## Test
 
-Shared libraries are verified through two consumer regression suites (listed in `src/backend/Sankrav.Retail.slnx` only; Docker required for Testcontainers PostgreSQL and real merchant/licensing hosts):
+Run both consumer suites with Docker available.
 
 ```bash
 dotnet test --project tests/shared/SafeDiagnosticsConsumerRegressionTests/Sankrav.Retail.Shared.SafeDiagnosticsConsumerRegressionTests.csproj
 dotnet test --project tests/shared/SharedSecurityConsumerRegressionTests/Sankrav.Retail.Shared.SharedSecurityConsumerRegressionTests.csproj
 ```
 
-`Sankrav.Retail.Api.Unit.Tests` (`Logging/` and `Middleware/ExceptionHandlingMiddlewareTests.cs`) also covers `Shared.Web` unit behavior.
-
-Consumer test factories compile Wolverine handlers at run time on cold builds; set `INTEGRATION_TEST_PREGENERATED_HANDLERS=1` only when API assemblies were built with pre-generated handlers (production hosts still refuse missing generated handlers outside `Development`).
+Set `INTEGRATION_TEST_PREGENERATED_HANDLERS=1` only for assemblies built with generated handlers.
 
 ## Rules for changing these libraries
 

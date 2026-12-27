@@ -1,41 +1,24 @@
 # Retail on the cluster
 
-Retail runs on the k3s VM that all products share, at `20.207.103.206`. This folder holds its apps. "Release" is the
-workflow **Release Retail** here. It shows what it will do and then waits for the owner's approval (environment `dev-k3s`).
-
-| App | What it does | Good to know |
-|---|---|---|
-| `web` | Serves `retail.sankrav.com` and passes calls on to the API | `retail-receiver.sankrav.com` only takes Identity's signed messages |
-| `api` | The merchant API with its background work | One copy only, because live updates expect it. So an update stops the old one first |
-| `hsn-finder` | Looks up HSN codes and GST registrations for the API | One copy only, because it counts its limits per minute in memory |
-| `audit` | Makes and deletes the daily tables of the audit search | Runs at 00:45 and 12:45 UTC. The API cannot make them itself |
-
-The settings of the apps are in the files here. Their addresses, network rules, limits and lists of secrets are in
-`infra/azure/platform/cluster/products/retail.yaml` of Sankrav.Identity. The database, vault, storage and identities are in
-[`.tofu`](../../.tofu/README.md).
+For shared cluster changes see `infra/azure/platform/cluster/products/retail.yaml` in Sankrav.Identity.
+For Retail resources see [the infrastructure guide](../../.tofu/README.md).
 
 ## Release
 
-1. Open **Actions**, **[Release Retail](https://github.com/chanakya-net/Sankrav.Retail/actions/workflows/release-k3s.yml)**, **Run
-   workflow**. **Release newest version** is already chosen.
-2. Read what runs now, what will run and what is new. Then approve.
+In [Release Retail](https://github.com/chanakya-net/Sankrav.Retail/actions/workflows/release-k3s.yml),
+choose **Run workflow** and **Release newest version**. Compare the proposed main build with the running
+version before approval. Allow up to a minute of downtime and delayed Identity events and sign-outs.
 
-It takes the newest build of main. If that build still runs, it waits. If the build failed, it stops. After the approval it updates the
-database first, and does not touch the apps if that fails. Then it starts the HSN finder, API and Web, asks them for their pages, and runs
-the audit job once. Retail is away for up to a minute. Events and sign-out notices from Identity wait there and arrive a little later.
+**Migrations must work with the running version.** Rollback leaves the database unchanged. Drop columns
+or tables only after the running version stops using them. If migration succeeds but deployment fails,
+older versions may no longer be safe.
 
-If an app does not start or does not answer, the versions from before come back by themselves. If only the audit job fails, the apps keep
-running. It makes tables for three days ahead, so solve that before the last ones are used up.
+If an app fails to start or respond, check that the previous version returned automatically.
+For manual recovery choose **Roll back to previous version** once per release. If only the audit job fails,
+the apps stay up. Fix it before the three days of prepared tables run out.
 
-**To go back,** choose **Roll back to previous version** on the same page. It puts back the images and settings from before the last
-release. It goes one version back, and only a new release makes another one possible.
-
-**Every database change must also work with the version that runs when it is released,** because a rollback leaves the database as it is.
-Remove a column or table only when the version that runs no longer uses it. If a release updates the database and then fails, only the
-version that runs stays saved, because an older one may not fit the database any more.
-
-`release-lib.sh`, `prepare-release.sh`, `find-images.sh` and `github-token.sh` are copies. The originals and their tests are in
-`infra/azure/platform/cluster` of Sankrav.Identity, so correct a mistake in every copy.
+Fix `release-lib.sh`, `prepare-release.sh`, `find-images.sh` and `github-token.sh` in
+`infra/azure/platform/cluster` of Sankrav.Identity and update every copy.
 
 ## Checks
 
@@ -67,10 +50,9 @@ kubectl logs job/audit-now --namespace retail
 
 ## Stop and start
 
-- **Maintenance - stop everything** removes all apps and the audit job. Retail is down until **Maintenance - start again**, which starts the
-  version that ran last.
-- After a restart of the VM, the apps start by themselves.
-- To stop releases, run `gh variable set K3S_RELEASES --body off`. With `on` they work again.
+Choose **Maintenance - stop everything** for downtime and **Maintenance - start again** to resume the last
+version. A VM reboot alone restarts the apps. Pause releases with `gh variable set K3S_RELEASES --body off`
+and use `on` to resume.
 
 ## Backup and restore
 

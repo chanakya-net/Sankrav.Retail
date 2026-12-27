@@ -1,41 +1,37 @@
 # Sankrav Retail GST Info Finder
 
-Stateless ASP.NET Core service that suggests HSN codes and GST rates using an OpenAI-compatible model and looks up GST registrations by GSTIN through a configurable upstream provider (`IndiaCos` or `GstinApi`). Service identifiers are defined in the deployment configuration (`hsn-finder` in Docker Compose, also on the cluster, and `HsnService` in merchant API settings).
-
-It shares no code with the other backends. Target framework and package versions are pinned in its `.csproj` files (SDK in `src/backend/global.json`), and local `Directory.Build.props` / `Directory.Packages.props` disable the shared build settings and Central Package Management — never add its packages to the root `Directory.Packages.props`.
-
-Contracts, security rules, and operational traps: [architecture_doc/architecture.md](architecture_doc/architecture.md).
+Review the [provider and scaling constraints](architecture_doc/architecture.md).
 
 ## Build, run, test
 
-Run `dotnet` from `src/backend`, where `global.json` pins the SDK and the test runner:
+Run from `src/backend` after configuring the provider.
 
 ```bash
 dotnet build hsn-finder-ai/Sankrav.Retail.HsnFinder.sln
-dotnet run --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api/HsnFinder.Api.csproj   # http://localhost:5000
+dotnet run --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api/HsnFinder.Api.csproj
 dotnet test --solution hsn-finder-ai/Sankrav.Retail.HsnFinder.sln
 ```
 
-The API reference is served at `/scalar/v1` without authentication.
-
 ## Configuration traps
 
-Option defaults live in `Sankrav.Retail.HsnFinder.Api/appsettings.json` and the bound `*Options` classes:
+For providers without Responses or hosted search, set `Ai:Api=ChatCompletions` and `Ai:WebSearch:Enabled=false`.
+Check the GST provider key independently. A running model service does not prove GST connectivity.
 
-- **Fail-closed startup**: the host refuses to start without `Ai:ApiKey` or `Ai:Model`, with an `Ai:Endpoint` that is not an absolute `http(s)` URL, or with an invalid `Ai:ReasoningEffort` (set `Ai:Api=ChatCompletions` and `Ai:WebSearch:Enabled=false` for providers without the OpenAI Responses API or hosted web search). If the selected `GstLookup:Provider` lacks its API key, GST lookups return `503` while the host stays up.
-- **Local secret precedence trap**: gitignored `Sankrav.Retail.HsnFinder.Api/appsettings.secrets.json` (copy from `appsettings.secrets.json.example`) and `dotnet user-secrets` are loaded **after** environment variables and override them:
+The ignored `Sankrav.Retail.HsnFinder.Api/appsettings.secrets.json` and user secrets override environment
+variables. Start from `appsettings.secrets.json.example` or configure the keys locally.
 
-  ```bash
-  dotnet user-secrets set "Ai:ApiKey" "<provider key>" --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
-  dotnet user-secrets set "Ai:Model" "<model>" --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
-  dotnet user-secrets set "ApiKey:Key" "<shared service key>" --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
-  dotnet user-secrets set "GstLookup:IndiaCos:ApiKey" "<IndiaCos key>" --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
-  ```
+```bash
+dotnet user-secrets set "Ai:ApiKey" "<provider key>" --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
+dotnet user-secrets set "Ai:Model" "<model>" --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
+dotnet user-secrets set "ApiKey:Key" "<shared service key>" --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
+dotnet user-secrets set "GstLookup:IndiaCos:ApiKey" "<IndiaCos key>" --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
+```
 
 ## Local Docker stack
 
-`docker compose --profile full up -d --build` in `src/docker` runs `hsn-finder` on `http://127.0.0.1:5279` and wires the merchant API to it using `SANKRAV_RETAIL_HSN_*` and `SANKRAV_RETAIL_GST_LOOKUP_*` from the gitignored `src/docker/.env` (see `src/docker/docker-compose.yml`).
+Set the `SANKRAV_RETAIL_HSN_*` and `SANKRAV_RETAIL_GST_LOOKUP_*` variables in private `src/docker/.env`.
+From `src/docker`, run `docker compose --profile full up -d --build`.
 
 ## Cluster
 
-`deploy/k3s/hsn-finder.yaml` runs it as `hsn-finder`, which only the merchant API can reach. It is released together with the merchant API and web. Its secrets come from the Dev vault, and a changed secret needs a restart of the app. See [Retail on the cluster](../../../deploy/k3s/README.md).
+Restart the service after changing vault secrets. See [Retail on the cluster](../../../deploy/k3s/README.md).

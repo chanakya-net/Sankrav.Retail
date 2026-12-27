@@ -1,6 +1,6 @@
 # Onboarding verification
 
-Use the [mobile commands](../README.md) from `src/frontend`. Run both native checks on the same revision.
+Use the [mobile commands](../README.md) from the repository root. Run both native checks on the same revision.
 Record separate results even when one platform fails. The local stack is only for synthetic data.
 
 ## Local service checks
@@ -16,10 +16,7 @@ Record separate results even when one platform fails. The local stack is only fo
 | Lost responses | Run both native targets with `--interrupt`. Require a successful upstream response before each disconnect, one POST each for shop, trial, customer and supplier, one owner membership and applied trial coverage. Verify both parties by directory search. Record whether recovery required a second explicit sign-in. |
 | Identity deletion | Open the central portal from the account menu. Check that no local deletion request is submitted.|
 
-The live runner assumes that the isolated local stack already has a published development trial policy. It accepts
-a non-default port and a fresh app session supplied by the fixture on each run. A live test that fails after a write
-can leave fixture data, so inspect the isolated database before tearing it down. App tests also cover refusal to
-replay a refresh credential, non-owner access and recovery on later launches without a live upstream.
+Use a published development trial policy. Inspect the isolated database before teardown after a failed write.
 
 ## Native measurement commands
 
@@ -33,16 +30,12 @@ cd src/mobile/android
 ./gradlew :benchmark:connectedBenchmarkAndroidTest
 ```
 
-The profile task runs `connectedProfileAndroidTest` and replaces the generated app-specific profiles from
-one device. Inspect the diff and repeat the release checks. It records account entry and preferences with names intact. The benchmark variant uses R8.
-Keep the generated Baseline and startup rules under version control and verify the compiled profile in the
-optimized production artifact. Emulator runs can check the journey and collect rules. Never use them to adjust
-performance budgets.
+Profile recording replaces generated rules. Inspect and commit the diff, repeat release checks and verify the
+compiled profile in the optimized production artifact. Never adjust performance budgets from emulator results.
 
 On Apple devices, choose a provisioned device and a signed optimized test build, then run `PerformanceTests`
-in the shared scheme. The simulator run in `bun run check:ios` is a smoke test. Launch is measured to first
-responsive presentation and the test also requires the account button. The preferences sample includes XCTest
-automation overhead. Measure keystroke-to-render latency separately on the device.
+in the shared scheme. Simulator checks only establish smoke coverage. Measure first responsive presentation
+and keystroke-to-render latency on hardware. Separate automation overhead from input latency.
 
 ## Hardware and release checks
 

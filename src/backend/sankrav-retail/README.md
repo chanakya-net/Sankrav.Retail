@@ -1,8 +1,6 @@
-# Merchant Backend (`Sankrav.Retail.Api`)
+# Merchant backend
 
-Multi-shop inventory, GST billing, purchasing, credit, tills, accounting exports, and offline-sale reconciliation API serving the merchant web app ([`src/frontend/sankrav-retail`](../../frontend/sankrav-retail/README.md)).
-
-Design, lock orders, and invariants: [architecture_doc/architecture.md](architecture_doc/architecture.md).
+See [lock ordering, ledger and offline constraints](architecture_doc/architecture.md).
 
 ## Build, run, test
 
@@ -11,7 +9,7 @@ Run `dotnet` from `src/backend`, where `global.json` pins the SDK and the test r
 
 ```bash
 dotnet build sankrav-retail/Sankrav.Retail.slnx
-dotnet run --project sankrav-retail/Sankrav.Retail.Api               # http://localhost:5277
+dotnet run --project sankrav-retail/Sankrav.Retail.Api
 
 dotnet test --project tests/sankrav-retail/unit/Sankrav.Retail.Domain.Unit.Tests/Sankrav.Retail.Domain.Unit.Tests.csproj
 dotnet test --project tests/sankrav-retail/unit/Sankrav.Retail.Application.Unit.Tests/Sankrav.Retail.Application.Unit.Tests.csproj
@@ -20,21 +18,30 @@ dotnet test --project tests/sankrav-retail/unit/Sankrav.Retail.Api.Unit.Tests/Sa
 ../../scripts/dev/test-integration.sh -- --filter-class '*SalesPostingTests'
 ```
 
-- **Wolverine pre-generated handlers**: in `Production`, the host loads only pre-generated handlers (`TypeLoadMode.Static`) and refuses to start if any handler is missing. `Dockerfile` generates them at image build time; `scripts/dev/test-integration.sh` caches them under `.cache/wolverine-codegen/` and removes them afterwards. To publish outside Docker, run `DOTNET_ENVIRONMENT=Development dotnet run --project sankrav-retail/Sankrav.Retail.Api --no-launch-profile -c Release -- codegen write` first (output in `Sankrav.Retail.Api/Internal/Generated/` is gitignored and never committed).
-- **Licence action classification gate**: when adding, removing, or reclassifying any endpoint or handler, update `src/backend/tests/sankrav-retail/integration/Sankrav.Retail.Integration.Tests/licence-action-classification-inventory.tsv` (`LicenceActionClassificationTests`).
-- **Audit table rebuild CLI**: replay immutable WORM Blob archives back into daily Azure Tables with `dotnet run --project sankrav-retail/Sankrav.Retail.Api -- audit-rebuild-table --from-day yyyy-MM-dd` (optional `--to-day`, `--shop <uuid>`).
+Before publishing outside Docker, generate production handlers with
+`DOTNET_ENVIRONMENT=Development dotnet run --project sankrav-retail/Sankrav.Retail.Api --no-launch-profile -c Release -- codegen write`.
+Keep generated sources out of Git. Update the licence classification inventory in the integration suite when
+changing endpoint or handler authority.
+
+To rebuild Azure Table indexes from immutable archives, run
+`dotnet run --project sankrav-retail/Sankrav.Retail.Api -- audit-rebuild-table --from-day yyyy-MM-dd`.
+Optionally restrict by `--to-day` or `--shop <uuid>`.
 
 ## Local configuration traps
 
-Defaults live in `Sankrav.Retail.Api/appsettings.json` and the bound `*Options` classes (`ValidateOnStart`). Put local secrets in gitignored `Sankrav.Retail.Api/appsettings.Development.json`; the `backend` service in `src/docker/docker-compose.yml` is the complete working local reference, and full-stack signed licensing channels are wired by `scripts/dev/start-registration-stack.sh` ([docs/licensing-rollout.md](../../../docs/licensing-rollout.md)).
+Put local secrets in ignored `Sankrav.Retail.Api/appsettings.Development.json`. Use the
+[registration stack](../../../docs/licensing-rollout.md) for signed licensing channels.
 
-- **Database role & poolers**: `Database:RequireRestrictedRuntimeRole` refuses a schema-owner login outside `Development`; it defaults to `false` in `Development`, so connect as `sankrav_retail_app` locally whenever testing row-level security. Set `Database:MaxAutoPrepare=0` behind a transaction-mode connection pooler without prepared-statement support.
-- **Startup refusals outside `Development`/`Testing`**: `RateLimiting:RelaxEndpointPolicies=true`, Azurite `FileStorage:ConnectionString` / `FileStorage:CreateContainerIfNotExists=true`, and `Audit:Provider=Disabled` / `Audit:ConnectionString` / `Audit:CreateIfNotExists=true` all abort startup in deployed environments.
-- **One-way licence enforcement**: `Licensing:EnforcementEnabled` (default `false`, omitted from `appsettings*.json`) enables enforcement and records `shop_license_states.enforcement_activated_at` once per shop on projection or sweep; turning it off pauses activation of new shops without unlocking already-enforced shops.
+- Test RLS as `sankrav_retail_app`, never the schema owner. Set `Database:MaxAutoPrepare=0` for
+  transaction poolers without prepared statements.
+- Keep relaxed rate limits, Azurite and disabled audit storage out of deployed environments.
+- Treat `Licensing:EnforcementEnabled` as a one-way rollout. Switching it off pauses new activations
+  but cannot unlock an already enforced shop.
 
 ## Migrations
 
-The API never runs migrations at startup. `docker compose --profile full up` in `src/docker` applies migrations and runtime grants for the local stack. From the host, in `src/backend` (`DesignTimeDbContextFactory` reads `Database` from `appsettings.Development.json` or `Database__*` env vars):
+Run `docker compose --profile full up` in `src/docker` for local migrations and grants. For manual work,
+set the development database in private settings or `Database__*` variables and run from `src/backend`.
 
 ```bash
 dotnet ef migrations add <Name> \
@@ -72,11 +79,9 @@ scripts/dev/start-registration-stack.sh up -d --build
 The local overlay expects the Identity clients and receivers networks. If the operator assigns different
 network names or addresses, set `IDENTITY_CLIENTS_NETWORK`, `IDENTITY_RECEIVERS_NETWORK`, `RETAIL_PUBLIC_IP`
 and `RETAIL_RECEIVER_IP` before starting. Keep the addresses distinct and within their attested ranges.
-The public edge publishes HTTPS on loopback port 443. The receiver stays private. A TCP relay selects
-Identity or Publisher by TLS server name and leaves certificate checks to the API.
+Reserve loopback HTTPS port 443 and keep the receiver private.
 
-Before activation the callback, join, logout return and private receiver probes must answer HEAD without
-a redirect. Sign-in returns `503 Account.AccessUnavailable` until Publisher activates the registration.
+Before activation, check callback, join, logout return and private receiver probes with HEAD and no redirects.
 Have the Identity operator register the workload and approve the client with profile, email and invitations
 enabled. During the test window use the temporary Identity test account for ordinary sign-in with its
 second factor. No shop is required. Wait for Publisher to confirm the sign-in, link delivery and account
@@ -100,8 +105,7 @@ After activation, run the browser smoke with synthetic mail at `@sankrav.test` i
 bun scripts/dev/test-retail-account.mjs
 ```
 
-Run the same smoke with `RETAIL_TEST_LEGACY_SESSION=1` to exercise a pre-upgrade session. This covers
-the real verification refusal and resubmission through the web form. Both modes create synthetic shops.
+Repeat with `RETAIL_TEST_LEGACY_SESSION=1` for a pre-upgrade session. Both runs create synthetic shops.
 
 ### Recovery and monitoring
 

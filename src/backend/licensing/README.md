@@ -1,13 +1,12 @@
 # Sankrav Retail Licensing API
 
-Provider-side licensing and billing service: administrator identities and MFA, billing accounts, shop affiliations, plan catalogue, subscription terms, checkout/payments, and signed entitlement delivery to the merchant API. Runs against its own PostgreSQL database and shares no storage with the merchant API.
-
 - Design, lock orders, Wolverine DI rules, and security invariants: [architecture_doc/architecture.md](architecture_doc/architecture.md)
 - Running both services together (local stack, `.env.registration/` keys, signed channels): [docs/licensing-rollout.md](../../../docs/licensing-rollout.md)
 
 ## Build, run, test
 
-Run `dotnet` from `src/backend`, where `global.json` pins the SDK and the test runner:
+From the repository root, run `python3 eng/bootstrap-packages.py` before tests that start the merchant host.
+Run these commands from `src/backend`.
 
 ```bash
 dotnet build licensing/Sankrav.Retail.Admin.slnx
@@ -21,17 +20,26 @@ dotnet test --project tests/licensing/unit/Sankrav.Retail.Admin.Api.Unit.Tests/S
 ```
 
 - For a fast API unit run skipping explicit timeout probes, pass `--filter-not-trait Category=Timing` to `Sankrav.Retail.Admin.Api.Unit.Tests` (run the full suite before finishing).
-- **Wolverine pre-generated handlers & stale `bin/` `--no-build` trap**: outside `Development` (including `Production`, `Staging`, and `Testing`), the API loads only pre-generated handlers (`TypeLoadMode.Static`) and refuses to start if any handler is missing (`Dockerfile` generates them; to publish outside Docker, run `dotnet run --project licensing/Sankrav.Retail.Admin.Api --no-launch-profile -c Release -- codegen write` into gitignored `Sankrav.Retail.Admin.Api/Internal/Generated/`). `scripts/dev/test-integration.sh` pre-generates handlers for both APIs under `.cache/wolverine-codegen/` and removes the source files afterwards, whereas plain `dotnet test` compiles handlers at run time (unless `INTEGRATION_TEST_PREGENERATED_HANDLERS=1`) and runs a `Production` missing-handler process exit check. **Rebuild the test project before running `dotnet test --no-build` after the integration script** — otherwise `bin/` still holds the script's generated-handler API assembly, causing the missing-handler check to start instead of exiting.
-- OpenAPI (`/openapi/v1.json`) and Scalar (`/scalar/v1`) are mapped in `Development` only and omit `/internal/**` and payment webhook routes.
+- Before publishing outside Docker, run
+  `dotnet run --project licensing/Sankrav.Retail.Admin.Api --no-launch-profile -c Release -- codegen write`.
+- **Rebuild before using `dotnet test --no-build` after the integration script.** The generated API assembly
+  left in `bin/` can invalidate the missing-handler startup check.
 
 ## Runtime configuration traps
 
-`scripts/dev/start-registration-stack.sh` wires bidirectional signed channels, TLS certs, and `.env.registration/` MFA/session keys automatically ([docs/licensing-rollout.md](../../../docs/licensing-rollout.md)). When configuring manually (see `appsettings.json` and `*Options` classes):
+Use `scripts/dev/start-registration-stack.sh` for local TLS, signed channels and private registration keys.
+For manual setup, observe the following constraints.
 
-- **Database poolers & Entra auth**: set `LicensingDatabase:MaxAutoPrepare=0` behind a transaction-mode pooler without prepared-statement support (note also that `LISTEN`/`NOTIFY` billing change hints require a session connection). On Azure, set `UseEntraAuth=true` with no password and the managed identity's PostgreSQL role name as `Username` (`ManagedIdentityClientId` overrides `AZURE_CLIENT_ID`).
-- **Fail-closed session & MFA keys**: without `AdminSessions:SigningKey` (32-byte base64), sign-in is disabled; without `AdminMfa` (`ActiveKeyId` and `Keys:<id>`, keeping every referenced key ID across rotations), enrollment and sign-in fail closed (`503 Mfa.KeyUnavailable`). Multi-replica deployments must point `AdminBootstrap:DataProtectionKeyDirectory` to a shared key ring.
-- **Startup/environment guards**: `AdminMail:LocalCapture=true`, `CataloguePublication:Mode=LocalFixture`, and `Payments:Mode=LocalSimulator` are permitted only in `Development` and `Testing`. Live catalogue publication confirmation requires a live 6-digit TOTP code from the operator's enrolled authenticator.
-- **Payment profile traps**: `Payments:Razorpay:Methods` has no default list and must be configured explicitly (`.NET` configuration arrays merge). When bumping `ManualPayments` `ConfigurationVersion`, keep `ReceivingAccountId`, the 32-byte `ReferenceKey`, and the purpose-bound Data Protection key ring stable so prior manual references and operation replays remain verifiable.
+- Disable automatic preparation with `LicensingDatabase:MaxAutoPrepare=0` behind incompatible poolers.
+  Keep a persistent session for billing notifications. On Azure enable Entra authentication without a
+  password, use the managed identity's PostgreSQL role and check `ManagedIdentityClientId` before `AZURE_CLIENT_ID`.
+- Supply a 32-byte base64 `AdminSessions:SigningKey` and configure `AdminMfa:ActiveKeyId` and `AdminMfa:Keys:<id>`.
+  Keep every referenced key during rotation. Share `AdminBootstrap:DataProtectionKeyDirectory` across replicas.
+- Isolate captured mail, catalogue fixtures and simulated payments to Development or Testing. Use the enrolled
+  operator's current TOTP for live publication.
+- Explicitly configure `Payments:Razorpay:Methods`. Check merged arrays after applying overrides.
+  Keep `ReceivingAccountId`, the 32-byte `ReferenceKey` and the Data Protection ring stable across manual
+  payment configuration changes so old references and retries still verify.
 
 ## Migrations
 
