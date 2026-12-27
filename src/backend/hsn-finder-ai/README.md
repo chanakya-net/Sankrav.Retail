@@ -18,14 +18,7 @@ For providers without Responses or hosted search, set `Ai:Api=ChatCompletions` a
 Check the GST provider key independently. A running model service does not prove GST connectivity.
 
 The ignored `Sankrav.Retail.HsnFinder.Api/appsettings.secrets.json` and user secrets override environment
-variables. Start from `appsettings.secrets.json.example` or configure the keys locally.
-
-```bash
-dotnet user-secrets set "Ai:ApiKey" "<provider key>" --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
-dotnet user-secrets set "Ai:Model" "<model>" --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
-dotnet user-secrets set "ApiKey:Key" "<shared service key>" --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
-dotnet user-secrets set "GstLookup:IndiaCos:ApiKey" "<IndiaCos key>" --project hsn-finder-ai/Sankrav.Retail.HsnFinder.Api
-```
+variables. Copy `appsettings.secrets.json.example`, or set the same keys with `dotnet user-secrets` on the API project.
 
 ## Local Docker stack
 

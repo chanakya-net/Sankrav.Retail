@@ -124,7 +124,6 @@ on physical foldables before each release. Record hardware gaps as open checks.
 - Verify active tasks survive resizing in both directions, interrupted operations and suspension on phones,
   tablets, Android foldables and iPhone Duo. Cover both displays, partial folds, keyboard and screen readers.
 - Check every merchant palette in light and dark modes, WCAG AA contrast, touch targets, maximum text and
-  long translations. Cover Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Tamil and Telugu
-  from login through receipts. Language changes must preserve shop and unfinished forms.
+  long translations. Cover every shipped locale from login through receipts. Language changes must preserve shop and unfinished forms.
 - Complete [signed artifact checks](README.md#distribution-checks), privacy review, post-trial payment review
   and store testing tracks before distribution.

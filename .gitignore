@@ -263,7 +263,6 @@ Temporary Items
 .superpowers/
 docs/superpowers/
 docs/reviews/
-docs/environment-infrastructure-handoff.md
 # Wolverine handler code written by `codegen write`; always regenerated, never committed.
 src/backend/sankrav-retail/Sankrav.Retail.Api/Internal/Generated/
 src/backend/licensing/Sankrav.Retail.Admin.Api/Internal/Generated/

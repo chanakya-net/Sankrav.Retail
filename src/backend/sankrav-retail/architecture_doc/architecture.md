@@ -27,16 +27,22 @@ connection and concurrent downloads can exhaust the pool.
 Bound waits and read the clock once. Revalidate live session, membership and role before replay. Replay a
 committed sale key before checking a changed tax profile. Never hold transactions across network or blob I/O.
 
-- **General posting order**: `idempotency key` → `offline device` → `reconciliation case` → `shop licence fence` → `posting periods` (chronological ascending across void/original or financial/carry-forward months) → `GST return periods` (always *after* `posting_periods`: `FOR SHARE` on postings/reopens, `FOR UPDATE` on prepare/file) → `feature fences` → `customer or supplier` → `sales and receipts` → `invoice/credit-note sequence` (after sale lock, before batch locks) → `store credit notes` → `stock totals` → `batches`.
-- **Sale, offline lease/permit, tax-profile, and GST catalogue-approval order**: `idempotency/device` → `licenceFence (shared)` → `users (FOR SHARE/UPDATE)` → `shops (FOR SHARE/UPDATE)` → `postingPeriod` → `expiryFence` → `till` → `customer` → `invoice_sequences (FOR UPDATE)` → `stock`.
-- **Supplier bills and purchase returns order**: `financial operation key` → `licence fence` → `posting month` → `supplier` → `bill rows (ID order)` → `receipt lots (ID order)` → `supplier return row` (on credit acceptance) → `cross-origin supplier document lock`.
-- **GSTR-2B reconciliation order**: `operation key` → `licence fence` → `covering GSTR-3B return row` → `current import` → `reconciliation cases` (apply ID-ordered `LIMIT` in SQL *before* `FOR UPDATE` so rows outside the batch stay unlocked).
-- **Member-seat admission order**: `licenceFence` → `users (ascending, revalidating session)` → `shops (FOR UPDATE)` → `invitation` → `membership`.
+Read the current lock order from the code before adding or moving a lock. Each operation takes its locks in its top-level
+method. Start from `RecordSaleCommandHandler`, `ISaleReturnMutationCoordinator`, `ResolveReconciliationCaseCommandHandler`,
+`OfflineLicencePermitIssuer`, `GstReturnTransitionRunner`, `SupplierReceiptWriteLock`, `TakeGstr2bCaseActionCommandHandler`
+and `UpdateShopMembershipCommandHandler`.
+These rules hold across operations and prevent deadlocks between them:
+
+- Take the operation, device and case locks before the licence fence, and the licence fence before any business row.
+- Lock posting months in ascending order, and GST return periods only after them.
+- Lock the customer or supplier before its documents and before any stock or batch row.
+- Lock several rows of one kind in a fixed order, and limit a batch in SQL before `FOR UPDATE` so other rows stay unlocked.
 
 ## Persistence and ledger invariants
 
 - **Immutable recorded facts**: posted documents and ledger rows are never edited in place; voids, returns, reversals, and adjustments append dated compensating facts so closed periods and historical `SaleItem` margins never mutate.
-- **Sale return credits** default to the original invoice’s remaining due. An explicit override can reduce the customer’s total due in the same shop. Apply it to the original invoice first, then the oldest open invoices. Store that split on the return so payments use the same outstanding balances and voiding the return releases the exact credits. A null split applies only to the original invoice.
+- **Sale return credits**: store on the return how its credit was split across invoices, so payments use the same outstanding
+  balances and voiding the return releases the exact credits.
 - Classify tables, functions and triggers in tenant, audit and schema policy manifests. For exempt shop tables,
   update both `scripts/db/verify-tenant-policies.sql` and `scripts/db/bootstrap-environment-databases.sql`.
 - Follow [shared PostgreSQL persistence](../../shared/architecture_doc/architecture.md#postgresql-persistence).
