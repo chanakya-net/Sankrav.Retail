@@ -17,36 +17,6 @@ resource "azurerm_role_assignment" "plan_state" {
   principal_id         = azurerm_user_assigned_identity.plan.principal_id
 }
 
-# --- Routine deploy ---------------------------------------------------------
-# No built-in role covers "update a Container App and start a job" without also
-# granting delete, secret read, or environment-wide control, so define one.
-resource "azurerm_role_definition" "container_app_deployer" {
-  name        = "Sankrav Retail Dev Container App Deployer"
-  scope       = azurerm_resource_group.shared.id
-  description = "Update Container Apps and start Container Apps jobs. No delete, no secret listing, no identity assignment."
-
-  permissions {
-    actions = [
-      "Microsoft.App/containerApps/read",
-      "Microsoft.App/containerApps/write",
-      "Microsoft.App/containerApps/revisions/read",
-      "Microsoft.App/containerApps/revisions/activate/action",
-      "Microsoft.App/containerApps/revisions/deactivate/action",
-      "Microsoft.App/jobs/read",
-      "Microsoft.App/jobs/write",
-      "Microsoft.App/jobs/start/action",
-      "Microsoft.App/jobs/executions/read",
-      "Microsoft.Resources/subscriptions/resourceGroups/read",
-    ]
-
-    # listSecrets is withheld deliberately: the deploy job never needs to read
-    # the app's configured secrets, and reading them would defeat Key Vault.
-    not_actions = []
-  }
-
-  assignable_scopes = [azurerm_resource_group.shared.id]
-}
-
 # Public GHCR needs no registry role assignment: pushes use the job-scoped
 # GITHUB_TOKEN and pulls are anonymous. If the registry decision is revisited,
 # AcrPush belongs on the deploy identities and AcrPull on the app identity.

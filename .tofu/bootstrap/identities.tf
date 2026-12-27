@@ -22,13 +22,6 @@ resource "azurerm_federated_identity_credential" "plan_main_immutable" {
   subject   = "${var.github_subject_prefix}:ref:refs/heads/main"
 }
 
-# Keep the retired identity for inventory. It must have no federation or role assignments.
-resource "azurerm_user_assigned_identity" "infra_apply" {
-  name                = "id-retail-infra-dev"
-  resource_group_name = azurerm_resource_group.shared.name
-  location            = var.location
-}
-
 # Application deployment uses resource-scoped grants assigned by the dev root.
 resource "azurerm_user_assigned_identity" "deploy" {
   for_each            = local.environments
