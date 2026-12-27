@@ -17,6 +17,8 @@ git ls-files -z --cached --others --exclude-standard -- \
       fi
     done \
   | tar -c -f - --null -T - | tar -x -f - -C "${clean}"
+python3 eng/bootstrap-packages.py
+cp eng/identity/*.nupkg "${clean}/eng/identity/"
 cd "${clean}/src/backend"
 unset INTEGRATION_TEST_PREGENERATED_HANDLERS
 

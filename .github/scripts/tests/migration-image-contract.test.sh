@@ -74,6 +74,7 @@ if ! docker info >/dev/null 2>&1; then
   fail 'Docker daemon unavailable; migration image build requires CI or a running local daemon.'
 fi
 
+python3 "${repository_root}/eng/bootstrap-packages.py"
 docker_memory_bytes="$(docker info --format '{{.MemTotal}}')"
 minimum_build_memory_bytes=$((2 * 1024 * 1024 * 1024))
 if (( docker_memory_bytes < minimum_build_memory_bytes )); then

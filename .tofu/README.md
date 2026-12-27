@@ -22,6 +22,7 @@ access. Reverting the retirement would restore broad resource group and role adm
 Run from the repository root with the CLI pinned in [the version file](.opentofu-version).
 
 ```bash
+python3 eng/bootstrap-packages.py
 bash eng/verify-identity.sh
 bash .github/scripts/test-delivery-contracts.sh
 bash .tofu/scripts/test-retail.sh

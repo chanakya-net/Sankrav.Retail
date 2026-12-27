@@ -6,6 +6,7 @@ Design, lock orders, and invariants: [architecture_doc/architecture.md](architec
 
 ## Build, run, test
 
+Run `python3 eng/bootstrap-packages.py` at the repository root before building to prepare the [Identity packages](../../../eng/identity-packages.md).
 Run `dotnet` from `src/backend`, where `global.json` pins the SDK and the test runner:
 
 ```bash
@@ -62,6 +63,7 @@ export RETAIL_IDENTITY_DIR=/absolute/path/to/retail-kit
 export IDENTITY_CERT_FILE=/absolute/path/to/public-issuer-leaf.pem
 export COMPOSE_PROJECT_NAME=retailsso SANKRAV_RETAIL_CONTAINER_PREFIX=retailsso RETAIL_ACCOUNT_STACK=1
 export REGISTRATION_LOCAL_DIR="$HOME/.local/share/sankrav/$COMPOSE_PROJECT_NAME/registration"
+python3 eng/bootstrap-packages.py
 bash eng/verify-identity.sh
 scripts/dev/start-registration-stack.sh config --quiet
 scripts/dev/start-registration-stack.sh up -d --build

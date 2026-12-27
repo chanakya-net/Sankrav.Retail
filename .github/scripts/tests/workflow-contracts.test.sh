@@ -338,6 +338,21 @@ assert(
 )
 
 
+# Every runner gets a clean checkout. A restored NuGet cache cannot supply the Docker context.
+%w[backend_analysis backend images publish_images].each do |job_name|
+  job = build_jobs.fetch(job_name)
+  steps = job.fetch("steps")
+  fetch = steps.index { |step| step["run"] == "python3 eng/bootstrap-packages.py" }
+  consume = steps.index do |step|
+    step.fetch("run", "").match?(/dotnet (restore|build)|docker build/) ||
+      step.fetch("uses", "").start_with?("docker/build-push-action@")
+  end
+  assert(fetch && consume && fetch < consume, "#{job_name} must prepare the local feed before restore or Docker build")
+  token = steps[fetch].dig("env", "GITHUB_TOKEN")
+  assert(token&.include?("github.event.pull_request.head.repo.full_name == github.repository"), "Use public assets for forks")
+  assert(job.dig("permissions", "packages") == "read" || job_name == "publish_images", "Scope registry access to each job")
+end
+
 # One job saves the package set and the others only restore it, so the quota holds a single copy.
 cache_actions = {"backend" => "actions/cache@", "backend_analysis" => "actions/cache/restore@"}
 cache_actions.each do |job_name, action|
@@ -348,7 +363,7 @@ cache_actions.each do |job_name, action|
   key = cache.dig("with", "key")
   assert(key.include?("runner.os") && key.include?("runner.arch") && key.include?("-backend-"),
          "Use the platform-specific exact key of the shared backend package set")
-  %w[src/backend/global.json **/Directory.Packages.props **/Directory.Build.props **/*.csproj **/NuGet.Config].each do |input|
+  %w[eng/identity/SHA256SUMS src/backend/global.json **/Directory.Packages.props **/Directory.Build.props **/*.csproj **/NuGet.Config].each do |input|
     assert(key.include?(input), "Include #{input} in the package-cache fingerprint")
   end
   setup = steps.find { |step| step.fetch("uses", "").start_with?("actions/setup-dotnet@") }
